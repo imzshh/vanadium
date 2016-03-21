@@ -1,0 +1,55 @@
+import {getAccessToken} from './utilities/webtopUtility';
+import React, {Component} from 'react';
+import ReactDOM from 'react-dom';
+import {Provider} from 'react-redux';
+
+import {
+    IndexRoute,
+    Redirect,
+    Router,
+    Route
+} from 'react-router';
+
+import configureStore from './store/configureStore';
+
+import WebtopApp from './containers/WebtopApp';
+
+import SigninPage from './pages/SigninPage';
+import SignoutPage from './pages/SignoutPage';
+
+class Root extends Component {
+    render() {
+        return (
+            <Provider store={this.props.store}>
+                <Router>
+                    <Route path="/" component={WebtopApp}>
+                    </Route>
+                    <Route path="/signin" component={SigninPage} />
+                    <Route path="/signout" component={SignoutPage} />
+                </Router>
+            </Provider>
+        )
+    }
+}
+
+function run() {
+    if (__DEV__) {
+        console.log("starting vanadium app...");
+    }
+
+    const store = configureStore(initState || {});
+    let rootInstance = ReactDOM.render(<Root store={store} />, document.getElementById('app_container'));
+
+
+    if (__DEV__) {
+        console.log("vanadium app started.")
+    }
+}
+
+const initState = {};
+if (getAccessToken()) {
+    initState.currentUser = {};
+}
+
+run(initState);
+

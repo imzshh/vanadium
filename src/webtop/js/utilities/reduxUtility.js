@@ -1,0 +1,28 @@
+import {connect} from 'react-redux';
+import * as typeUtility from './typeUtility';
+
+let actions = require('../actions/index');
+
+export function connectComponent(options) {
+  let mapStateToProps = function (state) {
+    let props = {};
+    options.stateProps.forEach(function (eachStateProp) {
+      if (typeUtility.isUndefined(eachStateProp)) {
+        return;
+      }
+      props[eachStateProp] = state[eachStateProp];
+    });
+    return props;
+  };
+
+  let actionProps = {};
+  options.actionProps.forEach(function (eachActionProp) {
+    if (typeUtility.isUndefined(actions[eachActionProp])) {
+      console.error("Warning: Undefined actionProp: " + eachActionProp);
+      return;
+    }
+    actionProps[eachActionProp] = actions[eachActionProp];
+  });
+
+  return connect(mapStateToProps, actionProps)(options.component);
+}

@@ -1,0 +1,78 @@
+import Promise from 'bluebird';
+import * as httpUtility from './httpUtility';
+import * as webtopUtility from './webtopUtility';
+
+
+function doApiRequest(method, path, data) {
+  var requestOptions = {
+    url: webtopUtility.apiPath + path,
+    data: data
+  };
+
+  return new Promise(function (resolve, reject) {
+    httpUtility[method](requestOptions)
+        .then(function (response) {
+          var responseBody = response.body;
+          debugger
+          if (response.statusCode < 200 || response.statusCode >= 400) {
+            var responseStatus = responseBody.responseStatus;
+            var error;
+            if (responseStatus) {
+              error = new Error(responseStatus.message);
+              error.errorCode = responseStatus.errorCode;
+              error.statusCode = response.statusCode;
+              error.serverStackTrace = response.stackTrace;
+            } else {
+              error = new Error("Api error.");
+              error.statusCode = response.statusCode;
+              error.responseBody = responseBody;
+            }
+            console.error(error);
+            reject(error);
+            return;
+          }
+
+          resolve(response);
+        })
+        .caught(function (error) {
+          console.error(error);
+          reject(error);
+        });
+  });
+}
+
+export function get(path, data) {
+  var requestOptions = {
+    url: webtopUtility.apiPath + path,
+    data: data
+  };
+
+  return httpUtility.get(requestOptions);
+}
+
+export function post(path, data) {
+  var requestOptions = {
+    url: webtopUtility.apiPath + path,
+    data: data
+  };
+
+  return httpUtility.post(requestOptions);
+}
+
+export function put(path, data) {
+  var requestOptions = {
+    url: webtopUtility.apiPath + path,
+    data: data
+  };
+
+  return httpUtility.put(requestOptions);
+}
+
+export function del(path, data) {
+  var requestOptions = {
+    url: webtopUtility.apiPath + path,
+    data: data
+  };
+
+  return httpUtility.del(requestOptions);
+}

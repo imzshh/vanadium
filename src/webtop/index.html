@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Cedar</title>
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/build/webtop/lib/vanadium-0.1.0/css/vanadium-webtop.css" />
+</head>
+<body>
+<div id="app_container"></div>
+<script type="text/javascript">
+    document.body.onload = function() {
+//        System.transpiler = 'babel';
+        System.config({
+            baseURL: '/node_modules',
+            map: {
+                'babel-polyfill': 'babel-polyfill/dist/polyfill.js',
+                history: 'history/umd/History.js',
+                immutable: 'immutable/dist/immutable.js',
+                react: 'react/dist/react-with-addons.js',
+                'react-bootstrap': 'react-bootstrap/dist/react-bootstrap.js',
+                'react-dom': 'react-dom/dist/react-dom.js',
+                'react-redux': 'react-redux/dist/react-redux.js',
+                'react-router': 'react-router/umd/ReactRouter.js',
+                redux: 'redux/dist/redux.js',
+                vanadium: '/build/webtop/lib/vanadium-0.1.0'
+            }
+        });
+
+        System.import('vanadium/js/vanadium-webtop.js');
+    };
+</script>
+<script src="/node_modules/systemjs/dist/system.js"></script>
+</body>
+</html>
