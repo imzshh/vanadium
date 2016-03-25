@@ -11,9 +11,8 @@ import {
 } from 'react-router';
 
 import configureStore from './store/configureStore';
-
 import WebtopApp from './containers/WebtopApp';
-
+import TendencyPage from './pages/TendencyPage';
 import DashboardPage from './pages/DashboardPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
@@ -24,6 +23,7 @@ class Root extends Component {
             <Provider store={this.props.store}>
                 <Router>
                     <Route path="/" component={WebtopApp}>
+                        <Route path="/tendency" component={TendencyPage} />
                     </Route>
                     <Route path="/dashboard" component={DashboardPage} />
                     <Route path="/signin" component={SigninPage} />

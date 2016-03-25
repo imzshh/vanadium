@@ -6,6 +6,9 @@ export const currentUser = reducerUtility.createReducer(null, currentUserHandler
 import errorHandlers from './errorHandlers';
 export const error = reducerUtility.createReducer(null, errorHandlers);
 
+import groupHandlers from './groupHandlers';
+export const groups = reducerUtility.createDataTableReducer(groupHandlers);
+
 import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
 
