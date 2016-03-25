@@ -1,9 +1,9 @@
-import * as accessTokenApi from '../apis/accessTokenApi';
+import * as accountApi from '../apis/accountApi';
 import * as webtopUtility from '../utilities/webtopUtility';
 
 export function signinRequest(options, callback) {
   return dispatch => {
-    accessTokenApi.createAccessToken(options).then(({response, body}) => {
+    accountApi.signin(options).then(({response, body}) => {
       const err = body.error;
       if (err) {
         dispatch({
@@ -26,7 +26,7 @@ export function signinRequest(options, callback) {
 export function signoutRequest(callback) {
   return dispatch => {
     const token = webtopUtility.getAccessToken();
-    accessTokenApi.deleteAccessToken(token).then(({response, body}) => {
+    accountApi.signout(token).then(({response, body}) => {
       const err = body.error;
       if (err) {
         dispatch({

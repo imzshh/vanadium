@@ -11,15 +11,6 @@ class WebtopApp extends Component {
         const {children, currentUser} = this.props;
         const {history} = this.context;
 
-        if (!currentUser) {
-            history.pushState(null, '/signin');
-            return;
-        }
-
-        if (!currentUser.id) {
-            return;
-        }
-
         if (!children) {
             history.pushState(null, '/dashboard');
             return;

@@ -36,7 +36,7 @@ class SigninPage extends Component {
         this.props.clearError();
 
         let model = {
-            login_name: this.refs.loginName.getValue(),
+            account: this.refs.loginName.getValue(),
             password: this.refs.password.getValue(),
         };
 

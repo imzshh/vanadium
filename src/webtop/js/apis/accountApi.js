@@ -4,7 +4,7 @@ if (__MOCK_API__) {
   var idSeed = 1024;
 }
 
-export function createAccessToken(options) {
+export function signin(options) {
   if (__MOCK_API__) {
     return new Promise((resolve) => {
       resolve({
@@ -16,13 +16,13 @@ export function createAccessToken(options) {
   }
 
   var requestOptions = {
-    endPoint: `/access_tokens`,
+    endPoint: `/signin`,
     body: options
   };
   return apiUtility.post(requestOptions);
 }
 
-export function deleteAccessToken(token) {
+export function signout(token) {
   if (__MOCK_API__) {
     return new Promise((resolve) => {
       resolve({
@@ -33,7 +33,7 @@ export function deleteAccessToken(token) {
   }
 
   var requestOptions = {
-    endPoint: `/access_tokens/${token}`,
+    endPoint: `/signout`,
   };
-  return apiUtility.del(requestOptions);
+  return apiUtility.post(requestOptions);
 }

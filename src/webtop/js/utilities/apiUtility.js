@@ -41,37 +41,37 @@ function doApiRequest(method, path, data) {
   });
 }
 
-export function get(path, data) {
+export function get(options) {
   var requestOptions = {
-    url: webtopUtility.apiPath + path,
-    data: data
+    url: webtopUtility.apiPath + options.endPoint,
+    data: options.body
   };
 
   return httpUtility.get(requestOptions);
 }
 
-export function post(path, data) {
+export function post(options) {
   var requestOptions = {
-    url: webtopUtility.apiPath + path,
-    data: data
+    url: webtopUtility.apiPath + options.endPoint,
+    data: options.body
   };
 
   return httpUtility.post(requestOptions);
 }
 
-export function put(path, data) {
+export function put(options) {
   var requestOptions = {
-    url: webtopUtility.apiPath + path,
-    data: data
+    url: webtopUtility.apiPath + options.endPoint,
+    data: options.body
   };
 
   return httpUtility.put(requestOptions);
 }
 
-export function del(path, data) {
+export function del(options) {
   var requestOptions = {
-    url: webtopUtility.apiPath + path,
-    data: data
+    url: webtopUtility.apiPath + options.endPoint,
+    data: options.body
   };
 
   return httpUtility.del(requestOptions);

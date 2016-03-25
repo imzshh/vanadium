@@ -14,6 +14,7 @@ import configureStore from './store/configureStore';
 
 import WebtopApp from './containers/WebtopApp';
 
+import DashboardPage from './pages/DashboardPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 
@@ -24,6 +25,7 @@ class Root extends Component {
                 <Router>
                     <Route path="/" component={WebtopApp}>
                     </Route>
+                    <Route path="/dashboard" component={DashboardPage} />
                     <Route path="/signin" component={SigninPage} />
                     <Route path="/signout" component={SignoutPage} />
                 </Router>
