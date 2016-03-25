@@ -11,7 +11,6 @@ class DashboardPage extends Component {
   }
 
   componentDidMount() {
-    this.context.history.replaceState(null, '/internalAccounts');
   }
 }
 

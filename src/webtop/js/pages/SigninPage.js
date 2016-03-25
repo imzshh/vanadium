@@ -1,10 +1,56 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Link} from 'react-router';
 import {
-    ButtonInput,
+    Button,
+    Col,
+    Form,
     Input,
-} from 'react-bootstrap';
+    Row,
+} from 'antd';
+
+const createForm = Form.create;
+const FormItem = Form.Item;
+
+class SigninForm extends Component {
+    render() {
+        const {lang} = this.props;
+        const { getFieldProps, getFieldError, isFieldValidating } = this.props.form;
+        const accountProps = getFieldProps("account", {
+            rules: [
+                { required: true },
+            ],
+        });
+        const passwordProps = getFieldProps("password", {
+            rules: [
+                { required: true },
+            ],
+        });
+
+        return (
+            <Form ref="form" form={this.props.form} method="POST" onSubmit={this.__hFormSubmit.bind(this)}>
+                <FormItem label={lang.account}>
+                    <Input {...accountProps} type="text" />
+                </FormItem>
+                <FormItem label={lang.password}>
+                    <Input {...passwordProps} type="password" />
+                </FormItem>
+                <Row>
+                    <Button type="primary" htmlType="submit">{lang.ok}</Button>
+                </Row>
+            </Form>
+        )
+    }
+
+    __hFormSubmit(event) {
+        event.preventDefault();
+
+        this.props.form.validateFields((errors, values) => {
+            this.props.onSubmit(values);
+        });
+    }
+}
+
+SigninForm = createForm()(SigninForm);
 
 class SigninPage extends Component {
     render() {
@@ -14,11 +60,7 @@ class SigninPage extends Component {
             <div className="v-mini-page">
                 <div className="v-signin-form-container">
                     <h2>登录</h2>
-                    <form className="form-horizontal" method="POST" onSubmit={this.__hFormSubmit.bind(this)}>
-                        <Input type="text" ref="loginName" name="login_name" label={lang.account} labelClassName="col-xs-2" wrapperClassName="col-xs-6" />
-                        <Input type="password" ref="password" name="password" label={lang.password} labelClassName="col-xs-2" wrapperClassName="col-xs-6" />
-                        <ButtonInput type="submit" bsStyle="primary" wrapperClassName="col-xs-offset-2 col-xs-6" value={lang.ok} />
-                    </form>
+                    <SigninForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)} />
                 </div>
             </div>
         )
@@ -30,23 +72,14 @@ class SigninPage extends Component {
     componentWillReceiveProps(nextProps) {
     }
 
-    __hFormSubmit(event) {
-        event.preventDefault();
-
-        this.props.clearError();
-
-        let model = {
-            account: this.refs.loginName.getValue(),
-            password: this.refs.password.getValue(),
-        };
-
-        this.props.signinRequest(model, (error) => {
+    __hSigninFormSubmit(values) {
+        this.props.signinRequest(values, (error) => {
             if (error) {
                 alert((error && error.message) || error);
                 return;
             }
 
-            this.context.history.pushState(null, "/internalAccounts")
+            this.context.history.pushState(null, "/dashboard")
         });
     }
 }
