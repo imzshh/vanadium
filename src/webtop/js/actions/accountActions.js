@@ -14,7 +14,7 @@ export function signinRequest(options, callback) {
         return;
       }
 
-      webtopUtility.setAccessToken(body.token);
+      webtopUtility.setAccessToken(body.accessToken);
       dispatch({
         type: 'signinSuccess',
       });
