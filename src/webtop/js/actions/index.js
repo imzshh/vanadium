@@ -10,3 +10,4 @@ function exportModule(module) {
 exportModule(require('./accountActions'));
 exportModule(require('./errorActions'));
 exportModule(require('./groupActions'));
+exportModule(require('./appStateActions'));

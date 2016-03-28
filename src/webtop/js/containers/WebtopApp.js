@@ -3,14 +3,13 @@ import * as reduxUtility from '../utilities/reduxUtility';
 
 import {Link} from 'react-router';
 import {
-    Tree ,
+    Tree,
     Col,
     Row,
 } from 'antd';
 const TreeNode = Tree.TreeNode;
 class WebtopApp extends Component {
     componentWillMount() {
-        console.log('componentWillMount')
         const {children, currentUser, groups} = this.props;
         const {history} = this.context;
         if (!children) {
@@ -22,31 +21,41 @@ class WebtopApp extends Component {
             this.props.listGroupsRequest();
         }
     }
-
+    handleCatalogTreeSelect(key) {
+        this.props.changeAppState({catalogTreeCurrentNode : key});
+    }
     render() {
-        const {groups} = this.props;
-        console.log(groups);
-        <groups className="forEach"></groups>
+        const {groups,appState} = this.props;
+        var keys = [];
+        const loop = groups => {
+            if (!groups || !groups.count()) {
+                return null;
+            }
+            let nodes = [];
+            groups.forEach(group => {
+                const subGroups = group.get('subGroups');
+                const key = group.get('type') + '-' + group.get('id');
+                nodes.push(<TreeNode title={group.get('code')} key={key}>{loop(subGroups)}</TreeNode>);
+                keys.push(key);
+            });
+            return nodes;
+        };
+        const treeNodes = loop(groups);
+        
         return (
             <div>
+                {appState.catalogTreeCurrentNode}
                 <Row>
-                    <Col span="18">
-                        <Tree>
-                            <TreeNode title="parent 1" key="0-0">
-                                <TreeNode title="parent 1-0" key="0-0-0">
-                                    <TreeNode title="leaf" key="0-0-0-0" />
-                                    <TreeNode title="leaf" key="0-0-0-1" />
-                                </TreeNode>
-                                <TreeNode title="parent 1-1" key="0-0-1">
-                                    <TreeNode title={<span style={{ color: '#08c' }}>sss</span>} key="0-0-1-0" />
-                                </TreeNode>
-                            </TreeNode>
+                    <Col span="6">
+                        <Tree defaultExpandAll expandedKeys={keys} onSelect={this.handleCatalogTreeSelect.bind(this)}>
+                            {treeNodes}
                         </Tree>
                     </Col>
-                    <Col span="6">   {
+                    <Col span="18">   {
                         this.props.children
                     }</Col>
                 </Row>
+
             </div>
         )
     }
@@ -59,12 +68,14 @@ WebtopApp.contextTypes = {
 export default reduxUtility.connectComponent({
     component: WebtopApp,
     stateProps: [
+        'appState',
         'currentUser',
         'error',
-        'lang',
         'groups',
+        'lang',
     ],
     actionProps: [
+        'changeAppState',
         'clearError',
         'listGroupsRequest',
     ]
