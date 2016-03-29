@@ -1,5 +1,4 @@
 import * as groupApi from '../apis/groupApi';
-import * as webtopUtility from '../utilities/webtopUtility';
 
 export function listGroupsRequest(options) {
     return dispatch => {

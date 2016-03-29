@@ -1,29 +1,10 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-
 import {Link} from 'react-router';
-import {
-    Tree,
-    Col,
-    Row,
-} from 'antd';
+import { Tree, Col, Row} from 'antd';
 const TreeNode = Tree.TreeNode;
 class WebtopApp extends Component {
-    componentWillMount() {
-        const {children, currentUser, groups} = this.props;
-        const {history} = this.context;
-        if (!children) {
-            history.pushState(null, '/dashboard');
-            return;
-        }
 
-        if (!groups.count()) {
-            this.props.listGroupsRequest();
-        }
-    }
-    handleCatalogTreeSelect(key) {
-        this.props.changeAppState({catalogTreeCurrentNode : key});
-    }
     render() {
         const {groups,appState} = this.props;
         var keys = [];
@@ -41,23 +22,37 @@ class WebtopApp extends Component {
             return nodes;
         };
         const treeNodes = loop(groups);
-        
         return (
             <div>
-                {appState.catalogTreeCurrentNode}
                 <Row>
-                    <Col span="6">
+                    <Col span="4">
                         <Tree defaultExpandAll expandedKeys={keys} onSelect={this.handleCatalogTreeSelect.bind(this)}>
                             {treeNodes}
                         </Tree>
                     </Col>
-                    <Col span="18">   {
+                    <Col span="20">   {
                         this.props.children
                     }</Col>
                 </Row>
 
             </div>
         )
+    }
+
+    componentWillMount() {
+        const {children, currentUser, groups} = this.props;
+        const {history} = this.context;
+        if (!children) {
+            history.pushState(null, '/dashboard');
+            return;
+        }
+
+        if (!groups.count()) {
+            this.props.listGroupsRequest();
+        }
+    }
+    handleCatalogTreeSelect(key) {
+        this.props.changeAppState({catalogTreeCurrentNode : key});
     }
 }
 

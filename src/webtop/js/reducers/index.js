@@ -1,5 +1,8 @@
 import * as reducerUtility from '../utilities/reducerUtility';
 
+import appStateHandlers from './appStateHandlers';
+export const appState = reducerUtility.createReducer({}, appStateHandlers);
+
 import currentUserHandlers from './currentUserHandlers';
 export const currentUser = reducerUtility.createReducer(null, currentUserHandlers);
 
@@ -12,7 +15,7 @@ export const groups = reducerUtility.createDataTableReducer(groupHandlers);
 import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
 
-import appStateHandlers from './appStateHandlers';
-export const appState = reducerUtility.createReducer({}, appStateHandlers);
+import regionHandlers from './regionHandlers';
+export const listRegionFeatures = reducerUtility.createDataTableReducer(regionHandlers);
 
 export * from './langReducer';
