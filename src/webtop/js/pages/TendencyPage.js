@@ -9,7 +9,6 @@ const TreeNode = Tree.TreeNode;
 class TendencyPage extends Component {
     render() {
         const {currentUser, listRegionFeatures, appState, groups} = this.props;
-
         const loop = listRegionFeatures => {
             console.log(listRegionFeatures.count());
             if (!listRegionFeatures || !listRegionFeatures.count()) {
@@ -70,21 +69,7 @@ class TendencyPage extends Component {
             if (node && node.split('-').length > 0 && (node.split('-')[0] == 'region' || node.split('-')[0] == 'part')) {
                 let type = node.split('-')[0];
                 let id = node.split('-')[1];
-                this.props.listFeaturesByRegionIdRequest(type, id);
-            }
-        }
-    }
-
-    componentWillMount() {
-        const {currentUser, listRegionFeatures, appState} = this.props;
-        if (appState != null && appState.catalogTreeCurrentNode != null) {
-            var node = appState.catalogTreeCurrentNode.toString();
-            if (!listRegionFeatures.count() && node) {
-                if (node && node.split('-').length > 0 && (node.split('-')[0] == 'region' || node.split('-')[0] == 'part')) {
-                    let type = node.split('-')[0];
-                    let id = node.split('-')[1];
-                    this.props.listFeaturesByRegionIdRequest(type, id);
-                }
+                this.props.listRegionFeaturesRequest(type, id);
             }
         }
     }
@@ -107,6 +92,6 @@ export default reduxUtility.connectComponent({
         'changeAppState',
         'clearError',
         'listGroupsRequest',
-        'listFeaturesByRegionIdRequest',
+        'listRegionFeaturesRequest',
     ]
 });

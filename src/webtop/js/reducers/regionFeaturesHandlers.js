@@ -4,7 +4,7 @@
 import DataTable from '../utilities/DataTable';
 
 const handlers = {
-    listFeaturesByRegionIdSuccess(state, action) {
+    listRegionFeaturesSuccess(state, action) {
         return new DataTable(action.listRegionFeatures);
     },
 };

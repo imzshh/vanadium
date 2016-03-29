@@ -11,4 +11,4 @@ exportModule(require('./accountActions'));
 exportModule(require('./appStateActions'));
 exportModule(require('./errorActions'));
 exportModule(require('./groupActions'));
-exportModule(require('./regionActions'));
+exportModule(require('./regionFeaturesActions'));

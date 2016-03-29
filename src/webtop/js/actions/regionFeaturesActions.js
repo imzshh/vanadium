@@ -1,9 +1,9 @@
 /**
  * Created by jianglei on 2016/3/29.
  */
-import * as regionApi from '../apis/regionApi';
+import * as regionApi from '../apis/regionFeaturesApi';
 
-export function listFeaturesByRegionIdRequest(type = 'region', id = 0) {
+export function listRegionFeaturesRequest(type = 'region', id = 0) {
     return dispatch => {
         regionApi.listRegionFeatures(type, id).then(({response, body}) => {
             const err = body.error;
@@ -15,7 +15,7 @@ export function listFeaturesByRegionIdRequest(type = 'region', id = 0) {
                 return;
             }
             dispatch({
-                type: 'listRegionsAndPointsSuccess',
+                type: 'listRegionFeaturesSuccess',
                 regionFeatures: body.listRegionFeatures
             });
         });
