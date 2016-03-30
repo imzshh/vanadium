@@ -12,3 +12,4 @@ exportModule(require('./appStateActions'));
 exportModule(require('./errorActions'));
 exportModule(require('./groupActions'));
 exportModule(require('./regionFeaturesActions'));
+exportModule(require('./tendencyMetricsActions'));
