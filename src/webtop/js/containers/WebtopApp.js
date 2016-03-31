@@ -4,7 +4,6 @@ import {Link} from 'react-router';
 import { Tree, Col, Row} from 'antd';
 const TreeNode = Tree.TreeNode;
 class WebtopApp extends Component {
-
     render() {
         const {groups,appState} = this.props;
         var keys = [];

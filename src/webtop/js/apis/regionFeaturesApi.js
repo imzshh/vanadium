@@ -12,7 +12,7 @@ export function listRegionFeatures(type, id) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    regionFeatures: []
+                    listRegionFeatures: []
                 }
             });
         });

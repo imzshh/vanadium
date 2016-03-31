@@ -18,7 +18,7 @@ export const models = reducerUtility.createDataTableReducer(modelHandlers);
 import regionFeaturesHandlers from './regionFeaturesHandlers';
 export const regionFeatures = reducerUtility.createDataTableReducer(regionFeaturesHandlers);
 
-import tendencyFeaturesHandlers from './tendencyMetricsHandlers';
-export const tendencyFeatures = reducerUtility.createDataTableReducer(tendencyFeaturesHandlers);
+import tendencyMetricsHandlers from './tendencyMetricsHandlers';
+export const tendencyMetrics = reducerUtility.createDataTableReducer(tendencyMetricsHandlers);
 
 export * from './langReducer';

@@ -1,7 +1,7 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts'
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Row, Col, Collapse, Form, Input, DatePicker, Tree, Button, InputNumber, Radio} from 'antd';
+import {Row, Col, Collapse, Form, Input, DatePicker, Tree, Button, InputNumber, Radio, Table, Icon} from 'antd';
 const Panel = Collapse.Panel;
 const FormItem = Form.Item;
 const RangePicker = DatePicker.RangePicker;
@@ -10,7 +10,7 @@ const RadioGroup = Radio.Group;
 
 class TendencyPage extends Component {
     render() {
-        const {currentUser, regionFeatures, appState, groups} = this.props;
+        const {currentUser, regionFeatures, appState, groups, tendencyMetrics} = this.props;
         var treeNodes = [], keys = [];
         regionFeatures.forEach(regionFeature => {
             const regionId = regionFeature.get('region').get('id');
@@ -25,6 +25,8 @@ class TendencyPage extends Component {
             keys.push(key);
             treeNodes.push(<TreeNode title={regionname} key={key}>{featureNodes}</TreeNode>);
         });
+
+
         return (
             <div>
                 <Row>
@@ -33,18 +35,24 @@ class TendencyPage extends Component {
                             <Panel header='选择样本' key='1'>
                                 <Form horizontal>
                                     <FormItem label='选择时间：' labelCol={{ span: 6 }}>
-                                        <RangePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 150 }}/>
+                                        <RangePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 190 }}
+                                                     defaultValue={[this.timeFrom,this.timeTo]}
+                                                     onChange={this.handleDateChanged.bind(this)}/>
                                     </FormItem>
                                     <FormItem label='车身号：' labelCol={{ span: 6 }}>
-                                        <Input placeholder="车身号" style={{ width: 150 }}/>
+                                        <Input placeholder="车身号" style={{ width: 150 }} defaultValue={this.num}/>
                                         <Button type="primary">...</Button>
                                     </FormItem>
                                     <FormItem label='最近：' labelCol={{ span: 6 }}>
-                                        <InputNumber min={1} max={100} defaultValue={50}/>个样本
+                                        <InputNumber min={1} max={100}
+                                                     defaultValue={50}
+                                                     value={this.limit}
+                                                     onChange={this.handleNumChanged.bind(this)}/>个样本
                                     </FormItem>
                                     <Row>
                                         <Col span="6" offset="6">
-                                            <Button type="primary" style={{ width: 150 }}>查询</Button>
+                                            <Button type="primary" style={{ width: 150 }}
+                                                    onclick={this.handleDataQuery.bind(this)}>查询</Button>
                                         </Col>
                                     </Row>
                                 </Form>
@@ -94,28 +102,89 @@ class TendencyPage extends Component {
                                 <div ref="container" style={{height:600}}>abc</div>
                             </Col>
                         </Row>
-                        <Row></Row>
+                        <Row>
+                            <Col>
+                            </Col>
+                        </Row>
                     </Col>
                 </Row>
             </div>
         )
     }
 
-    componentDidMount() {
+    handleDataQuery() {
+        const appState = this.props.appState;
+        let node = appState.featureCurrentNode.toString();
+        if (node && node.split('-').length > 0 && (node.split('-')[0] == 'feature')) {
+            let type = node.split('-')[0];
+            let id = node.split('-')[1];
+            var options = {
+                dimensionId: id,
+                timeFrom: this.timeFrom.toDateString(),
+                timeTo: this.timeTo.toDateString(),
+                limit: this.limit
+            };
+            this.props.listTendencyMetricsReqeuest(options);
+        }
+    }
+
+    handleNumChanged(limit) {
+        this.limit = limit;
+    }
+
+    handleDateChanged([timeForm,timeTo]) {
+        this.timeTo = timeTo;
+        this.timeFrom = timeForm;
+    }
+
+    constructor() {
+        super();
+        this.timeFrom = new Date();
+        this.timeTo = new Date();
+        this.limit = 50;
+        this.num = null;
+    }
+
+    componentDidUpdate(prevProps, prevState) {
+        const {tendencyMetrics} = prevProps;
         var myChart = echarts.init(this.refs.container);
-        myChart.setOption({
-            title: {text: 'ECharts 入门示例'},
-            tooltip: {},
-            xAxis: {
-                data: ["衬衫", "羊毛衫", "雪纺衫", "裤子", "高跟鞋", "袜子"]
-            },
-            yAxis: {},
-            series: [{
-                name: '销量',
-                type: 'bar',
-                data: [5, 20, 36, 10, 10, 20]
-            }]
+        var xAxis = [], yAxis = [];
+        tendencyMetrics.forEach(metric=> {
+            console.log(metric);
+            xAxis.push(metric.get('dimensionId'));
+            yAxis.push(metric.get('value'));
         });
+        console.log(xAxis);
+        console.log(yAxis);
+        const option = {
+            tooltip: {
+                trigger: 'axis'
+            },
+            grid: {
+                left: '0%',
+                right: '0%',
+                bottom: '0%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: []
+            },
+            yAxis: {
+                type: 'value'
+            },
+            series: [
+                {
+                    name: '',
+                    type: 'line',
+                    stack: '总量',
+                    data: yAxis
+                }
+            ]
+        };
+
+        myChart.setOption(option);
     }
 
     handleFeatureSelect(key) {
@@ -125,7 +194,7 @@ class TendencyPage extends Component {
     componentWillReceiveProps(newProps) {
         const newAppState = newProps.appState;
         const oldAppState = this.props.appState;
-        if (newAppState.catalogTreeCurrentNode != oldAppState.catalogTreeCurrentNode) {
+        if (newAppState.catalogTreeCurrentNode && newAppState.catalogTreeCurrentNode != oldAppState.catalogTreeCurrentNode) {
             let node = newAppState.catalogTreeCurrentNode.toString();
             if (node && node.split('-').length > 0 && (node.split('-')[0] == 'region' || node.split('-')[0] == 'part')) {
                 let type = node.split('-')[0];
@@ -133,12 +202,17 @@ class TendencyPage extends Component {
                 this.props.listRegionFeaturesRequest(type, id);
             }
         }
-        if (newAppState.featureCurrentNode != oldAppState.featureCurrentNode) {
+        if (newAppState.featureCurrentNode && newAppState.featureCurrentNode != oldAppState.featureCurrentNode) {
             let node = newAppState.featureCurrentNode.toString();
             if (node && node.split('-').length > 0 && (node.split('-')[0] == 'feature')) {
                 let type = node.split('-')[0];
                 let id = node.split('-')[1];
-                var options = {dimensionId: id, timeFrom: null, timeTo: null, limit: null};
+                var options = {
+                    dimensionId: id,
+                    timeFrom: this.timeFrom.toDateString(),
+                    timeTo: this.timeTo.toDateString(),
+                    limit: this.limit
+                };
                 this.props.listTendencyMetricsReqeuest(options);
             }
         }

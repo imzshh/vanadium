@@ -12,7 +12,7 @@ export function listTendencyMetrics(options) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    tendencyMetrics: []
+                    metrics: []
                 }
             });
         });

@@ -15,8 +15,8 @@ export function listTendencyMetricsReqeuest(options) {
                 return;
             }
             dispatch({
-                type: 'listTendencyFeaturesSuccess',
-                tendencyMetrics: body.tendencyMetrics
+                type: 'listTendencyMetricsSuccess',
+                tendencyMetrics: body.metrics
             });
         });
     };
