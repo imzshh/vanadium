@@ -16,7 +16,7 @@ export function listTendencyMetricsReqeuest(options) {
             }
             dispatch({
                 type: 'listTendencyMetricsSuccess',
-                tendencyMetrics: body.metrics
+                tendencyMetrics: [body.metrics, body.statistics]
             });
         });
     };

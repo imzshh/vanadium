@@ -2,6 +2,9 @@ import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts'
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Row, Col, Collapse, Form, Input, DatePicker, Tree, Button, InputNumber, Radio, Table, Icon} from 'antd';
+import TendencyMetricChartPage from '../components/tendencyMetricsChart';
+import TendencyMetricGridPage from '../components/tendencyMetricsGrid';
+
 const Panel = Collapse.Panel;
 const FormItem = Form.Item;
 const RangePicker = DatePicker.RangePicker;
@@ -25,8 +28,11 @@ class TendencyPage extends Component {
             keys.push(key);
             treeNodes.push(<TreeNode title={regionname} key={key}>{featureNodes}</TreeNode>);
         });
-
-
+        var metrics = [], statistics = [];
+        if (tendencyMetrics && tendencyMetrics.length) {
+            metrics = tendencyMetrics[0];
+            statistics = tendencyMetrics[1];
+        }
         return (
             <div>
                 <Row>
@@ -94,16 +100,19 @@ class TendencyPage extends Component {
                                 </Col>
                             </Form>
                             <Col span="6">
-                                <Button type="primary">导出</Button><Button type="primary">发起流程</Button>
+                                <Button type="primary">导出</Button>
                             </Col>
                         </Row>
                         <Row>
                             <Col span="24">
-                                <div ref="container" style={{height:600}}>abc</div>
+                                <TendencyMetricChartPage
+                                    metrics={metrics}></TendencyMetricChartPage>
                             </Col>
                         </Row>
                         <Row>
-                            <Col>
+                            <Col span="24">
+                                <TendencyMetricGridPage
+                                    statistics={statistics}></TendencyMetricGridPage>
                             </Col>
                         </Row>
                     </Col>
@@ -139,52 +148,10 @@ class TendencyPage extends Component {
 
     constructor() {
         super();
-        this.timeFrom = new Date();
-        this.timeTo = new Date();
+        this.timeFrom = new Date('2013/3/1');
+        this.timeTo = new Date('2015/2/1');
         this.limit = 50;
         this.num = null;
-    }
-
-    componentDidUpdate(prevProps, prevState) {
-        const {tendencyMetrics} = prevProps;
-        var myChart = echarts.init(this.refs.container);
-        var xAxis = [], yAxis = [];
-        tendencyMetrics.forEach(metric=> {
-            console.log(metric);
-            xAxis.push(metric.get('dimensionId'));
-            yAxis.push(metric.get('value'));
-        });
-        console.log(xAxis);
-        console.log(yAxis);
-        const option = {
-            tooltip: {
-                trigger: 'axis'
-            },
-            grid: {
-                left: '0%',
-                right: '0%',
-                bottom: '0%',
-                containLabel: true
-            },
-            xAxis: {
-                type: 'category',
-                boundaryGap: false,
-                data: []
-            },
-            yAxis: {
-                type: 'value'
-            },
-            series: [
-                {
-                    name: '',
-                    type: 'line',
-                    stack: '总量',
-                    data: yAxis
-                }
-            ]
-        };
-
-        myChart.setOption(option);
     }
 
     handleFeatureSelect(key) {
@@ -217,9 +184,8 @@ class TendencyPage extends Component {
             }
         }
     }
-
-
 }
+
 TendencyPage.contextTypes = {
     history: PropTypes.object.isRequired
 };

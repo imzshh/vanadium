@@ -12,7 +12,8 @@ export function listTendencyMetrics(options) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    metrics: []
+                    metrics: [],
+                    statistics: []
                 }
             });
         });
