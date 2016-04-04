@@ -1,7 +1,21 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts'
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Row, Col, Collapse, Form, Input, DatePicker, Tree, Button, InputNumber, Radio, Table, Icon} from 'antd';
+import {
+    Row,
+    Col,
+    Collapse,
+    Form,
+    Input,
+    DatePicker,
+    Tree,
+    Button,
+    InputNumber,
+    Radio,
+    Table,
+    Icon,
+    Checkbox
+} from 'antd';
 import TendencyMetricChartPage from '../components/tendencyMetricsChart';
 import TendencyMetricGridPage from '../components/tendencyMetricsGrid';
 
@@ -25,8 +39,8 @@ class TendencyPage extends Component {
                                             key={'feature-' + feature.get('id')}></TreeNode>);
             });
             const key = 'region-' + regionId;
-            keys.push(key);
             treeNodes.push(<TreeNode title={regionname} key={key}>{featureNodes}</TreeNode>);
+            keys.push(key);
         });
         var metrics = [], statistics = [];
         if (tendencyMetrics && tendencyMetrics.length) {
@@ -34,7 +48,7 @@ class TendencyPage extends Component {
             statistics = tendencyMetrics[1];
         }
         return (
-            <div>
+            <div >
                 <Row>
                     <Col span="6">
                         <Collapse defaultActiveKey={['1','2']}>
@@ -74,28 +88,30 @@ class TendencyPage extends Component {
                     <Col span="18">
                         <Row>
                             <Form>
-                                <Col span="6">
+                                <Col span="6">{this.showType}
                                     <FormItem label="图表类型">
-                                        <RadioGroup>
-                                            <Radio key="a">折线图</Radio>
-                                            <Radio key="b">柱状图</Radio>
+                                        <RadioGroup value={this.state.chartType}
+                                                    onChange={this.handleChartTypeChanged.bind(this)}>
+                                            <Radio key="line" value='line'>折线图</Radio>
+                                            <Radio key="bar" value='bar'>柱状图</Radio>
                                         </RadioGroup>
                                     </FormItem>
                                 </Col>
                                 <Col span="6">
                                     <FormItem label="显示值">
-                                        <RadioGroup>
-                                            <Radio key="a">偏差值</Radio>
-                                            <Radio key="b">实测值</Radio>
+                                        <RadioGroup value={this.state.valueType}
+                                                    onChange={this.handleValueTypeChanged.bind(this)}>
+                                            <Radio key="a" value='deviation'>偏差值</Radio>
+                                            <Radio key="b" value='measured'>实测值</Radio>
                                         </RadioGroup>
                                     </FormItem>
                                 </Col>
                                 <Col span="6">
                                     <FormItem label="其他">
-                                        <RadioGroup>
-                                            <Radio key="a">折线图</Radio>
-                                            <Radio key="b">柱状图</Radio>
-                                        </RadioGroup>
+                                        <label>
+                                            <Checkbox defaultChecked={this.state.showNullValue}
+                                                      onChange={this.handleShowNullValueChanged.bind(this)}/> 是否显示空值样本
+                                        </label>
                                     </FormItem>
                                 </Col>
                             </Form>
@@ -106,13 +122,14 @@ class TendencyPage extends Component {
                         <Row>
                             <Col span="24">
                                 <TendencyMetricChartPage
-                                    metrics={metrics}></TendencyMetricChartPage>
+                                    metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
+                                    showNullValue={this.state.showNullValue}></TendencyMetricChartPage>
                             </Col>
                         </Row>
                         <Row>
                             <Col span="24">
                                 <TendencyMetricGridPage
-                                    statistics={statistics}></TendencyMetricGridPage>
+                                    statistics={statistics} valueType={this.state.valueType}></TendencyMetricGridPage>
                             </Col>
                         </Row>
                     </Col>
@@ -146,12 +163,29 @@ class TendencyPage extends Component {
         this.timeFrom = timeForm;
     }
 
+    handleChartTypeChanged(e) {
+        this.setState({chartType: e.target.value});
+    }
+
+    handleValueTypeChanged(e) {
+        this.setState({valueType: e.target.value});
+    }
+
+    handleShowNullValueChanged(e) {
+        this.setState({showNullValue: e.target.value});
+    }
+
     constructor() {
         super();
         this.timeFrom = new Date('2013/3/1');
         this.timeTo = new Date('2015/2/1');
         this.limit = 50;
         this.num = null;
+        this.state = {
+            chartType: 'line',
+            showNullValue: false,
+            valueType: 'deviation'
+        };
     }
 
     handleFeatureSelect(key) {

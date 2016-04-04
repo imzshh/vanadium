@@ -9,12 +9,15 @@ class TendencyMetricChartPage extends Component {
     }
 
     componentDidUpdate() {
-        const {metrics} = this.props;
+        const {metrics, chartType, valueType, showNullValue} = this.props;
         const myChart = echarts.init(this.refs.container);
         var yAxis = [];
         metrics.forEach(metric=> {
-            if (metric && metric.value) {
+            if (valueType == 'measured' && metric && metric.value) {
                 yAxis.push(metric.value)
+            }
+            if (valueType == 'deviation' && metric && metric.deviation) {
+                yAxis.push(metric.deviation)
             }
         });
         const option = {
@@ -23,9 +26,6 @@ class TendencyMetricChartPage extends Component {
                 formatter: '{a}'
             },
             grid: {
-                left: '0%',
-                right: '0%',
-                bottom: '0%',
                 containLabel: true
             },
             xAxis: {
@@ -40,7 +40,7 @@ class TendencyMetricChartPage extends Component {
             series: [
                 {
                     name: '趋势图',
-                    type: 'line',
+                    type: chartType,
                     stack: '总量',
                     data: yAxis
                 }
