@@ -9,21 +9,143 @@ class TendencyMetricChartPage extends Component {
     }
 
     componentDidUpdate() {
-        const {metrics, chartType, valueType, showNullValue} = this.props;
+        const {metrics, chartType, valueType, showNullValue, lang} = this.props;
         const myChart = echarts.init(this.refs.container);
         var yAxis = [];
         metrics.forEach(metric=> {
-            if (valueType == 'measured' && metric && metric.value) {
-                yAxis.push(metric.value)
+            let isTrendSet = Boolean(metric.trendUpper && metric.trendLower),
+                isSpecSet = Boolean(metric.specUpper && metric.specLower),
+                isRejectSet = Boolean(metric.rejectUpper && metric.rejectLower);
+
+            var barColor = 'red', value = metric.deviation;
+            if (isTrendSet && !isSpecSet && !isRejectSet) {
+                if (metric.trendLower <= value && value <= metric.trendUpper) {
+                    barColor = 'green';
+                }
             }
-            if (valueType == 'deviation' && metric && metric.deviation) {
-                yAxis.push(metric.deviation)
+            if (!isTrendSet && isSpecSet && !isRejectSet) {
+                if (metric.specLower <= value && value <= metric.specUpper) {
+                    barColor = 'green';
+                }
+            }
+            if (!isTrendSet && !isSpecSet && isRejectSet) {
+                if (metric.rejectLower <= value && value <= metric.rejectUpper) {
+                    barColor = 'green';
+                }
+                else {
+                    barColor = 'fuchsia';
+                }
+            }
+            if (isTrendSet && isSpecSet && !isRejectSet) {
+                if (metric.specLower < metric.trendLower && metric.specUpper > metric.trendUpper) {
+                    if (metric.trendLower <= value && value <= metric.trendUpper) {
+                        barColor = 'green';
+                    }
+                    else if (metric.specLower <= value && value <= metric.specUpper) {
+                        barColor = 'yellow';
+                    }
+                }
+                else {
+                    if (metric.specLower <= value && value <= metric.specUpper) {
+                        barColor = 'green';
+                    }
+                    else if (metric.trendLower <= value && value <= metric.trendUpper) {
+                        barColor = 'yellow';
+                    }
+                }
+            }
+            if (isTrendSet && !isSpecSet && isRejectSet) {
+                if (metric.trendLower <= value && value <= metric.trendUpper) {
+                    barColor = 'green';
+                }
+                else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
+                    barColor = 'red';
+                }
+                else {
+                    barColor = 'fuchsia';
+                }
+            }
+            if (!isTrendSet && isSpecSet && isRejectSet) {
+                if (metric.specLower <= value && value <= metric.specUpper) {
+                    barColor = 'green';
+                }
+                else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
+                    barColor = 'red';
+                }
+                else {
+                    barColor = 'fuchsia';
+                }
+            }
+            if (isTrendSet && isSpecSet && isRejectSet) {
+                if (metric.specLower < metric.trendLower && metric.specUpper > metric.trendUpper) {
+                    if (metric.trendLower <= value && value <= metric.trendUpper) {
+                        barColor = 'green';
+                    }
+                    else if (metric.specLower <= value && value <= metric.specUpper) {
+                        barColor = 'yellow';
+                    }
+                    else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
+                        barColor = 'red';
+                    }
+                    else {
+                        barColor = 'fuchsia';
+                    }
+                }
+                else {
+                    if (metric.specLower <= value && value <= metric.specUpper) {
+                        barColor = 'green';
+                    }
+                    else if (metric.trendLower <= value && value <= metric.trendUpper) {
+                        barColor = 'yellow';
+                    }
+                    else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
+                        barColor = 'red';
+                    }
+                    else {
+                        barColor = 'fuchsia';
+                    }
+                }
+            }
+
+            if (valueType == 'measured' && ((metric && metric.value) || showNullValue)) {
+                yAxis.push({
+                    value: metric.value, itemStyle: {
+                        normal: {
+                            color: barColor,
+                        }
+                    },
+                    metric: metric,
+                })
+            }
+            if (valueType == 'deviation' && ((metric && metric.deviation) || showNullValue)) {
+                yAxis.push({
+                    value: metric.deviation,
+                    itemStyle: {
+                        normal: {
+                            color: barColor,
+                        }
+                    },
+                    metric: metric,
+                })
             }
         });
+
         const option = {
             tooltip: {
                 trigger: 'axis',
-                formatter: '{a}'
+                formatter: function (params, ticket, callback) {
+                    let code = params[0].data.metric.code,
+                        time = params[0].data.metric.time,
+                        ut = params[0].data.metric.trendUpper,
+                        lt = params[0].data.metric.trendLower,
+                        us = params[0].data.metric.specUpper,
+                        ls = params[0].data.metric.specLower,
+                        ur = params[0].data.metric.rejectUpper,
+                        lr = params[0].data.metric.rejectLower,
+                        value = params[0].data.metric.value,
+                        deviation = params[0].data.metric.deviation;
+                    return `${code}-${time.toString()}<br/>value:${value}<br/>deviation:${deviation}<br/>ut:${ut}<br/>lt:${lt}<br/>us:${us}<br/>ls:${ls}<br/>ur:${ur}<br/>lr:${lr}<br/>`;
+                }
             },
             grid: {
                 containLabel: true

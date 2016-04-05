@@ -13,6 +13,7 @@ import {
 import configureStore from './store/configureStore';
 import WebtopApp from './containers/WebtopApp';
 import TendencyPage from './pages/TendencyPage';
+import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
@@ -23,11 +24,12 @@ class Root extends Component {
             <Provider store={this.props.store}>
                 <Router>
                     <Route path="/" component={WebtopApp}>
-                        <Route path="/tendency" component={TendencyPage} />
+                        <Route path="/tendency" component={TendencyPage}/>
+                        <Route path="/cpPpReport" component={CpPpReportPage}/>
                     </Route>
-                    <Route path="/dashboard" component={DashboardPage} />
-                    <Route path="/signin" component={SigninPage} />
-                    <Route path="/signout" component={SignoutPage} />
+                    <Route path="/dashboard" component={DashboardPage}/>
+                    <Route path="/signin" component={SigninPage}/>
+                    <Route path="/signout" component={SignoutPage}/>
                 </Router>
             </Provider>
         )
@@ -40,7 +42,7 @@ function run() {
     }
 
     const store = configureStore(initState || {});
-    let rootInstance = ReactDOM.render(<Root store={store} />, document.getElementById('app_container'));
+    let rootInstance = ReactDOM.render(<Root store={store}/>, document.getElementById('app_container'));
 
 
     if (__DEV__) {

@@ -6,30 +6,30 @@ import {Table, Icon} from 'antd';
 
 class TendencyMetricGridPage extends Component {
     render() {
-        const {statistics, valueType} = this.props;
+        const {statistics, valueType, lang} = this.props;
+        console.log(statistics);
         let rowData = {key: 1};
         Object.assign(rowData, ...statistics);
-        console.log(valueType);
         var columns = [];
         if (valueType == 'measured') {
-            columns = this.getMeasuredColumns();
+            columns = this.getMeasuredColumns(lang);
         } else {
-            columns = this.getDeviationColumns();
+            columns = this.getDeviationColumns(lang);
         }
         return <Table columns={columns} dataSource={[rowData]} pagination={false}></Table>
     }
 
-    getMeasuredColumns() {
+    getMeasuredColumns(lang) {
         return [{
-            title: '测点名称',
+            title: lang.pointName,
             dataIndex: 'name',
             key: 'name',
         }, {
-            title: '样本数 ',
+            title: lang.samplesCount,
             dataIndex: 'samplesCount',
             key: 'samplesCount',
         }, {
-            title: '均值',
+            title: lang.average,
             dataIndex: 'measuredAverage',
             key: 'measuredAverage',
         }, {
@@ -57,35 +57,35 @@ class TendencyMetricGridPage extends Component {
             dataIndex: 'measuredPPK',
             key: 'measuredPPK',
         }, {
-            title: '最小值',
+            title: lang.minimum,
             dataIndex: 'measuredMinimum',
             key: 'measuredMinimum',
         }, {
-            title: '最大值',
+            title: lang.maximum,
             dataIndex: 'measuredMaximum',
             key: 'measuredMaximum',
         }, {
-            title: '极差',
-            dataIndex: 'range',
-            key: 'range',
+            title: lang.range,
+            dataIndex: 'measuredRange',
+            key: 'measuredRange',
         }, {
-            title: '合格率',
+            title: lang.percentageOfPass,
             dataIndex: 'measuredPercentageOfPass',
             key: 'measuredPercentageOfPass',
         }];
     }
 
-    getDeviationColumns() {
+    getDeviationColumns(lang) {
         return [{
-            title: '测点名称',
+            title: lang.pointName,
             dataIndex: 'name',
             key: 'name',
         }, {
-            title: '样本数 ',
+            title: lang.samplesCount,
             dataIndex: 'samplesCount',
             key: 'samplesCount',
         }, {
-            title: '均值',
+            title: lang.average,
             dataIndex: 'average',
             key: 'average',
         }, {
@@ -113,19 +113,19 @@ class TendencyMetricGridPage extends Component {
             dataIndex: 'ppk',
             key: 'ppk',
         }, {
-            title: '最小值',
+            title: lang.minimum,
             dataIndex: 'minimum',
             key: 'minimum',
         }, {
-            title: '最大值',
+            title: lang.maximum,
             dataIndex: 'maximum',
             key: 'maximum',
         }, {
-            title: '极差',
+            title: lang.range,
             dataIndex: 'range',
             key: 'range',
         }, {
-            title: '合格率',
+            title: lang.percentageOfPass,
             dataIndex: 'percentageOfPass',
             key: 'percentageOfPass',
         }];

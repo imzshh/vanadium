@@ -27,7 +27,7 @@ const RadioGroup = Radio.Group;
 
 class TendencyPage extends Component {
     render() {
-        const {currentUser, regionFeatures, appState, groups, tendencyMetrics} = this.props;
+        const {currentUser, regionFeatures, appState, groups, tendencyMetrics, lang} = this.props;
         var treeNodes = [], keys = [];
         regionFeatures.forEach(regionFeature => {
             const regionId = regionFeature.get('region').get('id');
@@ -52,9 +52,9 @@ class TendencyPage extends Component {
                 <Row>
                     <Col span="6">
                         <Collapse defaultActiveKey={['1','2']}>
-                            <Panel header='选择样本' key='1'>
+                            <Panel header={lang.samplesSelect} key='1'>
                                 <Form horizontal>
-                                    <FormItem label='选择时间：' labelCol={{ span: 6 }}>
+                                    <FormItem label={lang.timeSelect} labelCol={{ span: 6 }}>
                                         <RangePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 190 }}
                                                      defaultValue={[this.timeFrom,this.timeTo]}
                                                      onChange={this.handleDateChanged.bind(this)}/>
@@ -63,21 +63,21 @@ class TendencyPage extends Component {
                                         <Input placeholder="车身号" style={{ width: 150 }} defaultValue={this.num}/>
                                         <Button type="primary">...</Button>
                                     </FormItem>
-                                    <FormItem label='最近：' labelCol={{ span: 6 }}>
+                                    <FormItem label={lang.samplesLast} labelCol={{ span: 6 }}>
                                         <InputNumber min={1} max={100}
                                                      defaultValue={50}
                                                      value={this.limit}
-                                                     onChange={this.handleNumChanged.bind(this)}/>个样本
+                                                     onChange={this.handleNumChanged.bind(this)}/>{lang.samplesEnd}
                                     </FormItem>
                                     <Row>
                                         <Col span="6" offset="6">
                                             <Button type="primary" style={{ width: 150 }}
-                                                    onclick={this.handleDataQuery.bind(this)}>查询</Button>
+                                                    onclick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
                                         </Col>
                                     </Row>
                                 </Form>
                             </Panel>
-                            <Panel header='选择测点' key='2'>
+                            <Panel header={lang.pointSelect} key='2'>
                                 <Tree defaultExpandAll expandedKeys={keys}
                                       onSelect={this.handleFeatureSelect.bind(this)}>
                                     {treeNodes}
@@ -89,34 +89,34 @@ class TendencyPage extends Component {
                         <Row>
                             <Form>
                                 <Col span="6">{this.showType}
-                                    <FormItem label="图表类型">
+                                    <FormItem label={lang.chartType}>
                                         <RadioGroup value={this.state.chartType}
                                                     onChange={this.handleChartTypeChanged.bind(this)}>
-                                            <Radio key="line" value='line'>折线图</Radio>
-                                            <Radio key="bar" value='bar'>柱状图</Radio>
+                                            <Radio key="line" value='line'>{lang.line}</Radio>
+                                            <Radio key="bar" value='bar'>{lang.bar}</Radio>
                                         </RadioGroup>
                                     </FormItem>
                                 </Col>
                                 <Col span="6">
-                                    <FormItem label="显示值">
+                                    <FormItem label={lang.showValue}>
                                         <RadioGroup value={this.state.valueType}
                                                     onChange={this.handleValueTypeChanged.bind(this)}>
-                                            <Radio key="a" value='deviation'>偏差值</Radio>
-                                            <Radio key="b" value='measured'>实测值</Radio>
+                                            <Radio key="a" value='deviation'>{lang.deviation}</Radio>
+                                            <Radio key="b" value='measured'>{lang.measured}</Radio>
                                         </RadioGroup>
                                     </FormItem>
                                 </Col>
                                 <Col span="6">
-                                    <FormItem label="其他">
+                                    <FormItem label={lang.others}>
                                         <label>
                                             <Checkbox defaultChecked={this.state.showNullValue}
-                                                      onChange={this.handleShowNullValueChanged.bind(this)}/> 是否显示空值样本
+                                                      onChange={this.handleShowNullValueChanged.bind(this)}/> {lang.showNullValue}
                                         </label>
                                     </FormItem>
                                 </Col>
                             </Form>
                             <Col span="6">
-                                <Button type="primary">导出</Button>
+                                <Button type="primary">{lang.export}</Button>
                             </Col>
                         </Row>
                         <Row>
@@ -129,7 +129,8 @@ class TendencyPage extends Component {
                         <Row>
                             <Col span="24">
                                 <TendencyMetricGridPage
-                                    statistics={statistics} valueType={this.state.valueType}></TendencyMetricGridPage>
+                                    statistics={statistics} valueType={this.state.valueType}
+                                    lang={lang}></TendencyMetricGridPage>
                             </Col>
                         </Row>
                     </Col>
@@ -172,7 +173,7 @@ class TendencyPage extends Component {
     }
 
     handleShowNullValueChanged(e) {
-        this.setState({showNullValue: e.target.value});
+        this.setState({showNullValue: e.target.checked});
     }
 
     constructor() {
