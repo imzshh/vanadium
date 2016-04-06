@@ -165,7 +165,13 @@ class TendencyMetricChartPage extends Component {
                     type: chartType,
                     stack: '总量',
                     data: yAxis
-                }
+                },
+                {
+                    name: '邮件营销',
+                    type: 'line',
+                    stack: '总量',
+                    data: []
+                },
             ]
         };
         myChart.setOption(option);

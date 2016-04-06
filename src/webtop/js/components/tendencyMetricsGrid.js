@@ -7,7 +7,6 @@ import {Table, Icon} from 'antd';
 class TendencyMetricGridPage extends Component {
     render() {
         const {statistics, valueType, lang} = this.props;
-        console.log(statistics);
         let rowData = {key: 1};
         Object.assign(rowData, ...statistics);
         var columns = [];

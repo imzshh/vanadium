@@ -84,3 +84,10 @@ var appServer = app.listen(port + 1, '0.0.0.0', function () {
     var port = address.port;
     console.log("Vanadium is listening at http://%s:%s", host, port);
 });
+
+process.on('uncaughtException', function (err) {
+    console.error("UncaughtException: ", {
+        message : err.message,
+        stack : err.stack
+    });
+});
