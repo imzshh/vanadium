@@ -13,3 +13,4 @@ exportModule(require('./errorActions'));
 exportModule(require('./groupActions'));
 exportModule(require('./regionFeaturesActions'));
 exportModule(require('./tendencyMetricsActions'));
+exportModule(require('./cpPpReportActions'));

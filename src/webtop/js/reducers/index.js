@@ -3,6 +3,9 @@ import * as reducerUtility from '../utilities/reducerUtility';
 import appStateHandlers from './appStateHandlers';
 export const appState = reducerUtility.createReducer({}, appStateHandlers);
 
+import cpPpReportsHandlers from './cpPpReportsHandlers';
+export const reportChartData = reducerUtility.createDataTableReducer(cpPpReportsHandlers);
+
 import currentUserHandlers from './currentUserHandlers';
 export const currentUser = reducerUtility.createReducer(null, currentUserHandlers);
 
@@ -20,5 +23,6 @@ export const regionFeatures = reducerUtility.createDataTableReducer(regionFeatur
 
 import tendencyMetricsHandlers from './tendencyMetricsHandlers';
 export const tendencyMetrics = reducerUtility.createDataTableReducer(tendencyMetricsHandlers);
+
 
 export * from './langReducer';

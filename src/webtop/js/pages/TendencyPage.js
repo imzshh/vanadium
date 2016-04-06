@@ -16,8 +16,8 @@ import {
     Icon,
     Checkbox
 } from 'antd';
-import TendencyMetricChartPage from '../components/tendencyMetricsChart';
-import TendencyMetricGridPage from '../components/tendencyMetricsGrid';
+import TendencyMetricChart from '../components/tendencyMetricsChart';
+import TendencyMetricGrid from '../components/tendencyMetricsGrid';
 
 const Panel = Collapse.Panel;
 const FormItem = Form.Item;
@@ -56,17 +56,17 @@ class TendencyPage extends Component {
                                 <Form horizontal>
                                     <FormItem label={lang.timeSelect} labelCol={{ span: 6 }}>
                                         <RangePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 190 }}
-                                                     defaultValue={[this.timeFrom,this.timeTo]}
+                                                     defaultValue={[this.state.timeFrom,this.state.timeTo]}
                                                      onChange={this.handleDateChanged.bind(this)}/>
                                     </FormItem>
                                     <FormItem label='车身号：' labelCol={{ span: 6 }}>
-                                        <Input placeholder="车身号" style={{ width: 150 }} defaultValue={this.num}/>
+                                        <Input placeholder="车身号" style={{ width: 150 }} defaultValue={this.state.num}/>
                                         <Button type="primary">...</Button>
                                     </FormItem>
                                     <FormItem label={lang.samplesLast} labelCol={{ span: 6 }}>
                                         <InputNumber min={1} max={100}
                                                      defaultValue={50}
-                                                     value={this.limit}
+                                                     value={this.state.limit}
                                                      onChange={this.handleNumChanged.bind(this)}/>{lang.samplesEnd}
                                     </FormItem>
                                     <Row>
@@ -121,16 +121,16 @@ class TendencyPage extends Component {
                         </Row>
                         <Row>
                             <Col span="24">
-                                <TendencyMetricChartPage
+                                <TendencyMetricChart
                                     metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
-                                    showNullValue={this.state.showNullValue}></TendencyMetricChartPage>
+                                    showNullValue={this.state.showNullValue}></TendencyMetricChart>
                             </Col>
                         </Row>
                         <Row>
                             <Col span="24">
-                                <TendencyMetricGridPage
+                                <TendencyMetricGrid
                                     statistics={statistics} valueType={this.state.valueType}
-                                    lang={lang}></TendencyMetricGridPage>
+                                    lang={lang}></TendencyMetricGrid>
                             </Col>
                         </Row>
                     </Col>
@@ -147,21 +147,21 @@ class TendencyPage extends Component {
             let id = node.split('-')[1];
             var options = {
                 dimensionId: id,
-                timeFrom: this.timeFrom.toDateString(),
-                timeTo: this.timeTo.toDateString(),
-                limit: this.limit
+                timeFrom: this.state.timeFrom.toDateString(),
+                timeTo: this.state.timeTo.toDateString(),
+                limit: this.state.limit
             };
             this.props.listTendencyMetricsReqeuest(options);
         }
     }
 
     handleNumChanged(limit) {
-        this.limit = limit;
+        this.setState({limit: limit});
     }
 
     handleDateChanged([timeForm,timeTo]) {
-        this.timeTo = timeTo;
-        this.timeFrom = timeForm;
+        this.setState({timeFrom: timeFrom});
+        this.setState({timeTo: timeTo});
     }
 
     handleChartTypeChanged(e) {
@@ -178,11 +178,11 @@ class TendencyPage extends Component {
 
     constructor() {
         super();
-        this.timeFrom = new Date('2013/3/1');
-        this.timeTo = new Date('2015/2/1');
-        this.limit = 50;
         this.num = null;
         this.state = {
+            timeFrom: new Date('2013/3/1'),
+            timeTo: new Date('2015/2/1'),
+            limit: 50,
             chartType: 'line',
             showNullValue: false,
             valueType: 'deviation'
@@ -211,9 +211,9 @@ class TendencyPage extends Component {
                 let id = node.split('-')[1];
                 var options = {
                     dimensionId: id,
-                    timeFrom: this.timeFrom.toDateString(),
-                    timeTo: this.timeTo.toDateString(),
-                    limit: this.limit
+                    timeFrom: this.state.timeFrom.toDateString(),
+                    timeTo: this.state.timeTo.toDateString(),
+                    limit: this.state.limit
                 };
                 this.props.listTendencyMetricsReqeuest(options);
             }

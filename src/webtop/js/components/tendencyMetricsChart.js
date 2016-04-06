@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts'
-class TendencyMetricChartPage extends Component {
+class TendencyMetricChart extends Component {
     render() {
         return <div ref="container" style={{height:300}}></div>
     }
@@ -177,4 +177,4 @@ class TendencyMetricChartPage extends Component {
         myChart.setOption(option);
     }
 }
-module.exports = TendencyMetricChartPage;
+module.exports = TendencyMetricChart;

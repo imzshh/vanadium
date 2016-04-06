@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import {Table, Icon} from 'antd';
 
-class TendencyMetricGridPage extends Component {
+class TendencyMetricGrid extends Component {
     render() {
         const {statistics, valueType, lang} = this.props;
         let rowData = {key: 1};
@@ -130,4 +130,4 @@ class TendencyMetricGridPage extends Component {
         }];
     }
 }
-module.exports = TendencyMetricGridPage;
+module.exports = TendencyMetricGrid;
