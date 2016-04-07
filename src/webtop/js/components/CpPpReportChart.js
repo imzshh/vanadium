@@ -6,21 +6,92 @@ import echarts, {line, bar} from 'echarts'
 
 class CpPpReportChart extends Component {
     render() {
-        return <div ref="container" style={{height:300}}></div>
+        return <div ref="container" style={{height:600}}></div>
     }
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
+        const {reportChartData, reportIndexes, displayType} =this.props;
+        let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], barName;
+        if (reportIndexes == 0) {
+            barName = 'CP';
+        } else if (reportIndexes == 1) {
+            barName = 'CPK';
+        } else if (reportIndexes == 2) {
+            barName = 'PP';
+        } else if (reportIndexes == 3) {
+            barName = 'PPK';
+        }
+        reportChartData.forEach(row=> {
+            let isShowGreenLabel = true, isShowYellowLabel = true, isShowRedLabel = true, valueGreen = row.valueGreen,
+                valueYellow = row.valueYellow, valueRed = row.valueRed, total = valueGreen + valueYellow + valueRed, lableFormatter;
 
+            if (row.valueGreen == '0') {
+                isShowGreenLabel = false;
+            }
+            if (row.valueYellow == '0') {
+                isShowYellowLabel = false;
+            }
+            if (row.valueRed == '0') {
+                isShowRedLabel = false;
+            }
+
+            if (displayType == '1' && total != 0) {
+                valueGreen = (valueGreen * 100 / total).toFixed(2);
+                valueYellow = (valueYellow * 100 / total).toFixed(2);
+                valueRed = (valueRed * 100 / total).toFixed(2);
+                lableFormatter = '{c}%';
+            } else if (displayType == '1' && total == 0) {
+                valueGreen = 0;
+                valueYellow = 0;
+                valueRed = 0;
+                lableFormatter = '';
+            } else {
+                lableFormatter = '{c}';
+            }
+
+            xAxis.push(row.name);
+            yAxisGreen.push({
+                value: valueGreen, label: {
+                    normal: {
+                        show: isShowGreenLabel,
+                        textStyle: {
+                            color: '#330033'
+                        },
+                        formatter: lableFormatter,
+                    }
+                }
+            })
+            ;
+            yAxisYellow.push({
+                value: valueYellow, label: {
+                    normal: {
+                        show: isShowYellowLabel,
+                        textStyle: {
+                            color: '#330033'
+                        },
+                        formatter: lableFormatter,
+                    }
+                }
+            });
+            yAxisRed.push({
+                value: valueRed, label: {
+                    normal: {
+                        show: isShowRedLabel,
+                        textStyle: {
+                            color: '#330033'
+                        },
+                        formatter: lableFormatter,
+                    }
+                }
+            });
+        });
         const option = {
             tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                    type: 'shadow'
-                }
+                trigger: 'axis'
             },
             legend: {
-                data: ['直接访问', '邮件营销', '联盟广告', '视频广告', '搜索引擎', '百度', '谷歌', '必应', '其他']
+                data: [barName + '<1', '1<=' + barName + '<1.33', barName + '>=1.33']
             },
             grid: {
                 left: '3%',
@@ -31,7 +102,7 @@ class CpPpReportChart extends Component {
             xAxis: [
                 {
                     type: 'category',
-                    data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+                    data: xAxis
                 }
             ],
             yAxis: [
@@ -41,28 +112,37 @@ class CpPpReportChart extends Component {
             ],
             series: [
                 {
-                    name: '百度',
+                    name: barName + '>=1.33',
                     type: 'bar',
-                    stack: '搜索引擎',
-                    data: [620, 732, 701, 734, 1090, 1130, 1120]
+                    stack: 'report',
+                    data: yAxisGreen,
+                    itemStyle: {
+                        normal: {
+                            color: 'green',
+                        }
+                    }
                 },
                 {
-                    name: '谷歌',
+                    name: '1<=' + barName + '<1.33',
                     type: 'bar',
-                    stack: '搜索引擎',
-                    data: [120, 132, 101, 134, 290, 230, 220]
+                    stack: 'report',
+                    data: yAxisYellow,
+                    itemStyle: {
+                        normal: {
+                            color: 'yellow',
+                        }
+                    }
                 },
                 {
-                    name: '必应',
+                    name: barName + '<1',
                     type: 'bar',
-                    stack: '搜索引擎',
-                    data: [60, 72, 71, 74, 190, 130, 110]
-                },
-                {
-                    name: '其他',
-                    type: 'bar',
-                    stack: '搜索引擎',
-                    data: [62, 82, 91, 84, 109, 110, 120]
+                    stack: 'report',
+                    data: yAxisRed,
+                    itemStyle: {
+                        normal: {
+                            color: 'red',
+                        }
+                    }
                 }
             ]
         };

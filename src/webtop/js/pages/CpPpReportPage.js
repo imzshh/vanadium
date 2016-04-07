@@ -21,20 +21,20 @@ import {
 import CpPpReportChart from '../components/cpPpReportChart';
 
 const Panel = Collapse.Panel;
-const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
 const TreeNode = Tree.TreeNode;
 
 class CpPpReportPage extends Component {
     render() {
+        const {currentUser, appState, lang, reportChartData} = this.props;
         return (
             <div >
                 <Row>
                     <Col span="6">
                         <Collapse defaultActiveKey={['1','2','3','4']}>
                             <Panel header='报表时间类型' key='1'>
-                                <RadioGroup defaultValue='2' onChange={this.handleReportTimeTypeChanged.bind(this)}
-                                            value={this.state.reportTimeType}>
+                                <RadioGroup defaultValue='2' onChange={this.handlePeriodChanged.bind(this)}
+                                            value={this.state.period}>
                                     <Radio key="daily" value='2'>日报表</Radio>
                                     <Radio key="weekly" value='4'>周报表</Radio>
                                     <Radio key="monthly" value='8'>月报表</Radio>
@@ -47,14 +47,15 @@ class CpPpReportPage extends Component {
                                                 value={this.state.timeFrom}
                                                 onChange={this.handleReportTimeFromChanged.bind(this)}/></Col></Row>
                                 <Row><Col span="6">结束时间</Col><Col span="18">
-                                    <DatePicker size="small"
+                                    <DatePicker size="small" disabled={this.state.disabledTimeTo}
                                                 value={this.state.timeTo}
                                                 onChange={this.handleReportTimeToChanged.bind(this)}/></Col></Row>
                                 <Row><Col span="6">显示类型</Col>
                                     <Col span="18">
                                         <Select defaultValue="1" style={{width:120}} size="small"
-                                                onChange={this.handleShowTypeChanged.bind(this)}
-                                                value={this.state.showType}>
+                                                disabled={this.state.disabledDuritionType}
+                                                onChange={this.handleDuritionTypeChanged.bind(this)}
+                                                value={this.state.duritionType}>
                                             <Option value="1">小时</Option>
                                             <Option value="2">天</Option>
                                             <Option value="4">周</Option>
@@ -65,20 +66,20 @@ class CpPpReportPage extends Component {
                                 <Row><Col span="6">显示方式</Col>
                                     <Col span="18">
                                         <Select defaultValue="0" style={{width:120}} size="small"
-                                                onChange={this.handleShowFormatterChanged.bind(this)}
-                                                value={this.state.showFormatter}>
+                                                onChange={this.handleDisplayTypeChanged.bind(this)}
+                                                value={this.state.displayType}>
                                             <Option value="0">显示数值</Option>
                                             <Option value="1">显示百分比</Option>
                                         </Select>
                                     </Col></Row>
                             </Panel>
                             <Panel header='参数选择' key='3'>
-                                <RadioGroup defaultValue="cp" onChange={this.handleParamSelectedChanged.bind(this)}
-                                            value={this.state.paramSelected}>
-                                    <Radio key="cp" value='cp'>CP</Radio>
-                                    <Radio key="cpk" value='cpk'>CPK</Radio>
-                                    <Radio key="pp" value='pp'>PP</Radio>
-                                    <Radio key="ppk" value='ppk'>PPK</Radio>
+                                <RadioGroup defaultValue="0" onChange={this.handleReportIndexesChanged.bind(this)}
+                                            value={this.state.reportIndexes}>
+                                    <Radio key="cp" value='0'>CP</Radio>
+                                    <Radio key="cpk" value='1'>CPK</Radio>
+                                    <Radio key="pp" value='2'>PP</Radio>
+                                    <Radio key="ppk" value='3'>PPK</Radio>
                                 </RadioGroup>
                             </Panel>
                             <Panel header='方向选择' key='4'>
@@ -100,15 +101,24 @@ class CpPpReportPage extends Component {
 
                     </Col>
                     <Col span="18">
-                        <CpPpReportChart></CpPpReportChart>
+                        <CpPpReportChart reportChartData={reportChartData}
+                                         reportIndexes={this.state.reportIndexes}
+                                         displayType={this.state.displayType}></CpPpReportChart>
                     </Col>
                 </Row>
             </div>
         )
     }
 
-    handleReportTimeTypeChanged(e) {
-        this.setState({reportTimeType: e.target.value});
+    handlePeriodChanged(e) {
+        if (e.target.value == 16) {
+            this.setState({disabledDuritionType: true});
+            this.setState({disabledTimeTo: true});
+        } else {
+            this.setState({disabledDuritionType: false});
+            this.setState({disabledTimeTo: false});
+        }
+        this.setState({period: e.target.value});
     }
 
     handleReportTimeFromChanged(value) {
@@ -119,45 +129,59 @@ class CpPpReportPage extends Component {
         this.setState({timeTo: value});
     }
 
-    handleShowTypeChanged(value) {
-        this.setState({showType: value});
+    handleDuritionTypeChanged(value) {
+        this.setState({duritionType: value});
     }
 
-    handleShowFormatterChanged(value) {
-        this.setState({showFormatter: value});
+    handleDisplayTypeChanged(value) {
+        this.setState({displayType: value});
     }
 
-    handleParamSelectedChanged(e) {
-        this.setState({paramSelected: e.target.value});
+    handleReportIndexesChanged(e) {
+        this.setState({reportIndexes: e.target.value});
     }
 
     handleDirectionCheckedChanged(checkedKeys) {
-        this.directionSelected = checkedKeys;
+        this.setState({directionSelected: checkedKeys});
     }
 
     handleQueryClick() {
-        var options = {
+        const {appState} = this.props;
+        let options = {
             timeFrom: this.state.timeFrom.toDateString(),
             timeTo: this.state.timeTo.toDateString(),
-            reportTimeType: this.state.reportTimeType,
-            showType: this.state.showType,
-            showFormatter: this.state.showFormatter,
-            paramSelected: this.state.paramSelected,
+            duritionType: this.state.duritionType,
+            period: this.state.period,
+            displayType: this.state.displayType,
+            reportIndexes: this.state.reportIndexes,
             directionSelected: this.state.directionSelected,
         };
+
+        let node = appState.catalogTreeCurrentNode.toString(), partId, regionId;
+        if (node && node.split('-').length > 0) {
+            let type = node.split('-')[0];
+            let id = node.split('-')[1];
+            if (type == 'part') {
+                Object.assign(options, {partId: id});
+            } else if (type == 'region') {
+                Object.assign(options, {regionId: id});
+            }
+        }
         this.props.listCpPpReportReqeuest(options);
     }
 
     constructor() {
         super();
         this.state = {
-            timeFrom: new Date('2013/3/1'),
-            timeTo: new Date('2015/2/1'),
-            reportTimeType: '2',
-            showType: '1',
-            showFormatter: '0',
-            paramSelected: 'cp',
+            timeFrom: new Date('2015/8/7'),
+            timeTo: new Date('2016/2/1'),
+            period: '2',
+            duritionType: '1',
+            displayType: '0',
+            reportIndexes: '0',
             directionSelected: ['x-y-z'],
+            disabledDuritionType: false,
+            disabledTimeTo: false,
         };
     }
 }
