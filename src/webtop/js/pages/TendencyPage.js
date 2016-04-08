@@ -14,7 +14,9 @@ import {
     Radio,
     Table,
     Icon,
-    Checkbox
+    Checkbox,
+    Modal,
+    Select
 } from 'antd';
 import TendencyMetricChart from '../components/tendencyMetricsChart';
 import TendencyMetricGrid from '../components/tendencyMetricsGrid';
@@ -24,28 +26,33 @@ const FormItem = Form.Item;
 const RangePicker = DatePicker.RangePicker;
 const TreeNode = Tree.TreeNode;
 const RadioGroup = Radio.Group;
+const Option = Select.Option;
 
 class TendencyPage extends Component {
     render() {
-        const {currentUser, regionFeatures, appState, groups, tendencyMetrics, lang} = this.props;
-        var treeNodes = [], keys = [];
-        regionFeatures.forEach(regionFeature => {
-            const regionId = regionFeature.get('region').get('id');
-            const regionname = regionFeature.get('region').get('name');
-            const features = regionFeature.get('features');
-            let featureNodes = [];
-            features.forEach(feature=> {
-                featureNodes.push(<TreeNode title={feature.get('name')}
-                                            key={'feature-' + feature.get('id')}></TreeNode>);
+        const {currentUser, regionFeatures, appState, groups, tendencyMetrics, codes, lang} = this.props;
+        let treeNodes = [], keys = [], children = [], metrics = [], statistics = [];
+        if (regionFeatures) {
+            regionFeatures[0].forEach(regionFeature => {
+                const regionId = regionFeature.get('region').get('id');
+                const regionname = regionFeature.get('region').get('name');
+                const features = regionFeature.get('features');
+                let featureNodes = [];
+                features.forEach(feature=> {
+                    featureNodes.push(<TreeNode title={feature.get('name')}
+                                                key={'feature-' + feature.get('id')}></TreeNode>);
+                });
+                const key = 'region-' + regionId;
+                treeNodes.push(<TreeNode title={regionname} key={key}>{featureNodes}</TreeNode>);
+                keys.push(key);
             });
-            const key = 'region-' + regionId;
-            treeNodes.push(<TreeNode title={regionname} key={key}>{featureNodes}</TreeNode>);
-            keys.push(key);
-        });
-        var metrics = [], statistics = [];
-        if (tendencyMetrics && tendencyMetrics.length) {
-            metrics = tendencyMetrics[0];
-            statistics = tendencyMetrics[1];
+            if (tendencyMetrics && tendencyMetrics.length) {
+                metrics = tendencyMetrics[0];
+                statistics = tendencyMetrics[1];
+            }
+            regionFeatures[1].forEach(code=> {
+                children.push(<Option key={code}>{code}</Option>);
+            });
         }
         return (
             <div >
@@ -59,9 +66,8 @@ class TendencyPage extends Component {
                                                      defaultValue={[this.state.timeFrom,this.state.timeTo]}
                                                      onChange={this.handleDateChanged.bind(this)}/>
                                     </FormItem>
-                                    <FormItem label='车身号：' labelCol={{ span: 6 }}>
-                                        <Input placeholder="车身号" style={{ width: 150 }} defaultValue={this.state.num}/>
-                                        <Button type="primary">...</Button>
+                                    <FormItem label={lang.code} labelCol={{ span: 6 }}>
+                                        <Select multiple style={{ width: 190 }}>{children}</Select>
                                     </FormItem>
                                     <FormItem label={lang.samplesLast} labelCol={{ span: 6 }}>
                                         <InputNumber min={1} max={100}
@@ -108,8 +114,8 @@ class TendencyPage extends Component {
                             <Col span="6">
                                 {lang.others}:
                                 <label>
-                                    <Checkbox defaultChecked={this.state.showNullValue}
-                                              onChange={this.handleShowNullValueChanged.bind(this)}/> {lang.showNullValue}
+                                    <Checkbox defaultChecked={this.state.isShowNullValue}
+                                              onChange={this.handleShowNullValueChanged.bind(this)}/> {lang.isShowNullValue}
                                 </label>
                             </Col>
                             <Col span="4">
@@ -120,7 +126,7 @@ class TendencyPage extends Component {
                             <Col>
                                 <TendencyMetricChart
                                     metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
-                                    showNullValue={this.state.showNullValue}></TendencyMetricChart>
+                                    isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
                             </Col>
                         </Row>
                         <Row>
@@ -139,7 +145,6 @@ class TendencyPage extends Component {
     handleDataQuery() {
         const appState = this.props.appState;
         let node = appState.featureCurrentNode.toString();
-        console.log(node);
         if (node && node.split('-').length > 0 && (node.split('-')[0] == 'feature')) {
             let type = node.split('-')[0];
             let id = node.split('-')[1];
@@ -149,7 +154,6 @@ class TendencyPage extends Component {
                 timeTo: this.state.timeTo.toDateString(),
                 limit: this.state.limit
             };
-            console.log(options);
             this.props.listTendencyMetricsReqeuest(options);
         }
     }
@@ -172,8 +176,34 @@ class TendencyPage extends Component {
     }
 
     handleShowNullValueChanged(e) {
-        this.setState({showNullValue: e.target.checked});
+        this.setState({isShowNullValue: e.target.checked});
     }
+
+    handleShowCodeModal() {
+        this.setState({
+            isShowCodeModal: true
+        });
+        const appState = this.props.appState;
+        const node = appState.catalogTreeCurrentNode.toString();
+        if (node && node.split('-').length > 0 && (node.split('-')[0] == 'region' || node.split('-')[0] == 'part')) {
+            let type = node.split('-')[0] + 'Id';
+            let id = node.split('-')[1];
+            this.props.listCodesRequest({type: id});
+        }
+    }
+
+    handleOkCodeModal() {
+        this.setState({
+            isShowCodeModal: false
+        });
+    }
+
+    handleCancelCodeModal() {
+        this.setState({
+            isShowCodeModal: false
+        });
+    }
+
 
     constructor() {
         super();
@@ -183,8 +213,9 @@ class TendencyPage extends Component {
             timeTo: new Date('2015/2/1'),
             limit: 50,
             chartType: 'line',
-            showNullValue: false,
-            valueType: 'deviation'
+            isShowNullValue: false,
+            valueType: 'deviation',
+            isShowCodeModal: false,
         };
     }
 

@@ -12,12 +12,12 @@ class TendencyMetricChart extends Component {
         return nextProps.metrics !== this.props.metrics
             || nextProps.chartType != this.props.chartType
             || nextProps.valueType != this.props.valueType
-            || nextProps.showNullValue != this.props.showNullValue
+            || nextProps.isShowNullValue != this.props.isShowNullValue
             || nextProps.lang != this.props.lang;
     }
 
     componentDidUpdate() {
-        const {metrics, chartType, valueType, showNullValue, lang} = this.props;
+        const {metrics, chartType, valueType, isShowNullValue, lang} = this.props;
         const myChart = echarts.init(this.refs.container);
         var xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
         metrics.forEach(metric=> {
@@ -117,7 +117,7 @@ class TendencyMetricChart extends Component {
 
 
             xAxis.push(metric.code);
-            if (valueType == 'measured' && ((metric && metric.value) || showNullValue)) {
+            if (valueType == 'measured' && ((metric && metric.value) || isShowNullValue)) {
                 yAxis.push({
                     value: metric.value, itemStyle: {
                         normal: {
@@ -133,7 +133,7 @@ class TendencyMetricChart extends Component {
                 urAxis.push(metric.rejectUpper + metric.theoreticalValue);
                 lrAxis.push(metric.rejectLower + metric.theoreticalValue);
             }
-            else if (valueType == 'deviation' && ((metric && metric.deviation) || showNullValue)) {
+            else if (valueType == 'deviation' && ((metric && metric.deviation) || isShowNullValue)) {
                 yAxis.push({
                     value: metric.deviation,
                     itemStyle: {

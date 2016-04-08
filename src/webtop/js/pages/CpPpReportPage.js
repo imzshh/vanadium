@@ -33,48 +33,48 @@ class CpPpReportPage extends Component {
                 <Row>
                     <Col span="6">
                         <Collapse defaultActiveKey={['1','2','3','4']}>
-                            <Panel header='报表时间类型' key='1'>
+                            <Panel header={lang.reportTimeTypeSelect} key='1'>
                                 <RadioGroup defaultValue='2' onChange={this.handlePeriodChanged.bind(this)}
                                             value={this.state.period}>
-                                    <Radio key="daily" value='2'>日报表</Radio>
-                                    <Radio key="weekly" value='4'>周报表</Radio>
-                                    <Radio key="monthly" value='8'>月报表</Radio>
-                                    <Radio key="any" value='16'>任意时间</Radio>
+                                    <Radio key="daily" value='2'>{lang.dailyReport}</Radio>
+                                    <Radio key="weekly" value='4'>{lang.weeklyReport}</Radio>
+                                    <Radio key="monthly" value='8'>{lang.monthlyReport}</Radio>
+                                    <Radio key="any" value='16'>{lang.anyTime}</Radio>
                                 </RadioGroup>
                             </Panel>
-                            <Panel header='时间和显示方式' key='2'>
-                                <Row><Col span="6">开始时间</Col><Col span="18">
+                            <Panel header={lang.timeAndShowFormatter} key='2'>
+                                <Row><Col span="6">{lang.startTime}</Col><Col span="18">
                                     <DatePicker size="small"
                                                 value={this.state.timeFrom}
                                                 onChange={this.handleReportTimeFromChanged.bind(this)}/></Col></Row>
-                                <Row><Col span="6">结束时间</Col><Col span="18">
+                                <Row><Col span="6">{lang.endTime}</Col><Col span="18">
                                     <DatePicker size="small" disabled={this.state.disabledTimeTo}
                                                 value={this.state.timeTo}
                                                 onChange={this.handleReportTimeToChanged.bind(this)}/></Col></Row>
-                                <Row><Col span="6">显示类型</Col>
+                                <Row><Col span="6">{lang.showType}</Col>
                                     <Col span="18">
                                         <Select defaultValue="1" style={{width:120}} size="small"
                                                 disabled={this.state.disabledDuritionType}
                                                 onChange={this.handleDuritionTypeChanged.bind(this)}
                                                 value={this.state.duritionType}>
-                                            <Option value="1">小时</Option>
-                                            <Option value="2">天</Option>
-                                            <Option value="4">周</Option>
-                                            <Option value="8">月</Option>
+                                            <Option value="1">{lang.hourly}</Option>
+                                            <Option value="2">{lang.daily}</Option>
+                                            <Option value="4">{lang.weekly}</Option>
+                                            <Option value="8">{lang.monthly}</Option>
                                         </Select>
                                     </Col>
                                 </Row>
-                                <Row><Col span="6">显示方式</Col>
+                                <Row><Col span="6">{lang.showFormatter}</Col>
                                     <Col span="18">
                                         <Select defaultValue="0" style={{width:120}} size="small"
                                                 onChange={this.handleDisplayTypeChanged.bind(this)}
                                                 value={this.state.displayType}>
-                                            <Option value="0">显示数值</Option>
-                                            <Option value="1">显示百分比</Option>
+                                            <Option value="0">{lang.showNumber}</Option>
+                                            <Option value="1">{lang.showPercentage}</Option>
                                         </Select>
                                     </Col></Row>
                             </Panel>
-                            <Panel header='参数选择' key='3'>
+                            <Panel header={lang.paramSelect} key='3'>
                                 <RadioGroup defaultValue="0" onChange={this.handleReportIndexesChanged.bind(this)}
                                             value={this.state.reportIndexes}>
                                     <Radio key="cp" value='0'>CP</Radio>
@@ -83,11 +83,11 @@ class CpPpReportPage extends Component {
                                     <Radio key="ppk" value='3'>PPK</Radio>
                                 </RadioGroup>
                             </Panel>
-                            <Panel header='方向选择' key='4'>
+                            <Panel header={lang.directionSelect} key='4'>
                                 <Tree showLine multiple checkable defaultExpandedKeys={['x-y-z']}
                                       defaultCheckedKeys={['x-y-z']}
                                       onCheck={this.handleDirectionCheckedChanged.bind(this)}>
-                                    <TreeNode title="全部" key="x-y-z">
+                                    <TreeNode title={lang.all} key="x-y-z">
                                         <TreeNode title="X" key="x"></TreeNode>
                                         <TreeNode title="Y" key="y"></TreeNode>
                                         <TreeNode title="Z" key="z"></TreeNode>
@@ -96,15 +96,16 @@ class CpPpReportPage extends Component {
                             </Panel>
                         </Collapse>
                         <Row>
-                            <Col span="8"><Button type="primary" onClick={this.handleQueryClick.bind(this)}>查询</Button></Col>
-                            <Col span="16"><Button type="primary">导出</Button></Col>
+                            <Col span="8"><Button type="primary"
+                                                  onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button></Col>
+                            <Col span="16"><Button type="primary">{lang.export}</Button></Col>
                         </Row>
 
                     </Col>
                     <Col span="18">
                         <CpPpReportChart reportChartData={reportChartData}
                                          reportIndexes={this.state.reportIndexes}
-                                         displayType={this.state.displayType}></CpPpReportChart>
+                                         displayType={this.state.displayType} lang={lang}></CpPpReportChart>
                     </Col>
                 </Row>
             </div>
@@ -147,7 +148,7 @@ class CpPpReportPage extends Component {
     }
 
     handleQueryClick() {
-        const {appState} = this.props;
+        const {appState, lang} = this.props;
         let options = {
             timeFrom: this.state.timeFrom.toDateString(),
             timeTo: this.state.timeTo.toDateString(),
@@ -158,7 +159,7 @@ class CpPpReportPage extends Component {
             directionSelected: this.state.directionSelected,
         };
         if (!appState.catalogTreeCurrentNode) {
-            message.error('请先选择左侧节点!');
+            message.error(lang.selectLeftNode);
             return;
         }
         let node = appState.catalogTreeCurrentNode.toString(), partId, regionId;
