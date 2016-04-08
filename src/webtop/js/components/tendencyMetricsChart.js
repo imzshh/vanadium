@@ -5,13 +5,21 @@ import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts'
 class TendencyMetricChart extends Component {
     render() {
-        return <div ref="container" style={{height:300}}></div>
+        return <div ref="container" style={{height:600}}></div>
+    }
+
+    shouldComponentUpdate(nextProps, nextState) {
+        return nextProps.metrics !== this.props.metrics
+            || nextProps.chartType != this.props.chartType
+            || nextProps.valueType != this.props.valueType
+            || nextProps.showNullValue != this.props.showNullValue
+            || nextProps.lang != this.props.lang;
     }
 
     componentDidUpdate() {
         const {metrics, chartType, valueType, showNullValue, lang} = this.props;
         const myChart = echarts.init(this.refs.container);
-        var yAxis = [];
+        var xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
         metrics.forEach(metric=> {
             let isTrendSet = Boolean(metric.trendUpper && metric.trendLower),
                 isSpecSet = Boolean(metric.specUpper && metric.specLower),
@@ -107,6 +115,8 @@ class TendencyMetricChart extends Component {
                 }
             }
 
+
+            xAxis.push(metric.code);
             if (valueType == 'measured' && ((metric && metric.value) || showNullValue)) {
                 yAxis.push({
                     value: metric.value, itemStyle: {
@@ -115,9 +125,15 @@ class TendencyMetricChart extends Component {
                         }
                     },
                     metric: metric,
-                })
+                });
+                utAxis.push(metric.trendUpper + metric.theoreticalValue);
+                ltAxis.push(metric.trendLower + metric.theoreticalValue);
+                usAxis.push(metric.specUpper + metric.theoreticalValue);
+                lsAxis.push(metric.specLower + metric.theoreticalValue);
+                urAxis.push(metric.rejectUpper + metric.theoreticalValue);
+                lrAxis.push(metric.rejectLower + metric.theoreticalValue);
             }
-            if (valueType == 'deviation' && ((metric && metric.deviation) || showNullValue)) {
+            else if (valueType == 'deviation' && ((metric && metric.deviation) || showNullValue)) {
                 yAxis.push({
                     value: metric.deviation,
                     itemStyle: {
@@ -126,51 +142,80 @@ class TendencyMetricChart extends Component {
                         }
                     },
                     metric: metric,
-                })
+                });
+                utAxis.push(metric.trendUpper);
+                ltAxis.push(metric.trendLower);
+                usAxis.push(metric.specUpper);
+                lsAxis.push(metric.specLower);
+                urAxis.push(metric.rejectUpper);
+                lrAxis.push(metric.rejectLower);
+            } else {
+                //yAxis.push({});
             }
         });
 
         const option = {
             tooltip: {
                 trigger: 'axis',
-                formatter: function (params, ticket, callback) {
-                    let code = params[0].data.metric.code,
-                        time = params[0].data.metric.time,
-                        ut = params[0].data.metric.trendUpper,
-                        lt = params[0].data.metric.trendLower,
-                        us = params[0].data.metric.specUpper,
-                        ls = params[0].data.metric.specLower,
-                        ur = params[0].data.metric.rejectUpper,
-                        lr = params[0].data.metric.rejectLower,
-                        value = params[0].data.metric.value,
-                        deviation = params[0].data.metric.deviation;
-                    return `${code}-${time.toString()}<br/>value:${value}<br/>deviation:${deviation}<br/>ut:${ut}<br/>lt:${lt}<br/>us:${us}<br/>ls:${ls}<br/>ur:${ur}<br/>lr:${lr}<br/>`;
-                }
             },
             grid: {
+                top: '1%',
+                left: '1%',
+                right: '1%',
+                bottom: '1%',
                 containLabel: true
             },
             xAxis: {
                 type: 'category',
                 boundaryGap: false,
-                data: []
+                data: xAxis
             },
             yAxis: {
                 type: 'value',
-                scale: true
+                scale: 'true'
             },
             series: [
                 {
                     name: '趋势图',
                     type: chartType,
-                    stack: '总量',
+                    stack: 'tendenc1',
                     data: yAxis
                 },
                 {
-                    name: '邮件营销',
+                    name: 'ut',
                     type: 'line',
-                    stack: '总量',
-                    data: []
+                    stack: 'ut',
+                    data: utAxis
+                },
+                {
+                    name: 'lt',
+                    type: 'line',
+                    stack: 'lt',
+                    data: ltAxis
+                },
+                {
+                    name: 'us',
+                    type: 'line',
+                    stack: 'us',
+                    data: usAxis
+                },
+                {
+                    name: 'ls',
+                    type: 'line',
+                    stack: 'ls',
+                    data: lsAxis
+                },
+                {
+                    name: 'ur',
+                    type: 'line',
+                    stack: 'ur',
+                    data: urAxis
+                },
+                {
+                    name: 'lr',
+                    type: 'line',
+                    stack: 'lr',
+                    data: lrAxis
                 },
             ]
         };

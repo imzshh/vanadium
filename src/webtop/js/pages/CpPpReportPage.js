@@ -16,7 +16,8 @@ import {
     Radio,
     Table,
     Icon,
-    Checkbox, Select
+    Checkbox,
+    Select, message
 } from 'antd';
 import CpPpReportChart from '../components/cpPpReportChart';
 
@@ -112,11 +113,11 @@ class CpPpReportPage extends Component {
 
     handlePeriodChanged(e) {
         if (e.target.value == 16) {
-            this.setState({disabledDuritionType: true});
-            this.setState({disabledTimeTo: true});
-        } else {
             this.setState({disabledDuritionType: false});
             this.setState({disabledTimeTo: false});
+        } else {
+            this.setState({disabledDuritionType: true});
+            this.setState({disabledTimeTo: true});
         }
         this.setState({period: e.target.value});
     }
@@ -156,7 +157,10 @@ class CpPpReportPage extends Component {
             reportIndexes: this.state.reportIndexes,
             directionSelected: this.state.directionSelected,
         };
-
+        if (!appState.catalogTreeCurrentNode) {
+            message.error('请先选择左侧节点!');
+            return;
+        }
         let node = appState.catalogTreeCurrentNode.toString(), partId, regionId;
         if (node && node.split('-').length > 0) {
             let type = node.split('-')[0];
@@ -180,8 +184,8 @@ class CpPpReportPage extends Component {
             displayType: '0',
             reportIndexes: '0',
             directionSelected: ['x-y-z'],
-            disabledDuritionType: false,
-            disabledTimeTo: false,
+            disabledDuritionType: true,
+            disabledTimeTo: true,
         };
     }
 }

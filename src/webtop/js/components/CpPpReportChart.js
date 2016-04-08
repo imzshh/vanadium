@@ -9,6 +9,11 @@ class CpPpReportChart extends Component {
         return <div ref="container" style={{height:600}}></div>
     }
 
+    shouldComponentUpdate(nextProps, nextState) {
+        return nextProps.reportChartData !== this.props.reportChartData
+            || nextProps.displayType != this.props.displayType;
+    }
+
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
         const {reportChartData, reportIndexes, displayType} =this.props;
@@ -91,12 +96,15 @@ class CpPpReportChart extends Component {
                 trigger: 'axis'
             },
             legend: {
-                data: [barName + '<1', '1<=' + barName + '<1.33', barName + '>=1.33']
+                data: [barName + '<1', '1<=' + barName + '<1.33', barName + '>=1.33'],
+                orient: 'vertical',
+                left: 'right',
             },
             grid: {
-                left: '3%',
-                right: '4%',
-                bottom: '3%',
+                top: '1%',
+                left: '1%',
+                right: '1%',
+                bottom: '1%',
                 containLabel: true
             },
             xAxis: [

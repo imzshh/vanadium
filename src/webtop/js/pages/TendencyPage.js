@@ -72,7 +72,7 @@ class TendencyPage extends Component {
                                     <Row>
                                         <Col span="6" offset="6">
                                             <Button type="primary" style={{ width: 150 }}
-                                                    onclick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
+                                                    onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
                                         </Col>
                                     </Row>
                                 </Form>
@@ -86,48 +86,45 @@ class TendencyPage extends Component {
                         </Collapse>
                     </Col>
                     <Col span="18">
+                        <Row><Col><br/></Col></Row>
                         <Row>
-                            <Form>
-                                <Col span="6">{this.showType}
-                                    <FormItem label={lang.chartType}>
-                                        <RadioGroup value={this.state.chartType}
-                                                    onChange={this.handleChartTypeChanged.bind(this)}>
-                                            <Radio key="line" value='line'>{lang.line}</Radio>
-                                            <Radio key="bar" value='bar'>{lang.bar}</Radio>
-                                        </RadioGroup>
-                                    </FormItem>
-                                </Col>
-                                <Col span="6">
-                                    <FormItem label={lang.showValue}>
-                                        <RadioGroup value={this.state.valueType}
-                                                    onChange={this.handleValueTypeChanged.bind(this)}>
-                                            <Radio key="a" value='deviation'>{lang.deviation}</Radio>
-                                            <Radio key="b" value='measured'>{lang.measured}</Radio>
-                                        </RadioGroup>
-                                    </FormItem>
-                                </Col>
-                                <Col span="6">
-                                    <FormItem label={lang.others}>
-                                        <label>
-                                            <Checkbox defaultChecked={this.state.showNullValue}
-                                                      onChange={this.handleShowNullValueChanged.bind(this)}/> {lang.showNullValue}
-                                        </label>
-                                    </FormItem>
-                                </Col>
-                            </Form>
+                            <Col span="2">&nbsp;</Col>
                             <Col span="6">
+                                {lang.chartType}:
+                                <RadioGroup value={this.state.chartType}
+                                            onChange={this.handleChartTypeChanged.bind(this)}>
+                                    <Radio key="line" value='line'>{lang.line}</Radio>
+                                    <Radio key="bar" value='bar'>{lang.bar}</Radio>
+                                </RadioGroup>
+                            </Col>
+                            <Col span="6">
+                                {lang.showValue}:
+                                <RadioGroup value={this.state.valueType}
+                                            onChange={this.handleValueTypeChanged.bind(this)}>
+                                    <Radio key="a" value='deviation'>{lang.deviation}</Radio>
+                                    <Radio key="b" value='measured'>{lang.measured}</Radio>
+                                </RadioGroup>
+                            </Col>
+                            <Col span="6">
+                                {lang.others}:
+                                <label>
+                                    <Checkbox defaultChecked={this.state.showNullValue}
+                                              onChange={this.handleShowNullValueChanged.bind(this)}/> {lang.showNullValue}
+                                </label>
+                            </Col>
+                            <Col span="4">
                                 <Button type="primary">{lang.export}</Button>
                             </Col>
                         </Row>
                         <Row>
-                            <Col span="24">
+                            <Col>
                                 <TendencyMetricChart
                                     metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
                                     showNullValue={this.state.showNullValue}></TendencyMetricChart>
                             </Col>
                         </Row>
                         <Row>
-                            <Col span="24">
+                            <Col>
                                 <TendencyMetricGrid
                                     statistics={statistics} valueType={this.state.valueType}
                                     lang={lang}></TendencyMetricGrid>
@@ -142,6 +139,7 @@ class TendencyPage extends Component {
     handleDataQuery() {
         const appState = this.props.appState;
         let node = appState.featureCurrentNode.toString();
+        console.log(node);
         if (node && node.split('-').length > 0 && (node.split('-')[0] == 'feature')) {
             let type = node.split('-')[0];
             let id = node.split('-')[1];
@@ -151,6 +149,7 @@ class TendencyPage extends Component {
                 timeTo: this.state.timeTo.toDateString(),
                 limit: this.state.limit
             };
+            console.log(options);
             this.props.listTendencyMetricsReqeuest(options);
         }
     }
@@ -159,8 +158,8 @@ class TendencyPage extends Component {
         this.setState({limit: limit});
     }
 
-    handleDateChanged([timeForm,timeTo]) {
-        this.setState({timeFrom: timeFrom});
+    handleDateChanged([_timeFrom,timeTo]) {
+        this.setState({timeFrom: _timeFrom});
         this.setState({timeTo: timeTo});
     }
 
