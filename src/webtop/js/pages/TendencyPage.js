@@ -67,7 +67,8 @@ class TendencyPage extends Component {
                                                      onChange={this.handleDateChanged.bind(this)}/>
                                     </FormItem>
                                     <FormItem label={lang.code} labelCol={{ span: 6 }}>
-                                        <Select multiple style={{ width: 190 }}>{children}</Select>
+                                        <Select multiple style={{ width: 190 }}
+                                                onChange={this.handleCodesChanged.bind(this)}>{children}</Select>
                                     </FormItem>
                                     <FormItem label={lang.samplesLast} labelCol={{ span: 6 }}>
                                         <InputNumber min={1} max={100}
@@ -152,7 +153,8 @@ class TendencyPage extends Component {
                 dimensionId: id,
                 timeFrom: this.state.timeFrom.toDateString(),
                 timeTo: this.state.timeTo.toDateString(),
-                limit: this.state.limit
+                limit: this.state.limit,
+                codes: this.state.codes,
             };
             this.props.listTendencyMetricsReqeuest(options);
         }
@@ -179,29 +181,8 @@ class TendencyPage extends Component {
         this.setState({isShowNullValue: e.target.checked});
     }
 
-    handleShowCodeModal() {
-        this.setState({
-            isShowCodeModal: true
-        });
-        const appState = this.props.appState;
-        const node = appState.catalogTreeCurrentNode.toString();
-        if (node && node.split('-').length > 0 && (node.split('-')[0] == 'region' || node.split('-')[0] == 'part')) {
-            let type = node.split('-')[0] + 'Id';
-            let id = node.split('-')[1];
-            this.props.listCodesRequest({type: id});
-        }
-    }
-
-    handleOkCodeModal() {
-        this.setState({
-            isShowCodeModal: false
-        });
-    }
-
-    handleCancelCodeModal() {
-        this.setState({
-            isShowCodeModal: false
-        });
+    handleCodesChanged(value) {
+        this.setState({codes: value});
     }
 
 
@@ -216,6 +197,7 @@ class TendencyPage extends Component {
             isShowNullValue: false,
             valueType: 'deviation',
             isShowCodeModal: false,
+            codes: '',
         };
     }
 
@@ -243,7 +225,8 @@ class TendencyPage extends Component {
                     dimensionId: id,
                     timeFrom: this.state.timeFrom.toDateString(),
                     timeTo: this.state.timeTo.toDateString(),
-                    limit: this.state.limit
+                    limit: this.state.limit,
+                    codes: this.state.codes,
                 };
                 this.props.listTendencyMetricsReqeuest(options);
             }
