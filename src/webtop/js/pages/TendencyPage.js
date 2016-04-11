@@ -188,7 +188,6 @@ class TendencyPage extends Component {
 
     constructor() {
         super();
-        this.num = null;
         this.state = {
             timeFrom: new Date('2013/3/1'),
             timeTo: new Date('2015/2/1'),
