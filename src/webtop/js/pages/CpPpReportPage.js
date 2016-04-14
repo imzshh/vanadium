@@ -96,9 +96,9 @@ class CpPpReportPage extends Component {
                             </Panel>
                         </Collapse>
                         <Row>
-                            <Col span="8"><Button type="primary"
-                                                  onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button></Col>
-                            <Col span="16"><Button type="primary">{lang.export}</Button></Col>
+                            <Col span="12"><Button type="primary"
+                                                  onClick={this.handleQueryClick.bind(this)} style={{ width: 120 }}>{lang.query}</Button></Col>
+                            <Col span="12"><Button type="primary" style={{ width: 120 }}>{lang.export}</Button></Col>
                         </Row>
 
                     </Col>

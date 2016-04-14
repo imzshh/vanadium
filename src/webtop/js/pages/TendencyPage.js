@@ -60,29 +60,41 @@ class TendencyPage extends Component {
                     <Col span="6">
                         <Collapse defaultActiveKey={['1','2']}>
                             <Panel header={lang.samplesSelect} key='1'>
-                                <Form horizontal>
-                                    <FormItem label={lang.timeSelect} labelCol={{ span: 6 }}>
-                                        <RangePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 190 }}
-                                                     defaultValue={[this.state.timeFrom,this.state.timeTo]}
-                                                     onChange={this.handleDateChanged.bind(this)}/>
-                                    </FormItem>
-                                    <FormItem label={lang.code} labelCol={{ span: 6 }}>
-                                        <Select multiple style={{ width: 190 }}
-                                                onChange={this.handleCodesChanged.bind(this)}>{children}</Select>
-                                    </FormItem>
-                                    <FormItem label={lang.samplesLast} labelCol={{ span: 6 }}>
-                                        <InputNumber min={1} max={100}
-                                                     defaultValue={50}
-                                                     value={this.state.limit}
-                                                     onChange={this.handleNumChanged.bind(this)}/>{lang.samplesEnd}
-                                    </FormItem>
-                                    <Row>
-                                        <Col span="6" offset="6">
-                                            <Button type="primary" style={{ width: 150 }}
-                                                    onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
-                                        </Col>
-                                    </Row>
-                                </Form>
+                                <Row>
+                                    <Col span="6">
+                                        {lang.timeSelect}</Col>
+                                    <Col span="6"><RangePicker showTime format='yyyy/MM/dd HH:mm:ss'
+                                                               size="small"
+                                                               style={{ width: 150 }}
+                                                               defaultValue={[this.state.timeFrom,this.state.timeTo]}
+                                                               onChange={this.handleDateChanged.bind(this)}/>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span="6">
+                                        {lang.code}</Col>
+                                    <Col><Select multiple style={{ width: 150 }}
+                                                 size="small"
+                                                 onChange={this.handleCodesChanged.bind(this)}>{children}</Select>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span="6">
+                                        {lang.samplesLast}</Col>
+                                    <Col><InputNumber min={1} max={100}
+                                                      defaultValue={50}
+                                                      value={this.state.limit}
+                                                      size="small"
+                                                      onChange={this.handleNumChanged.bind(this)}/>{lang.samplesEnd}
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span="6" offset="6">
+                                        <br/>
+                                        <Button type="primary" style={{ width: 150 }}
+                                                onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
+                                    </Col>
+                                </Row>
                             </Panel>
                             <Panel header={lang.pointSelect} key='2'>
                                 <Tree defaultExpandAll expandedKeys={keys}
