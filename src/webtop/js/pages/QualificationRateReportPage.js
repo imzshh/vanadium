@@ -27,7 +27,7 @@ const RadioGroup = Radio.Group;
 
 class QualificationRateReportPage extends Component {
     render() {
-        const {currentUser, appState, lang, regionFeatures} = this.props;
+        const {currentUser, appState, lang, regionFeatures, qualificationRate} = this.props;
         let children = [];
         if (regionFeatures) {
             regionFeatures[1].forEach(code=> {
@@ -41,39 +41,52 @@ class QualificationRateReportPage extends Component {
                         <Collapse defaultActiveKey={['1','2','3','4']}>
                             <Panel header="选择查询方式" key='1'>
                                 <RadioGroup defaultValue={this.state.queryType} onChange=
-                                    {this.handleQueryTypeChanged.bind(this)}
-                                            value={this.state.queryType}>
+                                    {this.handleQueryTypeChanged.bind(this)} value={this.state.queryType}>
                                     <Radio key="sample" value='sample'>按样本查询</Radio>
-                                    <Radio key="region" value='region'>按区域查询</Radio>
+                                    <Radio key="region" value='region'
+                                           disabled={this.state.queryTypeDisabled}>按区域查询</Radio>
                                     <Radio key="period" value='period'>按时间查询 </Radio>
                                 </RadioGroup>
                             </Panel>
                             <Panel header="选择产品公差" key='2'>
-                                <label>
+                                <Row>
                                     <Checkbox defaultChecked={this.state.isTrendSelected}
+                                              checked={this.state.isTrendSelected}
                                               onChange={this.handleTrendChanged.bind(this)}/> Trend
+                                </Row>
+                                <Row>
                                     <Checkbox defaultChecked={this.state.isSpecSelected}
+                                              checked={this.state.isSpecSelected}
                                               onChange={this.handleSpecChanged.bind(this)}/> Spec
+                                </Row>
+                                <Row>
                                     <Checkbox defaultChecked={this.state.isRejectSelected}
-                                              onChange={this.handleRejectChanged.bind(this)}/> Reject
+                                              checked={this.state.isRejectSelected}
+                                              onChange={this.handleRejectChanged.bind(this)} disabled/> Reject
+                                </Row>
+                                <Row>
                                     <Checkbox defaultChecked={this.state.isOutofRejectSelected}
+                                              checked={this.state.isOutofRejectSelected}
                                               onChange={this.handleOutofRejectChanged.bind(this)}/> Out Of Reject
+                                </Row>
+                                <Row>
                                     <Checkbox defaultChecked={this.state.isUndeterminedSelected}
+                                              checked={this.state.isUndeterminedSelected}
                                               onChange={this.handleUndeterminedChanged.bind(this)}/> Undetermined
-                                </label>
+                                </Row>
                             </Panel>
                             <Panel header="样本查询条件" key='3'>
                                 <Row>
                                     <Col span="6">{lang.timeSelect}</Col>
                                     <Col><RangePicker showTime format='yyyy/MM/dd HH:mm:ss'
-                                                      style={{ width: 150 }}
+                                                      style={{ width: 160 }}
                                                       defaultValue={[this.state.timeFrom,this.state.timeTo]}
                                                       onChange={this.handleDateChanged.bind(this)} size="small"/>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span="6">{lang.code}:</Col>
-                                    <Col><Select multiple style={{ width: 150 }}
+                                    <Col><Select multiple style={{ width: 160 }}
                                                  onChange={this.handleCodesChanged.bind(this)}
                                                  size="small">{children}</Select></Col>
 
@@ -90,17 +103,18 @@ class QualificationRateReportPage extends Component {
                             <Panel header="时间查询条件" key="4">
                                 <Row>
                                     <Col span="6">选择日期:</Col>
-                                    <Col><DatePicker size="small" defaultValue={this.state.date}
+                                    <Col><DatePicker size="small" defaultValue={this.state.periodDate}
+                                                     value={this.state.periodDate}
                                                      onChange={this.handleDateSelectChanged.bind(this)}/></Col>
                                 </Row>
                                 <Row >
                                     <Col>
-                                        <RadioGroup defaultValue={this.state.dateData} value={this.state.dateData}
+                                        <RadioGroup defaultValue={this.state.period} value={this.state.period}
                                                     onChange={this.handleDateDataSelectChanged.bind(this)}
                                                     size="small">
-                                            <Radio key="day" value='day'>选择日期当天的数据 </Radio>
-                                            <Radio key="week" value='week'>选择日期当周的数据 </Radio>
-                                            <Radio key="month" value='month'>选择日期当月的数据 </Radio>
+                                            <Radio key="day" value='2'>选择日期当天的数据 </Radio>
+                                            <Radio key="week" value='4'>选择日期当周的数据 </Radio>
+                                            <Radio key="month" value='8'>选择日期当月的数据 </Radio>
                                         </RadioGroup>
                                     </Col>
                                 </Row>
@@ -121,7 +135,13 @@ class QualificationRateReportPage extends Component {
                         </div>
                     </Col>
                     <Col span="18">
-                        <QualificationRateReportChart></QualificationRateReportChart>
+                        <QualificationRateReportChart
+                            qualificationRate={qualificationRate}
+                            isTrendSelected={this.state.isTrendSelected}
+                            isSpecSelected={this.state.isSpecSelected}
+                            isRejectSelected={this.state.isRejectSelected}
+                            isOutofRejectSelected={this.state.isOutofRejectSelected}
+                            isUndeterminedSelected={this.state.isUndeterminedSelected}></QualificationRateReportChart>
                     </Col>
                 </Row>
             </div>
@@ -141,8 +161,9 @@ class QualificationRateReportPage extends Component {
             isRejectSelected: true,
             isOutofRejectSelected: false,
             isUndeterminedSelected: false,
-            dateData: 'day',
-            date: new Date('2013/3/1'),
+            period: '2',
+            periodDate: new Date('2013/3/1'),
+            queryTypeDisabled: true,
         };
     }
 
@@ -157,6 +178,16 @@ class QualificationRateReportPage extends Component {
                 let type = node.split('-')[0];
                 let id = node.split('-')[1];
                 this.props.listRegionFeaturesRequest(type, id);
+                if (type == 'part') {
+                    this.setState({
+                        queryTypeDisabled: false,
+                    });
+                } else if (type == 'region') {
+                    this.setState({
+                        queryTypeDisabled: true,
+                    });
+                }
+
             }
         }
     }
@@ -167,35 +198,45 @@ class QualificationRateReportPage extends Component {
         });
     }
 
-    handleTrendChanged() {
-
-    }
-
-    handleSpecChanged() {
-
-    }
-
-    handleRejectChanged() {
-
-    }
-
-    handleOutofRejectChanged() {
-
-    }
-
-    handleUndeterminedChanged() {
-
-    }
-
-    handleDateSelectChanged(e) {
+    handleTrendChanged(e) {
         this.setState({
-            date: e.target.value,
+            isTrendSelected: e.target.checked,
+        });
+    }
+
+    handleSpecChanged(e) {
+        this.setState({
+            isSpecSelected: e.target.checked,
+        });
+    }
+
+    handleRejectChanged(e) {
+        this.setState({
+            isRejectSelected: e.target.checked,
+        });
+    }
+
+    handleOutofRejectChanged(e) {
+        this.setState({
+            isOutofRejectSelected: e.target.checked,
+        });
+    }
+
+    handleUndeterminedChanged(e) {
+        this.setState({
+            isUndeterminedSelected: e.target.checked,
+        });
+    }
+
+    handleDateSelectChanged(value) {
+        this.setState({
+            periodDate: value,
         });
     }
 
     handleDateDataSelectChanged(e) {
         this.setState({
-            dateData: e.target.value,
+            period: e.target.value,
         });
     }
 
@@ -214,17 +255,26 @@ class QualificationRateReportPage extends Component {
 
     handleDataQuery() {
         const appState = this.props.appState;
-        let node = appState.featureCurrentNode.toString();
-        if (node && node.split('-').length > 0 && (node.split('-')[0] == 'feature')) {
-            let type = node.split('-')[0];
-            let id = node.split('-')[1];
+        let node = appState.catalogTreeCurrentNode.toString();
+        if (node && node.split('-').length > 0 && (node.split('-')[0] == 'part' || node.split('-')[0] == 'region')) {
+            let type = node.split('-')[0], id = node.split('-')[1], modelId = 0, regionId = 0;
+            if (type == 'part')
+                modelId = id;
+            else if (type == 'region')
+                regionId = id;
+
             var options = {
-                dimensionId: id,
+                queryType: this.state.queryType,
                 timeFrom: this.state.timeFrom.toDateString(),
                 timeTo: this.state.timeTo.toDateString(),
                 limit: this.state.limit,
-                codes: this.state.codes
+                codes: this.state.codes,
+                periodDate: this.state.periodDate.toDateString(),
+                period: this.state.period,
+                modelId: modelId,
+                regionId: regionId,
             };
+            this.props.getQualificationRateRequest(options);
         }
     }
 }
@@ -241,10 +291,12 @@ export default reduxUtility.connectComponent({
         'regionFeatures',
         'error',
         'lang',
+        'qualificationRate'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
-        'listRegionFeaturesRequest'
+        'listRegionFeaturesRequest',
+        'getQualificationRateRequest'
     ]
 });

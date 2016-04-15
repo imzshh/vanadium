@@ -12,5 +12,6 @@ exportModule(require('./appStateActions'));
 exportModule(require('./cpPpReportActions'));
 exportModule(require('./errorActions'));
 exportModule(require('./groupActions'));
+exportModule(require('./qualificationRateActions'));
 exportModule(require('./regionFeaturesActions'));
 exportModule(require('./tendencyMetricsActions'));
