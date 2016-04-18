@@ -38,8 +38,15 @@ class QualificationRateReportPage extends Component {
             <div>
                 <Row>
                     <Col span="6">
-                        <Collapse defaultActiveKey={['1','2','3','4']}>
-                            <Panel header="选择查询方式" key='1'>
+                        <Collapse defaultActiveKey={['1','2','3','4','5']}>
+                            <Panel header="显示方式" key='1'>
+                                <RadioGroup defaultValue={this.state.showType} value={this.state.showType}
+                                            onChange={this.handleShowTypeChanged.bind(this)}>
+                                    <Radio key="number" value="number">数值</Radio>
+                                    <Radio key="percentage" value="percentage">百分比</Radio>
+                                </RadioGroup>
+                            </Panel>
+                            <Panel header="选择查询方式" key='2'>
                                 <RadioGroup defaultValue={this.state.queryType} onChange=
                                     {this.handleQueryTypeChanged.bind(this)} value={this.state.queryType}>
                                     <Radio key="sample" value='sample'>按样本查询</Radio>
@@ -48,7 +55,7 @@ class QualificationRateReportPage extends Component {
                                     <Radio key="period" value='period'>按时间查询 </Radio>
                                 </RadioGroup>
                             </Panel>
-                            <Panel header="选择产品公差" key='2'>
+                            <Panel header="选择产品公差" key='3'>
                                 <Row>
                                     <Checkbox defaultChecked={this.state.isTrendSelected}
                                               checked={this.state.isTrendSelected}
@@ -75,7 +82,7 @@ class QualificationRateReportPage extends Component {
                                               onChange={this.handleUndeterminedChanged.bind(this)}/> Undetermined
                                 </Row>
                             </Panel>
-                            <Panel header="样本查询条件" key='3'>
+                            <Panel header="样本查询条件" key='4'>
                                 <Row>
                                     <Col span="6">{lang.timeSelect}</Col>
                                     <Col><RangePicker showTime format='yyyy/MM/dd HH:mm:ss'
@@ -100,7 +107,7 @@ class QualificationRateReportPage extends Component {
                                     </Col>
                                 </Row>
                             </Panel>
-                            <Panel header="时间查询条件" key="4">
+                            <Panel header="时间查询条件" key="5">
                                 <Row>
                                     <Col span="6">选择日期:</Col>
                                     <Col><DatePicker size="small" defaultValue={this.state.periodDate}
@@ -141,7 +148,8 @@ class QualificationRateReportPage extends Component {
                             isSpecSelected={this.state.isSpecSelected}
                             isRejectSelected={this.state.isRejectSelected}
                             isOutofRejectSelected={this.state.isOutofRejectSelected}
-                            isUndeterminedSelected={this.state.isUndeterminedSelected}></QualificationRateReportChart>
+                            isUndeterminedSelected={this.state.isUndeterminedSelected}
+                            showType={this.state.showType}></QualificationRateReportChart>
                     </Col>
                 </Row>
             </div>
@@ -164,6 +172,7 @@ class QualificationRateReportPage extends Component {
             period: '2',
             periodDate: new Date('2013/3/1'),
             queryTypeDisabled: true,
+            showType: 'number',
         };
     }
 
@@ -187,9 +196,14 @@ class QualificationRateReportPage extends Component {
                         queryTypeDisabled: true,
                     });
                 }
-
             }
         }
+    }
+
+    handleShowTypeChanged(e) {
+        this.setState({
+            showType: e.target.value,
+        });
     }
 
     handleQueryTypeChanged(e) {
