@@ -39,23 +39,23 @@ class QualificationRateReportPage extends Component {
                 <Row>
                     <Col span="6">
                         <Collapse defaultActiveKey={['1','2','3','4','5']}>
-                            <Panel header="显示方式" key='1'>
+                            <Panel header={lang.showFormatter} key='1'>
                                 <RadioGroup defaultValue={this.state.showType} value={this.state.showType}
                                             onChange={this.handleShowTypeChanged.bind(this)}>
-                                    <Radio key="number" value="number">数值</Radio>
-                                    <Radio key="percentage" value="percentage">百分比</Radio>
+                                    <Radio key="number" value="number">{lang.number}</Radio>
+                                    <Radio key="percentage" value="percentage">{lang.percentage}</Radio>
                                 </RadioGroup>
                             </Panel>
-                            <Panel header="选择查询方式" key='2'>
+                            <Panel header={lang.selectQueryType} key='2'>
                                 <RadioGroup defaultValue={this.state.queryType} onChange=
                                     {this.handleQueryTypeChanged.bind(this)} value={this.state.queryType}>
-                                    <Radio key="sample" value='sample'>按样本查询</Radio>
+                                    <Radio key="sample" value='sample'>{lang.queryBySample}</Radio>
                                     <Radio key="region" value='region'
-                                           disabled={this.state.queryTypeDisabled}>按区域查询</Radio>
-                                    <Radio key="period" value='period'>按时间查询 </Radio>
+                                           disabled={this.state.queryTypeDisabled}>{lang.queryByRegion}</Radio>
+                                    <Radio key="period" value='period'>{lang.queryPeriod} </Radio>
                                 </RadioGroup>
                             </Panel>
-                            <Panel header="选择产品公差" key='3'>
+                            <Panel header={lang.selectProductionTrend} key='3'>
                                 <Row>
                                     <Checkbox defaultChecked={this.state.isTrendSelected}
                                               checked={this.state.isTrendSelected}
@@ -82,7 +82,7 @@ class QualificationRateReportPage extends Component {
                                               onChange={this.handleUndeterminedChanged.bind(this)}/> Undetermined
                                 </Row>
                             </Panel>
-                            <Panel header="样本查询条件" key='4'>
+                            <Panel header={lang.queryCondtionBySample} key='4'>
                                 <Row>
                                     <Col span="6">{lang.timeSelect}</Col>
                                     <Col><RangePicker showTime format='yyyy/MM/dd HH:mm:ss'
@@ -107,9 +107,9 @@ class QualificationRateReportPage extends Component {
                                     </Col>
                                 </Row>
                             </Panel>
-                            <Panel header="时间查询条件" key="5">
+                            <Panel header={lang.queryCondtionByDate} key="5">
                                 <Row>
-                                    <Col span="6">选择日期:</Col>
+                                    <Col span="6">{lang.dateSelect}:</Col>
                                     <Col><DatePicker size="small" defaultValue={this.state.periodDate}
                                                      value={this.state.periodDate}
                                                      onChange={this.handleDateSelectChanged.bind(this)}/></Col>
@@ -119,9 +119,9 @@ class QualificationRateReportPage extends Component {
                                         <RadioGroup defaultValue={this.state.period} value={this.state.period}
                                                     onChange={this.handleDateDataSelectChanged.bind(this)}
                                                     size="small">
-                                            <Radio key="day" value='2'>选择日期当天的数据 </Radio>
-                                            <Radio key="week" value='4'>选择日期当周的数据 </Radio>
-                                            <Radio key="month" value='8'>选择日期当月的数据 </Radio>
+                                            <Radio key="day" value='2'>{lang.selectCurrentDayData} </Radio>
+                                            <Radio key="week" value='4'>{lang.selectCurrentWeekData} </Radio>
+                                            <Radio key="month" value='8'>{lang.selectCurrentMonthData} </Radio>
                                         </RadioGroup>
                                     </Col>
                                 </Row>
@@ -135,7 +135,7 @@ class QualificationRateReportPage extends Component {
                                         {lang.query}</Button>
                                 </Col>
                                 <Col span="12">
-                                    <Button type="primary" style={{ width: 120 }}>导出
+                                    <Button type="primary" style={{ width: 120 }}>{lang.export}
                                     </Button>
                                 </Col>
                             </Row>
