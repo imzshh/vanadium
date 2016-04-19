@@ -159,8 +159,8 @@ class QualificationRateReportPage extends Component {
     constructor() {
         super();
         this.state = {
-            timeFrom: new Date('2013/3/1'),
-            timeTo: new Date('2015/2/1'),
+            timeFrom: null,
+            timeTo: null,
             limit: 50,
             codes: '',
             queryType: 'sample',
@@ -279,15 +279,22 @@ class QualificationRateReportPage extends Component {
 
             var options = {
                 queryType: this.state.queryType,
-                timeFrom: this.state.timeFrom.toDateString(),
-                timeTo: this.state.timeTo.toDateString(),
                 limit: this.state.limit,
                 codes: this.state.codes,
                 periodDate: this.state.periodDate.toDateString(),
                 period: this.state.period,
                 modelId: modelId,
                 regionId: regionId,
+                isTrendSelected: this.state.isTrendSelected,
+                isSpecSelected: this.state.isSpecSelected,
+                isRejectSelected: this.state.isRejectSelected,
+                isOutofRejectSelected: this.state.isOutofRejectSelected,
+                isUndeterminedSelected: this.state.isUndeterminedSelected,
             };
+            if (this.state.timeFrom && this.state.timeTo) {
+                options.timeFrom = this.state.timeFrom.toDateString();
+                options.timeTo = this.state.timeTo.toDateString();
+            }
             this.props.getQualificationRateRequest(options);
         }
     }

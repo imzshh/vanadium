@@ -3,7 +3,7 @@
  */
 import React, {Component, ProTypes} from  'react';
 import echarts, {line, bar} from 'echarts';
-
+import {message} from 'antd';
 class QualificationRateReportChart extends Component {
     render() {
         return <div ref="container" style={{height:600}}></div>
@@ -24,6 +24,10 @@ class QualificationRateReportChart extends Component {
             qualificationRateReportByPeriod = qualificationRate[2],
             attachedStatisticsReport = qualificationRate [3],
             errorMessage = qualificationRate[4];
+        if (errorMessage) {
+            message.error(errorMessage);
+            return;
+        }
         let xAxis = [], yAxisTrend = [], yAxisSpec = [], yAxisReject = [], yAxisOutofReject = [], yAxisUndetermined = [], legend = [];
         if (qualificationRateReportBySample) {
             qualificationRateReportBySample.forEach(rate=> {
@@ -82,8 +86,6 @@ class QualificationRateReportChart extends Component {
                         value: (undeterminedValue * 100 / total).toFixed(2)
                     });
                 }
-
-
                 xAxis.push(rate.key);
             });
         }
@@ -152,31 +154,31 @@ class QualificationRateReportChart extends Component {
                 let trendValue = 0, specValue = 0, rejectValue = 0, outOfRejectValue = 0, undeterminedValue = 0, total = 0;
 
                 if (isTrendSelected && isUndeterminedSelected) {
-                    trendValue = rate.value.trendPointsCount;
+                    trendValue = rate.trendPointsCount;
                     legend.push('Trend');
 
-                    undeterminedValue = rate.value.undeterminedPointsCount;
+                    undeterminedValue = rate.undeterminedPointsCount;
                     legend.push('Undetermined');
                 }
                 if (isTrendSelected && !isUndeterminedSelected) {
-                    trendValue = rate.value.undeterminedPointsCount + rate.value.trendPointsCount;
+                    trendValue = rate.undeterminedPointsCount + rate.trendPointsCount;
                     legend.push('Trend');
                 }
 
                 if (isSpecSelected) {
-                    specValue = rate.value.specPointsCount - rate.value.trendPointsCount;
+                    specValue = rate.specPointsCount - rate.trendPointsCount;
                     legend.push('Spec');
                 }
 
                 if (isRejectSelected && isOutofRejectSelected) {
-                    rejectValue = rate.value.rejectPointsCount - rate.value.specPointsCount;
+                    rejectValue = rate.rejectPointsCount - rate.specPointsCount;
                     legend.push('Reject');
 
-                    outOfRejectValue = rate.value.outOfRejectPointsCount;
+                    outOfRejectValue = rate.outOfRejectPointsCount;
                     legend.push('Out of Reject');
                 }
                 if (isRejectSelected && !isOutofRejectSelected) {
-                    rejectValue = rate.value.rejectPointsCount - rate.value.specPointsCount + rate.value.outOfRejectPointsCount;
+                    rejectValue = rate.rejectPointsCount - rate.specPointsCount + rate.outOfRejectPointsCount;
                     legend.push('Reject');
                 }
 
@@ -186,7 +188,7 @@ class QualificationRateReportChart extends Component {
                     yAxisSpec.push(specValue);
                     yAxisOutofReject.push(outOfRejectValue);
                     yAxisUndetermined.push(undeterminedValue);
-                } else  {
+                } else {
                     total = (trendValue + rejectValue + specValue + undeterminedValue + outOfRejectValue);
                     yAxisTrend.push({
                         value: (trendValue * 100 / total).toFixed(2)
