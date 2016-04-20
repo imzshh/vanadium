@@ -1,11 +1,13 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Link} from 'react-router';
-import { Tree, Col, Row} from 'antd';
+import {Tree, Col, Row, message} from 'antd';
+
 const TreeNode = Tree.TreeNode;
 class WebtopApp extends Component {
     render() {
-        const {groups,appState} = this.props;
+        const {groups, appState, error} = this.props;
+        console.log()
         var keys = [];
         const loop = groups => {
             if (!groups || !groups.count()) {
@@ -33,9 +35,15 @@ class WebtopApp extends Component {
                         this.props.children
                     }</Col>
                 </Row>
-
             </div>
         )
+    }
+
+    componentWillReceiveProps(newProps) {
+        const {error} = newProps;
+        if (error) {
+            message.error(error.message);
+        }
     }
 
     componentWillMount() {
@@ -50,8 +58,9 @@ class WebtopApp extends Component {
             this.props.listGroupsRequest();
         }
     }
+
     handleCatalogTreeSelect(key) {
-        this.props.changeAppState({catalogTreeCurrentNode : key});
+        this.props.changeAppState({catalogTreeCurrentNode: key});
     }
 }
 

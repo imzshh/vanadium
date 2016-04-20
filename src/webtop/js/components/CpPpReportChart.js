@@ -110,12 +110,14 @@ class CpPpReportChart extends Component {
             xAxis: [
                 {
                     type: 'category',
-                    data: xAxis
+                    data: xAxis,
+                    boundaryGap: ['5%', '5%'],
                 }
             ],
             yAxis: [
                 {
-                    type: 'value'
+                    type: 'value',
+                    boundaryGap: ['5%', '5%'],
                 }
             ],
             series: [

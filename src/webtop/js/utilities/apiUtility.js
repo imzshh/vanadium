@@ -13,7 +13,6 @@ function doApiRequest(method, path, data) {
     httpUtility[method](requestOptions)
         .then(function (response) {
           var responseBody = response.body;
-          debugger
           if (response.statusCode < 200 || response.statusCode >= 400) {
             var responseStatus = responseBody.responseStatus;
             var error;
@@ -27,7 +26,6 @@ function doApiRequest(method, path, data) {
               error.statusCode = response.statusCode;
               error.responseBody = responseBody;
             }
-            console.error(error);
             reject(error);
             return;
           }
@@ -47,7 +45,8 @@ export function get(options) {
     data: options.body
   };
 
-  return httpUtility.get(requestOptions);
+  return doApiRequest('get', options.endPoint, options.body);
+  //return httpUtility.get(requestOptions);
 }
 
 export function post(options) {

@@ -8,18 +8,16 @@ export function listRegionFeaturesRequest(type = 'region', id = 0) {
     return dispatch => {
         regionApi.listRegionFeatures(type, id).then(({response, body}) => {
                 const err = body.error;
-                if (err) {
-                    dispatch({
-                        type: 'setErrorMessage',
-                        error: body.error,
-                    });
-                    return;
-                }
                 dispatch({
                     type: 'listRegionFeaturesSuccess',
                     regionFeatures: [new DataTable(body.listRegionFeatures), body.codes]
                 });
             }
-        );
+        ).catch(error => {
+            dispatch({
+                type: 'setError',
+                error: error,
+            });
+        });
     };
 }

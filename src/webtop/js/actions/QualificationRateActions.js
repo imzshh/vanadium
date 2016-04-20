@@ -6,16 +6,14 @@ export function getQualificationRateRequest(options) {
     return dispatch => {
         qualificationRateApi.getQualificationRate(options).then(({response, body}) => {
             const err = body.error;
-            if (err) {
-                dispatch({
-                    type: 'setErrorMessage',
-                    error: body.error,
-                });
-                return;
-            }
             dispatch({
                 type: 'getQualificationRate',
                 qualificationRate: [body.qualificationRateReportBySample, body.qualificationRateReportByRegion, body.qualificationRateReportByPeriod, body.attachedStatisticsReport, body.errorMessage],
+            });
+        }).catch(error => {
+            dispatch({
+                type: 'setError',
+                error: error,
             });
         });
     };

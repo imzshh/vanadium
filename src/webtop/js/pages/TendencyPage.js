@@ -20,32 +20,18 @@ import {
 } from 'antd';
 import TendencyMetricChart from '../components/tendencyMetricsChart';
 import TendencyMetricGrid from '../components/tendencyMetricsGrid';
+import FeatureTree from  '../components/FeatureTree'
 
 const Panel = Collapse.Panel;
-const FormItem = Form.Item;
 const RangePicker = DatePicker.RangePicker;
-const TreeNode = Tree.TreeNode;
 const RadioGroup = Radio.Group;
 const Option = Select.Option;
 
 class TendencyPage extends Component {
     render() {
         const {currentUser, regionFeatures, appState, groups, tendencyMetrics, codes, lang} = this.props;
-        let treeNodes = [], keys = [], children = [], metrics = [], statistics = [];
+        let children = [], metrics = [], statistics = [];
         if (regionFeatures) {
-            regionFeatures[0].forEach(regionFeature => {
-                const regionId = regionFeature.get('region').get('id');
-                const regionname = regionFeature.get('region').get('name');
-                const features = regionFeature.get('features');
-                let featureNodes = [];
-                features.forEach(feature=> {
-                    featureNodes.push(<TreeNode title={feature.get('name')}
-                                                key={'feature-' + feature.get('id')}></TreeNode>);
-                });
-                const key = 'region-' + regionId;
-                treeNodes.push(<TreeNode title={regionname} key={key}>{featureNodes}</TreeNode>);
-                keys.push(key);
-            });
             if (tendencyMetrics && tendencyMetrics.length) {
                 metrics = tendencyMetrics[0];
                 statistics = tendencyMetrics[1];
@@ -97,10 +83,8 @@ class TendencyPage extends Component {
                                 </Row>
                             </Panel>
                             <Panel header={lang.pointSelect} key='2'>
-                                <Tree defaultExpandAll expandedKeys={keys}
-                                      onSelect={this.handleFeatureSelect.bind(this)}>
-                                    {treeNodes}
-                                </Tree>
+                                <FeatureTree regionFeatures={regionFeatures}
+                                             onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}></FeatureTree>
                             </Panel>
                         </Collapse>
                     </Col>
@@ -139,6 +123,7 @@ class TendencyPage extends Component {
                             <Col>
                                 <TendencyMetricChart
                                     metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
+                                    lang={lang}
                                     isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
                             </Col>
                         </Row>
@@ -163,11 +148,13 @@ class TendencyPage extends Component {
             let id = node.split('-')[1];
             var options = {
                 dimensionId: id,
-                timeFrom: this.state.timeFrom.toDateString(),
-                timeTo: this.state.timeTo.toDateString(),
                 limit: this.state.limit,
                 codes: this.state.codes,
             };
+            if (this.state.timeFrom && this.state.timeTo) {
+                options.timeFrom = this.state.timeFrom.toDateString();
+                options.timeTo = this.state.timeTo.toDateString();
+            }
             this.props.listTendencyMetricsReqeuest(options);
         }
     }
@@ -197,12 +184,11 @@ class TendencyPage extends Component {
         this.setState({codes: value});
     }
 
-
     constructor() {
         super();
         this.state = {
-            timeFrom: new Date('2013/3/1'),
-            timeTo: new Date('2015/2/1'),
+            timeFrom: null,
+            timeTo: null,
             limit: 50,
             chartType: 'line',
             isShowNullValue: false,
@@ -232,13 +218,15 @@ class TendencyPage extends Component {
             if (node && node.split('-').length > 0 && (node.split('-')[0] == 'feature')) {
                 let type = node.split('-')[0];
                 let id = node.split('-')[1];
-                var options = {
+                let options = {
                     dimensionId: id,
-                    timeFrom: this.state.timeFrom.toDateString(),
-                    timeTo: this.state.timeTo.toDateString(),
                     limit: this.state.limit,
                     codes: this.state.codes,
                 };
+                if (this.state.timeFrom && this.state.timeTo) {
+                    options.timeFrom = this.state.timeFrom.toDateString();
+                    options.timeTo = this.state.timeTo.toDateString();
+                }
                 this.props.listTendencyMetricsReqeuest(options);
             }
         }

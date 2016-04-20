@@ -14,7 +14,7 @@ import configureStore from './store/configureStore';
 import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
 import WebtopApp from './containers/WebtopApp';
-import QualificationRateReportPage from './pages/QualificationRateReportPage'
+import QualificationRateReportPage from './pages/QualificationRatePage'
 import TendencyPage from './pages/TendencyPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';

@@ -19,7 +19,8 @@ class TendencyMetricChart extends Component {
     componentDidUpdate() {
         const {metrics, chartType, valueType, isShowNullValue, lang} = this.props;
         const myChart = echarts.init(this.refs.container);
-        var xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
+        let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
+        let title = '';
         metrics.forEach(metric=> {
             let isTrendSet = Boolean(metric.trendUpper && metric.trendLower),
                 isSpecSet = Boolean(metric.specUpper && metric.specLower),
@@ -28,17 +29,17 @@ class TendencyMetricChart extends Component {
             var barColor = 'red', value = metric.deviation;
             if (isTrendSet && !isSpecSet && !isRejectSet) {
                 if (metric.trendLower <= value && value <= metric.trendUpper) {
-                    barColor = 'green';
+                    barColor = '#00B550';
                 }
             }
             if (!isTrendSet && isSpecSet && !isRejectSet) {
                 if (metric.specLower <= value && value <= metric.specUpper) {
-                    barColor = 'green';
+                    barColor = '#00B550';
                 }
             }
             if (!isTrendSet && !isSpecSet && isRejectSet) {
                 if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                    barColor = 'green';
+                    barColor = '#00B550';
                 }
                 else {
                     barColor = 'fuchsia';
@@ -47,24 +48,24 @@ class TendencyMetricChart extends Component {
             if (isTrendSet && isSpecSet && !isRejectSet) {
                 if (metric.specLower < metric.trendLower && metric.specUpper > metric.trendUpper) {
                     if (metric.trendLower <= value && value <= metric.trendUpper) {
-                        barColor = 'green';
+                        barColor = '#00B550';
                     }
                     else if (metric.specLower <= value && value <= metric.specUpper) {
-                        barColor = 'yellow';
+                        barColor = '#FAC200';
                     }
                 }
                 else {
                     if (metric.specLower <= value && value <= metric.specUpper) {
-                        barColor = 'green';
+                        barColor = '#00B550';
                     }
                     else if (metric.trendLower <= value && value <= metric.trendUpper) {
-                        barColor = 'yellow';
+                        barColor = '#FAC200';
                     }
                 }
             }
             if (isTrendSet && !isSpecSet && isRejectSet) {
                 if (metric.trendLower <= value && value <= metric.trendUpper) {
-                    barColor = 'green';
+                    barColor = '#00B550';
                 }
                 else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
                     barColor = 'red';
@@ -75,7 +76,7 @@ class TendencyMetricChart extends Component {
             }
             if (!isTrendSet && isSpecSet && isRejectSet) {
                 if (metric.specLower <= value && value <= metric.specUpper) {
-                    barColor = 'green';
+                    barColor = '#00B550';
                 }
                 else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
                     barColor = 'red';
@@ -87,10 +88,10 @@ class TendencyMetricChart extends Component {
             if (isTrendSet && isSpecSet && isRejectSet) {
                 if (metric.specLower < metric.trendLower && metric.specUpper > metric.trendUpper) {
                     if (metric.trendLower <= value && value <= metric.trendUpper) {
-                        barColor = 'green';
+                        barColor = '#00B550';
                     }
                     else if (metric.specLower <= value && value <= metric.specUpper) {
-                        barColor = 'yellow';
+                        barColor = '#FAC200';
                     }
                     else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
                         barColor = 'red';
@@ -101,10 +102,10 @@ class TendencyMetricChart extends Component {
                 }
                 else {
                     if (metric.specLower <= value && value <= metric.specUpper) {
-                        barColor = 'green';
+                        barColor = '#00B550';
                     }
                     else if (metric.trendLower <= value && value <= metric.trendUpper) {
-                        barColor = 'yellow';
+                        barColor = '#FAC200';
                     }
                     else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
                         barColor = 'red';
@@ -114,9 +115,11 @@ class TendencyMetricChart extends Component {
                     }
                 }
             }
+            if (metric.flag == "Abandoned") {
+                barColor = "gray";
+            }
+            xAxis.push(metric.code + "/" + metric.time);
 
-
-            xAxis.push(metric.code);
             if (valueType == 'measured' && ((metric && metric.value) || isShowNullValue)) {
                 yAxis.push({
                     value: metric.value, itemStyle: {
@@ -126,12 +129,25 @@ class TendencyMetricChart extends Component {
                     },
                     metric: metric,
                 });
-                utAxis.push(metric.trendUpper + metric.theoreticalValue);
-                ltAxis.push(metric.trendLower + metric.theoreticalValue);
-                usAxis.push(metric.specUpper + metric.theoreticalValue);
-                lsAxis.push(metric.specLower + metric.theoreticalValue);
-                urAxis.push(metric.rejectUpper + metric.theoreticalValue);
-                lrAxis.push(metric.rejectLower + metric.theoreticalValue);
+                utAxis.push({
+                    value: metric.trendUpper + metric.theoreticalValue,
+                    itemStyle: {normal: {color: '#00B550'}},
+                });
+                ltAxis.push({
+                    value: metric.trendLower + metric.theoreticalValue,
+                    itemStyle: {normal: {color: '#00B550'}},
+                });
+                usAxis.push({
+                    value: metric.specUpper + metric.theoreticalValue,
+                    itemStyle: {normal: {color: '#FAC200'}}
+                });
+                lsAxis.push({
+                    value: metric.specLower + metric.theoreticalValue,
+                    itemStyle: {normal: {color: '#FAC200'}}
+                });
+                urAxis.push({value: metric.rejectUpper + metric.theoreticalValue, itemStyle: {normal: {color: 'red'}}});
+                lrAxis.push({value: metric.rejectLower + metric.theoreticalValue, itemStyle: {normal: {color: 'red'}}});
+                title = lang.measured;
             }
             else if (valueType == 'deviation' && ((metric && metric.deviation) || isShowNullValue)) {
                 yAxis.push({
@@ -143,12 +159,13 @@ class TendencyMetricChart extends Component {
                     },
                     metric: metric,
                 });
-                utAxis.push(metric.trendUpper);
-                ltAxis.push(metric.trendLower);
-                usAxis.push(metric.specUpper);
-                lsAxis.push(metric.specLower);
-                urAxis.push(metric.rejectUpper);
-                lrAxis.push(metric.rejectLower);
+                utAxis.push({value: metric.trendUpper, itemStyle: {normal: {color: '#00B550'}}});
+                ltAxis.push({value: metric.trendLower, itemStyle: {normal: {color: '#00B550'}}});
+                usAxis.push({value: metric.specUpper, itemStyle: {normal: {color: '#FAC200'}}});
+                lsAxis.push({value: metric.specLower, itemStyle: {normal: {color: '#FAC200'}}});
+                urAxis.push({value: metric.rejectUpper, itemStyle: {normal: {color: 'red'}}});
+                lrAxis.push({value: metric.rejectLower, itemStyle: {normal: {color: 'red'}}});
+                title = lang.deviation;
             } else {
                 //yAxis.push({});
             }
@@ -167,55 +184,63 @@ class TendencyMetricChart extends Component {
             },
             xAxis: {
                 type: 'category',
-                boundaryGap: false,
-                data: xAxis
+                boundaryGap: ['2%', '2%'],
+                data: xAxis,
             },
             yAxis: {
                 type: 'value',
-                scale: 'true'
+                scale: 'true',
+                boundaryGap: ['2%', '2%'],
             },
             series: [
                 {
-                    name: '趋势图',
+                    name: title,
                     type: chartType,
-                    stack: 'tendenc1',
-                    data: yAxis
+                    stack: 'tendenc',
+                    data: yAxis,
+                    lineStyle: {normal: {color: '#000', width: 2}},
                 },
                 {
                     name: 'ut',
                     type: 'line',
                     stack: 'ut',
-                    data: utAxis
+                    data: utAxis,
+                    lineStyle: {normal: {color: '#00B550', width: 1}},
                 },
                 {
                     name: 'lt',
                     type: 'line',
                     stack: 'lt',
-                    data: ltAxis
+                    data: ltAxis,
+                    lineStyle: {normal: {color: '#00B550', width: 1}},
                 },
                 {
                     name: 'us',
                     type: 'line',
                     stack: 'us',
-                    data: usAxis
+                    data: usAxis,
+                    lineStyle: {normal: {color: '#FAC200', width: 1}},
                 },
                 {
                     name: 'ls',
                     type: 'line',
                     stack: 'ls',
-                    data: lsAxis
+                    data: lsAxis,
+                    lineStyle: {normal: {color: '#FAC200', width: 1}},
                 },
                 {
                     name: 'ur',
                     type: 'line',
                     stack: 'ur',
-                    data: urAxis
+                    data: urAxis,
+                    lineStyle: {normal: {color: 'red', width: 1}},
                 },
                 {
                     name: 'lr',
                     type: 'line',
                     stack: 'lr',
-                    data: lrAxis
+                    data: lrAxis,
+                    lineStyle: {normal: {color: 'red', width: 1}},
                 },
             ]
         };
