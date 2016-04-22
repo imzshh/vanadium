@@ -23,16 +23,17 @@ export function listSystemSetting() {
     return apiUtility.get(requestOptions);
 }
 
-export function sysSetFormSubmit(options){
-    if(__MOCK_API__){
+export function sysSetFormSubmit(options) {
+    if (__MOCK_API__) {
         return new Promise((resolve) => {
-                resolve({
-                    body:{}
-                })
+            resolve({
+                body: {}
             })
+        })
     }
     var requestOptions = {
-        endPoint:`/system_settings`
+        endPoint: `/system_settings`,
+        body: options,
     };
     return apiUtility.post(requestOptions);
 }
