@@ -10,6 +10,7 @@ import {
     Route
 } from 'react-router';
 
+
 import configureStore from './store/configureStore';
 import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
@@ -18,6 +19,8 @@ import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import TendencyPage from './pages/TendencyPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
+import SystemSettingPage from './pages/SystemSettingPage';
+import UserManagementPage from './pages/userManagementPage';
 
 class Root extends Component {
     render() {
@@ -28,6 +31,8 @@ class Root extends Component {
                         <Route path="/tendency" component={TendencyPage}/>
                         <Route path="/cpPpReport" component={CpPpReportPage}/>
                         <Route path="/qualificationRateReportPage" component={QualificationRateReportPage}/>
+                        <Route path="/systemSettingPage" component={SystemSettingPage}/>
+                        <Route path="/userManagementPage" component={UserManagementPage}/>
                     </Route>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Route path="/signin" component={SigninPage}/>

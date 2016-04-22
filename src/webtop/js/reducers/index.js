@@ -27,5 +27,10 @@ export const regionFeatures = reducerUtility.createReducer(null, regionFeaturesH
 import tendencyMetricsHandlers from './tendencyMetricsHandlers';
 export const tendencyMetrics = reducerUtility.createDataTableReducer(tendencyMetricsHandlers);
 
+import systemSettingHandlers from './systemSettingHandlers';
+export const systemSettings = reducerUtility.createReducer([], systemSettingHandlers);
+
+import userManagementHandlers from './userManagementHandlers';
+export const userManagements = reducerUtility.createReducer([], userManagementHandlers);
 
 export * from './langReducer';

@@ -15,3 +15,5 @@ exportModule(require('./groupActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./regionFeaturesActions'));
 exportModule(require('./tendencyMetricsActions'));
+exportModule(require('./systemSettingActions'));
+exportModule(require('./userManagementActions'));

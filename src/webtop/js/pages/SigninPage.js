@@ -73,6 +73,7 @@ class SigninPage extends Component {
     }
 
     __hSigninFormSubmit(values) {
+        console.log(values);
         this.props.signinRequest(values, (error) => {
             if (error) {
                 alert((error && error.message) || error);
