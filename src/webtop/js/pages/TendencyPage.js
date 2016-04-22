@@ -1,6 +1,7 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts'
 import * as reduxUtility from '../utilities/reduxUtility';
+import {Router, Route, IndexRoute, Link, IndexLink, browserHistory} from 'react-router'
 import {
     Row,
     Col,
@@ -16,11 +17,12 @@ import {
     Icon,
     Checkbox,
     Modal,
-    Select
+    Select, message
 } from 'antd';
 import TendencyMetricChart from '../components/tendencyMetricsChart';
 import TendencyMetricGrid from '../components/tendencyMetricsGrid';
-import FeatureTree from  '../components/FeatureTree'
+import FeatureTree from  '../components/FeatureTree';
+import ExportAction from '../actions/exportActions';
 
 const Panel = Collapse.Panel;
 const RangePicker = DatePicker.RangePicker;
@@ -116,7 +118,7 @@ class TendencyPage extends Component {
                                 </label>
                             </Col>
                             <Col span="4">
-                                <Button type="primary">{lang.export}</Button>
+                                <Button type="primary" onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                             </Col>
                         </Row>
                         <Row>
@@ -142,22 +144,36 @@ class TendencyPage extends Component {
 
     handleDataQuery() {
         const appState = this.props.appState;
+        if (!appState.featureCurrentNode) {
+            message.error('请先选择测点!');
+            return;
+        }
+        this._handleQuery(this.props.listTendencyMetricsReqeuest, appState);
+    }
+
+    _handleQuery(callback, appState) {
         let node = appState.featureCurrentNode.toString();
         if (node && node.split('-').length > 0 && (node.split('-')[0] == 'feature')) {
-            let type = node.split('-')[0];
-            let id = node.split('-')[1];
-            var options = {
-                dimensionId: id,
-                limit: this.state.limit,
-                codes: this.state.codes,
-            };
-            if (this.state.timeFrom && this.state.timeTo) {
-                options.timeFrom = this.state.timeFrom.toDateString();
-                options.timeTo = this.state.timeTo.toDateString();
-            }
-            this.props.listTendencyMetricsReqeuest(options);
+            let options = this._handleQueryOption(node);
+            callback(options);
         }
     }
+
+    _handleQueryOption(node) {
+        let type = node.split('-')[0];
+        let id = node.split('-')[1];
+        let options = {
+            dimensionId: id,
+            limit: this.state.limit,
+            codes: this.state.codes,
+        };
+        if (this.state.timeFrom && this.state.timeTo) {
+            options.timeFrom = this.state.timeFrom.toDateString();
+            options.timeTo = this.state.timeTo.toDateString();
+        }
+        return options;
+    }
+
 
     handleNumChanged(limit) {
         this.setState({limit: limit});
@@ -202,6 +218,15 @@ class TendencyPage extends Component {
         this.props.changeAppState({featureCurrentNode: key});
     }
 
+    handleExportPdf() {
+        const appState = this.props.appState;
+        if (!appState.featureCurrentNode) {
+            message.error('请先选择测点!');
+            return;
+        }
+        this._handleQuery(ExportAction, appState);
+    }
+
     componentWillReceiveProps(newProps) {
         const newAppState = newProps.appState;
         const oldAppState = this.props.appState;
@@ -214,21 +239,8 @@ class TendencyPage extends Component {
             }
         }
         if (newAppState.featureCurrentNode && newAppState.featureCurrentNode != oldAppState.featureCurrentNode) {
-            let node = newAppState.featureCurrentNode.toString();
-            if (node && node.split('-').length > 0 && (node.split('-')[0] == 'feature')) {
-                let type = node.split('-')[0];
-                let id = node.split('-')[1];
-                let options = {
-                    dimensionId: id,
-                    limit: this.state.limit,
-                    codes: this.state.codes,
-                };
-                if (this.state.timeFrom && this.state.timeTo) {
-                    options.timeFrom = this.state.timeFrom.toDateString();
-                    options.timeTo = this.state.timeTo.toDateString();
-                }
-                this.props.listTendencyMetricsReqeuest(options);
-            }
+            this._handleQuery(this.props.listTendencyMetricsReqeuest, newAppState);
+
         }
     }
 }

@@ -44,10 +44,11 @@ var WebpackDevServer = new WebpackDevServer(compiler, {
     },
     publicPath: webpackConfig.output.publicPath,
     //headers: { "X-Custom-Header": "yes" },
-    stats: { colors: true }
+    stats: {colors: true}
 });
 
-WebpackDevServer.listen(config.port, '0.0.0.0', function() {});
+WebpackDevServer.listen(config.port, '0.0.0.0', function () {
+});
 
 
 var express = require('express');
@@ -60,13 +61,16 @@ app.use(express.static(path.join(__dirname, "../")));
 
 var proxy = httpProxy.createProxyServer({});
 app.use('/api/v1', function (req, res) {
-    proxy.web(req, res, { target: config.apiEndPoint + '/api/v1' });
+    proxy.web(req, res, {target: config.apiEndPoint + '/api/v1'});
 });
 app.use('/download', function (req, res) {
-    proxy.web(req, res, { target: config.apiEndPoint + '/download' });
+    proxy.web(req, res, {target: config.apiEndPoint + '/download'});
+});
+app.use('/exportReport', function (req, res) {
+    proxy.web(req, res, {target: config.apiEndPoint + '/Export'});
 });
 app.use('/upload', function (req, res) {
-    proxy.web(req, res, { target: config.apiEndPoint + '/upload' });
+    proxy.web(req, res, {target: config.apiEndPoint + '/upload'});
 });
 
 app.get('/app/*', function (req, res) {
@@ -87,7 +91,7 @@ var appServer = app.listen(port + 1, '0.0.0.0', function () {
 
 process.on('uncaughtException', function (err) {
     console.error("UncaughtException: ", {
-        message : err.message,
-        stack : err.stack
+        message: err.message,
+        stack: err.stack
     });
 });

@@ -16,6 +16,7 @@ import DashboardPage from './pages/DashboardPage';
 import WebtopApp from './containers/WebtopApp';
 import QualificationRateReportPage from './pages/QualificationRatePage'
 import TendencyPage from './pages/TendencyPage';
+import TendencyReportPage from './pages/TendencyReportPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 
@@ -32,6 +33,7 @@ class Root extends Component {
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
+                    <Route path="/tendencyReportPage" component={TendencyReportPage}/>
                 </Router>
             </Provider>
         )

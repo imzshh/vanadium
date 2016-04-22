@@ -180,7 +180,8 @@ class TendencyMetricChart extends Component {
                 left: '1%',
                 right: '1%',
                 bottom: '1%',
-                containLabel: true
+                containLabel: true,
+                borderWidth: 0,
             },
             xAxis: {
                 type: 'category',
