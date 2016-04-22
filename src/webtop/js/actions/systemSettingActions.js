@@ -14,7 +14,6 @@ export function listSystemSettingRequest() {
                     });
                     return;
                 }
-                console.log(body.systemSettings);
                 dispatch({
                     type: 'listSystemSettingSuccess',
                     systemSettings: body.systemSettings
@@ -24,9 +23,12 @@ export function listSystemSettingRequest() {
     };
 }
 
-export function systemSettingFormSubmitRequest(options){
-    console.log(options);
+export function systemSettingFormSubmitRequest(options) {
     return dispatch => {
-        systemSetApi.sysSetFormSubmit({ systemSettings:options });
+        systemSetApi.sysSetFormSubmit({systemSettings: options}).then(({response, body}) => {
+            console.log(123);
+        }).catch(err=> {
+            console.log(err);
+        });
     }
 }
