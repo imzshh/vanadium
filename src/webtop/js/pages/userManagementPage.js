@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,Menu,Tree} from 'antd';
+import {Button,Row,Col,Form,Input,Menu,Tree,TreeSelect} from 'antd';
 
 const createForm = Form.create;
 const FormItem = Form.Item;
@@ -75,13 +75,13 @@ class UserManagementForm extends Component {
  *  右边的多级导航选择区
  */
 class UserManagementRightNav extends Component {
-
     render(){
         const {lang,userMgrFormData} = this.props;
         return (
             <Tree defaultExpandAll></Tree>
         )
     }
+
 }
 
 /**
