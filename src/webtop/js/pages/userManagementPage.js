@@ -34,6 +34,10 @@ class UserManagementLeftNav extends Component {
  */
 class UserManagementForm extends Component {
     render(){
+        const formCss = {
+            marginTop:'1em',
+            boder:'0.2em solid red'
+        };
         const {lang,userMgrFormData} = this.props;
         const { getFieldProps } = this.props.form;
         const formItemLayout = {
@@ -41,7 +45,7 @@ class UserManagementForm extends Component {
             wrapperCol: { span: 16,offset:1 }
         };
         return (
-            <Form method='post' horizontal form={this.props.form}>
+            <Form method='post' horizontal style={formCss} form={this.props.form}>
                 <FormItem {...formItemLayout} label={lang.loginUName}>
                     <Input type="text" disabled='true'/>
                 </FormItem>
@@ -76,9 +80,23 @@ class UserManagementForm extends Component {
  */
 class UserManagementRightNav extends Component {
     render(){
+        const rightNavCss = {
+            border:'0.2em solid red',
+            padding:'1em'
+        };
         const {lang,userMgrFormData} = this.props;
         return (
-            <Tree defaultExpandAll></Tree>
+            <Tree defaultExpandAll style={rightNavCss}>
+                <TreeNode title="parent 1" key="0-0">
+                    <TreeNode title="parent 1-0" key="0-0-0">
+                        <TreeNode title="leaf" key="0-0-0-0"/>
+                        <TreeNode title="leaf" key="0-0-0-1" />
+                    </TreeNode>
+                    <TreeNode title="parent 1-1" key="0-0-1">
+                        <TreeNode title='eeee' key="0-0-1-0" />
+                    </TreeNode>
+                </TreeNode>
+            </Tree>
         )
     }
 
@@ -89,9 +107,12 @@ class UserManagementRightNav extends Component {
  */
 class UserManagementButton extends Component {
     render(){
+        const buttonCss = {
+            marginTop:'1em'
+        };
         const {lang} = this.props;
         return (
-            <Row type="flex" justify="start">
+            <Row type="flex" justify="start" style={buttonCss}>
                 <Col span='4'>
                     <Button type="primary" onClick={this.handlerAddClick.bind(this)}>{lang.add}</Button>
                 </Col>
@@ -127,10 +148,10 @@ class UserManagementPage extends Component {
                 <UserManagementButton lang={lang}/>
                 <Row type="flex" justify="start">
                     <Col span='10'>
-                        <UserManagementLeftNav lang={lang} systemSettings={userMgrFormData}/>
+                        <UserManagementLeftNav lang={lang} userMgrFormData={userMgrFormData}/>
                     </Col>
                     <Col span='14'>
-                        <UserManagementForm lang={lang} systemSettings={userMgrFormData}/>
+                        <UserManagementForm lang={lang} userMgrFormData={userMgrFormData}/>
                     </Col>
                 </Row>
             </div>

@@ -33,7 +33,41 @@ export function sysSetFormSubmit(options) {
     }
     var requestOptions = {
         endPoint: `/system_settings`,
-        body: options,
+        body: options
     };
     return apiUtility.post(requestOptions);
+}
+
+export function mobileNoSendTestSubmit(options){
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    IsSuccess:[]
+                }
+            })
+        })
+    }
+    var requestOptions = {
+        endPoint: `/smsTest`,
+        body: options
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function emailSendTestSubmit(options){
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    IsSuccess:[]
+                }
+            })
+        })
+    }
+    var requestOptions = {
+        endPoint: `/emailTest`,
+        body: options
+    };
+    return apiUtility.get(requestOptions);
 }
