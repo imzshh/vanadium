@@ -34,9 +34,8 @@ class SystemSettingForm extends Component {
             initialValue:obj.smtp_port
         });
         const smtpEnableSslProps =  getFieldProps('smtp_enable_ssl', {
-            valuePropName:{
-                checked:obj.smtp_enable_ssl=='true'
-            }
+            valuePropName:'checked',
+            initialValue:obj.smtp_enable_ssl=='true'
         });
         const smtpUserNameProps =  getFieldProps('smtp_user_name', {
             initialValue:obj.smtp_user_name
@@ -165,9 +164,6 @@ class SystemSettingForm extends Component {
                     <Col span='4'>
                         <Button type="primary" htmlType="submit">{lang.save}</Button>
                     </Col>
-                    <Col span='4'>
-                        <Button type="primary">{lang.cancel}</Button>
-                    </Col>
                 </Row>
             </Form>
         )
@@ -178,7 +174,7 @@ class SystemSettingForm extends Component {
         this.state = {
             emailVisible: false,
             mesVisible:false
-        }
+        };
     }
 
     _handlerFormSubmit(e){
@@ -332,8 +328,7 @@ export default reduxUtility.connectComponent({
     component: SystemSettingPage,
     stateProps: [
         'lang',
-        'systemSettings',
-        'IsSuccess'
+        'systemSettings'
     ],
     actionProps: [
         'clearError',
