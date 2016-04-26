@@ -6,7 +6,7 @@ import DataTable from '../utilities/DataTable';
 const handlers = {
     listTendencyMetricsSuccess(state, action) {
         return action.tendencyMetrics;
-    },
+    }
 };
 
 export default handlers;
