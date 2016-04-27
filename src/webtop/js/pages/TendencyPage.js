@@ -1,7 +1,6 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts'
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Router, Route, IndexRoute, Link, IndexLink, browserHistory} from 'react-router'
 import {
     Row,
     Col,
