@@ -118,6 +118,7 @@ class CpPpReportChart extends Component {
                 {
                     type: 'value',
                     boundaryGap: ['5%', '5%'],
+                    min: 0,
                 }
             ],
             series: [

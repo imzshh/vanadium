@@ -18,6 +18,12 @@ export const groups = reducerUtility.createDataTableReducer(groupHandlers);
 import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
 
+import regionHandlers from './modelHandlers';
+export const regions = reducerUtility.createDataTableReducer(modelHandlers);
+
+import modelHandlers from './modelHandlers';
+export const features = reducerUtility.createDataTableReducer(modelHandlers);
+
 import qualificationRateHandlers from './qualificationRateHandlers';
 export const qualificationRate = reducerUtility.createReducer(null, qualificationRateHandlers);
 

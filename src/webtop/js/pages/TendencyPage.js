@@ -19,8 +19,8 @@ import {
     Modal,
     Select, message
 } from 'antd';
-import TendencyMetricChart from '../components/tendencyMetricsChart';
-import TendencyMetricGrid from '../components/tendencyMetricsGrid';
+import TendencyMetricChart from '../components/TendencyMetricsChart';
+import TendencyMetricGrid from '../components/TendencyMetricsGrid';
 import FeatureTree from  '../components/FeatureTree';
 import ExportAction from '../actions/exportActions';
 
@@ -31,7 +31,7 @@ const Option = Select.Option;
 
 class TendencyPage extends Component {
     render() {
-        const {currentUser, regionFeatures, appState, groups, tendencyMetrics, codes, lang} = this.props;
+        const {currentUser, regionFeatures, appState, groups, tendencyMetrics, codes, lang, model} = this.props;
         let children = [], metrics = [], statistics = [];
         if (regionFeatures) {
             if (tendencyMetrics && tendencyMetrics.length) {
@@ -148,14 +148,15 @@ class TendencyPage extends Component {
             message.error('请先选择测点!');
             return;
         }
-        this._handleQuery(this.props.listTendencyMetricsReqeuest, appState);
+        let options = this._handleQuery(appState);
+        this.props.listTendencyMetricsReqeuest(options);
     }
 
-    _handleQuery(callback, appState) {
+    _handleQuery(appState) {
         let node = appState.featureCurrentNode.toString();
         if (node && node.split('-').length > 0 && (node.split('-')[0] == 'feature')) {
             let options = this._handleQueryOption(node);
-            callback(options);
+            return options;
         }
     }
 
@@ -173,7 +174,6 @@ class TendencyPage extends Component {
         }
         return options;
     }
-
 
     handleNumChanged(limit) {
         this.setState({limit: limit});
@@ -224,7 +224,8 @@ class TendencyPage extends Component {
             message.error('请先选择测点!');
             return;
         }
-        this._handleQuery(ExportAction, appState);
+        let options = this._handleQuery(appState);
+        ExportAction('tendencyReport', options);
     }
 
     componentWillReceiveProps(newProps) {
@@ -232,15 +233,21 @@ class TendencyPage extends Component {
         const oldAppState = this.props.appState;
         if (newAppState.catalogTreeCurrentNode && newAppState.catalogTreeCurrentNode != oldAppState.catalogTreeCurrentNode) {
             let node = newAppState.catalogTreeCurrentNode.toString();
-            if (node && node.split('-').length > 0 && (node.split('-')[0] == 'region' || node.split('-')[0] == 'part')) {
-                let type = node.split('-')[0];
-                let id = node.split('-')[1];
-                this.props.listRegionFeaturesRequest(type, id);
+            if (node && node.split('-').length > 0 && (node.split('-')[0] == 'region' || node.split('-')[0] == 'model')) {
+                const type = node.split('-')[0], id = node.split('-')[1];
+                const {models, regions} = this.props.models;
+                if (type == 'model' && !models.getById(id)) {
+                    this.props.getModelRequst(id);
+                } else {
+                    const region = regions.getById(id);
+                    if (!models.getById(region.modelId))
+                        this.props.getModelRequst(region.modelId);
+                }
             }
         }
         if (newAppState.featureCurrentNode && newAppState.featureCurrentNode != oldAppState.featureCurrentNode) {
-            this._handleQuery(this.props.listTendencyMetricsReqeuest, newAppState);
-
+            let options = this._handleQuery(newAppState);
+            this.props.listTendencyMetricsReqeuest(options);
         }
     }
 }
@@ -259,6 +266,9 @@ export default reduxUtility.connectComponent({
         'regionFeatures',
         'lang',
         'tendencyMetrics',
+        'models',
+        'features',
+        'regions',
     ],
     actionProps: [
         'changeAppState',
@@ -266,5 +276,6 @@ export default reduxUtility.connectComponent({
         'listGroupsRequest',
         'listRegionFeaturesRequest',
         'listTendencyMetricsReqeuest',
+        'getModelRequst',
     ]
 });
