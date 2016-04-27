@@ -19,10 +19,10 @@ import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
 
 import regionHandlers from './modelHandlers';
-export const regions = reducerUtility.createDataTableReducer(modelHandlers);
+export const regions = reducerUtility.createDataTableReducer(regionHandlers);
 
-import modelHandlers from './modelHandlers';
-export const features = reducerUtility.createDataTableReducer(modelHandlers);
+import featureHandlers from './featureHandlers';
+export const features = reducerUtility.createDataTableReducer(featureHandlers);
 
 import qualificationRateHandlers from './qualificationRateHandlers';
 export const qualificationRate = reducerUtility.createReducer(null, qualificationRateHandlers);
