@@ -18,8 +18,8 @@ import {
     Modal,
     Select
 } from 'antd';
-import TendencyMetricChart from '../components/tendencyMetricsChart';
-import TendencyMetricGrid from '../components/tendencyMetricsGrid';
+import TendencyMetricChart from '../components/TendencyMetricsChart';
+import TendencyMetricGrid from '../components/TendencyMetricsGrid';
 
 const RadioGroup = Radio.Group;
 const Option = Select.Option;

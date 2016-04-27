@@ -25,84 +25,13 @@ const Panel = Collapse.Panel;
 const RadioGroup = Radio.Group;
 const TreeNode = Tree.TreeNode;
 
-class CpPpReportPage extends Component {
+class CpPpPage extends Component {
     render() {
         const {currentUser, appState, lang, reportChartData} = this.props;
         return (
             <div >
                 <Row>
-                    <Col span="6">
-                        <Collapse defaultActiveKey={['1','2','3','4']}>
-                            <Panel header={lang.reportTimeTypeSelect} key='1'>
-                                <RadioGroup defaultValue='2' onChange={this.handlePeriodChanged.bind(this)}
-                                            value={this.state.period}>
-                                    <Radio key="daily" value='2'>{lang.dailyReport}</Radio>
-                                    <Radio key="weekly" value='4'>{lang.weeklyReport}</Radio>
-                                    <Radio key="monthly" value='8'>{lang.monthlyReport}</Radio>
-                                    <Radio key="any" value='16'>{lang.anyTime}</Radio>
-                                </RadioGroup>
-                            </Panel>
-                            <Panel header={lang.timeAndShowFormatter} key='2'>
-                                <Row><Col span="6">{lang.startTime}</Col><Col span="18">
-                                    <DatePicker size="small"
-                                                value={this.state.timeFrom}
-                                                onChange={this.handleReportTimeFromChanged.bind(this)}/></Col></Row>
-                                <Row><Col span="6">{lang.endTime}</Col><Col span="18">
-                                    <DatePicker size="small" disabled={this.state.disabledTimeTo}
-                                                value={this.state.timeTo}
-                                                onChange={this.handleReportTimeToChanged.bind(this)}/></Col></Row>
-                                <Row><Col span="6">{lang.showType}</Col>
-                                    <Col span="18">
-                                        <Select defaultValue="1" style={{width:120}} size="small"
-                                                disabled={this.state.disabledDuritionType}
-                                                onChange={this.handleDuritionTypeChanged.bind(this)}
-                                                value={this.state.duritionType}>
-                                            <Option value="1">{lang.hourly}</Option>
-                                            <Option value="2">{lang.daily}</Option>
-                                            <Option value="4">{lang.weekly}</Option>
-                                            <Option value="8">{lang.monthly}</Option>
-                                        </Select>
-                                    </Col>
-                                </Row>
-                                <Row><Col span="6">{lang.showFormatter}</Col>
-                                    <Col span="18">
-                                        <Select defaultValue="0" style={{width:120}} size="small"
-                                                onChange={this.handleDisplayTypeChanged.bind(this)}
-                                                value={this.state.displayType}>
-                                            <Option value="0">{lang.showNumber}</Option>
-                                            <Option value="1">{lang.showPercentage}</Option>
-                                        </Select>
-                                    </Col></Row>
-                            </Panel>
-                            <Panel header={lang.paramSelect} key='3'>
-                                <RadioGroup defaultValue="0" onChange={this.handleReportIndexesChanged.bind(this)}
-                                            value={this.state.reportIndexes}>
-                                    <Radio key="cp" value='0'>CP</Radio>
-                                    <Radio key="cpk" value='1'>CPK</Radio>
-                                    <Radio key="pp" value='2'>PP</Radio>
-                                    <Radio key="ppk" value='3'>PPK</Radio>
-                                </RadioGroup>
-                            </Panel>
-                            <Panel header={lang.directionSelect} key='4'>
-                                <Tree showLine multiple checkable defaultExpandedKeys={['x-y-z']}
-                                      defaultCheckedKeys={['x-y-z']}
-                                      onCheck={this.handleDirectionCheckedChanged.bind(this)}>
-                                    <TreeNode title={lang.all} key="x-y-z">
-                                        <TreeNode title="X" key="x"></TreeNode>
-                                        <TreeNode title="Y" key="y"></TreeNode>
-                                        <TreeNode title="Z" key="z"></TreeNode>
-                                    </TreeNode>
-                                </Tree>
-                            </Panel>
-                        </Collapse>
-                        <Row>
-                            <Col span="12"><Button type="primary"
-                                                  onClick={this.handleQueryClick.bind(this)} style={{ width: 120 }}>{lang.query}</Button></Col>
-                            <Col span="12"><Button type="primary" style={{ width: 120 }}>{lang.export}</Button></Col>
-                        </Row>
-
-                    </Col>
-                    <Col span="18">
+                    <Col span="24">
                         <CpPpReportChart reportChartData={reportChartData}
                                          reportIndexes={this.state.reportIndexes}
                                          displayType={this.state.displayType} lang={lang}></CpPpReportChart>
@@ -112,65 +41,24 @@ class CpPpReportPage extends Component {
         )
     }
 
-    handlePeriodChanged(e) {
-        if (e.target.value == 16) {
-            this.setState({disabledDuritionType: false});
-            this.setState({disabledTimeTo: false});
-        } else {
-            this.setState({disabledDuritionType: true});
-            this.setState({disabledTimeTo: true});
-        }
-        this.setState({period: e.target.value});
-    }
-
-    handleReportTimeFromChanged(value) {
-        this.setState({timeFrom: value});
-    }
-
-    handleReportTimeToChanged(value) {
-        this.setState({timeTo: value});
-    }
-
-    handleDuritionTypeChanged(value) {
-        this.setState({duritionType: value});
-    }
-
-    handleDisplayTypeChanged(value) {
-        this.setState({displayType: value});
-    }
-
-    handleReportIndexesChanged(e) {
-        this.setState({reportIndexes: e.target.value});
-    }
-
-    handleDirectionCheckedChanged(checkedKeys) {
-        this.setState({directionSelected: checkedKeys});
-    }
-
-    handleQueryClick() {
-        const {appState, lang} = this.props;
+    componentWillMount() {
+        const {lang, location} = this.props;
         let options = {
-            timeFrom: this.state.timeFrom.toDateString(),
-            timeTo: this.state.timeTo.toDateString(),
-            duritionType: this.state.duritionType,
-            period: this.state.period,
-            displayType: this.state.displayType,
-            reportIndexes: this.state.reportIndexes,
-            directionSelected: this.state.directionSelected,
+            duritionType: location.query.duritionType,
+            period: location.query.period,
+            displayType: location.query.displayType,
+            reportIndexes: location.query.reportIndexes,
+            directionSelected: location.query.directionSelected,
         };
-        if (!appState.catalogTreeCurrentNode) {
-            message.error(lang.selectLeftNode);
-            return;
+        if (location.query.partId) {
+            options.partId = location.query.partId;
         }
-        let node = appState.catalogTreeCurrentNode.toString(), partId, regionId;
-        if (node && node.split('-').length > 0) {
-            let type = node.split('-')[0];
-            let id = node.split('-')[1];
-            if (type == 'part') {
-                Object.assign(options, {partId: id});
-            } else if (type == 'region') {
-                Object.assign(options, {regionId: id});
-            }
+        if (location.query.regionId) {
+            options.regionId = location.query.regionId;
+        }
+        if (location.query.timeFrom && location.query.timeTo) {
+            options.timeFrom = location.query.timeFrom;
+            options.timeTo = location.query.timeTo;
         }
         this.props.listCpPpReportReqeuest(options);
     }
@@ -191,12 +79,12 @@ class CpPpReportPage extends Component {
     }
 }
 
-CpPpReportPage.contextTypes = {
+CpPpPage.contextTypes = {
     history: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: CpPpReportPage,
+    component: CpPpPage,
     stateProps: [
         'appState',
         'currentUser',

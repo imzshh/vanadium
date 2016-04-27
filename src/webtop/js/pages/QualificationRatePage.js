@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import QualificationRateReportChart from '../components/QualificationRateReportChart';
+import ExportAction from '../actions/exportActions';
 import {
     Row,
     Col,
@@ -25,7 +26,7 @@ const Panel = Collapse.Panel;
 const RangePicker = DatePicker.RangePicker;
 const RadioGroup = Radio.Group;
 
-class QualificationRateReportPage extends Component {
+class QualificationRatePage extends Component {
     render() {
         const {currentUser, appState, lang, regionFeatures, qualificationRate} = this.props;
         let children = [];
@@ -135,7 +136,7 @@ class QualificationRateReportPage extends Component {
                                         {lang.query}</Button>
                                 </Col>
                                 <Col span="12">
-                                    <Button type="primary" style={{ width: 120 }}>{lang.export}
+                                    <Button type="primary" style={{ width: 120 }}onClick={this.handleExportPdf.bind(this)}>{lang.export}
                                     </Button>
                                 </Col>
                             </Row>
@@ -186,7 +187,6 @@ class QualificationRateReportPage extends Component {
                 node.split('-')[0] == 'part')) {
                 let type = node.split('-')[0];
                 let id = node.split('-')[1];
-                this.props.listRegionFeaturesRequest(type, id);
                 if (type == 'part') {
                     this.setState({
                         queryTypeDisabled: false,
@@ -196,6 +196,7 @@ class QualificationRateReportPage extends Component {
                         queryTypeDisabled: true,
                     });
                 }
+                this.props.listRegionFeaturesRequest(type, id);
             }
         }
     }
@@ -267,45 +268,69 @@ class QualificationRateReportPage extends Component {
         this.setState({codes: value});
     }
 
-    handleDataQuery() {
+    handleExportPdf() {
         const appState = this.props.appState;
+        if (!appState.catalogTreeCurrentNode) {
+            message.error('请先选择左侧目录树!');
+            return;
+        }
+        let options = this._handleQuery(appState);
+        ExportAction('qualificationRateReport', options);
+    }
+
+    _handleQuery(appState) {
         let node = appState.catalogTreeCurrentNode.toString();
         if (node && node.split('-').length > 0 && (node.split('-')[0] == 'part' || node.split('-')[0] == 'region')) {
-            let type = node.split('-')[0], id = node.split('-')[1], modelId = 0, regionId = 0;
-            if (type == 'part')
-                modelId = id;
-            else if (type == 'region')
-                regionId = id;
-
-            var options = {
-                queryType: this.state.queryType,
-                limit: this.state.limit,
-                codes: this.state.codes,
-                periodDate: this.state.periodDate.toDateString(),
-                period: this.state.period,
-                modelId: modelId,
-                regionId: regionId,
-                isTrendSelected: this.state.isTrendSelected,
-                isSpecSelected: this.state.isSpecSelected,
-                isRejectSelected: this.state.isRejectSelected,
-                isOutofRejectSelected: this.state.isOutofRejectSelected,
-                isUndeterminedSelected: this.state.isUndeterminedSelected,
-            };
-            if (this.state.timeFrom && this.state.timeTo) {
-                options.timeFrom = this.state.timeFrom.toDateString();
-                options.timeTo = this.state.timeTo.toDateString();
-            }
-            this.props.getQualificationRateRequest(options);
+            let options = this._handleQueryOption(node);
+            return options;
         }
+    }
+
+    _handleQueryOption(node) {
+        let type = node.split('-')[0], id = node.split('-')[1], modelId = 0, regionId = 0;
+        if (type == 'part')
+            modelId = id;
+        else if (type == 'region')
+            regionId = id;
+
+        var options = {
+            queryType: this.state.queryType,
+            limit: this.state.limit,
+            codes: this.state.codes,
+            periodDate: this.state.periodDate.toDateString(),
+            period: this.state.period,
+            modelId: modelId,
+            regionId: regionId,
+            isTrendSelected: this.state.isTrendSelected,
+            isSpecSelected: this.state.isSpecSelected,
+            isRejectSelected: this.state.isRejectSelected,
+            isOutofRejectSelected: this.state.isOutofRejectSelected,
+            isUndeterminedSelected: this.state.isUndeterminedSelected,
+        };
+        if (this.state.timeFrom && this.state.timeTo) {
+            options.timeFrom = this.state.timeFrom.toDateString();
+            options.timeTo = this.state.timeTo.toDateString();
+        }
+        return options;
+    }
+
+    handleDataQuery() {
+        const appState = this.props.appState;
+        if (!appState.catalogTreeCurrentNode) {
+            message.error('请先选择左侧目录树!');
+            return;
+        }
+        let options = this._handleQuery(appState);
+        this.props.getQualificationRateRequest(options);
     }
 }
 
-QualificationRateReportPage.contextTypes = {
+QualificationRatePage.contextTypes = {
     history: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: QualificationRateReportPage,
+    component: QualificationRatePage,
     stateProps: [
         'appState',
         'currentUser',

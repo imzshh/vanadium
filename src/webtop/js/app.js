@@ -11,10 +11,12 @@ import {
 } from 'react-router';
 
 import configureStore from './store/configureStore';
+import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
 import WebtopApp from './containers/WebtopApp';
-import QualificationRateReportPage from './pages/QualificationRatePage'
+import QualificationRatePage from './pages/QualificationRatePage'
+import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import TendencyPage from './pages/TendencyPage';
 import TendencyReportPage from './pages/TendencyReportPage';
 import SigninPage from './pages/SigninPage';
@@ -27,13 +29,15 @@ class Root extends Component {
                 <Router>
                     <Route path="/" component={WebtopApp}>
                         <Route path="/tendency" component={TendencyPage}/>
-                        <Route path="/cpPpReport" component={CpPpReportPage}/>
-                        <Route path="/qualificationRateReportPage" component={QualificationRateReportPage}/>
+                        <Route path="/cpPp" component={CpPpPage}/>
+                        <Route path="/qualificationRate" component={QualificationRatePage}/>
                     </Route>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
-                    <Route path="/tendencyReportPage" component={TendencyReportPage}/>
+                    <Route path="/tendencyReport" component={TendencyReportPage}/>
+                    <Route path="/cpPpReport" component={CpPpReportPage}/>
+                    <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                 </Router>
             </Provider>
         )
