@@ -57,6 +57,10 @@ var path = require('path');
 
 var app = express();
 
+app.get('/', function (req, res) {
+    res.redirect('/app/');
+});
+
 app.use(express.static(path.join(__dirname, "../")));
 
 var proxy = httpProxy.createProxyServer({});
