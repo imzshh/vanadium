@@ -10,7 +10,7 @@ export function getParetoData(options) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    paretoData: [],
+                    paretoData: null,
                 }
             });
         });

@@ -57,6 +57,7 @@ class WebtopApp extends Component {
         if (!groups.count()) {
             this.props.listGroupsRequest();
         }
+        this.props.listUserSettingRequest();
     }
 
     handleCatalogTreeSelect(key) {
@@ -81,5 +82,6 @@ export default reduxUtility.connectComponent({
         'changeAppState',
         'clearError',
         'listGroupsRequest',
+        'listUserSettingRequest',
     ]
 });

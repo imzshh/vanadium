@@ -24,6 +24,7 @@ import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 import SystemSettingPage from './pages/SystemSettingPage';
 import UserManagementPage from './pages/UserManagementPage';
+import ParetoPage from './pages/ParetoPage';
 
 class Root extends Component {
     render() {
@@ -36,6 +37,7 @@ class Root extends Component {
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
                         <Route path="/systemSettingPage" component={SystemSettingPage}/>
                         <Route path="/userManagementPage" component={UserManagementPage}/>
+                        <Route path="/pareto" component={ParetoPage}/>
                     </Route>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Route path="/signin" component={SigninPage}/>

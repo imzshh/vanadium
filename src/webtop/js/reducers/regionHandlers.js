@@ -6,10 +6,10 @@ const handlers = {
     listGroupsSuccess(state, action){
         let models = [], regions = [];
         action.groups.forEach(group=> {
-            models.concat(group.models);
+            models = models.concat(group.models);
         });
         models.forEach(model=> {
-            regions.concat(model.regions);
+            regions = regions.concat(model.regions);
         });
         return new DataTable(regions);
     },

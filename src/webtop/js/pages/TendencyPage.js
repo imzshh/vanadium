@@ -1,5 +1,5 @@
 import React, {Component, PropTypes} from 'react';
-import echarts, {line, bar} from 'echarts'
+import echarts, {line, bar} from 'echarts';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {
     Row,
@@ -227,8 +227,8 @@ class TendencyPage extends Component {
         ExportAction('tendencyReport', options);
     }
 
-    componentWillReceiveProps(newProps) {
-        const newAppState = newProps.appState;
+    componentWillReceiveProps(nextProps) {
+        const newAppState = nextProps.appState;
         const oldAppState = this.props.appState;
         if (newAppState.catalogTreeCurrentNode && newAppState.catalogTreeCurrentNode != oldAppState.catalogTreeCurrentNode) {
             let node = newAppState.catalogTreeCurrentNode.toString();
@@ -236,11 +236,11 @@ class TendencyPage extends Component {
                 const type = node.split('-')[0], id = node.split('-')[1];
                 const {models, regions} = this.props.models;
                 if (type == 'model' && !models.getById(id)) {
-                    this.props.getModelRequst(id);
+                    this.props.getModelRequest(id);
                 } else {
                     const region = regions.getById(id);
                     if (!models.getById(region.modelId))
-                        this.props.getModelRequst(region.modelId);
+                        this.props.getModelRequest(region.modelId);
                 }
             }
         }
@@ -275,6 +275,6 @@ export default reduxUtility.connectComponent({
         'listGroupsRequest',
         'listRegionFeaturesRequest',
         'listTendencyMetricsReqeuest',
-        'getModelRequst',
+        'getModelRequest',
     ]
 });

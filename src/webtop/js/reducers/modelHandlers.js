@@ -16,7 +16,7 @@ const handlers = {
     listGroupsSuccess(state, action){
         let models = [];
         action.groups.forEach(group=> {
-            models.concat(group.models);
+            models = models.concat(group.models);
         });
         return new DataTable(models);
     },

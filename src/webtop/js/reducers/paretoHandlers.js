@@ -4,7 +4,7 @@
 import DataTable from '../utilities/DataTable';
 const handlers = {
     getParetoDataSuccess(state, action){
-        return new DataTable(action.paretoData);
+        return action.paretoData;
     }
 }
 export default handlers;
