@@ -12,7 +12,6 @@ class WebtopApp extends Component {
             lang,
         } = this.props;
 
-        return null;
         if (!appState.appLoaded) {
             return <div>{lang.loading}</div>;
         }
