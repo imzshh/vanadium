@@ -18,7 +18,7 @@ export function connectComponent(options) {
   let actionProps = {};
   options.actionProps.forEach(function (eachActionProp) {
     if (typeUtility.isUndefined(actions[eachActionProp])) {
-      console.error("Warning: Undefined actionProp: " + eachActionProp);
+      console.error("Warning: Undefined actionProp '" + eachActionProp + "' used in component '" + typeUtility.getFunctionName(options.component) + "'");
       return;
     }
     actionProps[eachActionProp] = actions[eachActionProp];

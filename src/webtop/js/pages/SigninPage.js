@@ -4,6 +4,7 @@ import {
     Button,
     Col,
     Form,
+    message,
     Input,
     Row,
 } from 'antd';
@@ -73,13 +74,13 @@ class SigninPage extends Component {
     }
 
     __hSigninFormSubmit(values) {
-        console.log(values);
         this.props.signinRequest(values, (error) => {
             if (error) {
-                alert((error && error.message) || error);
+                message.error(error.message);
                 return;
             }
 
+            console.log('signin ok')
             this.context.history.pushState(null, "/dashboard")
         });
     }

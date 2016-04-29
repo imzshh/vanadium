@@ -6,9 +6,6 @@ export const appState = reducerUtility.createReducer({}, appStateHandlers);
 import cpPpReportsHandlers from './cpPpReportsHandlers';
 export const reportChartData = reducerUtility.createDataTableReducer(cpPpReportsHandlers);
 
-import currentUserHandlers from './currentUserHandlers';
-export const currentUser = reducerUtility.createReducer(null, currentUserHandlers);
-
 import errorHandlers from './errorHandlers';
 export const error = reducerUtility.createReducer(null, errorHandlers);
 

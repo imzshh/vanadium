@@ -276,6 +276,5 @@ export default reduxUtility.connectComponent({
         'listGroupsRequest',
         'listRegionFeaturesRequest',
         'listTendencyMetricsReqeuest',
-        'getModelRequst',
     ]
 });

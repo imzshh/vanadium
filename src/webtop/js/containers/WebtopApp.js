@@ -6,8 +6,17 @@ import {Tree, Col, Row, message} from 'antd';
 const TreeNode = Tree.TreeNode;
 class WebtopApp extends Component {
     render() {
-        const {groups, appState, error} = this.props;
-        console.log()
+        const {
+            appState,
+            groups,
+            lang,
+        } = this.props;
+
+        return null;
+        if (!appState.appLoaded) {
+            return <div>{lang.loading}</div>;
+        }
+
         var keys = [];
         const loop = groups => {
             if (!groups || !groups.count()) {
@@ -39,19 +48,38 @@ class WebtopApp extends Component {
         )
     }
 
-    componentWillReceiveProps(newProps) {
-        const {error} = newProps;
-        if (error) {
-            message.error(error.message);
-        }
-    }
-
     componentWillMount() {
-        const {children, currentUser, groups} = this.props;
+        const {appState, children, groups} = this.props;
+
+        // 如果应用状态没有加载，则加载状态
+        if (!appState.appLoaded) {
+            this.props.loadAppInitialState();
+            return;
+        }
+
         const {history} = this.context;
+
         if (!children) {
             history.pushState(null, '/dashboard');
             return;
+        }
+    }
+
+    componentWillReceiveProps(newProps) {
+        const {appState, error, groups} = newProps;
+        if (!appState.appLoaded) {
+            return;
+        }
+
+        const {history} = this.context;
+        const {currentUser} = appState;
+        if (!currentUser) {
+            history.pushState(null, '/signin');
+            return;
+        }
+
+        if (error) {
+            message.error(error.message);
         }
 
         if (!groups.count()) {
@@ -81,5 +109,6 @@ export default reduxUtility.connectComponent({
         'changeAppState',
         'clearError',
         'listGroupsRequest',
+        'loadAppInitialState',
     ]
 });

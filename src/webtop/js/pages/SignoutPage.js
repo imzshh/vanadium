@@ -13,7 +13,7 @@ class SignoutPage extends Component {
   }
 
   renderSignoutStatus() {
-    const {currentUser} = this.props;
+    const {currentUser} = this.props.appState;
 
     if (!currentUser) {
       return;
@@ -25,7 +25,7 @@ class SignoutPage extends Component {
   }
 
   renderSigninActions() {
-    const {currentUser} = this.props;
+    const {currentUser} = this.props.appState;
 
     if (currentUser) {
       return;
@@ -37,7 +37,7 @@ class SignoutPage extends Component {
   }
 
   componentDidMount() {
-    const {currentUser} = this.props;
+    const {currentUser} = this.props.appState;
     if (!currentUser) {
       this.context.history.pushState(null, '/signin');
       return;
@@ -49,7 +49,7 @@ class SignoutPage extends Component {
   }
 
   componentWillReceiveProps(nextProps) {
-    const currentUser = nextProps.currentUser || this.props.currentUser;
+    const {currentUser} = nextProps.appState;
     if (!currentUser) {
     }
   }
@@ -62,7 +62,7 @@ SignoutPage.contextTypes = {
 export default reduxUtility.connectComponent({
   component: SignoutPage,
   stateProps: [
-    'currentUser',
+    'appState',
     'lang'
   ],
   actionProps: [

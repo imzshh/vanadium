@@ -8,7 +8,7 @@ function exportModule(module) {
 }
 
 exportModule(require('./accountActions'));
-exportModule(require('./appStateActions'));
+exportModule(require('./applicationActions'));
 exportModule(require('./cpPpReportActions'));
 exportModule(require('./errorActions'));
 exportModule(require('./groupActions'));

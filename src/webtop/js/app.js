@@ -61,9 +61,5 @@ function run() {
 }
 
 const initState = {};
-if (getAccessToken()) {
-    initState.currentUser = {};
-}
-
 run(initState);
 

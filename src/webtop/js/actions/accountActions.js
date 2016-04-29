@@ -6,7 +6,8 @@ export function signinRequest(options, callback) {
         accountApi.signin(options).then(({response, body}) => {
             webtopUtility.setAccessToken(body.accessToken);
             dispatch({
-                type: 'signinSuccess',
+                type: 'changeAppState',
+                state: {currentUser: body.user}
             });
             callback();
         }).catch(error => {
@@ -14,7 +15,7 @@ export function signinRequest(options, callback) {
                 type: 'setError',
                 error: error,
             });
-            callback(err);
+            callback(error);
         });
     };
 }
@@ -25,7 +26,8 @@ export function signoutRequest(callback) {
         accountApi.signout(token).then(({response, body}) => {
             webtopUtility.clearAccessToken();
             dispatch({
-                type: 'signoutSuccess',
+                type: 'changeAppState',
+                state: {currentUser: null}
             });
             callback();
         }).catch(error => {
@@ -33,7 +35,7 @@ export function signoutRequest(callback) {
                 type: 'setError',
                 error: error,
             });
-            callback(err);
+            callback(error);
         });
     };
 }
