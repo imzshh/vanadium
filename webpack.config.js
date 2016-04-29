@@ -57,6 +57,7 @@ module.exports = {
     devtool: 'source-map',
     externals: {
         'babel-polyfill': 'babel-polyfill',
+        echarts: 'echarts',
         history: 'history',
         immutable: 'immutable',
         react: 'react',
