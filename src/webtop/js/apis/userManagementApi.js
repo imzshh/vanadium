@@ -7,18 +7,77 @@ if (__MOCK_API__) {
     var idSeed = 1024;
 }
 
-export function getUserManagementFormData() {
+export function getUserListData() {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    userMgrFormData: []
+                    users: []
                 }
             });
         });
     }
     var requestOptions = {
-        endPoint: `/`
+        endPoint: `/users`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function editUser(id,options){
+    console.log(id);
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/users/${id}`,
+        body:options
+    };
+    return apiUtility.post(requestOptions);
+}
+
+export function addOneUser(options){
+    if(__MOCK_API__){
+        return new Promise((resolve) => {
+            resolve({
+                body:{}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/users`,
+        body:options
+    };
+    return apiUtility.put(requestOptions);
+}
+
+export function delUser(id){
+    if(__MOCK_API__){
+        return new Promise((resolve) => {
+            resolve({
+                body:{}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/users/${id}`
+    };
+    return apiUtility.del(requestOptions);
+}
+
+export function editUserPwd(){
+    if(__MOCK_API__){
+        return new Promise((resolve) => {
+            resolve({
+                body:{}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/resetPassword`
     };
     return apiUtility.get(requestOptions);
 }

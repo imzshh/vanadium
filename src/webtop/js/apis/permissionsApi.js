@@ -1,0 +1,54 @@
+/**
+ * Created by benyue.liu on 2016/4/27.
+ */
+import * as apiUtility from '../utilities/apiUtility';
+
+if (__MOCK_API__) {
+    var idSeed = 1024;
+}
+
+export function getAppointUserPermissions(userId){
+    if(__MOCK_API__){
+        return new Promise((resolve) => {
+            resolve({
+                body:{
+                    permissions:[]
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/permissions/user/${userId}`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function editAppointUserPermissionsSubmit(options){
+    if(__MOCK_API__){
+        return new Promise((resolve) => {
+            resolve({
+                body:{}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/permissions/user`,
+        body:options
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function setAppointPartPermissions(options){
+    if(__MOCK_API__){
+        return new Promise((resolve) => {
+            resolve({
+                body:{}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/partPermissions`,
+        body:options
+    };
+    return apiUtility.post(requestOptions);
+}

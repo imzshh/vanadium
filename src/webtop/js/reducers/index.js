@@ -30,7 +30,10 @@ export const tendencyMetrics = reducerUtility.createDataTableReducer(tendencyMet
 import systemSettingHandlers from './systemSettingHandlers';
 export const systemSettings = reducerUtility.createReducer([], systemSettingHandlers);
 
-import userManagementHandlers from './userManagementHandlers';
-export const userManagements = reducerUtility.createReducer([], userManagementHandlers);
+import departmentsHandlers from './departmentsHandlers';
+export const departmentsList = reducerUtility.createReducer([],departmentsHandlers);
+
+import userListHandlers from './userListHandlers';
+export const userListData = reducerUtility.createReducer([],userListHandlers);
 
 export * from './langReducer';

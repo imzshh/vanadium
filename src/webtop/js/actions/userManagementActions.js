@@ -3,9 +3,9 @@
  */
 import * as userManagementApi from "../apis/userManagementApi";
 
-export function userManagementFormDataRequest() {
+export function userListDataRequest(){
     return dispatch => {
-        userManagementApi.getUserManagementFormData().then(({response, body}) => {
+        userManagementApi.getUserListData().then(({response, body}) => {
                 const err = body.error;
                 if (err) {
                     dispatch({
@@ -15,10 +15,11 @@ export function userManagementFormDataRequest() {
                     return;
                 }
                 dispatch({
-                    type: 'userMgrFormDataReqSuccess',
-                    userMgrFormData: body.userMgrFormData
+                    type: 'userListDataReqSuccess',
+                    userListData: body.users
                 });
             }
         );
-    };
+    }
 }
+
