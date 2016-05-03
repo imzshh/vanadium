@@ -6,28 +6,71 @@ import {Row, Tree, Input} from 'antd';
 const TreeNode = Tree.TreeNode;
 class FeatureTree extends Component {
     render() {
-        const {regionFeatures, onCurrentNodeChanged, lang} = this.props;
+        const {regionFeatures, regions, features, lang} = this.props;
         let treeNodes = [], keys = [];
-        if (regionFeatures) {
-            regionFeatures[0].forEach(regionFeature => {
-                const regionId = regionFeature.get('region').get('id');
-                const regionname = regionFeature.get('region').get('name');
-                const features = regionFeature.get('features');
-                let featureNodes = [];
-                features.forEach(feature=> {
-                    let dimensions = feature.get('dimensions');
-                    dimensions.forEach(dimension=> {
-                        let featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                        let key = 'feature-' + dimension.get('id');
-                        if (!this.state.searchValue || featureName.indexOf(this.state.searchValue) >= 0) {
+
+        let {searchValue} = this.state;
+        if (searchValue) {
+            searchValue = searchValue.toUpperCase();
+        }
+
+        let featureNodes = [];
+        if (features) {
+            if (regions) {
+                regions.forEach(region => {
+                    let dimensionIdsOfRegion = region.get('dimensionIds');
+
+                    featureNodes = [];
+                    features.forEach(feature => {
+                        let dimensions = feature.get('dimensions');
+                        dimensions.forEach(dimension => {
+                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                                return;
+                            }
+
+                            let featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                            if (searchValue && featureName.toUpperCase().indexOf(searchValue) === -1) {
+                                return;
+                            }
+
+                            let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
                             featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
+                        });
+                    });
+
+                    let key = "region_" + region.get('id');
+                    treeNodes.push(<TreeNode title={region.get('name')} key={key}>{featureNodes}</TreeNode>);
+                    keys.push(key);
+                });
+            }
+
+            featureNodes = [];
+            features.forEach(feature => {
+                let dimensions = feature.get('dimensions');
+                dimensions.forEach(dimension => {
+                    let isInAnyRegion = false;
+                    regions.forEach(region => {
+                        let dimensionIdsOfRegion = region.get('dimensionIds');
+                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
+                            isInAnyRegion = true;
                         }
                     });
+                    if (isInAnyRegion) {
+                        return;
+                    }
+
+                    let featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                    if (searchValue && featureName.toUpperCase().indexOf(searchValue) === -1) {
+                        return;
+                    }
+
+                    let key = 'dimension_' + dimension.get('id') + '_no-region';
+                    featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
                 });
-                const key = 'region-' + regionId;
-                treeNodes.push(<TreeNode title={regionname} key={key}>{featureNodes}</TreeNode>);
-                keys.push(key);
             });
+
+            treeNodes.push(<TreeNode title={lang.pointsWithoutAnyRegion} key="no-region">{featureNodes}</TreeNode>);
+            keys.push("no-region");
         }
 
         return (
@@ -54,4 +97,5 @@ class FeatureTree extends Component {
         this.props.onCurrentNodeChanged(key);
     }
 }
+
 module.exports = FeatureTree;

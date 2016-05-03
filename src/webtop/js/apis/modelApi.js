@@ -4,7 +4,7 @@
 
 import * as apiUtility from '../utilities/apiUtility';
 
-export function GetModelById(modelId) {
+export function getModelDetail(option) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -15,7 +15,7 @@ export function GetModelById(modelId) {
         });
     }
     var requestOptions = {
-        endPoint: `/dcas/model/${modelId}`,
+        endPoint: `/dcas/models/${option.modelId}`,
     };
     return apiUtility.get(requestOptions);
 }

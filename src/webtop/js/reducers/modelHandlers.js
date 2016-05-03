@@ -5,19 +5,25 @@ const handlers = {
         return DataTable.upsert(state, action.model);
     },
 
-    listModelsSuccess(state, action) {
-        return new DataTable(action.models);
-    },
-
-    getModelSuccess(state, action) {
+    getModelDetailSuccess(state, action) {
         return DataTable.upsert(state, action.model);
     },
 
     listGroupsSuccess(state, action){
         let models = [];
-        action.groups.forEach(group=> {
-            models.concat(group.models);
-        });
+        function enumGroups(groups) {
+            groups.forEach(group => {
+                if (group.models) {
+                    models = models.concat(group.models);
+                }
+
+                if (group.subGroups) {
+                    enumGroups(group.subGroups);
+                }
+            });
+        }
+
+        enumGroups(action.groups);
         return new DataTable(models);
     },
 };

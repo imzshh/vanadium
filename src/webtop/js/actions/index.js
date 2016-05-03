@@ -11,6 +11,7 @@ exportModule(require('./accountActions'));
 exportModule(require('./applicationActions'));
 exportModule(require('./cpPpReportActions'));
 exportModule(require('./errorActions'));
+exportModule(require('./modelActions'));
 exportModule(require('./groupActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./regionFeaturesActions'));

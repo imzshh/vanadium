@@ -15,7 +15,7 @@ export const groups = reducerUtility.createDataTableReducer(groupHandlers);
 import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
 
-import regionHandlers from './modelHandlers';
+import regionHandlers from './regionHandlers';
 export const regions = reducerUtility.createDataTableReducer(regionHandlers);
 
 import featureHandlers from './featureHandlers';

@@ -31,17 +31,36 @@ const Option = Select.Option;
 
 class TendencyPage extends Component {
     render() {
-        const {currentUser, regionFeatures, appState, groups, tendencyMetrics, codes, lang, model} = this.props;
-        let children = [], metrics = [], statistics = [];
-        if (regionFeatures) {
-            if (tendencyMetrics && tendencyMetrics.length) {
-                metrics = tendencyMetrics[0];
-                statistics = tendencyMetrics[1];
-            }
-            regionFeatures[1].forEach(code=> {
-                children.push(<Option key={code}>{code}</Option>);
-            });
+        const {regionFeatures, appState, groups, tendencyMetrics, codes, lang, models, regions} = this.props;
+        let metrics = [], statistics = [];
+        if (tendencyMetrics && tendencyMetrics.length) {
+            metrics = tendencyMetrics[0];
+            statistics = tendencyMetrics[1];
         }
+
+        let featuresOfModel;
+        let regionsOfModel;
+
+        const {partCatalogCurrentNode} = appState;
+        if (partCatalogCurrentNode) {
+            let modelId;
+            if (partCatalogCurrentNode.type === 'part') {
+                modelId = partCatalogCurrentNode.id;
+            } else if (partCatalogCurrentNode.type === 'region') {
+                let region = regions.getById(partCatalogCurrentNode.id);
+                if (region) {
+                    modelId = region.get('modelId');
+                }
+            }
+
+            let model = models.getById(modelId);
+            if (model) {
+                featuresOfModel = model.get('features');
+                regionsOfModel = model.get('regions');
+            }
+        }
+
+
         return (
             <div >
                 <Row>
@@ -61,9 +80,9 @@ class TendencyPage extends Component {
                                 <Row>
                                     <Col span="6">
                                         {lang.code}</Col>
-                                    <Col><Select multiple style={{ width: 150 }}
+                                    <Col><Input style={{ width: 150 }}
                                                  size="small"
-                                                 onChange={this.handleCodesChanged.bind(this)}>{children}</Select>
+                                                 onChange={this.handleCodesChanged.bind(this)} />
                                     </Col>
                                 </Row>
                                 <Row>
@@ -85,7 +104,10 @@ class TendencyPage extends Component {
                                 </Row>
                             </Panel>
                             <Panel header={lang.pointSelect} key='2'>
-                                <FeatureTree regionFeatures={regionFeatures}
+                                <FeatureTree lang={lang}
+                                             regionFeatures={regionFeatures}
+                                             regions={regionsOfModel}
+                                             features={featuresOfModel}
                                              onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}></FeatureTree>
                             </Panel>
                         </Collapse>
@@ -149,20 +171,23 @@ class TendencyPage extends Component {
             return;
         }
         let options = this._handleQuery(appState);
+        if (!options || !options.dimensionId) {
+            return;
+        }
         this.props.listTendencyMetricsReqeuest(options);
     }
 
     _handleQuery(appState) {
         let node = appState.featureCurrentNode.toString();
-        if (node && node.split('-').length > 0 && (node.split('-')[0] == 'feature')) {
+        if (node && node.split('_').length > 0 && (node.split('_')[0] == 'dimension')) {
             let options = this._handleQueryOption(node);
             return options;
         }
     }
 
     _handleQueryOption(node) {
-        let type = node.split('-')[0];
-        let id = node.split('-')[1];
+        let type = node.split('_')[0];
+        let id = node.split('_')[1];
         let options = {
             dimensionId: id,
             limit: this.state.limit,
@@ -228,23 +253,30 @@ class TendencyPage extends Component {
         ExportAction('tendencyReport', options);
     }
 
-    componentWillReceiveProps(newProps) {
-        const newAppState = newProps.appState;
-        const oldAppState = this.props.appState;
-        if (newAppState.catalogTreeCurrentNode && newAppState.catalogTreeCurrentNode != oldAppState.catalogTreeCurrentNode) {
-            let node = newAppState.catalogTreeCurrentNode.toString();
-            if (node && node.split('-').length > 0 && (node.split('-')[0] == 'region' || node.split('-')[0] == 'model')) {
-                const type = node.split('-')[0], id = node.split('-')[1];
-                const {models, regions} = this.props.models;
-                if (type == 'model' && !models.getById(id)) {
-                    this.props.getModelRequst(id);
-                } else {
-                    const region = regions.getById(id);
-                    if (!models.getById(region.modelId))
-                        this.props.getModelRequst(region.modelId);
-                }
-            }
+    componentWillReceiveProps(nextProps) {
+        const {partCatalogCurrentNode} = nextProps.appState;
+        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+            return;
         }
+
+        const {models} = nextProps;
+        let modelId = null;
+        if (partCatalogCurrentNode.type === 'part') {
+            modelId = partCatalogCurrentNode.id;
+        } else if (partCatalogCurrentNode.type == 'region') {
+            const regionId = partCatalogCurrentNode.id;
+            const region = regions.getById(regionId);
+            modelId = region.get('modelId');
+        }
+
+        const model = models.getById(modelId);
+        const features = model.get('features');
+        if (!features) {
+            this.props.getModelDetailRequest({modelId});
+        }
+
+        return;
+
         if (newAppState.featureCurrentNode && newAppState.featureCurrentNode != oldAppState.featureCurrentNode) {
             let options = this._handleQuery(newAppState);
             this.props.listTendencyMetricsReqeuest(options);
@@ -260,8 +292,6 @@ export default reduxUtility.connectComponent({
     component: TendencyPage,
     stateProps: [
         'appState',
-        'currentUser',
-        'error',
         'groups',
         'regionFeatures',
         'lang',
@@ -272,7 +302,7 @@ export default reduxUtility.connectComponent({
     ],
     actionProps: [
         'changeAppState',
-        'clearError',
+        'getModelDetailRequest',
         'listGroupsRequest',
         'listRegionFeaturesRequest',
         'listTendencyMetricsReqeuest',

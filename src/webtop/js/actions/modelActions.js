@@ -3,12 +3,13 @@
  */
 
 import * as modelApi from '../apis/modelApi'
-export function getModelRequst(modelId) {
+
+export function getModelDetailRequest(option) {
     return dispatch => {
-        modelApi.GetModelById(modelId).then(({response, body}) => {
+        modelApi.getModelDetail(option).then(({response, body}) => {
                 const err = body.error;
                 dispatch({
-                    type: 'getModelSuccess',
+                    type: 'getModelDetailSuccess',
                     model: body.model
                 });
             }

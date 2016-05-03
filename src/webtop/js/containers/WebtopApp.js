@@ -1,14 +1,14 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Link} from 'react-router';
-import {Tree, Col, Row, message} from 'antd';
+import {Col, Row, message} from 'antd';
 
-const TreeNode = Tree.TreeNode;
+import PartCatalogNav from '../components/PartCatalogNav';
+
 class WebtopApp extends Component {
     render() {
         const {
             appState,
-            groups,
             lang,
         } = this.props;
 
@@ -16,28 +16,11 @@ class WebtopApp extends Component {
             return <div>{lang.loading}</div>;
         }
 
-        var keys = [];
-        const loop = groups => {
-            if (!groups || !groups.count()) {
-                return null;
-            }
-            let nodes = [];
-            groups.forEach(group => {
-                const subGroups = group.get('subGroups');
-                const key = group.get('type') + '-' + group.get('id');
-                nodes.push(<TreeNode title={group.get('code')} key={key}>{loop(subGroups)}</TreeNode>);
-                keys.push(key);
-            });
-            return nodes;
-        };
-        const treeNodes = loop(groups);
         return (
             <div>
                 <Row>
                     <Col span="4">
-                        <Tree defaultExpandAll expandedKeys={keys} onSelect={this.handleCatalogTreeSelect.bind(this)}>
-                            {treeNodes}
-                        </Tree>
+                        <PartCatalogNav onSelectedNodeChange={this.__handlePartCatalogSelectedNodeChange.bind(this)} />
                     </Col>
                     <Col span="20">   {
                         this.props.children
@@ -50,7 +33,7 @@ class WebtopApp extends Component {
     componentWillMount() {
         const {appState, children, groups} = this.props;
 
-        // 如果应用状态没有加载，则加载状态
+        // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {
             this.props.loadAppInitialState();
             return;
@@ -80,14 +63,21 @@ class WebtopApp extends Component {
         if (error) {
             message.error(error.message);
         }
-
-        if (!groups.count()) {
-            this.props.listGroupsRequest();
-        }
     }
 
-    handleCatalogTreeSelect(key) {
-        this.props.changeAppState({catalogTreeCurrentNode: key});
+    __handlePartCatalogSelectedNodeChange({selectedNode}) {
+        // 取消选择时，暂时不作处理
+        if (!selectedNode) {
+            return;
+        }
+
+        // 将当前选中的节点和appState中之前选中的节点对比，如果发生变化，则更新appState
+        const {partCatalogCurrentNode} = this.props.appState;
+        if (!partCatalogCurrentNode || partCatalogCurrentNode.type != selectedNode.type || partCatalogCurrentNode.id != selectedNode.id) {
+            this.props.changeAppState({
+                partCatalogCurrentNode: selectedNode
+            });
+        }
     }
 }
 
@@ -99,7 +89,6 @@ export default reduxUtility.connectComponent({
     component: WebtopApp,
     stateProps: [
         'appState',
-        'currentUser',
         'error',
         'groups',
         'lang',

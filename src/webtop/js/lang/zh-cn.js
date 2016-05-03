@@ -72,6 +72,7 @@ export default {
     permissions: '权限',
     pointName: '测点名称',
     pointSelect: '选择测点',
+    pointsWithoutAnyRegion: '未分配区域测点',
     previousPage: '上一页',
     query: '查询',
     queryPeriod:'按时间查询',

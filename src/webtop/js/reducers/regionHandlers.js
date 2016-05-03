@@ -4,13 +4,25 @@
 import DataTable from '../utilities/DataTable';
 const handlers = {
     listGroupsSuccess(state, action){
-        let models = [], regions = [];
-        action.groups.forEach(group=> {
-            models.concat(group.models);
-        });
-        models.forEach(model=> {
-            regions.concat(model.regions);
-        });
+        let regions = [];
+        function enumGroups(groups) {
+            groups.forEach(group => {
+                if (group.models) {
+                    group.models.forEach(model => {
+                        model.regions.forEach(region => {
+                            region.modelId = model.id;
+                        });
+                        regions = regions.concat(model.regions);
+                    });
+                }
+
+                if (group.subGroups) {
+                    enumGroups(group.subGroups);
+                }
+            });
+        }
+
+        enumGroups(action.groups);
         return new DataTable(regions);
     },
 }
