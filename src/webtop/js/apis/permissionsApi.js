@@ -35,7 +35,7 @@ export function editAppointUserPermissionsSubmit(options){
         endPoint: `/permissions/user`,
         body:options
     };
-    return apiUtility.get(requestOptions);
+    return apiUtility.post(requestOptions);
 }
 
 export function setAppointPartPermissions(options){

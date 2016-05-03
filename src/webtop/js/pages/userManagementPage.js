@@ -143,7 +143,7 @@ class UserManagementForm extends Component {
                     <Col span='2'>
                         <Collapse defaultActiveKey={['1']}  >
                             <Panel header={lang.usersList} key="1">
-                                <Menu defaultSelectedKeys={[this.state.current]} style={{width:300}} onClick={this.handlerSelect.bind(this)}>
+                                <Menu selectedKeys={[this.state.current]} style={{width:300}} onClick={this.handlerSelect.bind(this)}>
                                     {loopMenu(userListData)}
                                 </Menu>
                             </Panel>
@@ -219,15 +219,6 @@ class UserManagementForm extends Component {
         });
         this.handlerGetUserPermissions(userListData[0].id);
     }
-    componentDidMount() {
-
-    }
-    componentWillUpdate(){
-
-    }
-    componentDidUpdate(){
-
-    }
 
     handlerFormSave(){
         let formObj = this.props.form;
@@ -239,30 +230,41 @@ class UserManagementForm extends Component {
             name:formObj.getFieldValue("userName"),
             email:formObj.getFieldValue("userEmail"),
             mobile:formObj.getFieldValue("userMobilePhone"),
-            department:formObj.getFieldValue("department")
+            departmentId :formObj.getFieldValue("department")
         };
         if(flag){
             editUser(userId,formOptions).then(({response, body}) => {
                 message.success('修改成功');
             }).then(() => {
-                this.permissionsTreeSave();
+                this.permissionsTreeSave(userId);
+            }).then(() => {
+                this.props.userListDataRequest();
             }).catch(err => {
                 message.error('修改失败');
                 console.log(err);
             });
         }else{
             addOneUser(formOptions).then(({response, body}) => {
+                userId = body.userId;
                 message.success('添加成功');
             }).then(() => {
-                this.permissionsTreeSave();
+                this.permissionsTreeSave(userId);
+            }).then(() => {
+                this.props.userListDataRequest();
+            }).then(() => {
+                let strCurrent = '' + userId;
+                this.setState({
+                    userId:userId,
+                    current:strCurrent,
+                    inputDisable:true
+                });
             }).catch(err => {
                 message.error('添加失败');
                 console.log(err);
             });
         }
     }
-    permissionsTreeSave(){
-        let userId = this.state.userId;
+    permissionsTreeSave(userId){
         let permissions = [];
         let checkedKeys = this.state.checkedKeys;
         if(checkedKeys.length>0){
@@ -282,7 +284,6 @@ class UserManagementForm extends Component {
             userId:userId,
             permissions:permissions
         };
-        console.log(options);
         editAppointUserPermissionsSubmit(options).then(({response, body}) => {
             message.success('操作成功');
         }).catch( err => {
@@ -294,6 +295,7 @@ class UserManagementForm extends Component {
     handlerSelect(e){
         this.setState({
             userId:e.key,
+            current:'' + e.key,
             inputDisable:true
         });
         this.handlerGetUserPermissions(e.key);
@@ -329,7 +331,6 @@ class UserManagementForm extends Component {
         }).then(() => {
             let {userListData} = this.props;
             let strCurrent = '' + userListData[0].id;
-            console.log(strCurrent);
             this.setState({
                 userId:userListData[0].id,
                 current:strCurrent
@@ -337,6 +338,9 @@ class UserManagementForm extends Component {
             this.handlerGetUserPermissions(userListData[0].id);
         }).catch(err => {
             message.error('删除失败');
+            this.setState({
+                delVisible:false
+            });
             console.log(err);
         });
     }
@@ -408,7 +412,6 @@ class UserManagementForm extends Component {
         });
     }
     onExpand(treeNode, expand, expandedKeys) {
-        console.log('onExpand', expand, expandedKeys);
         const index = expandedKeys.indexOf(treeNode.props.eventKey);
         if (expand) {
             if (index > -1) {
@@ -422,14 +425,12 @@ class UserManagementForm extends Component {
         this.setState({ expandedKeys });
     }
     onCheck(checkedKeys) {
-        console.log(checkedKeys);
         this.setState({
             checkedKeys:checkedKeys,
             selectedKeys:checkedKeys
         });
     }
     onSelect(selectedKeys, info) {
-        console.log(selectedKeys);
         this.setState({
             selectedKeys:selectedKeys,
             checkedKeys:selectedKeys
