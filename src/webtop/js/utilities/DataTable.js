@@ -4,7 +4,13 @@ import * as typeUtility from './typeUtility';
 export default class DataTable {
   constructor(rowsOrDataTable, option) {
     if (!option) {
-      option = {idColumnName: 'id'};
+      option = {
+        idColumnName: 'id'
+      };
+    }
+
+    if (!option.idColumnName) {
+      option.idColumnName = 'id';
     }
 
     this._idColumnName = option.idColumnName;
