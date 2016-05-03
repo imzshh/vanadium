@@ -2,7 +2,19 @@ import Immutable, {Iterable, OrderedMap} from 'immutable';
 import * as typeUtility from './typeUtility';
 
 export default class DataTable {
-  constructor(rowsOrDataTable) {
+  constructor(rowsOrDataTable, option) {
+    if (!option) {
+      option = {
+        idColumnName: 'id'
+      };
+    }
+
+    if (!option.idColumnName) {
+      option.idColumnName = 'id';
+    }
+
+    this._idColumnName = option.idColumnName;
+
     if (rowsOrDataTable instanceof DataTable) {
       this._rowsMapById = rowsOrDataTable._rowsMapById;
       return;
@@ -15,22 +27,6 @@ export default class DataTable {
     }
 
     this.__upsertMutate(rows);
-  }
-
-  static __strictDataRow(row) {
-    if (!Iterable.isIterable(row)) {
-      row = Immutable.fromJS(row);
-    }
-
-    if (!Iterable.isKeyed(row)) {
-      throw new Error('Rows add into DataTable must be keyed.');
-    }
-
-    if (!row.get('id')) {
-      throw new Error("'id' property is required for rows to be added into DataTable.");
-    }
-
-    return row;
   }
 
   static upsert(dataTable, rows) {
@@ -55,6 +51,22 @@ export default class DataTable {
     return dataTable.getById(id);
   }
 
+  __strictDataRow(row) {
+    if (!Iterable.isIterable(row)) {
+      row = Immutable.fromJS(row);
+    }
+
+    if (!Iterable.isKeyed(row)) {
+      throw new Error('Rows add into DataTable must be keyed.');
+    }
+
+    if (!row.get(this._idColumnName)) {
+      throw new Error("'" + this._idColumnName + "' property is required for rows to be added into DataTable.");
+    }
+
+    return row;
+  }
+
   __upsertMutate(rows) {
     if (!Array.isArray(rows)) {
       rows = [rows];
@@ -62,9 +74,9 @@ export default class DataTable {
 
     this._rowsMapById = this._rowsMapById.withMutations((rowsMapById) => {
       rows.forEach((row) => {
-        row = DataTable.__strictDataRow(row);
+        row = this.__strictDataRow(row);
 
-        let id = row.get('id').toString();
+        let id = row.get(this._idColumnName).toString();
         if (rowsMapById.has(id)) {
           rowsMapById.update(id, (oldValue) => oldValue.merge(row));
         } else {
