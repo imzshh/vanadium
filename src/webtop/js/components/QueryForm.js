@@ -55,7 +55,7 @@ class QueryForm extends Component {
             <Row>
                 <Col span="6">
                     {lang.samplesLast}：</Col>
-                <Col><InputNumber min={1} max={100}
+                <Col><InputNumber min={1} max={1000}
                                   defaultValue={50}
                                   value={this.state.limit}
                                   size="small"
@@ -82,7 +82,7 @@ class QueryForm extends Component {
 
     handleDataQuery() {
         const {handleDataQuery}=this.props;
-        handleDataQuery(this.state);
+        handleDataQuery(this.state.timeFrom, this.state.timeTo, this.state.limit, this.state.codes);
     }
 
     handleTimeFromChanged(value) {

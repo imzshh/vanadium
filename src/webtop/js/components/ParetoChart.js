@@ -3,6 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
+import * as webtop from '../utilities/webtopUtility';
+
 class ParetoChart extends Component {
     render() {
         return <div ref="container" style={{height:600}}></div>
@@ -20,10 +22,39 @@ class ParetoChart extends Component {
         if (paretoData) {
             let dataPointList = paretoData.dataPointList;
             let baseLineValue = paretoData.baseLineValue;
-
             dataPointList.forEach(data=> {
                 xAxis.push(data.key);
-                yAxis.push(data.value.toFixed(2));
+                let value = data.value.toFixed(2);
+                if (chartType == "Average") {
+                    if ((Math.abs(value) <= baseLineValue)) {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                    } else {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                    }
+                } else if (chartType == "Range" || chartType == "Sigma" || chartType == "SixSigma") {
+                    // 极差值、标准差的值越小越好
+                    if (value <= baseLineValue) {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                    }
+                    else {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                    }
+                } else if (chartType == "CP" || chartType == "CPK") {
+                    // CP、CPK的值越大越好
+                    if (value >= baseLineValue) {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                    }
+                    else {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                    }
+                } else if (chartType == "PP" || chartType == "PPK") {
+                    if (value >= baseLineValue) {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                    }
+                    else {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                    }
+                }
             });
         }
         let title = "";
@@ -46,7 +77,7 @@ class ParetoChart extends Component {
         } else if (chartType == "SPEC") {
             title = "合格率";
         }
-        
+
         const option = {
             tooltip: {
                 trigger: 'axis'

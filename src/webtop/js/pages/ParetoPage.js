@@ -5,6 +5,10 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import ParetoChart from '../components/ParetoChart';
 import  QueryForm from  '../components/QueryForm';
+import * as userSettingApi from '../apis/userSettingApi';
+import * as typeUtility from '../utilities/typeUtility';
+import * as ParetoSettingModal from '../components/ParetoSettingModal';
+
 import {
     Row,
     Col,
@@ -26,6 +30,19 @@ import {
 const Panel = Collapse.Panel;
 const RadioGroup = Radio.Group;
 
+function getUserSettingValue(userSettings, settingName, defaultValue) {
+    const setting = userSettings.getById(settingName);
+    if (!setting) {
+        return defaultValue;
+    }
+
+    const value = setting.get('value');
+    if (typeUtility.isUndefined(value)) {
+        return defaultValue;
+    }
+    return value;
+}
+
 class ParetoPage extends Component {
     render() {
         const {lang, userSettings, paretoData} = this.props;
@@ -35,12 +52,23 @@ class ParetoPage extends Component {
             lineHeight: '30px',
         };
 
+        let paretoSetting = {
+            sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
+            sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
+            cpLine: getUserSettingValue(userSettings, "cpLine", 3),
+            cpkLine: getUserSettingValue(userSettings, "cpkLine", 3),
+            displayline: getUserSettingValue(userSettings, "displayline", 5),
+            specline: getUserSettingValue(userSettings, "specline", 0),
+        };
+
+        console.log('paretoSetting', paretoSetting)
+
         return <div>
             <Row>
                 <Col span="6">
                     <Collapse defaultActiveKey={['1','2','3','4']}>
                         <Panel header={lang.showFormatter} key='1'>
-                            <QueryForm lang={lang}></QueryForm>
+                            <QueryForm lang={lang} handleDataQuery={this.handleQuery.bind(this)}></QueryForm>
                         </Panel>
                         <Panel header="选择统计方式" key='2'>
                             <RadioGroup value={this.state.chartType} onChange={this.handleChartTypeChanged.bind(this)}>
@@ -68,38 +96,15 @@ class ParetoPage extends Component {
                     </Collapse>
                 </Col>
                 <Col span="18">
-                    <ParetoChart paretoData={paretoData} chartType={this.state.chartType}
+                    <ParetoChart paretoData={paretoData} chartType={this.state.chartType} paretoSetting={paretoSetting}
                                  orderByDesc={this.state.orderByDesc}></ParetoChart>
                 </Col>
             </Row>
-            <Modal title="设定" visible={this.state.visible}
-                   onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                <Row>
-                    <Col span="6">标准差基准线：</Col>
-                    <Col span="12"><InputNumber style={{ width: 150 }}/></Col>
-                </Row>
-                <Row>
-                    <Col span="6">6Sigma基准线：</Col>
-                    <Col span="12"><InputNumber style={{ width: 150 }}/></Col>
-                </Row>
-                <Row>
-                    <Col span="6">CP值基准线：</Col>
-                    <Col span="12"><InputNumber style={{ width: 150 }}/></Col>
-                </Row>
-                <Row>
-                    <Col span="6">CPK值基准线：</Col>
-                    <Col span="12"><InputNumber style={{ width: 150 }}/></Col>
-                </Row>
-                <Row>
-                    <Col span="6">分隔直线设定：</Col>
-                    <Col span="12"><InputNumber style={{ width: 150 }}/></Col>
-                </Row>
-                <Row>
-                    <Col span="6">合格率设定：</Col>
-                    <Col span="12"><InputNumber style={{ width: 150 }}/></Col>
-                </Row>
-            </Modal>
+            <ParetoSettingModal paretoSettingModalVisible={this.state.visible}></ParetoSettingModal>
         </div>
+    }
+
+    componentDidMount() {
     }
 
     handleShowModal() {
@@ -108,17 +113,6 @@ class ParetoPage extends Component {
         });
     }
 
-    handleOk() {
-        this.setState({
-            visible: false
-        });
-    }
-
-    handleCancel() {
-        this.setState({
-            visible: false
-        });
-    }
 
     handleChartTypeChanged(e) {
         this.setState({chartType: e.target.value});
@@ -126,6 +120,15 @@ class ParetoPage extends Component {
 
     handleOrderChanged(e) {
         this.setState({orderByDesc: e.target.value});
+    }
+
+    handleQuery(measuredAtFrom, measuredAtTo, limit, codes) {
+        this.setState({
+            measuredAtFrom: measuredAtFrom,
+            measuredAtTo: measuredAtTo,
+            limit: limit,
+            codes: codes,
+        });
     }
 
     constructor() {
@@ -138,22 +141,11 @@ class ParetoPage extends Component {
             measuredAtTo: null,
             limit: 50,
             codes: '',
-            avgLine: 0,
-            rangeLine: 0,
-            sigmaLine: 0,
-            sixSigmaLine: 0,
-            cpLine: 1.33,
-            cpkLine: 1.33,
-            ppLine: 0,
-            ppkLine: 0,
-            displayno: 0,
-            displayline: 5,
         };
     }
 
     shouldComponentUpdate(nextProps, nextState) {
-        if (nextState.chartType != this.state.chartType || nextState.orderByDesc != this.state.orderByDesc
-            || nextProps.appState.catalogTreeCurrentNode != this.props.appState.catalogTreeCurrentNode
+        if (nextState != this.state || nextProps.appState.catalogTreeCurrentNode != this.props.appState.catalogTreeCurrentNode
             || !this.props.appState.catalogTreeCurrentNode) {
 
             return true;
@@ -166,7 +158,6 @@ class ParetoPage extends Component {
             let {models, regions, appState} = nextProps;
             if (appState.catalogTreeCurrentNode) {
                 let node = appState.catalogTreeCurrentNode.toString();
-                console.log(node);
                 if (node && node.split('-').length > 0 && (node.split('-')[0] == 'region' || node.split('-')[0] == 'model')) {
                     let options = {
                         limit: nextState.limit,
@@ -174,11 +165,11 @@ class ParetoPage extends Component {
                         calcModel: nextState.chartType
                     };
                     if (nextState.measuredAtFrom) {
-                        options.measuredAtFrom = nextState.measuredAtFrom;
+                        options.measuredAtFrom = nextState.measuredAtFrom.toDateString();
                     }
 
                     if (nextState.measuredAtTo) {
-                        options.measuredAtTo = nextState.measuredAtTo;
+                        options.measuredAtTo = nextState.measuredAtTo.toDateString();
                     }
 
                     const type = node.split('-')[0], id = node.split('-')[1];
@@ -194,6 +185,7 @@ class ParetoPage extends Component {
                     options.sigmaLine = nextState.sigmaLine;
                     options.sixSigmaLine = nextState.sixSigmaLine;
                     options.displayline = nextState.displayline;
+                    console.log("options", options);
                     this.props.getParetoDataRequest(options);
                 }
             }
@@ -223,5 +215,6 @@ export default reduxUtility.connectComponent({
         'changeAppState',
         'clearError',
         'getParetoDataRequest',
+        'listUserSettingRequest',
     ]
 });
