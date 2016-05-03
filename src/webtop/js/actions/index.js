@@ -12,11 +12,14 @@ exportModule(require('./applicationActions'));
 exportModule(require('./cpPpReportActions'));
 exportModule(require('./errorActions'));
 exportModule(require('./modelActions'));
+exportModule(require('./paretoActions'));
 exportModule(require('./groupActions'));
+exportModule(require('./modelActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./regionFeaturesActions'));
-exportModule(require('./tendencyMetricsActions'));
 exportModule(require('./systemSettingActions'));
+exportModule(require('./userSettingActions'));
+exportModule(require('./tendencyMetricsActions'));
 exportModule(require('./userManagementActions'));
 exportModule(require('./departmentsActions'));
 

@@ -15,25 +15,25 @@ const FormItem = Form.Item;
 class SigninForm extends Component {
     render() {
         const {lang} = this.props;
-        const { getFieldProps, getFieldError, isFieldValidating } = this.props.form;
+        const {getFieldProps, getFieldError, isFieldValidating} = this.props.form;
         const accountProps = getFieldProps("account", {
             rules: [
-                { required: true },
+                {required: true},
             ],
         });
         const passwordProps = getFieldProps("password", {
             rules: [
-                { required: true },
+                {required: true},
             ],
         });
 
         return (
             <Form ref="form" form={this.props.form} method="POST" onSubmit={this.__hFormSubmit.bind(this)}>
                 <FormItem label={lang.account}>
-                    <Input {...accountProps} type="text" />
+                    <Input {...accountProps} type="text"/>
                 </FormItem>
                 <FormItem label={lang.password}>
-                    <Input {...passwordProps} type="password" />
+                    <Input {...passwordProps} type="password"/>
                 </FormItem>
                 <Row>
                     <Button type="primary" htmlType="submit">{lang.ok}</Button>
@@ -61,7 +61,7 @@ class SigninPage extends Component {
             <div className="v-mini-page">
                 <div className="v-signin-form-container">
                     <h2>登录</h2>
-                    <SigninForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)} />
+                    <SigninForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)}/>
                 </div>
             </div>
         )
@@ -79,8 +79,6 @@ class SigninPage extends Component {
                 message.error(error.message);
                 return;
             }
-
-            console.log('signin ok')
             this.context.history.pushState(null, "/dashboard")
         });
     }

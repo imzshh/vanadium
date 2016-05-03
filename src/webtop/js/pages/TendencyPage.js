@@ -1,7 +1,6 @@
 import React, {Component, PropTypes} from 'react';
-import echarts, {line, bar} from 'echarts'
+import echarts, {line, bar} from 'echarts';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Router, Route, IndexRoute, Link, IndexLink, browserHistory} from 'react-router'
 import {
     Row,
     Col,
@@ -31,7 +30,7 @@ const Option = Select.Option;
 
 class TendencyPage extends Component {
     render() {
-        const {regionFeatures, appState, groups, tendencyMetrics, codes, lang, models, regions} = this.props;
+        const {appState, tendencyMetrics, lang, models, regions} = this.props;
         let metrics = [], statistics = [];
         if (tendencyMetrics && tendencyMetrics.length) {
             metrics = tendencyMetrics[0];
@@ -42,11 +41,13 @@ class TendencyPage extends Component {
         let regionsOfModel;
 
         const {partCatalogCurrentNode} = appState;
+        let selectedRegionId;
         if (partCatalogCurrentNode) {
             let modelId;
             if (partCatalogCurrentNode.type === 'part') {
                 modelId = partCatalogCurrentNode.id;
             } else if (partCatalogCurrentNode.type === 'region') {
+                selectedRegionId = partCatalogCurrentNode.id;
                 let region = regions.getById(partCatalogCurrentNode.id);
                 if (region) {
                     modelId = region.get('modelId');
@@ -105,7 +106,7 @@ class TendencyPage extends Component {
                             </Panel>
                             <Panel header={lang.pointSelect} key='2'>
                                 <FeatureTree lang={lang}
-                                             regionFeatures={regionFeatures}
+                                             selectedRegionId={selectedRegionId}
                                              regions={regionsOfModel}
                                              features={featuresOfModel}
                                              onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}></FeatureTree>
@@ -259,7 +260,7 @@ class TendencyPage extends Component {
             return;
         }
 
-        const {models} = nextProps;
+        const {models, regions} = nextProps;
         let modelId = null;
         if (partCatalogCurrentNode.type === 'part') {
             modelId = partCatalogCurrentNode.id;
@@ -274,13 +275,6 @@ class TendencyPage extends Component {
         if (!features) {
             this.props.getModelDetailRequest({modelId});
         }
-
-        return;
-
-        if (newAppState.featureCurrentNode && newAppState.featureCurrentNode != oldAppState.featureCurrentNode) {
-            let options = this._handleQuery(newAppState);
-            this.props.listTendencyMetricsReqeuest(options);
-        }
     }
 }
 
@@ -293,7 +287,6 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'groups',
-        'regionFeatures',
         'lang',
         'tendencyMetrics',
         'models',

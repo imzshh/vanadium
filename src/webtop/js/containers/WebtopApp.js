@@ -63,6 +63,7 @@ class WebtopApp extends Component {
         if (error) {
             message.error(error.message);
         }
+        this.props.listUserSettingRequest();
     }
 
     __handlePartCatalogSelectedNodeChange({selectedNode}) {
@@ -98,5 +99,6 @@ export default reduxUtility.connectComponent({
         'clearError',
         'listGroupsRequest',
         'loadAppInitialState',
+        'listUserSettingRequest',
     ]
 });

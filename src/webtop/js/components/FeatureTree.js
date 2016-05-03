@@ -6,7 +6,7 @@ import {Row, Tree, Input} from 'antd';
 const TreeNode = Tree.TreeNode;
 class FeatureTree extends Component {
     render() {
-        const {regionFeatures, regions, features, lang} = this.props;
+        const {regions, features, lang, selectedRegionId} = this.props;
         let treeNodes = [], keys = [];
 
         let {searchValue} = this.state;
@@ -18,6 +18,10 @@ class FeatureTree extends Component {
         if (features) {
             if (regions) {
                 regions.forEach(region => {
+                    if (selectedRegionId && region.get('id') != selectedRegionId) {
+                        return;
+                    }
+
                     let dimensionIdsOfRegion = region.get('dimensionIds');
 
                     featureNodes = [];
@@ -44,33 +48,35 @@ class FeatureTree extends Component {
                 });
             }
 
-            featureNodes = [];
-            features.forEach(feature => {
-                let dimensions = feature.get('dimensions');
-                dimensions.forEach(dimension => {
-                    let isInAnyRegion = false;
-                    regions.forEach(region => {
-                        let dimensionIdsOfRegion = region.get('dimensionIds');
-                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
-                            isInAnyRegion = true;
+            if (!selectedRegionId) {
+                featureNodes = [];
+                features.forEach(feature => {
+                    let dimensions = feature.get('dimensions');
+                    dimensions.forEach(dimension => {
+                        let isInAnyRegion = false;
+                        regions.forEach(region => {
+                            let dimensionIdsOfRegion = region.get('dimensionIds');
+                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
+                                isInAnyRegion = true;
+                            }
+                        });
+                        if (isInAnyRegion) {
+                            return;
                         }
+
+                        let featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                        if (searchValue && featureName.toUpperCase().indexOf(searchValue) === -1) {
+                            return;
+                        }
+
+                        let key = 'dimension_' + dimension.get('id') + '_no-region';
+                        featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
                     });
-                    if (isInAnyRegion) {
-                        return;
-                    }
-
-                    let featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                    if (searchValue && featureName.toUpperCase().indexOf(searchValue) === -1) {
-                        return;
-                    }
-
-                    let key = 'dimension_' + dimension.get('id') + '_no-region';
-                    featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
                 });
-            });
 
-            treeNodes.push(<TreeNode title={lang.pointsWithoutAnyRegion} key="no-region">{featureNodes}</TreeNode>);
-            keys.push("no-region");
+                treeNodes.push(<TreeNode title={lang.pointsWithoutAnyRegion} key="no-region">{featureNodes}</TreeNode>);
+                keys.push("no-region");
+            }
         }
 
         return (
