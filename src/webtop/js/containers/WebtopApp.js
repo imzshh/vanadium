@@ -48,7 +48,7 @@ class WebtopApp extends Component {
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, error, groups} = newProps;
+        const {appState, error, userSettings} = newProps;
         if (!appState.appLoaded) {
             return;
         }
@@ -63,7 +63,10 @@ class WebtopApp extends Component {
         if (error) {
             message.error(error.message);
         }
-        this.props.listUserSettingRequest();
+
+        if (!userSettings || !userSettings.count()) {
+            this.props.listUserSettingRequest();
+        }
     }
 
     __handlePartCatalogSelectedNodeChange({selectedNode}) {
@@ -93,6 +96,7 @@ export default reduxUtility.connectComponent({
         'error',
         'groups',
         'lang',
+        'userSettings',
     ],
     actionProps: [
         'changeAppState',
