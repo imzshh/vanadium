@@ -43,7 +43,7 @@ export function mobileNoSendTestSubmit(options){
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    IsSuccess:[]
+                    isSuccess:[]
                 }
             })
         })
@@ -60,7 +60,7 @@ export function emailSendTestSubmit(options){
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    IsSuccess:[]
+                    isSuccess:[]
                 }
             })
         })

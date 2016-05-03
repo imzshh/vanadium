@@ -18,3 +18,5 @@ exportModule(require('./regionFeaturesActions'));
 exportModule(require('./tendencyMetricsActions'));
 exportModule(require('./systemSettingActions'));
 exportModule(require('./userManagementActions'));
+exportModule(require('./departmentsActions'));
+

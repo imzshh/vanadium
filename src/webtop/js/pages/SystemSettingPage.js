@@ -85,7 +85,7 @@ class SystemSettingForm extends Component {
                             </Row>
                             <Row type="flex" justify="start">
                                 <Col span="20">
-                                    <FormItem label={lang.smtpEnableSsl} {...formItemLayout} required>
+                                    <FormItem label={lang.smtpEnableSsl} {...formItemLayout}>
                                         <Switch  {...smtpEnableSslProps}/>
                                     </FormItem>
                                 </Col>

@@ -24,6 +24,9 @@ import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 import SystemSettingPage from './pages/SystemSettingPage';
 import UserManagementPage from './pages/UserManagementPage';
+import DepartmentManagementPage from './pages/DepartmentManagementPage';
+import EditPasswordPage from './pages/EditPasswordPage';
+import ImportingFeedsPage from './pages/ImportingFeedsPage';
 
 
 class Root extends Component {
@@ -37,6 +40,9 @@ class Root extends Component {
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
                         <Route path="/systemSettingPage" component={SystemSettingPage}/>
                         <Route path="/userManagementPage" component={UserManagementPage}/>
+                        <Route path="/departmentManagementPage" component={DepartmentManagementPage}/>
+                        <Route path="/editPasswordPage" component={EditPasswordPage}/>
+                        <Route path="/importingFeedsPage" component={ImportingFeedsPage}/>
                     </Route>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Route path="/signin" component={SigninPage}/>
