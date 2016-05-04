@@ -10,16 +10,15 @@ function exportModule(module) {
 exportModule(require('./accountActions'));
 exportModule(require('./applicationActions'));
 exportModule(require('./cpPpReportActions'));
+exportModule(require('./departmentsActions'));
 exportModule(require('./errorActions'));
-exportModule(require('./modelActions'));
-exportModule(require('./paretoActions'));
 exportModule(require('./groupActions'));
 exportModule(require('./modelActions'));
+exportModule(require('./paretoActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./regionFeaturesActions'));
 exportModule(require('./systemSettingActions'));
-exportModule(require('./userSettingActions'));
 exportModule(require('./tendencyMetricsActions'));
 exportModule(require('./userManagementActions'));
-exportModule(require('./departmentsActions'));
+exportModule(require('./userSettingActions'));
 
