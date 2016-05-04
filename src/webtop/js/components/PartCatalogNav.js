@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Tree} from 'antd';
@@ -16,6 +17,8 @@ class PartCatalogNav extends Component {
             return <div>{lang.loading}</div>;
         }
 
+        let expandedKeys = this.state && this.state.expandedKeys;
+
         var keys = [];
         const loop = groups => {
             if (!groups || !groups.count()) {
@@ -32,8 +35,12 @@ class PartCatalogNav extends Component {
         };
         const treeNodes = loop(groups);
 
+        if (!expandedKeys) {
+            expandedKeys = keys;
+        }
+
         return (
-            <Tree defaultExpandAll expandedKeys={keys} onSelect={this.handleCatalogTreeSelect.bind(this)}>
+            <Tree defaultExpandAll expandedKeys={expandedKeys} onExpand={this.handleCatalogTreeExpand.bind(this)} onSelect={this.handleCatalogTreeSelect.bind(this)}>
                 {treeNodes}
             </Tree>
         )
@@ -44,6 +51,17 @@ class PartCatalogNav extends Component {
         if (!groups.count()) {
             listGroupsRequest();
         }
+    }
+
+    handleCatalogTreeExpand(node, expanded, expandedKeys) {
+        var nodeKey = node.props.eventKey;
+        if (expanded) {
+            expandedKeys = _.without(expandedKeys, nodeKey);
+        } else {
+            expandedKeys = _.concat(expandedKeys, nodeKey);
+        }
+
+        this.setState({expandedKeys});
     }
 
     handleCatalogTreeSelect(selectedKeys) {
