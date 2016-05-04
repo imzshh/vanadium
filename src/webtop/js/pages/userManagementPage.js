@@ -151,7 +151,7 @@ class UserManagementForm extends Component {
                     </Col>
                     <Col span='6'>
                         <Form method='post' horizontal style={formCss} form={this.props.form}>
-                            <FormItem {...formItemLayout} label={lang.loginUName}>
+                            <FormItem {...formItemLayout} label={lang.loginName}>
                                 <Input type="text" {...loginUserName} disabled={inputDisable}/>
                             </FormItem>
                             <FormItem {...formItemLayout} label={lang.loginPassword}>
@@ -174,7 +174,7 @@ class UserManagementForm extends Component {
                             <Row type="flex" justify="end">
                                 <Col span='20'>
                                     <Collapse defaultActiveKey={['1']}>
-                                        <Panel header={lang.jurisdiction} key="1">
+                                        <Panel header={lang.permission} key="1">
                                             <Tree checkable multiple={this.state.multiple} defaultExpandAll
                                                   onExpand={this.onExpand.bind(this)}
                                                   onCheck={this.onCheck.bind(this)} checkedKeys={this.state.checkedKeys}

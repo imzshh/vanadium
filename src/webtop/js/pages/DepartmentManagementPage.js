@@ -52,7 +52,7 @@ class DepartmentManagementForm extends Component {
                     </Col>
                     <Col span='6'>
                         <Form form={this.props.form} horizontal>
-                            <FormItem {...formItemLayout} label={lang.deptno}>
+                            <FormItem {...formItemLayout} label={lang.departmentCode}>
                                 <Input type="text" value={this.state.deptno} onChange={this.handleDeptnoChange.bind(this)}/>
                             </FormItem>
                             <FormItem {...formItemLayout} label={lang.departmentName}>
@@ -217,7 +217,7 @@ class DepartmentManagementPage extends Component{
         }
         return (
             <div className="">
-                <h2>{lang.divisionManagement}</h2>
+                <h2>{lang.departmentManagement}</h2>
                 <DepartmentManagementForm lang={lang} departmentsListRequest={this.props.departmentsListRequest}  departmentsList={departmentsList}/>
             </div>
         )

@@ -202,7 +202,7 @@ class ImportingFeedsPage extends Component{
 
         return (
             <div className="">
-                <h2>{lang.divisionManagement}</h2>
+                <h2>{lang.departmentManagement}</h2>
                 <ImportingFeedsForm lang={lang}/>
             </div>
         )
