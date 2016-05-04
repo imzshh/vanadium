@@ -7,7 +7,7 @@ if (__MOCK_API__) {
     var idSeed = 1024;
 }
 
-export function getdepartmentsList() {
+export function listDepartments() {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -47,7 +47,7 @@ export function editDepartmentFormSubmit(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/department`,
+        endPoint: `/department/${options.departmentId}}`,
         body: {department: options}
     };
     return apiUtility.post(requestOptions);
