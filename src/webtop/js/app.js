@@ -28,6 +28,7 @@ import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import ParetoPage from './pages/ParetoPage';
+import MonitoringManagementPage from './pages/MonitoringManagementPage';
 
 class Root extends Component {
     render() {
@@ -43,6 +44,7 @@ class Root extends Component {
                         <Route path="/departmentManagementPage" component={DepartmentManagementPage}/>
                         <Route path="/editPasswordPage" component={EditPasswordPage}/>
                         <Route path="/importingFeedsPage" component={ImportingFeedsPage}/>
+                        <Route path="/monitoringManagementPage" component={MonitoringManagementPage}/>
                         <Route path="/pareto" component={ParetoPage}/>
                     </Route>
                     <Route path="/dashboard" component={DashboardPage}/>

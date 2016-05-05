@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal,Switch} from 'antd';
-//import {addDepartmentFormSubmit,editDepartmentFormSubmit,delDepartment} from '../apis/departmentsApi';
+
 const createForm = Form.create;
 const FormItem = Form.Item;
 const MenuItem = Menu.Item;
@@ -202,7 +202,7 @@ class ImportingFeedsPage extends Component{
 
         return (
             <div className="">
-                <h2>{lang.divisionManagement}</h2>
+                <h2>{lang.menuItemImportingFeeds}</h2>
                 <ImportingFeedsForm lang={lang}/>
             </div>
         )
