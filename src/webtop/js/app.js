@@ -21,6 +21,7 @@ import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import ParetoPage from './pages/ParetoPage';
+import ParetoReportPage from './pages/ParetoReportPage';
 import QualificationRatePage from './pages/QualificationRatePage'
 import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import SigninPage from './pages/SigninPage';
@@ -47,6 +48,7 @@ class Root extends Component {
                         <Route path="/systemSetting" component={SystemSettingPage}/>
                         <Route path="/userManagement" component={UserManagementPage}/>
                     </Route>
+                    <Route path="/paretoReport" component={ParetoReportPage}/>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>

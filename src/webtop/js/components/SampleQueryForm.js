@@ -21,14 +21,14 @@ import {
 } from 'antd';
 const RangePicker = DatePicker.RangePicker;
 
-class QueryForm extends Component {
+class SampleQueryForm extends Component {
     render() {
         const {lang}=this.props;
         let children = [];
         return <div>
             <Row>
                 <Col span="6">
-                    开始时间：</Col>
+                    {lang.startTime}：</Col>
                 <Col span="6">
                     <DatePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 150 }} size="small"
                                 onChange={this.handleTimeFromChanged.bind(this)}
@@ -37,7 +37,7 @@ class QueryForm extends Component {
             </Row>
             <Row>
                 <Col span="6">
-                    结束时间：</Col>
+                    {lang.endTime}：</Col>
                 <Col span="6">
                     <DatePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 150 }} size="small"
                                 onChange={this.handleTimeToChanged.bind(this)}
@@ -46,7 +46,7 @@ class QueryForm extends Component {
             </Row>
             <Row>
                 <Col span="6">
-                    {lang.code}：</Col>
+                    {lang.sampleCode}：</Col>
                 <Col><Select multiple style={{ width: 150 }}
                              size="small"
                              onChange={this.handleCodesChanged.bind(this)}>{children}</Select>
@@ -54,7 +54,7 @@ class QueryForm extends Component {
             </Row>
             <Row>
                 <Col span="6">
-                    {lang.samplesLast}：</Col>
+                    {lang.sampleslatest}：</Col>
                 <Col><InputNumber min={1} max={1000}
                                   defaultValue={50}
                                   value={this.state.limit}
@@ -103,4 +103,4 @@ class QueryForm extends Component {
         };
     }
 }
-module.exports = QueryForm;
+module.exports = SampleQueryForm;

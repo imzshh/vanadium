@@ -17,60 +17,49 @@ import {
     Icon,
     Checkbox,
     Select,
-    message
+    message,
+    Modal,
 } from 'antd';
 
+const FormItem = Form.Item;
 class ParetoSettingModal extends Component {
     render() {
-        const {paretoSetting, paretoSettingModalVisible, handleModalShow}=this.props;
+        const {paretoSetting, paretoSettingModalVisible, handleModalShow, form, lang}=this.props;
         return <Modal title="设定" visible={paretoSettingModalVisible}
                       onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-            <Row>
-                <Col span="6">标准差基准线：</Col>
-                <Col span="12"><InputNumber style={{ width: 150 }} value={paretoSetting.sigmaLine} step={0.01}/></Col>
-            </Row>
-            <Row>
-                <Col span="6">6Sigma基准线：</Col>
-                <Col span="12"><InputNumber style={{ width: 150 }} value={paretoSetting.sixSigmaLine}
-                                            step={0.01}/></Col>
-            </Row>
-            <Row>
-                <Col span="6">CP值基准线：</Col>
-                <Col span="12"><InputNumber style={{ width: 150 }} value={paretoSetting.cpLine} step={0.01}/></Col>
-            </Row>
-            <Row>
-                <Col span="6">CPK值基准线：</Col>
-                <Col span="12"><InputNumber style={{ width: 150 }} value={paretoSetting.cpkLine} step={0.01}/></Col>
-            </Row>
-            <Row>
-                <Col span="6">分隔直线设定：</Col>
-                <Col span="12"><InputNumber style={{ width: 150 }} value={paretoSetting.displayline}
-                                            step={0.01}/></Col>
-            </Row>
-            <Row>
-                <Col span="6">合格率设定：</Col>
-                <Col span="12"><InputNumber style={{ width: 150 }} value={paretoSetting.specline}/></Col>
-            </Row>
-        </Modal>;
+            <Form horizontal form={form}>
+                <FormItem label="标准差基准线：">
+                    <InputNumber style={{ width: 150 }} value={paretoSetting.sigmaLine} step={0.01}/></FormItem>
+                <FormItem label="6Sigma基准线：">
+                    <InputNumber style={{ width: 150 }} value={paretoSetting.sixSigmaLine} step={0.01}/></FormItem>
+                <FormItem label="CP值基准线：">
+                    <InputNumber style={{ width: 150 }} value={paretoSetting.cpLine} step={0.01}/></FormItem>
+                <FormItem label="CPK值基准线：">
+                    <InputNumber style={{ width: 150 }} value={paretoSetting.cpkLine} step={0.01}/></FormItem>
+                <FormItem label="分隔直线设定：">
+                    <InputNumber style={{ width: 150 }} value={paretoSetting.displayline} step={0.01}/></FormItem>
+                <FormItem label="合格率设定：">
+                    <InputNumber style={{ width: 150 }} value={paretoSetting.specline}/></FormItem>
+            </Form>
+        </Modal>
     }
 
     handleOk() {
-        const {handleModalShow}=this.props;
-        handleModalShow(false);
-
+        const {handleShowModal, form}=this.props;
         let options = [];
-        options.push({key: 'sigmaLine', value: this.state.sigmaLine});
-        options.push({key: 'sixSigmaLine', value: this.state.sixSigmaLine});
-        options.push({key: 'cpLine', value: this.state.cpLine});
-        options.push({key: 'cpkLine', value: this.state.cpkLine});
-        options.push({key: 'displayline', value: this.state.displayline});
-        options.push({key: 'specline', value: this.state.specline});
+        options.push({key: 'sigmaLine', value: form.getFieldValue("sigmaLine")});
+        options.push({key: 'sixSigmaLine', value: form.getFieldValue("sixSigmaLine")});
+        options.push({key: 'cpLine', value: form.getFieldValue("cpLine")});
+        options.push({key: 'cpkLine', value: form.getFieldValue("cpkLine")});
+        options.push({key: 'displayline', value: form.getFieldValue("displayline")});
+        options.push({key: 'specline', value: form.getFieldValue("specline")});
         userSettingApi.saveUserSettings({userSettings: options});
+        handleShowModal();
     }
 
     handleCancel() {
-        const {handleModalShow}=this.props;
-        handleModalShow(false);
+        const {handleShowModal}=this.props;
+        handleShowModal();
     }
 
     constructor() {
@@ -85,4 +74,5 @@ class ParetoSettingModal extends Component {
         };
     }
 }
+ParetoSettingModal = Form.create({})(ParetoSettingModal);
 module.exports = ParetoSettingModal;
