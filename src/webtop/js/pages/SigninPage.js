@@ -79,6 +79,7 @@ class SigninPage extends Component {
                 message.error(error.message);
                 return;
             }
+            this.props.clearError();
             this.context.history.pushState(null, "/dashboard")
         });
     }

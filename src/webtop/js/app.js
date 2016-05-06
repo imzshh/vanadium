@@ -12,22 +12,24 @@ import {
 
 
 import configureStore from './store/configureStore';
+
+// Page的引用，按照字母顺序排序
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
-import WebtopApp from './containers/WebtopApp';
-import QualificationRatePage from './pages/QualificationRatePage'
-import QualificationRateReportPage from './pages/QualificationRateReportPage'
-import TendencyPage from './pages/TendencyPage';
-import TendencyReportPage from './pages/TendencyReportPage';
-import SigninPage from './pages/SigninPage';
-import SignoutPage from './pages/SignoutPage';
-import SystemSettingPage from './pages/SystemSettingPage';
-import UserManagementPage from './pages/UserManagementPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import ParetoPage from './pages/ParetoPage';
+import QualificationRatePage from './pages/QualificationRatePage'
+import QualificationRateReportPage from './pages/QualificationRateReportPage'
+import SigninPage from './pages/SigninPage';
+import SignoutPage from './pages/SignoutPage';
+import SystemSettingPage from './pages/SystemSettingPage';
+import TendencyPage from './pages/TendencyPage';
+import TendencyReportPage from './pages/TendencyReportPage';
+import UserManagementPage from './pages/UserManagementPage';
+import WebtopApp from './containers/WebtopApp';
 
 
 class Root extends Component {
@@ -36,15 +38,16 @@ class Root extends Component {
             <Provider store={this.props.store}>
                 <Router>
                     <Route path="/" component={WebtopApp}>
-                        <Route path="/tendency" component={TendencyPage}/>
+
                         <Route path="/cpPp" component={CpPpPage}/>
-                        <Route path="/qualificationRate" component={QualificationRatePage}/>
-                        <Route path="/systemSettingPage" component={SystemSettingPage}/>
-                        <Route path="/userManagementPage" component={UserManagementPage}/>
-                        <Route path="/departmentManagementPage" component={DepartmentManagementPage}/>
-                        <Route path="/editPasswordPage" component={EditPasswordPage}/>
+                        <Route path="/departmentManagement" component={DepartmentManagementPage}/>
+                        <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/importingFeeds" component={ImportingFeedsPage}/>
                         <Route path="/pareto" component={ParetoPage}/>
+                        <Route path="/qualificationRate" component={QualificationRatePage}/>
+                        <Route path="/systemSetting" component={SystemSettingPage}/>
+                        <Route path="/tendency" component={TendencyPage}/>
+                        <Route path="/userManagement" component={UserManagementPage}/>
                     </Route>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Route path="/signin" component={SigninPage}/>

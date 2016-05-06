@@ -23,7 +23,7 @@ export function listSystemSetting() {
     return apiUtility.get(requestOptions);
 }
 
-export function sysSetFormSubmit(options) {
+export function saveSystemSettings(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -38,7 +38,7 @@ export function sysSetFormSubmit(options) {
     return apiUtility.post(requestOptions);
 }
 
-export function mobileNoSendTestSubmit(options){
+export function testSmsSetting(options){
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -55,7 +55,7 @@ export function mobileNoSendTestSubmit(options){
     return apiUtility.get(requestOptions);
 }
 
-export function emailSendTestSubmit(options){
+export function testEmailSetting(options){
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
