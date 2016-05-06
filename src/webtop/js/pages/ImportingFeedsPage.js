@@ -171,11 +171,10 @@ class ImportingFeedsForm extends Component {
     }
 
     handlerSelect(e){
-        console.log(e);
         this.setState({
+            current:''+e.key,
             importingId:e.key,
-            isAdd:false,
-            current:''+e.key
+            isAdd:false
         });
 
     }
@@ -189,10 +188,7 @@ class ImportingFeedsForm extends Component {
     handlerDelSureClick(){
         let id = this.state.importingId;
         deleteImportFeeds(id).then(({response, body}) => {
-            message.success('修改成功');
-            this.setState({
-                delVisible:false
-            });
+            message.success('删除成功');
         }).then(() => {
             this.props.listImportFeedsRequest();
         }).then(() => {
@@ -209,6 +205,9 @@ class ImportingFeedsForm extends Component {
                 delVisible:false
             });
         }).catch(err => {
+            this.setState({
+                delVisible:false
+            });
             this.props.setError(err);
         });
     }
@@ -220,29 +219,31 @@ class ImportingFeedsForm extends Component {
     }
 
     handlerSaveForm(event){
-        let isAdd = this.state.isAdd;
         event.preventDefault();
         this.props.form.validateFields((errors, values) => {
-            console.log(values);
             let options = {
                 importFeed:values
             };
+            let isAdd = this.state.isAdd;
             if(isAdd){
+                let obj;
                 addImportFeeds(options).then(({response, body}) => {
+                    obj = body.importFeed;
                     message.success('添加成功');
                 }).then(() => {
                     this.props.listImportFeedsRequest();
                 }).then(() => {
-                    let obj = body.importFeed;
-                    this.setState({
-                        current:'' + obj.id,
-                        importingId:obj.id
-                    });
+                    if(obj.id){
+                        this.setState({
+                            current:'' + obj.id,
+                            importingId:obj.id
+                        });
+                    }
                 }).catch(err => {
                     this.props.setError(err);
                 });
             }else{
-                let id = this.state.importingId;
+                let id = parseInt(this.state.importingId);
                 options = {
                     importFeedId:id,
                     importFeed:values
@@ -268,7 +269,6 @@ class ImportingFeedsPage extends Component{
         if(!importFeedList||importFeedList.length==0){
             return null;
         }
-        console.log(importFeedList);
 
         return (
             <div className="">

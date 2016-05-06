@@ -38,7 +38,6 @@ export function editImportFeeds(importFeedId,options){
         endPoint: `/importFeeds/${importFeedId}`,
         body:options
     };
-    console.log(requestOptions);
     return apiUtility.post(requestOptions);
 }
 
