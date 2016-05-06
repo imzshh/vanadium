@@ -4,7 +4,6 @@
 import DataTable from '../utilities/DataTable';
 const handlers = {
     listUserSettingSuccess(state, action){
-        console.log(action.userSettings)
         return new DataTable(action.userSettings, {idColumnName: 'key'});
     }
 }

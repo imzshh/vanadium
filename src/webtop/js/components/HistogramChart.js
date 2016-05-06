@@ -11,14 +11,20 @@ class HistogramChart extends Component {
     }
 
     shouldComponentUpdate(nextProps, nextState) {
-        return nextProps.paretoData != this.props.paretoData
-            || nextProps.chartType != this.props.chartType || nextProps.orderByDesc != this.props.orderByDesc;
+        return (nextProps.histogramData != this.props.histogramData && nextProps.histogramData != undefined);
     }
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        const {paretoData, chartType} =this.props;
+        const {histogramData} =this.props;
+        if (!histogramData) {
+            return;
+        }
         let xAxis = [], yAxis = [];
+        histogramData.forEach(value=> {
+            xAxis.push(value.text);
+            yAxis.push({value: value.value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+        });
 
         const option = {
             tooltip: {
@@ -51,7 +57,7 @@ class HistogramChart extends Component {
             ],
             series: [
                 {
-                    name: chartType,
+                    name: "数量",
                     type: 'bar',
                     stack: 'report',
                     data: yAxis,

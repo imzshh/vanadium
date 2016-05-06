@@ -6,6 +6,8 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import HistogramChart from '../components/HistogramChart';
 import  QueryForm from  '../components/QueryForm';
 import * as typeUtility from '../utilities/typeUtility';
+import  FeatureTree from '../components/FeatureTree';
+import * as histogramApi from  '../apis/histogramApi';
 
 import {
     Row,
@@ -26,27 +28,12 @@ import {
     Modal
 } from 'antd';
 const Panel = Collapse.Panel;
-const RadioGroup = Radio.Group;
-
-function getUserSettingValue(userSettings, settingName, defaultValue) {
-    const setting = userSettings.getById(settingName);
-    if (!setting) {
-        return defaultValue;
-    }
-
-    const value = setting.get('value');
-    if (typeUtility.isUndefined(value)) {
-        return defaultValue;
-    }
-    return value;
-}
 
 class HistogramPage extends Component {
     render() {
         const {lang, appState, models, regions} = this.props;
-        let featuresOfModel, regionsOfModel;
+        let featuresOfModel, regionsOfModel, selectedRegionId;
         const {partCatalogCurrentNode} = appState;
-        let selectedRegionId;
         if (partCatalogCurrentNode) {
             let modelId;
             if (partCatalogCurrentNode.type === 'part') {
@@ -65,7 +52,6 @@ class HistogramPage extends Component {
                 regionsOfModel = model.get('regions');
             }
         }
-
         return <div>
             <Row>
                 <Col span="6">
@@ -83,7 +69,7 @@ class HistogramPage extends Component {
                     </Collapse>
                 </Col>
                 <Col span="18">
-                    <HistogramChart ></HistogramChart>
+                    <HistogramChart histogramData={this.state.histogramData}></HistogramChart>
                 </Col>
             </Row>
         </div>
@@ -92,66 +78,80 @@ class HistogramPage extends Component {
     handleFeatureSelect(key) {
         this.props.changeAppState({featureCurrentNode: key});
     }
-    
+
     handleQuery(measuredAtFrom, measuredAtTo, limit, codes) {
         this.setState({
             measuredAtFrom: measuredAtFrom,
             measuredAtTo: measuredAtTo,
             limit: limit,
             codes: codes,
+        }, ()=> {
+            this.handleQueryHistogramData(this.props.appState.featureCurrentNode.toString());
         });
     }
 
     constructor() {
         super();
         this.state = {
-            chartType: 'Average',
-            visible: false,
-            orderByDesc: true,
             measuredAtFrom: null,
             measuredAtTo: null,
             limit: 50,
             codes: '',
+            histogramData: null,
         };
     }
 
-    shouldComponentUpdate(nextProps, nextState) {
-        if (nextState != this.state || nextProps.appState.catalogTreeCurrentNode != this.props.appState.catalogTreeCurrentNode
-            || !this.props.appState.catalogTreeCurrentNode) {
-
-            return true;
+    handleQueryHistogramData(key) {
+        let dimensionId = key.split('_')[1];
+        let options = {
+            dimensionId: dimensionId,
+            limit: this.state.limit,
+            codes: this.state.codes
+        };
+        if (this.state.measuredAtFrom) {
+            options.measuredAtFrom = this.state.measuredAtFrom;
         }
-        return false;
+
+        if (this.state.measuredAtTo) {
+            options.measuredAtTo = this.state.measuredAtTo;
+        }
+        let histogramData = histogramApi.getHistogramData(options).then(({response, body}) => {
+            this.setState({histogramData: body.values});
+        });
+    }
+
+    componentWillReceiveProps(nextProps) {
+        const {partCatalogCurrentNode, featureCurrentNode} = nextProps.appState;
+        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+            return;
+        }
+        const {models, regions} = nextProps;
+        let modelId = null;
+        if (partCatalogCurrentNode.type === 'part') {
+            modelId = partCatalogCurrentNode.id;
+        } else if (partCatalogCurrentNode.type == 'region') {
+            const regionId = partCatalogCurrentNode.id;
+            const region = regions.getById(regionId);
+            modelId = region.get('modelId');
+        }
+
+        const model = models.getById(modelId);
+        const features = model.get('features');
+        if (!features) {
+            this.props.getModelDetailRequest({modelId});
+        }
     }
 
     componentWillUpdate(nextProps, nextState) {
-        if (nextProps.paretoData == this.props.paretoData || !this.props.paretoData) {
-            let {models, regions, appState} = nextProps;
-            if (appState.catalogTreeCurrentNode) {
-                let node = appState.catalogTreeCurrentNode.toString();
-                if (node && node.split('-').length > 0 && (node.split('-')[0] == 'region' || node.split('-')[0] == 'model')) {
-                    let options = {
-                        limit: nextState.limit,
-                        orderByDesc: nextState.orderByDesc,
-                        calcModel: nextState.chartType
-                    };
-                    if (nextState.measuredAtFrom) {
-                        options.measuredAtFrom = nextState.measuredAtFrom.toDateString();
-                    }
-
-                    if (nextState.measuredAtTo) {
-                        options.measuredAtTo = nextState.measuredAtTo.toDateString();
-                    }
-
-                    this.props.getParetoDataRequest(options);
-                }
-            }
+        if (nextProps.appState.featureCurrentNode != this.props.appState.featureCurrentNode && nextProps.appState.featureCurrentNode) {
+            let histogramData = this.handleQueryHistogramData(nextProps.appState.featureCurrentNode.toString());
+            this.setState({histogramData: histogramData});
         }
     }
 }
 
 export default reduxUtility.connectComponent({
-    component: ParetoPage,
+    component: HistogramPage,
     stateProps: [
         'appState',
         'currentUser',
@@ -165,5 +165,6 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'changeAppState',
         'clearError',
+        'getModelDetailRequest',
     ]
 });

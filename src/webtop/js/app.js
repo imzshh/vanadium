@@ -19,6 +19,7 @@ import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
+import HistogramPage from './pages/HistogramPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import ParetoPage from './pages/ParetoPage';
 import QualificationRatePage from './pages/QualificationRatePage'
@@ -41,6 +42,7 @@ class Root extends Component {
                         <Route path="/cpPp" component={CpPpPage}/>
                         <Route path="/departmentManagement" component={DepartmentManagementPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
+                        <Route path="/histogram" component={HistogramPage}/>
                         <Route path="/importingFeeds" component={ImportingFeedsPage}/>
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
