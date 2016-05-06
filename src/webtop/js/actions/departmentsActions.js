@@ -5,7 +5,7 @@ import * as departmentsApi from "../apis/departmentsApi";
 
 export function departmentsListRequest(){
     return dispatch => {
-        departmentsApi.getdepartmentsList().then(({response, body}) => {
+        departmentsApi.listDepartments().then(({response, body}) => {
                 const err = body.error;
                 if (err) {
                     dispatch({

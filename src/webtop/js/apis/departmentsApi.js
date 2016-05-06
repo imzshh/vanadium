@@ -7,7 +7,7 @@ if (__MOCK_API__) {
     var idSeed = 1024;
 }
 
-export function getdepartmentsList() {
+export function listDepartments() {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -23,7 +23,7 @@ export function getdepartmentsList() {
     return apiUtility.get(requestOptions);
 }
 
-export function addDepartmentFormSubmit(options) {
+export function addDepartment(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -32,13 +32,13 @@ export function addDepartmentFormSubmit(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/department`,
+        endPoint: `/departments`,
         body: {department: options}
     };
-    return apiUtility.put(requestOptions);
+    return apiUtility.post(requestOptions);
 }
 
-export function editDepartmentFormSubmit(options) {
+export function editDepartment(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -47,7 +47,7 @@ export function editDepartmentFormSubmit(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/department`,
+        endPoint: `/department/${options.id}}`,
         body: {department: options}
     };
     return apiUtility.post(requestOptions);

@@ -34,7 +34,7 @@ export default {
     department:'所属部门',
     departmentName:'部门名称',
     departmentsList:'部门列表',
-    deptno:'部门编码',
+    departmentCode:'部门编码',
     directionSelect:'方向选择',
     disabled: '禁用',
     divisionManagement:'部门管理',
