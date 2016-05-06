@@ -80,7 +80,7 @@ class TendencyPage extends Component {
                                 </Row>
                                 <Row>
                                     <Col span="6">
-                                        {lang.code}</Col>
+                                        {lang.sampleCode}</Col>
                                     <Col><Input style={{ width: 150 }}
                                                  size="small"
                                                  onChange={this.handleCodesChanged.bind(this)} />
