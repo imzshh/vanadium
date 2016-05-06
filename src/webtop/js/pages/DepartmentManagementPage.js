@@ -12,6 +12,18 @@ const Panel = Collapse.Panel;
 
 
 class DepartmentManagementForm extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            departmentCode:'',
+            departmentName:'',
+            departmentId:'',
+            current:'',
+            delVisible:false
+        }
+    }
+
     render(){
         let {lang,departmentsList} = this.props;
 
@@ -53,7 +65,7 @@ class DepartmentManagementForm extends Component {
                     <Col span='6'>
                         <Form form={this.props.form} horizontal>
                             <FormItem {...formItemLayout} label={lang.departmentCode}>
-                                <Input type="text" value={this.state.deptno} onChange={this.handleDeptnoChange.bind(this)}/>
+                                <Input type="text" value={this.state.departmentCode} onChange={this.handleDeptnoChange.bind(this)}/>
                             </FormItem>
                             <FormItem {...formItemLayout} label={lang.departmentName}>
                                 <Input type="text" value={this.state.departmentName} onChange={this.handleNameChange.bind(this)}/>
@@ -67,20 +79,11 @@ class DepartmentManagementForm extends Component {
             </div>
         )
     }
-    constructor(props){
-        super(props);
-        this.state = {
-            deptno:'',
-            departmentName:'',
-            departmentId:'',
-            current:'',
-            delVisible:false
-        }
-    }
+
     componentWillMount(){
         let {departmentsList} = this.props;
         this.setState({
-            deptno:departmentsList[0].code,
+            departmentCode:departmentsList[0].code,
             departmentName:departmentsList[0].name,
             departmentId:departmentsList[0].id,
             current:departmentsList[0].code
@@ -88,7 +91,7 @@ class DepartmentManagementForm extends Component {
     }
     addDepartment(){
         this.setState({
-            deptno:'',
+            departmentCode:'',
             departmentName:'',
             departmentId:''
         });
@@ -99,7 +102,7 @@ class DepartmentManagementForm extends Component {
         departmentsList.forEach((item) => {
             if(e.key === item.code){
                 this.setState({
-                    deptno:item.code,
+                    departmentCode:item.code,
                     departmentName:item.name,
                     departmentId:item.id,
                     current:e.key
@@ -109,7 +112,7 @@ class DepartmentManagementForm extends Component {
     }
     handleDeptnoChange(e){
         this.setState({
-            deptno: e.target.value
+            departmentCode: e.target.value
         });
     }
     handleNameChange(e){
@@ -135,7 +138,7 @@ class DepartmentManagementForm extends Component {
             }).then(() => {
                 let {departmentsList} = this.props;
                 this.setState({
-                    deptno:departmentsList[0].code,
+                    departmentCode:departmentsList[0].code,
                     departmentName:departmentsList[0].name,
                     current:departmentsList[0].code,
                     departmentId:departmentsList[0].id
@@ -145,7 +148,7 @@ class DepartmentManagementForm extends Component {
                 this.setState({
                     delVisible:false
                 });
-                console.log(err);
+                this.props.setError(err);
             });
         }else{
             message.error('请选取删除的部门');
@@ -159,13 +162,13 @@ class DepartmentManagementForm extends Component {
 
     handlerSaveDepartmentForm(){
         let departmentId = this.state.departmentId;
-        let deptno = this.state.deptno;
+        let departmentCode = this.state.departmentCode;
         let departmentName = this.state.departmentName;
         let parentId = 0;
         let children = [];
         let department = {
             id:departmentId,
-            code:deptno,
+            code:departmentCode,
             name:departmentName,
             parentId:parentId,
             children:children
@@ -177,16 +180,16 @@ class DepartmentManagementForm extends Component {
                 this.props.departmentsListRequest();
             }).then(() => {
                 this.setState({
-                    current:deptno,
+                    current:departmentCode,
                     departmentId:departmentId
                 });
             }).catch(err => {
                 message.error('修改失败');
-                console.log(err);
+                this.props.setError(err);
             });
         }else{
             department = {
-                code:deptno,
+                code:departmentCode,
                 name:departmentName,
                 parentId:parentId,
                 children:children
@@ -197,11 +200,11 @@ class DepartmentManagementForm extends Component {
                 this.props.departmentsListRequest();
             }).then(() => {
                 this.setState({
-                    current:deptno
+                    current:departmentCode
                 });
             }).catch(err => {
                 message.error('添加失败');
-                console.log(err);
+                this.props.setError(err);
             });
         }
     }
@@ -211,14 +214,14 @@ DepartmentManagementForm = createForm()(DepartmentManagementForm);
 
 class DepartmentManagementPage extends Component{
     render(){
-        let {lang,departmentsList} = this.props;
+        let {lang,departmentsList,setError} = this.props;
         if(departmentsList.length==0){
             return null;
         }
         return (
             <div className="">
                 <h2>{lang.departmentManagement}</h2>
-                <DepartmentManagementForm lang={lang} departmentsListRequest={this.props.departmentsListRequest}  departmentsList={departmentsList}/>
+                <DepartmentManagementForm lang={lang} setError={setError} departmentsListRequest={this.props.departmentsListRequest}  departmentsList={departmentsList}/>
             </div>
         )
     }
@@ -228,11 +231,6 @@ class DepartmentManagementPage extends Component{
     }
 }
 
-DepartmentManagementPage.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
-
 export default reduxUtility.connectComponent({
     component: DepartmentManagementPage,
     stateProps: [
@@ -240,7 +238,7 @@ export default reduxUtility.connectComponent({
         'departmentsList'
     ],
     actionProps: [
-        'clearError',
+        'setError',
         'departmentsListRequest'
     ]
 });
