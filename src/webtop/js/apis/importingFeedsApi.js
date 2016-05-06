@@ -23,7 +23,7 @@ export function listImportFeeds(){
     return apiUtility.get(requestOptions);
 }
 
-export function editImportFeeds(importFeedsId,options){
+export function editImportFeeds(importFeedId,options){
     if(__MOCK_API__){
         return new Promise((resolve) => {
             resolve({
@@ -33,10 +33,12 @@ export function editImportFeeds(importFeedsId,options){
             });
         });
     }
+    options.id=importFeedId;
     var requestOptions = {
-        endPoint: `/importFeeds/${importFeedsId}`,
+        endPoint: `/importFeeds/${importFeedId}`,
         body:options
     };
+    console.log(requestOptions);
     return apiUtility.post(requestOptions);
 }
 
@@ -57,7 +59,7 @@ export function addImportFeeds(options){
     return apiUtility.post(requestOptions);
 }
 
-export function deleteImportFeeds(importFeedsId){
+export function deleteImportFeeds(importFeedId){
     if(__MOCK_API__){
         return new Promise((resolve) => {
             resolve({
@@ -66,7 +68,7 @@ export function deleteImportFeeds(importFeedsId){
         });
     }
     var requestOptions = {
-        endPoint: `/importFeeds/${importFeedsId}`
+        endPoint: `/importFeeds/${importFeedId}`
     };
     return apiUtility.del(requestOptions);
 }

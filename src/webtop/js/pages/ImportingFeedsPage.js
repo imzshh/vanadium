@@ -19,13 +19,13 @@ class ImportingFeedsForm extends Component {
         this.state = {
             current:'',
             isAdd:false,
-            importingId:'',
+            importingId:null,
             delVisible:false
         }
     }
 
     render(){
-        let {lang,importFeedList} = this.props;
+        let {lang,importFeedList,setError} = this.props;
         const { getFieldProps } = this.props.form;
         const formItemLayout = {
             labelCol: { span: 7 },
@@ -171,6 +171,7 @@ class ImportingFeedsForm extends Component {
     }
 
     handlerSelect(e){
+        console.log(e);
         this.setState({
             importingId:e.key,
             isAdd:false,
@@ -189,6 +190,24 @@ class ImportingFeedsForm extends Component {
         let id = this.state.importingId;
         deleteImportFeeds(id).then(({response, body}) => {
             message.success('修改成功');
+            this.setState({
+                delVisible:false
+            });
+        }).then(() => {
+            this.props.listImportFeedsRequest();
+        }).then(() => {
+            let {importFeedList} = this.props;
+            let current = '' + importFeedList[0].id;
+            let importingId = importFeedList[0].id;
+            if(importFeedList.length==0){
+                current = '';
+                importingId = '';
+            }
+            this.setState({
+                current:current,
+                importingId:importingId,
+                delVisible:false
+            });
         }).catch(err => {
             this.props.setError(err);
         });
@@ -211,17 +230,28 @@ class ImportingFeedsForm extends Component {
             if(isAdd){
                 addImportFeeds(options).then(({response, body}) => {
                     message.success('添加成功');
+                }).then(() => {
+                    this.props.listImportFeedsRequest();
+                }).then(() => {
+                    let obj = body.importFeed;
+                    this.setState({
+                        current:'' + obj.id,
+                        importingId:obj.id
+                    });
                 }).catch(err => {
                     this.props.setError(err);
                 });
             }else{
                 let id = this.state.importingId;
                 options = {
-                    importFeedsId:id,
+                    importFeedId:id,
                     importFeed:values
                 };
-                editImportFeeds(id,options).then(({response, body}) => {
+                console.log(options);
+                editImportFeeds(id,{importFeed:values}).then(({response, body}) => {
                     message.success('修改成功');
+                }).then(() => {
+                    this.props.listImportFeedsRequest();
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -234,7 +264,7 @@ ImportingFeedsForm = createForm()(ImportingFeedsForm);
 
 class ImportingFeedsPage extends Component{
     render(){
-        let {lang,importFeedList} = this.props;
+        let {lang,importFeedList,setError} = this.props;
         if(!importFeedList||importFeedList.length==0){
             return null;
         }
@@ -243,7 +273,7 @@ class ImportingFeedsPage extends Component{
         return (
             <div className="">
                 <h2>{lang.menuItemImportingFeeds}</h2>
-                <ImportingFeedsForm lang={lang} importFeedList={importFeedList}/>
+                <ImportingFeedsForm lang={lang} listImportFeedsRequest={this.props.listImportFeedsRequest}  importFeedList={importFeedList} setError={setError}/>
             </div>
         )
     }
