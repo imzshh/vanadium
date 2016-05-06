@@ -20,6 +20,7 @@ import DashboardPage from './pages/DashboardPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import HistogramPage from './pages/HistogramPage';
+import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import ParetoPage from './pages/ParetoPage';
 import QualificationRatePage from './pages/QualificationRatePage'
@@ -31,6 +32,7 @@ import TendencyPage from './pages/TendencyPage';
 import TendencyReportPage from './pages/TendencyReportPage';
 import UserManagementPage from './pages/UserManagementPage';
 import WebtopApp from './containers/WebtopApp';
+import ExportReportContainer from './containers/ExportReportContainer';
 
 class Root extends Component {
     render() {
@@ -43,6 +45,7 @@ class Root extends Component {
                         <Route path="/departmentManagement" component={DepartmentManagementPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/histogram" component={HistogramPage}/>
+
                         <Route path="/importingFeeds" component={ImportingFeedsPage}/>
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
@@ -50,9 +53,16 @@ class Root extends Component {
                         <Route path="/userManagement" component={UserManagementPage}/>
                     </Route>
                     <Route path="/dashboard" component={DashboardPage}/>
+                    <Router path="/exportReports" component={ExportReportContainer}>
+                        <Route path="/cpPpReport" component={CpPpReportPage}/>
+                        <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
+                        <Route path="/tendencyReport" component={TendencyReportPage}/>
+                        <Route path="/histogramReport" component={HistogramReportPage}/>
+                    </Router>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
                 </Router>
+
             </Provider>
         )
     }

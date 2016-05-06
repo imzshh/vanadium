@@ -8,6 +8,7 @@ import  QueryForm from  '../components/QueryForm';
 import * as typeUtility from '../utilities/typeUtility';
 import  FeatureTree from '../components/FeatureTree';
 import * as histogramApi from  '../apis/histogramApi';
+import ExportAction from '../actions/exportActions';
 
 import {
     Row,
@@ -66,6 +67,9 @@ class HistogramPage extends Component {
                                          features={featuresOfModel}
                                          onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}></FeatureTree>
                         </Panel>
+                        <Panel header="导出" key='3'>
+                            <Button type="primary" onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
+                        </Panel>
                     </Collapse>
                 </Col>
                 <Col span="18">
@@ -73,6 +77,16 @@ class HistogramPage extends Component {
                 </Col>
             </Row>
         </div>
+    }
+
+    handleExportPdf() {
+        const appState = this.props.appState;
+        if (!appState.featureCurrentNode) {
+            message.error('请先选择测点!');
+            return;
+        }
+        let options = this._handleQuery(appState.featureCurrentNode.toString());
+        ExportAction('histogramReport', options);
     }
 
     handleFeatureSelect(key) {
@@ -102,6 +116,13 @@ class HistogramPage extends Component {
     }
 
     handleQueryHistogramData(key) {
+        let options = this._handleQuery(key);
+        let histogramData = histogramApi.getHistogramData(options).then(({response, body}) => {
+            this.setState({histogramData: body.values});
+        });
+    }
+
+    _handleQuery(key) {
         let dimensionId = key.split('_')[1];
         let options = {
             dimensionId: dimensionId,
@@ -115,9 +136,7 @@ class HistogramPage extends Component {
         if (this.state.measuredAtTo) {
             options.measuredAtTo = this.state.measuredAtTo;
         }
-        let histogramData = histogramApi.getHistogramData(options).then(({response, body}) => {
-            this.setState({histogramData: body.values});
-        });
+        return options;
     }
 
     componentWillReceiveProps(nextProps) {
