@@ -178,8 +178,8 @@ class MonitoringManagementList extends Component {
             key:'1'
         }];
         return(
-            <Row style={{marginTop:'1em'}}>
-                <Table key dataSource={dataSource} columns={tableHeadData} pagination={false} bordered />
+            <Row style={{marginTop:'1em',marginRight:'1em'}}>
+                <Table key dataSource={dataSource} columns={tableHeadData} size='middle' pagination={false} bordered />
             </Row>
         )
     }
@@ -191,10 +191,10 @@ class RegionManagementForm extends Component {
         return(
             <Form form={this.props.form} horizontal>
                 <Row type='flex' justify='start'>
-                    <Col span='4'>
+                    <Col span='3'>
                         <Button type="primary" >{lang.add}</Button>
                     </Col>
-                    <Col span='4'>
+                    <Col span='3'>
                         <Button type="primary" >{lang.delete}</Button>
                     </Col>
                 </Row>
@@ -208,27 +208,32 @@ class RegionManagementForm extends Component {
                     </Col>
                     <Col span='16' >
                         <Row type='flex' justify='start'>
-                            <Col span='4' offset='1'>
+                            <Col span='2' offset='1'>
                                 {lang.regionName}
                             </Col>
-                            <Col span='16'>
+                            <Col span='21'>
                                 <Input type='text' />
                             </Col>
                         </Row>
                         <Row type='flex' justify='start' style={{marginTop:'1em'}}>
-                            <Col span='4' offset='1'>
+                            <Col span='2' offset='1'>
                                 {lang.monitoring}
                             </Col>
-                            <Col span='12'>
-                                <Collapse defaultActiveKey={['1']}  >
-                                    <Panel header={lang.region} key="1">
+                            <Col span='17'>
+                                <Collapse defaultActiveKey={['1']}>
+                                    <Panel header={lang.monitoringName} key="1">
 
                                     </Panel>
                                 </Collapse>
                                 <Button type="primary" style={{marginTop:'1em'}}>{lang.save}</Button>
                             </Col>
-                            <Col span='6'>
-                                <Button type="primary" >{lang.remove}</Button>
+                            <Col span='4'>
+                                <Row>
+                                    <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}}>{lang.addMonitoring}</Button>
+                                </Row>
+                                <Row style={{marginTop:'1em'}}>
+                                    <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}}>{lang.remove}</Button>
+                                </Row>
                             </Col>
                         </Row>
                     </Col>
@@ -341,7 +346,7 @@ class LeadMonitoringMessageTable extends Component {
         return(
             <Row>
                 <Row>
-                    <Col span='5'>1.{lang.chooseLeadFile}</Col>
+                    <Col span='2'>1.{lang.chooseLeadFile}</Col>
                     <Col span='16'>
                         <Input type='file'/>
                     </Col>
@@ -387,22 +392,22 @@ class ButtonNav extends Component {
                 </Col>
                 <Col span='2'>
                     <Button type="primary" onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
-                    <Modal title={lang.regionManagement} visible={this.state.regionManagementVisible}
-                           onOk={this.handlerRegionManagementOk.bind(this)} onCancel={this.handlerRegionManagementCancel.bind(this)}>
+                    <Modal title={lang.regionManagement} visible={this.state.regionManagementVisible} width='80em'
+                           footer={[]} onCancel={this.handlerRegionManagementCancel.bind(this)}>
                         <RegionManagementForm lang={lang}/>
                     </Modal>
                 </Col>
                 <Col span='2'>
                     <Button type="primary" onClick={this.handlerDidDeleteMonitoringClick.bind(this)}>{lang.didDeleteMonitoring}</Button>
                     <Modal title={lang.didDeleteMonitoring} visible={this.state.didDeleteMonitoringVisible}
-                           onOk={this.handlerDidDeleteMonitoringOk.bind(this)} onCancel={this.handlerDidDeleteMonitoringCancel.bind(this)}>
+                          footer={[]} onCancel={this.handlerDidDeleteMonitoringCancel.bind(this)}>
                         <DidDeleteMonitoringTable lang={lang}/>
                     </Modal>
                 </Col>
                 <Col span='2'>
                     <Button type="primary" onClick={this.handlerLeadMonitoringMessageClick.bind(this)}>{lang.leadMonitoringMessage}</Button>
-                    <Modal title={lang.leadMonitoringMessage} visible={this.state.leadMonitoringMessageVisible}
-                           onOk={this.handlerLeadMonitoringMessageOk.bind(this)} onCancel={this.handlerLeadMonitoringMessageCancel.bind(this)}>
+                    <Modal title={lang.leadMonitoringMessage} visible={this.state.leadMonitoringMessageVisible} width='100em' okText={lang.lead}
+                           cancel={lang.cancel} onOk={this.handlerLeadMonitoringMessageOk.bind(this)} onCancel={this.handlerLeadMonitoringMessageCancel.bind(this)}>
                         <LeadMonitoringMessageTable lang={lang}/>
                     </Modal>
                 </Col>
@@ -440,12 +445,6 @@ class ButtonNav extends Component {
         });
     }
 
-    handlerRegionManagementOk(){
-        this.setState({
-            regionManagementVisible:false
-        });
-    }
-
     handlerRegionManagementCancel(){
         this.setState({
             regionManagementVisible:false
@@ -455,12 +454,6 @@ class ButtonNav extends Component {
     handlerDidDeleteMonitoringClick(){
         this.setState({
             didDeleteMonitoringVisible:true
-        });
-    }
-
-    handlerDidDeleteMonitoringOk(){
-        this.setState({
-            didDeleteMonitoringVisible:false
         });
     }
 
