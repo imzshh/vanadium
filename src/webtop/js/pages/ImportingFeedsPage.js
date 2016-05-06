@@ -243,13 +243,12 @@ class ImportingFeedsForm extends Component {
                     this.props.setError(err);
                 });
             }else{
-                let id = parseInt(this.state.importingId);
+                let id = this.state.importingId;
                 options = {
                     importFeedId:id,
                     importFeed:values
                 };
-                console.log(options);
-                editImportFeeds(id,{importFeed:values}).then(({response, body}) => {
+                editImportFeeds(id,options).then(({response, body}) => {
                     message.success('修改成功');
                 }).then(() => {
                     this.props.listImportFeedsRequest();
