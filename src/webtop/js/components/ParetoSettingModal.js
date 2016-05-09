@@ -20,26 +20,47 @@ import {
     message,
     Modal,
 } from 'antd';
+import * as userSettingApi from '../apis/userSettingApi';
 
 const FormItem = Form.Item;
 class ParetoSettingModal extends Component {
     render() {
         const {paretoSetting, paretoSettingModalVisible, handleModalShow, form, lang}=this.props;
+        const {getFieldProps} = this.props.form;
+        let sigmaLine, sixSigmaLine, cpLine, cpkLine, displayline, specline;
+        sigmaLine = getFieldProps('sigmaLine', {
+            initialValue: paretoSetting.sigmaLine
+        });
+        sixSigmaLine = getFieldProps('sixSigmaLine', {
+            initialValue: paretoSetting.sixSigmaLine
+        });
+        cpLine = getFieldProps('cpLine', {
+            initialValue: paretoSetting.cpLine
+        });
+        cpkLine = getFieldProps('cpkLine', {
+            initialValue: paretoSetting.cpkLine
+        });
+        displayline = getFieldProps('displayline', {
+            initialValue: paretoSetting.displayline
+        });
+        specline = getFieldProps('specline', {
+            initialValue: paretoSetting.specline
+        });
         return <Modal title="设定" visible={paretoSettingModalVisible}
                       onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
             <Form horizontal form={form}>
                 <FormItem label="标准差基准线：">
-                    <InputNumber style={{ width: 150 }} value={paretoSetting.sigmaLine} step={0.01}/></FormItem>
+                    <InputNumber style={{ width: 150 }} {...sigmaLine} step={0.01}/></FormItem>
                 <FormItem label="6Sigma基准线：">
-                    <InputNumber style={{ width: 150 }} value={paretoSetting.sixSigmaLine} step={0.01}/></FormItem>
+                    <InputNumber style={{ width: 150 }} {...sixSigmaLine} step={0.01}/></FormItem>
                 <FormItem label="CP值基准线：">
-                    <InputNumber style={{ width: 150 }} value={paretoSetting.cpLine} step={0.01}/></FormItem>
+                    <InputNumber style={{ width: 150 }} {...cpLine} step={0.01}/></FormItem>
                 <FormItem label="CPK值基准线：">
-                    <InputNumber style={{ width: 150 }} value={paretoSetting.cpkLine} step={0.01}/></FormItem>
+                    <InputNumber style={{ width: 150 }} {...cpkLine} step={0.01}/></FormItem>
                 <FormItem label="分隔直线设定：">
-                    <InputNumber style={{ width: 150 }} value={paretoSetting.displayline} step={0.01}/></FormItem>
+                    <InputNumber style={{ width: 150 }} {...displayline} step={0.01}/></FormItem>
                 <FormItem label="合格率设定：">
-                    <InputNumber style={{ width: 150 }} value={paretoSetting.specline}/></FormItem>
+                    <InputNumber style={{ width: 150 }} {...specline} /></FormItem>
             </Form>
         </Modal>
     }
@@ -53,7 +74,10 @@ class ParetoSettingModal extends Component {
         options.push({key: 'cpkLine', value: form.getFieldValue("cpkLine")});
         options.push({key: 'displayline', value: form.getFieldValue("displayline")});
         options.push({key: 'specline', value: form.getFieldValue("specline")});
-        userSettingApi.saveUserSettings({userSettings: options});
+        console.log(options);
+        userSettingApi.saveUserSettings({userSettings: options}).then(()=> {
+            message.success("保存成功!");
+        });
         handleShowModal();
     }
 
@@ -74,5 +98,5 @@ class ParetoSettingModal extends Component {
         };
     }
 }
-ParetoSettingModal = Form.create({})(ParetoSettingModal);
+ParetoSettingModal = Form.create()(ParetoSettingModal);
 module.exports = ParetoSettingModal;
