@@ -78,16 +78,15 @@ class FeatureTree extends Component {
                 keys.push("no-region");
             }
         }
-
         return (
-            <div>
-                <Row><Input id="largeInput" size="large" placeholder="搜索"
-                            onChange={this.handleSearchChanged.bind(this)}/></Row>
-                < Tree defaultExpandAll expandedKeys={keys} onSelect={this.handleFeatureSelect.bind(this)}>
-                    {treeNodes}
-                </Tree>
-            </div>
-        )
+        <div>
+            <Row><Input id="largeInput" size="large" placeholder="搜索"
+                        onChange={this.handleSearchChanged.bind(this)}/></Row>
+            < Tree defaultExpandAll expandedKeys={keys} onSelect={this.handleFeatureSelect.bind(this)}>
+                {treeNodes}
+            </Tree>
+        </div>
+    )
     }
 
     constructor() {

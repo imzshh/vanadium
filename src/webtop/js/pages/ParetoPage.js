@@ -8,7 +8,6 @@ import  QueryForm from  '../components/QueryForm';
 import * as userSettingApi from '../apis/userSettingApi';
 import * as typeUtility from '../utilities/typeUtility';
 import * as ParetoSettingModal from '../components/ParetoSettingModal';
-
 import {
     Row,
     Col,
