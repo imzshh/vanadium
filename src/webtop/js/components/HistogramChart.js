@@ -27,43 +27,45 @@ class HistogramChart extends Component {
         });
 
         const option = {
-            tooltip: {
-                trigger: 'axis'
-            },
-            legend: {
-                data: [],
-                orient: 'vertical',
-                left: 'right',
-            },
-            grid: {
-                top: '1%',
-                left: '1%',
-                right: '1%',
-                bottom: '1%',
-                containLabel: true
-            },
-            xAxis: [
-                {
-                    type: 'category',
-                    data: xAxis,
-                    boundaryGap: ['5%', '5%'],
-                }
-            ],
-            yAxis: [
-                {
-                    type: 'value',
-                    boundaryGap: ['5%', '5%'],
-                }
-            ],
-            series: [
-                {
-                    name: "数量",
-                    type: 'bar',
-                    stack: 'report',
-                    data: yAxis,
+                tooltip: {
+                    trigger: 'axis'
                 },
-            ]
-        };
+                legend: {
+                    data: [],
+                    orient: 'vertical',
+                    left: 'right',
+                },
+                grid: {
+                    top: '1%',
+                    left: '1%',
+                    right: '1%',
+                    bottom: '1%',
+                    containLabel: true
+                },
+                xAxis: [
+                    {
+                        type: 'category',
+                        data: xAxis,
+                        boundaryGap: ['5%', '5%'],
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'value',
+                        boundaryGap: ['5%', '5%'],
+                        min: 0
+                    }
+                ],
+                series: [
+                    {
+                        name: "数量",
+                        type: 'bar',
+                        stack: 'report',
+                        data: yAxis,
+                    },
+                ]
+            }
+            ;
 
         myChart.setOption(option);
     }
