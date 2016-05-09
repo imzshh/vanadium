@@ -46,27 +46,27 @@ class ParetoSettingModal extends Component {
         specline = getFieldProps('specline', {
             initialValue: paretoSetting.specline
         });
-        return <Modal title="设定" visible={paretoSettingModalVisible}
+        return <Modal title={lang.set} visible={paretoSettingModalVisible}
                       onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
             <Form horizontal form={form}>
-                <FormItem label="标准差基准线：">
+                <FormItem label={lang.sigmaLine}>
                     <InputNumber style={{ width: 150 }} {...sigmaLine} step={0.01}/></FormItem>
-                <FormItem label="6Sigma基准线：">
+                <FormItem label={lang.sixSigmaLine}>
                     <InputNumber style={{ width: 150 }} {...sixSigmaLine} step={0.01}/></FormItem>
-                <FormItem label="CP值基准线：">
+                <FormItem label={lang.cpLine}>
                     <InputNumber style={{ width: 150 }} {...cpLine} step={0.01}/></FormItem>
-                <FormItem label="CPK值基准线：">
+                <FormItem label={lang.cpkLine}>
                     <InputNumber style={{ width: 150 }} {...cpkLine} step={0.01}/></FormItem>
-                <FormItem label="分隔直线设定：">
+                <FormItem label={lang.displayline}>
                     <InputNumber style={{ width: 150 }} {...displayline} step={0.01}/></FormItem>
-                <FormItem label="合格率设定：">
+                <FormItem label={lang.specline}>
                     <InputNumber style={{ width: 150 }} {...specline} /></FormItem>
             </Form>
         </Modal>
     }
 
     handleOk() {
-        const {handleShowModal, form}=this.props;
+        const {handleShowModal, form, lang}=this.props;
         let options = [];
         options.push({key: 'sigmaLine', value: form.getFieldValue("sigmaLine")});
         options.push({key: 'sixSigmaLine', value: form.getFieldValue("sixSigmaLine")});
@@ -74,9 +74,8 @@ class ParetoSettingModal extends Component {
         options.push({key: 'cpkLine', value: form.getFieldValue("cpkLine")});
         options.push({key: 'displayline', value: form.getFieldValue("displayline")});
         options.push({key: 'specline', value: form.getFieldValue("specline")});
-        console.log(options);
         userSettingApi.saveUserSettings({userSettings: options}).then(()=> {
-            message.success("保存成功!");
+            message.success(lang.saveSuccess);
         });
         handleShowModal();
     }
