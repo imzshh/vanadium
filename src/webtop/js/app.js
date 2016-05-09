@@ -17,6 +17,7 @@ import configureStore from './store/configureStore';
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
+import DataExportingPage from './pages/DataExportingPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
@@ -39,6 +40,7 @@ class Root extends Component {
                     <Route path="/" component={WebtopApp}>
                         <Route path="/tendency" component={TendencyPage}/>
                         <Route path="/cpPp" component={CpPpPage}/>
+                        <Route path="/dataExporting" component={DataExportingPage}/>
                         <Route path="/departmentManagement" component={DepartmentManagementPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/importingFeeds" component={ImportingFeedsPage}/>
