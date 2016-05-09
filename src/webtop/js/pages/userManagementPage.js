@@ -38,7 +38,7 @@ class UserManagementForm extends Component {
             labelCol: { span: 7 },
             wrapperCol: { span: 16,offset:1 }
         };
-        let loginUserName,loginPassword,userName,userEmail,userMobilePhone,departments,optionsHtml=[];
+        let loginUserName,loginPassword,userName,userEmail,userMobilePhone,departments,optionsHtml=[],departmentId = '';
         if(departmentsList){
             optionsHtml.push(<Option key="" value="">无部门</Option>);
             departmentsList.forEach((item) => {
@@ -46,16 +46,23 @@ class UserManagementForm extends Component {
                 optionsHtml.push(optHtml);
             });
             if(userListData&&inputDisable){
+                console.log(userListData);
                 let listId = this.state.userId;
                 userListData.forEach((item) => {
                     if(listId == item.id){
                         loginUserName = getFieldProps('loginUserName', {
+                            rules: [
+                                { required: true, message: '登陆名称不能为空' }
+                            ],
                             initialValue:item.login
                         });
                         loginPassword = getFieldProps('loginPassword', {
                             initialValue:''
                         });
                         userName = getFieldProps('userName', {
+                            rules: [
+                                { required: true, message: '用户名称不能为空' }
+                            ],
                             initialValue:item.name
                         });
                         userEmail = getFieldProps('userEmail', {
@@ -64,26 +71,30 @@ class UserManagementForm extends Component {
                         userMobilePhone = getFieldProps('userMobilePhone', {
                             initialValue:item.mobile
                         });
-                        if(item.department){
-                            departments = getFieldProps('department', {
-                                initialValue:item.department.id
-                            });
-                        }else{
-                            departments = getFieldProps('department', {
-                                initialValue:''
-                            });
+                        if(item.departmentId){
+                            console.log(item.departmentId);
+                            departmentId = item.departmentId;
                         }
+                        departments = getFieldProps('departments', {
+                            initialValue:departmentId
+                        });
                         return null;
                     }
                 });
             }else{
                 loginUserName = getFieldProps('loginUserName', {
+                    rules: [
+                        { required: true, message: '登陆名称不能为空' }
+                    ],
                     initialValue:''
                 });
                 loginPassword = getFieldProps('loginPassword', {
                     initialValue:''
                 });
                 userName = getFieldProps('userName', {
+                    rules: [
+                        { required: true, message: '用户名称不能为空' }
+                    ],
                     initialValue:''
                 });
                 userEmail = getFieldProps('userEmail', {
@@ -92,7 +103,7 @@ class UserManagementForm extends Component {
                 userMobilePhone = getFieldProps('userMobilePhone', {
                     initialValue:''
                 });
-                departments = getFieldProps('department', {
+                departments = getFieldProps('departments', {
                     initialValue:''
                 });
             }
@@ -230,7 +241,7 @@ class UserManagementForm extends Component {
             name:formObj.getFieldValue("userName"),
             email:formObj.getFieldValue("userEmail"),
             mobile:formObj.getFieldValue("userMobilePhone"),
-            departmentId :formObj.getFieldValue("department")
+            departmentId :formObj.getFieldValue("departments")
         };
         if(flag){
             editUser(userId,formOptions).then(({response, body}) => {
@@ -285,7 +296,7 @@ class UserManagementForm extends Component {
             permissions:permissions
         };
         editAppointUserPermissionsSubmit(options).then(({response, body}) => {
-            message.success('操作成功');
+            //message.success('操作成功');
         }).catch( err => {
             message.error('操作失败');
             console.log(err);
@@ -365,6 +376,8 @@ class UserManagementForm extends Component {
 
     handlerAddClick(){
         this.setState({
+            current:'',
+            userId:'',
             checkedKeys:[] ,
             selectedKeys: [],
             inputDisable:false
@@ -459,15 +472,7 @@ class UserManagementPage extends Component {
         this.props.userListDataRequest();
         this.props.departmentsListRequest();
     }
-    componentWillUpdate(){
 
-    }
-    componentDidMount() {
-
-    }
-    componentDidUpdate(){
-
-    }
 }
 
 UserManagementPage.contextTypes = {

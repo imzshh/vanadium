@@ -31,13 +31,14 @@ import TendencyReportPage from './pages/TendencyReportPage';
 import UserManagementPage from './pages/UserManagementPage';
 import WebtopApp from './containers/WebtopApp';
 
+
 class Root extends Component {
     render() {
         return (
             <Provider store={this.props.store}>
                 <Router>
                     <Route path="/" component={WebtopApp}>
-                        <Route path="/tendency" component={TendencyPage}/>
+
                         <Route path="/cpPp" component={CpPpPage}/>
                         <Route path="/departmentManagement" component={DepartmentManagementPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
@@ -45,6 +46,7 @@ class Root extends Component {
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
                         <Route path="/systemSetting" component={SystemSettingPage}/>
+                        <Route path="/tendency" component={TendencyPage}/>
                         <Route path="/userManagement" component={UserManagementPage}/>
                     </Route>
                     <Route path="/dashboard" component={DashboardPage}/>

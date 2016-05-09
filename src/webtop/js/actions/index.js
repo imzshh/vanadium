@@ -17,6 +17,7 @@ exportModule(require('./modelActions'));
 exportModule(require('./paretoActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./regionFeaturesActions'));
+exportModule(require('./importingFeedsActions'));
 exportModule(require('./systemSettingActions'));
 exportModule(require('./tendencyMetricsActions'));
 exportModule(require('./userManagementActions'));

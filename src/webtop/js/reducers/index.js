@@ -33,6 +33,9 @@ export const paretoData = reducerUtility.createReducer(null, paretoHandlers);
 import regionFeaturesHandlers from './regionFeaturesHandlers';
 export const regionFeatures = reducerUtility.createReducer(null, regionFeaturesHandlers);
 
+import importingFeedsHandlers from './importingFeedsHandlers';
+export const importFeedList = reducerUtility.createReducer(null, importingFeedsHandlers);
+
 import systemSettingHandlers from './systemSettingHandlers';
 export const systemSettings = reducerUtility.createReducer([], systemSettingHandlers);
 
