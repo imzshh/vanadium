@@ -183,6 +183,7 @@ class DepartmentManagementForm extends Component {
                     departmentId:departmentId
                 });
             }).catch(err => {
+                message.error('修改失败');
                 this.props.setError(err);
             });
         }else{
@@ -201,6 +202,7 @@ class DepartmentManagementForm extends Component {
                     current:departmentCode
                 });
             }).catch(err => {
+                message.error('添加失败');
                 this.props.setError(err);
             });
         }
@@ -217,7 +219,7 @@ class DepartmentManagementPage extends Component{
         }
         return (
             <div className="">
-                <h2>{lang.divisionManagement}</h2>
+                <h2>{lang.departmentManagement}</h2>
                 <DepartmentManagementForm lang={lang} setError={setError} departmentsListRequest={this.props.departmentsListRequest}  departmentsList={departmentsList}/>
             </div>
         )

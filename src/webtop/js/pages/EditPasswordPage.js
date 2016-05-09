@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Form,Input,message} from 'antd';
-import {editPwd} from '../apis/departmentsApi';
+import {editPwd} from '../apis/editPasswordApi';
 const createForm = Form.create;
 const FormItem = Form.Item;
 
@@ -21,13 +21,13 @@ class EditPasswordForm extends Component {
         return(
             <Form form={this.props.form} horizontal style={{width:'30em'}}>
                 <FormItem {...formItemLayout} label={lang.passwordOld}>
-                    <Input type="text" value={this.state.passwordOld} onChange={this.handlerPasswordOldChange.bind(this)}/>
+                    <Input type="password" value={this.state.oldPassword} onChange={this.handlerPasswordOldChange.bind(this)}/>
                 </FormItem>
                 <FormItem {...formItemLayout} label={lang.newPassword}>
-                    <Input type="text" value={this.state.newPassword} onChange={this.handlerNewPasswordChange.bind(this)}/>
+                    <Input type="password" value={this.state.newPassword} onChange={this.handlerNewPasswordChange.bind(this)}/>
                 </FormItem>
                 <FormItem {...formItemLayout} label={lang.confirmPassword}>
-                    <Input type="text" value={this.state.confirmPassword} onChange={this.handlerConfirmPasswordChange.bind(this)}/>
+                    <Input type="password" value={this.state.confirmPassword} onChange={this.handlerConfirmPasswordChange.bind(this)}/>
                 </FormItem>
                 <Row style={marginTop} type="flex" justify="center">
                     <Button type="primary" onClick={this.handlerEdit.bind(this)}>{lang.menuItemEdit}</Button>
@@ -39,14 +39,14 @@ class EditPasswordForm extends Component {
     constructor(props){
         super(props);
         this.state = {
-            passwordOld:'',
+            oldPassword:'',
             newPassword:'',
             confirmPassword:''
         }
     }
     handlerPasswordOldChange(e){
         this.setState({
-            passwordOld:e.target.value
+            oldPassword:e.target.value
         });
     }
     handlerNewPasswordChange(e){
@@ -60,13 +60,22 @@ class EditPasswordForm extends Component {
         });
     }
     handlerEdit(){
-        let passwordOld = this.state.passwordOld;
-        let newPassword = this.state.passwordOld;
-        let confirmPassword = this.state.passwordOld;
-        if(passwordOld){
+        let oldPassword = this.state.oldPassword;
+        let newPassword = this.state.newPassword;
+        let confirmPassword = this.state.confirmPassword;
+        if(oldPassword){
             if(newPassword === confirmPassword){
-                editPwd(passwordOld,confirmPassword).then(({response, body}) => {
+                let options = {
+                    oldPassword:oldPassword,
+                    newPassword:confirmPassword
+                };
+                editPwd(options).then(({response, body}) => {
                     message.success('密码修改成功');
+                    this.setState({
+                        oldPassword:'',
+                        newPassword:'',
+                        confirmPassword:''
+                    });
                 }).catch(err => {
                     message.error('密码修改失败');
                     console.log(err);

@@ -47,7 +47,7 @@ export function editDepartment(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/department/${options.id}}`,
+        endPoint: `/department/${options.departmentId}}`,
         body: {department: options}
     };
     return apiUtility.post(requestOptions);

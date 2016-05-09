@@ -16,7 +16,8 @@ export function editPwd(options){
         });
     }
     var requestOptions = {
-        endPoint: `/changePassword`
+        endPoint: `/changePassword`,
+        body:options
     };
-    return apiUtility.get(requestOptions);
+    return apiUtility.post(requestOptions);
 }

@@ -6,6 +6,9 @@ export const appState = reducerUtility.createReducer({}, appStateHandlers);
 import cpPpReportsHandlers from './cpPpReportsHandlers';
 export const reportChartData = reducerUtility.createDataTableReducer(cpPpReportsHandlers);
 
+import departmentsHandlers from './departmentsHandlers';
+export const departmentsList = reducerUtility.createReducer([],departmentsHandlers);
+
 import errorHandlers from './errorHandlers';
 export const error = reducerUtility.createReducer(null, errorHandlers);
 
@@ -30,19 +33,19 @@ export const paretoData = reducerUtility.createReducer(null, paretoHandlers);
 import regionFeaturesHandlers from './regionFeaturesHandlers';
 export const regionFeatures = reducerUtility.createReducer(null, regionFeaturesHandlers);
 
+import importingFeedsHandlers from './importingFeedsHandlers';
+export const importFeedList = reducerUtility.createReducer(null, importingFeedsHandlers);
+
 import systemSettingHandlers from './systemSettingHandlers';
 export const systemSettings = reducerUtility.createReducer([], systemSettingHandlers);
 
-import departmentsHandlers from './departmentsHandlers';
-export const departmentsList = reducerUtility.createReducer([],departmentsHandlers);
+import tendencyMetricsHandlers from './tendencyMetricsHandlers';
+export const tendencyMetrics = reducerUtility.createDataTableReducer(tendencyMetricsHandlers);
 
 import userListHandlers from './userListHandlers';
 export const userListData = reducerUtility.createReducer([],userListHandlers);
 
 import userSettingHandlers from './userSettingHandlers';
 export const userSettings = reducerUtility.createDataTableReducer(userSettingHandlers);
-
-import tendencyMetricsHandlers from './tendencyMetricsHandlers';
-export const tendencyMetrics = reducerUtility.createDataTableReducer(tendencyMetricsHandlers);
 
 export * from './langReducer';

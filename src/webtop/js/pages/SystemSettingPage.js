@@ -4,15 +4,23 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Form,Input,Collapse,Switch,Upload,message,Modal} from 'antd';
-import {sysSetFormSubmit,mobileNoSendTestSubmit,emailSendTestSubmit} from '../apis/systemSettingApi'
+import {saveSystemSettings, testSmsSetting, testEmailSetting} from '../apis/systemSettingApi'
 const Panel = Collapse.Panel;
 const createForm = Form.create;
 const FormItem = Form.Item;
 
 class SystemSettingForm extends Component {
+    constructor(props){
+        super(props);
+        this.state = {
+            emailVisible: false,
+            mesVisible:false
+        };
+    }
+
     render() {
         const {lang,systemSettings} = this.props;
-        const { getFieldProps, getFieldError, isFieldValidating } = this.props.form;
+        const {getFieldProps} = this.props.form;
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 16 ,offset:1}
@@ -169,14 +177,6 @@ class SystemSettingForm extends Component {
         )
     }
 
-    constructor(props){
-        super(props);
-        this.state = {
-            emailVisible: false,
-            mesVisible:false
-        };
-    }
-
     _handlerFormSubmit(e){
         e.preventDefault();
         this.props.form.validateFields((errors, values) => {
@@ -206,7 +206,6 @@ class SystemSettingForm extends Component {
         let SmtpPassword = propsForm.getFieldValue("smtp_password");
         let SmtpEmail = propsForm.getFieldValue("smtp_email");
         let SmtpSenderName = propsForm.getFieldValue("smtp_display_name");
-        console.log(SmtpEnableSsl);
         let regEmail = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
         if(!regEmail.test(SendTo)){
             message.error('指定字符串与电子邮箱地址所需求的形式不符');
@@ -222,7 +221,7 @@ class SystemSettingForm extends Component {
             SmtpEmail:SmtpEmail,
             SmtpSenderName:SmtpSenderName
         };
-        emailSendTestSubmit(options).then(({response, body}) => {
+        testEmailSetting(options).then(({response, body}) => {
             const isSuccess = body.isSuccess;
             if(isSuccess){
                 this.setState({
@@ -232,7 +231,7 @@ class SystemSettingForm extends Component {
                 message.error('指定字符串与电子邮箱地址所需求的形式不符');
             }
         }).catch(err => {
-            console.log(err);
+            this.props.setError(err);
         });
     }
 
@@ -252,17 +251,17 @@ class SystemSettingForm extends Component {
             SmsBaudRate:SmsBaudRate
         };
 
-        mobileNoSendTestSubmit(options).then(({response, body}) => {
+        testSmsSetting(options).then(({response, body}) => {
             const isSuccess = body.isSuccess;
             if(isSuccess){
                 this.setState({
                     mesVisible: false
                 });
-            }else{
+            } else {
                 message.error('短信服务无法启动');
             }
         }).catch(err => {
-            console.log(err);
+            this.props.setError(err);
         });
     }
 
@@ -272,11 +271,11 @@ class SystemSettingForm extends Component {
         });
     }
 
-     emailNoTest(){
-         this.setState({
-             emailVisible: true
-         });
-     }
+    emailNoTest(){
+        this.setState({
+            emailVisible: true
+        });
+    }
 }
 
 SystemSettingForm = createForm()(SystemSettingForm);
@@ -291,6 +290,14 @@ class SystemSettingPage extends Component{
             </div>
             )
     }
+
+    componentWillMount() {
+        this.props.listSystemSettingRequest();
+    }
+
+    componentWillReceiveProps(nextProps) {
+    }
+
     __hSystemSettingFormSubmit(values) {
         let formArray = [
             {key:'smtp_server',value:values.smtp_server},
@@ -304,24 +311,14 @@ class SystemSettingPage extends Component{
             {key:'sms_baud_rate',value:values.sms_baud_rate},
             {key:'measurement_files_backup_location',value:values.measurement_files_backup_location},
         ];
-        console.log(formArray);
-        sysSetFormSubmit({systemSettings: formArray}).then(({response, body}) => {
+
+        saveSystemSettings({systemSettings: formArray}).then(({response, body}) => {
             message.success("系统设置修改成功!");
         }).catch(err => {
-            console.log(err);
+            this.props.setError(err);
         });
     }
-    componentWillMount() {
-        this.props.listSystemSettingRequest();
-    }
-
-    componentWillReceiveProps(nextProps) {
-    }
 }
-
-SystemSettingPage.contextTypes = {
-    history: PropTypes.object.isRequired
-};
 
 
 export default reduxUtility.connectComponent({
@@ -331,7 +328,7 @@ export default reduxUtility.connectComponent({
         'systemSettings'
     ],
     actionProps: [
-        'clearError',
+        'setError',
         'listSystemSettingRequest'
     ]
 });
