@@ -1,4 +1,66 @@
+#app_container {
+    width: 100%;
+    height: 100%;
+}
+
 .v-mini-page {
     width: 500px;
-    margin: 100px auto 0;
+    margin: 100px auto 50px;
+}
+
+.v-app-wrap {
+    width: 100%;
+    height: 100%;
+}
+
+.v-top-nav {
+    position: fixed;
+    z-index: 10;
+    border-bottom: 1px solid #cccccc;
+    width: 100%;
+    height: 64px;
+    background: #ffffff;
+
+    .v-logo {
+        display: inline-block;
+        padding: 0 10px;
+        font-size: 24px;
+        line-height: 64px;
+    }
+}
+
+.v-main-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding-top: 64px;
+    background: #ffffff;
+    overflow: auto;
+
+    .v-left-nav {
+        width: 220px;
+        height: 100%;
+        overflow: auto;
+    }
+}
+
+.v-left-nav-container {
+    position: absolute;
+    box-sizing: border-box;
+    top: 64px;
+    left: 0;
+    bottom: 0;
+    width: 220px;
+    border-right: 1px solid #cccccc;
+    overflow: auto;
+}
+
+.v-main-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding-top: 10px;
+    padding-left: 230px;
+    overflow: auto;
 }

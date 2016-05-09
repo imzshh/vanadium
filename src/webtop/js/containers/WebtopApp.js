@@ -4,6 +4,7 @@ import {Link} from 'react-router';
 import {Col, Row, message} from 'antd';
 
 import PartCatalogNav from '../components/PartCatalogNav';
+import TopNav from '../components/TopNav';
 
 class WebtopApp extends Component {
     render() {
@@ -17,15 +18,16 @@ class WebtopApp extends Component {
         }
 
         return (
-            <div>
-                <Row>
-                    <Col span="4">
+            <div className="v-app-wrap">
+                <TopNav />
+                <div className="v-main-container">
+                    <div className="v-left-nav-container">
                         <PartCatalogNav onSelectedNodeChange={this.__handlePartCatalogSelectedNodeChange.bind(this)} />
-                    </Col>
-                    <Col span="20">   {
-                        this.props.children
-                    }</Col>
-                </Row>
+                    </div>
+                    <div className="v-main-wrap">
+                        {this.props.children}
+                    </div>
+                </div>
             </div>
         )
     }

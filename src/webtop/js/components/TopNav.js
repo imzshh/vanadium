@@ -5,8 +5,8 @@ class TopNav extends Component {
 
     render() {
         return (
-            <div className="ant-layout-header">
-                <div className="ant-layout-logo">imars</div>
+            <div className="v-top-nav">
+                <div className="v-logo">iDAS</div>
             </div>
         )
     }
