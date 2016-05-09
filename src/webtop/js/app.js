@@ -23,6 +23,7 @@ import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import ParetoPage from './pages/ParetoPage';
 import QualificationRatePage from './pages/QualificationRatePage'
 import QualificationRateReportPage from './pages/QualificationRateReportPage'
+import SampleManagementPage from './pages/SampleManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 import SystemSettingPage from './pages/SystemSettingPage';
@@ -44,6 +45,7 @@ class Root extends Component {
                         <Route path="/importingFeeds" component={ImportingFeedsPage}/>
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
+                        <Route path="/sampleManagement" component={SampleManagementPage}/>
                         <Route path="/systemSetting" component={SystemSettingPage}/>
                         <Route path="/userManagement" component={UserManagementPage}/>
                     </Route>
