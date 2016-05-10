@@ -59,9 +59,6 @@ class ParetoPage extends Component {
             displayline: getUserSettingValue(userSettings, "displayline", 5),
             specline: getUserSettingValue(userSettings, "specline", 0),
         };
-
-        console.log('paretoSetting', paretoSetting)
-
         return <div>
             <Row>
                 <Col span="6">

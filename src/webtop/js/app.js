@@ -16,6 +16,7 @@ import configureStore from './store/configureStore';
 // Page的引用，按照字母顺序排序
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
+import CiiPage from './pages/CIIPage';
 import DashboardPage from './pages/DashboardPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
@@ -43,6 +44,7 @@ class Root extends Component {
                     <Route path="/" component={WebtopApp}>
 
                         <Route path="/cpPp" component={CpPpPage}/>
+                        <Route path="/cii" component={CiiPage}/>
                         <Route path="/departmentManagement" component={DepartmentManagementPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/histogram" component={HistogramPage}/>

@@ -60,8 +60,6 @@ class TendencyPage extends Component {
                 regionsOfModel = model.get('regions');
             }
         }
-
-
         return (
             <div >
                 <Row>

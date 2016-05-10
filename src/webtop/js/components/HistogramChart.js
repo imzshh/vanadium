@@ -16,7 +16,7 @@ class HistogramChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        const {histogramData} =this.props;
+        const {histogramData, lang} =this.props;
         if (!histogramData) {
             return;
         }
@@ -57,7 +57,7 @@ class HistogramChart extends Component {
             ],
             series: [
                 {
-                    name: "数量",
+                    name: lang.amount,
                     type: 'bar',
                     stack: 'report',
                     data: yAxis,
