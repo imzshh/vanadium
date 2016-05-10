@@ -10,51 +10,54 @@ class ParetoChart extends Component {
         return <div ref="container" style={{height:600}}></div>
     }
 
-    shouldComponentUpdate(nextProps, nextState) {
-        return nextProps.paretoData != this.props.paretoData
-            || nextProps.chartType != this.props.chartType || nextProps.orderByDesc != this.props.orderByDesc;
-    }
-
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        const {paretoData, chartType} =this.props;
-        let xAxis = [], yAxis = [];
+        const {paretoData, paretoSetting, chartType, lang} =this.props;
+        let xAxis = [], yAxis = [], yBaseLineValue = [];
         if (paretoData) {
-            let dataPointList = paretoData.dataPointList;
-            let baseLineValue = paretoData.baseLineValue;
+            let dataPointList = paretoData.paretoChartData.dataPointList;
+            let baseLineValue = paretoData.paretoChartData.baseLineValue;
+            let totalCount = paretoData.totalCount, index = 0;
+            let splitindex = Math.ceil(totalCount * paretoSetting.displayline / 100);
             dataPointList.forEach(data=> {
-                xAxis.push(data.key);
                 let value = data.value.toFixed(2);
-                if (chartType == "Average") {
-                    if ((Math.abs(value) <= baseLineValue)) {
-                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
-                    } else {
-                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
-                    }
-                } else if (chartType == "Range" || chartType == "Sigma" || chartType == "SixSigma") {
-                    // 极差值、标准差的值越小越好
-                    if (value <= baseLineValue) {
-                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
-                    }
-                    else {
-                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
-                    }
-                } else if (chartType == "CP" || chartType == "CPK") {
-                    // CP、CPK的值越大越好
-                    if (value >= baseLineValue) {
-                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
-                    }
-                    else {
-                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
-                    }
-                } else if (chartType == "PP" || chartType == "PPK") {
-                    if (value >= baseLineValue) {
-                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
-                    }
-                    else {
-                        yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                yBaseLineValue.push(baseLineValue);
+                xAxis.push(data.key);
+                if (splitindex == index) {
+                    yAxis.push({value: value, itemStyle: {normal: {color: webtop.getBlackColor()}}});
+                } else {
+                    if (chartType == "Average") {
+                        if ((Math.abs(value) <= baseLineValue)) {
+                            yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                        } else {
+                            yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                        }
+                    } else if (chartType == "Range" || chartType == "Sigma" || chartType == "SixSigma") {
+                        // 极差值、标准差的值越小越好
+                        if (value <= baseLineValue) {
+                            yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                        }
+                        else {
+                            yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                        }
+                    } else if (chartType == "CP" || chartType == "CPK") {
+                        // CP、CPK的值越大越好
+                        if (value >= baseLineValue) {
+                            yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                        }
+                        else {
+                            yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                        }
+                    } else if (chartType == "PP" || chartType == "PPK") {
+                        if (value >= baseLineValue) {
+                            yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                        }
+                        else {
+                            yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                        }
                     }
                 }
+                index++;
             });
         }
         let title = "";
@@ -114,11 +117,24 @@ class ParetoChart extends Component {
                     stack: 'report',
                     data: yAxis,
                 },
+                {
+                    name: "baseline",
+                    type: 'line',
+                    stack: 'baseline',
+                    data: yBaseLineValue,
+                },
             ]
         };
 
         myChart.setOption(option);
     }
 
+    shouldComponentUpdate(nextProps) {
+        if (this.props.paretoData == nextProps.paretoData) {
+            return false;
+        }
+
+        return true;
+    }
 }
 module.exports = ParetoChart;

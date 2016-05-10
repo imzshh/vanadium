@@ -17,11 +17,11 @@ export function clearAccessToken() {
 }
 
 export function getGreenColor() {
-    return 'green';
+    return '#00B050';
 }
 
 export function getYellowColor() {
-    return 'yellow';
+    return '#FAC200';
 }
 
 export function getRedColor() {
@@ -34,6 +34,10 @@ export function getGrayColor() {
 
 export function getFuchsiaColor() {
     return 'fuchsia';
+}
+
+export function getBlackColor() {
+    return 'black';
 }
 
 export const apiPath = "/api/v1";

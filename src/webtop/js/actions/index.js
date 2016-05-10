@@ -14,7 +14,6 @@ exportModule(require('./departmentsActions'));
 exportModule(require('./errorActions'));
 exportModule(require('./groupActions'));
 exportModule(require('./modelActions'));
-exportModule(require('./paretoActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./regionFeaturesActions'));
 exportModule(require('./importingFeedsActions'));

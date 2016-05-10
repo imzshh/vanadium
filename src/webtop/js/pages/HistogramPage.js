@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import HistogramChart from '../components/HistogramChart';
-import  QueryForm from  '../components/QueryForm';
+import SampleQueryForm from  '../components/SampleQueryForm';
 import * as typeUtility from '../utilities/typeUtility';
 import  FeatureTree from '../components/FeatureTree';
 import * as histogramApi from  '../apis/histogramApi';
@@ -58,7 +58,7 @@ class HistogramPage extends Component {
                 <Col span="6">
                     <Collapse defaultActiveKey={['1','2']}>
                         <Panel header={lang.showFormatter} key='1'>
-                            <QueryForm lang={lang} handleDataQuery={this.handleQuery.bind(this)}></QueryForm>
+                            <SampleQueryForm lang={lang} handleDataQuery={this.handleQuery.bind(this)}></SampleQueryForm>
                         </Panel>
                         <Panel header="选择测点" key='2'>
                             <FeatureTree lang={lang}

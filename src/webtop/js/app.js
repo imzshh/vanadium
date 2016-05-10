@@ -23,6 +23,7 @@ import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import ParetoPage from './pages/ParetoPage';
+import ParetoReportPage from './pages/ParetoReportPage';
 import QualificationRatePage from './pages/QualificationRatePage'
 import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import SigninPage from './pages/SigninPage';
@@ -47,7 +48,6 @@ class Root extends Component {
                         <Route path="/cpPp" component={CpPpPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/histogram" component={HistogramPage}/>
-
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
                         <Route path="/tendency" component={TendencyPage}/>
@@ -58,6 +58,7 @@ class Root extends Component {
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
                     </Route>
+                    <Route path="/paretoReport" component={ParetoReportPage}/>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Router path="/exportReports" component={ExportReportContainer}>
                         <Route path="/cpPpReport" component={CpPpReportPage}/>

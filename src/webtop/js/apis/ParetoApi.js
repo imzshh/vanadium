@@ -11,6 +11,7 @@ export function getParetoData(options) {
             resolve({
                 body: {
                     paretoData: null,
+                    totalCount: 0,
                 }
             });
         });

@@ -88,7 +88,7 @@ class TendencyPage extends Component {
                                 </Row>
                                 <Row>
                                     <Col span="6">
-                                        {lang.samplesLast}</Col>
+                                        {lang.sampleslatest}</Col>
                                     <Col><InputNumber min={1} max={100}
                                                       defaultValue={50}
                                                       value={this.state.limit}

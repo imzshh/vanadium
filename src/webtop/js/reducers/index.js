@@ -27,9 +27,6 @@ export const regions = reducerUtility.createDataTableReducer(regionHandlers);
 import qualificationRateHandlers from './qualificationRateHandlers';
 export const qualificationRate = reducerUtility.createReducer(null, qualificationRateHandlers);
 
-import paretoHandlers from './paretoHandlers';
-export const paretoData = reducerUtility.createReducer(null, paretoHandlers);
-
 import regionFeaturesHandlers from './regionFeaturesHandlers';
 export const regionFeatures = reducerUtility.createReducer(null, regionFeaturesHandlers);
 
