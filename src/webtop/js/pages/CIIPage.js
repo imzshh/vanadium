@@ -75,7 +75,7 @@ class CIIPage extends Component {
                 <Col span="6">
                     <Button type="primary" onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                     <Button type="primary" onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
-                    <Button type="primary" onClick={this.showModal.bind(this)}>目标线</Button>
+                    <Button type="primary" onClick={this.showModal.bind(this)}>{lang.targetLine}</Button>
                 </Col>
             </Row>
             <Row>
@@ -91,7 +91,7 @@ class CIIPage extends Component {
                               getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
                 </Col>
             </Row>
-            <Modal title="目标线" visible={this.state.targetLineVisible}
+            <Modal title={lang.targetLine} visible={this.state.targetLineVisible}
                    onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                 <InputNumber min={0} max={100} defaultValue={this.state.targetLineValue}
                              onChange={this.onTargetLineValueChanged.bind(this)}/>
@@ -194,8 +194,9 @@ class CIIPage extends Component {
     }
 
     handleQueryCiiData(modelId) {
+        const {lang}=this.props;
         if (!this.state.measuredAtFrom || !this.state.measuredAtTo) {
-            message.error("请输入查询的开始时间或结束时间!");
+            message.error(lang.inputTimeFirst);
             return;
         }
         let options = this._handleQuery(modelId);

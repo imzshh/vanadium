@@ -64,7 +64,7 @@ class CIIChart extends Component {
                     data: yAxis,
                 },
                 {
-                    name: "目标线",
+                    name: lang.targetLine,
                     type: 'line',
                     stack: 'targeLine',
                     data: targetLineYAxis,
