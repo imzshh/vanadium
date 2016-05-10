@@ -17,6 +17,7 @@ import configureStore from './store/configureStore';
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
 import CiiPage from './pages/CIIPage';
+import CIIReportPage from './pages/CIIReportPage';
 import DashboardPage from './pages/DashboardPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
@@ -59,6 +60,7 @@ class Root extends Component {
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Router path="/exportReports" component={ExportReportContainer}>
                         <Route path="/cpPpReport" component={CpPpReportPage}/>
+                        <Route path="/ciiReport" component={CIIReportPage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                         <Route path="/histogramReport" component={HistogramReportPage}/>

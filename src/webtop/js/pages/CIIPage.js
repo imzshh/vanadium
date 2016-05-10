@@ -73,9 +73,9 @@ class CIIPage extends Component {
 
                 <Col span="6"> </Col>
                 <Col span="6">
-                    <Button type="primary" onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                     <Button type="primary" onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
                     <Button type="primary" onClick={this.showModal.bind(this)}>{lang.targetLine}</Button>
+                    <Button type="primary" onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                 </Col>
             </Row>
             <Row>
@@ -145,7 +145,20 @@ class CIIPage extends Component {
     }
 
     handleExportPdf() {
-        let options = this._handleQuery();
+        const {partCatalogCurrentNode, featureCurrentNode} = this.props.appState;
+        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+            return;
+        }
+        const {models, regions} = this.props;
+        let modelId, regionId = null;
+        if (partCatalogCurrentNode.type === 'part') {
+            modelId = partCatalogCurrentNode.id;
+        } else if (partCatalogCurrentNode.type == 'region') {
+            regionId = partCatalogCurrentNode.id;
+            const region = regions.getById(regionId);
+            modelId = region.get('modelId');
+        }
+        let options = this._handleQuery(modelId);
         ExportAction('ciiReport', options);
     }
 

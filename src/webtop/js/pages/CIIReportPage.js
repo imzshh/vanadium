@@ -31,124 +31,20 @@ const RadioGroup = Radio.Group;
 
 class CIIReportPage extends Component {
     render() {
-        const {lang, userSettings} = this.props;
-        let paretoSetting = {
-            sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
-            sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
-            cpLine: getUserSettingValue(userSettings, "cpLine", 3),
-            cpkLine: getUserSettingValue(userSettings, "cpkLine", 3),
-            displayline: getUserSettingValue(userSettings, "displayline", 5),
-            specline: getUserSettingValue(userSettings, "specline", 0),
-        };
+        const {lang, location} = this.props;
         return <div>
-            <Row>
-                <Col span="6">
-                    <RadioGroup defaultValue={this.state.period} value={this.state.period}
-                                onChange={this.handleRadioChanged.bind(this)}>
-                        <Radio key="a" value={1}>{lang.hourly}</Radio>
-                        <Radio key="b" value={2}>{lang.daily}</Radio>
-                        <Radio key="c" value={3}>{lang.weekly}</Radio>
-                        <Radio key="d" value={4}>{lang.monthly}</Radio>
-                    </RadioGroup>
-                </Col>
-                <Col span="6">
-                    <DatePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 150 }} size="small"
-                                onChange={this.handleTimeFromChanged.bind(this)}
-                                defaultValue={this.state.measuredAtFrom}/>
-                    <DatePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 150 }} size="small"
-                                onChange={this.handleTimeToChanged.bind(this)}
-                                defaultValue={this.state.measuredAtTo}/></Col>
-
-                <Col span="6"> </Col>
-                <Col span="6">
-                    <Button type="primary" onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
-                    <Button type="primary" onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
-                    <Button type="primary" onClick={this.showModal.bind(this)}>{lang.targetLine}</Button>
-                </Col>
-            </Row>
-            <Row>
-                <Col span="24">
-                    <ParetoChart paretoData={this.state.paretoData} chartType="SixSigma" paretoSetting={paretoSetting}
-                                 orderByDesc="true"></ParetoChart>
-                </Col>
-            </Row>
             <Row>
                 <Col span="24">
                     <CiiChart ciiData={this.state.ciiData} lang={lang}
-                              targetLineValue={this.state.targetLineValue}
-                              getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
+                              targetLineValue={location.query.targetLineValue}></CiiChart>
                 </Col>
             </Row>
-            <Modal title="目标线" visible={this.state.targetLineVisible}
-                   onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                <InputNumber min={0} max={100} defaultValue={this.state.targetLineValue}
-                             onChange={this.onTargetLineValueChanged.bind(this)}/>
-            </Modal>
         </div>
-    }
-
-    getClickedStatisticBeginTime(beginTime) {
-        const {partCatalogCurrentNode, featureCurrentNode} = this.props.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
-        }
-        const {models, regions} = this.props;
-        let modelId, regionId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
-        let options = {partId: modelId, period: this.state.period, beginTime: beginTime};
-        ciiApi.getCiiItemData(options).then(({response, body}) => {
-            this.setState({paretoData: {dataPointList: body.paretoData, baseLineValue: 0}});
-        });
-    }
-
-
-    onTargetLineValueChanged(value) {
-        this.setState({
-            targetLineValue: value
-        });
-    }
-
-    showModal() {
-        this.setState({
-            targetLineVisible: true
-        });
-    }
-
-    handleOk() {
-        this.setState({
-            targetLineVisible: false
-        });
-    }
-
-    handleCancel(e) {
-        this.setState({
-            targetLineVisible: false
-        });
     }
 
     handleExportPdf() {
         let options = this._handleQuery();
         ExportAction('ciiReport', options);
-    }
-
-    handleRadioChanged(e) {
-        this.setState({period: e.target.value}, ()=> {
-            this.handleQueryCii();
-        });
-    }
-
-    handleTimeFromChanged(value) {
-        this.setState({measuredAtFrom: value});
-    }
-
-    handleTimeToChanged(value) {
-        this.setState({measuredAtTo: value});
     }
 
     constructor() {
@@ -164,61 +60,19 @@ class CIIReportPage extends Component {
         };
     }
 
-    handleQueryCii() {
-        const {partCatalogCurrentNode, featureCurrentNode} = this.props.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
+    componentWillMount() {
+        const {location}=this.props;
+        let options = {period: location.query.period, partId: location.query.partId};
+        if (location.query.measuredAtFrom) {
+            options.measuredAtFrom = location.query.measuredAtFrom;
         }
-        const {models, regions} = this.props;
-        let modelId, regionId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
-        this.handleQueryCiiData(modelId);
-    }
 
-    handleQueryCiiData(modelId) {
-        if (!this.state.measuredAtFrom || !this.state.measuredAtTo) {
-            message.error("请输入查询的开始时间或结束时间!");
-            return;
+        if (location.query.measuredAtTo) {
+            options.measuredAtTo = location.query.measuredAtTo;
         }
-        let options = this._handleQuery(modelId);
         ciiApi.getCiiData(options).then(({response, body}) => {
             this.setState({ciiData: body.ciiStatistics});
         });
-    }
-
-    _handleQuery(modelId) {
-        let options = {period: this.state.period, partId: modelId};
-        if (this.state.measuredAtFrom) {
-            options.measuredAtFrom = this.state.measuredAtFrom.toDateString();
-        }
-
-        if (this.state.measuredAtTo) {
-            options.measuredAtTo = this.state.measuredAtTo.toDateString();
-        }
-        return options;
-    }
-
-    componentWillReceiveProps(nextProps) {
-        const {partCatalogCurrentNode, featureCurrentNode} = nextProps.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
-        }
-        const {models, regions} = nextProps;
-        let modelId, regionId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
-        this.handleQueryCiiData(modelId);
     }
 }
 
