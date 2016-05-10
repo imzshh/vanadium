@@ -31,7 +31,9 @@ import SystemSettingPage from './pages/SystemSettingPage';
 import TendencyPage from './pages/TendencyPage';
 import TendencyReportPage from './pages/TendencyReportPage';
 import UserManagementPage from './pages/UserManagementPage';
+
 import WebtopApp from './containers/WebtopApp';
+import AdministrationContainer from './containers/AdministrationContainer';
 import ExportReportContainer from './containers/ExportReportContainer';
 
 
@@ -43,16 +45,18 @@ class Root extends Component {
                     <Route path="/" component={WebtopApp}>
 
                         <Route path="/cpPp" component={CpPpPage}/>
-                        <Route path="/departmentManagement" component={DepartmentManagementPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/histogram" component={HistogramPage}/>
 
-                        <Route path="/importingFeeds" component={ImportingFeedsPage}/>
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
-                        <Route path="/systemSetting" component={SystemSettingPage}/>
                         <Route path="/tendency" component={TendencyPage}/>
-                        <Route path="/userManagement" component={UserManagementPage}/>
+                    </Route>
+                    <Route path="/admin" component={AdministrationContainer}>
+                        <Route path="users" component={UserManagementPage}/>
+                        <Route path="departments" component={DepartmentManagementPage}/>
+                        <Route path="systemSettings" component={SystemSettingPage}/>
+                        <Route path="importingFeeds" component={ImportingFeedsPage}/>
                     </Route>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Router path="/exportReports" component={ExportReportContainer}>
