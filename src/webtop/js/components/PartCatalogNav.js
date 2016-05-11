@@ -40,7 +40,7 @@ class PartCatalogNav extends Component {
         }
 
         return (
-            <Tree defaultExpandAll expandedKeys={expandedKeys} onExpand={this.handleCatalogTreeExpand.bind(this)} onSelect={this.handleCatalogTreeSelect.bind(this)}>
+            <Tree autoExpandParent={false} expandedKeys={expandedKeys} onExpand={this.handleCatalogTreeExpand.bind(this)} onSelect={this.handleCatalogTreeSelect.bind(this)}>
                 {treeNodes}
             </Tree>
         )
@@ -53,14 +53,7 @@ class PartCatalogNav extends Component {
         }
     }
 
-    handleCatalogTreeExpand(node, expanded, expandedKeys) {
-        var nodeKey = node.props.eventKey;
-        if (expanded) {
-            expandedKeys = _.without(expandedKeys, nodeKey);
-        } else {
-            expandedKeys = _.concat(expandedKeys, nodeKey);
-        }
-
+    handleCatalogTreeExpand(expandedKeys, {expanded, node}) {
         this.setState({expandedKeys});
     }
 

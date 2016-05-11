@@ -56,6 +56,7 @@ module.exports = {
     },
     devtool: 'source-map',
     externals: {
+        antd: 'antd',
         'babel-polyfill': 'babel-polyfill',
         echarts: 'echarts',
         history: 'history',
