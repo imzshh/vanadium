@@ -14,6 +14,8 @@ import {
 import configureStore from './store/configureStore';
 
 // Page的引用，按照字母顺序排序
+import CorrelationPage from './pages/CorrelationPage';
+import CorrelationReportPage from './pages/CorrelationReportPage';
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
@@ -42,6 +44,7 @@ class Root extends Component {
                 <Router>
                     <Route path="/" component={WebtopApp}>
 
+                        <Route path="/correlation" component={CorrelationPage}/>
                         <Route path="/cpPp" component={CpPpPage}/>
                         <Route path="/departmentManagement" component={DepartmentManagementPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
@@ -56,6 +59,7 @@ class Root extends Component {
                     </Route>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Router path="/exportReports" component={ExportReportContainer}>
+                        <Route path="/correlationReport" component={CorrelationReportPage}/>
                         <Route path="/cpPpReport" component={CpPpReportPage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
