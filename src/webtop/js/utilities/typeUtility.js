@@ -1,22 +1,26 @@
-export function isUndefined(obj) {
-  return typeof obj === 'undefined';
+export function isArray(obj) {
+    return obj instanceof Array;
 }
 
 export function isFunction(obj) {
-  return typeof obj === 'function';
+    return typeof obj === 'function';
 }
 
-export function isArray(obj) {
-  return obj instanceof Array;
+export function isNumber(obj) {
+    return typeof obj === 'number';
+}
+
+export function isUndefined(obj) {
+    return typeof obj === 'undefined';
 }
 
 export function getFunctionName(fn) {
-  if (fn.name) {
-    return fn.name;
-  }
+    if (fn.name) {
+        return fn.name;
+    }
 
-  let ret = fn.toString();
-  ret = ret.substr('function '.length);
-  ret = ret.substr(0, ret.indexOf('('));
-  return ret;
+    let ret = fn.toString();
+    ret = ret.substr('function '.length);
+    ret = ret.substr(0, ret.indexOf('('));
+    return ret;
 }
