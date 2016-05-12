@@ -34,22 +34,29 @@ class CorrelationPage extends Component {
         return <div>
             <Row>
                 <Col span="24">
-                    显示前<InputNumber min={1} max={10} defaultValue={this.state.topN}
-                                    onChange={this.onTopNChanged.bind(this)}/>个测点
-                    显示系数大于<InputNumber min={1} max={10} defaultValue={this.state.greatThan}
-                                       onChange={this.onGreatThanChanged.bind(this)}/>的测点
-                    相关性：
+                    <Checkbox defaultChecked={this.state.topNChecked} checked={this.state.topNChecked}
+                              onChange={this.onTopNCheckChanged.bind(this)}></Checkbox>显示前<InputNumber
+                    defaultValue={this.state.topN}
+                    onChange={this.onTopNChanged.bind(this)}/>个测点
+                    <Checkbox defaultChecked={this.state.greatThanChecked} checked={this.state.greatThanChecked}
+                              onChange={this.onGreatThanCheckChanged.bind(this)}></Checkbox>显示系数大于<InputNumber
+                    defaultValue={this.state.greatThan}
+                    onChange={this.onGreatThanChanged.bind(this)}/>的测点
+                    {lang.correlation}：
                     <RadioGroup onChange={this.onPositiveChanged.bind(this)} value={this.state.isPositive}
                                 defaultValue={this.state.isPositive}>
-                        <Radio key="true" value={true}>正相关性</Radio>
-                        <Radio key="false" value={false}>负相关性</Radio>
+                        <Radio key="true" value={true}>{lang.positiveCorrelation}</Radio>
+                        <Radio key="false" value={false}>{lang.negativeCorrelation}</Radio>
                     </RadioGroup>
-                    <Button type="primary" onClick={this.showModal.bind(this)}>样本设置</Button>
-                    测点名称：<Input placeholder="测点名称" style={{width:100}} value={this.state.name}
+                    <Button type="primary" onClick={this.showModal.bind(this)}>{lang.sampleSet}</Button>
+                    {lang.pointName}：<Input placeholder={lang.pointName} style={{width:100}} value={this.state.name}
                                 onChange={this.handleNameChanged.bind(this)}/>
                     <Button type="primary"
                             onClick={this.handleQueryClick.bind(this)}
                             style={{ width: 120 }}>{lang.query}</Button>
+                    <Button type="primary"
+                            onClick={this.handleExportPdf.bind(this)}
+                            style={{ width: 120 }}>{lang.export}</Button>
                 </Col>
             </Row>
             <Row>
@@ -57,12 +64,31 @@ class CorrelationPage extends Component {
                     <CorrelationGrid correlationData={this.state.correlationData}></CorrelationGrid>
                 </Col>
             </Row>
-            <Modal title="查询框" visible={this.state.queryFormVisible} footer=""
+            <Modal title={lang.sampleSet} visible={this.state.queryFormVisible} footer=""
                    onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                 <QueryForm lang={lang} handleDataQuery={this.handleQuery.bind(this)}></QueryForm>
             </Modal>
-
         </div>
+    }
+
+    handleExportPdf() {
+        const modelId = this.getModelId(this.props);
+        let options = this._handleQuery(modelId);
+        ExportAction('correlationReport', options);
+    }
+
+    onTopNCheckChanged(e) {
+        if (e.target.checked) {
+            this.setState({greatThanChecked: false});
+            this.setState({topNChecked: true});
+        }
+    }
+
+    onGreatThanCheckChanged(e) {
+        if (e.target.checked) {
+            this.setState({topNChecked: false});
+            this.setState({greatThanChecked: true});
+        }
     }
 
     handleNameChanged(value) {
@@ -81,7 +107,7 @@ class CorrelationPage extends Component {
     }
 
     onGreatThanChanged(value) {
-        this.setState({topN: value});
+        this.setState({greatThan: value});
     }
 
     onPositiveChanged(e) {
@@ -110,8 +136,8 @@ class CorrelationPage extends Component {
 
     handleQuery(measuredAtFrom, measuredAtTo, limit, codes) {
         this.setState({
-            measuredAtFrom: measuredAtFrom,
-            measuredAtTo: measuredAtTo,
+            measuredAtFrom: measuredAtFrom.toDateString(),
+            measuredAtTo: measuredAtTo.toDateString(),
             limit: limit,
             codes: codes,
         }, ()=> {
@@ -124,7 +150,7 @@ class CorrelationPage extends Component {
 
     handleQueryCorrelationData(modelId) {
         let options = this._handleQuery(modelId);
-        console.log("options", options);
+        console.log(options);
         let correlationData = correlationApi.getCorrelationData(options).then(({response, body}) => {
             this.setState({correlationData: body.correlationData});
         });
@@ -142,10 +168,10 @@ class CorrelationPage extends Component {
         if (this.state.measuredAtTo) {
             options.measuredAtTo = this.state.measuredAtTo;
         }
-        if (this.state.topN) {
+        if (this.state.topN && this.state.topNChecked) {
             options.topN = this.state.topN;
         }
-        if (this.state.greatThan) {
+        if (this.state.greatThan && this.state.greatThanChecked) {
             options.greatThan = this.state.greatThan;
         }
         options.isPositive = this.state.isPositive;
@@ -188,14 +214,15 @@ class CorrelationPage extends Component {
             limit: 50,
             codes: '',
             correlationData: null,
+            topNChecked: true,
             topN: 3,
             greatThan: 0.5,
+            greatThanChecked: false,
             queryFormVisible: false,
             isPositive: false,
             name: null,
         };
     }
-
 }
 
 export default reduxUtility.connectComponent({

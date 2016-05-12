@@ -8,7 +8,6 @@ import * as webtop from '../utilities/webtopUtility';
 class CorrelationGrid extends Component {
     render() {
         const {correlationData} =this.props;
-        console.log(correlationData);
         let columns = [], data = [];
         if (correlationData) {
             let j = 0;
@@ -42,9 +41,7 @@ class CorrelationGrid extends Component {
                 j++;
             });
         }
-        console.log(columns);
-        console.log(data);
-        return <div><Table columns={columns} dataSource={data}/></div>
+        return <div><Table columns={columns} dataSource={data} pagination={false}/></div>
     }
 
     shouldComponentUpdate(nextProps, nextState) {
