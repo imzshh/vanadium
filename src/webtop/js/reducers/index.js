@@ -6,6 +6,9 @@ export const appState = reducerUtility.createReducer({}, appStateHandlers);
 import cpPpReportsHandlers from './cpPpReportsHandlers';
 export const reportChartData = reducerUtility.createDataTableReducer(cpPpReportsHandlers);
 
+import devicesHandlers from './devicesHandlers';
+export const devicesList = reducerUtility.createReducer([],devicesHandlers);
+
 import errorHandlers from './errorHandlers';
 export const error = reducerUtility.createReducer(null, errorHandlers);
 
@@ -18,6 +21,9 @@ export const groups = reducerUtility.createDataTableReducer(groupHandlers);
 import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
 
+import monitoringManagementsHandlers from './monitoringManagementsHandlers';
+export const monitoringsList = reducerUtility.createReducer([],monitoringManagementsHandlers);
+
 import regionHandlers from './regionHandlers';
 export const regions = reducerUtility.createDataTableReducer(regionHandlers);
 
@@ -29,6 +35,9 @@ export const paretoData = reducerUtility.createReducer(null, paretoHandlers);
 
 import regionFeaturesHandlers from './regionFeaturesHandlers';
 export const regionFeatures = reducerUtility.createReducer(null, regionFeaturesHandlers);
+
+import regionsManagementHandlers from './regionsManagementHandlers';
+export const regionsList = reducerUtility.createReducer([], regionsManagementHandlers);
 
 import systemSettingHandlers from './systemSettingHandlers';
 export const systemSettings = reducerUtility.createReducer([], systemSettingHandlers);

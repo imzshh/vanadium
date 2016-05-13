@@ -10,13 +10,16 @@ function exportModule(module) {
 exportModule(require('./accountActions'));
 exportModule(require('./applicationActions'));
 exportModule(require('./cpPpReportActions'));
+exportModule(require('./devicesActions'));
 exportModule(require('./errorActions'));
 exportModule(require('./modelActions'));
+exportModule(require('./monitoringManagementActions'));
 exportModule(require('./paretoActions'));
 exportModule(require('./groupActions'));
 exportModule(require('./modelActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./regionFeaturesActions'));
+exportModule(require('./regionsManagementActions'));
 exportModule(require('./systemSettingActions'));
 exportModule(require('./userSettingActions'));
 exportModule(require('./tendencyMetricsActions'));
