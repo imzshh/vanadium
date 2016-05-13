@@ -14,6 +14,8 @@ import {
 import configureStore from './store/configureStore';
 
 // Page的引用，按照字母顺序排序
+import CiiPage from './pages/CIIPage';
+import CIIReportPage from './pages/CIIReportPage';
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
@@ -45,6 +47,7 @@ class Root extends Component {
                 <Router>
                     <Route path="/" component={WebtopApp}>
 
+                        <Route path="/cii" component={CiiPage}/>
                         <Route path="/cpPp" component={CpPpPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/histogram" component={HistogramPage}/>
@@ -53,18 +56,19 @@ class Root extends Component {
                         <Route path="/tendency" component={TendencyPage}/>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
-                        <Route path="users" component={UserManagementPage}/>
                         <Route path="departments" component={DepartmentManagementPage}/>
-                        <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
+                        <Route path="systemSettings" component={SystemSettingPage}/>
+                        <Route path="users" component={UserManagementPage}/>
                     </Route>
                     <Route path="/paretoReport" component={ParetoReportPage}/>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Router path="/exportReports" component={ExportReportContainer}>
+                        <Route path="/ciiReport" component={CIIReportPage}/>
                         <Route path="/cpPpReport" component={CpPpReportPage}/>
+                        <Route path="/histogramReport" component={HistogramReportPage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
-                        <Route path="/histogramReport" component={HistogramReportPage}/>
                     </Router>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
