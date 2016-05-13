@@ -16,6 +16,8 @@ import configureStore from './store/configureStore';
 // Page的引用，按照字母顺序排序
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
+import CorrelationPage from './pages/CorrelationPage';
+import CorrelationReportPage from './pages/CorrelationReportPage';
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
@@ -48,6 +50,7 @@ class Root extends Component {
                     <Route path="/" component={WebtopApp}>
 
                         <Route path="/cii" component={CiiPage}/>
+                        <Route path="/correlation" component={CorrelationPage}/>
                         <Route path="/cpPp" component={CpPpPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/histogram" component={HistogramPage}/>
@@ -65,6 +68,7 @@ class Root extends Component {
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Router path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>
+                        <Route path="/correlationReport" component={CorrelationReportPage}/>
                         <Route path="/cpPpReport" component={CpPpReportPage}/>
                         <Route path="/histogramReport" component={HistogramReportPage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
