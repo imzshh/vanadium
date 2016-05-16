@@ -1,0 +1,28 @@
+/**
+ * Created by benyue.liu on 2016/5/16.
+ */
+import * as apiUtility from '../utilities/apiUtility';
+
+if (__MOCK_API__) {
+    var idSeed = 1024;
+}
+
+export function listSamples(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    samples: [],
+                    pagingResult: [],
+                    sample: [],
+                    measuredValue: []
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/samples`,
+        body:options
+    };
+    return apiUtility.get(requestOptions);
+}

@@ -73,8 +73,24 @@ export function serializeToFormUrlencoded(obj) {
         }
 
         var value = obj[key];
+        if(value&&value.constructor === Date){
+            value = format(value);
+        }
         result += encodeURIComponent(key) + '=' + encodeURIComponent(value);
     }
 
     return result;
+}
+
+function format(date){
+    let obj = {
+        y:date.getFullYear(),
+        M:date.getMonth()+1<10 ? '0'+(date.getMonth()+1):date.getMonth()+1,
+        d:date.getDate()<10 ? '0'+ date.getDate():date.getDate(),
+        h:date.getHours()<10 ? '0'+date.getHours():date.getHours(),
+        m:date.getMinutes()<10 ? '0'+date.getMinutes():date.getMinutes(),
+        s:date.getSeconds()<10 ? '0'+date.getSeconds():date.getSeconds()
+    };
+    let dateString = obj.y + '/' + obj.M + '/' + obj.d + ' ' + obj.h + ':'+obj.m+':'+obj.s;
+    return dateString;
 }

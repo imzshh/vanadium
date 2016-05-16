@@ -3,77 +3,44 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,message,Modal,Table,Checkbox,DatePicker,TimePicker} from 'antd';
+import {Button,Row,Col,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker,TimePicker} from 'antd';
+import {listSamples} from '../apis/sampleManagementApi';
 
 const createForm = Form.create;
 const FormItem = Form.Item;
+const InputGroup = Input.Group;
+const RangePicker = DatePicker.RangePicker;
 
 class SampleManagementForm extends Component {
 
     render(){
         let {lang} = this.props;
         const { getFieldProps } = this.props.form;
-        console.log(this.props.dateDisabled);
         const formItemLayout = {
             labelCol: { span: 1 },
             wrapperCol: { span: 21,offset:1}
         };
-
-        let dateFromValue = getFieldProps('dateFromValue',{
-            initialValue:''
-        });
-        let timeFromValue = getFieldProps('timeFromValue',{
-            initialValue:''
-        });
-        let dateGoToValue = getFieldProps('dateGoToValue',{
-            initialValue:''
-        });
-        let timeGoToValue = getFieldProps('timeGoToValue',{
-            initialValue:''
-        });
-        let carBodyCodeValue = getFieldProps('carBodyCodeValue',{
-            initialValue:''
-        });
-        let sampleValue = getFieldProps('sampleValue',{
-            initialValue:50
-        });
 
         return(
             <Form form={this.props.form} horizontal onSubmit={this.handlerSubmit.bind(this)} style={{margin:'1em'}}>
                 <Row type='flex' justify='start'>
                     <Col span='5'>
                         <FormItem {...formItemLayout} label={lang.from} inline>
-                            <Col span='10'>
-                                <DatePicker type="text" placeholder='' {...dateFromValue} disabled={!this.props.dateDisabled}/>
-                            </Col>
-                            <Col span='1'>
-                                <p className="ant-form-split">-</p>
-                            </Col>
-                            <Col span='10'>
-                                <TimePicker type="text" size="large" placeholder='' {...timeFromValue} disabled={!this.props.dateDisabled}/>
-                            </Col>
+                             <DatePicker showTime {...getFieldProps('startDate')} format="yyyy/MM/dd HH:mm:ss" disabled={!this.props.dateDisabled}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.goTo}>
-                            <Col span='10'>
-                                <DatePicker type="text" placeholder='' {...dateGoToValue} disabled={!this.props.dateDisabled}/>
-                            </Col>
-                            <Col span='1'>
-                                <p className="ant-form-split">-</p>
-                            </Col>
-                            <Col span='10'>
-                                <TimePicker type="text" size="large" placeholder='' {...timeGoToValue} disabled={!this.props.dateDisabled}/>
-                            </Col>
+                             <DatePicker showTime {...getFieldProps('endDate')} format="yyyy/MM/dd HH:mm:ss" disabled={!this.props.dateDisabled}/>
                         </FormItem>
                     </Col>
                     <Col span='5'>
                         <FormItem wrapperCol={{span: 16}}>
-                            <Input type="text" {...carBodyCodeValue} disabled={!this.props.carBodyCodeDisabled}/>
+                            <Input type="text" {...getFieldProps('codes',{initialValue:''})} disabled={!this.props.carBodyCodeDisabled}/>
                         </FormItem>
                     </Col>
                     <Col span='5'>
                         <FormItem  labelCol={{span:2}} wrapperCol= {{span: 16}} label={lang.nearest}>
                             <Col span='10'>
-                                <Input type="number" {...sampleValue} disabled={!this.props.sampleValueDisabled}/>
+                                <InputNumber {...getFieldProps('limit',{initialValue:50})} disabled={!this.props.sampleValueDisabled}/>
                             </Col>
                             <Col span='6'>
                                 {lang.samplesEnd}
@@ -91,58 +58,78 @@ class SampleManagementForm extends Component {
     handlerSubmit(event){
         event.preventDefault();
         this.props.form.validateFields((errors, values) => {
-            console.log(values);
+            this.handlerGetSamples(values);
         });
     }
 
-
+    handlerGetSamples(obj){
+        let options = {
+            measuredAtFrom: obj.startDate,
+            measuredAtTo: obj.endDate,
+            limit: obj.limit,
+            codes: obj.codes,
+            pageNum: 1,
+            pageSize: 50
+        };
+        this.props.onClick(options);
+    }
 }
+
 SampleManagementForm = createForm()(SampleManagementForm);
 
 class SampleManagementTable extends Component {
     render(){
-        let {lang} = this.props;
+        let {lang,sampleList} = this.props;
         let columns = [{
             title:lang.measuringTime,
             key:'measuringTime',
-            dataIndex:'measuringTime'
+            dataIndex:'measuringTime',
+            width:100
         },{
             title:lang.sampleCode,
-            key:'sampleCode',
-            dataIndex:'sampleCode'
+            key:'code',
+            dataIndex:'code',
+            width:80
         },{
             title:lang.samplesType,
-            key:'samplesType',
-            dataIndex:'samplesType'
+            key:'dataType',
+            dataIndex:'dataType',
+            width:90
         },{
             title:lang.weeklyCount,
             key:'weeklyCount',
-            dataIndex:'weeklyCount'
+            dataIndex:'weeklyCount',
+            width:80
         },{
             title:lang.allMonitoringCount,
-            key:'allMonitoringCount',
-            dataIndex:'allMonitoringCount'
+            key:'expectedPointsCount',
+            dataIndex:'expectedPointsCount',
+            width:80
         },{
             title:lang.actualMonitoringPointsCount,
-            key:'actualMonitoringPointsCount',
-            dataIndex:'actualMonitoringPointsCount'
+            key:'measuredPointsCount',
+            dataIndex:'measuredPointsCount',
+            width:80
         }];
-
-        let dataSource = [{
-            key:'1',
-            actualMonitoringPointsCount:'qwqwq',
-            allMonitoringCount:'123423',
-            weeklyCount:'qweqfff',
-            samplesType:'kkjdjd',
-            sampleCode:'lsldks',
-            measuringTime:'jiaska'
-        }];
+        sampleList.forEach((item) => {
+            let arry = item.measuredAt.split('T');
+            let timeArray = arry[1].split('.');
+            let time = timeArray[0];
+            item.measuringTime = arry[0] + ' ' + time;
+            item.key = item.id;
+        });
 
         return(
             <Row style={{width:'90em'}}>
-                <Table dataSource={dataSource} pagination={{ pageSize: 50 }} size='middle' width='80em' columns={columns} bordered/>
+                <Table dataSource={sampleList} onChange={this.handlerChange.bind(this)} useFixedHeader pagination={{ pageSize: 50 }} size='middle' columns={columns} bordered/>
             </Row>
         )
+    }
+
+    handlerChange(pagination, filters, sorter){
+        console.log(pagination);
+        console.log(filters);
+        console.log(sorter);
     }
 }
 
@@ -152,7 +139,12 @@ class SampleManagementPage extends Component {
         this.state = {
             measuringDateChecked:false,
             carBodyCodeChecked:false,
-            sampleChecked:false
+            sampleChecked:true,
+            partId:'',
+            pageNum:1,
+            pageSize:50,
+            totalCount:'',
+            sampleList:[]
         }
     }
 
@@ -180,10 +172,50 @@ class SampleManagementPage extends Component {
                     </Col>
                 </Row>
                 <SampleManagementForm lang={lang} dateDisabled={this.state.measuringDateChecked} sampleValueDisabled={this.state.sampleChecked}
-                                      carBodyCodeDisabled={this.state.carBodyCodeChecked}/>
-                <SampleManagementTable lang={lang} />
+                                      carBodyCodeDisabled={this.state.carBodyCodeChecked} onClick={this.handlerClick.bind(this)}/>
+                <SampleManagementTable lang={lang} sampleList={this.state.sampleList}/>
             </div>
         )
+    }
+
+    componentWillReceiveProps(nextProps) {
+        const {partCatalogCurrentNode} = nextProps.appState;
+        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+            return;
+        }
+        const {models, regions} = nextProps;
+        let modelId = null;
+        if (partCatalogCurrentNode.type === 'part') {
+            modelId = partCatalogCurrentNode.id;
+        } else if (partCatalogCurrentNode.type == 'region') {
+            const regionId = partCatalogCurrentNode.id;
+            const region = regions.getById(regionId);
+            modelId = region.get('modelId');
+        }
+        console.log(modelId);
+        this.setState({
+            partId:modelId
+        });
+        const model = models.getById(modelId);
+        const features = model.get('features');
+    }
+
+    handlerClick(options){
+        let partId = this.state.partId;
+        if(partId){
+            options.partId = partId;
+            listSamples(options).then(({response,body}) => {
+                let obj = body.samples;
+                this.setState({
+                    pageNum:obj.pageNum,
+                    pageSize:obj.pageSize,
+                    totalCount:obj.totalCount,
+                    sampleList:obj.list
+                });
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }
     }
 
     handlerMeasuringDateChange(e){
@@ -208,7 +240,10 @@ class SampleManagementPage extends Component {
 export default reduxUtility.connectComponent({
     component: SampleManagementPage,
     stateProps: [
-        'lang'
+        'lang',
+        'appState',
+        'models',
+        'regions'
     ],
     actionProps: [
         'setError'
