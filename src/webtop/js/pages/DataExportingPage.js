@@ -3,12 +3,28 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,message,Modal,Table,Checkbox,DatePicker,TimePicker} from 'antd';
+import {Button,Row,Col,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
+import {listQueryMeasuredValuesResult} from '../apis/dataExportingApi';
 
 const createForm = Form.create;
 const FormItem = Form.Item;
 
+//class PointSelectForm extends Component {
+//    render(){
+//        return(
+//
+//        )
+//    }
+//}
+
 class DataExportingForm extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            Visible:false
+        }
+    }
 
     render(){
         let {lang} = this.props;
@@ -17,16 +33,31 @@ class DataExportingForm extends Component {
             labelCol: { span: 1 },
             wrapperCol: { span: 21,offset:1}
         };
+        let columns = [{
+            title:lang.pointName,
+            dataIndex:'name'
+        }];
+        const rowSelection = {
+            onChange(selectedRowKeys, selectedRows) {
+                console.log(`selectedRowKeys: ${selectedRowKeys}`, 'selectedRows: ', selectedRows);
+            },
+            onSelect(record, selected, selectedRows) {
+                console.log(record, selected, selectedRows);
+            },
+            onSelectAll(selected, selectedRows, changeRows) {
+                console.log(selected, selectedRows, changeRows);
+            }
+        };
 
         return(
             <Form form={this.props.form} horizontal onSubmit={this.handlerSubmit.bind(this)} style={{margin:'1em'}}>
                 <Row type='flex' justify='start'>
                     <Col span='5'>
                         <FormItem {...formItemLayout} label={lang.from} inline>
-                            <DatePicker showTime {...getFieldProps('startDate')} disabled={!this.props.dateDisabled}/>
+                            <DatePicker showTime {...getFieldProps('measuredAtFrom')} format="yyyy-MM-dd HH:mm:ss" disabled={!this.props.dateDisabled}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.goTo}>
-                            <DatePicker {...getFieldProps('endDate')} disabled={!this.props.dateDisabled}/>
+                            <DatePicker showTime {...getFieldProps('measuredAtTo')} format="yyyy-MM-dd HH:mm:ss" disabled={!this.props.dateDisabled}/>
                         </FormItem>
                     </Col>
                     <Col span='5'>
@@ -37,7 +68,7 @@ class DataExportingForm extends Component {
                     <Col span='5'>
                         <FormItem  labelCol={{span:2}} wrapperCol= {{span: 16}} label={lang.nearest}>
                             <Col span='10'>
-                                <Input type="number" {...getFieldProps('limit',{initialValue:50})} disabled={!this.props.sampleValueDisabled}/>
+                                <InputNumber {...getFieldProps('limit',{initialValue:50})} disabled={!this.props.sampleValueDisabled}/>
                             </Col>
                             <Col span='4'>
                                 {lang.samplesEnd}
@@ -45,7 +76,7 @@ class DataExportingForm extends Component {
                         </FormItem>
                     </Col>
                     <Col>
-                        <Button type="primary">{lang.pointSelect}</Button>
+                        <Button type="primary" onClick={this.handlerClick.bind(this)}>{lang.pointSelect}</Button>
                     </Col>
                     <Col offset='1'>
                         <Button type="primary" htmlType="submit" >{lang.query}</Button>
@@ -54,6 +85,16 @@ class DataExportingForm extends Component {
                         <Button type="primary" style={{width:'2m'}}>{lang.export}</Button>
                     </Col>
                 </Row>
+
+                <Modal title={lang.pointSelect} visible={this.state.Visible}
+                       onOk={this.handlerOk.bind(this)} onCancel={this.handlerCancel.bind(this)}>
+                    <Row type='flex' justify='start'>
+                        <Col span='3'>{lang.allPoints}</Col>
+                        <Col span='3'>{lang.pointRegions}</Col>
+                        <Col span='3'>{lang.query}<input /></Col>
+                    </Row>
+                    <Table rowSelection={rowSelection} columns={columns} dataSource={[]}/>
+                </Modal>
             </Form>
         )
     }
@@ -61,11 +102,27 @@ class DataExportingForm extends Component {
     handlerSubmit(event){
         event.preventDefault();
         this.props.form.validateFields((errors, values) => {
-            console.log(values);
+           this.props.onClick(values);
         });
     }
 
+    handlerClick(){
+        this.setState({
+            Visible:true
+        });
+    }
 
+    handlerOk(){
+        this.setState({
+            Visible:false
+        });
+    }
+
+    handlerCancel(){
+        this.setState({
+            Visible:false
+        });
+    }
 }
 DataExportingForm = createForm()(DataExportingForm);
 
@@ -122,10 +179,6 @@ class DataExportingTable extends Component {
             </Row>
         )
     }
-
-    handlerFooter(g){
-
-    }
 }
 
 class DataExportingPage extends Component {
@@ -134,7 +187,9 @@ class DataExportingPage extends Component {
         this.state = {
             measuringDateChecked:false,
             carBodyCodeChecked:false,
-            sampleChecked:true
+            sampleChecked:true,
+            partId:'',
+            resultList:[]
         }
     }
 
@@ -162,10 +217,42 @@ class DataExportingPage extends Component {
                     </Col>
                 </Row>
                 <DataExportingForm lang={lang} dateDisabled={this.state.measuringDateChecked} sampleValueDisabled={this.state.sampleChecked}
-                                      carBodyCodeDisabled={this.state.carBodyCodeChecked}/>
-                <DataExportingTable lang={lang} />
+                                      carBodyCodeDisabled={this.state.carBodyCodeChecked} onClick={this.handlerClick.bind(this)}/>
+                <DataExportingTable lang={lang} resultList={this.state.resultList}/>
             </div>
         )
+    }
+
+    componentWillReceiveProps(nextProps) {
+        const {partCatalogCurrentNode} = nextProps.appState;
+        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+            return;
+        }
+        const {models, regions} = nextProps;
+        let modelId = null;
+        if (partCatalogCurrentNode.type === 'part') {
+            modelId = partCatalogCurrentNode.id;
+        } else if (partCatalogCurrentNode.type == 'region') {
+            const regionId = partCatalogCurrentNode.id;
+            const region = regions.getById(regionId);
+            modelId = region.get('modelId');
+        }
+        this.setState({
+            partId:modelId
+        });
+    }
+
+    handlerClick(options){
+        let partId = this.state.partId;
+        options.partId = partId;
+        listQueryMeasuredValuesResult(options).then(({response,body}) => {
+            console.log(body.queryMeasuredValuesResult);
+            //this.setState({
+            //    resultList:body.queryMeasuredValuesResult.list
+            //});
+        }).catch(err => {
+            this.props.setError(err);
+        });
     }
 
     handlerMeasuringDateChange(e){
@@ -190,7 +277,10 @@ class DataExportingPage extends Component {
 export default reduxUtility.connectComponent({
     component: DataExportingPage,
     stateProps: [
-        'lang'
+        'lang',
+        'appState',
+        'models',
+        'regions'
     ],
     actionProps: [
         'setError'
