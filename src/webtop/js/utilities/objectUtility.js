@@ -73,7 +73,12 @@ export function serializeToFormUrlencoded(obj) {
         }
 
         var value = obj[key];
-        if(value && value.constructor === Date){
+
+        if(typeUtility.isUndefined(value) || value === null){
+            continue;
+        }
+
+        if(value.constructor === Date){
             value = format(value);
         }
         result += encodeURIComponent(key) + '=' + encodeURIComponent(value);
@@ -91,6 +96,6 @@ function format(date){
         m:date.getMinutes()<10 ? '0'+date.getMinutes():date.getMinutes(),
         s:date.getSeconds()<10 ? '0'+date.getSeconds():date.getSeconds()
     };
-    let dateString = obj.y + '/' + obj.M + '/' + obj.d + ' ' + obj.h + ':'+obj.m+':'+obj.s;
+    let dateString = obj.y + '-' + obj.M + '-' + obj.d + ' ' + obj.h + ':'+obj.m+':'+obj.s;
     return dateString;
 }
