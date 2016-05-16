@@ -3,13 +3,12 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker,TimePicker} from 'antd';
+import {Button,Row,Col,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
 import {listSamples} from '../apis/sampleManagementApi';
 
 const createForm = Form.create;
 const FormItem = Form.Item;
 const InputGroup = Input.Group;
-const RangePicker = DatePicker.RangePicker;
 
 class SampleManagementForm extends Component {
 
