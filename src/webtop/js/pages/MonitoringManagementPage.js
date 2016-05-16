@@ -7,6 +7,7 @@ import {Button,Row,Col,Form,Input,Select,Menu,Collapse,message,Modal,Switch,Tabl
 import {listMonitorings,editMonitoring,addMonitoring,deleteMonitoring} from '../apis/monitoringManagementApi';
 import {listRegions,editRegion,addRegion,deleteRegion} from '../apis/regionsManagementApi';
 import {mvDevice,addDevice} from '../apis/devicesApi';
+import {getModelDetail} from '../apis/modelApi';
 
 const createForm = Form.create;
 const confirm = Modal.confirm;
@@ -1110,7 +1111,8 @@ class MonitoringManagementPage extends Component {
         }
     }
     render(){
-        let {lang,setError} = this.props;
+        let {lang,setError,models} = this.props;
+        let features = this.getFeatures();
         return (
             <div className="">
                 <h2>{lang.monitoringManagement}</h2>
@@ -1118,33 +1120,83 @@ class MonitoringManagementPage extends Component {
             </div>
         )
     }
-    componentWillReceiveProps(nextProps) {
-        const {partCatalogCurrentNode} = nextProps.appState;
+
+    getFeatures() {
+        const {partCatalogCurrentNode} = this.props.appState;
+        const {models,regions} = this.props;
         if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
+            return null;
         }
-        if(nextProps.monitoringsList==this.props.monitoringsList){
-            const {models, regions} = nextProps;
-            let modelId,regionId = null;
-            if (partCatalogCurrentNode.type === 'part') {
-                modelId = partCatalogCurrentNode.id;
-            } else if (partCatalogCurrentNode.type == 'region') {
-                regionId = partCatalogCurrentNode.id;
-                const region = regions.getById(regionId);
-                modelId = region.get('modelId');
-                listMonitorings({partId:modelId,regionId:regionId}).then(({response, body}) => {
-                    this.setState({
-                        monitoringsList: body.features
-                    });
-                }).catch(err => {
-                   this.props.setError(err);
-                });
-            }
-            this.setState({
-                partId:modelId
-            });
+        let modelId,regionId = null;
+        if (partCatalogCurrentNode.type === 'part') {
+            modelId = partCatalogCurrentNode.id;
+        } else if (partCatalogCurrentNode.type == 'region') {
+            regionId = partCatalogCurrentNode.id;
+            const region = regions.getById(regionId);
+            modelId = region.get('modelId');
         }
+        //this.setState({
+        //    partId:modelId
+        //});
+
+        const model = models.getById(modelId);
+        console.log(model);
+        return model.get('features');
     }
+    componentWillMount(){
+
+    }
+    //componentWillReceiveProps(nextProps) {
+    //    const {partCatalogCurrentNode} = nextProps.appState;
+    //    if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+    //        return;
+    //    }
+    //
+    //    let modelId,regionId = null;
+    //    if (partCatalogCurrentNode.type === 'part') {
+    //        modelId = partCatalogCurrentNode.id;
+    //    } else if (partCatalogCurrentNode.type == 'region') {
+    //        regionId = partCatalogCurrentNode.id;
+    //        const region = regions.getById(regionId);
+    //        modelId = region.get('modelId');
+    //    }
+    //
+    //    const {models} = this.props;
+    //    const model = models.getById(modelId);
+    //    if (!model.get('features')) {
+    //        this.props.getModelDetailRequest({modelId: modelId});
+    //    }
+    //    return;
+    //
+    //    if(nextProps.monitoringsList==this.props.monitoringsList){
+    //        const {models, regions} = nextProps;
+    //        //console.log(regions);
+    //        //console.log(121);
+    //        let modelId,regionId = null;
+    //        if (partCatalogCurrentNode.type === 'part') {
+    //            modelId = partCatalogCurrentNode.id;
+    //        } else if (partCatalogCurrentNode.type == 'region') {
+    //            regionId = partCatalogCurrentNode.id;
+    //            const region = regions.getById(regionId);
+    //            modelId = region.get('modelId');
+    //            listMonitorings({partId:modelId,regionId:regionId}).then(({response, body}) => {
+    //                this.setState({
+    //                    monitoringsList: body.features
+    //                });
+    //            }).catch(err => {
+    //               this.props.setError(err);
+    //            });
+    //        }
+            //console.log(modelId);
+            //getModelDetail({modelId:modelId}).then(({resqose,body}) => {
+            //    console.log(body);
+            //    console.log(body.model);
+            //}).catch(err => {
+            //    message.error(err);
+            //});
+
+        //}
+    //}
 }
 
 MonitoringManagementPage.contextTypes = {
@@ -1165,6 +1217,7 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'setError',
         'devicesListRequest',
+        'getModelDetailRequest',
         'regionsListRequest'
     ]
 });
