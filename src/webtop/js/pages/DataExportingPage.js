@@ -18,61 +18,26 @@ class DataExportingForm extends Component {
             wrapperCol: { span: 21,offset:1}
         };
 
-        let dateFromValue = getFieldProps('dateFromValue',{
-            initialValue:''
-        });
-        let timeFromValue = getFieldProps('timeFromValue',{
-            initialValue:''
-        });
-        let dateGoToValue = getFieldProps('dateGoToValue',{
-            initialValue:''
-        });
-        let timeGoToValue = getFieldProps('timeGoToValue',{
-            initialValue:''
-        });
-        let carBodyCodeValue = getFieldProps('carBodyCodeValue',{
-            initialValue:''
-        });
-        let sampleValue = getFieldProps('sampleValue',{
-            initialValue:50
-        });
-
         return(
             <Form form={this.props.form} horizontal onSubmit={this.handlerSubmit.bind(this)} style={{margin:'1em'}}>
                 <Row type='flex' justify='start'>
                     <Col span='5'>
                         <FormItem {...formItemLayout} label={lang.from} inline>
-                            <Col span='10'>
-                                <DatePicker type="text" placeholder='' {...dateFromValue} disabled={!this.props.dateDisabled}/>
-                            </Col>
-                            <Col span='1'>
-                                <p className="ant-form-split">-</p>
-                            </Col>
-                            <Col span='10'>
-                                <TimePicker type="text" size="large" placeholder='' {...timeFromValue} disabled={!this.props.dateDisabled}/>
-                            </Col>
+                            <DatePicker showTime {...getFieldProps('startDate')} disabled={!this.props.dateDisabled}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.goTo}>
-                            <Col span='10'>
-                                <DatePicker type="text" placeholder='' {...dateGoToValue} disabled={!this.props.dateDisabled}/>
-                            </Col>
-                            <Col span='1'>
-                                <p className="ant-form-split">-</p>
-                            </Col>
-                            <Col span='10'>
-                                <TimePicker type="text" size="large" placeholder='' {...timeGoToValue} disabled={!this.props.dateDisabled}/>
-                            </Col>
+                            <DatePicker {...getFieldProps('endDate')} disabled={!this.props.dateDisabled}/>
                         </FormItem>
                     </Col>
                     <Col span='5'>
                         <FormItem wrapperCol={{span: 16}}>
-                            <Input type="text" {...carBodyCodeValue} disabled={!this.props.carBodyCodeDisabled}/>
+                            <Input type="text" {...getFieldProps('codes',{initialValue:''})} disabled={!this.props.carBodyCodeDisabled}/>
                         </FormItem>
                     </Col>
                     <Col span='5'>
                         <FormItem  labelCol={{span:2}} wrapperCol= {{span: 16}} label={lang.nearest}>
                             <Col span='10'>
-                                <Input type="number" {...sampleValue} disabled={!this.props.sampleValueDisabled}/>
+                                <Input type="number" {...getFieldProps('limit',{initialValue:50})} disabled={!this.props.sampleValueDisabled}/>
                             </Col>
                             <Col span='4'>
                                 {lang.samplesEnd}
