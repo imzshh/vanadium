@@ -339,7 +339,7 @@ class EditFunctionSizeForm extends Component {
 
         return(
             <Row>
-                <Button type="primary"  onClick={this.handlerClick.bind(this)}>{lang.edit}</Button>
+                <Button onClick={this.handlerClick.bind(this)}>{lang.edit}</Button>
                 <Modal title={lang.newFunctionSize} visible={this.state.editVisible}
                        onOk={this.handlerOk.bind(this)} onCancel={this.handlerCancel.bind(this)}>
                     <Form form={this.props.form} horizontal>
@@ -672,7 +672,7 @@ class RegionManagementForm extends Component {
         });
         return(
             <Row>
-                <Button type="primary" onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
+                <Button onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
                 <Modal title={lang.regionManagement} visible={this.state.regionManagementVisible} width='80em'
                        footer={[]} onCancel={this.handlerRegionManagementCancel.bind(this)}>
                     <Form form={this.props.form} horizontal>
@@ -891,7 +891,7 @@ class DidDeleteMonitoringTable extends Component {
         }];
         return(
             <Row>
-                <Button type="primary" onClick={this.handlerDidDeleteMonitoringClick.bind(this)}>{lang.didDeleteMonitoring}</Button>
+                <Button onClick={this.handlerDidDeleteMonitoringClick.bind(this)}>{lang.didDeleteMonitoring}</Button>
                 <Modal title={lang.didDeleteMonitoring} visible={this.state.didDeleteMonitoringVisible}
                        footer={[]} onCancel={this.handlerDidDeleteMonitoringCancel.bind(this)}>
                     <Row>
@@ -996,7 +996,7 @@ class LeadMonitoringMessageTable extends Component {
         }];
         return(
             <Row>
-                <Button type="primary" onClick={this.handlerLeadMonitoringMessageClick.bind(this)}>{lang.leadMonitoringMessage}</Button>
+                <Button onClick={this.handlerLeadMonitoringMessageClick.bind(this)}>{lang.leadMonitoringMessage}</Button>
                 <Modal title={lang.leadMonitoringMessage} visible={this.state.leadMonitoringMessageVisible} width='100em' okText={lang.lead}
                        cancel={lang.cancel} onOk={this.handlerLeadMonitoringMessageOk.bind(this)} onCancel={this.handlerLeadMonitoringMessageCancel.bind(this)}>
                     <Row>
@@ -1043,7 +1043,7 @@ class ButtonNav extends Component {
     }
 
     render(){
-        let {lang,partId,setError,feature} = this.props;
+        let {lang,partId,setError} = this.props;
         return (
             <Row type='flex' justify='start' style={{marginTop:'1em'}}>
                 <Col span='2'>
@@ -1053,7 +1053,7 @@ class ButtonNav extends Component {
                     <EditFunctionSizeForm lang={lang} partId={partId} feature={feature}/>
                 </Col>
                 <Col span='1'>
-                    <Button type="primary" onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
+                    <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
                 </Col>
                 <Col span='2'>
                     <RegionManagementForm lang={lang} partId={partId} setError={setError}/>
@@ -1065,31 +1065,31 @@ class ButtonNav extends Component {
                     <LeadMonitoringMessageTable lang={lang}/>
                 </Col>
                 <Col span='2'>
-                    <Button type="primary" onClick={this.handlerExportMonitoringMessageClick.bind(this)}>{lang.exportMonitoringMessage}</Button>
+                    <Button onClick={this.handlerExportMonitoringMessageClick.bind(this)}>{lang.exportMonitoringMessage}</Button>
                 </Col>
                 <Col span='2'>
-                    <Button type="primary" onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
+                    <Button onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
                 </Col>
             </Row>
         )
     }
 
     handlerDeleteFeature(){
-        let {lang,feature,setError} = this.props;
-        if(feature.key){
-            confirm({
-                title: lang.sureDeletePoint + '\"'+ feature.name +'\"？',
-                onOk() {
-                    deleteMonitoring(feature.key).then(({response, body}) => {
-                        let successMessage = lang.deletedSuccessfully;
-                        message.success(successMessage);
-                    }).catch(err => {
-                        setError(err);
-                    });
-                },
-                onCancel() {}
-            });
-        }
+        let {lang,setError} = this.props;
+        //if(feature.key){
+        //    confirm({
+        //        title: lang.sureDeletePoint + '\"'+ feature.name +'\"？',
+        //        onOk() {
+        //            deleteMonitoring(feature.key).then(({response, body}) => {
+        //                let successMessage = lang.deletedSuccessfully;
+        //                message.success(successMessage);
+        //            }).catch(err => {
+        //                setError(err);
+        //            });
+        //        },
+        //        onCancel() {}
+        //    });
+        //}
     }
 
     handlerExportMonitoringMessageClick(){
@@ -1111,8 +1111,7 @@ class MonitoringManagementPage extends Component {
         }
     }
     render(){
-        let {lang,setError,models} = this.props;
-        let features = this.getFeatures();
+        let {lang,setError} = this.props;
         return (
             <div className="">
                 <h2>{lang.monitoringManagement}</h2>
@@ -1121,82 +1120,27 @@ class MonitoringManagementPage extends Component {
         )
     }
 
-    getFeatures() {
-        const {partCatalogCurrentNode} = this.props.appState;
-        const {models,regions} = this.props;
+    componentWillReceiveProps(nextProps) {
+        const {partCatalogCurrentNode} = nextProps.appState;
         if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
             return null;
         }
-        let modelId,regionId = null;
+        const {models, regions} = nextProps;
+        let modelId = null;
         if (partCatalogCurrentNode.type === 'part') {
             modelId = partCatalogCurrentNode.id;
         } else if (partCatalogCurrentNode.type == 'region') {
-            regionId = partCatalogCurrentNode.id;
+            const regionId = partCatalogCurrentNode.id;
             const region = regions.getById(regionId);
             modelId = region.get('modelId');
         }
-        //this.setState({
-        //    partId:modelId
-        //});
-
         const model = models.getById(modelId);
-        console.log(model);
-        return model.get('features');
+        console.log(model.get('features'));
+        this.setState({
+            partId:modelId,
+            monitoringsList:model.get('features')
+        });
     }
-    componentWillMount(){
-
-    }
-    //componentWillReceiveProps(nextProps) {
-    //    const {partCatalogCurrentNode} = nextProps.appState;
-    //    if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-    //        return;
-    //    }
-    //
-    //    let modelId,regionId = null;
-    //    if (partCatalogCurrentNode.type === 'part') {
-    //        modelId = partCatalogCurrentNode.id;
-    //    } else if (partCatalogCurrentNode.type == 'region') {
-    //        regionId = partCatalogCurrentNode.id;
-    //        const region = regions.getById(regionId);
-    //        modelId = region.get('modelId');
-    //    }
-    //
-    //    const {models} = this.props;
-    //    const model = models.getById(modelId);
-    //    if (!model.get('features')) {
-    //        this.props.getModelDetailRequest({modelId: modelId});
-    //    }
-    //    return;
-    //
-    //    if(nextProps.monitoringsList==this.props.monitoringsList){
-    //        const {models, regions} = nextProps;
-    //        //console.log(regions);
-    //        //console.log(121);
-    //        let modelId,regionId = null;
-    //        if (partCatalogCurrentNode.type === 'part') {
-    //            modelId = partCatalogCurrentNode.id;
-    //        } else if (partCatalogCurrentNode.type == 'region') {
-    //            regionId = partCatalogCurrentNode.id;
-    //            const region = regions.getById(regionId);
-    //            modelId = region.get('modelId');
-    //            listMonitorings({partId:modelId,regionId:regionId}).then(({response, body}) => {
-    //                this.setState({
-    //                    monitoringsList: body.features
-    //                });
-    //            }).catch(err => {
-    //               this.props.setError(err);
-    //            });
-    //        }
-            //console.log(modelId);
-            //getModelDetail({modelId:modelId}).then(({resqose,body}) => {
-            //    console.log(body);
-            //    console.log(body.model);
-            //}).catch(err => {
-            //    message.error(err);
-            //});
-
-        //}
-    //}
 }
 
 MonitoringManagementPage.contextTypes = {
