@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Form,Input,Select,Menu,Collapse,message,Modal,Switch,Table} from 'antd';
-import {listMonitorings,editMonitoring,addMonitoring,deleteMonitoring} from '../apis/monitoringManagementApi';
+import {editMonitoring,addMonitoring,deleteMonitoring} from '../apis/monitoringManagementApi';
 import {listRegions,editRegion,addRegion,deleteRegion} from '../apis/regionsManagementApi';
 import {mvDevice,addDevice} from '../apis/devicesApi';
 import {getModelDetail} from '../apis/modelApi';
@@ -537,36 +537,48 @@ class MonitoringManagementList extends Component {
     }
 
     render(){
-        let {lang,monitoringsList,setError,partId} = this.props;
-        const dataSource = [];
-        if(monitoringsList&&monitoringsList.length>0){
-            monitoringsList.forEach((item) => {
-                let dimensions = item.dimensions;
-                dimensions.forEach((menu) => {
-                    let tolerances = menu.tolerances;
-                    let name = item.name;
-                    if(menu.name){
-                        name = item.name + '['+ menu.name + ']';
+        let {lang,features,setError,partId,regions} = this.props;
+        let featureNodes = [];
+        if (features) {
+            if (regions) {
+                regions.forEach(region => {
+                    if (partId && region.get('id') != partId) {
+                        return;
                     }
-                    let obj = {
-                        monitoringLevel: '',
-                        description: menu.description,
-                        name: name,
-                        key: menu.id,
-                        parentCode:item.code,
-                        childrenCode:menu.code
-                    };
-                    tolerances.forEach((i) => {
-                        if(i.value){
-                            obj[i.name] = i.value;
-                        }else{
-                            obj[i.name] = '';
-                        }
+                    let dimensionIdsOfRegion = region.get('dimensionIds');
+                    features.forEach(feature => {
+                        let dimensions = feature.get('dimensions');
+                        dimensions.forEach(dimension => {
+                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                                return;
+                            }
+                            let featureName = feature.get('name');
+                            if(dimension.get('code')){
+                                featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                            }
+                            let obj = {
+                                monitoringLevel: '',
+                                description: dimension.get('description'),
+                                name: featureName,
+                                key: dimension.get('id'),
+                                parentCode:feature.get('code'),
+                                childrenCode:dimension.get('code')
+                            };
+                            let tolerances = dimension.get('tolerances');
+                            tolerances.forEach(tolerance => {
+                                if(tolerance.get('value')){
+                                    obj[tolerance.get('name')] = tolerance.get('value');
+                                }else{
+                                    obj[tolerance.get('name')] = '';
+                                }
+                            });
+                            featureNodes.push(obj);
+                        });
                     });
-                    dataSource.push(obj);
                 });
-            });
+            }
         }
+
         let columns = [{
             title:lang.monitoringName,
             dataIndex:'name',
@@ -1050,7 +1062,7 @@ class ButtonNav extends Component {
                     <NewFunctionSizeForm lang={lang} partId={partId} setError={setError}/>
                 </Col>
                 <Col span='1'>
-                    <EditFunctionSizeForm lang={lang} partId={partId} feature={feature}/>
+
                 </Col>
                 <Col span='1'>
                     <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
@@ -1106,24 +1118,48 @@ class MonitoringManagementPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            partId:'',
-            monitoringsList: []
+            partId:''
         }
     }
     render(){
         let {lang,setError} = this.props;
+        let {features,regions} = this.getFeatures(this.props);
+
         return (
             <div className="">
                 <h2>{lang.monitoringManagement}</h2>
-                <MonitoringManagementList lang={lang}  partId={this.state.partId} setError={setError} monitoringsList={this.state.monitoringsList}/>
+                <MonitoringManagementList lang={lang}  partId={this.state.partId} setError={setError} features={features} regions={regions}/>
             </div>
         )
     }
 
-    componentWillReceiveProps(nextProps) {
-        const {partCatalogCurrentNode} = nextProps.appState;
+    getFeatures(props) {
+        const {partCatalogCurrentNode} = props.appState;
         if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
             return null;
+        }
+        const {models, regions} = props;
+        let modelId = null;
+        if (partCatalogCurrentNode.type === 'part') {
+            modelId = partCatalogCurrentNode.id;
+        } else if (partCatalogCurrentNode.type == 'region') {
+            const regionId = partCatalogCurrentNode.id;
+            const region = regions.getById(regionId);
+            modelId = region.get('modelId');
+        }
+        const model = models.getById(modelId);
+        console.log(model.get('features'));
+        let obj = {
+            features:model.get('features'),
+            regions:model.get('regions')
+        };
+        return obj;
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {partCatalogCurrentNode} = nextProps.appState;
+        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+            return;
         }
         const {models, regions} = nextProps;
         let modelId = null;
@@ -1135,11 +1171,10 @@ class MonitoringManagementPage extends Component {
             modelId = region.get('modelId');
         }
         const model = models.getById(modelId);
-        console.log(model.get('features'));
-        this.setState({
-            partId:modelId,
-            monitoringsList:model.get('features')
-        });
+        const features = model.get('features');
+        if (!features) {
+            this.props.getModelDetailRequest({modelId});
+        }
     }
 }
 
@@ -1154,6 +1189,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'regions',
+        'features',
         'models',
         'devicesList',
         'regionsList'
