@@ -9,15 +9,7 @@ import {listQueryMeasuredValuesResult} from '../apis/dataExportingApi';
 const createForm = Form.create;
 const FormItem = Form.Item;
 
-//class PointSelectForm extends Component {
-//    render(){
-//        return(
-//
-//        )
-//    }
-//}
-
-class DataExportingForm extends Component {
+class PointSelectForm extends Component {
 
     constructor(props){
         super(props);
@@ -28,11 +20,6 @@ class DataExportingForm extends Component {
 
     render(){
         let {lang} = this.props;
-        const { getFieldProps } = this.props.form;
-        const formItemLayout = {
-            labelCol: { span: 1 },
-            wrapperCol: { span: 21,offset:1}
-        };
         let columns = [{
             title:lang.pointName,
             dataIndex:'name'
@@ -47,6 +34,51 @@ class DataExportingForm extends Component {
             onSelectAll(selected, selectedRows, changeRows) {
                 console.log(selected, selectedRows, changeRows);
             }
+        };
+
+        return(
+            <Row>
+                <Button type="primary" onClick={this.handlerClick.bind(this)}>{lang.pointSelect}</Button>
+                <Modal title={lang.pointSelect} visible={this.state.Visible}
+                       onOk={this.handlerOk.bind(this)} onCancel={this.handlerCancel.bind(this)}>
+                    <Row type='flex' justify='start'>
+                        <Col span='3'>{lang.allPoints}</Col>
+                        <Col span='3'>{lang.pointRegions}</Col>
+                        <Col span='3'>{lang.query}<input /></Col>
+                    </Row>
+                    <Table rowSelection={rowSelection} columns={columns} dataSource={[]}/>
+                </Modal>
+            </Row>
+        )
+    }
+
+    handlerClick(){
+        this.setState({
+            Visible:true
+        });
+    }
+
+    handlerOk(){
+        this.setState({
+            Visible:false
+        });
+    }
+
+    handlerCancel(){
+        this.setState({
+            Visible:false
+        });
+    }
+}
+
+class DataExportingForm extends Component {
+
+    render(){
+        let {lang} = this.props;
+        const { getFieldProps } = this.props.form;
+        const formItemLayout = {
+            labelCol: { span: 1 },
+            wrapperCol: { span: 21,offset:1}
         };
 
         return(
@@ -76,25 +108,15 @@ class DataExportingForm extends Component {
                         </FormItem>
                     </Col>
                     <Col>
-                        <Button type="primary" onClick={this.handlerClick.bind(this)}>{lang.pointSelect}</Button>
+                        <PointSelectForm lang={lang}/>
                     </Col>
                     <Col offset='1'>
-                        <Button type="primary" htmlType="submit" >{lang.query}</Button>
+                        <Button htmlType="submit" >{lang.query}</Button>
                     </Col>
                     <Col offset='1'>
-                        <Button type="primary" style={{width:'2m'}}>{lang.export}</Button>
+                        <Button style={{width:'2m'}}>{lang.export}</Button>
                     </Col>
                 </Row>
-
-                <Modal title={lang.pointSelect} visible={this.state.Visible}
-                       onOk={this.handlerOk.bind(this)} onCancel={this.handlerCancel.bind(this)}>
-                    <Row type='flex' justify='start'>
-                        <Col span='3'>{lang.allPoints}</Col>
-                        <Col span='3'>{lang.pointRegions}</Col>
-                        <Col span='3'>{lang.query}<input /></Col>
-                    </Row>
-                    <Table rowSelection={rowSelection} columns={columns} dataSource={[]}/>
-                </Modal>
             </Form>
         )
     }
@@ -105,78 +127,47 @@ class DataExportingForm extends Component {
            this.props.onClick(values);
         });
     }
-
-    handlerClick(){
-        this.setState({
-            Visible:true
-        });
-    }
-
-    handlerOk(){
-        this.setState({
-            Visible:false
-        });
-    }
-
-    handlerCancel(){
-        this.setState({
-            Visible:false
-        });
-    }
 }
 DataExportingForm = createForm()(DataExportingForm);
 
 class DataExportingTable extends Component {
     render(){
         let {lang} = this.props;
+        let {samples,points,measuredValues} = this.props.resultObject;
+        if((!samples&&samples.length==0) || (!points&&points.length==0) || (!measuredValues&&measuredValues.length==0)){
+            return null;
+        }
+        let nameArray = [lang.monitoringPoints];
         let columns = [{
             title:lang.monitoringPoints,
-            key:'monitoringPoints',
-            dataIndex:'monitoringPoints'
-        },{
-            title:'123456',
-            key:'123456',
-            dataIndex:'123456'
-        },{
-            title:'223456',
-            key:'223456',
-            dataIndex:'223456'
-        },{
-            title:'323456',
-            key:'323456',
-            dataIndex:'323456'
-        },{
-            title:'6234284',
-            key:'6234284',
-            dataIndex:'6234284'
-        },{
-            title:'232834029',
-            key:'232834029',
-            dataIndex:'232834029'
+            key:'name',
+            dataIndex:'name',
+            width: 150
         }];
-
-        let dataSource = [{
-            key:'1',
-            monitoringPoints:'qwqwq',
-            123456:'123423',
-            223456:'qweqfff',
-            323456:'kkjdjd',
-            6234284:'lsldks',
-            232834029:'jiaska'
-        },{
-            key:'2',
-            monitoringPoints:'qwqwq',
-            123456:'123423',
-            223456:'qweqfff',
-            323456:'kkjdjd',
-            6234284:'lsldks',
-            232834029:'qweqwe'
-        }];
-
+        samples.forEach(item => {
+            let obj = {
+                title:item.code,
+                key:item.id,
+                dataIndex:item.id,
+                width: 150
+            };
+            nameArray.push(item.code);
+            columns.push(obj);
+        });
+        points.forEach(menu => {
+            let id = menu.id;
+            menu.key = id;
+            measuredValues.forEach(item => {
+                if(id == item.pointId){
+                    menu[item.sampleId] = '';
+                    if(item.deviation){
+                        menu[item.sampleId] = item.deviation
+                    }
+                }
+            });
+        });
         return(
-            <Row style={{width:'90em'}}>
-                <Table dataSource={dataSource} pagination={false} size='middle' width='80em' columns={columns} bordered/>
-            </Row>
+            <Table dataSource={points} scroll={{x:300,y:300}} useFixedHeader pagination={false} size='middle' columns={columns} bordered/>
         )
     }
 }
@@ -189,13 +180,16 @@ class DataExportingPage extends Component {
             carBodyCodeChecked:false,
             sampleChecked:true,
             partId:'',
-            resultList:[]
+            resultObject:{
+                samples:[],
+                points:[],
+                measuredValues:[]
+            }
         }
     }
 
     render(){
         let {lang} = this.props;
-
         return (
             <div className="" style={{marginTop:'1em'}}>
                 <h2>{lang.dataExporting}</h2>
@@ -218,7 +212,7 @@ class DataExportingPage extends Component {
                 </Row>
                 <DataExportingForm lang={lang} dateDisabled={this.state.measuringDateChecked} sampleValueDisabled={this.state.sampleChecked}
                                       carBodyCodeDisabled={this.state.carBodyCodeChecked} onClick={this.handlerClick.bind(this)}/>
-                <DataExportingTable lang={lang} resultList={this.state.resultList}/>
+                <DataExportingTable lang={lang} resultObject={this.state.resultObject}/>
             </div>
         )
     }
@@ -246,10 +240,9 @@ class DataExportingPage extends Component {
         let partId = this.state.partId;
         options.partId = partId;
         listQueryMeasuredValuesResult(options).then(({response,body}) => {
-            console.log(body.queryMeasuredValuesResult);
-            //this.setState({
-            //    resultList:body.queryMeasuredValuesResult.list
-            //});
+            this.setState({
+                resultObject:body.queryMeasuredValuesResult
+            });
         }).catch(err => {
             this.props.setError(err);
         });
