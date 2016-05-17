@@ -30,6 +30,7 @@ import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import QualificationRatePage from './pages/QualificationRatePage'
 import QualificationRateReportPage from './pages/QualificationRateReportPage'
+import SampleManagementPage from './pages/SampleManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 import SystemSettingPage from './pages/SystemSettingPage';
@@ -56,6 +57,7 @@ class Root extends Component {
                         <Route path="/histogram" component={HistogramPage}/>
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
+                        <Route path="/sampleManagement" component={SampleManagementPage}/>
                         <Route path="/tendency" component={TendencyPage}/>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
@@ -64,13 +66,13 @@ class Root extends Component {
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
-                    <Route path="/paretoReport" component={ParetoReportPage}/>
                     <Route path="/dashboard" component={DashboardPage}/>
                     <Router path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>
                         <Route path="/correlationReport" component={CorrelationReportPage}/>
                         <Route path="/cpPpReport" component={CpPpReportPage}/>
                         <Route path="/histogramReport" component={HistogramReportPage}/>
+                        <Route path="/paretoReport" component={ParetoReportPage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                     </Router>
