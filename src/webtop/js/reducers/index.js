@@ -9,6 +9,9 @@ export const reportChartData = reducerUtility.createDataTableReducer(cpPpReports
 import departmentsHandlers from './departmentsHandlers';
 export const departmentsList = reducerUtility.createReducer([],departmentsHandlers);
 
+import devicesHandlers from './devicesHandlers';
+export const devicesList = reducerUtility.createReducer([],devicesHandlers);
+
 import errorHandlers from './errorHandlers';
 export const error = reducerUtility.createReducer(null, errorHandlers);
 
@@ -18,8 +21,14 @@ export const features = reducerUtility.createDataTableReducer(featureHandlers);
 import groupHandlers from './groupHandlers';
 export const groups = reducerUtility.createDataTableReducer(groupHandlers);
 
+import importingFeedsHandlers from './importingFeedsHandlers';
+export const importFeedList = reducerUtility.createReducer(null, importingFeedsHandlers);
+
 import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
+
+import monitoringManagementsHandlers from './monitoringManagementsHandlers';
+export const monitoringsList = reducerUtility.createReducer([],monitoringManagementsHandlers);
 
 import regionHandlers from './regionHandlers';
 export const regions = reducerUtility.createDataTableReducer(regionHandlers);
@@ -30,8 +39,8 @@ export const qualificationRate = reducerUtility.createReducer(null, qualificatio
 import regionFeaturesHandlers from './regionFeaturesHandlers';
 export const regionFeatures = reducerUtility.createReducer(null, regionFeaturesHandlers);
 
-import importingFeedsHandlers from './importingFeedsHandlers';
-export const importFeedList = reducerUtility.createReducer(null, importingFeedsHandlers);
+import regionsManagementHandlers from './regionsManagementHandlers';
+export const regionsList = reducerUtility.createReducer([], regionsManagementHandlers);
 
 import systemSettingHandlers from './systemSettingHandlers';
 export const systemSettings = reducerUtility.createReducer([], systemSettingHandlers);
