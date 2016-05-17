@@ -8,6 +8,7 @@ import {editMonitoring,addMonitoring,deleteMonitoring} from '../apis/monitoringM
 import {listRegions,editRegion,addRegion,deleteRegion} from '../apis/regionsManagementApi';
 import {mvDevice,addDevice} from '../apis/devicesApi';
 import {getModelDetail} from '../apis/modelApi';
+import SelectPointsForm from '../components/SelectPointsForm';
 
 const createForm = Form.create;
 const confirm = Modal.confirm;
@@ -495,6 +496,11 @@ class EditFunctionSizeForm extends Component {
                         code:'TrendUpper',
                         name:'TrendUpper',
                         value:obj.TrendUpper
+                    },{
+                        dimensionId:0,
+                        code:'Nominal',
+                        name:'Nominal',
+                        value:feature.Nominal
                     }]
                 }]
             }
@@ -537,48 +543,38 @@ class MonitoringManagementList extends Component {
     }
 
     render(){
-        let {lang,features,setError,partId,regions} = this.props;
-        let featureNodes = [];
-        if (features) {
-            if (regions) {
-                regions.forEach(region => {
-                    if (partId && region.get('id') != partId) {
-                        return;
-                    }
-                    let dimensionIdsOfRegion = region.get('dimensionIds');
-                    features.forEach(feature => {
-                        let dimensions = feature.get('dimensions');
-                        dimensions.forEach(dimension => {
-                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                                return;
-                            }
-                            let featureName = feature.get('name');
-                            if(dimension.get('code')){
-                                featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                            }
-                            let obj = {
-                                monitoringLevel: '',
-                                description: dimension.get('description'),
-                                name: featureName,
-                                key: dimension.get('id'),
-                                parentCode:feature.get('code'),
-                                childrenCode:dimension.get('code')
-                            };
-                            let tolerances = dimension.get('tolerances');
-                            tolerances.forEach(tolerance => {
-                                if(tolerance.get('value')){
-                                    obj[tolerance.get('name')] = tolerance.get('value');
-                                }else{
-                                    obj[tolerance.get('name')] = '';
-                                }
-                            });
-                            featureNodes.push(obj);
-                        });
+        let {lang,features,setError,partId,regionId,regions} = this.props;
+        let dataSource = [];
+        if (features&&regions) {
+            dataSource = [];
+            regions.forEach(region => {
+                if (regionId && region.get('id') != regionId) {
+                    return;
+                }
+                let dimensionIdsOfRegion = region.get('dimensionIds');
+                features.forEach(feature => {
+                    let dimensions = feature.get('dimensions');
+                    dimensions.forEach(dimension => {
+                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                            return;
+                        }
+                        let obj = this.handlerInteDate(feature,dimension);
+                        dataSource.push(obj);
                     });
                 });
-            }
+            });
         }
 
+        if(!regionId&&features){
+            dataSource = [];
+            features.forEach(feature => {
+                let dimensions = feature.get('dimensions');
+                dimensions.forEach(dimension => {
+                    let obj = this.handlerInteDate(feature,dimension);
+                    dataSource.push(obj);
+                });
+            });
+        }
         let columns = [{
             title:lang.monitoringName,
             dataIndex:'name',
@@ -646,12 +642,36 @@ class MonitoringManagementList extends Component {
 
         return(
             <Row>
-                <ButtonNav lang={lang} partId={partId} setError={setError} feature={this.state.feature}/>
+                <ButtonNav lang={lang} partId={partId} setError={setError} features={features} regions={regions} feature={this.state.feature}/>
                 <Row style={{marginTop:'1em',marginRight:'1em'}}>
                     <Table key dataSource={dataSource} onRowClick={this.handlerRowClick.bind(this)} useFixedHeader columns={columns} size='middle' pagination={false} bordered />
                 </Row>
             </Row>
         )
+    }
+
+    handlerInteDate(feature,dimension){
+        let featureName = feature.get('name');
+        if(dimension.get('code')){
+            featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+        }
+        let obj = {
+            monitoringLevel: '',
+            description: dimension.get('description'),
+            name: featureName,
+            key: dimension.get('id'),
+            parentCode:feature.get('code'),
+            childrenCode:dimension.get('code')
+        };
+        let tolerances = dimension.get('tolerances');
+        tolerances.forEach(tolerance => {
+            if(tolerance.get('value')){
+                obj[tolerance.get('name')] = tolerance.get('value');
+            }else{
+                obj[tolerance.get('name')] = '';
+            }
+        });
+        return obj;
     }
 
     handlerRowClick(data,index){
@@ -672,15 +692,20 @@ class RegionManagementForm extends Component {
             regionManagementVisible:false,
             regionsCurrent:'',
             monitoringCurrent:'',
-            regionName:''
+            regionName:'',
+            points:[]
         }
     }
 
     render(){
-        let {lang} = this.props;
+        let {lang,features,regions} = this.props;
         let regionsList = this.state.regionsList;
+        let points = this.state.points;
         const loopRegionsList = data => data.map((item) => {
             return <MenuItem key={item.id} >{item.name}</MenuItem>;
+        });
+        const loopPoints = data => data.map((item) => {
+            return <MenuItem key={item.key} >{item.name}</MenuItem>;
         });
         return(
             <Row>
@@ -723,7 +748,7 @@ class RegionManagementForm extends Component {
                                         <Collapse defaultActiveKey={['1']}>
                                             <Panel header={lang.monitoringName} key="1">
                                                 <Menu selectedKeys={[this.state.monitoringCurrent]} style={{width:500}} onClick={this.handlerMonitoringSelect.bind(this)}>
-
+                                                    {loopPoints(points)}
                                                 </Menu>
                                             </Panel>
                                         </Collapse>
@@ -731,7 +756,7 @@ class RegionManagementForm extends Component {
                                     </Col>
                                     <Col span='4'>
                                         <Row>
-                                            <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerAddPoint.bind(this)}>{lang.addMonitoring}</Button>
+                                            <SelectPointsForm lang={lang} features={features} regions={regions}/>
                                         </Row>
                                         <Row style={{marginTop:'1em'}}>
                                             <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
@@ -752,6 +777,36 @@ class RegionManagementForm extends Component {
         });
     }
 
+    handlerGetPoints(regionId){
+        let {features,regions} = this.props;
+        let dataSource = [];
+        if (features&&regions) {
+            regions.forEach(region => {
+                if(regionId == region.get('id')){
+                    let dimensionIdsOfRegion = region.get('dimensionIds');
+                    features.forEach(feature => {
+                        let dimensions = feature.get('dimensions');
+                        dimensions.forEach(dimension => {
+                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                                return;
+                            }
+                            let featureName = feature.get('name');
+                            if(dimension.get('code')){
+                                featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                            }
+                            let obj = {
+                                name: featureName,
+                                key: dimension.get('id')
+                            };
+                            dataSource.push(obj);
+                        });
+                    });
+                }
+            });
+        }
+        return dataSource;
+    }
+
     handlerSubmit(){
         let {partId} = this.props;
         let options = {
@@ -769,9 +824,12 @@ class RegionManagementForm extends Component {
             let successMessage = lang.addSuccessfully;
             message.success(successMessage);
         }).then(() => {
-            let partId = this.props.partId;
+            let {partId} = this.props;
             listRegions({partId:partId}).then(({response, body}) => {
+                let points = this.handlerGetPoints(body.regions[0].id);
                 this.setState({
+                    points:points,
+                    monitoringCurrent:points[0].key + '',
                     regionsList: body.regions,
                     regionsCurrent:body.regions[0].id + '',
                     regionName:body.regions[0].name
@@ -804,9 +862,12 @@ class RegionManagementForm extends Component {
                         let successMessage = lang.deletedSuccessfully;
                         message.success(successMessage);
                     }).then(() => {
-                        let partId = this.props.partId;
+                        let {partId} = this.props;
                         listRegions({partId:partId}).then(({response, body}) => {
+                            let points = this.handlerGetPoints(body.regions[0].id);
                             this.setState({
+                                points:points,
+                                monitoringCurrent:points[0].key + '',
                                 regionsList: body.regions,
                                 regionsCurrent:body.regions[0].id + '',
                                 regionName:body.regions[0].name
@@ -825,9 +886,12 @@ class RegionManagementForm extends Component {
     }
 
     handlerRegionManagementClick(){
-        let partId = this.props.partId;
+        let {partId} = this.props;
         listRegions({partId:partId}).then(({response, body}) => {
+            let points = this.handlerGetPoints(body.regions[0].id);
             this.setState({
+                points:points,
+                monitoringCurrent:points[0].key + '',
                 regionsList: body.regions,
                 regionsCurrent:body.regions[0].id + '',
                 regionName:body.regions[0].name
@@ -858,6 +922,7 @@ class RegionManagementForm extends Component {
         regionsList.forEach((item) => {
             if(item.id == e.key){
                 this.setState({
+                    points:this.handlerGetPoints(e.key),
                     regionsCurrent:e.key,
                     regionName:item.name
                 });
@@ -1055,20 +1120,20 @@ class ButtonNav extends Component {
     }
 
     render(){
-        let {lang,partId,setError} = this.props;
+        let {lang,partId,setError,feature,features,regions} = this.props;
         return (
             <Row type='flex' justify='start' style={{marginTop:'1em'}}>
                 <Col span='2'>
                     <NewFunctionSizeForm lang={lang} partId={partId} setError={setError}/>
                 </Col>
                 <Col span='1'>
-
+                    <EditFunctionSizeForm lang={lang} partId={partId} setError={setError} feature={feature}/>
                 </Col>
                 <Col span='1'>
                     <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
                 </Col>
                 <Col span='2'>
-                    <RegionManagementForm lang={lang} partId={partId} setError={setError}/>
+                    <RegionManagementForm lang={lang} partId={partId} features={features} regions={regions} setError={setError}/>
                 </Col>
                 <Col span='2'>
                     <DidDeleteMonitoringTable lang={lang}/>
@@ -1087,21 +1152,21 @@ class ButtonNav extends Component {
     }
 
     handlerDeleteFeature(){
-        let {lang,setError} = this.props;
-        //if(feature.key){
-        //    confirm({
-        //        title: lang.sureDeletePoint + '\"'+ feature.name +'\"？',
-        //        onOk() {
-        //            deleteMonitoring(feature.key).then(({response, body}) => {
-        //                let successMessage = lang.deletedSuccessfully;
-        //                message.success(successMessage);
-        //            }).catch(err => {
-        //                setError(err);
-        //            });
-        //        },
-        //        onCancel() {}
-        //    });
-        //}
+        let {lang,setError,feature} = this.props;
+        if(feature.key){
+            confirm({
+                title: lang.sureDeletePoint + '\"'+ feature.name +'\"？',
+                onOk() {
+                    deleteMonitoring(feature.key).then(({response, body}) => {
+                        let successMessage = lang.deletedSuccessfully;
+                        message.success(successMessage);
+                    }).catch(err => {
+                        setError(err);
+                    });
+                },
+                onCancel() {}
+            });
+        }
     }
 
     handlerExportMonitoringMessageClick(){
@@ -1118,22 +1183,28 @@ class MonitoringManagementPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            partId:''
+            partId:'',
+            regionId:''
         }
     }
     render(){
         let {lang,setError} = this.props;
-        let {features,regions} = this.getFeatures(this.props);
-
+        let model = this.getModel(this.props);
+        let features = [];
+        let regions = [];
+        if(model){
+            features = model.get('features');
+            regions = model.get('regions');
+        }
         return (
             <div className="">
                 <h2>{lang.monitoringManagement}</h2>
-                <MonitoringManagementList lang={lang}  partId={this.state.partId} setError={setError} features={features} regions={regions}/>
+                <MonitoringManagementList lang={lang} regionId={this.state.regionId}  partId={this.state.partId} setError={setError} features={features} regions={regions}/>
             </div>
         )
     }
 
-    getFeatures(props) {
+    getModel(props) {
         const {partCatalogCurrentNode} = props.appState;
         if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
             return null;
@@ -1148,12 +1219,7 @@ class MonitoringManagementPage extends Component {
             modelId = region.get('modelId');
         }
         const model = models.getById(modelId);
-        console.log(model.get('features'));
-        let obj = {
-            features:model.get('features'),
-            regions:model.get('regions')
-        };
-        return obj;
+        return model;
     }
 
     componentWillReceiveProps(nextProps){
@@ -1162,14 +1228,18 @@ class MonitoringManagementPage extends Component {
             return;
         }
         const {models, regions} = nextProps;
-        let modelId = null;
+        let modelId,regionId = null;
         if (partCatalogCurrentNode.type === 'part') {
             modelId = partCatalogCurrentNode.id;
         } else if (partCatalogCurrentNode.type == 'region') {
-            const regionId = partCatalogCurrentNode.id;
+            regionId = partCatalogCurrentNode.id;
             const region = regions.getById(regionId);
             modelId = region.get('modelId');
         }
+        this.setState({
+            partId:modelId,
+            regionId:regionId
+        });
         const model = models.getById(modelId);
         const features = model.get('features');
         if (!features) {
