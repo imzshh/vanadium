@@ -126,8 +126,6 @@ class SystemSettingForm extends Component {
                 <FormItem label={lang.smsBaudRate} {...formItemLayout}>
                     <Input  {...smsBaudRateProps} type="text"/>
                 </FormItem>
-                <FormItem {...formActionLayout}>
-                </FormItem>
 
                 <div className="v-form-group">
                     <div className="v-form-group-title">{lang.otherSetting}</div>
