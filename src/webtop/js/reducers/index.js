@@ -39,8 +39,8 @@ export const systemSettings = reducerUtility.createReducer([], systemSettingHand
 import tendencyMetricsHandlers from './tendencyMetricsHandlers';
 export const tendencyMetrics = reducerUtility.createDataTableReducer(tendencyMetricsHandlers);
 
-import userListHandlers from './userListHandlers';
-export const userListData = reducerUtility.createReducer([],userListHandlers);
+import userHandlers from './userHandlers';
+export const users = reducerUtility.createDataTableReducer(userHandlers);
 
 import userSettingHandlers from './userSettingHandlers';
 export const userSettings = reducerUtility.createDataTableReducer(userSettingHandlers);

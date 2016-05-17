@@ -7,7 +7,7 @@ if (__MOCK_API__) {
     var idSeed = 1024;
 }
 
-export function getUserListData() {
+export function listUsers() {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -80,4 +80,8 @@ export function editUserPwd(){
         endPoint: `/resetPassword`
     };
     return apiUtility.get(requestOptions);
+}
+
+export function getUserSystemPermissions(userId) {
+
 }

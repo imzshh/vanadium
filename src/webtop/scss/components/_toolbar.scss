@@ -1,0 +1,10 @@
+.v-toolbar {
+    margin-bottom: 16px;
+
+    .ant-btn + .ant-btn,
+    .ant-btn + .ant-btn-group,
+    .ant-btn-group + .ant-btn,
+    .ant-btn-group + .ant-btn-group {
+        margin-left: 8px;
+    }
+}
