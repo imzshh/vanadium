@@ -1,0 +1,22 @@
+.v-form-container {
+    max-width: 600px;
+}
+
+.v-form-container-lg {
+    max-width: 800px;
+}
+
+.v-form-group {
+    position: relative;
+    margin-bottom: 16px;
+
+    .v-form-group-title {
+        font-size: 18px;
+    }
+
+    .v-form-group-actions {
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
+}
