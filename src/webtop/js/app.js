@@ -21,6 +21,7 @@ import CorrelationReportPage from './pages/CorrelationReportPage';
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
+import DataExportingPage from './pages/DataExportingPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import HistogramPage from './pages/HistogramPage';
@@ -53,6 +54,7 @@ class Root extends Component {
                         <Route path="/cii" component={CiiPage}/>
                         <Route path="/correlation" component={CorrelationPage}/>
                         <Route path="/cpPp" component={CpPpPage}/>
+                        <Route path="/dataExporting" component={DataExportingPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/histogram" component={HistogramPage}/>
                         <Route path="/pareto" component={ParetoPage}/>

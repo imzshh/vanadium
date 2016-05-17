@@ -73,8 +73,13 @@ export function serializeToFormUrlencoded(obj) {
         }
 
         var value = obj[key];
-        if(value&&value.constructor === Date){
-            value = format(value);
+
+        if(typeUtility.isUndefined(value) || value === null){
+            continue;
+        }
+
+        if(value.constructor === Date){
+            value = formatDate(value);
         }
         result += encodeURIComponent(key) + '=' + encodeURIComponent(value);
     }
@@ -82,7 +87,7 @@ export function serializeToFormUrlencoded(obj) {
     return result;
 }
 
-function format(date){
+function formatDate(date){
     let obj = {
         y:date.getFullYear(),
         M:date.getMonth()+1<10 ? '0'+(date.getMonth()+1):date.getMonth()+1,
@@ -91,6 +96,6 @@ function format(date){
         m:date.getMinutes()<10 ? '0'+date.getMinutes():date.getMinutes(),
         s:date.getSeconds()<10 ? '0'+date.getSeconds():date.getSeconds()
     };
-    let dateString = obj.y + '/' + obj.M + '/' + obj.d + ' ' + obj.h + ':'+obj.m+':'+obj.s;
+    let dateString = obj.y + '-' + obj.M + '-' + obj.d + ' ' + obj.h + ':'+obj.m+':'+obj.s;
     return dateString;
 }
