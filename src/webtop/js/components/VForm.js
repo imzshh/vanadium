@@ -15,7 +15,7 @@ class BindableForm extends Component {
             <Form horizontal onSubmit={this.handleFormSubmit.bind(this)}>
                 {
                     items.map(item => {
-                        let {id, fieldName, itemLayout, fieldPropsMapper} = item;
+                        let {id, fieldName, itemLayout, controlPropsMapper, controlValueMapper} = item;
                         if (!itemLayout) {
                             itemLayout = layout;
                         }
@@ -23,32 +23,32 @@ class BindableForm extends Component {
                         let ControlType = item.controlType || Input;
 
                         let fieldValue;
-                        if (item.fieldValueMapper) {
-                            fieldValue = item.fieldValueMapper(data);
+                        if (item.controlValueMapper) {
+                            fieldValue = item.controlValueMapper(data);
                         } else {
                             fieldValue = objectUtility.getValue(data, id || fieldName);
                         }
 
-                        let fieldProps = {
+                        let controlProps = {
                             valuePropName: item.valuePropName,
                             trigger: item.trigger,
                             rules: item.rules,
                             initialValue: fieldValue,
                         };
 
-                        fieldProps = form.getFieldProps(item.id, fieldProps);
+                        controlProps = form.getFieldProps(item.id, controlProps);
 
-                        if (fieldPropsMapper) {
-                            fieldProps = fieldPropsMapper(fieldProps, data);
+                        if (controlPropsMapper) {
+                            controlProps = controlPropsMapper(controlProps, data);
                         }
 
                         if (item.controlChildren) {
-                            fieldProps.children = item.controlChildren;
+                            controlProps.children = item.controlChildren;
                         }
 
                         return (
                             <FormItem key={item.id} required={item.required} label={item.label} labelCol={{span: itemLayout.labelSpan}} wrapperCol={{span: itemLayout.wrapperSpan, offset: 1}}>
-                                <ControlType {...fieldProps}/>
+                                <ControlType {...controlProps}/>
                             </FormItem>
                         )
                     })

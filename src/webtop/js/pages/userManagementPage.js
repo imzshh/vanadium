@@ -30,17 +30,17 @@ class UserForm extends Component {
                 rules: [
                     { required: true, message: '登陆名称不能为空' }
                 ],
-                fieldPropsMapper: (fieldProps, data) => {
-                    fieldProps.disabled = !!objectUtility.getValue(data, 'id');
-                    return fieldProps;
+                controlPropsMapper: (controlProps, data) => {
+                    controlProps.disabled = !!objectUtility.getValue(data, 'id');
+                    return controlProps;
                 },
             },
             {
                 id: 'password',
                 label: lang.loginPassword,
-                fieldPropsMapper: (fieldProps, data) => {
-                    fieldProps.disabled = !!objectUtility.getValue(data, 'id');
-                    return fieldProps;
+                controlPropsMapper: (controlProps, data) => {
+                    controlProps.disabled = !!objectUtility.getValue(data, 'id');
+                    return controlProps;
                 },
             },
             {
@@ -64,10 +64,10 @@ class UserForm extends Component {
                 label: lang.department,
                 controlType: Select,
                 controlChildren: this.getDepartmentsSelectOptions(),
-                fieldPropsMapper: (fieldProps, data) => {
-                    fieldProps.value = fieldProps.value || '';
-                    fieldProps.initialValue = fieldProps.initialValue || '';
-                    return fieldProps;
+                controlPropsMapper: (controlProps, data) => {
+                    controlProps.value = controlProps.value || '';
+                    controlProps.initialValue = controlProps.initialValue || '';
+                    return controlProps;
                 }
             },
             {
@@ -76,7 +76,7 @@ class UserForm extends Component {
                 controlType: SystemFunctionTree,
                 valuePropName: 'selectedKeys',
                 trigger: 'onSelectedKeysChange',
-                fieldValueMapper: (data) => {
+                controlValueMapper: (data) => {
                     let permittedFunctionCodes = [];
                     const systemPermissions = objectUtility.getValue(data, 'systemPermissions');
                     if (systemPermissions) {
