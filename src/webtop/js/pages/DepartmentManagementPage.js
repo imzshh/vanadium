@@ -3,14 +3,12 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal} from 'antd';
+import {Button,Row,Col,Menu,message,Modal} from 'antd';
 import {addDepartment,editDepartment,delDepartment} from '../apis/departmentsApi';
 import VForm from '../components/VForm';
 
-const createForm = Form.create;
-const FormItem = Form.Item;
 const MenuItem = Menu.Item;
-const Panel = Collapse.Panel;
+const confirm = Modal.confirm;
 
 
 class DepartmentForm extends Component {
@@ -44,8 +42,7 @@ class DepartmentManagementPage extends Component{
         super(props);
         this.state = {
             department:{},
-            current:'',
-            delVisible:false
+            current:''
         }
     }
 
@@ -61,10 +58,6 @@ class DepartmentManagementPage extends Component{
                 <div className="v-toolbar">
                     <Button type="primary" onClick={this.addDepartment.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.deleteDepartment.bind(this)}>{lang.delete}</Button>
-                    <Modal title={lang.confirm} visible={this.state.delVisible}
-                           onOk={this.handlerDelSureClick.bind(this)} onCancel={this.handlerDelCancel.bind(this)}>
-                        <p>{lang.confirmDelUser}</p>
-                    </Modal>
                 </div>
                 <Row type="flex" justify="start">
                     <Col span='8'>
@@ -109,8 +102,14 @@ class DepartmentManagementPage extends Component{
     }
 
     deleteDepartment(){
-        this.setState({
-            delVisible: true
+        let self = this;
+        let {lang} = this.props;
+        confirm({
+            title: lang.confirmDeleteDepartment,
+            onOk() {
+                self.handlerDelSureClick();
+            },
+            onCancel() {}
         });
     }
 
@@ -121,27 +120,17 @@ class DepartmentManagementPage extends Component{
             delDepartment(departmentId).then(({response, body}) => {
                 message.success(lang.deletedSuccessfully);
                 this.setState({
-                    delVisible:false,
                     current:'',
                     department:{}
                 });
             }).then(() => {
                 this.props.departmentsListRequest();
             }).catch(err => {
-                this.setState({
-                    delVisible:false
-                });
                 this.props.setError(err);
             });
         }else{
             message.error(lang.selectDeleteDepartment);
         }
-    }
-
-    handlerDelCancel(){
-        this.setState({
-            delVisible:false
-        });
     }
 
     handlerSaveDepartmentForm(formData){
