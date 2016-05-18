@@ -39,6 +39,7 @@ class UserForm extends Component {
                 id: 'password',
                 label: lang.loginPassword,
                 controlPropsMapper: (controlProps, data) => {
+                    controlProps.type = 'password';
                     controlProps.disabled = !!objectUtility.getValue(data, 'id');
                     return controlProps;
                 },
