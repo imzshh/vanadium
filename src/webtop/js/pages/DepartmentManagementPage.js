@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal} from 'antd';
-import {listDepartments,addDepartment,editDepartment,delDepartment} from '../apis/departmentsApi';
+import {addDepartment,editDepartment,delDepartment} from '../apis/departmentsApi';
 import VForm from '../components/VForm';
 
 const createForm = Form.create;
