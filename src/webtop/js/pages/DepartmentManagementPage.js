@@ -3,77 +3,72 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal} from 'antd';
+import {Button,Row,Col,Menu,message,Modal} from 'antd';
 import {addDepartment,editDepartment,delDepartment} from '../apis/departmentsApi';
-const createForm = Form.create;
-const FormItem = Form.Item;
+import VForm from '../components/VForm';
+
 const MenuItem = Menu.Item;
-const Panel = Collapse.Panel;
+const confirm = Modal.confirm;
 
 
-class DepartmentManagementForm extends Component {
+class DepartmentForm extends Component {
+
+    render(){
+        let {lang,department} = this.props;
+        let items = [
+            {
+                id: 'code',
+                label: lang.departmentCode
+            },
+            {
+                id: 'name',
+                label: lang.departmentName
+            }
+        ];
+
+        let actions = [
+            <Button type="primary" htmlType="submit" key="save">{lang.save}</Button>
+        ];
+
+        return(
+            <VForm items={items} actions={actions} data={department} onSubmitData={this.props.onSubmitData}></VForm>
+        )
+    }
+}
+
+class DepartmentManagementPage extends Component{
 
     constructor(props){
         super(props);
         this.state = {
-            departmentCode:'',
-            departmentName:'',
-            departmentId:'',
-            current:'',
-            delVisible:false
+            department:{},
+            current:''
         }
     }
 
     render(){
-        let {lang,departmentsList} = this.props;
-
-        const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 16,offset:1 }
-        };
-        const marginTop = {
-            marginTop:'1em'
-        };
+        let {lang,departments} = this.props;
         const loopMenu = data => data.map((item) => {
             return <MenuItem key={item.code} id={item.id}>{item.name}</MenuItem>;
         });
 
-        return(
-            <div style={marginTop}>
+        return (
+            <div>
+                <div className="v-breadcrumb-bar">{lang.departmentManagement}</div>
+                <div className="v-toolbar">
+                    <Button type="primary" onClick={this.addDepartment.bind(this)}>{lang.add}</Button>
+                    <Button onClick={this.deleteDepartment.bind(this)}>{lang.delete}</Button>
+                </div>
                 <Row type="flex" justify="start">
-                    <Col span='2'>
-                        <Button type="primary" onClick={this.addDepartment.bind(this)}>{lang.add}</Button>
+                    <Col span='8'>
+                        <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
+                            {loopMenu(departments)}
+                        </Menu>
                     </Col>
-                    <Col span='2'>
-                        <Button type="primary" onClick={this.deleteDepartment.bind(this)}>{lang.delete}</Button>
-                        <Modal title={lang.confirm} visible={this.state.delVisible}
-                               onOk={this.handlerDelSureClick.bind(this)} onCancel={this.handlerDelCancel.bind(this)}>
-                            <p>{lang.confirmDelUser}</p>
-                        </Modal>
-                    </Col>
-                </Row>
-                <Row type="flex" justify="start" style={marginTop}>
-                    <Col span='3'>
-                        <Collapse defaultActiveKey={['1']}  >
-                            <Panel header={lang.departmentsList} key="1">
-                                <Menu selectedKeys={[this.state.current]} style={{width:300}} onClick={this.handlerSelect.bind(this)}>
-                                    {loopMenu(departmentsList)}
-                                </Menu>
-                            </Panel>
-                        </Collapse>
-                    </Col>
-                    <Col span='6'>
-                        <Form form={this.props.form} horizontal>
-                            <FormItem {...formItemLayout} label={lang.departmentCode}>
-                                <Input type="text" value={this.state.departmentCode} onChange={this.handleDeptnoChange.bind(this)}/>
-                            </FormItem>
-                            <FormItem {...formItemLayout} label={lang.departmentName}>
-                                <Input type="text" value={this.state.departmentName} onChange={this.handleNameChange.bind(this)}/>
-                            </FormItem>
-                            <Row style={marginTop} type="flex" justify="center">
-                                <Button type="primary" onClick={this.handlerSaveDepartmentForm.bind(this)}>{lang.save}</Button>
-                            </Row>
-                        </Form>
+                    <Col span='8'>
+                        <div className="v-form-container-sm">
+                            <DepartmentForm lang={lang} department={this.state.department} onSubmitData={this.handlerSaveDepartmentForm.bind(this)}/>
+                        </div>
                     </Col>
                 </Row>
             </div>
@@ -81,152 +76,106 @@ class DepartmentManagementForm extends Component {
     }
 
     componentWillMount(){
-        let {departmentsList} = this.props;
-        this.setState({
-            departmentCode:departmentsList[0].code,
-            departmentName:departmentsList[0].name,
-            departmentId:departmentsList[0].id,
-            current:departmentsList[0].code
-        });
+        let {departments} = this.props;
+        if (!departments || !departments.length) {
+            this.props.departmentsListRequest();
+        }
     }
+
     addDepartment(){
         this.setState({
-            departmentCode:'',
-            departmentName:'',
-            departmentId:''
+            department: {},
+            current: ''
         });
     }
 
     handlerSelect(e){
-        let {departmentsList} = this.props;
-        departmentsList.forEach((item) => {
+        let {departments} = this.props;
+        departments.forEach((item) => {
             if(e.key === item.code){
                 this.setState({
-                    departmentCode:item.code,
-                    departmentName:item.name,
-                    departmentId:item.id,
+                    department:item,
                     current:e.key
                 });
             }
         });
     }
-    handleDeptnoChange(e){
-        this.setState({
-            departmentCode: e.target.value
-        });
-    }
-    handleNameChange(e){
-        this.setState({
-            departmentName: e.target.value
-        });
-    }
+
     deleteDepartment(){
-        this.setState({
-            delVisible:true
-        });
-    }
-    handlerDelSureClick(){
-        let departmentId = this.state.departmentId;
-        if(departmentId){
-            delDepartment(departmentId).then(({response, body}) => {
-                message.success('删除成功');
-                this.setState({
-                    delVisible:false
-                });
-            }).then(() => {
-                this.props.departmentsListRequest();
-            }).then(() => {
-                let {departmentsList} = this.props;
-                this.setState({
-                    departmentCode:departmentsList[0].code,
-                    departmentName:departmentsList[0].name,
-                    current:departmentsList[0].code,
-                    departmentId:departmentsList[0].id
-                });
-            }).catch(err => {
-                this.setState({
-                    delVisible:false
-                });
-                this.props.setError(err);
-            });
-        }else{
-            message.error('请选取删除的部门');
-        }
-    }
-    handlerDelCancel(){
-        this.setState({
-            delVisible:false
+        let self = this;
+        let {lang} = this.props;
+        confirm({
+            title: lang.confirmDeleteDepartment,
+            onOk() {
+                self.handlerDelSureClick();
+            },
+            onCancel() {}
         });
     }
 
-    handlerSaveDepartmentForm(){
-        let departmentId = this.state.departmentId;
-        let departmentCode = this.state.departmentCode;
-        let departmentName = this.state.departmentName;
+    handlerDelSureClick(){
+        let {lang} = this.props;
+        let departmentId = this.state.department.id;
+        if(departmentId){
+            delDepartment(departmentId).then(({response, body}) => {
+                message.success(lang.deletedSuccessfully);
+                this.setState({
+                    current:'',
+                    department:{}
+                });
+            }).then(() => {
+                this.props.departmentsListRequest();
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }else{
+            message.error(lang.selectDeleteDepartment);
+        }
+    }
+
+    handlerSaveDepartmentForm(formData){
+        let {lang} = this.props;
+        let departmentId = this.state.department.id;
         let parentId = 0;
         let children = [];
         let department = {
             id:departmentId,
-            code:departmentCode,
-            name:departmentName,
+            code:formData.code,
+            name:formData.name,
             parentId:parentId,
             children:children
         };
         if(departmentId){
             editDepartment(department).then(({response, body}) => {
-                message.success('修改成功');
+                message.success(lang.editSuccessfully);
             }).then(() => {
                 this.props.departmentsListRequest();
             }).then(() => {
                 this.setState({
-                    current:departmentCode,
-                    departmentId:departmentId
+                    current:formData.code
                 });
             }).catch(err => {
-                message.error('修改失败');
                 this.props.setError(err);
             });
         }else{
             department = {
-                code:departmentCode,
-                name:departmentName,
+                code:formData.code,
+                name:formData.name,
                 parentId:parentId,
                 children:children
             };
             addDepartment(department).then(({response, body}) => {
-                message.success('添加成功');
+                message.success(lang.addSuccessfully);
             }).then(() => {
                 this.props.departmentsListRequest();
             }).then(() => {
                 this.setState({
-                    current:departmentCode
+                    current:formData.code
                 });
             }).catch(err => {
-                message.error('添加失败');
                 this.props.setError(err);
             });
         }
-    }
-}
-
-DepartmentManagementForm = createForm()(DepartmentManagementForm);
-
-class DepartmentManagementPage extends Component{
-    render(){
-        let {lang,departmentsList,setError} = this.props;
-        if(departmentsList.length==0){
-            return null;
-        }
-        return (
-            <div className="">
-                <h2>{lang.departmentManagement}</h2>
-                <DepartmentManagementForm lang={lang} setError={setError} departmentsListRequest={this.props.departmentsListRequest}  departmentsList={departmentsList}/>
-            </div>
-        )
-    }
-
-    componentWillMount(){
-        this.props.departmentsListRequest();
     }
 }
 
@@ -234,7 +183,7 @@ export default reduxUtility.connectComponent({
     component: DepartmentManagementPage,
     stateProps: [
         'lang',
-        'departmentsList'
+        'departments'
     ],
     actionProps: [
         'setError',

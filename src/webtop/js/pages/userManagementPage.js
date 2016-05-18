@@ -131,7 +131,7 @@ class UserManagementPage extends Component {
     }
 
     render(){
-        const {lang, users, departmentsList} = this.props;
+        const {lang, users, departments} = this.props;
         let inputDisable = this.state.inputDisable;
 
         let userData = {};
@@ -176,7 +176,7 @@ class UserManagementPage extends Component {
                     </Col>
                     <Col span='8'>
                         <div className="v-form-container-sm">
-                            <UserForm lang={lang} data={userData} departments={departmentsList} onSubmitData={this.handleUserFormSubmitData.bind(this)} />
+                            <UserForm lang={lang} data={userData} departments={departments} onSubmitData={this.handleUserFormSubmitData.bind(this)} />
                         </div>
                     </Col>
                 </Row>
@@ -386,7 +386,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'users',
-        'departmentsList'
+        'departments'
     ],
     actionProps: [
         'clearError',
