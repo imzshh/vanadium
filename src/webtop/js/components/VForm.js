@@ -76,7 +76,7 @@ class BindableForm extends Component {
     handleFormSubmit(e) {
         e.preventDefault();
         this.props.form.validateFields((errors, values) => {
-            this.props.onSubmitData && this.props.onSubmitData(values);
+            this.props.onSubmitData && this.props.onSubmitData(values, this.props.data);
         });
     }
 }

@@ -196,7 +196,7 @@ class UserManagementPage extends Component {
         }
     }
 
-    handleUserFormSubmitData(formData) {
+    handleUserFormSubmitData(formData, originData) {
         let userId = this.state.userId;
         let flag = this.state.inputDisable;
         let formOptions = {
