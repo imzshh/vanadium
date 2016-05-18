@@ -1,7 +1,20 @@
+let clearErrorTimer;
+
 export function setError(error) {
-    return {
-        type: 'setError',
-        error: error
+    return (dispatch) => {
+        dispatch({
+            type: 'setError',
+            error: error
+        });
+
+        if (clearErrorTimer) {
+            clearTimeout(clearErrorTimer);
+        }
+        clearErrorTimer = setTimeout(() => {
+            dispatch({
+                type: 'clearError'
+            });
+        }, 5000);
     };
 }
 
