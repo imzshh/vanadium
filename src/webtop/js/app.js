@@ -27,6 +27,7 @@ import EditPasswordPage from './pages/EditPasswordPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
+import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import QualificationRatePage from './pages/QualificationRatePage'
@@ -57,6 +58,7 @@ class Root extends Component {
                         <Route path="/dataExporting" component={DataExportingPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/histogram" component={HistogramPage}/>
+                        <Route path="/monitoringManagement" component={MonitoringManagementPage}/>
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
                         <Route path="/sampleManagement" component={SampleManagementPage}/>
