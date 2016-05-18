@@ -31,7 +31,7 @@ class DepartmentForm extends Component {
         ];
 
         return(
-            <VForm items={items} actions={actions} data={department} onSubmitData={this.props.onSubmitForm}></VForm>
+            <VForm items={items} actions={actions} data={department} onSubmitData={this.props.onSubmitData}></VForm>
         )
     }
 }
@@ -67,7 +67,7 @@ class DepartmentManagementPage extends Component{
                     </Col>
                     <Col span='8'>
                         <div className="v-form-container-sm">
-                            <DepartmentForm lang={lang} department={this.state.department} onSubmitForm={this.handlerSaveDepartmentForm.bind(this)}/>
+                            <DepartmentForm lang={lang} department={this.state.department} onSubmitData={this.handlerSaveDepartmentForm.bind(this)}/>
                         </div>
                     </Col>
                 </Row>
