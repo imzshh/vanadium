@@ -204,6 +204,7 @@ export default {
     selectCurrentDayData: '选择当前日期数据',
     selectCurrentMonthData: '选择日期当月的数据',
     selectCurrentWeekData: '选择日期当周的数据',
+    selectDeleteDepartment:'请选取要删除的部门?',
     selectFeatureFirst: '请先选择测点',
     selectLeftNode: '请先选择左侧节点',
     selectProductionTrend: '选择产品公差',

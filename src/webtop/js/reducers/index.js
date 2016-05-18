@@ -7,7 +7,7 @@ import cpPpReportsHandlers from './cpPpReportsHandlers';
 export const reportChartData = reducerUtility.createDataTableReducer(cpPpReportsHandlers);
 
 import departmentsHandlers from './departmentsHandlers';
-export const departmentsList = reducerUtility.createReducer([],departmentsHandlers);
+export const departments = reducerUtility.createReducer([],departmentsHandlers);
 
 import devicesHandlers from './devicesHandlers';
 export const devicesList = reducerUtility.createReducer([],devicesHandlers);
