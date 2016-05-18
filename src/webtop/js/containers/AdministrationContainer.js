@@ -63,8 +63,9 @@ class AdministrationContainer extends Component {
             return;
         }
 
-        if (error) {
+        if (error && error !== this._lastError) {
             message.error(error.message);
+            this._lastError = error;
         }
 
         if (!userSettings || !userSettings.count()) {
