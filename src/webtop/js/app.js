@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom';
 import {Provider} from 'react-redux';
 
 import {
+    hashHistory,
     IndexRoute,
     Redirect,
     Router,
@@ -49,7 +50,7 @@ class Root extends Component {
     render() {
         return (
             <Provider store={this.props.store}>
-                <Router>
+                <Router history={hashHistory}>
                     <Route path="/" component={WebtopApp}>
 
                         <Route path="/cii" component={CiiPage}/>
