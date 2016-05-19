@@ -38,15 +38,22 @@ class SampleManagementTable extends Component {
             dataIndex:'measuredPointsCount',
             width:50
         }];
+        let dataType = {
+            VectorAutomatic: lang.vectorAutomatic,
+            VectorManual: lang.vectorManual,
+            HaimaCmm: lang.haimaCmm,
+            SaicCmmRtf: lang.saicCmmRtf,
+            FawVwChengduDmo: lang.fawVwChengduDmo,
+            FawVwChengduGapFlush: lang.fawVwChengduGapFlush,
+            FawVwChengduCheckingFixture: lang.fawVwChengduCheckingFixture
+        };
         sampleList.forEach((item) => {
             let arry = item.measuredAt.split('T');
             let timeArray = arry[1].split('.');
             let time = timeArray[0];
             item.measuringTime = arry[0] + ' ' + time;
             item.key = item.id;
-            if(item.dataType == "VectorAutomatic"){
-                item.dataType = lang.vectorAutoExportFile;
-            }
+            item.dataType = dataType[item.dataType];
         });
 
         return(
