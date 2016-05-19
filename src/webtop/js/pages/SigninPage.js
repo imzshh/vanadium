@@ -80,15 +80,14 @@ class SigninPage extends Component {
                 return;
             }
             this.props.clearError();
-            this.context.history.pushState(null, "/dashboard")
+            this.context.router.push("/tendency")
         });
     }
 }
 
 SigninPage.contextTypes = {
-    history: PropTypes.object.isRequired
+    router: PropTypes.object.isRequired
 };
-
 
 export default reduxUtility.connectComponent({
     component: SigninPage,

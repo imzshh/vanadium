@@ -96,10 +96,6 @@ class QualificationRateReportPage extends Component {
     }
 }
 
-QualificationRateReportPage.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
 export default reduxUtility.connectComponent({
     component: QualificationRateReportPage,
     stateProps: [

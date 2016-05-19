@@ -40,9 +40,9 @@ class AdministrationContainer extends Component {
             this.props.loadAppInitialState();
         }
 
-        const {history} = this.context;
+        const {router} = this.context;
         if (!children) {
-            history.pushState(null, '/admin/users');
+            router.push('/admin/users');
         }
     }
 
@@ -52,14 +52,14 @@ class AdministrationContainer extends Component {
             return;
         }
 
-        const {history} = this.context;
+        const {router} = this.context;
         if (!children) {
-            history.pushState(null, '/admin/users');
+            router.push('/admin/users');
         }
 
         const {currentUser} = appState;
         if (!currentUser) {
-            history.pushState(null, '/signin');
+            router.push('/signin');
             return;
         }
 
@@ -75,7 +75,7 @@ class AdministrationContainer extends Component {
 }
 
 AdministrationContainer.contextTypes = {
-    history: PropTypes.object.isRequired
+    router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({

@@ -106,11 +106,6 @@ class EditPasswordPage extends Component {
     }
 }
 
-EditPasswordPage.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
-
 export default reduxUtility.connectComponent({
     component: EditPasswordPage,
     stateProps: [

@@ -276,10 +276,6 @@ class TendencyPage extends Component {
     }
 }
 
-TendencyPage.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
 export default reduxUtility.connectComponent({
     component: TendencyPage,
     stateProps: [

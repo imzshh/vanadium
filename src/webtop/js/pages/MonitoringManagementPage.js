@@ -1248,11 +1248,6 @@ class MonitoringManagementPage extends Component {
     }
 }
 
-MonitoringManagementPage.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
-
 export default reduxUtility.connectComponent({
     component: MonitoringManagementPage,
     stateProps: [

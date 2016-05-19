@@ -14,11 +14,6 @@ class DashboardPage extends Component {
   }
 }
 
-DashboardPage.contextTypes = {
-  history: PropTypes.object.isRequired
-};
-
-
 export default reduxUtility.connectComponent({
   component: DashboardPage,
   stateProps: [

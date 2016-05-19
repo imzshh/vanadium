@@ -17,10 +17,6 @@ class TopNav extends Component {
     }
 }
 
-TopNav.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
 export default reduxUtility.connectComponent({
     component: TopNav,
     stateProps: [

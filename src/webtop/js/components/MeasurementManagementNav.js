@@ -14,10 +14,6 @@ class MeasurementManagementNav extends Component {
     }
 }
 
-TopNav.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
 export default reduxUtility.connectComponent({
     component: MeasurementManagementNav,
     stateProps: [

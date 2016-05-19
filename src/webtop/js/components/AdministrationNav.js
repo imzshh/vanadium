@@ -23,10 +23,6 @@ class AdministrationNav extends Component {
     }
 }
 
-AdministrationNav.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
 export default reduxUtility.connectComponent({
     component: AdministrationNav,
     stateProps: [

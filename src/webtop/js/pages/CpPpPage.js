@@ -216,10 +216,6 @@ class CpPpPage extends Component {
     }
 }
 
-CpPpPage.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
 export default reduxUtility.connectComponent({
     component: CpPpPage,
     stateProps: [

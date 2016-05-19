@@ -72,10 +72,6 @@ class PartCatalogNav extends Component {
     }
 }
 
-PartCatalogNav.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
 export default reduxUtility.connectComponent({
     component: PartCatalogNav,
     stateProps: [

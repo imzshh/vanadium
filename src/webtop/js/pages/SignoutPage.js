@@ -39,12 +39,12 @@ class SignoutPage extends Component {
   componentDidMount() {
     const {currentUser} = this.props.appState;
     if (!currentUser) {
-      this.context.history.pushState(null, '/signin');
+      this.context.router.push('/signin');
       return;
     }
 
     this.props.signoutRequest(() => {
-      this.context.history.pushState(null, '/signin');
+      this.context.router.push('/signin');
     });
   }
 
@@ -56,7 +56,7 @@ class SignoutPage extends Component {
 }
 
 SignoutPage.contextTypes = {
-  history: PropTypes.object.isRequired
+  router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({

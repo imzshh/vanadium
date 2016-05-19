@@ -375,12 +375,6 @@ class UserManagementPage extends Component {
     }
 }
 
-
-UserManagementPage.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
-
 export default reduxUtility.connectComponent({
     component: UserManagementPage,
     stateProps: [

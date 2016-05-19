@@ -228,11 +228,6 @@ class ParetoPage extends Component {
     }
 }
 
-
-ParetoPage.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
 export default reduxUtility.connectComponent({
     component: ParetoPage,
     stateProps: [
