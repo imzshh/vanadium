@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import {Row,Col,Menu,Input,Button,Table,Checkbox,message,Modal} from 'antd';
+import * as reduxUtility from '../utilities/reduxUtility';
 const SubMenu = Menu.SubMenu;
 const MenuItemGroup = Menu.ItemGroup;
 
@@ -11,21 +12,25 @@ class SelectPointsForm extends Component {
     constructor(props){
         super(props);
         this.state = {
+            selectedRows:[],
             Visible:false,
             regionId:''
         }
     }
 
     render() {
-        let {lang,regions,features} = this.props;
+        let {lang} = this.props;
         let dataSource = [];
+        let model = this.getModel(this.props);
+        let features = [];
+        let regions = [];
+        if(model){
+            features = model.get('features');
+            regions = model.get('regions');
+        }
         if(features){
             dataSource = this.handlerGetPoint(this.state.regionId);
         }
-        const formItemLayout = {
-            labelCol: { span: 3 },
-            wrapperCol: { span: 16,offset:1 }
-        };
         let loopRegions = data => data.map((item) => {
             return <Menu.Item key={item.get('id')}>{item.get('name')}</Menu.Item>;
         });
@@ -33,22 +38,19 @@ class SelectPointsForm extends Component {
             title:lang.monitoringName,
             dataIndex:'name'
         }];
+        let self = this;
         const rowSelection = {
             onChange(selectedRowKeys, selectedRows) {
-                console.log(`selectedRowKeys: ${selectedRowKeys}`, 'selectedRows: ', selectedRows);
-            },
-            onSelect(record, selected, selectedRows) {
-                console.log(record, selected, selectedRows);
-            },
-            onSelectAll(selected, selectedRows, changeRows) {
-                console.log(selected, selectedRows, changeRows);
+                self.setState({
+                    selectedRows:selectedRows
+                });
             }
         };
         return(
             <Row>
-                <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerAddPoint.bind(this)}>{lang.addMonitoring}</Button>
+                <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerAddPoint.bind(this)}>{lang.pointSelect}</Button>
                 <Modal title={lang.pointSelect} visible={this.state.Visible} onOk={this.handlerSelectPointsOk.bind(this)}
-                       okText='选择' onCancel={this.handlerSelectPointsCancel.bind(this)}>
+                       okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
                     <Row type='flex' justify='start'>
                         <Col span='5'>
                             <Button onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
@@ -62,7 +64,7 @@ class SelectPointsForm extends Component {
                         </Col>
                         <Col span='10'>
                             <Row>
-                                <Col span='6'>{lang.query}</Col>
+                                <Col span='8'><Button>{lang.query}</Button></Col>
                                 <Col span='14'><Input type='text'/></Col>
                             </Row>
                         </Col>
@@ -73,6 +75,45 @@ class SelectPointsForm extends Component {
         )
     }
 
+    componentWillReceiveProps(nextProps) {
+        const {partCatalogCurrentNode} = nextProps.appState;
+        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+            return;
+        }
+        const {models, regions} = nextProps;
+        let modelId = null;
+        if (partCatalogCurrentNode.type === 'part') {
+            modelId = partCatalogCurrentNode.id;
+        } else if (partCatalogCurrentNode.type == 'region') {
+            const regionId = partCatalogCurrentNode.id;
+            const region = regions.getById(regionId);
+            modelId = region.get('modelId');
+        }
+        const model = models.getById(modelId);
+        const features = model.get('features');
+        if (!features) {
+            this.props.getModelDetailRequest({modelId});
+        }
+    }
+
+    getModel(props) {
+        const {partCatalogCurrentNode} = props.appState;
+        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+            return null;
+        }
+        const {models, regions} = props;
+        let modelId = null;
+        if (partCatalogCurrentNode.type === 'part') {
+            modelId = partCatalogCurrentNode.id;
+        } else if (partCatalogCurrentNode.type == 'region') {
+            const regionId = partCatalogCurrentNode.id;
+            const region = regions.getById(regionId);
+            modelId = region.get('modelId');
+        }
+        const model = models.getById(modelId);
+        return model;
+    }
+
     handlerGetAllPoint(){
         this.setState({
             regionId:''
@@ -80,7 +121,6 @@ class SelectPointsForm extends Component {
     }
 
     handlerSelectRegion(e){
-        console.log(e.key);
         this.setState({
             regionId:e.key
         });
@@ -141,6 +181,8 @@ class SelectPointsForm extends Component {
     }
 
     handlerSelectPointsOk(){
+        let selectedRows = this.state.selectedRows;
+        this.props.onSelectPoints(selectedRows);
         this.setState({
             Visible:false
         });
@@ -152,4 +194,17 @@ class SelectPointsForm extends Component {
         });
     }
 }
-module.exports = SelectPointsForm;
+export default reduxUtility.connectComponent({
+    component: SelectPointsForm,
+    stateProps: [
+        'lang',
+        'appState',
+        'features',
+        'models',
+        'regions'
+    ],
+    actionProps: [
+        'setError',
+        'getModelDetailRequest'
+    ]
+});
