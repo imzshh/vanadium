@@ -15,7 +15,7 @@ var WebpackDevServer = new WebpackDevServer(compiler, {
     contentBase: 'build/webtop/',
     // or: contentBase: "http://localhost/",
 
-    hot: false,
+    hot: true,
     // Enable special support for Hot Module Replacement
     // Page is no longer updated, but a "webpackHotUpdate" message is send to the content
     // Use "webpack/hot/dev-server" as additional module in your entry point
@@ -77,6 +77,10 @@ app.use('/upload', function (req, res) {
     proxy.web(req, res, {target: config.apiEndPoint + '/upload'});
 });
 
+app.get('/app/index.js', function (req, res) {
+    res.sendFile(path.join(__dirname, '../src/webtop/index.js'));
+});
+
 app.get('/app/*', function (req, res) {
     res.sendFile(path.join(__dirname, '../src/webtop/index.html'));
 });
@@ -85,7 +89,7 @@ app.get('/app', function (req, res) {
     res.redirect('/app/');
 });
 
-console.log("try to starting server at port #{port}");
+console.log("try to starting server at port " + port);
 var appServer = app.listen(port + 1, '0.0.0.0', function () {
     var address = appServer.address();
     var host = address.address;

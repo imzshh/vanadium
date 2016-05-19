@@ -50,7 +50,7 @@ class Root extends Component {
     render() {
         return (
             <Provider store={this.props.store}>
-                <Router history={hashHistory}>
+                <Router ref="router" history={hashHistory}>
                     <Route path="/" component={WebtopApp}>
 
                         <Route path="/cii" component={CiiPage}/>
@@ -88,6 +88,10 @@ class Root extends Component {
             </Provider>
         )
     }
+
+    componentDidMount() {
+        this.routerInstance = this.refs.router;
+    }
 }
 
 function run() {
@@ -98,8 +102,16 @@ function run() {
     const store = configureStore(initState || {});
     let rootInstance = ReactDOM.render(<Root store={store}/>, document.getElementById('app_container'));
 
-
     if (__DEV__) {
+        if (module.hot) {
+            require('react-hot-loader/Injection').RootInstanceProvider.injectProvider({
+                getRootInstances: function () {
+                    // Help React Hot Loader figure out the root component instances on the page:
+                    return [rootInstance.routerInstance];
+                }
+            });
+        }
+
         console.log("vanadium app started.")
     }
 }

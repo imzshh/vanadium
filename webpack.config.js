@@ -17,8 +17,8 @@ var definePlugin = new webpack.DefinePlugin({
 var entry;
 if (__DEV__) {
     entry = [
-        //'webpack-dev-server/client?http://localhost:8081',
-        //'webpack/hot/dev-server',
+        'webpack-dev-server/client?http://localhost:8080',
+        'webpack/hot/only-dev-server',
         'app.js'
     ];
 } else {
