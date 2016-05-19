@@ -12,7 +12,11 @@ export function listQueryMeasuredValuesResult(options){
         return new Promise((resolve) => {
             resolve({
                 body:{
-                    queryMeasuredValuesResult :[]
+                    queryMeasuredValuesResult :{
+                        samples: [],
+                        points: [],
+                        measuredValues: []
+                    }
                 }
             });
         });
