@@ -22,13 +22,19 @@ class ImportingFeedsForm extends Component {
             {
                 id: 'recursive',
                 label: lang.monitoringSubfolder,
-                controlType: Switch
+                controlType: Switch,
+                valuePropName: 'checked'
             },
             {
                 id: 'dataType',
                 label: lang.dataFormat,
                 controlType: Select,
-                controlChildren: this.getDataTypeSelectOptions()
+                controlChildren: this.getDataTypeSelectOptions(),
+                controlPropsMapper: (controlProps, data) => {
+                    controlProps.value = controlProps.value || '';
+                    controlProps.initialValue = controlProps.initialValue || '';
+                    return controlProps;
+                }
             },
             {
                 id: 'defaultCompanyCode',
@@ -67,19 +73,39 @@ class ImportingFeedsForm extends Component {
         ];
 
         return (
-            <VForm items={items} actions={actions} data={importFeed} onSubmitData={this.props.onSubmitForm}></VForm>
+            <VForm items={items} actions={actions} data={importFeed} onSubmitData={this.props.onSubmitData}></VForm>
         )
     }
 
     getDataTypeSelectOptions(){
         const {lang,importFeed} = this.props;
+        let obj = [{
+            key:'VectorAutomatic',
+            name:lang.vectorAutomatic
+        },{
+            key:'VectorManual',
+            name:lang.vectorManual
+        },{
+            key:'HaimaCmm',
+            name:lang.haimaCmm
+        },{
+            key:'SaicCmmRtf',
+            name:lang.saicCmmRtf
+        },{
+            key:'FawVwChengduDmo',
+            name:lang.fawVwChengduDmo
+        },{
+            key:'FawVwChengduGapFlush',
+            name:lang.fawVwChengduGapFlush
+        },{
+            key:'FawVwChengduCheckingFixture',
+            name:lang.fawVwChengduCheckingFixture
+        }];
         let options = [];
-        options.push(<Option key="" value={lang.vectorAutoExportFile}>{lang.vectorAutoExportFile}</Option>);
-        if(importFeed.dataType){
-            options = [];
-            let optHtml = <Option key='1' value={importFeed.dataType}>{importFeed.dataType}</Option>;
+        obj.forEach(item => {
+            let optHtml = <Option key={item.key} value={item.key}>{item.name}</Option>;
             options.push(optHtml);
-        }
+        });
         return options;
     }
 }
@@ -105,17 +131,17 @@ class ImportingFeedsPage extends Component{
             <div>
                 <div className="v-breadcrumb-bar">{lang.menuItemImportingFeeds}</div>
                 <div className='v-toolbar'>
-                    <Button type="primary" onClick={this.handlerAdd.bind(this)}>{lang.add}</Button>
-                    <Button onClick={this.handlerDelete.bind(this)}>{lang.delete}</Button>
+                    <Button type="primary" onClick={this.handleAdd.bind(this)}>{lang.add}</Button>
+                    <Button onClick={this.handleDelete.bind(this)}>{lang.delete}</Button>
                 </div>
                 <Row type="flex" justify="start">
                     <Col span='8'>
-                        <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
+                        <Menu selectedKeys={[this.state.current]} onClick={this.handleSelect.bind(this)}>
                             {loopMenu(importFeedList)}
                         </Menu>
                     </Col>
                     <Col span='8'>
-                        <ImportingFeedsForm lang={lang} importFeed={this.state.importFeed} onSubmitForm={this.handlerSaveForm.bind(this)}/>
+                        <ImportingFeedsForm lang={lang} importFeed={this.state.importFeed} onSubmitData={this.handleSaveForm.bind(this)}/>
                     </Col>
                 </Row>
             </div>
@@ -129,14 +155,14 @@ class ImportingFeedsPage extends Component{
         }
     }
 
-    handlerAdd(){
+    handleAdd(){
         this.setState({
             importFeed: {},
             current: ''
         });
     }
 
-    handlerSelect(e){
+    handleSelect(e){
         let {importFeedList} = this.props;
         importFeedList.forEach((item) => {
             if(e.key == item.id){
@@ -149,7 +175,7 @@ class ImportingFeedsPage extends Component{
         });
     }
 
-    handlerDelete(){
+    handleDelete(){
         let {lang} = this.props;
         confirm({
             title:lang.confirmDeleteImporting,
@@ -171,7 +197,7 @@ class ImportingFeedsPage extends Component{
         });
     }
 
-    handlerSaveForm(values){
+    handleSaveForm(values){
         let options = {
             importFeed:values
         };
