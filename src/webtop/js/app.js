@@ -119,3 +119,7 @@ function run() {
 const initState = {};
 run(initState);
 
+if (__DEV__) {
+    console.log('Installing immutable-devtools...');
+    require('immutablejs-devtools').install();
+}
