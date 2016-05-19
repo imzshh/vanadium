@@ -275,11 +275,6 @@ class UserManagementPage extends Component {
             current: '' + userId,
             inputDisable:true
         });
-
-        const user = this.props.users.getById(userId);
-        if (user && !user.get('systemPermissions')) {
-            this.props.getUserSystemPermissionsRequest(userId);
-        }
     }
 
     handlerDelClick(){
