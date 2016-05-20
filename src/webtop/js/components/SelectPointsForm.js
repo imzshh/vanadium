@@ -14,16 +14,16 @@ class SelectPointsForm extends Component {
         this.state = {
             selectedRows:[],
             Visible:false,
-            regionId:''
+            regionId:'',
+            featureValue: ''
         }
     }
 
     render() {
         let {lang} = this.props;
-        let dataSource = [];
+        let {featureValue} = this.state;
+        let dataSource = [],pageSize = 15,features = [],regions = [];
         let model = this.getModel(this.props);
-        let features = [];
-        let regions = [];
         if(model){
             features = model.get('features');
             regions = model.get('regions');
@@ -31,6 +31,16 @@ class SelectPointsForm extends Component {
         if(features){
             dataSource = this.handlerGetPoint(this.state.regionId);
         }
+        if(featureValue){
+            let data = [];
+            dataSource.forEach(item => {
+                if(item.name.indexOf(featureValue) != -1){
+                    data.push(item);
+                }
+            });
+            dataSource = data;
+        }
+
         let loopRegions = data => data.map((item) => {
             return <Menu.Item key={item.get('id')}>{item.get('name')}</Menu.Item>;
         });
@@ -38,10 +48,9 @@ class SelectPointsForm extends Component {
             title:lang.monitoringName,
             dataIndex:'name'
         }];
-        let self = this;
         const rowSelection = {
-            onChange(selectedRowKeys, selectedRows) {
-                self.setState({
+            onChange:(selectedRowKeys, selectedRows) => {
+                this.setState({
                     selectedRows:selectedRows
                 });
             }
@@ -64,12 +73,12 @@ class SelectPointsForm extends Component {
                         </Col>
                         <Col span='10'>
                             <Row>
-                                <Col span='8'><Button>{lang.query}</Button></Col>
-                                <Col span='14'><Input type='text'/></Col>
+                                <Col span='8'>{lang.query}</Col>
+                                <Col span='14'><Input type='text' value={this.state.featureValue} onChange={this.handeChangeValue.bind(this)}/></Col>
                             </Row>
                         </Col>
                     </Row>
-                    <Table useFixedHeader rowSelection={rowSelection} columns={columns} dataSource={dataSource}/>
+                    <Table rowSelection={rowSelection} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}  columns={columns} dataSource={dataSource}/>
                 </Modal>
             </Row>
         )
@@ -112,6 +121,12 @@ class SelectPointsForm extends Component {
         }
         const model = models.getById(modelId);
         return model;
+    }
+
+    handeChangeValue(e){
+        this.setState({
+            featureValue:e.target.value
+        });
     }
 
     handlerGetAllPoint(){

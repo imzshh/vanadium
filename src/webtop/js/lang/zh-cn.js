@@ -179,6 +179,7 @@ export default {
     queryCondtionBySample: '样本查询条件',
     queryPeriod: '按时间查询',
     range: '极差',
+    recoverSuccessfully:'恢复成功',
     recovery:'恢复',
     refresh: '刷新',
     region:'区域',
