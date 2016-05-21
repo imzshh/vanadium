@@ -139,7 +139,8 @@ class MonitoringManagementPage extends Component {
         }
     }
     render(){
-        let {lang} = this.props;
+        let {lang,devicesList} = this.props;
+        console.log(devicesList);
         let {partId,regionId,feature} = this.state;
         let model = this.getModel(this.props);
         let features = [];
@@ -270,7 +271,8 @@ class MonitoringManagementPage extends Component {
     }
 
     handlerRelevantDeviceClick(){
-
+        let {feature} = this.state;
+        this.props.devicesListRequest(feature.key);
     }
 }
 
