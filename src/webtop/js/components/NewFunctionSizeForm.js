@@ -14,13 +14,6 @@ const Panel = Collapse.Panel;
 
 class NewFunctionSizeForm extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            addVisible:false
-        }
-    }
-
     render(){
         let {lang} = this.props;
         const { getFieldProps } = this.props.form;
@@ -75,100 +68,91 @@ class NewFunctionSizeForm extends Component {
             initialValue:''
         });
         return(
-            <Row>
-                <Button type="primary" onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
-                <Modal title={lang.newFunctionSize} visible={this.state.addVisible}
-                       onOk={this.handlerNewFunctionSizeOk.bind(this)} onCancel={this.handlerNewFunctionSizCancel.bind(this)}>
-                    <Form form={this.props.form} horizontal>
-                        <Collapse defaultActiveKey={['1','2','3']}  >
-                            <Panel header={lang.basicInfo} key="1" >
-                                <FormItem {...formItemLayout} label={lang.monitoringName}>
-                                    <Input type="text" {...name}/>
-                                </FormItem>
-                                <FormItem {...formItemLayout} label={lang.formula}>
-                                    <Col span='21'>
-                                        <Input type="textarea" disabled={true}/>
-                                    </Col>
-                                    <Col span='2' offset='1'>
-                                        <Button type="primary" style={{height:'2em'}} onClick={this.handlerEditEquation.bind(this)}>{lang.edit}</Button>
-                                    </Col>
-                                </FormItem>
-                            </Panel>
-                            <Panel header={lang.productionTrendSet} key="2">
-                                <Row>
-                                    <Col span='12'>
-                                        <FormItem {...formNumLayout} label={lang.trendUpperLimit}>
-                                            <Input type="number" {...trendUpper}/>
-                                        </FormItem>
-                                        <FormItem {...formNumLayout} label={lang.specUpperLimit}>
-                                            <Input type="number" {...specUpper}/>
-                                        </FormItem>
-                                        <FormItem {...formNumLayout} label={lang.rejectUpperLimit}>
-                                            <Input type="number" {...rejectUpper}/>
-                                        </FormItem>
-                                    </Col>
-                                    <Col span='12'>
-                                        <FormItem {...formNumLayout} label={lang.trendLowerLimit}>
-                                            <Input type="number" {...trendLower}/>
-                                        </FormItem>
-                                        <FormItem {...formNumLayout} label={lang.specLowerLimit}>
-                                            <Input type="number" {...specLower}/>
-                                        </FormItem>
-                                        <FormItem {...formNumLayout} label={lang.rejectLowerLimit}>
-                                            <Input type="number" {...rejectLower}/>
-                                        </FormItem>
-                                    </Col>
-                                </Row>
-                            </Panel>
-                            <Panel header={lang.technologyTrendSet} key="3">
-                                <Row>
-                                    <Col span='12'>
-                                        <FormItem {...formNumLayout} label={lang.cpUpperLimit}>
-                                            <Input type="number" {...cpUpper}/>
-                                        </FormItem>
-                                        <FormItem {...formNumLayout} label={lang.cpkUpperLimit}>
-                                            <Input type="number" {...cpkUpper}/>
-                                        </FormItem>
-                                        <FormItem {...formNumLayout} label={lang.sixUpperLimit}>
-                                            <Input type="number" {...sixSigmaUpper}/>
-                                        </FormItem>
-                                    </Col>
-                                    <Col span='12'>
-                                        <FormItem {...formNumLayout} label={lang.cpLowerLimit}>
-                                            <Input type="number" {...cpLower}/>
-                                        </FormItem>
-                                        <FormItem {...formNumLayout} label={lang.cpkLowerLimit}>
-                                            <Input type="number" {...cpkLower}/>
-                                        </FormItem>
-                                        <FormItem {...formNumLayout} label={lang.sixLowerLimit}>
-                                            <Input type="number" {...sixSigmaLower}/>
-                                        </FormItem>
-                                    </Col>
-                                </Row>
-                            </Panel>
-                        </Collapse>
-                        <Row style={{marginTop:'1em'}}>
-                            <FormItem {...formItemLayout} label={lang.monitoringLevel}>
-                                <Select  />
+            <Modal title={lang.newFunctionSize} visible={this.props.addVisible}
+                   onOk={this.handlerNewFunctionSizeOk.bind(this)} onCancel={this.handlerNewFunctionSizCancel.bind(this)}>
+                <Form form={this.props.form} horizontal>
+                    <Collapse defaultActiveKey={['1','2','3']}  >
+                        <Panel header={lang.basicInfo} key="1" >
+                            <FormItem {...formItemLayout} label={lang.monitoringName}>
+                                <Input type="text" {...name}/>
                             </FormItem>
-                            <FormItem {...formItemLayout} label={lang.description}>
-                                <Input type="text" {...description}/>
+                            <FormItem {...formItemLayout} label={lang.formula}>
+                                <Col span='21'>
+                                    <Input type="textarea" disabled={true}/>
+                                </Col>
+                                <Col span='2' offset='1'>
+                                    <Button type="primary" style={{height:'2em'}} onClick={this.handlerEditEquation.bind(this)}>{lang.edit}</Button>
+                                </Col>
                             </FormItem>
-                        </Row>
-                    </Form>
-                </Modal>
-            </Row>
+                        </Panel>
+                        <Panel header={lang.productionTrendSet} key="2">
+                            <Row>
+                                <Col span='12'>
+                                    <FormItem {...formNumLayout} label={lang.trendUpperLimit}>
+                                        <Input type="number" {...trendUpper}/>
+                                    </FormItem>
+                                    <FormItem {...formNumLayout} label={lang.specUpperLimit}>
+                                        <Input type="number" {...specUpper}/>
+                                    </FormItem>
+                                    <FormItem {...formNumLayout} label={lang.rejectUpperLimit}>
+                                        <Input type="number" {...rejectUpper}/>
+                                    </FormItem>
+                                </Col>
+                                <Col span='12'>
+                                    <FormItem {...formNumLayout} label={lang.trendLowerLimit}>
+                                        <Input type="number" {...trendLower}/>
+                                    </FormItem>
+                                    <FormItem {...formNumLayout} label={lang.specLowerLimit}>
+                                        <Input type="number" {...specLower}/>
+                                    </FormItem>
+                                    <FormItem {...formNumLayout} label={lang.rejectLowerLimit}>
+                                        <Input type="number" {...rejectLower}/>
+                                    </FormItem>
+                                </Col>
+                            </Row>
+                        </Panel>
+                        <Panel header={lang.technologyTrendSet} key="3">
+                            <Row>
+                                <Col span='12'>
+                                    <FormItem {...formNumLayout} label={lang.cpUpperLimit}>
+                                        <Input type="number" {...cpUpper}/>
+                                    </FormItem>
+                                    <FormItem {...formNumLayout} label={lang.cpkUpperLimit}>
+                                        <Input type="number" {...cpkUpper}/>
+                                    </FormItem>
+                                    <FormItem {...formNumLayout} label={lang.sixUpperLimit}>
+                                        <Input type="number" {...sixSigmaUpper}/>
+                                    </FormItem>
+                                </Col>
+                                <Col span='12'>
+                                    <FormItem {...formNumLayout} label={lang.cpLowerLimit}>
+                                        <Input type="number" {...cpLower}/>
+                                    </FormItem>
+                                    <FormItem {...formNumLayout} label={lang.cpkLowerLimit}>
+                                        <Input type="number" {...cpkLower}/>
+                                    </FormItem>
+                                    <FormItem {...formNumLayout} label={lang.sixLowerLimit}>
+                                        <Input type="number" {...sixSigmaLower}/>
+                                    </FormItem>
+                                </Col>
+                            </Row>
+                        </Panel>
+                    </Collapse>
+                    <Row style={{marginTop:'1em'}}>
+                        <FormItem {...formItemLayout} label={lang.monitoringLevel}>
+                            <Select  />
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.description}>
+                            <Input type="text" {...description}/>
+                        </FormItem>
+                    </Row>
+                </Form>
+            </Modal>
         )
     }
 
     handlerEditEquation(){
 
-    }
-
-    handlerNewFunctionSizeClick(){
-        this.setState({
-            addVisible:true
-        });
     }
 
     handlerSubmit(obj){
@@ -249,11 +233,9 @@ class NewFunctionSizeForm extends Component {
         };
         addMonitoring(options).then(({response,body}) => {
             message.success(lang.addSuccessfully);
-            this.props.onSuccess(true);
+            this.props.onDisplay(false);
         }).then(() => {
-            this.setState({
-                addVisible:false
-            });
+            this.props.getModelDetailRequest({modelId:partId});
         }).catch(err =>{
             this.props.setError(err);
         });
@@ -266,9 +248,7 @@ class NewFunctionSizeForm extends Component {
     }
 
     handlerNewFunctionSizCancel(){
-        this.setState({
-            addVisible:false
-        });
+        this.props.onDisplay(false);
     }
 }
 
@@ -280,6 +260,7 @@ export default reduxUtility.connectComponent({
         'lang'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'getModelDetailRequest'
     ]
 });

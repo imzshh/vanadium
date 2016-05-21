@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Input,message,Table,Modal} from 'antd';
 import {deleteMonitoring} from '../apis/monitoringManagementApi';
 import {mvDevice,addDevice} from '../apis/devicesApi';
+import {listDeletedFeatures} from '../apis/modelApi';
 
 import MonitoringManagementTable from '../components/MonitoringManagementTable';
 import DeletedMonitoringTable from '../components/DeletedMonitoringTable';
@@ -90,29 +91,20 @@ class LeadMonitoringMessageTable extends Component {
             monitoringDescription:'6589'
         }];
         return(
-            <Row>
-                <Button onClick={this.handlerLeadMonitoringMessageClick.bind(this)}>{lang.leadMonitoringMessage}</Button>
-                <Modal title={lang.leadMonitoringMessage} visible={this.state.leadMonitoringMessageVisible} width='100em' okText={lang.lead}
-                       cancel={lang.cancel} onOk={this.handlerLeadMonitoringMessageOk.bind(this)} onCancel={this.handlerLeadMonitoringMessageCancel.bind(this)}>
-                    <Row>
-                        <Col span='2'>1.{lang.chooseLeadFile}</Col>
-                        <Col span='16'>
-                            <Input type='file'/>
-                        </Col>
-                    </Row>
-                    <Row style={{marginTop:'1em'}}>
-                        <Row>2.{lang.leadMessagePreview}</Row>
-                        <Table dataSource={dataSource} columns={columns} size='middle' pagination={false} bordered/>
-                    </Row>
-                </Modal>
-            </Row>
+            <Modal title={lang.leadMonitoringMessage} visible={this.state.leadMonitoringMessageVisible} width='100em' okText={lang.lead}
+                   cancel={lang.cancel} onOk={this.handlerLeadMonitoringMessageOk.bind(this)} onCancel={this.handlerLeadMonitoringMessageCancel.bind(this)}>
+                <Row>
+                    <Col span='2'>1.{lang.chooseLeadFile}</Col>
+                    <Col span='16'>
+                        <Input type='file'/>
+                    </Col>
+                </Row>
+                <Row style={{marginTop:'1em'}}>
+                    <Row>2.{lang.leadMessagePreview}</Row>
+                    <Table dataSource={dataSource} columns={columns} size='middle' pagination={false} bordered/>
+                </Row>
+            </Modal>
         )
-    }
-
-    handlerLeadMonitoringMessageClick(){
-        this.setState({
-            leadMonitoringMessageVisible:true
-        });
     }
 
     handlerLeadMonitoringMessageOk(){
@@ -135,13 +127,17 @@ class MonitoringManagementPage extends Component {
         this.state = {
             partId:'',
             regionId:'',
+            deletedFeatures:[],
+            addVisible:false,
+            editVisible:false,
+            regionVisible:false,
+            DeletedMonitoringVisible:false,
             feature: {}
         }
     }
     render(){
-        let {lang,devicesList} = this.props;
-        console.log(devicesList);
-        let {partId,regionId,feature} = this.state;
+        let {lang} = this.props;
+        let {partId,regionId,feature,addVisible,editVisible,regionVisible,DeletedMonitoringVisible,deletedFeatures} = this.state;
         let model = this.getModel(this.props);
         let features = [];
         let regions = [];
@@ -152,32 +148,22 @@ class MonitoringManagementPage extends Component {
         return (
             <div>
                 <div className="v-breadcrumb-bar">{lang.monitoringManagement}</div>
-                <Row type='flex' className="v-toolbar">
-                    <Col>
-                        <NewFunctionSizeForm partId={partId} onSuccess={this.handleAddFeatureSuccess.bind(this)}/>
-                    </Col>
-                    <Col offset='1'>
-                        <EditFunctionSizeForm partId={partId} feature={feature} onSuccess={this.handleEditFeatureSuccess.bind(this)}/>
-                    </Col>
-                    <Col offset='1'>
-                        <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
-                    </Col>
-                    <Col offset='1'>
-                        <RegionManagementForm partId={partId} features={features} regions={regions}/>
-                    </Col>
-                    <Col offset='1'>
-                        <DeletedMonitoringTable partId={partId}/>
-                    </Col>
-                    <Col offset='1'>
-                        <LeadMonitoringMessageTable lang={lang}/>
-                    </Col>
-                    <Col offset='1'>
-                        <Button onClick={this.handlerExportMonitoringMessageClick.bind(this)}>{lang.exportMonitoringMessage}</Button>
-                    </Col>
-                    <Col offset='1'>
-                        <Button onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
-                    </Col>
-                </Row>
+                <div className="v-toolbar">
+                    <Button type="primary" onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
+                    <Button onClick={this.handlerEditFeatureClick.bind(this)}>{lang.edit}</Button>
+                    <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
+                    <Button onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
+                    <Button onClick={this.handleDeletedMonitoringClick.bind(this)}>{lang.didDeleteMonitoring}</Button>
+                    <Button>{lang.leadMonitoringMessage}</Button>
+                    <Button onClick={this.handlerExportMonitoringMessageClick.bind(this)}>{lang.exportMonitoringMessage}</Button>
+                    <Button onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
+
+                    <NewFunctionSizeForm partId={partId} addVisible={addVisible} onDisplay={this.handleDisplayAddFeatureModal.bind(this)}/>
+                    <EditFunctionSizeForm partId={partId} editVisible={editVisible} feature={feature} onDisplay={this.handleDisplayEditFeatureModal.bind(this)}/>
+                    <RegionManagementForm partId={partId} regionVisible={regionVisible} features={features} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
+                    <DeletedMonitoringTable partId={partId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} features={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
+                    <LeadMonitoringMessageTable lang={lang}/>
+                </div>
                 <MonitoringManagementTable onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={regionId} features={features} regions={regions}/>
             </div>
         )
@@ -226,20 +212,6 @@ class MonitoringManagementPage extends Component {
         }
     }
 
-    handleAddFeatureSuccess(flag){
-        if(flag){
-            let {partId} = this.state;
-            this.props.getModelDetailRequest({modelId:partId});
-        }
-    }
-
-    handleEditFeatureSuccess(flag){
-        if(flag){
-            let {partId} = this.state;
-            this.props.getModelDetailRequest({modelId:partId});
-        }
-    }
-
     handleGetFeature(feature){
         this.setState({
             feature:feature
@@ -271,15 +243,68 @@ class MonitoringManagementPage extends Component {
     }
 
     handlerRelevantDeviceClick(){
+
+    }
+
+    handlerNewFunctionSizeClick(){
+        this.setState({
+            addVisible:true
+        });
+    }
+
+    handleDisplayAddFeatureModal(visible){
+        this.setState({
+            addVisible:visible
+        });
+    }
+
+    handlerEditFeatureClick(){
         let {feature} = this.state;
-        this.props.devicesListRequest(feature.key);
+        if(feature.key){
+            this.setState({
+                editVisible:true
+            });
+        }
+    }
+
+    handleDisplayEditFeatureModal(visible){
+        this.setState({
+            editVisible:visible
+        });
+    }
+
+    handlerRegionManagementClick(){
+        this.setState({
+            regionVisible:true
+        });
+    }
+
+    handleDisplayRegionModal(visible){
+        this.setState({
+            regionVisible:visible
+        });
+    }
+
+    handleDeletedMonitoringClick(){
+        let {partId} = this.state;
+        if(partId){
+            listDeletedFeatures(partId).then(({response,body}) => {
+                this.setState({
+                    deletedFeatures:body.features,
+                    DeletedMonitoringVisible:true
+                });
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }
+    }
+
+    handleDisplayDeletedMonitoringModal(visible){
+        this.setState({
+            DeletedMonitoringVisible:visible
+        });
     }
 }
-
-MonitoringManagementPage.contextTypes = {
-    history: PropTypes.object.isRequired
-};
-
 
 export default reduxUtility.connectComponent({
     component: MonitoringManagementPage,
