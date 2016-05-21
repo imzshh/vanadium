@@ -24,7 +24,7 @@ export function listRegions(partId) {
     return apiUtility.get(requestOptions);
 }
 
-export function editRegion(regionId,options) {
+export function editRegion(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -35,7 +35,7 @@ export function editRegion(regionId,options) {
         });
     }
     var requestOptions = {
-        endPoint: `/regions/${regionId}`,
+        endPoint: `/regions/${options.regionId}`,
         body:options
     };
     return apiUtility.post(requestOptions);
