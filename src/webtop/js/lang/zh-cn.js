@@ -32,6 +32,7 @@ export default {
     confirmPassword: '确认密码',
     code:'车身号',
     confirmDeleteDepartment:'确认要删除此部门吗？',
+    confirmDeleteImporting:'确认要删除此监控吗？',
     confirmDeleteRegion:'确认要删除此区域吗？',
     confirmDeleteSample:'确认要删除此样本吗？',
     cpLowerLimit:'CP下限',
