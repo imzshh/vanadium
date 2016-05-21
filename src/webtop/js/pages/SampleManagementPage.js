@@ -3,78 +3,11 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
-import {listSamples} from '../apis/sampleManagementApi';
+import {Button,Row,Col,message,Modal,Table,Checkbox,Pagination } from 'antd';
+import {listSamples,deleteSample} from '../apis/sampleManagementApi';
+import QuerySamples from '../components/QuerySamples';
 
-const createForm = Form.create;
-const FormItem = Form.Item;
-const InputGroup = Input.Group;
-
-class SampleManagementForm extends Component {
-
-    render(){
-        let {lang} = this.props;
-        const { getFieldProps } = this.props.form;
-        const formItemLayout = {
-            labelCol: { span: 1 },
-            wrapperCol: { span: 21,offset:1}
-        };
-
-        return(
-            <Form form={this.props.form} horizontal onSubmit={this.handlerSubmit.bind(this)} style={{margin:'1em'}}>
-                <Row type='flex' justify='start'>
-                    <Col span='5'>
-                        <FormItem {...formItemLayout} label={lang.from} inline>
-                             <DatePicker showTime {...getFieldProps('startDate')} format="yyyy/MM/dd HH:mm:ss" disabled={!this.props.dateDisabled}/>
-                        </FormItem>
-                        <FormItem {...formItemLayout} label={lang.goTo}>
-                             <DatePicker showTime {...getFieldProps('endDate')} format="yyyy/MM/dd HH:mm:ss" disabled={!this.props.dateDisabled}/>
-                        </FormItem>
-                    </Col>
-                    <Col span='5'>
-                        <FormItem wrapperCol={{span: 16}}>
-                            <Input type="text" {...getFieldProps('codes',{initialValue:''})} disabled={!this.props.carBodyCodeDisabled}/>
-                        </FormItem>
-                    </Col>
-                    <Col span='5'>
-                        <FormItem  labelCol={{span:2}} wrapperCol= {{span: 16}} label={lang.nearest}>
-                            <Col span='10'>
-                                <InputNumber {...getFieldProps('limit',{initialValue:50})} disabled={!this.props.sampleValueDisabled}/>
-                            </Col>
-                            <Col span='6'>
-                                {lang.samplesEnd}
-                            </Col>
-                        </FormItem>
-                    </Col>
-                    <Col span='2'>
-                        <Button type="primary" htmlType="submit">{lang.query}</Button>
-                    </Col>
-                </Row>
-            </Form>
-        )
-    }
-
-    handlerSubmit(event){
-        event.preventDefault();
-        this.props.form.validateFields((errors, values) => {
-            this.handlerGetSamples(values);
-        });
-    }
-
-    handlerGetSamples(obj){
-        let options = {
-            measuredAtFrom: obj.startDate,
-            measuredAtTo: obj.endDate,
-            limit: obj.limit,
-            codes: obj.codes,
-            pageNum: 1,
-            pageSize: 50
-        };
-        this.props.onClick(options);
-    }
-}
-
-SampleManagementForm = createForm()(SampleManagementForm);
+const confirm = Modal.confirm;
 
 class SampleManagementTable extends Component {
     render(){
@@ -83,52 +16,49 @@ class SampleManagementTable extends Component {
             title:lang.measuringTime,
             key:'measuringTime',
             dataIndex:'measuringTime',
-            width:100
+            width:80
         },{
             title:lang.sampleCode,
             key:'code',
             dataIndex:'code',
-            width:80
+            width:50
         },{
             title:lang.samplesType,
             key:'dataType',
             dataIndex:'dataType',
-            width:90
-        },{
-            title:lang.weeklyCount,
-            key:'weeklyCount',
-            dataIndex:'weeklyCount',
-            width:80
+            width:50
         },{
             title:lang.allMonitoringCount,
             key:'expectedPointsCount',
             dataIndex:'expectedPointsCount',
-            width:80
+            width:50
         },{
             title:lang.actualMonitoringPointsCount,
             key:'measuredPointsCount',
             dataIndex:'measuredPointsCount',
-            width:80
+            width:50
         }];
+        let dataType = {
+            VectorAutomatic: lang.vectorAutomatic,
+            VectorManual: lang.vectorManual,
+            HaimaCmm: lang.haimaCmm,
+            SaicCmmRtf: lang.saicCmmRtf,
+            FawVwChengduDmo: lang.fawVwChengduDmo,
+            FawVwChengduGapFlush: lang.fawVwChengduGapFlush,
+            FawVwChengduCheckingFixture: lang.fawVwChengduCheckingFixture
+        };
         sampleList.forEach((item) => {
             let arry = item.measuredAt.split('T');
             let timeArray = arry[1].split('.');
             let time = timeArray[0];
             item.measuringTime = arry[0] + ' ' + time;
             item.key = item.id;
+            item.dataType = dataType[item.dataType];
         });
 
         return(
-            <Row style={{width:'90em'}}>
-                <Table dataSource={sampleList} onChange={this.handlerChange.bind(this)} useFixedHeader pagination={{ pageSize: 50 }} size='middle' columns={columns} bordered/>
-            </Row>
+            <Table dataSource={sampleList} pagination={false} onRowClick={this.props.onSelectRowKey} useFixedHeader  size='middle' columns={columns} bordered/>
         )
-    }
-
-    handlerChange(pagination, filters, sorter){
-        console.log(pagination);
-        console.log(filters);
-        console.log(sorter);
     }
 }
 
@@ -140,39 +70,45 @@ class SampleManagementPage extends Component {
             carBodyCodeChecked:false,
             sampleChecked:true,
             partId:'',
+            queryData:'',
+            sampleId:'',
             pageNum:1,
             pageSize:50,
-            totalCount:'',
+            totalCount:0,
             sampleList:[]
         }
     }
 
     render(){
         let {lang} = this.props;
-
+        let {measuringDateChecked,carBodyCodeChecked,sampleChecked,sampleList,pageSize,pageNum,totalCount} = this.state;
         return (
             <div className="" style={{marginTop:'1em'}}>
-                <h2>{lang.sampleManagement}</h2>
+                <div className="v-breadcrumb-bar">{lang.sampleManagement}</div>
+                <div className="v-toolbar">
+                    <Button type="primary"  onClick={this.handleDeleteSample.bind(this)}>{lang.delete}</Button>
+                </div>
                 <Row type='flex' justify='start' style={{margin:'1em'}}>
                     <Col span='5'>
                         <label className="ant-checkbox-inline">
-                            <Checkbox defaultChecked={this.state.measuringDateChecked} onChange={this.handlerMeasuringDateChange.bind(this)}/>{lang.measuringTime}
+                            <Checkbox defaultChecked={measuringDateChecked} onChange={this.handleMeasuringDateChange.bind(this)}/>{lang.measuringTime}
                         </label>
                     </Col>
                     <Col span='5'>
                         <label className="ant-checkbox-inline">
-                            <Checkbox defaultChecked={this.state.carBodyCodeChecked} onChange={this.handlerCarBodyCodeChange.bind(this)}/>{lang.carBodyCode}
+                            <Checkbox defaultChecked={carBodyCodeChecked} onChange={this.handleCarBodyCodeChange.bind(this)}/>{lang.carBodyCode}
                         </label>
                     </Col>
                     <Col span='5'>
                         <label className="ant-checkbox-inline">
-                            <Checkbox defaultChecked={this.state.sampleChecked} onChange={this.handlerSampleChange.bind(this)}/>{lang.sampleValue}
+                            <Checkbox defaultChecked={sampleChecked} onChange={this.handleSampleChange.bind(this)}/>{lang.sampleValue}
                         </label>
                     </Col>
                 </Row>
-                <SampleManagementForm lang={lang} dateDisabled={this.state.measuringDateChecked} sampleValueDisabled={this.state.sampleChecked}
-                                      carBodyCodeDisabled={this.state.carBodyCodeChecked} onClick={this.handlerClick.bind(this)}/>
-                <SampleManagementTable lang={lang} sampleList={this.state.sampleList}/>
+                <QuerySamples lang={lang} dateDisabled={measuringDateChecked} sampleValueDisabled={sampleChecked}
+                                      carBodyCodeDisabled={carBodyCodeChecked} onQuery={this.handleClick.bind(this)}/>
+                <SampleManagementTable lang={lang} sampleList={sampleList} onSelectRowKey={this.handleSelectSample.bind(this)}/>
+                <Pagination pageSize={pageSize} current={pageNum} total={totalCount} onChange={this.handleChangePage.bind(this)}/>
             </div>
         )
     }
@@ -191,45 +127,109 @@ class SampleManagementPage extends Component {
             const region = regions.getById(regionId);
             modelId = region.get('modelId');
         }
-        console.log(modelId);
         this.setState({
-            partId:modelId
+            partId: modelId,
+            queryData: ''
         });
-        const model = models.getById(modelId);
-        const features = model.get('features');
+        let options = {
+            measuredAtFrom: '',
+            measuredAtTo: '',
+            partId: modelId,
+            codes: '',
+            pageNum:1,
+            pageSize:50,
+            limit: 50
+        };
+        this.handleGetSamples(options);
     }
 
-    handlerClick(options){
-        let partId = this.state.partId;
+    handleSelectSample(selectRow,index){
+        this.setState({
+            sampleId:selectRow.id
+        });
+    }
+
+    handleClick(values){
+        this.setState({
+            queryData:values
+        });
+        let {partId} = this.state;
         if(partId){
-            options.partId = partId;
-            listSamples(options).then(({response,body}) => {
-                let obj = body.samples;
-                this.setState({
-                    pageNum:obj.pageNum,
-                    pageSize:obj.pageSize,
-                    totalCount:obj.totalCount,
-                    sampleList:obj.list
-                });
-            }).catch(err => {
-                this.props.setError(err);
+            values.partId = partId;
+            values.pageNum = 1;
+            values.pageSize = 50;
+            this.handleGetSamples(values);
+        }
+    }
+
+    handleChangePage(page){
+        let {partId,queryData} = this.state;
+        console.log(page);
+        if(partId){
+            if(queryData){
+                queryData.partId = partId;
+                queryData.pageNum = page;
+                queryData.pageSize = 50;
+            }else{
+                queryData = {
+                    measuredAtFrom: '',
+                    measuredAtTo: '',
+                    partId: partId,
+                    codes: '',
+                    pageNum:page,
+                    pageSize:50,
+                    limit: 50
+                }
+            }
+            this.handleGetSamples(queryData);
+        }
+    }
+
+    handleGetSamples(options){
+        listSamples(options).then(({response,body}) => {
+            let obj = body.samples;
+            this.setState({
+                pageNum:obj.pageNum,
+                pageSize:obj.pageSize,
+                totalCount:obj.totalCount,
+                sampleList:obj.list
+            });
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    handleDeleteSample(){
+        let {lang} = this.props;
+        let sampleId = this.state.sampleId;
+        if(sampleId){
+            confirm({
+                title: lang.confirmDeleteSample,
+                onOk() {
+                    deleteSample(sampleId).then(({response,body}) => {
+                        message.success(lang.deletedSuccessfully);
+                    }).catch(err => {
+                        this.props.setError(err);
+                    });
+                },
+                onCancel() {}
             });
         }
     }
 
-    handlerMeasuringDateChange(e){
+    handleMeasuringDateChange(e){
         this.setState({
             measuringDateChecked:e.target.checked
         });
     }
 
-    handlerCarBodyCodeChange(e){
+    handleCarBodyCodeChange(e){
         this.setState({
             carBodyCodeChecked:e.target.checked
         });
     }
 
-    handlerSampleChange(e){
+    handleSampleChange(e){
         this.setState({
             sampleChecked:e.target.checked
         });

@@ -26,3 +26,17 @@ export function listSamples(options) {
     };
     return apiUtility.get(requestOptions);
 }
+
+export function deleteSample(sampleId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/samples/${sampleId}`
+    };
+    return apiUtility.del(requestOptions);
+}
