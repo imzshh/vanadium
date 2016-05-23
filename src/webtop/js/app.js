@@ -64,12 +64,12 @@ class Root extends Component {
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
                         <Route path="/sampleManagement" component={SampleManagementPage}/>
-                        <Route path="/statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="/tendency" component={TendencyPage}/>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="departments" component={DepartmentManagementPage}/>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
+                        <Route path="/statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
