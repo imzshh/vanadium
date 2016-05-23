@@ -36,6 +36,7 @@ import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import SampleManagementPage from './pages/SampleManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
+import StatisticalSettingsPage from './pages/StatisticalSettingsPage';
 import SystemSettingPage from './pages/SystemSettingPage';
 import TendencyPage from './pages/TendencyPage';
 import TendencyReportPage from './pages/TendencyReportPage';
@@ -63,6 +64,7 @@ class Root extends Component {
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
                         <Route path="/sampleManagement" component={SampleManagementPage}/>
+                        <Route path="/statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="/tendency" component={TendencyPage}/>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
