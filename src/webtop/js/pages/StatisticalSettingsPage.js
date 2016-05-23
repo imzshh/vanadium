@@ -6,6 +6,8 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message,TimePicker,InputNumber} from 'antd';
 import VForm from '../components/VForm';
 
+import {saveSystemSettings} from '../apis/systemSettingApi';
+
 class StatisticalSettingsPage extends Component {
 
     render(){
@@ -23,6 +25,7 @@ class StatisticalSettingsPage extends Component {
         }];
 
         let data = {
+            beginTime:'00:00:00',
             cpGroupCapacity:5
         };
 
@@ -39,7 +42,17 @@ class StatisticalSettingsPage extends Component {
     }
 
     onSubmitData(formData, originData){
-
+        let shift_settings = [{
+            begin_time_of_work_day:formData.beginTime,
+            cp_group_capacity:formData.cpGroupCapacity
+        }];
+        shift_settings = JSON.stringify(shift_settings);
+        saveSystemSettings({shift_settings:shift_settings}).then(({response,body}) => {
+            let {lang} = this.props;
+            message.success(lang.saveSuccess);
+        }).catch(err => {
+            this.props.setError(err);
+        });
     }
 }
 
