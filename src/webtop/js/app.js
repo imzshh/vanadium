@@ -60,7 +60,6 @@ class Root extends Component {
                         <Route path="/dataExporting" component={DataExportingPage}/>
                         <Route path="/editPassword" component={EditPasswordPage}/>
                         <Route path="/histogram" component={HistogramPage}/>
-                        <Route path="/monitoringLevelManagement" component={MonitoringLevelManagementPage}/>
                         <Route path="/monitoringManagement" component={MonitoringManagementPage}/>
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
@@ -70,6 +69,7 @@ class Root extends Component {
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="departments" component={DepartmentManagementPage}/>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
+                        <Route path="/monitoringLevelManagement" component={MonitoringLevelManagementPage}/>
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
