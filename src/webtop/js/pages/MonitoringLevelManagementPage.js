@@ -3,10 +3,9 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Form,Input,Table,message,Modal} from 'antd';
+import {Button,Row,Col,Input,Table,message,Modal} from 'antd';
 import {listMonitoringLevels,addMonitoringLevel,editMonitoringLevel,deleteMonitoringLevel} from '../apis/monitoringLevelManagementApi';
 
-const FormItem = Form.Item;
 const confirm = Modal.confirm;
 
 class MonitoringLevelManagementPage extends Component {
@@ -47,8 +46,10 @@ class MonitoringLevelManagementPage extends Component {
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Modal title={lang.monitoringLevel} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                        <label>{lang.monitoringLevel}</label>
-                        <Input value={monitoringLevelValue} type="text" onChange={this.handleInputChange.bind(this)}/>
+                        <Row type="flex" justify="center">
+                            <Col span='3'>{lang.monitoringLevel}</Col>
+                            <Col span='10'><Input value={monitoringLevelValue} type="text" onChange={this.handleInputChange.bind(this)}/></Col>
+                        </Row>
                     </Modal>
                 </div>
                 <div style={{width:300}}>
