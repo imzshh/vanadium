@@ -149,7 +149,7 @@ class ShiftManagementPage extends Component {
                 break;
         }
         shiftSettings = JSON.stringify(shiftSettings);
-        saveSystemSettings({shiftSettings:shiftSettings}).then(({response,body}) => {
+        saveSystemSettings({shift_settings:shiftSettings}).then(({response,body}) => {
             let {lang} = this.props;
             message.success(lang.saveSuccess);
         }).catch(err => {
