@@ -21,6 +21,7 @@ export default {
     bar: '柱状图',
     basicInfo:'基本信息',
     beginTime:'开始时间',
+    beginTimeOfWorkDay: '工作日开始时间',
     cancel: '取消',
     carBodyCode: '车身号',
     carType: '车型',

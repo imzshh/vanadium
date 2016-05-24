@@ -3,6 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as typeUtility from '../utilities/typeUtility';
+import DateTime from '../utilities/DateTime';
 import {Button,message,TimePicker,InputNumber} from 'antd';
 import VForm from '../components/VForm';
 
@@ -14,7 +16,7 @@ class StatisticalSettingsForm extends Component {
 
         let items = [{
             id: "begin_time_of_work_day",
-            label: lang.beginTime,
+            label: lang.beginTimeOfWorkDay,
             controlType: TimePicker,
             controlPropsMapper: (controlProps, data) => {
                 controlProps.format = 'HH:mm';
@@ -69,12 +71,13 @@ class StatisticalSettingsPage extends Component {
     }
 
     onSubmitData(formData, originData){
+        let beginTimeOfWorkDay = formData.begin_time_of_work_day;
         let settings = [{
             key:'begin_time_of_work_day',
-            value:formData.begin_time_of_work_day
+            value: typeUtility.isString(beginTimeOfWorkDay) ? beginTimeOfWorkDay : DateTime.format(beginTimeOfWorkDay, 'H:mm')
         },{
             key:'cp_group_capacity',
-            value:formData['cp_group_capacity']
+            value:formData.cp_group_capacity
         }];
         saveSystemSettings({systemSettings:settings}).then(({response,body}) => {
             let {lang} = this.props;
