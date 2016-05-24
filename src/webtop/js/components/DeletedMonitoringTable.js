@@ -13,15 +13,12 @@ class DeletedMonitoringTable extends Component {
     constructor(props){
         super(props);
         this.state = {
-            didDeleteMonitoringVisible:false,
-            features:[],
             featureId: ''
         }
     }
 
     render(){
-        let {lang} = this.props;
-        let {features} = this.state;
+        let {lang,features} = this.props;
         let columns = [{
             title:lang.monitoringName,
             dataIndex:'name'
@@ -35,18 +32,15 @@ class DeletedMonitoringTable extends Component {
         let dataSource = this.handleFormatFeatures(features);
 
         return(
-            <Row>
-                <Button onClick={this.handleDeletedMonitoringClick.bind(this)}>{lang.didDeleteMonitoring}</Button>
-                <Modal title={lang.didDeleteMonitoring} visible={this.state.didDeleteMonitoringVisible}
-                       footer={[]} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
-                    <Row>
-                        <Button type="primary" onClick={this.handleRecoverFeatures.bind(this)}>{lang.recovery}</Button>
-                    </Row>
-                    <Row style={{marginTop:'1em'}}>
-                        <Table onRowClick={this.handleSelectedFeature.bind(this)} dataSource={dataSource} columns={columns} size='middle' pagination={false} bordered/>
-                    </Row>
-                </Modal>
-            </Row>
+            <Modal title={lang.didDeleteMonitoring} visible={this.props.DeletedMonitoringVisible}
+                   footer={[]} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
+                <Row>
+                    <Button type="primary" onClick={this.handleRecoverFeatures.bind(this)}>{lang.recovery}</Button>
+                </Row>
+                <Row style={{marginTop:'1em'}}>
+                    <Table onRowClick={this.handleSelectedFeature.bind(this)} dataSource={dataSource} columns={columns} size='middle' pagination={false} bordered/>
+                </Row>
+            </Modal>
         )
     }
 
@@ -60,7 +54,7 @@ class DeletedMonitoringTable extends Component {
                     featureId: ''
                 });
             }).then(() => {
-                this.handleDeletedMonitoringClick();
+                this.props.onGetFeatures();
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -100,24 +94,8 @@ class DeletedMonitoringTable extends Component {
         return dataSource;
     }
 
-    handleDeletedMonitoringClick(){
-        let {partId} = this.props;
-        if(partId){
-            listDeletedFeatures(partId).then(({response,body}) => {
-                this.setState({
-                    features:body.features,
-                    didDeleteMonitoringVisible:true
-                });
-            }).catch(err => {
-                this.props.setError(err);
-            });
-        }
-    }
-
     handleDeletedMonitoringCancel(){
-        this.setState({
-            didDeleteMonitoringVisible:false
-        });
+        this.props.onDisplay(false);
     }
 }
 

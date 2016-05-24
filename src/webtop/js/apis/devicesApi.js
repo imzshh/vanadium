@@ -38,7 +38,7 @@ export function addDevice(pointId,options) {
     return apiUtility.post(requestOptions);
 }
 
-export function mvDevice(pointId,options) {
+export function deleteDevice(pointId,options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({

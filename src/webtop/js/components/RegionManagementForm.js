@@ -41,62 +41,59 @@ class RegionManagementForm extends Component {
         });
 
         return(
-            <Row>
-                <Button onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
-                <Modal title={lang.regionManagement} visible={this.state.regionManagementVisible} width='80em'
-                       footer={[]} onCancel={this.handlerRegionManagementCancel.bind(this)}>
-                    <Form form={this.props.form} horizontal>
-                        <div className="v-toolbar">
-                            <Button type="primary" onClick={this.handlerAddRegion.bind(this)}>{lang.add}</Button>
-                            <Button onClick={this.handlerDeleteRegion.bind(this)}>{lang.delete}</Button>
-                        </div>
-                        <Row type='flex' justify='start' style={{marginTop:'1em'}}>
-                            <Col span='8'>
-                                <Collapse defaultActiveKey={['1']}  >
-                                    <Panel header={lang.region} key="1">
-                                        <Menu selectedKeys={[this.state.regionsCurrent]} style={{width:500}} onClick={this.handlerRegionsListSelect.bind(this)}>
-                                            {loopRegionsList(regionList)}
-                                        </Menu>
-                                    </Panel>
-                                </Collapse>
-                            </Col>
-                            <Col span='16' >
-                                <Row type='flex' justify='start'>
-                                    <Col span='2' offset='1'>
-                                        {lang.regionName}
-                                    </Col>
-                                    <Col span='21'>
-                                        <Input type='text' {...getFieldProps('regionName',{initialValue:regionName})}/>
-                                    </Col>
-                                </Row>
-                                <Row type='flex' justify='start' style={{marginTop:'1em'}}>
-                                    <Col span='2' offset='1'>
-                                        {lang.monitoring}
-                                    </Col>
-                                    <Col span='17'>
-                                        <Collapse defaultActiveKey={['1']}>
-                                            <Panel header={lang.monitoringName} key="1">
-                                                <Menu selectedKeys={[this.state.monitoringCurrent]} style={{width:500}} onClick={this.handlerMonitoringSelect.bind(this)}>
-                                                    {loopPoints(pointList)}
-                                                </Menu>
-                                            </Panel>
-                                        </Collapse>
-                                        <Button type="primary" style={{marginTop:'1em'}} onClick={this.handlerSubmit.bind(this)}>{lang.save}</Button>
-                                    </Col>
-                                    <Col span='4'>
-                                        <Row>
-                                            <SelectPointsForm lang={lang} features={features} regions={regions} onSelectPoints={this.handleSelectedPoints.bind(this)}/>
-                                        </Row>
-                                        <Row style={{marginTop:'1em'}}>
-                                            <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
-                                        </Row>
-                                    </Col>
-                                </Row>
-                            </Col>
-                        </Row>
-                    </Form>
-                </Modal>
-            </Row>
+            <Modal title={lang.regionManagement} visible={this.props.regionVisible} width='80em'
+                   footer={[]} onCancel={this.handlerRegionManagementCancel.bind(this)}>
+                <Form form={this.props.form} horizontal>
+                    <div className="v-toolbar">
+                        <Button type="primary" onClick={this.handlerAddRegion.bind(this)}>{lang.add}</Button>
+                        <Button onClick={this.handlerDeleteRegion.bind(this)}>{lang.delete}</Button>
+                    </div>
+                    <Row type='flex' justify='start' style={{marginTop:'1em'}}>
+                        <Col span='8'>
+                            <Collapse defaultActiveKey={['1']}  >
+                                <Panel header={lang.region} key="1">
+                                    <Menu selectedKeys={[this.state.regionsCurrent]} style={{width:500}} onClick={this.handlerRegionsListSelect.bind(this)}>
+                                        {loopRegionsList(regionList)}
+                                    </Menu>
+                                </Panel>
+                            </Collapse>
+                        </Col>
+                        <Col span='16' >
+                            <Row type='flex' justify='start'>
+                                <Col span='2' offset='1'>
+                                    {lang.regionName}
+                                </Col>
+                                <Col span='21'>
+                                    <Input type='text' {...getFieldProps('regionName',{initialValue:regionName})}/>
+                                </Col>
+                            </Row>
+                            <Row type='flex' justify='start' style={{marginTop:'1em'}}>
+                                <Col span='2' offset='1'>
+                                    {lang.monitoring}
+                                </Col>
+                                <Col span='17'>
+                                    <Collapse defaultActiveKey={['1']}>
+                                        <Panel header={lang.monitoringName} key="1">
+                                            <Menu selectedKeys={[this.state.monitoringCurrent]} style={{width:500}} onClick={this.handlerMonitoringSelect.bind(this)}>
+                                                {loopPoints(pointList)}
+                                            </Menu>
+                                        </Panel>
+                                    </Collapse>
+                                    <Button type="primary" style={{marginTop:'1em'}} onClick={this.handlerSubmit.bind(this)}>{lang.save}</Button>
+                                </Col>
+                                <Col span='4'>
+                                    <Row>
+                                        <SelectPointsForm lang={lang} features={features} regions={regions} onSelectPoints={this.handleSelectedPoints.bind(this)}/>
+                                    </Row>
+                                    <Row style={{marginTop:'1em'}}>
+                                        <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
+                                    </Row>
+                                </Col>
+                            </Row>
+                        </Col>
+                    </Row>
+                </Form>
+            </Modal>
         )
     }
 
@@ -275,16 +272,8 @@ class RegionManagementForm extends Component {
         }
     }
 
-    handlerRegionManagementClick(){
-        this.setState({
-            regionManagementVisible:true
-        });
-    }
-
     handlerRegionManagementCancel(){
-        this.setState({
-            regionManagementVisible:false
-        });
+        this.props.onDisplay(false);
     }
 
     handlerRegionsListSelect(e){
