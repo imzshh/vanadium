@@ -20,7 +20,7 @@ class SelectPointsForm extends Component {
     }
 
     render() {
-        let {lang} = this.props;
+        let {lang,pointsVisible} = this.props;
         let {featureValue} = this.state;
         let dataSource = [],pageSize = 15,features = [],regions = [];
         let model = this.getModel(this.props);
@@ -56,31 +56,28 @@ class SelectPointsForm extends Component {
             }
         };
         return(
-            <Row>
-                <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerAddPoint.bind(this)}>{lang.pointSelect}</Button>
-                <Modal title={lang.pointSelect} visible={this.state.Visible} onOk={this.handlerSelectPointsOk.bind(this)}
-                       okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
-                    <Row type='flex' justify='start'>
-                        <Col span='5'>
-                            <Button onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
-                        </Col>
-                        <Col span='5'>
-                            <Menu mode="horizontal" onClick={this.handlerSelectRegion.bind(this)}>
-                                <SubMenu title={lang.pointRegion}>
-                                    {loopRegions(regions)}
-                                </SubMenu>
-                            </Menu>
-                        </Col>
-                        <Col span='10'>
-                            <Row>
-                                <Col span='8'>{lang.query}</Col>
-                                <Col span='14'><Input type='text' value={this.state.featureValue} onChange={this.handeChangeValue.bind(this)}/></Col>
-                            </Row>
-                        </Col>
-                    </Row>
-                    <Table rowSelection={rowSelection} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}  columns={columns} dataSource={dataSource}/>
-                </Modal>
-            </Row>
+            <Modal title={lang.pointSelect} visible={pointsVisible} onOk={this.handlerSelectPointsOk.bind(this)}
+                   okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
+                <Row type='flex' justify='start'>
+                    <Col span='5'>
+                        <Button onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
+                    </Col>
+                    <Col span='5'>
+                        <Menu mode="horizontal" onClick={this.handlerSelectRegion.bind(this)}>
+                            <SubMenu title={lang.pointRegion}>
+                                {loopRegions(regions)}
+                            </SubMenu>
+                        </Menu>
+                    </Col>
+                    <Col span='10'>
+                        <Row>
+                            <Col span='8'>{lang.query}</Col>
+                            <Col span='14'><Input type='text' value={featureValue} onChange={this.handeChangeValue.bind(this)}/></Col>
+                        </Row>
+                    </Col>
+                </Row>
+                <Table rowSelection={rowSelection} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}  columns={columns} dataSource={dataSource}/>
+            </Modal>
         )
     }
 
@@ -187,26 +184,28 @@ class SelectPointsForm extends Component {
         }
         return dataSource;
     }
-
-
-    handlerAddPoint(){
-        this.setState({
-            Visible:true
-        });
-    }
+    //
+    //
+    //handlerAddPoint(){
+    //    this.setState({
+    //        Visible:true
+    //    });
+    //}
 
     handlerSelectPointsOk(){
         let selectedRows = this.state.selectedRows;
         this.props.onSelectPoints(selectedRows);
-        this.setState({
-            Visible:false
-        });
+        this.props.onDisplay(false);
+        //this.setState({
+        //    Visible:false
+        //});
     }
 
     handlerSelectPointsCancel(){
-        this.setState({
-            Visible:false
-        });
+        this.props.onDisplay(false);
+        //this.setState({
+        //    Visible:false
+        //});
     }
 }
 export default reduxUtility.connectComponent({
