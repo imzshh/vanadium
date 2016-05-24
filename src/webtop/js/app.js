@@ -34,6 +34,7 @@ import ParetoReportPage from './pages/ParetoReportPage';
 import QualificationRatePage from './pages/QualificationRatePage'
 import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import SampleManagementPage from './pages/SampleManagementPage';
+import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 import StatisticalSettingsPage from './pages/StatisticalSettingsPage';
@@ -69,6 +70,7 @@ class Root extends Component {
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="departments" component={DepartmentManagementPage}/>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
+                        <Route path="shiftManagement" component={ShiftManagementPage}/>
                         <Route path="statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="users" component={UserManagementPage}/>
