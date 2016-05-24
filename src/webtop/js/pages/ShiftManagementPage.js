@@ -100,7 +100,8 @@ class ShiftManagementPage extends Component {
     }
 
     render(){
-        let {lang} = this.props;
+        let {lang,systemSettings} = this.props;
+        console.log(systemSettings);
         let {shiftKey} = this.state;
         return (
             <div>
@@ -114,6 +115,10 @@ class ShiftManagementPage extends Component {
                 <ShiftForm lang={lang} shiftKey={shiftKey} onSubmitData={this.onSubmitData.bind(this)}></ShiftForm>
             </div>
         )
+    }
+
+    componentWillMount(){
+        this.props.listSystemSettingRequest();
     }
 
     onSubmitData(formData, originData){
@@ -167,9 +172,11 @@ class ShiftManagementPage extends Component {
 export default reduxUtility.connectComponent({
     component: ShiftManagementPage,
     stateProps: [
-        'lang'
+        'lang',
+        'systemSettings'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listSystemSettingRequest'
     ]
 });
