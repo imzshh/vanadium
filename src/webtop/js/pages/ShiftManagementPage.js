@@ -129,7 +129,9 @@ class ShiftManagementPage extends Component {
                     <Option value="2">{lang.shiftTwo}</Option>
                     <Option value="3">{lang.shiftThree}</Option>
                 </Select>
-                <ShiftForm lang={lang} shiftSetting={shiftSetting} shiftKey={shiftKey} onSubmitData={this.onSubmitData.bind(this)}></ShiftForm>
+                <div className="v-form-container">
+                    <ShiftForm lang={lang} shiftSetting={shiftSetting} shiftKey={shiftKey} onSubmitData={this.onSubmitData.bind(this)}></ShiftForm>
+                </div>
             </div>
         )
     }
