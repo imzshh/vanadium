@@ -1,5 +1,13 @@
 .v-form-container {
     max-width: 600px;
+    &:before,
+    &:after {
+        content: " "; // 1
+        display: table; // 2
+    }
+    &:after {
+        clear: both;
+    }
 }
 
 .v-form-container-sm {

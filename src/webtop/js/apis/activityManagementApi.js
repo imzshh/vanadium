@@ -23,7 +23,7 @@ export function listActivities(modelId) {
     return apiUtility.get(requestOptions);
 }
 
-export function addActivity(modelId,options) {
+export function addActivity(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -34,13 +34,13 @@ export function addActivity(modelId,options) {
         });
     }
     var requestOptions = {
-        endPoint: `dcas/models/${modelId}/activities`,
+        endPoint: `/dcas/models/${options.modelId}/activities`,
         body: options
     };
     return apiUtility.post(requestOptions);
 }
 
-export function editActivity(modelId,options) {
+export function editActivity(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -51,7 +51,7 @@ export function editActivity(modelId,options) {
         });
     }
     var requestOptions = {
-        endPoint: `dcas/models/${modelId}/activities/${options.activityId}`,
+        endPoint: `/dcas/models/${options.modelId}/activities/${options.activityId}`,
         body: options
     };
     return apiUtility.post(requestOptions);
@@ -66,7 +66,7 @@ export function deleteActivity(activityId) {
         });
     }
     var requestOptions = {
-        endPoint: `activities/${activityId}`
+        endPoint: `/activities/${activityId}`
     };
     return apiUtility.del(requestOptions);
 }

@@ -4,7 +4,10 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,message,Modal,Table} from 'antd';
-import {listActivities,addActivity,editActivity,deleteActivity} from '../apis/activityManagementApi';
+import {listActivities,deleteActivity} from '../apis/activityManagementApi';
+import ActivityManagementForm from '../components/ActivityManagementForm';
+
+const confirm = Modal.confirm;
 
 class ActivityManagementPage extends Component {
 
@@ -12,14 +15,17 @@ class ActivityManagementPage extends Component {
         super(props);
         this.state = {
             activities: [],
-            modelId: ''
+            modelId: '',
+            isAdd: true,
+            activity: {}
         };
     }
 
     render(){
         let {lang} = this.props;
-        let {activities} = this.state;
-
+        let {activities,activity,visible,isAdd,modelId} = this.state;
+        console.log(activities);
+        console.log(123);
         let columns = [{
             title: lang.time,
             dataIndex: 'createdAt',
@@ -33,21 +39,10 @@ class ActivityManagementPage extends Component {
             dataIndex: 'content',
             width: 100
         },{
-            title: lang.activity,
+            title: lang.nextSampleCode,
             dataIndex: 'nextSampleCode',
             width: 100
         }];
-        if(activities){
-            activities.forEach(item => {
-                item.key = item.id;
-                let createdAt = item.createdAt;
-                if(createdAt){
-                    let dateTime = createdAt.split('T');
-                    let time = dateTime[1].split('.');
-                    item.createdAt = dateTime[0] + ' ' + time[0];
-                }
-            });
-        }
 
         return (
             <div>
@@ -57,6 +52,7 @@ class ActivityManagementPage extends Component {
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
+                    <ActivityManagementForm modelId={modelId} isAdd={isAdd} activity={activity} visible={visible} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
                 </div>
                 <Table columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
             </div>
@@ -84,15 +80,50 @@ class ActivityManagementPage extends Component {
     }
 
     handleAddClick(){
-
+        this.setState({
+            visible: true,
+            activity: {},
+            isAdd: true
+        });
     }
 
     handleEditClick(){
+        let {activity} = this.state;
+        if(activity.key){
+            this.setState({
+                visible: true,
+                isAdd: false
+            });
+        }
+    }
 
+    handleCancelModal(visible){
+        this.setState({
+            visible: visible
+        });
     }
 
     handleDeleteClick(){
-
+        let {lang,setError} = this.props;
+        let {activity,modelId} = this.state;
+        if(activity.key){
+            confirm({
+                title: lang.confirmDeleteActivity,
+                onOk: () => {
+                    deleteActivity(activity.key).then(({response,body}) => {
+                        message.success(lang.editSuccessfully);
+                        this.setState({
+                            activity: {}
+                        });
+                    }).then(() => {
+                        this.handleListActivities(modelId);
+                    }).catch(err => {
+                        setError(err);
+                    });
+                },
+                onCancel() {}
+            });
+        }
     }
 
     handleContrastClick(){
@@ -100,15 +131,26 @@ class ActivityManagementPage extends Component {
     }
 
     handleSelected(data){
-
+        this.setState({
+            activity: data
+        });
     }
 
     handleListActivities(modelId){
         listActivities(modelId).then(({response,body}) => {
-            this.setState({
-                activities: body.activities
+            let activities = body.activities;
+            activities.forEach(item => {
+                item.key = item.id;
+                let createdAt = item.createdAt;
+                if(createdAt){
+                    let dateTime = createdAt.split('T');
+                    let time = dateTime[1].split('.');
+                    item.createdAt = dateTime[0] + ' ' + time[0];
+                }
             });
-            console.log(body.activities);
+            this.setState({
+                activities: activities
+            });
         }).catch(err => {
             this.props.setError(err);
         });
