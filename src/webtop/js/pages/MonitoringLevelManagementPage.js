@@ -3,10 +3,11 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Input,Table,message,Modal} from 'antd';
+import {Button,Form,Row,Col,Input,Table,message,Modal} from 'antd';
 import {listMonitoringLevels,addMonitoringLevel,editMonitoringLevel,deleteMonitoringLevel} from '../apis/monitoringLevelManagementApi';
 
 const confirm = Modal.confirm;
+const FormItem = Form.Item;
 
 class MonitoringLevelManagementPage extends Component {
 
@@ -24,8 +25,8 @@ class MonitoringLevelManagementPage extends Component {
         let {lang} = this.props;
         let {monitoringLevels,visible,monitoringLevelValue} = this.state;
         const formItemLayout = {
-            labelCol: { span: 3 },
-            wrapperCol: { span: 10 }
+            labelCol: { span: 6},
+            wrapperCol: { span: 13 ,offset:1}
         };
         let columns = [{
             title: lang.monitoringLevel,
@@ -46,10 +47,11 @@ class MonitoringLevelManagementPage extends Component {
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Modal title={lang.monitoringLevel} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                        <Row type="flex" justify="center">
-                            <Col span='3'>{lang.monitoringLevel}</Col>
-                            <Col span='10'><Input value={monitoringLevelValue} type="text" onChange={this.handleInputChange.bind(this)}/></Col>
-                        </Row>
+                        <Form form={this.props.form} horizontal >
+                            <FormItem label={lang.monitoringLevel} {...formItemLayout}>
+                                <Input value={monitoringLevelValue} type="text" onChange={this.handleInputChange.bind(this)}/>
+                            </FormItem>
+                        </Form>
                     </Modal>
                 </div>
                 <div style={{width:300}}>
