@@ -133,7 +133,7 @@ export default {
     menuItemImportingFeeds: '监控配置',
     menuItemIssueFeedback: '问题流转',
     menuItemIssueQuery: '案例查询',
-    menuItemMonitoringLevelManagement: '测点级别管理',
+    menuItemMonitoringLevelManagement: '监控级别管理',
     menuItemOnlineUserManagement: '在线用户管理',
     menuItemQualityTool: '质量工具',
     menuItemStatisticalSettings: '统计设置',

@@ -72,8 +72,8 @@ class Root extends Component {
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="departments" component={DepartmentManagementPage}/>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
-                        <Route path="monitoringLevelManagement" component={MonitoringLevelManagementPage}/>
-                        <Route path="shiftManagement" component={ShiftManagementPage}/>
+                        <Route path="monitoringLevels" component={MonitoringLevelManagementPage}/>
+                        <Route path="shiftSettings" component={ShiftManagementPage}/>
                         <Route path="statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="users" component={UserManagementPage}/>
