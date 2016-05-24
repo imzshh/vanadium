@@ -8,46 +8,75 @@ import VForm from '../components/VForm';
 
 import {saveSystemSettings} from '../apis/systemSettingApi';
 
-class StatisticalSettingsPage extends Component {
-
+class StatisticalSettingsForm extends Component {
     render(){
-        let {lang} = this.props;
+        let {lang,data} = this.props;
 
         let items = [{
-            id: 'beginTime',
+            id: "begin_time_of_work_day",
             label: lang.beginTime,
-            controlType: TimePicker
+            controlType: TimePicker,
+            controlPropsMapper: (controlProps, data) => {
+                controlProps.format = 'HH:mm';
+                return controlProps;
+            }
         },
         {
-            id: 'cpGroupCapacity',
+            id: 'cp_group_capacity',
             label: lang.cpGroupCapacity,
             controlType: InputNumber
         }];
-
-        let data = {
-            beginTime:'00:00:00',
-            cpGroupCapacity:5
-        };
 
         let actions = [
             <Button type="primary" htmlType="submit" key="save">{lang.save}</Button>
         ];
 
         return (
+            <VForm items={items} actions={actions} data={data} onSubmitData={this.props.onSubmitData}></VForm>
+        )
+    }
+}
+
+class StatisticalSettingsPage extends Component {
+
+    render(){
+        let {lang,systemSettings} = this.props;
+        let data = {
+            begin_time_of_work_day:'00:00',
+            cp_group_capacity:5
+        };
+        if(systemSettings){
+            systemSettings.forEach(systemSetting => {
+                if(systemSetting.key == "begin_time_of_work_day"){
+                    data["begin_time_of_work_day"] = systemSetting.value
+                }else if(systemSetting.key == "cp_group_capacity"){
+                    data["cp_group_capacity"] = systemSetting.value
+                }
+            });
+        }
+        return (
             <div>
                 <div className="v-breadcrumb-bar">{lang.menuItemStatisticalSettings}</div>
-                <VForm items={items} actions={actions} data={data} onSubmitData={this.onSubmitData.bind(this)}></VForm>
+                <div className="v-form-container">
+                    <StatisticalSettingsForm lang={lang} data={data} onSubmitData={this.onSubmitData.bind(this)}></StatisticalSettingsForm>
+                </div>
             </div>
         )
     }
 
+    componentWillMount() {
+        this.props.listSystemSettingRequest();
+    }
+
     onSubmitData(formData, originData){
-        let shift_settings = [{
-            begin_time_of_work_day:formData.beginTime,
-            cp_group_capacity:formData.cpGroupCapacity
+        let settings = [{
+            key:'begin_time_of_work_day',
+            value:formData.begin_time_of_work_day
+        },{
+            key:'cp_group_capacity',
+            value:formData['cp_group_capacity']
         }];
-        shift_settings = JSON.stringify(shift_settings);
-        saveSystemSettings({shift_settings:shift_settings}).then(({response,body}) => {
+        saveSystemSettings({systemSettings:settings}).then(({response,body}) => {
             let {lang} = this.props;
             message.success(lang.saveSuccess);
         }).catch(err => {
@@ -59,9 +88,11 @@ class StatisticalSettingsPage extends Component {
 export default reduxUtility.connectComponent({
     component: StatisticalSettingsPage,
     stateProps: [
-        'lang'
+        'lang',
+        'systemSettings'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listSystemSettingRequest'
     ]
 });

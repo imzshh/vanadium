@@ -69,7 +69,7 @@ class Root extends Component {
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="departments" component={DepartmentManagementPage}/>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
-                        <Route path="/statisticalSettings" component={StatisticalSettingsPage}/>
+                        <Route path="statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
