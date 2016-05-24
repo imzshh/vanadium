@@ -28,6 +28,7 @@ import EditPasswordPage from './pages/EditPasswordPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
+import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
@@ -70,6 +71,7 @@ class Root extends Component {
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="departments" component={DepartmentManagementPage}/>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
+                        <Route path="monitoringLevelManagement" component={MonitoringLevelManagementPage}/>
                         <Route path="shiftManagement" component={ShiftManagementPage}/>
                         <Route path="statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="systemSettings" component={SystemSettingPage}/>
