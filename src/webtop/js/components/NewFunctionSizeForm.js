@@ -3,9 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,Select,Collapse,message,Modal} from 'antd';
+import {Button,Row,Col,Form,Input,InputNumber,Select,Collapse,message,Modal} from 'antd';
 import {addMonitoring} from '../apis/monitoringManagementApi';
 import RegionManagementForm from '../components/RegionManagementForm';
+import MathTypeForm from '../components/MathTypeForm';
 
 const createForm = Form.create;
 const FormItem = Form.Item;
@@ -14,8 +15,17 @@ const Panel = Collapse.Panel;
 
 class NewFunctionSizeForm extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            mathTypeVisible: false,
+            formula: {}
+        };
+    }
+
     render(){
         let {lang} = this.props;
+        let {mathTypeVisible,formula} = this.state;
         const { getFieldProps } = this.props.form;
         const formItemLayout = {
             labelCol: { span: 3 },
@@ -39,6 +49,9 @@ class NewFunctionSizeForm extends Component {
         });
         let description = getFieldProps('description',{
             initialValue:''
+        });
+        let formulaValue = getFieldProps('formulaValue',{
+            initialValue: formula.equation
         });
         let name = getFieldProps('name',{
             initialValue:''
@@ -78,10 +91,11 @@ class NewFunctionSizeForm extends Component {
                             </FormItem>
                             <FormItem {...formItemLayout} label={lang.formula}>
                                 <Col span='21'>
-                                    <Input type="textarea" disabled={true}/>
+                                    <Input type="textarea" disabled={true} {...formulaValue}/>
                                 </Col>
                                 <Col span='2' offset='1'>
-                                    <Button type="primary" style={{height:'2em'}} onClick={this.handlerEditEquation.bind(this)}>{lang.edit}</Button>
+                                    <Button type="primary" style={{height:'2em'}} onClick={this.handleEditFormulas.bind(this)}>{lang.edit}</Button>
+                                    <MathTypeForm mathTypeVisible={mathTypeVisible} onDisplay={this.handleDisplayMathTypeModal.bind(this)} onGetFormula={this.handleGetFormulasValue.bind(this)}/>
                                 </Col>
                             </FormItem>
                         </Panel>
@@ -89,24 +103,24 @@ class NewFunctionSizeForm extends Component {
                             <Row>
                                 <Col span='12'>
                                     <FormItem {...formNumLayout} label={lang.trendUpperLimit}>
-                                        <Input type="number" {...trendUpper}/>
+                                        <InputNumber {...trendUpper}/>
                                     </FormItem>
                                     <FormItem {...formNumLayout} label={lang.specUpperLimit}>
-                                        <Input type="number" {...specUpper}/>
+                                        <InputNumber {...specUpper}/>
                                     </FormItem>
                                     <FormItem {...formNumLayout} label={lang.rejectUpperLimit}>
-                                        <Input type="number" {...rejectUpper}/>
+                                        <InputNumber {...rejectUpper}/>
                                     </FormItem>
                                 </Col>
                                 <Col span='12'>
                                     <FormItem {...formNumLayout} label={lang.trendLowerLimit}>
-                                        <Input type="number" {...trendLower}/>
+                                        <InputNumber {...trendLower}/>
                                     </FormItem>
                                     <FormItem {...formNumLayout} label={lang.specLowerLimit}>
-                                        <Input type="number" {...specLower}/>
+                                        <InputNumber {...specLower}/>
                                     </FormItem>
                                     <FormItem {...formNumLayout} label={lang.rejectLowerLimit}>
-                                        <Input type="number" {...rejectLower}/>
+                                        <InputNumber {...rejectLower}/>
                                     </FormItem>
                                 </Col>
                             </Row>
@@ -115,24 +129,24 @@ class NewFunctionSizeForm extends Component {
                             <Row>
                                 <Col span='12'>
                                     <FormItem {...formNumLayout} label={lang.cpUpperLimit}>
-                                        <Input type="number" {...cpUpper}/>
+                                        <InputNumber {...cpUpper}/>
                                     </FormItem>
                                     <FormItem {...formNumLayout} label={lang.cpkUpperLimit}>
-                                        <Input type="number" {...cpkUpper}/>
+                                        <InputNumber {...cpkUpper}/>
                                     </FormItem>
                                     <FormItem {...formNumLayout} label={lang.sixUpperLimit}>
-                                        <Input type="number" {...sixSigmaUpper}/>
+                                        <InputNumber {...sixSigmaUpper}/>
                                     </FormItem>
                                 </Col>
                                 <Col span='12'>
                                     <FormItem {...formNumLayout} label={lang.cpLowerLimit}>
-                                        <Input type="number" {...cpLower}/>
+                                        <InputNumber {...cpLower}/>
                                     </FormItem>
                                     <FormItem {...formNumLayout} label={lang.cpkLowerLimit}>
-                                        <Input type="number" {...cpkLower}/>
+                                        <InputNumber {...cpkLower}/>
                                     </FormItem>
                                     <FormItem {...formNumLayout} label={lang.sixLowerLimit}>
-                                        <Input type="number" {...sixSigmaLower}/>
+                                        <InputNumber {...sixSigmaLower}/>
                                     </FormItem>
                                 </Col>
                             </Row>
@@ -151,12 +165,27 @@ class NewFunctionSizeForm extends Component {
         )
     }
 
-    handlerEditEquation(){
+    handleEditFormulas(){
+        this.setState({
+            mathTypeVisible: true
+        });
+    }
 
+    handleDisplayMathTypeModal(visible){
+        this.setState({
+            mathTypeVisible: visible
+        });
+    }
+
+    handleGetFormulasValue(value){
+        this.setState({
+            formula: value
+        });
     }
 
     handlerSubmit(obj){
         let {partId,lang} = this.props;
+        let {formula} = this.state;
         let options = {
             feature:{
                 modelId: partId,
@@ -167,6 +196,7 @@ class NewFunctionSizeForm extends Component {
                     code:obj.name,
                     name:obj.name,
                     description:obj.description,
+                    formula:formula,
                     tolerances:[{
                         dimensionId:0,
                         code:'CpkLower',
