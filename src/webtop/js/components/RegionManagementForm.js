@@ -20,6 +20,7 @@ class RegionManagementForm extends Component {
         this.state = {
             regionManagementVisible:false,
             regionsCurrent:'',
+            pointsVisible: false,
             monitoringCurrent:'',
             points: ''
         }
@@ -27,7 +28,7 @@ class RegionManagementForm extends Component {
 
     render(){
         let {lang,features,regions} = this.props;
-        let {points,regionsCurrent} = this.state;
+        let {points,regionsCurrent,pointsVisible} = this.state;
         let {regionList,pointList,regionName} = this.handlerGetRegionsAndPoints(regionsCurrent);
         if(points){
             pointList = points;
@@ -83,7 +84,8 @@ class RegionManagementForm extends Component {
                                 </Col>
                                 <Col span='4'>
                                     <Row>
-                                        <SelectPointsForm lang={lang} features={features} regions={regions} onSelectPoints={this.handleSelectedPoints.bind(this)}/>
+                                        <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
+                                        <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleDisplayModal.bind(this)} features={features} regions={regions} onSelectPoints={this.handleSelectedPoints.bind(this)}/>
                                     </Row>
                                     <Row style={{marginTop:'1em'}}>
                                         <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
@@ -112,6 +114,18 @@ class RegionManagementForm extends Component {
         });
         this.setState({
             points: list
+        });
+    }
+
+    handleAddPoint() {
+        this.setState({
+            pointsVisible:true
+        });
+    }
+
+    handleDisplayModal(visible){
+        this.setState({
+            pointsVisible:visible
         });
     }
 
