@@ -184,28 +184,15 @@ class SelectPointsForm extends Component {
         }
         return dataSource;
     }
-    //
-    //
-    //handlerAddPoint(){
-    //    this.setState({
-    //        Visible:true
-    //    });
-    //}
 
     handlerSelectPointsOk(){
         let selectedRows = this.state.selectedRows;
         this.props.onSelectPoints(selectedRows);
         this.props.onDisplay(false);
-        //this.setState({
-        //    Visible:false
-        //});
     }
 
     handlerSelectPointsCancel(){
         this.props.onDisplay(false);
-        //this.setState({
-        //    Visible:false
-        //});
     }
 }
 export default reduxUtility.connectComponent({
