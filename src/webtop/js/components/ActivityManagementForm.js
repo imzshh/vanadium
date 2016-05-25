@@ -16,20 +16,21 @@ class ActivityManagementForm extends Component {
     constructor(props){
         super(props);
         this.state = {
-            disabled: true,
             pointsVisible: false,
-            points: [],
             pointId: ''
         };
     }
 
     render(){
-        let {lang,visible,activity,isAdd} = this.props;
-        let {pointsVisible,disabled,points} = this.state;
+        let {lang,visible,activity,isAdd,level,points} = this.props;
+        let {pointsVisible} = this.state;
+        let disabled = true;
+        if(level == "Point"){
+            disabled = false;
+        }
         let formTitle = lang.addActivity,titleValue = '',nextSampleCodeValue = '',contentValue = '';
         if(!isAdd){
             formTitle = lang.editActivity;
-            console.log(activity);
             if(!activity.key){
                 return null;
             }
@@ -80,9 +81,9 @@ class ActivityManagementForm extends Component {
                     </FormItem>
                     <FormItem label={lang.level} {...formItemLayout}>
                         <Col span='12'>
-                            <RadioGroup onChange={this.handleRadioChange.bind(this)} defaultValue="part">
-                                <Radio key="a" value="part">{lang.part}</Radio>
-                                <Radio key="b" value="point">{lang.monitoringPoints}</Radio>
+                            <RadioGroup onChange={this.handleRadioChange.bind(this)} defaultValue={level}>
+                                <Radio key="a" value="Part">{lang.part}</Radio>
+                                <Radio key="b" value="Point">{lang.monitoringPoints}</Radio>
                             </RadioGroup>
                         </Col>
                         <Col span='6'>
@@ -117,7 +118,7 @@ class ActivityManagementForm extends Component {
     }
 
     handleSelectedPoints(selectedPoints){
-        let {points} = this.state;
+        let {points} = this.props;
         let pointsList = [].concat(points);
         selectedPoints.forEach(item => {
             let index = this.handleGetPointsIndex(pointsList,item.key);
@@ -125,9 +126,7 @@ class ActivityManagementForm extends Component {
                 pointsList.push(item);
             }
         });
-        this.setState({
-            points: pointsList
-        });
+        this.props.onChangePoints(pointsList);
     }
 
     handleGetPointsIndex(points,key){
@@ -141,15 +140,14 @@ class ActivityManagementForm extends Component {
     }
 
     handlerRemovePoint(){
-        let {points,pointId} = this.state;
+        let {points} = this.props;
+        let {pointId} = this.state;
         let pointList = [].concat(points);
         if(pointId){
             let index = this.handleGetPointsIndex(pointList,pointId);
             if(index !== -1){
                 pointList.splice(index,1);
-                this.setState({
-                    points: pointList
-                });
+                this.props.onChangePoints(pointList);
             }
         }
     }
@@ -162,15 +160,7 @@ class ActivityManagementForm extends Component {
 
     handleRadioChange(e){
         let radio = e.target.value;
-        if(radio == "part"){
-            this.setState({
-                disabled: true
-            });
-        }else if(radio == "point") {
-            this.setState({
-                disabled: false
-            });
-        }
+        this.props.onChangeLevel(radio);
     }
 
     handleCancel(){
@@ -184,7 +174,20 @@ class ActivityManagementForm extends Component {
     }
 
     handleSave(values){
-        let {activity,modelId} = this.props;
+        let {points,activity,modelId} = this.props;
+        let {level} = this.state;
+        let targets = [];
+        if(level == "Point"){
+            if(points.length){
+                points.forEach(item => {
+                    let obj = {
+                        type: level,
+                        id: item.key
+                    };
+                    targets.push(obj);
+                });
+            }
+        }
         if(!modelId){
             return null;
         }
@@ -194,7 +197,8 @@ class ActivityManagementForm extends Component {
                 title: values.title,
                 createdAt: values.createdAt,
                 nextSampleCode: values.nextSampleCode,
-                content: values.content
+                content: values.content,
+                targets: targets
             }
         };
         if(activity.key){

@@ -16,16 +16,16 @@ class ActivityManagementPage extends Component {
         this.state = {
             activities: [],
             modelId: '',
+            level: "Part",
+            points: [],
             isAdd: true,
             activity: {}
         };
     }
 
     render(){
-        let {lang} = this.props;
-        let {activities,activity,visible,isAdd,modelId} = this.state;
-        console.log(activities);
-        console.log(123);
+        let {lang,features} = this.props;
+        let {activities,activity,visible,isAdd,modelId,level,points} = this.state;
         let columns = [{
             title: lang.time,
             dataIndex: 'createdAt',
@@ -52,7 +52,8 @@ class ActivityManagementPage extends Component {
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
-                    <ActivityManagementForm modelId={modelId} isAdd={isAdd} activity={activity} visible={visible} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
+                    <ActivityManagementForm modelId={modelId} level={level} features={features} isAdd={isAdd} onChangeLevel={this.handleChangeLevel.bind(this)} points={points}
+                                            onChangePoints={this.handleChangePoints.bind(this)} activity={activity} visible={visible} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
                 </div>
                 <Table columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
             </div>
@@ -64,7 +65,7 @@ class ActivityManagementPage extends Component {
         if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
             return;
         }
-        const {regions} = nextProps;
+        const {models,regions} = nextProps;
         let modelId,regionId = null;
         if (partCatalogCurrentNode.type === 'part') {
             modelId = partCatalogCurrentNode.id;
@@ -77,6 +78,11 @@ class ActivityManagementPage extends Component {
             modelId: modelId
         });
         this.handleListActivities(modelId);
+        const model = models.getById(modelId);
+        const features = model.get('features');
+        if (!features) {
+            this.props.getModelDetailRequest({modelId});
+        }
     }
 
     handleAddClick(){
@@ -87,6 +93,12 @@ class ActivityManagementPage extends Component {
         });
     }
 
+    handleChangePoints(points){
+        this.setState({
+            points: points
+        });
+    }
+
     handleEditClick(){
         let {activity} = this.state;
         if(activity.key){
@@ -94,12 +106,45 @@ class ActivityManagementPage extends Component {
                 visible: true,
                 isAdd: false
             });
+            this.handleGetPointsList(activity.targets);
         }
     }
 
     handleCancelModal(visible){
         this.setState({
             visible: visible
+        });
+    }
+
+    handleGetPointsList(targets){
+        console.log("targets");
+        console.log(targets);
+        let dataSource = [];
+        let {features} = this.props;
+        if(targets[0].type == "Point"&&features){
+            targets.forEach(item => {
+                features.forEach(feature => {
+                    let dimensions = feature.get('dimensions');
+                    dimensions.forEach(dimension => {
+                        let id = dimension.get('id');
+                        if(item.id == id){
+                            let featureName = feature.get('name');
+                            if (dimension.get('code')) {
+                                featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                                let obj = {
+                                    name: featureName,
+                                    key: dimension.get('id')
+                                };
+                                dataSource.push(obj);
+                            }
+                        }
+                    });
+                });
+            });
+        }
+        this.setState({
+            level: targets[0].type,
+            points: dataSource
         });
     }
 
@@ -131,8 +176,16 @@ class ActivityManagementPage extends Component {
     }
 
     handleSelected(data){
+        let targets = data.targets;
         this.setState({
+            level: targets[0].type,
             activity: data
+        });
+    }
+
+    handleChangeLevel(level){
+        this.setState({
+            level: level
         });
     }
 
@@ -162,7 +215,9 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'regions'
+        'regions',
+        'features',
+        'models'
     ],
     actionProps: [
         'setError',
