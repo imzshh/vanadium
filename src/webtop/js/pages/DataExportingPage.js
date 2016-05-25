@@ -114,6 +114,7 @@ class DataExportingPage extends Component {
             measuringDateChecked:false,
             carBodyCodeChecked:false,
             sampleChecked:true,
+            pointsVisible: false,
             samples: [],
             points: [],
             measuredValues: [],
@@ -123,7 +124,7 @@ class DataExportingPage extends Component {
 
     render(){
         let {lang} = this.props;
-        let {samples,points,measuredValues} = this.state;
+        let {samples,points,measuredValues,pointsVisible} = this.state;
         return (
             <div className="" style={{marginTop:'1em'}}>
                 <h2>{lang.dataExporting}</h2>
@@ -144,7 +145,8 @@ class DataExportingPage extends Component {
                         </label>
                     </Col>
                     <Col>
-                        <SelectPointsForm lang={lang} onSelectPoints={this.handlerPoints.bind(this)}/>
+                        <Button type="primary" onClick={this.handleSelectPointsClick.bind(this)}>{lang.pointSelect}</Button>
+                        <SelectPointsForm lang={lang} pointsVisible={pointsVisible} onDisplay={this.handleDisplayModal.bind(this)} onSelectPoints={this.handlerPoints.bind(this)}/>
                     </Col>
                     <Col>
                         <Button>{lang.export}</Button>
@@ -196,6 +198,18 @@ class DataExportingPage extends Component {
     handlerPoints(keys){
         this.setState({
             points:keys
+        });
+    }
+
+    handleSelectPointsClick(){
+        this.setState({
+            pointsVisible: true
+        });
+    }
+
+    handleDisplayModal(visible){
+        this.setState({
+            pointsVisible:visible
         });
     }
 
