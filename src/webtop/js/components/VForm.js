@@ -87,7 +87,9 @@ class VForm extends Component {
         super();
 
         this.state = {
-            bindedForm : Form.create()(BindableForm)
+            bindedForm : Form.create({
+                onFieldsChange: this.__hFormFieldsChange.bind(this)
+            })(BindableForm)
         };
     }
 
@@ -124,8 +126,24 @@ class VForm extends Component {
             }
 
             this.setState({
-                bindedForm: Form.create()(BindableForm)
+                bindedForm: Form.create({
+                    onFieldsChange: this.__hFormFieldsChange.bind(this)
+                })(BindableForm)
             });
+        }
+    }
+
+    __hFormFieldsChange(props, fields) {
+        let changedData = {};
+        for (let key in fields) {
+            if (fields.hasOwnProperty(key)) {
+                let changedField = fields[key];
+                changedData[key] = changedField.value;
+            }
+        }
+
+        if (this.props.onChangeData) {
+            this.props.onChangeData(changedData, this.props.data);
         }
     }
 }

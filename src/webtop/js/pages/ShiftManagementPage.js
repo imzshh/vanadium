@@ -3,93 +3,177 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as objectUtility from '../utilities/objectUtility';
+import * as typeUtility from '../utilities/typeUtility';
+import DateTime from '../utilities/DateTime';
 import {Button,message,TimePicker,Input,Select,Row,Col} from 'antd';
 import VForm from '../components/VForm';
 
 import {saveSystemSettings} from '../apis/systemSettingApi';
 
 class ShiftForm extends Component {
+    constructor(props) {
+        super(props);
 
-    render(){
-        let {lang,shiftKey,shiftSetting} = this.props;
-        let items = [{
-            id: 'beginTimeOne',
-            label: lang.beginTime,
-            controlType: TimePicker,
-            controlPropsMapper: (controlProps, data) => {
-                controlProps.format = "HH:mm:ss";
-                return controlProps;
-            }
-        },{
-            id: 'nameOne',
-            label: lang.shiftOneName
-        },{
-            id: 'beginTimeTwo',
-            label: lang.beginTime,
-            controlType: TimePicker,
-            controlPropsMapper: (controlProps, data) => {
-                controlProps.format = "HH:mm:ss";
-                return controlProps;
-            }
-        },
-        {
-            id: 'nameTwo',
-            label: lang.shiftTwoName
-        },{
-            id: 'beginTimeThree',
-            label: lang.beginTime,
-            controlType: TimePicker,
-            controlPropsMapper: (controlProps, data) => {
-                controlProps.format = "HH:mm:ss";
-                return controlProps;
-            }
-        },
-        {
-            id: 'nameThree',
-            label: lang.shiftThreeName
-        }];
-        let data = {
-            beginTimeOne:'00:00:00',
-            beginTimeTwo:'00:00:00',
-            beginTimeThree:'00:00:00',
-            nameOne:'',
-            nameTwo:'',
-            nameThree:''
-        };
+        const formData = this.__convertShiftSettingsToFormData(this.props.shiftSettings);
+        this.state = {formData};
+    }
+
+    render() {
+        let {lang, shiftSettings} = this.props;
+        let items = [
+            {
+                id: 'shiftKey',
+                label: lang.shiftCount,
+                required: true,
+                controlType: Select,
+                controlChildren: [
+                    <Option key="1" value="1">{lang.shiftOne}</Option>,
+                    <Option key="2" value="2">{lang.shiftTwo}</Option>,
+                    <Option key="3" value="3">{lang.shiftThree}</Option>
+                ]
+            },
+            {
+                id: 'nameOne',
+                label: lang.shiftOneName,
+                required: true,
+            },
+            {
+                id: 'beginTimeOne',
+                label: lang.beginTime,
+                required: true,
+                controlType: TimePicker,
+                controlPropsMapper: (controlProps, data) => {
+                    controlProps.format = "HH:mm:ss";
+                    return controlProps;
+                }
+            },
+            {
+                id: 'nameTwo',
+                label: lang.shiftTwoName,
+                required: true,
+            },
+            {
+                id: 'beginTimeTwo',
+                label: lang.beginTime,
+                required: true,
+                controlType: TimePicker,
+                controlPropsMapper: (controlProps, data) => {
+                    controlProps.format = "HH:mm:ss";
+                    return controlProps;
+                }
+            },
+            {
+                id: 'nameThree',
+                label: lang.shiftThreeName,
+                required: true,
+            },
+            {
+                id: 'beginTimeThree',
+                label: lang.beginTime,
+                required: true,
+                controlType: TimePicker,
+                controlPropsMapper: (controlProps, data) => {
+                    controlProps.format = "HH:mm:ss";
+                    return controlProps;
+                }
+            },
+        ];
+        let formData = this.state && this.state.formData;
+        if (!formData) {
+            formData = {
+                shiftKey: '1',
+                nameOne:'',
+                beginTimeOne:'00:00:00',
+                nameTwo:'',
+                beginTimeTwo:'00:00:00',
+                nameThree:'',
+                beginTimeThree:'00:00:00',
+            };
+        }
+
+        let shiftKey = formData.shiftKey;
+
         switch(shiftKey){
             case "1":
-                items = items.splice(0,2);
-                if(shiftSetting.length){
-                    data.beginTimeOne = shiftSetting[0].beginTime;
-                    data.nameOne = shiftSetting[0].name;
-                }
+                items = items.splice(0, 3);
                 break;
             case "2":
-                items = items.splice(0,4);
-                if(shiftSetting.length){
-                    data.beginTimeOne = shiftSetting[0].beginTime;
-                    data.nameOne = shiftSetting[0].name;
-                    data. beginTimeTwo = shiftSetting[1].beginTime;
-                    data.nameTwo = shiftSetting[1].name;
-                }
-                break;
-            case "3":
-                if(shiftSetting.length){
-                    data.beginTimeOne = shiftSetting[0].beginTime;
-                    data.nameOne = shiftSetting[0].name;
-                    data.beginTimeTwo = shiftSetting[1].beginTime;
-                    data.nameTwo = shiftSetting[1].name;
-                    data.beginTimeThree = shiftSetting[2].beginTime;
-                    data.nameThree = shiftSetting[2].name;
-                }
+                items = items.splice(0, 5);
                 break;
         }
         let actions = [
             <Button type="primary" htmlType="submit" key="save">{lang.save}</Button>
         ];
+
+
         return (
-            <VForm items={items} actions={actions} data={data} onSubmitData={this.props.onSubmitData}></VForm>
+            <VForm items={items} actions={actions} data={formData} onSubmitData={this.props.onSubmitData} onChangeData={this.__hChangeData.bind(this)}></VForm>
         )
+    }
+
+    componentWillReceiveProps(nextProps) {
+        if (this.props.shiftSettings !== nextProps.shiftSettings) {
+            const formData = this.__convertShiftSettingsToFormData(nextProps.shiftSettings);
+            this.setState({formData});
+        }
+    }
+
+    __hChangeData(changedData, originData) {
+        let formData = (this.state && this.state.formData) || {};
+        formData = objectUtility.assign(formData, changedData);
+
+        this.setState({formData});
+    }
+
+    __convertShiftSettingsToFormData(shiftSettings) {
+        let formData;
+        if (!shiftSettings) {
+            formData = {
+                shiftKey: '1',
+                nameOne:'',
+                beginTimeOne:'00:00:00',
+                nameTwo:'',
+                beginTimeTwo:'00:00:00',
+                nameThree:'',
+                beginTimeThree:'00:00:00',
+            };
+        } else {
+            formData = {};
+            if (shiftSettings.length && shiftSettings.length >=1 && shiftSettings.length <= 3) {
+                formData.shiftKey = shiftSettings.length.toString();
+            } else {
+                formData.shiftKey = '1';
+            }
+
+            switch(formData.shiftKey){
+                case "1":
+                    if(shiftSettings.length){
+                        formData.beginTimeOne = shiftSettings[0] && shiftSettings[0].beginTime;
+                        formData.nameOne = shiftSettings[0] && shiftSettings[0].name;
+                    }
+                    break;
+                case "2":
+                    if(shiftSettings.length){
+                        formData.beginTimeOne = shiftSettings[0] && shiftSettings[0].beginTime;
+                        formData.nameOne = shiftSettings[0] && shiftSettings[0].name;
+                        formData.beginTimeTwo = shiftSettings[1] && shiftSettings[1].beginTime;
+                        formData.nameTwo = shiftSettings[1] && shiftSettings[1].name;
+                    }
+                    break;
+                case "3":
+                    if(shiftSettings.length){
+                        formData.beginTimeOne = shiftSettings[0] && shiftSettings[0].beginTime;
+                        formData.nameOne = shiftSettings[0] && shiftSettings[0].name;
+                        formData.beginTimeTwo = shiftSettings[1] && shiftSettings[1].beginTime;
+                        formData.nameTwo = shiftSettings[1] && shiftSettings[1].name;
+                        formData.beginTimeThree = shiftSettings[2] && shiftSettings[2].beginTime;
+                        formData.nameThree = shiftSettings[2] && shiftSettings[2].name;
+                    }
+                    break;
+            }
+        }
+        return formData;
     }
 }
 
@@ -105,14 +189,14 @@ class ShiftManagementPage extends Component {
     render(){
         let {lang,systemSettings} = this.props;
         let shiftKey = this.state.shiftKey;
-        let shiftSetting = [];
+        let shiftSettings = [];
         if(systemSettings){
             systemSettings.forEach(item => {
                 if(item.key == "shift_settings"){
                     try{
-                        shiftSetting = JSON.parse(item.value);
-                        if(shiftSetting.length){
-                            shiftKey = shiftSetting.length + '';
+                        shiftSettings = JSON.parse(item.value);
+                        if(shiftSettings.length){
+                            shiftKey = shiftSettings.length + '';
                         }
                     }catch(e){
                         message.error(e);
@@ -123,14 +207,8 @@ class ShiftManagementPage extends Component {
         return (
             <div>
                 <div className="v-breadcrumb-bar">{lang.shiftManagement}</div>
-                <label>{lang.shiftSelect}</label>
-                <Select defaultValue={shiftKey} onChange={this.handleChange.bind(this)}>
-                    <Option value="1">{lang.shiftOne}</Option>
-                    <Option value="2">{lang.shiftTwo}</Option>
-                    <Option value="3">{lang.shiftThree}</Option>
-                </Select>
                 <div className="v-form-container">
-                    <ShiftForm lang={lang} shiftSetting={shiftSetting} shiftKey={shiftKey} onSubmitData={this.onSubmitData.bind(this)}></ShiftForm>
+                    <ShiftForm lang={lang} shiftSettings={shiftSettings} onSubmitData={this.onSubmitData.bind(this)}></ShiftForm>
                 </div>
             </div>
         )
@@ -141,23 +219,35 @@ class ShiftManagementPage extends Component {
     }
 
     onSubmitData(formData, originData){
-        let {shiftKey} = this.state;
-        let shiftSettings = [{
-            beginTime:formData.beginTimeOne,
-            name:formData.nameOne
-        },{
-            beginTime:formData.beginTimeTwo,
-            name:formData.nameTwo
-        },{
-            beginTime:formData.beginTimeThree,
-            name:formData.nameThree
-        }];
+        let {shiftKey} = formData;
+        let shiftSettings;
         switch(shiftKey){
             case '1':
-                shiftSettings = shiftSettings.splice(0,1);
+                shiftSettings = [{
+                    beginTime: typeUtility.isString(formData.beginTimeOne) ? formData.beginTimeOne : DateTime.format(formData.beginTimeOne, 'H:mm:ss'),
+                    name:formData.nameOne
+                }];
                 break;
             case '2':
-                shiftSettings = shiftSettings.splice(0,2);
+                shiftSettings = [{
+                    beginTime: typeUtility.isString(formData.beginTimeOne) ? formData.beginTimeOne : DateTime.format(formData.beginTimeOne, 'H:mm:ss'),
+                    name:formData.nameOne
+                },{
+                    beginTime: typeUtility.isString(formData.beginTimeTwo) ? formData.beginTimeTwo : DateTime.format(formData.beginTimeTwo, 'H:mm:ss'),
+                    name:formData.nameTwo
+                }];
+                break;
+            case '3':
+                shiftSettings = [{
+                    beginTime: typeUtility.isString(formData.beginTimeOne) ? formData.beginTimeOne : DateTime.format(formData.beginTimeOne, 'H:mm:ss'),
+                    name:formData.nameOne
+                },{
+                    beginTime: typeUtility.isString(formData.beginTimeTwo) ? formData.beginTimeTwo : DateTime.format(formData.beginTimeTwo, 'H:mm:ss'),
+                    name:formData.nameTwo
+                },{
+                    beginTime: typeUtility.isString(formData.beginTimeThree) ? formData.beginTimeThree : DateTime.format(formData.beginTimeThree, 'H:mm:ss'),
+                    name:formData.nameThree
+                }];
                 break;
         }
         shiftSettings = JSON.stringify(shiftSettings);
@@ -170,12 +260,6 @@ class ShiftManagementPage extends Component {
             message.success(lang.saveSuccess);
         }).catch(err => {
             this.props.setError(err);
-        });
-    }
-
-    handleChange(value){
-        this.setState({
-            shiftKey:value
         });
     }
 }
