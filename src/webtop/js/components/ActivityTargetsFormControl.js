@@ -62,30 +62,35 @@ class ActivityTargetsFormControl extends Component {
                 this.props.getModelDetailRequest({modelId:newModelId});
             }
         }
+
+        if (this.props.targets !== nextProps.targets) {
+            this.originalTargets == null;
+        }
     }
 
     handleGetPointsList(targets,features){
         let dataSource = [];
-        if(targets&&targets[0].type == "Point"&&features){
+        if(targets&&features){
             targets.forEach(item => {
-                features.forEach(feature => {
-                    let dimensions = feature.get('dimensions');
-                    dimensions.forEach(dimension => {
-                        let id = dimension.get('id');
-
-                        if(item.id == id){
-                            let featureName = feature.get('name');
-                            if (dimension.get('code')) {
-                                featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                if(item.type == "Point"){
+                    features.forEach(feature => {
+                        let dimensions = feature.get('dimensions');
+                        dimensions.forEach(dimension => {
+                            let id = dimension.get('id');
+                            if(item.id == id){
+                                let featureName = feature.get('name');
+                                if (dimension.get('code')) {
+                                    featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                                }
                                 let obj = {
                                     name: featureName,
                                     key: dimension.get('id')
                                 };
                                 dataSource.push(obj);
                             }
-                        }
+                        });
                     });
-                });
+                }
             });
         }
         return dataSource;
@@ -125,8 +130,6 @@ class ActivityTargetsFormControl extends Component {
     }
 
     handleGetPointsIndex(points,key){
-        console.log("points");
-        console.log(points);
         if(points&&points.length){
             let len = points.length,i = 0;
             for(i;i < len;i++ ){
@@ -163,17 +166,17 @@ class ActivityTargetsFormControl extends Component {
     }
 
     handleRadioChange(e){
-        let {targets} = this.props;
-        let targetsArray = [{
-            type: "Part",
-            id: this.props.modelId
-        }];
-        if(!targets || !targets.length || targetsArray == targets){
-            targetsArray = [];
-        }else{
-            targetsArray = [].concat(targets);
-            targetsArray[0].type = e.target.value;
+        let targetsArray;
+        if (e.target.value == 'Part') {
+            targetsArray = [{
+                type: "Part",
+                id: this.props.modelId
+            }];
+            this.originalTargets = this.props.targets;
+        } else {
+            targetsArray = this.originalTargets || [];
         }
+
         this.props.onTargetsChange(targetsArray);
     }
 }
