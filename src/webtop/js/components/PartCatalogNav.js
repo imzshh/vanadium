@@ -26,6 +26,10 @@ class PartCatalogNav extends Component {
             }
             let nodes = [];
             groups.forEach(group => {
+                if (group.get('type') == 'line') {
+                    return;
+                }
+
                 const subGroups = group.get('subGroups');
                 const key = group.get('type') + '-' + group.get('id');
                 nodes.push(<TreeNode title={group.get('code')} key={key}>{loop(subGroups)}</TreeNode>);
