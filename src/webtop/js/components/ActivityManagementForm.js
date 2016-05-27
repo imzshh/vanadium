@@ -3,13 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Table,Form,Input,DatePicker,Radio,Row,Col,message,Modal} from 'antd';
+import {Button,DatePicker,message,Modal} from 'antd';
 import {addActivity,editActivity} from '../apis/activityManagementApi';
-import SelectPointsForm from '../components/SelectPointsForm';
-
-const createForm = Form.create;
-const FormItem = Form.Item;
-const RadioGroup = Radio.Group;
+import ActivityTargetsFormControl from '../components/ActivityTargetsFormControl';
+import VForm from '../components/VForm';
 
 class ActivityManagementForm extends Component {
 
@@ -22,189 +19,87 @@ class ActivityManagementForm extends Component {
     }
 
     render(){
-        let {lang,visible,activity,isAdd,level,points} = this.props;
-        let {pointsVisible} = this.state;
-        let disabled = true;
-        if(level == "Point"){
-            disabled = false;
-        }
-        let formTitle = lang.addActivity,titleValue = '',nextSampleCodeValue = '',contentValue = '';
-        if(!isAdd){
-            formTitle = lang.editActivity;
-            if(!activity.key){
-                return null;
+        let {lang,activity} = this.props;
+        let items = [{
+            id: 'title',
+            label: lang.title
+        },{
+            id: 'createdAt',
+            label: lang.createdAt,
+            controlType: DatePicker,
+            controlPropsMapper: (controlProps, data) => {
+                controlProps.format = "yyyy-MM-dd HH:mm:ss";
+                controlProps.showTime = true;
+                return controlProps;
             }
-            titleValue = activity.title;
-            nextSampleCodeValue = activity.nextSampleCode;
-            contentValue = activity.content;
-        }
-        const {getFieldProps} = this.props.form;
-        const formItemLayout = {
-            labelCol: { span: 4 },
-            wrapperCol: { span: 15 ,offset:1}
-        };
-
-        let createdAt = getFieldProps("createdAt",{
-
-        });
-        if(!isAdd&&activity.createdAt){
-            createdAt = getFieldProps("createdAt",{
-                initialValue: activity.createdAt
-            });
-        }
-        let title = getFieldProps("title",{
-            initialValue: titleValue
-        });
-        let nextSampleCode = getFieldProps("nextSampleCode",{
-            initialValue: nextSampleCodeValue
-        });
-        let content = getFieldProps("content",{
-            initialValue: contentValue
-        });
-
-        let columns = [{
-            dataIndex: "name"
+        },{
+            id: 'nextSampleCode',
+            label: lang.nextSampleCode
+        },{
+            id: 'targets',
+            label: lang.level,
+            controlType: ActivityTargetsFormControl,
+            valuePropName: 'targets',
+            trigger: 'onTargetsChange',
+            controlPropsMapper: (controlProps, data) => {
+                controlProps.modelId = reduxUtility.getModelId(this.props);
+                return controlProps;
+            }
+        },{
+            id: 'content',
+            label: lang.content
         }];
 
+        let actions = [
+            <Button type="primary" htmlType="submit" key="save">{lang.save}</Button>
+        ];
+
         return (
-            <Modal title={formTitle} visible={visible}
-                   onCancel={this.handleCancel.bind(this)} onOk={this.handleOk.bind(this)}>
-                <Form form={this.props.form} horizontal>
-                    <FormItem label={lang.title} {...formItemLayout}>
-                        <Input {...title} type="text"/>
-                    </FormItem>
-                    <FormItem label={lang.createdAt} {...formItemLayout}>
-                        <DatePicker {...createdAt} showTime format="yyyy-MM-dd HH:mm:sss"/>
-                    </FormItem>
-                    <FormItem label={lang.nextSampleCode} {...formItemLayout}>
-                        <Input {...nextSampleCode} type="text"/>
-                    </FormItem>
-                    <FormItem label={lang.level} {...formItemLayout}>
-                        <Col span='12'>
-                            <RadioGroup onChange={this.handleRadioChange.bind(this)} defaultValue={level}>
-                                <Radio key="a" value="Part">{lang.part}</Radio>
-                                <Radio key="b" value="Point">{lang.monitoringPoints}</Radio>
-                            </RadioGroup>
-                        </Col>
-                        <Col span='6'>
-                            <Button onClick={this.handleAddPoints.bind(this)} disabled={disabled}>{lang.add}</Button>
-                            <SelectPointsForm pointsVisible={pointsVisible} onSelectPoints={this.handleSelectedPoints.bind(this)} onDisplay={this.handleDisplayModal.bind(this)}/>
-                        </Col>
-                        <Col span='6'>
-                            <Button onClick={this.handlerRemovePoint.bind(this)} disabled={disabled}>{lang.remove}</Button>
-                        </Col>
-                    </FormItem>
-                    <FormItem label=' ' {...formItemLayout}>
-                        <Table pagination={false} size='small' scroll={{ y: 200 }} showHeader={false} onRowClick={this.handleSelectPoint.bind(this)} dataSource={points} columns={columns} locale={{emptyText:''}} bordered/>
-                    </FormItem>
-                    <FormItem label={lang.content} {...formItemLayout}>
-                        <Input {...content} type="textarea"/>
-                    </FormItem>
-                </Form>
-            </Modal>
+            <VForm items={items} actions={actions} data={activity} onSubmitData={this.handleSave.bind(this)}></VForm>
         )
     }
 
-    handleAddPoints(){
-        this.setState({
-            pointsVisible: true
-        });
-    }
-
-    handleDisplayModal(visible){
-        this.setState({
-            pointsVisible: visible
-        });
-    }
-
-    handleSelectedPoints(selectedPoints){
-        let {points} = this.props;
-        let pointsList = [].concat(points);
-        selectedPoints.forEach(item => {
-            let index = this.handleGetPointsIndex(pointsList,item.key);
-            if(index === -1){
-                pointsList.push(item);
-            }
-        });
-        this.props.onChangePoints(pointsList);
-    }
-
-    handleGetPointsIndex(points,key){
-        let len = points.length,i = 0;
-        for(i;i < len;i++ ){
-            if(points[i].key == key) {
-                return i;
+    componentWillReceiveProps(nextProps){
+        let oldModelId = reduxUtility.getModelId(this.props);
+        let newModelId = reduxUtility.getModelId(nextProps);
+        if(oldModelId != newModelId){
+            let {features} =this.props;
+            if(features){
+                this.props.getModelDetailRequest({modelId:newModelId});
             }
         }
-        return -1;
-    }
-
-    handlerRemovePoint(){
-        let {points} = this.props;
-        let {pointId} = this.state;
-        let pointList = [].concat(points);
-        if(pointId){
-            let index = this.handleGetPointsIndex(pointList,pointId);
-            if(index !== -1){
-                pointList.splice(index,1);
-                this.props.onChangePoints(pointList);
-            }
-        }
-    }
-
-    handleSelectPoint(e){
-        this.setState({
-            pointId: e.key
-        });
-    }
-
-    handleRadioChange(e){
-        let radio = e.target.value;
-        this.props.onChangeLevel(radio);
-    }
-
-    handleCancel(){
-        this.props.onDisplay(false);
-    }
-
-    handleOk(){
-        this.props.form.validateFields((errors, values) => {
-            this.handleSave(values);
-        });
     }
 
     handleSave(values){
-        let {points,activity,modelId} = this.props;
-        let {level} = this.state;
-        let targets = [];
-        if(level == "Point"){
-            if(points.length){
-                points.forEach(item => {
-                    let obj = {
-                        type: level,
-                        id: item.key
-                    };
-                    targets.push(obj);
-                });
-            }
-        }
+        let {activity} = this.props;
+        let modelId = reduxUtility.getModelId(this.props);
         if(!modelId){
             return null;
+        }
+        let targets = values.targets;
+        if(!targets || !targets.length || targets[0].type == "Part"){
+            targets = [{
+                type: "Part",
+                id: modelId
+            }]
         }
         let options = {
             modelId: modelId,
             activity: {
-                title: values.title,
-                createdAt: values.createdAt,
-                nextSampleCode: values.nextSampleCode,
-                content: values.content,
+                title: values.title || '',
+                createdAt: values.createdAt || '',
+                nextSampleCode: values.nextSampleCode || '',
+                content: values.content || '',
                 targets: targets
             }
         };
         if(activity.key){
             options.activityId = activity.key;
+            options.activity.id = activity.key;
             this.handleEditActivity(options);
         }else{
+            console.log("options");
+            console.log(options);
             this.handleAddActivity(options);
         }
     }
@@ -213,7 +108,7 @@ class ActivityManagementForm extends Component {
         addActivity(options).then(({response,body}) => {
             let {lang} = this.props;
             message.success(lang.addSuccessfully);
-            this.handleCancel();
+            this.props.onDisplay(false);
         }).then(() => {
             this.props.onListActivity(options.modelId);
         }).catch(err => {
@@ -225,7 +120,7 @@ class ActivityManagementForm extends Component {
         editActivity(options).then(({response,body}) => {
             let {lang} = this.props;
             message.success(lang.editSuccessfully);
-            this.handleCancel();
+            this.props.onDisplay(false);
         }).then(() => {
             this.props.onListActivity(options.modelId);
         }).catch(err => {
@@ -234,14 +129,17 @@ class ActivityManagementForm extends Component {
     }
 }
 
-ActivityManagementForm = createForm()(ActivityManagementForm);
-
 export default reduxUtility.connectComponent({
     component: ActivityManagementForm,
     stateProps: [
-        'lang'
+        'lang',
+        'appState',
+        'models',
+        'regions',
+        'features'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'getModelDetailRequest'
     ]
 });
