@@ -13,7 +13,7 @@ import DeletedMonitoringTable from '../components/DeletedMonitoringTable';
 import RegionManagementForm from '../components/RegionManagementForm';
 import NewFunctionSizeForm from '../components/NewFunctionSizeForm';
 import EditFunctionSizeForm from '../components/EditFunctionSizeForm';
-import DeviceTree from '../components/DeviceTree';
+import DeviceModal from '../components/DeviceModal';
 
 const confirm = Modal.confirm;
 
@@ -61,7 +61,7 @@ class MonitoringManagementPage extends Component {
                     <EditFunctionSizeForm partId={partId} editVisible={editVisible} feature={feature} onDisplay={this.handleDisplayEditFeatureModal.bind(this)}/>
                     <RegionManagementForm partId={partId} regionVisible={regionVisible} features={features} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
                     <DeletedMonitoringTable partId={partId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} features={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
-                    <DeviceTree deviceVisible={deviceVisible} devices={devices} feature={feature} onDisplay={this.handleDisplayDeviceModal.bind(this)}/>
+                    <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onDisplay={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
                 </div>
                 <MonitoringManagementTable onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={regionId} features={features} regions={regions}/>
             </div>
@@ -203,9 +203,18 @@ class MonitoringManagementPage extends Component {
     handlerRelevantDeviceClick(){
         let {feature} = this.state;
         if(feature.key){
+            this.getDevicesList();
+            this.setState({
+                deviceVisible:true
+            });
+        }
+    }
+
+    getDevicesList(){
+        let {feature} = this.state;
+        if(feature&&feature.key){
             listDevices(feature.key).then(({response,body}) => {
                 this.setState({
-                    deviceVisible:true,
                     devices:body.devices
                 });
             }).catch(err => {
