@@ -28,7 +28,6 @@ class FunctionSizeForm extends Component {
         let {mathTypeVisible,formulaValue} = this.state;
         const { getFieldProps } = this.props.form;
         let formula = data.formula;
-        console.log("data",data);
         if(formulaValue){
             formula = formulaValue;
         }
@@ -190,7 +189,6 @@ class FunctionSizeForm extends Component {
     }
 
     handleSubmit(obj){
-        console.log("obj",obj);
         let {partId,lang,data} = this.props;
         let {formulaValue} = this.state;
         let formula = [];

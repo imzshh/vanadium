@@ -3,12 +3,20 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Table} from 'antd';
+import {Table,Row,Col,Input} from 'antd';
 
 class MonitoringManagementTable extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            queryValue: ''
+        };
+    }
+
     render(){
         let {lang,features,regionId,regions} = this.props;
+        let {queryValue} = this.state;
         let dataSource = [];
         if (features&&regions) {
             dataSource = [];
@@ -40,6 +48,11 @@ class MonitoringManagementTable extends Component {
                 });
             });
         }
+        if(queryValue){
+            dataSource = this.getQueryFeatures(dataSource,queryValue);
+        }
+        let len = dataSource.length;
+
         let columns = [{
             title:lang.monitoringName,
             dataIndex:'name',
@@ -106,8 +119,33 @@ class MonitoringManagementTable extends Component {
         }];
 
         return(
-            <Table dataSource={dataSource} onRowClick={this.handlerRowClick.bind(this)} useFixedHeader columns={columns} size='middle' pagination={false} bordered />
+            <div>
+                <Row type="flex" justify="start" style={{marginTop:"1em"}}>
+                    <label style={{right: "5px"}}>{lang.query}</label>
+                    <Input type="text" value={queryValue} onChange={this.handleQueryInputValueChange.bind(this)}/>
+                </Row>
+                <Table style={{marginTop:"1em"}} dataSource={dataSource} onRowClick={this.handlerRowClick.bind(this)} scroll={{y:240}} columns={columns} size='middle' pagination={{pageSize:50,total:len}} bordered />
+            </div>
         )
+    }
+
+    handleQueryInputValueChange(e){
+        this.setState({
+            queryValue: e.target.value
+        });
+    }
+
+    getQueryFeatures(data,queryValue){
+        let features = [];
+        if(data){
+            data.forEach(item => {
+                let name = item.name;
+                if(name.indexOf(queryValue) != -1){
+                    features.push(item);
+                }
+            });
+        }
+        return features;
     }
 
     handleInteData(feature,dimension){
