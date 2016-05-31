@@ -23,7 +23,7 @@ export function listDevices(pointId) {
     return apiUtility.get(requestOptions);
 }
 
-export function addDevice(pointId,options) {
+export function addDevice(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -32,13 +32,13 @@ export function addDevice(pointId,options) {
         });
     }
     var requestOptions = {
-        endPoint: `/points/${pointId}/relatedDevices`,
+        endPoint: `/points/${options.pointId}/relatedDevices`,
         body:options
     };
     return apiUtility.post(requestOptions);
 }
 
-export function deleteDevice(pointId,options) {
+export function deleteDevice(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -47,8 +47,7 @@ export function deleteDevice(pointId,options) {
         });
     }
     var requestOptions = {
-        endPoint: `/points/${pointId}/relatedDevices`,
-        body:options
+        endPoint: `/points/${options.pointId}/relatedDevices/${options.deviceId}`
     };
-    return apiUtility.post(requestOptions);
+    return apiUtility.del(requestOptions);
 }
