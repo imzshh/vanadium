@@ -115,11 +115,28 @@ class MonitoringManagementTable extends Component {
         if(dimension.get('code')){
             featureName = feature.get('name') + '[' + dimension.get('code') + ']';
         }
+        let formula = dimension.get('formula');
+        if(formula){
+            let equation = formula.get("equation");
+            let parameters = formula.get("parameters");
+            let parametersArray = [];
+            parameters.forEach(parameter => {
+                let obj = {};
+                obj.name = parameter.get("name");
+                obj.pointId = parameter.get("pointId");
+                parametersArray.push(obj);
+            });
+            formula = {
+                equation: equation,
+                parameters: parametersArray
+            };
+        }
         let obj = {
             monitoringLevel: '',
             description: dimension.get('description'),
             name: featureName,
             key: dimension.get('id'),
+            formula:formula,
             parentCode:feature.get('code'),
             childrenCode:dimension.get('code')
         };

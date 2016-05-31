@@ -24,7 +24,7 @@ export function listMonitorings(options) {
     return apiUtility.get(requestOptions);
 }
 
-export function editMonitoring(featureId,options) {
+export function editMonitoring(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -35,7 +35,7 @@ export function editMonitoring(featureId,options) {
         });
     }
     var requestOptions = {
-        endPoint: `/features/${featureId}`,
+        endPoint: `/features/${options.featureId}`,
         body:options
     };
     return apiUtility.post(requestOptions);

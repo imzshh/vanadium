@@ -86,6 +86,7 @@ export default {
     edit: '编辑',
     editActivity:'修改事件日志',
     editFailed:'修改失败',
+    editMonitoringPointMessage:"修改测点信息",
     editSuccessfully:'修改成功',
     email: 'Email',
     enabled: '启用',
