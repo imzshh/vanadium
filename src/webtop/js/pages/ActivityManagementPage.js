@@ -15,17 +15,18 @@ class ActivityManagementPage extends Component {
         super(props);
         this.state = {
             activities: [],
-            modelId: '',
-            isAdd: true,
-            activity: {}
+            activity: {},
+            visible: false
         };
     }
 
     render(){
         let {lang} = this.props;
-        let {activities,activity,visible,isAdd,modelId} = this.state;
-        console.log(activities);
-        console.log(123);
+        let {activities,activity,visible} = this.state;
+        let formTitle = lang.addActivity;
+        if(activity.key){
+            formTitle = lang.editActivity;
+        }
         let columns = [{
             title: lang.time,
             dataIndex: 'createdAt',
@@ -52,49 +53,29 @@ class ActivityManagementPage extends Component {
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
-                    <ActivityManagementForm modelId={modelId} isAdd={isAdd} activity={activity} visible={visible} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
+                    <Modal title={formTitle} visible={visible} footer={[]}
+                           onCancel={this.handleCancel.bind(this)}>
+                        <ActivityManagementForm activity={activity} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
+                    </Modal>
                 </div>
-                <Table columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
+                <Table pagination={false} columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
             </div>
         )
     }
 
     componentWillReceiveProps(nextProps){
-        const {partCatalogCurrentNode} = nextProps.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
+        let oldModelId = reduxUtility.getModelId(this.props);
+        let newModelId = reduxUtility.getModelId(nextProps);
+        if(oldModelId != newModelId){
+            this.handleListActivities(newModelId);
+            this.props.getModelDetailRequest({modelId:newModelId});
         }
-        const {regions} = nextProps;
-        let modelId,regionId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
-        this.setState({
-            modelId: modelId
-        });
-        this.handleListActivities(modelId);
     }
 
-    handleAddClick(){
+    handleCancel(){
         this.setState({
-            visible: true,
-            activity: {},
-            isAdd: true
+            visible: false
         });
-    }
-
-    handleEditClick(){
-        let {activity} = this.state;
-        if(activity.key){
-            this.setState({
-                visible: true,
-                isAdd: false
-            });
-        }
     }
 
     handleCancelModal(visible){
@@ -103,9 +84,25 @@ class ActivityManagementPage extends Component {
         });
     }
 
+    handleAddClick(){
+        this.setState({
+            visible: true,
+            activity: {}
+        });
+    }
+
+    handleEditClick(){
+        let {activity} = this.state;
+        if(activity.key){
+            this.setState({
+                visible: true
+            });
+        }
+    }
+
     handleDeleteClick(){
         let {lang,setError} = this.props;
-        let {activity,modelId} = this.state;
+        let {activity} = this.state;
         if(activity.key){
             confirm({
                 title: lang.confirmDeleteActivity,
@@ -116,6 +113,7 @@ class ActivityManagementPage extends Component {
                             activity: {}
                         });
                     }).then(() => {
+                        let modelId = reduxUtility.getModelId(this.props);
                         this.handleListActivities(modelId);
                     }).catch(err => {
                         setError(err);
@@ -137,23 +135,25 @@ class ActivityManagementPage extends Component {
     }
 
     handleListActivities(modelId){
-        listActivities(modelId).then(({response,body}) => {
-            let activities = body.activities;
-            activities.forEach(item => {
-                item.key = item.id;
-                let createdAt = item.createdAt;
-                if(createdAt){
-                    let dateTime = createdAt.split('T');
-                    let time = dateTime[1].split('.');
-                    item.createdAt = dateTime[0] + ' ' + time[0];
-                }
+        if(modelId){
+            listActivities(modelId).then(({response,body}) => {
+                let activities = body.activities;
+                activities.forEach(item => {
+                    item.key = item.id;
+                    let createdAt = item.createdAt;
+                    if(createdAt){
+                        let dateTime = createdAt.split('T');
+                        let time = dateTime[1].split('.');
+                        item.createdAt = dateTime[0] + ' ' + time[0];
+                    }
+                });
+                this.setState({
+                    activities: activities
+                });
+            }).catch(err => {
+                this.props.setError(err);
             });
-            this.setState({
-                activities: activities
-            });
-        }).catch(err => {
-            this.props.setError(err);
-        });
+        }
     }
 }
 
@@ -162,7 +162,8 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'regions'
+        'regions',
+        'models'
     ],
     actionProps: [
         'setError',

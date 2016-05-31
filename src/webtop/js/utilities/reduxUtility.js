@@ -26,3 +26,21 @@ export function connectComponent(options) {
 
   return connect(mapStateToProps, actionProps)(options.component);
 }
+
+export function getModelId(storeProps){
+    const {partCatalogCurrentNode} = storeProps.appState;
+    if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+      return;
+    }
+    const {regions} = storeProps;
+    let modelId = null;
+    let regionId = null;
+    if (partCatalogCurrentNode.type === 'part') {
+      modelId = partCatalogCurrentNode.id;
+    } else if (partCatalogCurrentNode.type == 'region') {
+      regionId = partCatalogCurrentNode.id;
+      const region = regions.getById(regionId);
+      modelId = region.get('modelId');
+    }
+    return modelId;
+}
