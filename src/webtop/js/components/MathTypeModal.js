@@ -116,19 +116,8 @@ class MathTypeModal extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
-        const {partCatalogCurrentNode} = nextProps.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
-        }
-        const {models, regions} = nextProps;
-        let modelId,regionId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
+        let modelId = reduxUtility.getModelId(nextProps);
+        let {models} = nextProps;
         const model = models.getById(modelId);
         const features = model.get('features');
         if (!features) {
@@ -142,19 +131,8 @@ class MathTypeModal extends Component {
     }
 
     getModel(props) {
-        const {partCatalogCurrentNode} = props.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return null;
-        }
-        const {models, regions} = props;
-        let modelId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            const regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
+        let modelId = reduxUtility.getModelId(props);
+        let {models} = props;
         const model = models.getById(modelId);
         return model;
     }
