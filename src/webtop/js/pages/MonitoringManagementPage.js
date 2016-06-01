@@ -10,10 +10,8 @@ import {listDeletedFeatures} from '../apis/modelApi';
 
 import MonitoringManagementTable from '../components/MonitoringManagementTable';
 import DeletedMonitoringTable from '../components/DeletedMonitoringTable';
-import RegionManagementForm from '../components/RegionManagementForm';
-import NewFunctionSizeForm from '../components/NewFunctionSizeForm';
-import EditFunctionSizeForm from '../components/EditFunctionSizeForm';
-import DeviceModal from '../components/DeviceModal';
+import RegionManagementModal from '../components/RegionManagementModal';
+import FunctionSizeModal from '../components/FunctionSizeModal';
 
 const confirm = Modal.confirm;
 
@@ -25,8 +23,7 @@ class MonitoringManagementPage extends Component {
             partId:'',
             regionId:'',
             deletedFeatures:[],
-            addVisible:false,
-            editVisible:false,
+            functionSizeVisible:false,
             regionVisible:false,
             deviceVisible:false,
             DeletedMonitoringVisible:false,
@@ -36,7 +33,7 @@ class MonitoringManagementPage extends Component {
     }
     render(){
         let {lang} = this.props;
-        let {partId,regionId,feature,addVisible,editVisible,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices} = this.state;
+        let {partId,regionId,feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible} = this.state;
         let model = this.getModel(this.props);
         let features = [];
         let regions = [];
@@ -57,9 +54,8 @@ class MonitoringManagementPage extends Component {
                     <Button onClick={this.handlerExportMonitoringMessageClick.bind(this)}>{lang.exportMonitoringMessage}</Button>
                     <Button onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
 
-                    <NewFunctionSizeForm partId={partId} addVisible={addVisible} onDisplay={this.handleDisplayAddFeatureModal.bind(this)}/>
-                    <EditFunctionSizeForm partId={partId} editVisible={editVisible} feature={feature} onDisplay={this.handleDisplayEditFeatureModal.bind(this)}/>
-                    <RegionManagementForm partId={partId} regionVisible={regionVisible} features={features} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
+                    <FunctionSizeModal partId={partId} functionSizeVisible={functionSizeVisible} feature={feature} onDisplay={this.handleDisplayFeatureModal.bind(this)}/>
+                    <RegionManagementModal partId={partId} regionVisible={regionVisible} features={features} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
                     <DeletedMonitoringTable partId={partId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} features={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
                     <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onDisplay={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
                 </div>
@@ -143,13 +139,8 @@ class MonitoringManagementPage extends Component {
 
     handlerNewFunctionSizeClick(){
         this.setState({
-            addVisible:true
-        });
-    }
-
-    handleDisplayAddFeatureModal(visible){
-        this.setState({
-            addVisible:visible
+            functionSizeVisible: true,
+            feature: {}
         });
     }
 
@@ -157,14 +148,14 @@ class MonitoringManagementPage extends Component {
         let {feature} = this.state;
         if(feature.key){
             this.setState({
-                editVisible:true
+                functionSizeVisible:true
             });
         }
     }
 
-    handleDisplayEditFeatureModal(visible){
+    handleDisplayFeatureModal(visible){
         this.setState({
-            editVisible:visible
+            functionSizeVisible:visible
         });
     }
 
@@ -237,12 +228,10 @@ export default reduxUtility.connectComponent({
         'lang',
         'regions',
         'features',
-        'models',
-        'devicesList'
+        'models'
     ],
     actionProps: [
         'setError',
-        'devicesListRequest',
         'getModelDetailRequest'
     ]
 });

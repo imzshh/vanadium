@@ -13,7 +13,7 @@ const FormItem = Form.Item;
 const MenuItem = Menu.Item;
 const Panel = Collapse.Panel;
 
-class RegionManagementForm extends Component {
+class RegionManagementModal extends Component {
 
     constructor(props){
         super(props);
@@ -303,9 +303,9 @@ class RegionManagementForm extends Component {
         });
     }
 }
-RegionManagementForm = createForm()(RegionManagementForm);
+RegionManagementModal = createForm()(RegionManagementModal);
 export default reduxUtility.connectComponent({
-    component: RegionManagementForm,
+    component: RegionManagementModal,
     stateProps: [
         'lang'
     ],
