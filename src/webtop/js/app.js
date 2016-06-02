@@ -18,6 +18,7 @@ import configureStore from './store/configureStore';
 import ActivityManagementPage from './pages/ActivityManagementPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
+import ControlChartPage from './pages/ControlChartPage';
 import CorrelationPage from './pages/CorrelationPage';
 import CorrelationReportPage from './pages/CorrelationReportPage';
 import CpPpPage from './pages/CpPpPage';
@@ -58,6 +59,7 @@ class Root extends Component {
                     <Route path="/" component={WebtopApp}>
                         <Route path="/activityManagement" component={ActivityManagementPage}/>
                         <Route path="/cii" component={CiiPage}/>
+                        <Route path="/controlChart" component={ControlChartPage}/>
                         <Route path="/correlation" component={CorrelationPage}/>
                         <Route path="/cpPp" component={CpPpPage}/>
                         <Route path="/dataExporting" component={DataExportingPage}/>
