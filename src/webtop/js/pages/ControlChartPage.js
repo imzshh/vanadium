@@ -66,21 +66,20 @@ class ControlChartPage extends Component {
         const columns = [{
             title: lang.measuringValue,
             dataIndex: 'value',
-            width:"20%",
+            width:80,
             key: 'value'
         }, {
             title: lang.measuringTime,
             dataIndex: 'time',
-            width:"30%",
+            width:120,
             key: 'time'
         }, {
             title: lang.sampleCode,
             dataIndex: 'code',
-            width:"25%",
+            width:100,
             key: 'code'
         }];
 
-        console.log('controlCharts', controlCharts)
         return (
             <Row type="flex" justify="start">
                 <Col span="7">
@@ -108,7 +107,7 @@ class ControlChartPage extends Component {
                                 {lang.samplesCount}:{sampleCount}
                             </Col>
                         </Row>
-                        <Table columns={columns} dataSource={dataSource} pagination={false} scroll={{x: true,y:200}} bordered></Table>
+                        <Table columns={columns} dataSource={dataSource} pagination={false} bordered></Table>
                     </Modal>
                 </Col>
             </Row>
