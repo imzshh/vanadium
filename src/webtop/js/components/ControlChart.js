@@ -92,6 +92,12 @@ class ControlChart extends Component {
             }
             yBottomAxis.push({value:group.value, itemStyle: {normal: {color: bottomColor}}});
         });
+        let limitStyle = {
+            color: webtop.getRedColor(),
+            lineStyle:{
+                width:1
+            }
+        };
 
         let topOption = {
             tooltip: {
@@ -123,13 +129,13 @@ class ControlChart extends Component {
                     type: 'line',
                     symbol: 'none',
                     data:topUpperLimit,
-                    itemStyle: {normal: {color: webtop.getRedColor()}}
+                    itemStyle: {normal: limitStyle}
                 },{
                     name: lang.lowerControlLimit,
                     type: 'line',
                     symbol: 'none',
                     data:topLowerLimit,
-                    itemStyle: {normal: {color: webtop.getRedColor()}}
+                    itemStyle: {normal: limitStyle}
                 },{
                     name: data[0].controlChartMode,
                     type: 'line',
@@ -172,13 +178,13 @@ class ControlChart extends Component {
                     type: 'line',
                     symbol: 'none',
                     data:bottomUpperLimit,
-                    itemStyle: {normal: {color:  webtop.getRedColor()}}
+                    itemStyle: {normal: limitStyle}
                 },{
                     name:lang.lowerControlLimit,
                     type: 'line',
                     symbol: 'none',
                     data:bottomLowerLimit,
-                    itemStyle: {normal: {color: webtop.getRedColor()}}
+                    itemStyle: {normal: limitStyle}
                 },{
                     name: data[1].controlChartMode,
                     type: 'line',
