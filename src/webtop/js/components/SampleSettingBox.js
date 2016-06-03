@@ -22,25 +22,25 @@ class SampleSettingBox extends Component {
         const {timeChecked,sampleChecked,carChecked} = this.state;
         const { getFieldProps } = this.props.form;
         const formItemLayout = {
-            labelCol: { span: 1 },
-            wrapperCol: { span: 21,offset:1}
+            labelCol: { span: 3 },
+            wrapperCol: { span: 16,offset:1}
         };
 
         return(
-            <Form form={this.props.form} horizontal onSubmit={this.handleSubmit.bind(this)} onFieldsChange={this.listeningFormChange.bind(this)}>
+            <Form form={this.props.form} horizontal onSubmit={this.handleSubmit.bind(this)}>
                 <FormItem>
                     <Checkbox onChange={this.handleTimeChange.bind(this)} checked={timeChecked}>{lang.measuringTime}</Checkbox>
                 </FormItem>
-                <FormItem {...formItemLayout} label={lang.from} inline>
+                <FormItem {...formItemLayout} label={lang.startTime} inline>
                     <DatePicker showTime {...getFieldProps('measuredAtFrom')} format="yyyy/MM/dd HH:mm:ss" disabled={timeChecked}/>
                 </FormItem>
-                <FormItem {...formItemLayout} label={lang.goTo}>
+                <FormItem {...formItemLayout} label={lang.endTime}>
                     <DatePicker showTime {...getFieldProps('measuredAtTo')} format="yyyy/MM/dd HH:mm:ss" disabled={timeChecked}/>
                 </FormItem>
                 <FormItem>
                     <Checkbox onChange={this.handleCountChange.bind(this)} checked={sampleChecked}>{lang.samplesCount}</Checkbox>
                 </FormItem>
-                <FormItem  labelCol={{span:2}} wrapperCol= {{span: 16}} label={lang.nearest}>
+                <FormItem  labelCol={{span:2}} wrapperCol= {{span: 16,offset:1}} label={lang.nearest}>
                     <InputNumber {...getFieldProps('limit',{initialValue:data.limit || ''})} disabled={sampleChecked}/>
                     {lang.samplesEnd}
                 </FormItem>
@@ -71,10 +71,6 @@ class SampleSettingBox extends Component {
         this.setState({
             carChecked: !this.state.carChecked
         });
-    }
-
-    listeningFormChange(props,fields){
-        this.props.onListeningForm(props,fields);
     }
 
     handleSubmit(event){

@@ -3,38 +3,44 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Row,Col,InputNumber,Select,message} from 'antd';
+import {Form,InputNumber,Select,message} from 'antd';
 
+const FormItem = Form.Item;
 const Option = Select.Option;
 
 class ControlChartSetBox extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            controlChartModes: ''
+        };
+    }
+
     render(){
         let {lang,data} = this.props;
-
+        let {controlChartModes} = this.state;
+        const formItemLayout = {
+            labelCol: { span: 4 },
+            wrapperCol: { span: 16,offset:1}
+        };
+        let disabled = false;
+        if(controlChartModes == "Individual-MovingRange"){
+            disabled = true;
+        }
         return (
-            <div>
-                <Row type="flex" justify="start">
-                    <Col span="6">
-                        {lang.controlChartModel}
-                    </Col>
-                    <Col span="16">
-                        <Select value={data.controlChartModes} style={{width:"100px"}} onSelect={this.handleSelectChange.bind(this)}>
-                            <Option value="Average-Range">{lang.averageAndRange}</Option>
-                            <Option value="Average-StandardDeviation">{lang.averageAndStandardDeviation}</Option>
-                            <Option value="Individual-MovingRange">{lang.individualMovingRange}</Option>
-                        </Select>
-                    </Col>
-                </Row>
-                <Row type="flex" justify="start">
-                    <Col span="6">
-                        {lang.subGroupCapacity}
-                    </Col>
-                    <Col span="16">
-                        <InputNumber value={data.subGroupCapacity} onChange={this.handleInputNumberChange.bind(this)}></InputNumber>
-                    </Col>
-                </Row>
-            </div>
+            <Form form={this.props.form} horizontal>
+                <FormItem {...formItemLayout} label={lang.controlChartModel} inline>
+                    <Select value={data.controlChartModes} onSelect={this.handleSelectChange.bind(this)}>
+                        <Option value="Average-Range">{lang.averageAndRange}</Option>
+                        <Option value="Average-StandardDeviation">{lang.averageAndStandardDeviation}</Option>
+                        <Option value="Individual-MovingRange">{lang.individualMovingRange}</Option>
+                    </Select>
+                </FormItem>
+                <FormItem {...formItemLayout} label={lang.subGroupCapacity} inline>
+                    <InputNumber value={data.subGroupCapacity} disabled={disabled} onChange={this.handleInputNumberChange.bind(this)}></InputNumber>
+                </FormItem>
+            </Form>
         )
     }
 
@@ -44,6 +50,9 @@ class ControlChartSetBox extends Component {
             controlChartModes: value,
             subGroupCapacity: data.subGroupCapacity
         };
+        this.setState({
+            controlChartModes: value
+        });
         this.props.onListeningForm(options);
     }
 

@@ -3,47 +3,51 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Table,Row,Col,Input,message} from 'antd';
+import {Modal,Table,Row,Col,Input,Card,message} from 'antd';
 
 import SampleSettingBox from '../components/SampleSettingBox';
 import ControlChart from '../components/ControlChart';
-import FeaturesBox from  '../components/FeaturesBox';
+import FeatureTree from  '../components/FeatureTree';
 import ControlChartSetBox from '../components/ControlChartSetBox';
 
-import {getControlChartsData} from '../apis/controlChartApi';
+import * as controlChartApi from '../apis/controlChartApi';
 
 class ControlChartPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            SampleSettingData:{
-                limit:  50,
-                measuredAtFrom: '',
-                measuredAtTo: ''
+            sampleSettings: {
+                limit:  50
             },
-            ControlChartSetData:{
-                controlChartModes: 'Average-Range',
-                subGroupCapacity: 5
-            },
+            controlChartModes: 'Average-Range',
+            subGroupCapacity: 5,
             dimensionId: '',
-            listenFormChange: false,
-            searchValue: '',
-            controlChartData: [],
+            controlCharts: null,
             visible: false,
-            subGroup: null,
-            subGroupCode: ''
+            subGroup: null
         };
     }
 
     render() {
 
-        let {lang} = this.props;
-        let {searchValue,controlChartData,ControlChartSetData,SampleSettingData,subGroup,visible,subGroupCode} = this.state;
+        let {lang,regions,features} = this.props;
+        let {controlCharts,controlChartModes,subGroupCapacity,sampleSettings,subGroup,visible} = this.state;
+        let controlChartSettings = {
+            controlChartModes: controlChartModes,
+            subGroupCapacity: subGroupCapacity
+        };
+        let model = this.getModel(this.props);
+        let selectedRegionId = reduxUtility.getRegionId(this.props);
+        if(model){
+            regions = model.get("regions");
+            features =  model.get("features");
+        }
         let dataSource = [];
-        let sampleCount = '',value = '';
+        let sampleCount = '',value = '',subGroupCode = '';
         if(subGroup){
             let metrics = subGroup.metrics;
+            subGroupCode = subGroup.name;
             sampleCount = metrics.length;
             value = subGroup.value;
             metrics.forEach(item => {
@@ -54,7 +58,7 @@ class ControlChartPage extends Component {
                 obj.time = dateArray[0] + ' ' + dateTime[0];
                 obj.code = item.cycle.code;
                 obj.key = item.cycleId;
-                obj.value = item.value;
+                obj.value = item.deviation;
                 dataSource.push(obj);
             });
         }
@@ -62,7 +66,7 @@ class ControlChartPage extends Component {
         const columns = [{
             title: lang.measuringValue,
             dataIndex: 'value',
-            width:"25%",
+            width:"20%",
             key: 'value'
         }, {
             title: lang.measuringTime,
@@ -75,16 +79,23 @@ class ControlChartPage extends Component {
             width:"25%",
             key: 'code'
         }];
+
+        console.log('controlCharts', controlCharts)
         return (
             <Row type="flex" justify="start">
-                <Col span="8">
-                    <SampleSettingBox data={SampleSettingData} onSubmitData={this.queryFeaturesList.bind(this)} onListeningForm={this.getChangeSampleSettingBoxValue.bind(this)}/>
-                    <ControlChartSetBox data={ControlChartSetData} onListeningForm={this.getChangeControlChartSetBoxValue.bind(this)}/>
-                    <Row><Input id="largeInput" size="large" placeholder="搜索" onChange={this.handleSearchChanged.bind(this)}/></Row>
-                    <FeaturesBox searchValue={searchValue} onSelected={this.handleFeatureSelect.bind(this)}/>
+                <Col span="7">
+                    <Card title={lang.sampleSet}>
+                        <SampleSettingBox data={sampleSettings} onSubmitData={this.queryFeaturesList.bind(this)} />
+                    </Card>
+                    <Card>
+                        <ControlChartSetBox data={controlChartSettings} onListeningForm={this.getChangeControlChartSetBoxValue.bind(this)}/>
+                    </Card>
+                    <Card title={lang.pointSelect}>
+                        <FeatureTree  lang={lang} selectedRegionId={selectedRegionId} regions={regions} features={features} onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}/>
+                    </Card>
                 </Col>
-                <Col span="16">
-                    <ControlChart lang={lang} data={controlChartData} onDbClick={this.getChartPointMessage.bind(this)}/>
+                <Col span="16" offset="1">
+                    <ControlChart lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)}/>
                     <Modal footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
                         <Row style={{marginBottom:"1em"}}>
                             <Col span="8">
@@ -97,100 +108,121 @@ class ControlChartPage extends Component {
                                 {lang.samplesCount}:{sampleCount}
                             </Col>
                         </Row>
-                        <Table columns={columns} dataSource={dataSource} pagination={false} scroll={{y:200}} bordered></Table>
+                        <Table columns={columns} dataSource={dataSource} pagination={false} scroll={{x: true,y:200}} bordered></Table>
                     </Modal>
                 </Col>
             </Row>
         )
     }
 
-    shouldComponentUpdate(nextProps, nextState) {
-        return nextState.SampleSettingData != this.state.SampleSettingData ||
-                nextState.ControlChartSetData != this.state.ControlChartSetData ||
-                nextState.dimensionId != this.state.dimensionId ||
-                nextState.visible != this.state.visible;
+    componentWillReceiveProps(nextProps) {
+        let modelId = reduxUtility.getModelId(nextProps);
+        if(!modelId){
+            return;
+        }
+        const {models} = nextProps;
+        const model = models.getById(modelId);
+        const features = model.get('features');
+        if (!features) {
+            this.props.getModelDetailRequest({modelId});
+        }
     }
 
-    componentDidUpdate() {
-        let {dimensionId,SampleSettingData,ControlChartSetData} = this.state;
+    componentWillUpdate(nextProps, nextState) {
+        let isUpdate = nextState.sampleSettings != this.state.sampleSettings ||
+            nextState.controlChartModes != this.state.controlChartModes ||
+            nextState.dimensionId != this.state.dimensionId;
+
+        if(!isUpdate){
+            return;
+        }
+        let {dimensionId,sampleSettings,controlChartModes,subGroupCapacity} = nextState;
         if(dimensionId){
             let options = {
-                limit: SampleSettingData.limit,
-                measuredAtFrom: SampleSettingData.measuredAtFrom || '',
-                measuredAtTo: SampleSettingData.measuredAtTo || '',
-                controlChartModes: ControlChartSetData.controlChartModes,
-                subGroupCapacity: ControlChartSetData.subGroupCapacity,
+                limit: sampleSettings.limit,
+                measuredAtFrom: sampleSettings.measuredAtFrom || '',
+                measuredAtTo: sampleSettings.measuredAtTo || '',
+                controlChartModes: controlChartModes,
+                subGroupCapacity: subGroupCapacity,
                 dimensionId: dimensionId
             };
             this.getControlChartsData(options);
         }else{
-            let {lang} = this.props;
+            let {lang} = nextProps;
             message.error(lang.noPointSelect);
         }
+    }
+
+    getModel(nowProps){
+        let modelId = reduxUtility.getModelId(nowProps);
+        if(!modelId){
+            return;
+        }
+        const {models} = nowProps;
+        const model = models.getById(modelId);
+        return model;
     }
 
     handleCancelModal(){
         this.setState({
             visible: false,
-            subGroup: null,
-            subGroupCode: ''
+            subGroup: null
         });
     }
 
     queryFeaturesList(values){
-        let options = {
-            limit: values.limit,
-            measuredAtFrom: values.measuredAtFrom || '',
-            measuredAtTo: values.measuredAtTo || ''
+        let {sampleSettings} = this.state;
+        let isFormUpdate = sampleSettings.limit != values.limit ||
+                            sampleSettings.measuredAtFrom != values.measuredAtFrom ||
+                            sampleSettings.measuredAtTo != values.measuredAtTo;
+        if(!isFormUpdate){
+            return;
         }
+        let option = {
+            limit: values.limit,
+            measuredAtFrom: values.measuredAtFrom,
+            measuredAtTo: values.measuredAtTo
+        };
         this.setState({
-            SampleSettingData: options
+            sampleSettings: option
         });
     }
 
     getControlChartsData(options){
-        getControlChartsData(options).then(({response,body}) => {
+        controlChartApi.getControlChartsData(options).then(({response,body}) => {
             this.setState({
-                controlChartData: body.controlCharts
+                controlCharts: body.controlCharts
             });
         }).catch(err => {
             this.props.setError(err);
         });
     }
 
-    getChangeSampleSettingBoxValue(props,fields){
-        console.log("props",props);
-        console.log("fields",fields);
-    }
-
     getChartPointMessage(value){
         this.setState({
             visible: value.visible,
-            subGroup: value.subGroup,
-            subGroupCode: value.subGroupCode
+            subGroup: value.subGroup
         });
     }
 
     getChangeControlChartSetBoxValue(values){
         this.setState({
-            ControlChartSetData: values
+            controlChartModes: values.controlChartModes,
+            subGroupCapacity: values.subGroupCapacity
         });
     }
 
     handleFeatureSelect(key){
-        let dimensionId = '';
-        if(key&&key.length){
-            let array = key[0].split("_");
-            dimensionId = array[1];
+        if(!key || !key.length){
+            return;
         }
+        let array = key[0].split("_");
+        if(array[0] != "dimension"){
+            return;
+        }
+        let dimensionId = array[1];
         this.setState({
             dimensionId: dimensionId
-        });
-    }
-
-    handleSearchChanged(e) {
-        this.setState({
-            searchValue: e.target.value
         });
     }
 }
@@ -198,9 +230,14 @@ class ControlChartPage extends Component {
 export default reduxUtility.connectComponent({
     component: ControlChartPage,
     stateProps: [
-        'lang'
+        'appState',
+        'lang',
+        'models',
+        'features',
+        'regions'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'getModelDetailRequest'
     ]
 });
