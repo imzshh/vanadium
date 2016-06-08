@@ -50,9 +50,6 @@ class SixSigmaChart extends Component {
                 if(showType == 8 || showType == 'monthly'){
                     xData = dateTime[0].substring(0,7);
                 }else if(showType == 1 || showType == 'hourly'){
-                    if( i >= 25 ){
-                        return;
-                    }
                     xData = dateTime[1].substring(0,8);
                 }
                 if(index == 0){
