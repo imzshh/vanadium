@@ -43,7 +43,7 @@ class SixSigmaChartPage extends Component {
                         <Card title={lang.timeAndShowFormatter}>
                             <TimeAndShowFormatterForm type={statisticPeriodType} lang={lang} onGetData={this.getTimeAndShowFormatterFormData.bind(this)}/>
                         </Card>
-                        <Row>
+                        <Row style={{marginTop: '10px'}}>
                             <Col span="12">
                                 <Button type="primary" onClick={this.getSixSigmasData.bind(this)}>{lang.query}</Button>
                             </Col>

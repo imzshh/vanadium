@@ -34,10 +34,7 @@ class SixSigmaChart extends Component {
     }
 
     getSixSigmaChart(nowProps){
-        console.log(111);
         let {data,subData,showFormatter,showType} = nowProps;
-        console.log("data",data);
-        console.log("subData",subData);
         if(!data){
             return;
         }
