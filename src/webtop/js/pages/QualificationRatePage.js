@@ -8,7 +8,7 @@ import ExportAction from '../actions/exportActions';
 import {
     Row,
     Col,
-    Collapse,
+    Card,
     Form,
     Input,
     DatePicker,
@@ -22,7 +22,6 @@ import {
     Select, message
 } from 'antd';
 
-const Panel = Collapse.Panel;
 const RangePicker = DatePicker.RangePicker;
 const RadioGroup = Radio.Group;
 
@@ -39,108 +38,104 @@ class QualificationRatePage extends Component {
             <div>
                 <Row>
                     <Col span="6">
-                        <Collapse defaultActiveKey={['1','2','3','4','5']}>
-                            <Panel header={lang.showFormatter} key='1'>
-                                <RadioGroup defaultValue={this.state.showType} value={this.state.showType}
-                                            onChange={this.handleShowTypeChanged.bind(this)}>
-                                    <Radio key="number" value="number">{lang.number}</Radio>
-                                    <Radio key="percentage" value="percentage">{lang.percentage}</Radio>
-                                </RadioGroup>
-                            </Panel>
-                            <Panel header={lang.selectQueryType} key='2'>
-                                <RadioGroup defaultValue={this.state.queryType} onChange=
-                                    {this.handleQueryTypeChanged.bind(this)} value={this.state.queryType}>
-                                    <Radio key="sample" value='sample'>{lang.queryBySample}</Radio>
-                                    <Radio key="region" value='region'
-                                           disabled={this.state.queryTypeDisabled}>{lang.queryByRegion}</Radio>
-                                    <Radio key="period" value='period'>{lang.queryPeriod} </Radio>
-                                </RadioGroup>
-                            </Panel>
-                            <Panel header={lang.selectProductionTrend} key='3'>
-                                <Row>
-                                    <Checkbox defaultChecked={this.state.isTrendSelected}
-                                              checked={this.state.isTrendSelected}
-                                              onChange={this.handleTrendChanged.bind(this)}/> Trend
-                                </Row>
-                                <Row>
-                                    <Checkbox defaultChecked={this.state.isSpecSelected}
-                                              checked={this.state.isSpecSelected}
-                                              onChange={this.handleSpecChanged.bind(this)}/> Spec
-                                </Row>
-                                <Row>
-                                    <Checkbox defaultChecked={this.state.isRejectSelected}
-                                              checked={this.state.isRejectSelected}
-                                              onChange={this.handleRejectChanged.bind(this)} disabled/> Reject
-                                </Row>
-                                <Row>
-                                    <Checkbox defaultChecked={this.state.isOutofRejectSelected}
-                                              checked={this.state.isOutofRejectSelected}
-                                              onChange={this.handleOutofRejectChanged.bind(this)}/> Out Of Reject
-                                </Row>
-                                <Row>
-                                    <Checkbox defaultChecked={this.state.isUndeterminedSelected}
-                                              checked={this.state.isUndeterminedSelected}
-                                              onChange={this.handleUndeterminedChanged.bind(this)}/> Undetermined
-                                </Row>
-                            </Panel>
-                            <Panel header={lang.queryCondtionBySample} key='4'>
-                                <Row>
-                                    <Col span="6">{lang.timeSelect}</Col>
-                                    <Col><RangePicker showTime format='yyyy/MM/dd HH:mm:ss'
-                                                      style={{ width: 160 }}
-                                                      defaultValue={[this.state.timeFrom,this.state.timeTo]}
-                                                      onChange={this.handleDateChanged.bind(this)} size="small"/>
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col span="6">{lang.code}:</Col>
-                                    <Col><Select multiple style={{ width: 160 }}
-                                                 onChange={this.handleCodesChanged.bind(this)}
-                                                 size="small">{children}</Select></Col>
-
-                                </Row>
-                                <Row>
-                                    <Col span="6">{lang.samplesLast}:</Col>
-                                    <Col><InputNumber min={1} max={100} size="small"
-                                                      defaultValue={50}
-                                                      value={this.state.limit}
-                                                      onChange={this.handleLimitChanged.bind(this)}/>{lang.samplesEnd}
-                                    </Col>
-                                </Row>
-                            </Panel>
-                            <Panel header={lang.queryCondtionByDate} key="5">
-                                <Row>
-                                    <Col span="6">{lang.dateSelect}:</Col>
-                                    <Col><DatePicker size="small" defaultValue={this.state.periodDate}
-                                                     value={this.state.periodDate}
-                                                     onChange={this.handleDateSelectChanged.bind(this)}/></Col>
-                                </Row>
-                                <Row >
-                                    <Col>
-                                        <RadioGroup defaultValue={this.state.period} value={this.state.period}
-                                                    onChange={this.handleDateDataSelectChanged.bind(this)}
-                                                    size="small">
-                                            <Radio key="day" value='2'>{lang.selectCurrentDayData} </Radio>
-                                            <Radio key="week" value='4'>{lang.selectCurrentWeekData} </Radio>
-                                            <Radio key="month" value='8'>{lang.selectCurrentMonthData} </Radio>
-                                        </RadioGroup>
-                                    </Col>
-                                </Row>
-                            </Panel>
-                        </Collapse>
-                        <div>
+                        <Card title={lang.showFormatter}>
+                            <RadioGroup defaultValue={this.state.showType} value={this.state.showType}
+                                        onChange={this.handleShowTypeChanged.bind(this)}>
+                                <Radio key="number" value="number">{lang.number}</Radio>
+                                <Radio key="percentage" value="percentage">{lang.percentage}</Radio>
+                            </RadioGroup>
+                        </Card>
+                        <Card title={lang.selectQueryType}>
+                            <RadioGroup defaultValue={this.state.queryType} onChange=
+                                {this.handleQueryTypeChanged.bind(this)} value={this.state.queryType}>
+                                <Radio key="sample" value='sample'>{lang.queryBySample}</Radio>
+                                <Radio key="region" value='region'
+                                       disabled={this.state.queryTypeDisabled}>{lang.queryByRegion}</Radio>
+                                <Radio key="period" value='period'>{lang.queryPeriod} </Radio>
+                            </RadioGroup>
+                        </Card>
+                        <Card title={lang.selectProductionTrend}>
+                            <div>
+                                <Checkbox defaultChecked={this.state.isTrendSelected}
+                                          checked={this.state.isTrendSelected}
+                                          onChange={this.handleTrendChanged.bind(this)}/> Trend
+                            </div>
+                            <div>
+                                <Checkbox defaultChecked={this.state.isSpecSelected}
+                                          checked={this.state.isSpecSelected}
+                                          onChange={this.handleSpecChanged.bind(this)}/> Spec
+                            </div>
+                            <div>
+                                <Checkbox defaultChecked={this.state.isRejectSelected}
+                                          checked={this.state.isRejectSelected}
+                                          onChange={this.handleRejectChanged.bind(this)} disabled/> Reject
+                            </div>
+                            <div>
+                                <Checkbox defaultChecked={this.state.isOutofRejectSelected}
+                                          checked={this.state.isOutofRejectSelected}
+                                          onChange={this.handleOutofRejectChanged.bind(this)}/> Out Of Reject
+                            </div>
+                            <div>
+                                <Checkbox defaultChecked={this.state.isUndeterminedSelected}
+                                          checked={this.state.isUndeterminedSelected}
+                                          onChange={this.handleUndeterminedChanged.bind(this)}/> Undetermined
+                            </div>
+                        </Card>
+                        <Card title={lang.queryCondtionBySample}>
                             <Row>
-                                <Col span="12">
-                                    <Button type="primary" style={{ width: 120 }}
-                                            onClick={this.handleDataQuery.bind(this)}>
-                                        {lang.query}</Button>
-                                </Col>
-                                <Col span="12">
-                                    <Button type="primary" style={{ width: 120 }}onClick={this.handleExportPdf.bind(this)}>{lang.export}
-                                    </Button>
+                                <Col span="6">{lang.timeSelect}</Col>
+                                <Col><RangePicker showTime format='yyyy/MM/dd HH:mm:ss'
+                                                  style={{ width: 160 }}
+                                                  defaultValue={[this.state.timeFrom,this.state.timeTo]}
+                                                  onChange={this.handleDateChanged.bind(this)} size="small"/>
                                 </Col>
                             </Row>
-                        </div>
+                            <Row>
+                                <Col span="6">{lang.code}:</Col>
+                                <Col><Select multiple style={{ width: 160 }}
+                                             onChange={this.handleCodesChanged.bind(this)}
+                                             size="small">{children}</Select></Col>
+
+                            </Row>
+                            <Row>
+                                <Col span="6">{lang.samplesLast}:</Col>
+                                <Col><InputNumber min={1} max={100} size="small"
+                                                  defaultValue={50}
+                                                  value={this.state.limit}
+                                                  onChange={this.handleLimitChanged.bind(this)}/>{lang.samplesEnd}
+                                </Col>
+                            </Row>
+                        </Card>
+                        <Card title={lang.queryCondtionByDate}>
+                            <Row>
+                                <Col span="6">{lang.dateSelect}:</Col>
+                                <Col><DatePicker size="small" defaultValue={this.state.periodDate}
+                                                 value={this.state.periodDate}
+                                                 onChange={this.handleDateSelectChanged.bind(this)}/></Col>
+                            </Row>
+                            <Row >
+                                <Col>
+                                    <RadioGroup defaultValue={this.state.period} value={this.state.period}
+                                                onChange={this.handleDateDataSelectChanged.bind(this)}
+                                                size="small" >
+                                        <Radio key="day" style={{display: 'block'}} value='2'>{lang.selectCurrentDayData} </Radio>
+                                        <Radio key="week" style={{display: 'block'}} value='4'>{lang.selectCurrentWeekData} </Radio>
+                                        <Radio key="month" style={{display: 'block'}} value='8'>{lang.selectCurrentMonthData} </Radio>
+                                    </RadioGroup>
+                                </Col>
+                            </Row>
+                        </Card>
+                        <Row>
+                            <Col span="12">
+                                <Button type="primary" style={{ width: 120 }}
+                                        onClick={this.handleDataQuery.bind(this)}>
+                                    {lang.query}</Button>
+                            </Col>
+                            <Col span="12">
+                                <Button type="primary" style={{ width: 120 }}onClick={this.handleExportPdf.bind(this)}>{lang.export}
+                                </Button>
+                            </Col>
+                        </Row>
                     </Col>
                     <Col span="18">
                         <QualificationRateReportChart
