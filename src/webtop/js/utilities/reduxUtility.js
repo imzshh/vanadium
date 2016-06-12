@@ -44,3 +44,18 @@ export function getModelId(storeProps){
     }
     return modelId;
 }
+
+export function getRegionId(storeProps){
+    const {partCatalogCurrentNode} = storeProps.appState;
+    if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+        return;
+    }
+    const {regions} = storeProps;
+    let regionId = null;
+    if (partCatalogCurrentNode.type == 'region') {
+        regionId = partCatalogCurrentNode.id;
+    }
+    return regionId;
+}
+
+

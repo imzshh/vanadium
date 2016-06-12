@@ -32,6 +32,10 @@ export function getGrayColor() {
     return 'gray';
 }
 
+export function getGreyishColor() {
+    return '#CDCDCD';
+}
+
 export function getFuchsiaColor() {
     return 'fuchsia';
 }

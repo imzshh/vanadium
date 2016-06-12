@@ -32,7 +32,10 @@ class FeatureTree extends Component {
                                 return;
                             }
 
-                            let featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                            let featureName = feature.get('name');
+                            if(dimension.get('code')){
+                                featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                            }
                             if (searchValue && featureName.toUpperCase().indexOf(searchValue) === -1) {
                                 return;
                             }
@@ -64,7 +67,10 @@ class FeatureTree extends Component {
                             return;
                         }
 
-                        let featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                        let featureName = feature.get('name');
+                        if(dimension.get('code')){
+                            featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                        }
                         if (searchValue && featureName.toUpperCase().indexOf(searchValue) === -1) {
                             return;
                         }
