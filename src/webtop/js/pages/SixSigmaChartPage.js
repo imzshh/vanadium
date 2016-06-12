@@ -51,7 +51,7 @@ class SixSigmaChartPage extends Component {
                     </Col>
                     <Col span="17" offset="1">
                         <Card>
-                            <SixSigmaChart data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={showType} statisticPeriodType={statisticPeriodType}/>
+                            <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={showType} statisticPeriodType={statisticPeriodType}/>
                         </Card>
                     </Col>
                 </Row>

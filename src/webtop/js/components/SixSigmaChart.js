@@ -5,6 +5,10 @@ import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
 import * as webtop from '../utilities/webtopUtility';
 
+Number.prototype.toPercent = function(){
+    return (Math.round(this * 10000)/100).toFixed(2) + '%';
+};
+
 class SixSigmaChart extends Component {
 
     render(){
@@ -34,12 +38,12 @@ class SixSigmaChart extends Component {
     }
 
     getSixSigmaChart(nowProps){
-        let {data,subData,showFormatter,showType} = nowProps;
+        let {data,subData,showFormatter,showType,lang} = nowProps;
         if(!data){
             return;
         }
         let myChart =  echarts.init(this.refs.sixSigma);
-        let legend = [],series = [],xAxis = [];
+        let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null;
         data.forEach((menu,index) => {
             legend.push(menu.name);
             let items = menu.items;
@@ -51,7 +55,10 @@ class SixSigmaChart extends Component {
                     xData = dateTime[0].substring(0,7);
                 }else if(showType == 1 || showType == 'hourly'){
                     xData = dateTime[1].substring(0,8);
+                }else if(showType == 4 || showType == 'weekly'){
+                    xData = 'WK'+ this.getWeekNumber(dateTime[0]);
                 }
+
                 if(index == 0){
                     xAxis.push(xData);
                 }
@@ -66,6 +73,11 @@ class SixSigmaChart extends Component {
                             let xSubData = subDateTime[0];
                             if(showType == 2 || showType == 'daily'){
                                 xSubData = subDateTime[1].substring(0,8);
+                            }else if(showType == 4 || showType == 'weekly'){
+                                let dateArray = subDateTime[0].split('-');
+                                let day = new Date(parseInt(dateArray[0]),parseInt(dateArray[1])-1,parseInt(dateArray[2])).getDay();
+                                let week = lang.week;
+                                xSubData = 'WK' + this.getWeekNumber(subDateTime[0]) + '/' + week[day];
                             }
                             if(subIndex == 0){
                                 xAxis.push(xSubData);
@@ -97,9 +109,12 @@ class SixSigmaChart extends Component {
 
         if(showFormatter == "showPercentage"){
             series = this.getPercentData(series);
+            yMinValue = 0;
+            yMaxValue = 100;
         }
 
         let option = {
+            animation: false,
             tooltip: {
                 trigger: 'axis'
             },
@@ -111,16 +126,19 @@ class SixSigmaChart extends Component {
             xAxis: {
                 type: 'category',
                 axisLabel:{
-                    rotate: -60,
+                    rotate: -50,
                     interval: 0,
                     textStyle: {
-                        fontSize: "5px"
+                        fontSize: "4px"
                     }
                 },
                 data:xAxis
             },
             yAxis: {
-                type: 'value'
+                type: 'value',
+                scale: true,
+                min: yMinValue,
+                max: yMaxValue
             },
             series: series
         };
@@ -143,13 +161,13 @@ class SixSigmaChart extends Component {
                     if(oneIndex == twoIndex && oneIndex == threeIndex && threeIndex == twoIndex){
                         let total = oneItem + twoItem + threeItem;
                         if(total){
-                            one.push(oneItem/total);
-                            two.push(twoItem/total);
-                            three.push(threeItem/total);
+                            one.push(((oneItem/total) * 100).toFixed(2));
+                            two.push(((twoItem/total) * 100).toFixed(2));
+                            three.push(((threeItem/total) * 100).toFixed(2));
                         }else{
-                            one.push(0);
-                            two.push(0);
-                            three.push(0);
+                            one.push(0.00);
+                            two.push(0.00);
+                            three.push(0.00);
                         }
                     }
                 });
@@ -159,6 +177,37 @@ class SixSigmaChart extends Component {
         data[1].data = two;
         data[2].data = three;
         return data;
+    }
+
+    getWeekNumber(date){
+        if(!date){
+            return;
+        }
+        let dateArray = date.split('-');
+        let year = parseInt(dateArray[0]);
+        let month = parseInt(dateArray[1]);
+        let days = parseInt(dateArray[2]);
+        let isLeapYear = (year % 400 == 0) || (year % 4 == 0 && year % 100 != 0);
+        let yearFirstDay = new Date(year, 0, 1).getDay() || 7;
+        let monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        if(isLeapYear){
+            monthDays[1] = 29;
+        }
+
+        monthDays.forEach((day,index) => {
+            if(index >= month - 1){
+               return;
+            }
+            days += day;
+        });
+        let week = null;
+        if (yearFirstDay + days > 365 || yearFirstDay == 1) {
+            week = 1;
+        } else {
+            days -= (7 - yearFirstDay + 1);
+            week = Math.ceil(days / 7) + 1;
+        }
+        return week;
     }
 }
 
