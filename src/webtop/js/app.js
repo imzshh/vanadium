@@ -40,6 +40,7 @@ import SampleManagementPage from './pages/SampleManagementPage';
 import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
+import SixSigmaChartPage from './pages/SixSigmaChartPage';
 import StatisticalSettingsPage from './pages/StatisticalSettingsPage';
 import SystemSettingPage from './pages/SystemSettingPage';
 import TendencyPage from './pages/TendencyPage';
@@ -69,6 +70,7 @@ class Root extends Component {
                         <Route path="/pareto" component={ParetoPage}/>
                         <Route path="/qualificationRate" component={QualificationRatePage}/>
                         <Route path="/sampleManagement" component={SampleManagementPage}/>
+                        <Route path="/sixSigmaChart" component={SixSigmaChartPage}/>
                         <Route path="/tendency" component={TendencyPage}/>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
