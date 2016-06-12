@@ -186,7 +186,7 @@ class TendencyMetricChart extends Component {
             xAxis: {
                 type: 'category',
                 boundaryGap: ['2%', '2%'],
-                data: xAxis,
+                data: []
             },
             yAxis: {
                 type: 'value',
@@ -197,52 +197,54 @@ class TendencyMetricChart extends Component {
                 {
                     name: title,
                     type: chartType,
-                    stack: 'tendenc',
                     data: yAxis,
-                    lineStyle: {normal: {color: '#000', width: 2}},
+                    symbol: 'circle',
+                    showAllSymbol: true,
+                    symbolSize: 6,
+                    lineStyle: {normal: {color: '#000', width: 1}}
                 },
                 {
                     name: 'ut',
                     type: 'line',
-                    stack: 'ut',
                     data: utAxis,
-                    lineStyle: {normal: {color: '#00B550', width: 1}},
+                    symbolSize: 0,
+                    lineStyle: {normal: {color: '#00B550', width: 1}}
                 },
                 {
                     name: 'lt',
                     type: 'line',
-                    stack: 'lt',
                     data: ltAxis,
-                    lineStyle: {normal: {color: '#00B550', width: 1}},
+                    symbolSize: 0,
+                    lineStyle: {normal: {color: '#00B550', width: 1}}
                 },
                 {
                     name: 'us',
                     type: 'line',
-                    stack: 'us',
                     data: usAxis,
-                    lineStyle: {normal: {color: '#FAC200', width: 1}},
+                    symbolSize: 0,
+                    lineStyle: {normal: {color: '#FAC200', width: 1}}
                 },
                 {
                     name: 'ls',
                     type: 'line',
-                    stack: 'ls',
                     data: lsAxis,
-                    lineStyle: {normal: {color: '#FAC200', width: 1}},
+                    symbolSize: 0,
+                    lineStyle: {normal: {color: '#FAC200', width: 1}}
                 },
                 {
                     name: 'ur',
                     type: 'line',
-                    stack: 'ur',
                     data: urAxis,
-                    lineStyle: {normal: {color: 'red', width: 1}},
+                    symbolSize: 0,
+                    lineStyle: {normal: {color: 'red', width: 1}}
                 },
                 {
                     name: 'lr',
                     type: 'line',
-                    stack: 'lr',
                     data: lrAxis,
-                    lineStyle: {normal: {color: 'red', width: 1}},
-                },
+                    symbolSize: 0,
+                    lineStyle: {normal: {color: 'red', width: 1}}
+                }
             ]
         };
         myChart.setOption(option);
