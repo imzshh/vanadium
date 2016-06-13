@@ -180,13 +180,13 @@ class ReportTimeTypeForm extends Component {
 
     settingWeekSub(date){
         let subStart = (new DateTime(date)).addDays(0).getValue();
-        let day = subStart.getDay();
-        subStart.setDate(subStart.getDate()-day);
+        let day = subStart.getDay() || 7;
+        subStart.setDate(subStart.getDate()-day + 1);
         let subStartMonth = subStart.getMonth() + 1;
         let subStartTime = subStart.getFullYear() + '-' + subStartMonth + '-' + subStart.getDate();
 
         let subEnd = (new DateTime(date)).addDays(0).getValue();
-        subEnd.setDate(subEnd.getDate()+(6-day));
+        subEnd.setDate(subEnd.getDate()+(7-day));
         let subEndMonth = subEnd.getMonth() + 1;
         let subEndTime = subEnd.getFullYear() + '-' + subEndMonth + '-' + subEnd.getDate();
         return {subTimeFrom:subStartTime,subTimeTo:subEndTime};

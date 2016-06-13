@@ -329,6 +329,7 @@ export default {
     vectorAutomatic:'Vector自动导出文件',
     vectorManual:'Vector手动导出文件',
     view: '查看',
+    week:['周日','周一','周二','周三','周四','周五','周六'],
     weekly: '周',
     weeklyReport: '周报表',
     weeklyCount:'周数',
