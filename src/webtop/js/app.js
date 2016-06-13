@@ -16,6 +16,7 @@ import configureStore from './store/configureStore';
 
 // Page的引用，按照字母顺序排序
 import ActivityManagementPage from './pages/ActivityManagementPage';
+import AlarmEventsPage from './pages/AlarmEventsPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
 import ControlChartPage from './pages/ControlChartPage';
@@ -59,6 +60,7 @@ class Root extends Component {
                 <Router ref="router" history={hashHistory}>
                     <Route path="/" component={WebtopApp}>
                         <Route path="/activityManagement" component={ActivityManagementPage}/>
+                        <Route path="/alarmEvents" component={AlarmEventsPage}/>
                         <Route path="/cii" component={CiiPage}/>
                         <Route path="/controlChart" component={ControlChartPage}/>
                         <Route path="/correlation" component={CorrelationPage}/>
