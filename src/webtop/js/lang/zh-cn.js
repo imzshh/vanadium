@@ -204,6 +204,7 @@ export default {
     permission: '权限',
     permissions: '权限',
     plant: '厂区',
+    pleaseSelectPoints:'请选择测点',
     pointName: '测点名称',
     pointRegions:'测点区域',
     pointRegion:'测点区域',

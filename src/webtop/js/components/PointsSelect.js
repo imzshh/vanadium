@@ -10,7 +10,7 @@ const Option = Select.Option;
 class PointsSelect extends Component {
 
     render(){
-        let {width} = this.props;
+        let {width,lang} = this.props;
         if(!width){
             width = "60%";
         }
@@ -23,7 +23,7 @@ class PointsSelect extends Component {
             });
         }
         return (
-            <Select style={{ width: width }} onChange={this.handleSelectChange.bind(this)}>{options}</Select>
+            <Select allowClear={true} showSearch optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }} onChange={this.handleSelectChange.bind(this)}>{options}</Select>
         )
     }
 

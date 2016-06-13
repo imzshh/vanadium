@@ -84,7 +84,7 @@ class AlarmEventsPage extends Component {
                         {sampleContent}
                     </Card>
                     <Card>
-                        {lang.monitoringName}：
+                        {lang.monitoring}：
                         <PointsSelect onSelected={this.getDimensionId.bind(this)}></PointsSelect>
                     </Card>
                     <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleSubmitClick.bind(this)}>{lang.query}</Button>
