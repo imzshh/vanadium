@@ -17,11 +17,9 @@ class ControlChartPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            sampleSettings: {
-                limit:  50
-            },
-            controlChartModes: 'Average-Range',
-            subGroupCapacity: 5,
+            sampleSettings: {},
+            controlChartModes: '',
+            subGroupCapacity: '',
             dimensionId: '',
             controlCharts: null,
             visible: false,
@@ -32,11 +30,8 @@ class ControlChartPage extends Component {
     render() {
 
         let {lang,regions,features} = this.props;
-        let {controlCharts,controlChartModes,subGroupCapacity,sampleSettings,subGroup,visible} = this.state;
-        let controlChartSettings = {
-            controlChartModes: controlChartModes,
-            subGroupCapacity: subGroupCapacity
-        };
+        let {controlCharts,subGroup,visible} = this.state;
+
         let model = this.getModel(this.props);
         let selectedRegionId = reduxUtility.getRegionId(this.props);
         if(model){
@@ -84,10 +79,10 @@ class ControlChartPage extends Component {
             <Row type="flex" justify="start">
                 <Col span="7">
                     <Card title={lang.sampleSet}>
-                        <SampleSettingBox data={sampleSettings} onSubmitData={this.queryFeaturesList.bind(this)} />
+                        <SampleSettingBox onSubmitData={this.queryFeaturesList.bind(this)} />
                     </Card>
                     <Card>
-                        <ControlChartSetBox data={controlChartSettings} onListeningForm={this.getChangeControlChartSetBoxValue.bind(this)}/>
+                        <ControlChartSetBox onListeningForm={this.getChangeControlChartSetBoxValue.bind(this)}/>
                     </Card>
                     <Card title={lang.pointSelect}>
                         <FeatureTree  lang={lang} selectedRegionId={selectedRegionId} regions={regions} features={features} onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}/>

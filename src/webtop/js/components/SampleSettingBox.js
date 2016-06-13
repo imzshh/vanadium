@@ -13,14 +13,18 @@ class SampleSettingBox extends Component {
         this.state = {
             timeChecked: false,
             sampleChecked: false,
-            carChecked: false
+            carChecked: false,
+            measuredAtFrom: undefined,
+            measuredAtTo: undefined,
+            limit: 50,
+            codes: ''
         };
     }
 
     render(){
-        const {lang,data} = this.props;
-        const {timeChecked,sampleChecked,carChecked} = this.state;
-        const { getFieldProps } = this.props.form;
+        const {lang} = this.props;
+        const {timeChecked,sampleChecked,carChecked,measuredAtFrom,measuredAtTo,limit,codes} = this.state;
+
         const formItemLayout = {
             labelCol: { span: 3 },
             wrapperCol: { span: 16,offset:1}
@@ -32,51 +36,130 @@ class SampleSettingBox extends Component {
                     <Checkbox onChange={this.handleTimeChange.bind(this)} checked={timeChecked}>{lang.measuringTime}</Checkbox>
                 </FormItem>
                 <FormItem {...formItemLayout} label={lang.startTime} inline>
-                    <DatePicker showTime {...getFieldProps('measuredAtFrom')} format="yyyy/MM/dd HH:mm:ss" disabled={timeChecked}/>
+                    <DatePicker showTime value={measuredAtFrom} format="yyyy/MM/dd HH:mm:ss" disabled={timeChecked} onChange={this.handleMeasuredAtFromChange.bind(this)}/>
                 </FormItem>
                 <FormItem {...formItemLayout} label={lang.endTime}>
-                    <DatePicker showTime {...getFieldProps('measuredAtTo')} format="yyyy/MM/dd HH:mm:ss" disabled={timeChecked}/>
+                    <DatePicker showTime value={measuredAtTo} format="yyyy/MM/dd HH:mm:ss" disabled={timeChecked} onChange={this.handleMeasuredAtToChange.bind(this)}/>
                 </FormItem>
                 <FormItem>
                     <Checkbox onChange={this.handleCountChange.bind(this)} checked={sampleChecked}>{lang.samplesCount}</Checkbox>
                 </FormItem>
                 <FormItem  labelCol={{span:2}} wrapperCol= {{span: 16,offset:1}} label={lang.nearest}>
-                    <InputNumber {...getFieldProps('limit',{initialValue:data.limit || ''})} disabled={sampleChecked}/>
+                    <InputNumber value={limit} disabled={sampleChecked} onChange={this.handleLimitChange.bind(this)}/>
                     {lang.samplesEnd}
                 </FormItem>
                 <FormItem>
                     <Checkbox onChange={this.handleCodeChange.bind(this)} checked={carChecked}>{lang.carBodyCode}</Checkbox>
                 </FormItem>
                 <FormItem wrapperCol={{span: 16}}>
-                    <Input type="text" {...getFieldProps('codes',{initialValue:data.codes || ''})} disabled={carChecked}/>
+                    <Input type="text" value={codes} disabled={carChecked} onChange={this.handleCodesChange.bind(this)}/>
                 </FormItem>
                 <Button type="primary" htmlType="submit">{lang.query}</Button>
             </Form>
         )
     }
 
-    handleTimeChange(){
+    componentDidMount(){
+        if(this.props.onSubmitData){
+            const {measuredAtFrom,measuredAtTo,limit,codes} = this.state;
+            let option = {
+                measuredAtFrom: measuredAtFrom,
+                measuredAtTo: measuredAtTo,
+                limit: limit,
+                codes: codes
+            };
+            this.props.onSubmitData(option);
+        }
+    }
+
+    handleCodesChange(value){
         this.setState({
-            timeChecked: !this.state.timeChecked
+            codes: value
+        });
+        if(this.props.onSubmitData){
+            const {measuredAtFrom,measuredAtTo,limit} = this.state;
+            let option = {
+                measuredAtFrom: measuredAtFrom,
+                measuredAtTo: measuredAtTo,
+                limit: limit,
+                codes: value
+            };
+            this.props.onSubmitData(option);
+        }
+    }
+
+    handleMeasuredAtFromChange(value){
+        this.setState({
+            measuredAtFrom: value
+        });
+        if(this.props.onSubmitData){
+            const {measuredAtTo,limit,codes} = this.state;
+            let option = {
+                measuredAtFrom: value,
+                measuredAtTo: measuredAtTo,
+                limit: limit,
+                codes: codes
+            };
+            this.props.onSubmitData(option);
+        }
+    }
+
+    handleMeasuredAtToChange(value){
+        this.setState({
+            measuredAtTo: value
+        });
+        if(this.props.onSubmitData){
+            const {measuredAtFrom,limit,codes} = this.state;
+            let option = {
+                measuredAtFrom: measuredAtFrom,
+                measuredAtTo: value,
+                limit: limit,
+                codes: codes
+            };
+            this.props.onSubmitData(option);
+        }
+    }
+
+    handleLimitChange(value){
+        this.setState({
+            limit: value
+        });
+        if(this.props.onSubmitData){
+            const {measuredAtFrom,measuredAtTo,codes} = this.state;
+            let option = {
+                measuredAtFrom: measuredAtFrom,
+                measuredAtTo: measuredAtTo,
+                limit: value,
+                codes: codes
+            };
+            this.props.onSubmitData(option);
+        }
+    }
+
+    handleTimeChange(e){
+        this.setState({
+            timeChecked: e.target.checked
         });
     }
 
-    handleCountChange(){
+    handleCountChange(e){
         this.setState({
-            sampleChecked: !this.state.sampleChecked
+            sampleChecked: e.target.checked
         });
     }
 
-    handleCodeChange(){
+    handleCodeChange(e){
         this.setState({
-            carChecked: !this.state.carChecked
+            carChecked: e.target.checked
         });
     }
 
     handleSubmit(event){
         event.preventDefault();
         this.props.form.validateFields((errors, values) => {
-            this.props.onSubmitData(values);
+            if(this.props.onSubmitData){
+                this.props.onSubmitData(values);
+            }
         });
     }
 }
