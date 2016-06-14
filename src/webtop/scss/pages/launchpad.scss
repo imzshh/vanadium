@@ -1,0 +1,16 @@
+.v-launch-span {
+  height: 80px;
+  line-height: 80px;
+  font-size: 18px;
+  text-align: center;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.v-launch-list {
+  margin: 0 auto;
+  width: 250px;
+  box-shadow: 0 0 1px rgba(4, 1, 4, 0.51);
+}

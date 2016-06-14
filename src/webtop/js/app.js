@@ -30,6 +30,7 @@ import EditPasswordPage from './pages/EditPasswordPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
+import LaunchpadPage from './pages/LaunchpadPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import ParetoPage from './pages/ParetoPage';
@@ -94,6 +95,7 @@ class Root extends Component {
                     </Router>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
+                    <Route path="/launchpad" component={LaunchpadPage}/>
                 </Router>
 
             </Provider>
