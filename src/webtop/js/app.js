@@ -31,6 +31,7 @@ import EditPasswordPage from './pages/EditPasswordPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
+import LaunchpadPage from './pages/LaunchpadPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import ParetoPage from './pages/ParetoPage';
@@ -58,22 +59,22 @@ class Root extends Component {
         return (
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
-                    <Route path="/" component={WebtopApp}>
-                        <Route path="/activityManagement" component={ActivityManagementPage}/>
-                        <Route path="/alarmEvents" component={AlarmEventsPage}/>
-                        <Route path="/cii" component={CiiPage}/>
-                        <Route path="/controlChart" component={ControlChartPage}/>
-                        <Route path="/correlation" component={CorrelationPage}/>
-                        <Route path="/cpPp" component={CpPpPage}/>
-                        <Route path="/dataExporting" component={DataExportingPage}/>
-                        <Route path="/editPassword" component={EditPasswordPage}/>
-                        <Route path="/histogram" component={HistogramPage}/>
-                        <Route path="/monitoringManagement" component={MonitoringManagementPage}/>
-                        <Route path="/pareto" component={ParetoPage}/>
-                        <Route path="/qualificationRate" component={QualificationRatePage}/>
-                        <Route path="/sampleManagement" component={SampleManagementPage}/>
-                        <Route path="/sixSigmaChart" component={SixSigmaChartPage}/>
-                        <Route path="/tendency" component={TendencyPage}/>
+                    <Route path="/shops/:shopId" component={WebtopApp}>
+                        <Route path="activityManagement" component={ActivityManagementPage}/>
+                        <Route path="alarmEvents" component={AlarmEventsPage}/>
+                        <Route path="cii" component={CiiPage}/>
+                        <Route path="controlChart" component={ControlChartPage}/>
+                        <Route path="correlation" component={CorrelationPage}/>
+                        <Route path="cpPp" component={CpPpPage}/>
+                        <Route path="dataExporting" component={DataExportingPage}/>
+                        <Route path="editPassword" component={EditPasswordPage}/>
+                        <Route path="histogram" component={HistogramPage}/>
+                        <Route path="monitoringManagement" component={MonitoringManagementPage}/>
+                        <Route path="pareto" component={ParetoPage}/>
+                        <Route path="qualificationRate" component={QualificationRatePage}/>
+                        <Route path="sampleManagement" component={SampleManagementPage}/>
+                        <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
+                        <Route path="tendency" component={TendencyPage}/>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="departments" component={DepartmentManagementPage}/>
@@ -94,6 +95,7 @@ class Root extends Component {
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                     </Router>
+                    <Route path="/launchpad" component={LaunchpadPage}/>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
                 </Router>

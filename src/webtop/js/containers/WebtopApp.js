@@ -5,21 +5,38 @@ import {Col, Row, message} from 'antd';
 
 import PartCatalogNav from '../components/PartCatalogNav';
 import TopNav from '../components/TopNav';
+import MiddleNav from '../components/MiddleNav';
 
 class WebtopApp extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            shopId: ''
+        }
+    }
+
     render() {
         const {
             appState,
             lang,
         } = this.props;
 
+        const {shopId} = this.state;
+
         if (!appState.appLoaded) {
             return <div>{lang.loading}</div>;
         }
 
+        let partHtml = '';
+        if(shopId !== undefined){
+            partHtml = <MiddleNav shopId={shopId}/>;
+        }
+
         return (
             <div className="v-app-wrap">
-                <TopNav />
+                <TopNav shopId={shopId}/>
+                {partHtml}
                 <div className="v-main-container">
                     <div className="v-left-nav-container">
                         <PartCatalogNav onSelectedNodeChange={this.__handlePartCatalogSelectedNodeChange.bind(this)} />
@@ -47,6 +64,13 @@ class WebtopApp extends Component {
             router.push('/dashboard');
             return;
         }
+    }
+
+    componentDidMount(){
+        let {shopId} = this.props.params;
+        this.setState({
+            shopId: shopId
+        });
     }
 
     componentWillReceiveProps(newProps) {
