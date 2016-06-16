@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Form,InputNumber,Select,message} from 'antd';
 
+const createForm = Form.create;
 const FormItem = Form.Item;
 const Option = Select.Option;
 
@@ -13,13 +14,15 @@ class ControlChartSetBox extends Component {
     constructor(props){
         super(props);
         this.state = {
-            controlChartModes: ''
-        };
+            subGroupCapacity: 5,
+            controlChartModes: "Average-Range"
+        }
     }
 
     render(){
-        let {lang,data} = this.props;
-        let {controlChartModes} = this.state;
+        let {lang} = this.props;
+        let {subGroupCapacity,controlChartModes} = this.state;
+
         const formItemLayout = {
             labelCol: { span: 4 },
             wrapperCol: { span: 16,offset:1}
@@ -30,48 +33,66 @@ class ControlChartSetBox extends Component {
         }
         return (
             <Form form={this.props.form} horizontal>
-                <FormItem {...formItemLayout} label={lang.controlChartModel} inline>
-                    <Select value={data.controlChartModes} onSelect={this.handleSelectChange.bind(this)}>
+                <FormItem {...formItemLayout} label={lang.controlChartModel}>
+                    <Select value={controlChartModes} onChange={this.handleSelectChange.bind(this)}>
                         <Option value="Average-Range">{lang.averageAndRange}</Option>
                         <Option value="Average-StandardDeviation">{lang.averageAndStandardDeviation}</Option>
                         <Option value="Individual-MovingRange">{lang.individualMovingRange}</Option>
                     </Select>
                 </FormItem>
-                <FormItem {...formItemLayout} label={lang.subGroupCapacity} inline>
-                    <InputNumber value={data.subGroupCapacity} disabled={disabled} onChange={this.handleInputNumberChange.bind(this)}></InputNumber>
+                <FormItem {...formItemLayout} label={lang.subGroupCapacity}>
+                    <InputNumber value={subGroupCapacity} disabled={disabled} onChange={this.handleInputNumberChange.bind(this)}></InputNumber>
                 </FormItem>
             </Form>
         )
     }
 
+    componentDidMount(){
+        if(this.props.onListeningForm){
+            let {subGroupCapacity,controlChartModes} = this.state;
+            let option = {
+                subGroupCapacity: subGroupCapacity,
+                controlChartModes: controlChartModes
+            };
+            this.props.onListeningForm(option);
+        }
+    }
+
     handleSelectChange(value){
-        let {data} = this.props;
-        let options = {
-            controlChartModes: value,
-            subGroupCapacity: data.subGroupCapacity
-        };
         this.setState({
             controlChartModes: value
         });
-        this.props.onListeningForm(options);
+        if(this.props.onListeningForm){
+            let {subGroupCapacity} = this.state;
+            let option = {
+                subGroupCapacity: subGroupCapacity,
+                controlChartModes: value
+            };
+            this.props.onListeningForm(option);
+        }
     }
 
     handleInputNumberChange(value){
-        let {data} = this.props;
-        let options = {
-            controlChartModes: data.controlChartModes,
+        this.setState({
             subGroupCapacity: value
-        };
-        this.props.onListeningForm(options);
+        });
+        if(this.props.onListeningForm){
+            let {controlChartModes} = this.state;
+            let option = {
+                subGroupCapacity: value,
+                controlChartModes: controlChartModes
+            };
+            this.props.onListeningForm(option);
+        }
     }
-
 }
+
+ControlChartSetBox = createForm()(ControlChartSetBox);
 
 export default reduxUtility.connectComponent({
     component: ControlChartSetBox,
     stateProps: [
         'lang'
-
     ],
     actionProps: [
         'setError'
