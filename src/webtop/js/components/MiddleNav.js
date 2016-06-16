@@ -4,13 +4,21 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
+import {Icon} from 'antd';
+
+import PartsSwitch from '../components/PartsSwitch';
 
 class MiddleNav extends Component {
     render() {
-        const {lang} = this.props;
+        const {shopId} = this.props;
         return (
-            <div>
-
+            <div className='v-middle-nav'>
+                <div className='v-middle-logo'>
+                    <Icon type="setting"></Icon>
+                </div>
+                <div className='v-middle-part'>
+                    <PartsSwitch shopId={shopId}></PartsSwitch>
+                </div>
             </div>
         )
     }
@@ -19,8 +27,6 @@ class MiddleNav extends Component {
 export default reduxUtility.connectComponent({
     component: MiddleNav,
     stateProps: [
-        'appState',
-        'lang'
     ],
     actionProps: [
     ]
