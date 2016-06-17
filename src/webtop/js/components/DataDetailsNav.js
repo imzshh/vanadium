@@ -13,15 +13,15 @@ class DataDetailsNav extends Component {
         return(
             <ul className='v-chart-nav'>
                 <li><Link to={'#'}>{lang.pandect}</Link></li>
-                <li><Link to={'#'}>{lang.percentageOfPassReport}</Link></li>
+                <li><Link to={url + '/qualificationRate'}>{lang.percentageOfPassReport}</Link></li>
                 <li><Link to={url + '/sixSigmaChart'}>{lang.sixSigmaPercentageOfPass}</Link></li>
-                <li><Link to={'#'}>{lang.cpCpkReport}</Link></li>
+                <li><Link to={url + '/cpPp'}>{lang.cpCpkReport}</Link></li>
                 <li><Link to={url + '/cii'}>{lang.ciiReport}</Link></li>
                 <li><Link to={'#'}>{lang.productQualityReport}</Link></li>
                 <li><Link to={'#'}>{lang.paretoChart}</Link></li>
                 <li><Link to={'#'}>{lang.correlationCompute}</Link></li>
                 <li><Link to={'#'}>{lang.crossCorrelationParts}</Link></li>
-                <li><Link to={'#'}>{lang.correlationArrange}</Link></li>
+                <li><Link to={url + '/correlation'}>{lang.correlationArrange}</Link></li>
                 <li><Link to={url + '/activityManagement'}>{lang.activity}</Link></li>
                 <li><Link to={url + '/alarmEvents'}>{lang.alarmMessages}</Link></li>
             </ul>

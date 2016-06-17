@@ -8,15 +8,8 @@ import {Cascader} from 'antd';
 
 class PartsSwitch extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            partId: ''
-        }
-    }
-
     render(){
-        const {groups,shopId} = this.props;
+        const {groups,shopId,partId} = this.props;
         let nodes = [];
         const loop = (groups) => {
             if (!groups || !groups.count()) {
@@ -34,8 +27,10 @@ class PartsSwitch extends Component {
 
         loop(groups);
 
+        let defaultValue = this.settingDefalutValue(nodes,partId);
+
         return(
-            <Cascader options={nodes} style={{width:'200px'}} onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
+            <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
         )
     }
 
@@ -44,6 +39,30 @@ class PartsSwitch extends Component {
         if (!groups.count()) {
             listGroupsRequest();
         }
+    }
+
+    settingDefalutValue(nodes,partId){
+        let station = [];
+        if(partId){
+            nodes.forEach(node => {
+                station.push(node.value);
+                let modelNode = node.children;
+                if(modelNode){
+                    modelNode.forEach(model => {
+                        let partNodes = model.children;
+                        if(partNodes){
+                            partNodes.forEach(part => {
+                                if(part.value == ('part-' + partId)){
+                                    station.push(model.value);
+                                    station.push(part.value);
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+        }
+        return station;
     }
 
     getShopsChildrens(array){

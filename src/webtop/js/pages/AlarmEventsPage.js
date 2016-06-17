@@ -77,8 +77,8 @@ class AlarmEventsPage extends Component {
 
 
         return (
-            <Row>
-                <Col span="6">
+            <div className='v-chart-page'>
+                <div className='v-left-form' >
                     <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
                         {sampleContent}
@@ -88,11 +88,11 @@ class AlarmEventsPage extends Component {
                         <PointsSelect onSelected={this.getDimensionId.bind(this)}></PointsSelect>
                     </Card>
                     <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleSubmitClick.bind(this)}>{lang.query}</Button>
-                </Col>
-                <Col span="16" offset="1">
-                    <Table columns={columns} dataSource={dataSource} size='middle' bordered pagination={pagination} onChange={this.handleSelectPage.bind(this)}> </Table>
-                </Col>
-            </Row>
+                </div>
+                <div className='v-right-chart'>
+                    <Table columns={columns} scroll={{x:true,y:300}} dataSource={dataSource} size='middle' pagination={pagination} onChange={this.handleSelectPage.bind(this)}> </Table>
+                </div>
+            </div>
         )
     }
 
@@ -125,7 +125,7 @@ class AlarmEventsPage extends Component {
 
     getAlarmEventsList(pageNum){
         let {dimensionId,data} = this.state;
-        let modelId = reduxUtility.getModelId(this.props);
+        let modelId = this.props.params.partId;
         if(!modelId){
             return;
         }

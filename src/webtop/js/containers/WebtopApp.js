@@ -25,7 +25,7 @@ class WebtopApp extends Component {
         return (
             <div className="v-app-wrap">
                 <TopNav shopId={shopId}/>
-                <MiddleNav shopId={shopId} onGetPartId={this.getPartId.bind(this)}/>
+                <MiddleNav shopId={shopId} partId={partId} onGetPartId={this.getPartId.bind(this)}/>
                 <div className="v-main-container">
                     <DataDetailsNav shopId={shopId} partId={partId}></DataDetailsNav>
                     <div className="v-main-wrap">
