@@ -43,6 +43,7 @@ class CpPpPage extends Component {
 
     componentWillMount() {
         const {lang, location} = this.props;
+        const {partId,regionId} = this.props.params;
         let options = {
             duritionType: location.query.duritionType,
             period: location.query.period,
@@ -50,11 +51,11 @@ class CpPpPage extends Component {
             reportIndexes: location.query.reportIndexes,
             directionSelected: location.query.directionSelected,
         };
-        if (location.query.partId) {
-            options.partId = location.query.partId;
+        if (partId) {
+            options.partId = partId;
         }
-        if (location.query.regionId) {
-            options.regionId = location.query.regionId;
+        if (regionId) {
+            options.regionId = regionId;
         }
         if (location.query.timeFrom && location.query.timeTo) {
             options.timeFrom = location.query.timeFrom;

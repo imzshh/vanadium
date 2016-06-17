@@ -151,36 +151,21 @@ class CpPpPage extends Component {
     }
 
     handleQueryClick() {
-        const {appState, lang} = this.props;
-        if (!appState.catalogTreeCurrentNode) {
-            message.error(lang.selectLeftNode);
-            return;
-        }
-        let options = this._handleQuery(appState);
+        let options = this._handleQuery();
         this.props.listCpPpReportReqeuest(options);
     }
 
     handleExportPdf() {
-        const appState = this.props.appState;
-        if (!appState.catalogTreeCurrentNode) {
-            message.error('请先选择左侧目录树!');
-            return;
-        }
-        let options = this._handleQuery(appState);
+        let options = this._handleQuery();
         ExportAction('cpPpReport', options);
     }
 
-    _handleQuery(appState) {
-        let node = appState.catalogTreeCurrentNode.toString();
-        if (node && node.split('-').length > 0) {
-            let options = this._handleQueryOption(node);
-            return options;
+    _handleQuery() {
+        const {partId,regionId} = this.props.params;
+        if(!partId){
+            message.error('请先选择相关设备!');
+            return;
         }
-    }
-
-    _handleQueryOption(node) {
-        let type = node.split('-')[0];
-        let id = node.split('-')[1];
         let options = {
             duritionType: this.state.duritionType,
             period: this.state.period,
@@ -192,10 +177,11 @@ class CpPpPage extends Component {
             options.timeFrom = this.state.timeFrom.toDateString();
             options.timeTo = this.state.timeTo.toDateString();
         }
-        if (type == 'part') {
-            Object.assign(options, {partId: id});
-        } else if (type == 'region') {
-            Object.assign(options, {regionId: id});
+        if (regionId) {
+            Object.assign(options, {regionId: regionId});
+
+        }else{
+            Object.assign(options, {partId: partId});
         }
         return options;
     }
