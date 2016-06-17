@@ -9,7 +9,7 @@ import {Cascader} from 'antd';
 class PartsSwitch extends Component {
 
     render(){
-        const {groups,shopId,partId} = this.props;
+        const {groups,shopId,partId,regionId} = this.props;
         let nodes = [];
         const loop = (groups) => {
             if (!groups || !groups.count()) {
@@ -27,10 +27,10 @@ class PartsSwitch extends Component {
 
         loop(groups);
 
-        let defaultValue = this.settingDefalutValue(nodes,partId);
+        let defaultValue = this.settingDefalutValue(nodes,partId,regionId);
 
         return(
-            <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
+            <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
         )
     }
 
@@ -41,20 +41,28 @@ class PartsSwitch extends Component {
         }
     }
 
-    settingDefalutValue(nodes,partId){
+    settingDefalutValue(nodes,partId,regionId){
         let station = [];
         if(partId){
             nodes.forEach(node => {
                 station.push(node.value);
-                let modelNode = node.children;
-                if(modelNode){
-                    modelNode.forEach(model => {
+                let modelNodes = node.children;
+                if(modelNodes && modelNodes.length){
+                    modelNodes.forEach(model => {
                         let partNodes = model.children;
-                        if(partNodes){
+                        if(partNodes && partNodes.length){
                             partNodes.forEach(part => {
+                                let regionNodes = part.children;
                                 if(part.value == ('part-' + partId)){
                                     station.push(model.value);
                                     station.push(part.value);
+                                }
+                                if(regionNodes && regionNodes.length){
+                                    regionNodes.forEach(region => {
+                                        if(region.value == ('region-' + regionId)){
+                                            station.push(region.value);
+                                        }
+                                    });
                                 }
                             });
                         }
@@ -92,18 +100,22 @@ class PartsSwitch extends Component {
     }
 
     handleChange(value,options){
+        let regionId = '';
         if(value){
             value.forEach(item => {
                 let values = item.split('-');
                 if(values[0] == 'part'){
-                    this.setState({
-                        partId: values[1]
-                    });
                     if(this.props.onGetPartId){
                         this.props.onGetPartId(values[1]);
                     }
                 }
+                if(values[0] == 'region'){
+                    regionId = values[1];
+                }
             });
+            if(this.props.onGetRegionId){
+                this.props.onGetRegionId(regionId);
+            }
         }
     }
 }

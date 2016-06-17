@@ -11,14 +11,14 @@ import TopMenu from '../components/TopMenu';
 
 class MiddleNav extends Component {
     render() {
-        const {shopId,onGetPartId,partId} = this.props;
+        const {shopId,onGetPartId,partId,onGetRegionId,regionId} = this.props;
         return (
             <div className='v-middle-nav'>
                 <div className='v-middle-logo'>
                     <Icon type="setting"></Icon>
                 </div>
                 <div className='v-middle-part'>
-                    <PartsSwitch shopId={shopId} onGetPartId={onGetPartId} partId={partId}></PartsSwitch>
+                    <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onGetPartId={onGetPartId} onGetRegionId={onGetRegionId}></PartsSwitch>
                 </div>
                 <div className='v-middle-menu'>
                     <TopMenu data></TopMenu>
