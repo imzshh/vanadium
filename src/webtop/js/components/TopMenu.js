@@ -1,0 +1,51 @@
+/**
+ * Created by Administrator on 2016/6/16.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Link} from 'react-router';
+import {Menu} from 'antd';
+
+class TopMenu extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            current: '33'
+        }
+    }
+
+    render(){
+
+        let {lang,data} = this.props;
+        data = [{id:22,name:'零件概览'},{id:33,name:'数据详情'},{id:23,name:'所有测点'},{id:343,name:'测点图'}];
+        let menus = [];
+        if(data){
+            data.forEach(item => {
+                let menuHtml = <Menu.Item key={item.id}>{item.name}</Menu.Item>;
+                menus.push(menuHtml);
+            });
+        }
+        return (
+            <Menu onClick={this.handleClick.bind(this)} selectedKeys={[this.state.current]} mode="horizontal">
+                {menus}
+            </Menu>
+        )
+    }
+
+    handleClick(e){
+        this.setState({
+            current: e.key
+        });
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: TopMenu,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

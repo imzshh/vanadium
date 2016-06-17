@@ -74,14 +74,15 @@ class PartsSwitch extends Component {
 
     handleChange(value,options){
         if(value){
-            console.log('part',value);
             value.forEach(item => {
                 let values = item.split('-');
                 if(values[0] == 'part'){
-                    console.log('part',values[1]);
                     this.setState({
                         partId: values[1]
                     });
+                    if(this.props.onGetPartId){
+                        this.props.onGetPartId(values[1]);
+                    }
                 }
             });
         }

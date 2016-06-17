@@ -7,17 +7,21 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Icon} from 'antd';
 
 import PartsSwitch from '../components/PartsSwitch';
+import TopMenu from '../components/TopMenu';
 
 class MiddleNav extends Component {
     render() {
-        const {shopId} = this.props;
+        const {shopId,onGetPartId} = this.props;
         return (
             <div className='v-middle-nav'>
                 <div className='v-middle-logo'>
                     <Icon type="setting"></Icon>
                 </div>
                 <div className='v-middle-part'>
-                    <PartsSwitch shopId={shopId}></PartsSwitch>
+                    <PartsSwitch shopId={shopId} onGetPartId={onGetPartId}></PartsSwitch>
+                </div>
+                <div className='v-middle-menu'>
+                    <TopMenu data></TopMenu>
                 </div>
             </div>
         )
