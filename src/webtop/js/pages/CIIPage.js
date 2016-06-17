@@ -100,19 +100,6 @@ class CIIPage extends Component {
     }
 
     getClickedStatisticBeginTime(beginTime) {
-        //const {partCatalogCurrentNode, featureCurrentNode} = this.props.appState;
-        //if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-        //    return;
-        //}
-        //const {models, regions} = this.props;
-        //let modelId, regionId = null;
-        //if (partCatalogCurrentNode.type === 'part') {
-        //    modelId = partCatalogCurrentNode.id;
-        //} else if (partCatalogCurrentNode.type == 'region') {
-        //    regionId = partCatalogCurrentNode.id;
-        //    const region = regions.getById(regionId);
-        //    modelId = region.get('modelId');
-        //}
         let {partId} = this.props.params;
         let options = {partId: partId, period: this.state.period, beginTime: beginTime};
         ciiApi.getCiiItemData(options).then(({response, body}) => {
@@ -146,19 +133,6 @@ class CIIPage extends Component {
     }
 
     handleExportPdf() {
-        //const {partCatalogCurrentNode, featureCurrentNode} = this.props.appState;
-        //if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-        //    return;
-        //}
-        //const {models, regions} = this.props;
-        //let modelId, regionId = null;
-        //if (partCatalogCurrentNode.type === 'part') {
-        //    modelId = partCatalogCurrentNode.id;
-        //} else if (partCatalogCurrentNode.type == 'region') {
-        //    regionId = partCatalogCurrentNode.id;
-        //    const region = regions.getById(regionId);
-        //    modelId = region.get('modelId');
-        //}
         let {partId} = this.props.params;
         let options = this._handleQuery(partId);
         ExportAction('ciiReport', options);
@@ -192,19 +166,6 @@ class CIIPage extends Component {
     }
 
     handleQueryCii() {
-        //const {partCatalogCurrentNode, featureCurrentNode} = this.props.appState;
-        //if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-        //    return;
-        //}
-        //const {models, regions} = this.props;
-        //let modelId, regionId = null;
-        //if (partCatalogCurrentNode.type === 'part') {
-        //    modelId = partCatalogCurrentNode.id;
-        //} else if (partCatalogCurrentNode.type == 'region') {
-        //    regionId = partCatalogCurrentNode.id;
-        //    const region = regions.getById(regionId);
-        //    modelId = region.get('modelId');
-        //}
         let {partId} = this.props.params;
         this.handleQueryCiiData(partId);
     }
@@ -234,19 +195,6 @@ class CIIPage extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
-        //const {partCatalogCurrentNode, featureCurrentNode} = nextProps.appState;
-        //if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-        //    return;
-        //}
-        //const {models, regions} = nextProps;
-        //let modelId, regionId = null;
-        //if (partCatalogCurrentNode.type === 'part') {
-        //    modelId = partCatalogCurrentNode.id;
-        //} else if (partCatalogCurrentNode.type == 'region') {
-        //    regionId = partCatalogCurrentNode.id;
-        //    const region = regions.getById(regionId);
-        //    modelId = region.get('modelId');
-        //}
         let {partId} = this.props.params;
         this.handleQueryCiiData(partId);
     }
