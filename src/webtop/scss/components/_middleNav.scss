@@ -8,14 +8,20 @@
   background: #ffffff;
 
   .v-middle-logo {
-    display: inline-block;
-    padding: 0 20px;
+    float: left;
     font-size: 16px;
+    padding: 0 20px;
     line-height: 64px;
   }
 
   .v-middle-part {
-    display: inline-block;
+    float: left;
     line-height: 64px;
+  }
+
+  .v-middle-menu {
+    font-size: 16px;
+    float: left;
+    padding: 15px 0px 0px 30%;
   }
 }
