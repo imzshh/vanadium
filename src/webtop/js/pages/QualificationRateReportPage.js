@@ -74,14 +74,15 @@ class QualificationRateReportPage extends Component {
 
     componentWillMount() {
         const {lang, location} = this.props;
+        const {partId,regionId} = this.props.params;
         var options = {
             queryType: location.query.queryType,
             limit: location.query.limit,
             codes: location.query.codes,
             periodDate: location.query.periodDate,
             period: location.query.period,
-            modelId: location.query.modelId,
-            regionId: location.query.regionId,
+            modelId: partId,
+            regionId: regionId,
             isTrendSelected: location.query.isTrendSelected,
             isSpecSelected: location.query.isSpecSelected,
             isRejectSelected: location.query.isRejectSelected,
