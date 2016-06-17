@@ -6,15 +6,9 @@ import {Col, Row, message} from 'antd';
 import PartCatalogNav from '../components/PartCatalogNav';
 import TopNav from '../components/TopNav';
 import MiddleNav from '../components/MiddleNav';
+import DataDetailsNav from '../components/DataDetailsNav';
 
 class WebtopApp extends Component {
-
-    constructor(props){
-        super(props);
-        this.state = {
-            shopId: ''
-        }
-    }
 
     render() {
         const {
@@ -22,25 +16,18 @@ class WebtopApp extends Component {
             lang,
         } = this.props;
 
-        const {shopId} = this.state;
+        const {shopId,partId} = this.props.params;
 
         if (!appState.appLoaded) {
             return <div>{lang.loading}</div>;
         }
 
-        let partHtml = '';
-        if(shopId !== undefined){
-            partHtml = <MiddleNav shopId={shopId}/>;
-        }
-
         return (
             <div className="v-app-wrap">
                 <TopNav shopId={shopId}/>
-                {partHtml}
+                <MiddleNav shopId={shopId} onGetPartId={this.getPartId.bind(this)}/>
                 <div className="v-main-container">
-                    <div className="v-left-nav-container">
-                        <PartCatalogNav onSelectedNodeChange={this.__handlePartCatalogSelectedNodeChange.bind(this)} />
-                    </div>
+                    <DataDetailsNav shopId={shopId} partId={partId}></DataDetailsNav>
                     <div className="v-main-wrap">
                         {this.props.children}
                     </div>
@@ -64,13 +51,6 @@ class WebtopApp extends Component {
             router.push('/dashboard');
             return;
         }
-    }
-
-    componentDidMount(){
-        let {shopId} = this.props.params;
-        this.setState({
-            shopId: shopId
-        });
     }
 
     componentWillReceiveProps(newProps) {
@@ -109,6 +89,14 @@ class WebtopApp extends Component {
                 partCatalogCurrentNode: selectedNode
             });
         }
+    }
+
+    getPartId(partId){
+        let {shopId} = this.props.params;
+        let hash = window.location.hash;
+        let pathArray = hash.split('/');
+        let path = (pathArray[pathArray.length-1].split('?'))[0];
+        this.context.router.push(`/shops/${shopId}/parts/${partId}/` + path);
     }
 }
 
