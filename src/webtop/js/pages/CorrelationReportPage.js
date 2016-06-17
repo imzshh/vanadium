@@ -38,7 +38,6 @@ class CorrelationPage extends Component {
 
     componentWillMount() {
         let options = this._handleQuery();
-        console.log(options);
         let correlationData = correlationApi.getCorrelationData(options).then(({response, body}) => {
             this.setState({correlationData: body.correlationData});
         });
@@ -68,24 +67,6 @@ class CorrelationPage extends Component {
             options.name = location.query.name;
         }
         return options;
-    }
-
-
-    getModelId(props) {
-        const {partCatalogCurrentNode, featureCurrentNode} = props.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
-        }
-        const {models, regions} = props;
-        let modelId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            const regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
-        return modelId;
     }
 
     constructor() {

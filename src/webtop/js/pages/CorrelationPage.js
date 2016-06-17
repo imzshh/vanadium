@@ -31,39 +31,38 @@ const RadioGroup = Radio.Group;
 class CorrelationPage extends Component {
     render() {
         const {lang} = this.props;
-        return <div>
-            <Row>
-                <Col span="24">
-                    <Checkbox defaultChecked={this.state.topNChecked} checked={this.state.topNChecked}
-                              onChange={this.onTopNCheckChanged.bind(this)}></Checkbox>显示前<InputNumber
-                    defaultValue={this.state.topN}
-                    onChange={this.onTopNChanged.bind(this)}/>个测点
-                    <Checkbox defaultChecked={this.state.greatThanChecked} checked={this.state.greatThanChecked}
-                              onChange={this.onGreatThanCheckChanged.bind(this)}></Checkbox>显示系数大于<InputNumber
-                    defaultValue={this.state.greatThan}
-                    onChange={this.onGreatThanChanged.bind(this)}/>的测点
-                    {lang.correlation}：
-                    <RadioGroup onChange={this.onPositiveChanged.bind(this)} value={this.state.isPositive}
-                                defaultValue={this.state.isPositive}>
-                        <Radio key="true" value={true}>{lang.positiveCorrelation}</Radio>
-                        <Radio key="false" value={false}>{lang.negativeCorrelation}</Radio>
-                    </RadioGroup>
+        return <div className='v-chart-page'>
+            <div className='v-left-form'>
+                <Checkbox defaultChecked={this.state.topNChecked} checked={this.state.topNChecked}
+                          onChange={this.onTopNCheckChanged.bind(this)}></Checkbox>显示前<InputNumber
+                defaultValue={this.state.topN}
+                onChange={this.onTopNChanged.bind(this)}/>个测点<br/>
+                <Checkbox defaultChecked={this.state.greatThanChecked} checked={this.state.greatThanChecked}
+                          onChange={this.onGreatThanCheckChanged.bind(this)}></Checkbox>显示系数大于<InputNumber
+                defaultValue={this.state.greatThan}
+                onChange={this.onGreatThanChanged.bind(this)}/>的测点<br/>
+                {lang.correlation}：
+                <RadioGroup onChange={this.onPositiveChanged.bind(this)} value={this.state.isPositive}
+                            defaultValue={this.state.isPositive}>
+                    <Radio key="true" value={true}>{lang.positiveCorrelation}</Radio>
+                    <Radio key="false" value={false}>{lang.negativeCorrelation}</Radio>
+                </RadioGroup><br/>
+                {lang.pointName}：<Input placeholder={lang.pointName} style={{width:100}} value={this.state.name}
+                                        onChange={this.handleNameChanged.bind(this)}/>
+                <div className='v-toolbar'>
                     <Button type="primary" onClick={this.showModal.bind(this)}>{lang.sampleSet}</Button>
-                    {lang.pointName}：<Input placeholder={lang.pointName} style={{width:100}} value={this.state.name}
-                                onChange={this.handleNameChanged.bind(this)}/>
                     <Button type="primary"
                             onClick={this.handleQueryClick.bind(this)}
                             style={{ width: 120 }}>{lang.query}</Button>
                     <Button type="primary"
                             onClick={this.handleExportPdf.bind(this)}
                             style={{ width: 120 }}>{lang.export}</Button>
-                </Col>
-            </Row>
-            <Row>
-                <Col span="24">
-                    <CorrelationGrid correlationData={this.state.correlationData}></CorrelationGrid>
-                </Col>
-            </Row>
+                </div>
+
+            </div>
+            <div className='v-right-chart'>
+                <CorrelationGrid correlationData={this.state.correlationData}></CorrelationGrid>
+            </div>
             <Modal title={lang.sampleSet} visible={this.state.queryFormVisible} footer=""
                    onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                 <QueryForm lang={lang} handleDataQuery={this.handleQuery.bind(this)}></QueryForm>
@@ -72,8 +71,8 @@ class CorrelationPage extends Component {
     }
 
     handleExportPdf() {
-        const modelId = this.getModelId(this.props);
-        let options = this._handleQuery(modelId);
+        const {partId} = this.props.params;
+        let options = this._handleQuery(partId);
         ExportAction('correlationReport', options);
     }
 
@@ -96,7 +95,7 @@ class CorrelationPage extends Component {
     }
 
     handleQueryClick() {
-        const modelId = this.getModelId(this.props);
+        const modelId = this.props.params.partId;
         if (modelId) {
             this.handleQueryCorrelationData(modelId);
         }
@@ -141,7 +140,7 @@ class CorrelationPage extends Component {
             limit: limit,
             codes: codes,
         }, ()=> {
-            const modelId = this.getModelId(this.props);
+            const modelId = this.props.params.partId;
             if (modelId) {
                 this.handleQueryCorrelationData(modelId);
             }
@@ -150,7 +149,6 @@ class CorrelationPage extends Component {
 
     handleQueryCorrelationData(modelId) {
         let options = this._handleQuery(modelId);
-        console.log(options);
         let correlationData = correlationApi.getCorrelationData(options).then(({response, body}) => {
             this.setState({correlationData: body.correlationData});
         });
@@ -182,27 +180,10 @@ class CorrelationPage extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
-        const modelId = this.getModelId(nextProps);
+        const modelId = nextProps.params.partId;
         if (modelId) {
             this.handleQueryCorrelationData(modelId);
         }
-    }
-
-    getModelId(props) {
-        const {partCatalogCurrentNode, featureCurrentNode} = props.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
-        }
-        const {models, regions} = props;
-        let modelId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            const regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
-        return modelId;
     }
 
     constructor() {
