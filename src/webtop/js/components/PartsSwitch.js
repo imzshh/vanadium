@@ -45,7 +45,6 @@ class PartsSwitch extends Component {
         let station = [];
         if(partId){
             nodes.forEach(node => {
-                station.push(node.value);
                 let modelNodes = node.children;
                 if(modelNodes && modelNodes.length){
                     modelNodes.forEach(model => {
@@ -54,6 +53,7 @@ class PartsSwitch extends Component {
                             partNodes.forEach(part => {
                                 let regionNodes = part.children;
                                 if(part.value == ('part-' + partId)){
+                                    station.push(node.value);
                                     station.push(model.value);
                                     station.push(part.value);
                                 }
@@ -75,7 +75,7 @@ class PartsSwitch extends Component {
 
     getShopsChildrens(array){
         if(!array){
-            return;
+            return [];
         }
         let list = [];
         array.forEach(item => {

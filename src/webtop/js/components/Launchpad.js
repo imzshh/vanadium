@@ -27,7 +27,7 @@ class Launchpad extends Component {
                 }
                 if (type == 'shop') {
                     let shopCode = code.company + '-' + code.plant + '-' + group.get('code');
-                    let url = '/shops/' + group.get('id') + '/sixSigmaChart';
+                    let url = `/shops/${group.get('id')}/sixSigmaChart`;
                     let liOption = <li key={group.get('id')}>
                         <Link to={url}>
                             <span className='v-launch-span'>{shopCode}</span>

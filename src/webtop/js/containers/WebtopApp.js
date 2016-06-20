@@ -24,8 +24,9 @@ class WebtopApp extends Component {
 
         return (
             <div className="v-app-wrap">
-                <TopNav shopId={shopId}/>
-                <MiddleNav shopId={shopId} partId={partId} regionId={regionId} onGetPartId={this.getPartId.bind(this)} onGetRegionId={this.getRegionId.bind(this)}/>
+                <TopNav shopId={shopId} onGetMenuId={this.getTopMenuId.bind(this)}/>
+                <MiddleNav shopId={shopId} partId={partId} regionId={regionId} onGetPartId={this.getPartId.bind(this)}
+                           onGetRegionId={this.getRegionId.bind(this)} onGetMenuId={this.getMiddleMenuId.bind(this)}/>
                 <div className="v-main-container">
                     <DataDetailsNav shopId={shopId} partId={partId}></DataDetailsNav>
                     <div className="v-main-wrap">
@@ -107,6 +108,14 @@ class WebtopApp extends Component {
             let path = (pathArray[pathArray.length-1].split('?'))[0];
             this.context.router.push(`/shops/${shopId}/parts/${partId}/regions/${regionId}/` + path);
         }
+    }
+
+    getTopMenuId(menuId){
+
+    }
+
+    getMiddleMenuId(menuId){
+
     }
 }
 

@@ -18,11 +18,10 @@ class TopMenu extends Component {
     render(){
 
         let {lang,data} = this.props;
-        data = [{id:22,name:'零件概览'},{id:33,name:'数据详情'},{id:23,name:'所有测点'},{id:343,name:'测点图'}];
         let menus = [];
         if(data){
             data.forEach(item => {
-                let menuHtml = <Menu.Item key={item.id}>{item.name}</Menu.Item>;
+                let menuHtml = <Menu.Item key={item.id}><Link to='/launchpad'>{item.name}</Link></Menu.Item>;
                 menus.push(menuHtml);
             });
         }
@@ -33,10 +32,25 @@ class TopMenu extends Component {
         )
     }
 
+    componentWillMount(){
+        const {data} = this.props;
+        if(data){
+            this.setState({
+                current: data[0].id + ''
+            });
+            if(this.props.onMenuId){
+                this.props.onMenuId(data[0].id + '');
+            }
+        }
+    }
+
     handleClick(e){
         this.setState({
             current: e.key
         });
+        if(this.props.onMenuId){
+            this.props.onMenuId(e.key);
+        }
     }
 }
 

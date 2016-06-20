@@ -12,6 +12,23 @@ import TopMenu from '../components/TopMenu';
 class MiddleNav extends Component {
     render() {
         const {shopId,onGetPartId,partId,onGetRegionId,regionId} = this.props;
+        let data = [{
+            id: 22,
+            url: '/launchpad',
+            name: '零件概览'
+        },{
+            id: 33,
+            url: '/launchpad',
+            name: '数据详情'
+        },{
+            id: 23,
+            url: '/launchpad',
+            name: '所有测点'
+        },{
+            id: 343,
+            url: '/launchpad',
+            name: '测点图'
+        }];
         return (
             <div className='v-middle-nav'>
                 <div className='v-middle-logo'>
@@ -21,10 +38,16 @@ class MiddleNav extends Component {
                     <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onGetPartId={onGetPartId} onGetRegionId={onGetRegionId}></PartsSwitch>
                 </div>
                 <div className='v-middle-menu'>
-                    <TopMenu data></TopMenu>
+                    <TopMenu data={data} onMenuId={this.getMenuId.bind(this)}></TopMenu>
                 </div>
             </div>
         )
+    }
+
+    getMenuId(id){
+        if(this.props.onGetMenuId){
+            this.props.onGetMenuId(id);
+        }
     }
 }
 
