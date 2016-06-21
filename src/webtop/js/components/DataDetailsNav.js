@@ -9,10 +9,7 @@ class DataDetailsNav extends Component {
 
     render(){
         let {lang,shopId,partId,regionId} = this.props;
-        let url = `/shops/${shopId}/`;
-        if(partId){
-            url = `/shops/${shopId}/parts/${partId}/`;
-        }
+        let url = `/shops/${shopId}/parts/${partId}/`;
         if(regionId){
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
         }
