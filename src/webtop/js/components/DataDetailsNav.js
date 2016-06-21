@@ -8,10 +8,16 @@ import * as reduxUtility from '../utilities/reduxUtility';
 class DataDetailsNav extends Component {
 
     render(){
-        let {lang,shopId,partId,regionId} = this.props;
-        let url = `/shops/${shopId}/parts/${partId}/`;
+        let {lang,shopId,partId,regionId,routers} = this.props;
+        let url = `/shops/${shopId}/parts/`;
+        if(partId){
+            url = `/shops/${shopId}/parts/${partId}/`;
+        }
         if(regionId){
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
+        }
+        if(routers){
+            url = url + routers[2].path + '/';
         }
         return(
             <ul className='v-chart-nav'>

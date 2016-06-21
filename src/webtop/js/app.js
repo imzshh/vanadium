@@ -25,6 +25,7 @@ import CorrelationReportPage from './pages/CorrelationReportPage';
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
 import DashboardPage from './pages/DashboardPage';
+import DataDetailsPage from './pages/DataDetailsPage';
 import DataExportingPage from './pages/DataExportingPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
@@ -68,13 +69,15 @@ class Root extends Component {
                         <Route path="monitoringManagement" component={MonitoringManagementPage}/>
                         <Route path="pareto" component={ParetoPage}/>
                         <Route path="parts(/:partId)(/regions/:regionId)" component={PartPage}>
-                            <Route path="activityManagement" component={ActivityManagementPage}/>
-                            <Route path="alarmEvents" component={AlarmEventsPage}/>
-                            <Route path="cii" component={CiiPage}/>
-                            <Route path="correlation" component={CorrelationPage}/>
-                            <Route path="cpPp" component={CpPpPage}/>
-                            <Route path="qualificationRate" component={QualificationRatePage}/>
-                            <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
+                            <Route path="dataDetails" component={DataDetailsPage}>
+                                <Route path="activityManagement" component={ActivityManagementPage}/>
+                                <Route path="alarmEvents" component={AlarmEventsPage}/>
+                                <Route path="cii" component={CiiPage}/>
+                                <Route path="correlation" component={CorrelationPage}/>
+                                <Route path="cpPp" component={CpPpPage}/>
+                                <Route path="qualificationRate" component={QualificationRatePage}/>
+                                <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
+                            </Route>
                         </Route>
                         <Route path="sampleManagement" component={SampleManagementPage}/>
                         <Route path="tendency" component={TendencyPage}/>

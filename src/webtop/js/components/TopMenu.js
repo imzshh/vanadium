@@ -33,11 +33,14 @@ class TopMenu extends Component {
     }
 
     componentWillMount(){
-        const {data} = this.props;
+        const {data,onMenuId} = this.props;
         if(data){
             this.setState({
                 current: data[0].id + ''
             });
+            if(onMenuId){
+                onMenuId(data[0].id + '');
+            }
         }
     }
 
@@ -45,6 +48,9 @@ class TopMenu extends Component {
         this.setState({
             current: e.key
         });
+        if(this.props.onMenuId){
+            this.props.onMenuId(e.key);
+        }
     }
 }
 

@@ -10,30 +10,31 @@ import PartsSwitch from '../components/PartsSwitch';
 import TopMenu from '../components/TopMenu';
 
 class MiddleNav extends Component {
+
     render() {
         const {shopId,onGetPartId,partId,onGetRegionId,regionId} = this.props;
-        //let url = `/shops/${shopId}/parts/`;
-        //if(partId){
-        //    url = `/shops/${shopId}/parts/${partId}/`;
-        //}
-        //if(regionId){
-        //    url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
-        //}
+        let url = `/shops/${shopId}/parts/`;
+        if(partId && !isNaN(parseInt(partId))){
+            url = `/shops/${shopId}/parts/${partId}/`;
+        }
+        if(regionId && !isNaN(parseInt(regionId))){
+            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
+        }
         let data = [{
-            id: 11,
-            url: '/launchpad',
+            id: 'overView',
+            url: url + 'overView',
             name: '零件概览'
         },{
-            id: 12,
-            url: '/launchpad',
+            id: 'dataDetails',
+            url: url + 'dataDetails',
             name: '数据详情'
         },{
-            id: 13,
-            url: '/launchpad',
+            id: 'allPoints',
+            url:  url + 'allPoints',
             name: '所有测点'
         },{
-            id: 14,
-            url: '/launchpad',
+            id: 'pointsChart',
+            url: url + 'pointsChart',
             name: '测点图'
         }];
         return (
