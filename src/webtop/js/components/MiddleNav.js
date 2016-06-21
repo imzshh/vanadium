@@ -12,20 +12,27 @@ import TopMenu from '../components/TopMenu';
 class MiddleNav extends Component {
     render() {
         const {shopId,onGetPartId,partId,onGetRegionId,regionId} = this.props;
+        //let url = `/shops/${shopId}/parts/`;
+        //if(partId){
+        //    url = `/shops/${shopId}/parts/${partId}/`;
+        //}
+        //if(regionId){
+        //    url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
+        //}
         let data = [{
-            id: 22,
+            id: 11,
             url: '/launchpad',
             name: '零件概览'
         },{
-            id: 33,
+            id: 12,
             url: '/launchpad',
             name: '数据详情'
         },{
-            id: 23,
+            id: 13,
             url: '/launchpad',
             name: '所有测点'
         },{
-            id: 343,
+            id: 14,
             url: '/launchpad',
             name: '测点图'
         }];
@@ -38,16 +45,10 @@ class MiddleNav extends Component {
                     <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onGetPartId={onGetPartId} onGetRegionId={onGetRegionId}></PartsSwitch>
                 </div>
                 <div className='v-middle-menu'>
-                    <TopMenu data={data} onMenuId={this.getMenuId.bind(this)}></TopMenu>
+                    <TopMenu data={data}></TopMenu>
                 </div>
             </div>
         )
-    }
-
-    getMenuId(id){
-        if(this.props.onGetMenuId){
-            this.props.onGetMenuId(id);
-        }
     }
 }
 

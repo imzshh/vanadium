@@ -9,16 +9,16 @@ class TopNav extends Component {
     render() {
         const {lang,shopId} = this.props;
         const data = [{
-            id: 11,
-            url: '/launchpad',
+            id: 1,
+            url: `/shops/${shopId}/index`,
             name: '首页'
         },{
-            id:12,
-            url: '/launchpad',
+            id:2,
+            url: `/shops/${shopId}/parts`,
             name: '零件'
         },{
-            id:13,
-            url: '/launchpad',
+            id:3,
+            url: `/shops/${shopId}/fixture`,
             name: '工装'
         }];
         let shopSwitchHtml = '',topMenuHtml = '';
@@ -27,7 +27,7 @@ class TopNav extends Component {
                         <ShopSwitch shopId={shopId}></ShopSwitch>
                     </div>;
             topMenuHtml = <div className='v-menu'>
-                        <TopMenu data={data} onMenuId={this.getMenuId.bind(this)}></TopMenu>
+                        <TopMenu data={data}></TopMenu>
                     </div>;
         }
         return (
@@ -41,12 +41,6 @@ class TopNav extends Component {
                 </ul>
             </div>
         )
-    }
-
-    getMenuId(id){
-        if(this.props.onGetMenuId){
-            this.props.onGetMenuId(id);
-        }
     }
 }
 

@@ -11,7 +11,7 @@ class TopMenu extends Component {
     constructor(props){
         super(props);
         this.state = {
-            current: '33'
+            current: ''
         }
     }
 
@@ -21,7 +21,7 @@ class TopMenu extends Component {
         let menus = [];
         if(data){
             data.forEach(item => {
-                let menuHtml = <Menu.Item key={item.id}><Link to='/launchpad'>{item.name}</Link></Menu.Item>;
+                let menuHtml = <Menu.Item key={item.id}><Link to={item.url}>{item.name}</Link></Menu.Item>;
                 menus.push(menuHtml);
             });
         }
@@ -38,9 +38,6 @@ class TopMenu extends Component {
             this.setState({
                 current: data[0].id + ''
             });
-            if(this.props.onMenuId){
-                this.props.onMenuId(data[0].id + '');
-            }
         }
     }
 
@@ -48,9 +45,6 @@ class TopMenu extends Component {
         this.setState({
             current: e.key
         });
-        if(this.props.onMenuId){
-            this.props.onMenuId(e.key);
-        }
     }
 }
 
