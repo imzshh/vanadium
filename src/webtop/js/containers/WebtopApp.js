@@ -3,10 +3,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Link} from 'react-router';
 import {Col, Row, message} from 'antd';
 
-import PartCatalogNav from '../components/PartCatalogNav';
 import TopNav from '../components/TopNav';
-import MiddleNav from '../components/MiddleNav';
-import DataDetailsNav from '../components/DataDetailsNav';
 
 class WebtopApp extends Component {
 
@@ -16,7 +13,7 @@ class WebtopApp extends Component {
             lang,
         } = this.props;
 
-        const {shopId,partId,regionId} = this.props.params;
+        const {shopId} = this.props.params;
 
         if (!appState.appLoaded) {
             return <div>{lang.loading}</div>;
@@ -24,15 +21,8 @@ class WebtopApp extends Component {
 
         return (
             <div className="v-app-wrap">
-                <TopNav shopId={shopId} onGetMenuId={this.getTopMenuId.bind(this)}/>
-                <MiddleNav shopId={shopId} partId={partId} regionId={regionId} onGetPartId={this.getPartId.bind(this)}
-                           onGetRegionId={this.getRegionId.bind(this)} onGetMenuId={this.getMiddleMenuId.bind(this)}/>
-                <div className="v-main-container">
-                    <DataDetailsNav shopId={shopId} partId={partId}></DataDetailsNav>
-                    <div className="v-main-wrap">
-                        {this.props.children}
-                    </div>
-                </div>
+                <TopNav shopId={shopId}/>
+                {this.props.children}
             </div>
         )
     }
@@ -90,32 +80,6 @@ class WebtopApp extends Component {
                 partCatalogCurrentNode: selectedNode
             });
         }
-    }
-
-    getPartId(partId){
-        let {shopId} = this.props.params;
-        let hash = window.location.hash;
-        let pathArray = hash.split('/');
-        let path = (pathArray[pathArray.length-1].split('?'))[0];
-        this.context.router.push(`/shops/${shopId}/parts/${partId}/` + path);
-    }
-
-    getRegionId(regionId){
-        if(regionId){
-            let {shopId,partId} = this.props.params;
-            let hash = window.location.hash;
-            let pathArray = hash.split('/');
-            let path = (pathArray[pathArray.length-1].split('?'))[0];
-            this.context.router.push(`/shops/${shopId}/parts/${partId}/regions/${regionId}/` + path);
-        }
-    }
-
-    getTopMenuId(menuId){
-
-    }
-
-    getMiddleMenuId(menuId){
-
     }
 }
 
