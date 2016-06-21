@@ -36,6 +36,7 @@ import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
+import PartPage from './pages/PartPage';
 import QualificationRatePage from './pages/QualificationRatePage'
 import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import SampleManagementPage from './pages/SampleManagementPage';
@@ -59,21 +60,23 @@ class Root extends Component {
         return (
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
-                    <Route path="/shops/:shopId(/parts/:partId)(/regions/:regionId)" component={WebtopApp}>
-                        <Route path="activityManagement" component={ActivityManagementPage}/>
-                        <Route path="alarmEvents" component={AlarmEventsPage}/>
-                        <Route path="cii" component={CiiPage}/>
+                    <Route path="/shops/:shopId" component={WebtopApp}>
                         <Route path="controlChart" component={ControlChartPage}/>
-                        <Route path="correlation" component={CorrelationPage}/>
-                        <Route path="cpPp" component={CpPpPage}/>
                         <Route path="dataExporting" component={DataExportingPage}/>
                         <Route path="editPassword" component={EditPasswordPage}/>
                         <Route path="histogram" component={HistogramPage}/>
                         <Route path="monitoringManagement" component={MonitoringManagementPage}/>
                         <Route path="pareto" component={ParetoPage}/>
-                        <Route path="qualificationRate" component={QualificationRatePage}/>
+                        <Route path="parts(/:partId)(/regions/:regionId)" component={PartPage}>
+                            <Route path="activityManagement" component={ActivityManagementPage}/>
+                            <Route path="alarmEvents" component={AlarmEventsPage}/>
+                            <Route path="cii" component={CiiPage}/>
+                            <Route path="correlation" component={CorrelationPage}/>
+                            <Route path="cpPp" component={CpPpPage}/>
+                            <Route path="qualificationRate" component={QualificationRatePage}/>
+                            <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
+                        </Route>
                         <Route path="sampleManagement" component={SampleManagementPage}/>
-                        <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
                         <Route path="tendency" component={TendencyPage}/>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
