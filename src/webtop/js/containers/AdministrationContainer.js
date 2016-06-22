@@ -25,7 +25,7 @@ class AdministrationContainer extends Component {
                     <div className="v-left-nav-container">
                         <AdministrationNav />
                     </div>
-                    <div className="v-main-wrap">
+                    <div className="v-right-center">
                         {this.props.children}
                     </div>
                 </div>

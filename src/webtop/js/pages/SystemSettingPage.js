@@ -247,13 +247,8 @@ class SystemSettingPage extends Component{
     render() {
         const {lang,systemSettings} = this.props;
         return (
-            <div>
-                <div className="v-breadcrumb-bar">
-                    {lang.systemSettings}
-                </div>
-                <div className="v-form-container">
-                    <SystemSettingForm lang={lang} systemSettings={systemSettings} onSubmit={this.__hSystemSettingFormSubmit.bind(this)}/>
-                </div>
+            <div className="v-form-container">
+                <SystemSettingForm lang={lang} systemSettings={systemSettings} onSubmit={this.__hSystemSettingFormSubmit.bind(this)}/>
             </div>
         )
     }

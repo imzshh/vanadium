@@ -50,7 +50,9 @@
 }
 
 .v-right-center {
-    left: 220px;
+    position: relative;
+    top: 10px;
+    left: 230px;
     height: 100%;
     bottom: 5px;
     overflow: auto;
