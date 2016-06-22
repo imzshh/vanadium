@@ -17,6 +17,7 @@ import configureStore from './store/configureStore';
 // Page的引用，按照字母顺序排序
 import ActivityManagementPage from './pages/ActivityManagementPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
+import AllPointsPage from './pages/AllPointsPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
 import ControlChartPage from './pages/ControlChartPage';
@@ -62,11 +63,7 @@ class Root extends Component {
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
                     <Route path="/shops/:shopId" component={WebtopApp}>
-                        <Route path="controlChart" component={ControlChartPage}/>
-                        <Route path="dataExporting" component={DataExportingPage}/>
                         <Route path="editPassword" component={EditPasswordPage}/>
-                        <Route path="histogram" component={HistogramPage}/>
-                        <Route path="monitoringManagement" component={MonitoringManagementPage}/>
                         <Route path="pareto" component={ParetoPage}/>
                         <Route path="parts(/:partId)(/regions/:regionId)" component={PartPage}>
                             <Route path="dataDetails" component={DataDetailsPage}>
@@ -78,9 +75,15 @@ class Root extends Component {
                                 <Route path="qualificationRate" component={QualificationRatePage}/>
                                 <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
                             </Route>
+                            <Route path="allPoints" component={AllPointsPage}>
+                                <Route path="controlChart" component={ControlChartPage}/>
+                                <Route path="tendency" component={TendencyPage}/>
+                                <Route path="histogram" component={HistogramPage}/>
+                                <Route path="dataExporting" component={DataExportingPage}/>
+                                <Route path="monitoringManagement" component={MonitoringManagementPage}/>
+                            </Route>
                         </Route>
                         <Route path="sampleManagement" component={SampleManagementPage}/>
-                        <Route path="tendency" component={TendencyPage}/>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="departments" component={DepartmentManagementPage}/>

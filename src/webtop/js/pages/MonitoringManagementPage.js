@@ -12,6 +12,7 @@ import MonitoringManagementTable from '../components/MonitoringManagementTable';
 import DeletedMonitoringTable from '../components/DeletedMonitoringTable';
 import RegionManagementModal from '../components/RegionManagementModal';
 import FunctionSizeModal from '../components/FunctionSizeModal';
+import DeviceModal from '../components/DeviceModal';
 
 const confirm = Modal.confirm;
 
