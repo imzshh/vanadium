@@ -95,6 +95,18 @@
   margin-top: 10px;
   text-align: center;
   width: 450px;
+
+  .ant-btn + .ant-btn,
+  .ant-btn + .ant-btn-group,
+  .ant-btn-group + .ant-btn,
+  .ant-btn-group + .ant-btn-group {
+    margin-left: 10px;
+  }
+}
+
+.v-tendency-row {
+  height: 40px;
+  line-height: 40px;
 }
 
 .v-points-left-menu {

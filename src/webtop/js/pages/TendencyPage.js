@@ -1,121 +1,56 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {
-    Row,
-    Col,
-    Collapse,
-    Form,
-    Input,
-    DatePicker,
-    Tree,
-    Button,
-    InputNumber,
-    Radio,
-    Table,
-    Icon,
-    Checkbox,
-    Modal,
-    Select, message
-} from 'antd';
+import {Row,Col,Form,Radio,Checkbox,Card,Button,Table,message} from 'antd';
+
+const createForm = Form.create;
+const RadioGroup = Radio.Group;
+
 import TendencyMetricChart from '../components/TendencyMetricsChart';
 import TendencyMetricGrid from '../components/TendencyMetricsGrid';
-import FeatureTree from  '../components/FeatureTree';
+import SamplesSettingModal from  '../components/SamplesSettingModal';
 import ExportAction from '../actions/exportActions';
 
-const Panel = Collapse.Panel;
-const RangePicker = DatePicker.RangePicker;
-const RadioGroup = Radio.Group;
-const Option = Select.Option;
-
 class TendencyPage extends Component {
+
+    constructor() {
+        super();
+        this.state = {
+            chartType: 'line',
+            isShowNullValue: false,
+            valueType: 'deviation',
+            isShowCodeModal: false,
+            sampleVisible: false,
+            SamplesSettingModal: createForm()(SamplesSettingModal),
+            sampleFormData: null,
+            sampleContent:''
+        };
+    }
+
     render() {
-        const {appState, tendencyMetrics, lang, models, regions} = this.props;
+        const {tendencyMetrics, lang} = this.props;
+        const {sampleContent, SamplesSettingModal,sampleVisible} = this.state;
         let metrics = [], statistics = [];
         if (tendencyMetrics && tendencyMetrics.length) {
             metrics = tendencyMetrics[0];
             statistics = tendencyMetrics[1];
         }
 
-        let featuresOfModel;
-        let regionsOfModel;
-
-        const {partCatalogCurrentNode} = appState;
-        let selectedRegionId;
-        if (partCatalogCurrentNode) {
-            let modelId;
-            if (partCatalogCurrentNode.type === 'part') {
-                modelId = partCatalogCurrentNode.id;
-            } else if (partCatalogCurrentNode.type === 'region') {
-                selectedRegionId = partCatalogCurrentNode.id;
-                let region = regions.getById(partCatalogCurrentNode.id);
-                if (region) {
-                    modelId = region.get('modelId');
-                }
-            }
-
-            let model = models.getById(modelId);
-            if (model) {
-                featuresOfModel = model.get('features');
-                regionsOfModel = model.get('regions');
-            }
-        }
         return (
-            <div >
-                <Row>
-                    <Col span="6">
-                        <Collapse defaultActiveKey={['1','2']}>
-                            <Panel header={lang.samplesSelect} key='1'>
-                                <Row>
-                                    <Col span="6">
-                                        {lang.timeSelect}</Col>
-                                    <Col span="6"><RangePicker showTime format='yyyy/MM/dd HH:mm:ss'
-                                                               size="small"
-                                                               style={{ width: 150 }}
-                                                               defaultValue={[this.state.timeFrom,this.state.timeTo]}
-                                                               onChange={this.handleDateChanged.bind(this)}/>
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col span="6">
-                                        {lang.sampleCode}</Col>
-                                    <Col><Input style={{ width: 150 }}
-                                                 size="small"
-                                                 onChange={this.handleCodesChanged.bind(this)} />
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col span="6">
-                                        {lang.sampleslatest}</Col>
-                                    <Col><InputNumber min={1} max={100}
-                                                      defaultValue={50}
-                                                      value={this.state.limit}
-                                                      size="small"
-                                                      onChange={this.handleNumChanged.bind(this)}/>{lang.samplesEnd}
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col span="6" offset="6">
-                                        <br/>
-                                        <Button type="primary" style={{ width: 150 }}
-                                                onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
-                                    </Col>
-                                </Row>
-                            </Panel>
-                            <Panel header={lang.pointSelect} key='2'>
-                                <FeatureTree lang={lang}
-                                             selectedRegionId={selectedRegionId}
-                                             regions={regionsOfModel}
-                                             features={featuresOfModel}
-                                             onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}></FeatureTree>
-                            </Panel>
-                        </Collapse>
-                    </Col>
-                    <Col span="18">
-                        <Row><Col><br/></Col></Row>
-                        <Row>
-                            <Col span="2">&nbsp;</Col>
-                            <Col span="6">
+            <div className='v-points-chart'>
+                    <div className='v-points-form'>
+                        <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
+                            <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
+                            {sampleContent}
+                        </Card>
+                        <div className='v-btn'>
+                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                            <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
+                        </div>
+                    </div>
+                    <div className='v-points-right-content'>
+                        <Row className='v-tendency-row'>
+                            <Col span="6" offset='2'>
                                 {lang.chartType}:
                                 <RadioGroup value={this.state.chartType}
                                             onChange={this.handleChartTypeChanged.bind(this)}>
@@ -138,74 +73,92 @@ class TendencyPage extends Component {
                                               onChange={this.handleShowNullValueChanged.bind(this)}/> {lang.isShowNullValue}
                                 </label>
                             </Col>
-                            <Col span="4">
-                                <Button type="primary" onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
-                            </Col>
                         </Row>
-                        <Row>
-                            <Col>
-                                <TendencyMetricChart
-                                    metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
-                                    lang={lang}
-                                    isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col>
-                                <TendencyMetricGrid
-                                    statistics={statistics} valueType={this.state.valueType}
-                                    lang={lang}></TendencyMetricGrid>
-                            </Col>
-                        </Row>
-                    </Col>
-                </Row>
+                        <Card>
+                            <TendencyMetricChart
+                                metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
+                                lang={lang}
+                                isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
+                        </Card>
+                        <TendencyMetricGrid
+                            statistics={statistics} valueType={this.state.valueType}
+                            lang={lang}></TendencyMetricGrid>
+                    </div>
             </div>
         )
     }
 
-    handleDataQuery() {
-        const appState = this.props.appState;
-        if (!appState.featureCurrentNode) {
-            message.error('请先选择测点!');
+    handleClick(){
+        this.setState({
+            sampleVisible: true,
+            SamplesSettingModal: createForm()(SamplesSettingModal)
+        });
+    }
+
+    getFormData(values){
+        let sampleContent = '';
+        if(values){
+            let timeFrom = this.formatTime(values.timeFrom,'-');
+            let timeTo = this.formatTime(values.timeTo,'-');
+            values.timeFrom = timeFrom;
+            values.timeTo = timeTo;
+            sampleContent = '最近'+ values.limit + '个样本' + ',测量时间从'+ timeFrom + '到' + timeTo;
+            if(!timeFrom || !timeTo){
+                sampleContent = '最近'+ values.limit + '个样本';
+            }
+        }
+        this.setState({
+            sampleFormData: values,
+            sampleContent: sampleContent
+        });
+    }
+
+    formatTime(time,symbol){
+        if(time) {
+            let year = time.getFullYear();
+            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
+            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
+            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
+            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
+            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
+            if(symbol){
+                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
+            }
+            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
+        }
+        return '';
+    }
+
+    handleExportPdf() {
+        const {pointId} = this.props.params;
+        if(!pointId || isNaN(parseInt(pointId))){
+            const {lang} = this.props;
+            this.props.setError(lang.noPointSelect);
             return;
         }
-        let options = this._handleQuery(appState);
-        if (!options || !options.dimensionId) {
-            return;
+        const {sampleFormData} = this.state;
+        let options = sampleFormData;
+        options.dimensionId = pointId;
+        ExportAction('tendencyReport', options);
+    }
+
+    handleQuery() {
+        const {pointId} = this.props.params;
+        if(pointId && !isNaN(parseInt(pointId))){
+            const {sampleFormData} = this.state;
+            let options = sampleFormData;
+            options.dimensionId = pointId;
+            this.props.listTendencyMetricsReqeuest(options);
+        }else{
+            const {lang} = this.props;
+            this.props.setError(lang.noPointSelect);
         }
-        this.props.listTendencyMetricsReqeuest(options);
     }
 
-    _handleQuery(appState) {
-        let node = appState.featureCurrentNode.toString();
-        if (node && node.split('_').length > 0 && (node.split('_')[0] == 'dimension')) {
-            let options = this._handleQueryOption(node);
-            return options;
-        }
-    }
-
-    _handleQueryOption(node) {
-        let type = node.split('_')[0];
-        let id = node.split('_')[1];
-        let options = {
-            dimensionId: id,
-            limit: this.state.limit,
-            codes: this.state.codes,
-        };
-        if (this.state.timeFrom && this.state.timeTo) {
-            options.timeFrom = this.state.timeFrom.toDateString();
-            options.timeTo = this.state.timeTo.toDateString();
-        }
-        return options;
-    }
-
-    handleNumChanged(limit) {
-        this.setState({limit: limit});
-    }
-
-    handleDateChanged([_timeFrom,timeTo]) {
-        this.setState({timeFrom: _timeFrom});
-        this.setState({timeTo: timeTo});
+    handleDisplaySampleModal(visible){
+        this.setState({
+            sampleVisible: visible
+        });
     }
 
     handleChartTypeChanged(e) {
@@ -219,79 +172,15 @@ class TendencyPage extends Component {
     handleShowNullValueChanged(e) {
         this.setState({isShowNullValue: e.target.checked});
     }
-
-    handleCodesChanged(value) {
-        this.setState({codes: value});
-    }
-
-    constructor() {
-        super();
-        this.state = {
-            timeFrom: null,
-            timeTo: null,
-            limit: 50,
-            chartType: 'line',
-            isShowNullValue: false,
-            valueType: 'deviation',
-            isShowCodeModal: false,
-            codes: '',
-        };
-    }
-
-    handleFeatureSelect(key) {
-        this.props.changeAppState({featureCurrentNode: key});
-    }
-
-    handleExportPdf() {
-        const appState = this.props.appState;
-        if (!appState.featureCurrentNode) {
-            message.error('请先选择测点!');
-            return;
-        }
-        let options = this._handleQuery(appState);
-        ExportAction('tendencyReport', options);
-    }
-
-    componentWillReceiveProps(nextProps) {
-        const {partCatalogCurrentNode} = nextProps.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
-        }
-
-        const {models, regions} = nextProps;
-        let modelId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            const regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
-
-        const model = models.getById(modelId);
-        const features = model.get('features');
-        if (!features) {
-            this.props.getModelDetailRequest({modelId});
-        }
-    }
 }
 
 export default reduxUtility.connectComponent({
     component: TendencyPage,
     stateProps: [
-        'appState',
-        'groups',
         'lang',
-        'tendencyMetrics',
-        'models',
-        'features',
-        'regions',
+        'tendencyMetrics'
     ],
     actionProps: [
-        'changeAppState',
-        'getModelDetailRequest',
-        'listGroupsRequest',
-        'listRegionFeaturesRequest',
-        'listTendencyMetricsReqeuest',
+        'listTendencyMetricsReqeuest'
     ]
 });
