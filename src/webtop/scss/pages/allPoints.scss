@@ -1,10 +1,10 @@
 .v-points-content {
-  padding-top: 128px;
-  width: 100%;
-  height: 100%;
+  position: absolute;
   left: 0;
-  bottom: 5px;
-  overflow: auto;
+  right: 0;
+  top: 128px;
+  bottom: 0px;
+  overflow: hidden;
 }
 
 .v-points-left-nav {
@@ -16,21 +16,43 @@
   overflow: auto;
 }
 
-.v-featurn-list {
+.v-position-menu {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  right: 0;
   width: 220px;
+  height: 45px;
+  border-right: 1px solid #cccccc;
+}
+
+.v-points-input {
+  position: absolute;
+  z-index: 5;
+  border-right: 1px solid #cccccc;
+  top: 45px;
+  width: 220px;
+  left: 0;
+  right: 0;
+  height: 30px;
+}
+
+.v-featurn-list {
+  margin-top:75px;
+  width: 220px;
+  height: 100%;
   overflow: auto;
 }
 
 .v-points-chart-nav {
-  width: 100%;
+  margin-left: 220px;
   height: 100%;
 }
 
 .v-points-top-list {
   height: 45px;
-  left: 220px;
   font-size: 14px;
-  width: 100%;
   line-height: 45px;
   background-color: rgba(0, 0, 0, 0.07);
   border-bottom: 1px solid #cccccc;
@@ -42,6 +64,7 @@
 
 .v-points-left-menu {
   text-align: center;
+  margin-top: 45px;
   >li {
     border-bottom: 1px solid #cccccc;
   }

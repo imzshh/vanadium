@@ -42,7 +42,7 @@ class AllPointsPage extends Component {
         }
 
         return (
-            <div className='v-main-container'>
+            <div className='v-points-content'>
                 <div className='v-points-left-nav'>
                     <PointsManagement lang={lang} models={models} url={url} partId={partId} regionId={regionId} onMenuId={this.getLeftMenuId.bind(this)}></PointsManagement>
                 </div>
@@ -115,11 +115,13 @@ class PointsManagement extends Component {
         }
 
         return (
-            <div>
-                <Menu mode="horizontal" selectedKeys={[this.state.current]} onClick={this.handleMenuClick.bind(this)}>
-                    <Menu.Item key='pointMessage'>{lang.pointMessage}</Menu.Item>
-                    <Menu.Item key='pointManagement'>{lang.monitoringManagement}</Menu.Item>
-                </Menu>
+            <div >
+                <div className='v-position-menu'>
+                    <Menu mode="horizontal" selectedKeys={[this.state.current]} onClick={this.handleMenuClick.bind(this)}>
+                        <Menu.Item key='pointMessage'>{lang.pointMessage}</Menu.Item>
+                        <Menu.Item key='pointManagement'>{lang.monitoringManagement}</Menu.Item>
+                    </Menu>
+                </div>
                 {leftNavHtml}
             </div>
         )
