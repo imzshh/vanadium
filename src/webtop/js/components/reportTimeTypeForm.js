@@ -4,7 +4,6 @@
 import React, {Component} from 'react';
 import {Radio,Form,message} from 'antd';
 
-const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
 
 class ReportTimeTypeForm extends Component {
@@ -20,23 +19,18 @@ class ReportTimeTypeForm extends Component {
         let {lang} = this.props;
         let {type} = this.state;
 
-        const radioStyle = {
-            display: 'block',
-            height: '30px',
-            lineHeight: '30px'
-        };
-
         return(
-            <Form form={this.props.form} horizontal>
-                <FormItem>
+            <div className='v-form-center'>
+                <Form form={this.props.form}>
                     <RadioGroup value={type} onChange={this.handleChanged.bind(this)}>
-                        <Radio style={radioStyle} key="daily" value={2}>{lang.dailyReport}</Radio>
-                        <Radio style={radioStyle} key="weekly" value={4}>{lang.weeklyReport}</Radio>
-                        <Radio style={radioStyle} key="monthly" value={8}>{lang.monthlyReport}</Radio>
-                        <Radio style={radioStyle} key="any" value={16}>{lang.anyTime}</Radio>
+                        <Radio  key="daily" value={2}>{lang.dailyReport}</Radio>
+                        <Radio  key="weekly" value={4}>{lang.weeklyReport}</Radio>
+                        <Radio  key="monthly" value={8}>{lang.monthlyReport}</Radio>
+                        <Radio  key="any" value={16}>{lang.anyTime}</Radio>
                     </RadioGroup>
-                </FormItem>
-            </Form>
+                </Form>
+            </div>
+
         )
     }
 

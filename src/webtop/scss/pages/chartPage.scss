@@ -5,7 +5,7 @@
 
 .v-left-form {
   float: left;
-  width: 350px;
+  width: 450px;
   height: 100%;
   overflow: auto;
 }
@@ -15,4 +15,8 @@
   height: 100%;
   bottom: 5px;
   overflow: auto;
+}
+
+.v-form-center {
+  text-align: center;
 }

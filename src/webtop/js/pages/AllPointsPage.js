@@ -83,7 +83,7 @@ class AllPointsPage extends Component {
             return;
         }
         const {routes} = this.props;
-        const {shopId,partId,regionId} = this.props.params;
+        const {shopId,partId,regionId,pointId} = this.props.params;
         let url = `/shops/${shopId}/parts/`;
         if(partId){
             url = `/shops/${shopId}/parts/${partId}/`;
@@ -91,10 +91,15 @@ class AllPointsPage extends Component {
         if(regionId){
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
         }
-        url = url + `allPoints/${array[1]}`
-        if(routes[3]){
-            url = url + `/` + routes[3].path;
+        url = url + `allPoints/${array[1]}`;
+        let path = '';
+        if(pointId && isNaN(parseInt(pointId))){
+            path = pointId;
         }
+        if(routes[3]){
+            path = routes[3].path;
+        }
+        url = url + `/` + path;
         this.context.router.push(url);
     }
 }
