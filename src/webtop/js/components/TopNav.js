@@ -9,17 +9,17 @@ class TopNav extends Component {
     render() {
         const {lang,shopId} = this.props;
         const data = [{
-            id: 1,
+            id: 'index',
             url: `/shops/${shopId}/index`,
-            name: '首页'
+            name: lang.dashboard
         },{
-            id:2,
+            id: 'part',
             url: `/shops/${shopId}/parts`,
-            name: '零件'
+            name: lang.part
         },{
-            id:3,
+            id: 'fixture',
             url: `/shops/${shopId}/fixture`,
-            name: '工装'
+            name: lang.fixture
         }];
         let shopSwitchHtml = '',topMenuHtml = '';
         if(shopId){

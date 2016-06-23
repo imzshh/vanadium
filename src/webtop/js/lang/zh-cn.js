@@ -99,6 +99,7 @@ export default {
     deleteTime:'删除时间',
     deptno:'部门编码',
     details:'详情',
+    fixture:'工装',
     dimensionCode:'测量特征',
     disabled: '禁用',
     displayline:'分隔直线设定：',

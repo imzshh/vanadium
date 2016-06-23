@@ -47,7 +47,7 @@ class AllPointsPage extends Component {
                 </div>
                 <div className='v-points-chart-nav'>
                     <ul className='v-points-top-list'>
-                        <li><Link to=''>总览</Link></li>
+                        <li><Link to=''>{lang.overview}</Link></li>
                         <li><Link to={url + 'histogram'}>{lang.histogramChart}</Link></li>
                         <li><Link to={url + 'controlChart'}>{lang.controlChart}</Link></li>
                         <li><Link to={url + 'tendency'}>{lang.tendencyChart}</Link></li>
