@@ -29,9 +29,11 @@ class PartPage extends Component {
             if(routes.length == 2){
                 url = url + '/' + partId;
             }else if(routes.length == 3){
-                url = url + '/' + routes[2].path;
+                let path = this.getThirdStageRoutes(routes[2].path);
+                url = url + '/' + path;
             }else if(routes.length == 4){
-                url = url + '/' + routes[2].path + '/' + routes[3].path;
+                let path2 = this.getThirdStageRoutes(routes[2].path);
+                url = url + '/' + path2 + '/' + routes[3].path;
             }
         }
         this.context.router.push(url);
@@ -46,13 +48,26 @@ class PartPage extends Component {
                 if(routes.length == 2){
                     url = url + '/' + partId;
                 }else if(routes.length == 3){
-                    url = url + '/' + routes[2].path;
+                    let path = this.getThirdStageRoutes(routes[2].path);
+                    url = url + '/' + path;
                 }else if(routes.length == 4){
-                    url = url + '/' + routes[2].path + '/' + routes[3].path;
+                    let path2 = this.getThirdStageRoutes(routes[2].path);
+                    url = url + '/' + path2 + '/' + routes[3].path;
                 }
             }
             this.context.router.push(url);
         }
+    }
+
+    getThirdStageRoutes(path){
+        let {pointId} = this.props.params;
+        if(path.indexOf('allPoints') !== -1){
+            path = 'allPoints';
+            if(pointId && !isNaN(parseInt(pointId))){
+                path = `allPoints/${pointId}`;
+            }
+        }
+        return path;
     }
 }
 

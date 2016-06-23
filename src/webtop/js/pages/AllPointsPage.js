@@ -10,17 +10,9 @@ import FeatureTree from '../components/FeatureTree'
 
 class AllPointsPage extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            menuId: 'pointMessage'
-        }
-    }
-
     render(){
-        const {lang,models,routes} = this.props;
-        const {shopId,partId,regionId} = this.props.params;
-        const {menuId} = this.state;
+        const {lang,models} = this.props;
+        const {shopId,partId,regionId,pointId} = this.props.params;
         let url = `/shops/${shopId}/parts/`;
         if(partId){
             url = `/shops/${shopId}/parts/${partId}/`;
@@ -28,26 +20,38 @@ class AllPointsPage extends Component {
         if(regionId){
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
         }
-        if(routes){
-            url = url + routes[2].path + '/';
+        url = url + 'allPoints/';
+        if(pointId && !isNaN(parseInt(pointId))){
+            url = url + `${pointId}/`;
         }
-        let childrenHtml = '';
-        if(menuId == 'pointMessage'){
-            childrenHtml = <ul className='v-points-top-list'>
-                <li><Link to=''>总览</Link></li>
-                <li><Link to={url + 'histogram'}>{lang.histogramChart}</Link></li>
-                <li><Link to={url + 'controlChart'}>{lang.controlChart}</Link></li>
-                <li><Link to={url + 'tendency'}>{lang.tendencyChart}</Link></li>
-            </ul>
+        let regions = null,features = null;
+        if(models && partId && !isNaN(parseInt(partId))){
+            let model = models.getById(partId);
+            if(model){
+                regions = model.get('regions');
+                features = model.get('features');
+            }
         }
-
         return (
             <div className='v-points-content'>
                 <div className='v-points-left-nav'>
-                    <PointsManagement lang={lang} models={models} url={url} partId={partId} regionId={regionId} onMenuId={this.getLeftMenuId.bind(this)}></PointsManagement>
+                    <div className='v-position-title'>
+                        {lang.pointMessage}
+                    </div>
+                    <FeatureTree lang={lang}
+                                 selectedRegionId={regionId}
+                                 regions={regions}
+                                 features={features}
+                                 onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}>
+                    </FeatureTree>
                 </div>
                 <div className='v-points-chart-nav'>
-                    {childrenHtml}
+                    <ul className='v-points-top-list'>
+                        <li><Link to=''>总览</Link></li>
+                        <li><Link to={url + 'histogram'}>{lang.histogramChart}</Link></li>
+                        <li><Link to={url + 'controlChart'}>{lang.controlChart}</Link></li>
+                        <li><Link to={url + 'tendency'}>{lang.tendencyChart}</Link></li>
+                    </ul>
                     {this.props.children}
                 </div>
             </div>
@@ -70,76 +74,34 @@ class AllPointsPage extends Component {
         }
     }
 
-    getLeftMenuId(menuId){
-        this.setState({
-            menuId: menuId
-        });
+    handleFeatureSelect(key){
+        if(!key || !key.length){
+            return;
+        }
+        let array = key[0].split("_");
+        if(array[0] != "dimension"){
+            return;
+        }
+        const {routes} = this.props;
+        const {shopId,partId,regionId} = this.props.params;
+        let url = `/shops/${shopId}/parts/`;
+        if(partId){
+            url = `/shops/${shopId}/parts/${partId}/`;
+        }
+        if(regionId){
+            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
+        }
+        url = url + `allPoints/${array[1]}`
+        if(routes[3]){
+            url = url + `/` + routes[3].path;
+        }
+        this.context.router.push(url);
     }
 }
 
-class PointsManagement extends Component {
-
-    constructor(props){
-        super(props);
-        this.state = {
-            current: "pointMessage"
-        }
-    }
-
-    render(){
-        const {lang,models,partId,regionId,url} = this.props;
-        const {current} = this.state;
-        let regions = null,features = null;
-        if(models && partId && !isNaN(parseInt(partId))){
-            let model = models.getById(partId);
-            if(model){
-                regions = model.get('regions');
-                features = model.get('features');
-            }
-        }
-        let leftNavHtml = '';
-        if(current == 'pointMessage'){
-            leftNavHtml = <FeatureTree lang={lang}
-                                       selectedRegionId={regionId}
-                                       regions={regions}
-                                       features={features}
-                                       onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}></FeatureTree>
-        }else if(current == 'pointManagement'){
-            leftNavHtml = <Menu className='v-points-left-menu'>
-                <Menu.Item><Link to={url + 'monitoringManagement'}>{lang.pointMessageManagement}</Link></Menu.Item>
-                <Menu.Item><Link to={url}>{lang.deletedMonitoring}</Link></Menu.Item>
-                <Menu.Item><Link to={url}>{lang.pointRegionMenagement}</Link></Menu.Item>
-                <Menu.Item><Link to={url}>{lang.recordPointsMessage}</Link></Menu.Item>
-                <Menu.Item><Link to={url + 'dataExporting'}>{lang.dataExporting}</Link></Menu.Item>
-            </Menu>;
-        }
-
-        return (
-            <div >
-                <div className='v-position-menu'>
-                    <Menu mode="horizontal" selectedKeys={[this.state.current]} onClick={this.handleMenuClick.bind(this)}>
-                        <Menu.Item key='pointMessage'>{lang.pointMessage}</Menu.Item>
-                        <Menu.Item key='pointManagement'>{lang.monitoringManagement}</Menu.Item>
-                    </Menu>
-                </div>
-                {leftNavHtml}
-            </div>
-        )
-    }
-
-    handleMenuClick(e){
-        this.setState({
-            current: e.key
-        });
-        if(this.props.onMenuId){
-            this.props.onMenuId(e.key);
-        }
-    }
-
-    handleFeatureSelect(){
-
-    }
-}
+AllPointsPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: AllPointsPage,

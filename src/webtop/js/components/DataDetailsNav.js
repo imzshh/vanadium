@@ -33,6 +33,8 @@ class DataDetailsNav extends Component {
                 <li><Link to={url + 'correlation'}>{lang.correlationArrange}</Link></li>
                 <li><Link to={url + 'activityManagement'}>{lang.activity}</Link></li>
                 <li><Link to={url + 'alarmEvents'}>{lang.alarmMessages}</Link></li>
+                <li><Link to={url + 'dataExporting'}>{lang.dataExporting}</Link></li>
+                <li><Link to={url + 'monitoringManagement'}>{lang.monitoringManagement}</Link></li>
             </ul>
         )
     }

@@ -12,7 +12,7 @@ import TopMenu from '../components/TopMenu';
 class MiddleNav extends Component {
 
     render() {
-        const {shopId,onGetPartId,partId,onGetRegionId,regionId} = this.props;
+        const {lang,shopId,onGetPartId,partId,onGetRegionId,regionId} = this.props;
         let url = `/shops/${shopId}/parts/`;
         if(partId && !isNaN(parseInt(partId))){
             url = `/shops/${shopId}/parts/${partId}/`;
@@ -23,19 +23,23 @@ class MiddleNav extends Component {
         let data = [{
             id: 'overView',
             url: url + 'overView',
-            name: '零件概览'
-        },{
-            id: 'dataDetails',
-            url: url + 'dataDetails',
-            name: '数据详情'
-        },{
-            id: 'allPoints',
-            url:  url + 'allPoints',
-            name: '所有测点'
+            name: lang.overview
         },{
             id: 'pointsChart',
             url: url + 'pointsChart',
-            name: '测点图'
+            name: lang.monitoringPointsChart
+        },{
+            id: 'dataDetails',
+            url: url + 'dataDetails',
+            name: lang.details
+        },{
+            id: 'allPoints',
+            url:  url + 'allPoints',
+            name: lang.monitoringPoints
+        },{
+            id: 'recordPointsMessage',
+            url:  url + 'recordPointsMessage',
+            name: lang.recordPointsMessage
         }];
         return (
             <div className='v-middle-nav'>
@@ -56,6 +60,7 @@ class MiddleNav extends Component {
 export default reduxUtility.connectComponent({
     component: MiddleNav,
     stateProps: [
+        'lang'
     ],
     actionProps: [
     ]

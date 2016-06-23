@@ -72,15 +72,15 @@ class Root extends Component {
                                 <Route path="cii" component={CiiPage}/>
                                 <Route path="correlation" component={CorrelationPage}/>
                                 <Route path="cpPp" component={CpPpPage}/>
+                                <Route path="dataExporting" component={DataExportingPage}/>
+                                <Route path="monitoringManagement" component={MonitoringManagementPage}/>
                                 <Route path="qualificationRate" component={QualificationRatePage}/>
                                 <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
                             </Route>
-                            <Route path="allPoints" component={AllPointsPage}>
+                            <Route path="allPoints(/:pointId)" component={AllPointsPage}>
                                 <Route path="controlChart" component={ControlChartPage}/>
-                                <Route path="tendency" component={TendencyPage}/>
                                 <Route path="histogram" component={HistogramPage}/>
-                                <Route path="dataExporting" component={DataExportingPage}/>
-                                <Route path="monitoringManagement" component={MonitoringManagementPage}/>
+                                <Route path="tendency" component={TendencyPage}/>
                             </Route>
                         </Route>
                         <Route path="sampleManagement" component={SampleManagementPage}/>
