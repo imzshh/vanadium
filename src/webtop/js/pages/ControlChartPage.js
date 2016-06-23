@@ -87,23 +87,21 @@ class ControlChartPage extends Component {
                         <Button type="primary" onClick={this.queryFeaturesList.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-points-right-content'>
-                    <ControlChart lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)}/>
-                    <Modal footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
-                        <Row style={{marginBottom:"1em"}}>
-                            <Col span="8">
-                                {lang.value}:{value}
-                            </Col>
-                            <Col span="8">
-                                {lang.subGroupCode}:{subGroupCode}
-                            </Col>
-                            <Col span="8">
-                                {lang.samplesCount}:{sampleCount}
-                            </Col>
-                        </Row>
-                        <Table columns={columns} dataSource={dataSource} pagination={false} bordered></Table>
-                    </Modal>
-                </div>
+                <ControlChart lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)}/>
+                <Modal footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
+                    <Row style={{marginBottom:"1em"}}>
+                        <Col span="8">
+                            {lang.value}:{value}
+                        </Col>
+                        <Col span="8">
+                            {lang.subGroupCode}:{subGroupCode}
+                        </Col>
+                        <Col span="8">
+                            {lang.samplesCount}:{sampleCount}
+                        </Col>
+                    </Row>
+                    <Table columns={columns} dataSource={dataSource} pagination={false} bordered></Table>
+                </Modal>
             </div>
         )
     }

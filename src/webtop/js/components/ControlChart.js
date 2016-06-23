@@ -27,7 +27,7 @@ class ControlChart extends Component {
         };
 
         return (
-            <div className='v-points-chart'>
+            <div className='v-points-right-content'>
                 <Card title={topTitle}>
                     <div ref="topChart" style={heightDiv}></div>
                 </Card>

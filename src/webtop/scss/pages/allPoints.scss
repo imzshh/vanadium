@@ -53,6 +53,10 @@
   height: 100%;
 
   .v-points-top-list {
+    position: absolute;
+    top: 0;
+    left: 221px;
+    right: 0;
     height: 45px;
     font-size: 14px;
     line-height: 45px;
@@ -66,19 +70,23 @@
 }
 
 .v-points-chart {
+  padding-top: 45px;
   height: 100%;
   overflow: hidden;
 
   .v-points-form {
-    float: left;
     width: 450px;
     height: 100%;
     overflow: auto;
   }
 
   .v-points-right-content {
+    position: absolute;
+    top: 45px;
+    left: 671px;
+    bottom: 0;
+    right: 0;
     padding-left: 5px;
-    height: 100%;
     overflow: auto;
   }
 }
