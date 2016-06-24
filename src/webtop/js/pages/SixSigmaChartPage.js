@@ -34,41 +34,42 @@ class SixSigmaChartPage extends Component {
             showFormatter = formatter.showFormatter;
         }
         return (
-            <div>
-                <Row type="flex" justify="start">
-                    <Col span="5">
-                        <Card title={lang.reportTimeTypeSelect}>
-                            <ReportTimeTypeForm lang={lang} onGetData={this.getReportTimeTypeForm.bind(this)}/>
-                        </Card>
-                        <Card title={lang.timeAndShowFormatter}>
-                            <TimeAndShowFormatterForm type={statisticPeriodType} lang={lang} onGetData={this.getTimeAndShowFormatterFormData.bind(this)}/>
-                        </Card>
-                        <Row style={{marginTop: '10px'}}>
-                            <Col span="12">
-                                <Button type="primary" onClick={this.getSixSigmasData.bind(this)}>{lang.query}</Button>
-                            </Col>
-                        </Row>
-                    </Col>
-                    <Col span="17" offset="1">
-                        <Card>
-                            <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={showType} statisticPeriodType={statisticPeriodType}/>
-                        </Card>
-                    </Col>
-                </Row>
+            <div className='v-chart-container'>
+                <div className='v-left-form'>
+                    <Card title={lang.reportTimeTypeSelect}>
+                        <ReportTimeTypeForm lang={lang} onGetData={this.getReportTimeTypeForm.bind(this)}/>
+                    </Card>
+                    <Card title={lang.timeAndShowFormatter}>
+                        <TimeAndShowFormatterForm type={statisticPeriodType} lang={lang} onGetData={this.getTimeAndShowFormatterFormData.bind(this)}/>
+                    </Card>
+                    <Row style={{marginTop: '10px'}} type='flex' justify='center'>
+                        <Col>
+                            <Button type="primary" onClick={this.getSixSigmasData.bind(this)}>{lang.query}</Button>
+                        </Col>
+                    </Row>
+                </div>
+                <div className='v-right-chart'>
+                    <Card>
+                        <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={showType} statisticPeriodType={statisticPeriodType}/>
+                    </Card>
+                </div>
             </div>
         )
     }
 
     componentWillReceiveProps(nextProps){
-        let modelId = reduxUtility.getModelId(nextProps);
-        if(!modelId){
+        let {partId}  = nextProps.params;
+        if(!partId){
             return;
         }
         const {models} = nextProps;
-        let model = models.getById(modelId);
+        let model = models.getById(partId);
+        if(!model){
+            return;
+        }
         let features = model.get('features');
         if(!features){
-            this.props.getModelDetailRequest({modelId});
+            this.props.getModelDetailRequest({modelId:partId});
         }
     }
 
@@ -85,8 +86,8 @@ class SixSigmaChartPage extends Component {
     }
 
     getSixSigmasData(){
-        let modelId = reduxUtility.getModelId(this.props);
-        if(!modelId){
+        let {partId}  = this.props.params;
+        if(!partId){
             return;
         }
         let {formatter,statisticPeriodType} = this.state;
@@ -100,7 +101,7 @@ class SixSigmaChartPage extends Component {
         let options = {
             timeFrom: formatter.timeFrom,
             timeTo: formatter.timeTo,
-            modelId: modelId,
+            modelId: partId,
             //regionId: 1,
             //dimensionCodes: '',
             statisticPeriodType: type
@@ -111,11 +112,7 @@ class SixSigmaChartPage extends Component {
             });
         }).then(() => {
             if(!(statisticPeriodType == 16 || statisticPeriodType == 'any')){
-                this.getSubSixSigmasData(modelId);
-            }else{
-                this.setState({
-                    subChartsData: null
-                });
+                this.getSubSixSigmasData(partId);
             }
         }).catch(err => {
             this.props.setError(err);

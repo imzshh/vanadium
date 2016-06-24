@@ -8,15 +8,8 @@ import {Cascader} from 'antd';
 
 class PartsSwitch extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            partId: ''
-        }
-    }
-
     render(){
-        const {groups,shopId} = this.props;
+        const {groups,shopId,partId,regionId} = this.props;
         let nodes = [];
         const loop = (groups) => {
             if (!groups || !groups.count()) {
@@ -34,8 +27,10 @@ class PartsSwitch extends Component {
 
         loop(groups);
 
+        let defaultValue = this.settingDefalutValue(nodes,partId,regionId);
+
         return(
-            <Cascader options={nodes} style={{width:'200px'}} onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
+            <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
         )
     }
 
@@ -46,9 +41,41 @@ class PartsSwitch extends Component {
         }
     }
 
+    settingDefalutValue(nodes,partId,regionId){
+        let station = [];
+        if(partId){
+            nodes.forEach(node => {
+                let modelNodes = node.children;
+                if(modelNodes && modelNodes.length){
+                    modelNodes.forEach(model => {
+                        let partNodes = model.children;
+                        if(partNodes && partNodes.length){
+                            partNodes.forEach(part => {
+                                let regionNodes = part.children;
+                                if(part.value == ('part-' + partId)){
+                                    station.push(node.value);
+                                    station.push(model.value);
+                                    station.push(part.value);
+                                }
+                                if(regionNodes && regionNodes.length){
+                                    regionNodes.forEach(region => {
+                                        if(region.value == ('region-' + regionId)){
+                                            station.push(region.value);
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+        }
+        return station;
+    }
+
     getShopsChildrens(array){
         if(!array){
-            return;
+            return [];
         }
         let list = [];
         array.forEach(item => {
@@ -73,15 +100,22 @@ class PartsSwitch extends Component {
     }
 
     handleChange(value,options){
+        let regionId = '';
         if(value){
             value.forEach(item => {
                 let values = item.split('-');
                 if(values[0] == 'part'){
-                    this.setState({
-                        partId: values[1]
-                    });
+                    if(this.props.onGetPartId){
+                        this.props.onGetPartId(values[1]);
+                    }
+                }
+                if(values[0] == 'region'){
+                    regionId = values[1];
                 }
             });
+            if(this.props.onGetRegionId){
+                this.props.onGetRegionId(regionId);
+            }
         }
     }
 }

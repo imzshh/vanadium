@@ -86,11 +86,15 @@ class FeatureTree extends Component {
         }
         return (
         <div>
-            <Row><Input id="largeInput" size="large" placeholder="搜索"
-                        onChange={this.handleSearchChanged.bind(this)}/></Row>
-            < Tree defaultExpandAll expandedKeys={keys} onSelect={this.handleFeatureSelect.bind(this)}>
-                {treeNodes}
-            </Tree>
+            <div className='v-points-input'>
+                <Input id="largeInput" size="large" placeholder="搜索"
+                        onChange={this.handleSearchChanged.bind(this)}/>
+            </div>
+            <div className='v-featurn-list'>
+                <Tree defaultExpandAll expandedKeys={keys} onSelect={this.handleFeatureSelect.bind(this)}>
+                    {treeNodes}
+                </Tree>
+            </div>
         </div>
     )
     }

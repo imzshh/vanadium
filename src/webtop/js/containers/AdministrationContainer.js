@@ -20,11 +20,12 @@ class AdministrationContainer extends Component {
         return (
             <div className="v-app-wrap">
                 <TopNav />
+                <div className='v-mgr-title'>{lang.menuItemSystemConfiguration}</div>
                 <div className="v-main-container">
                     <div className="v-left-nav-container">
                         <AdministrationNav />
                     </div>
-                    <div className="v-main-wrap">
+                    <div className="v-right-center">
                         {this.props.children}
                     </div>
                 </div>

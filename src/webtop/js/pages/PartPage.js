@@ -1,0 +1,85 @@
+/**
+ * Created by Administrator on 2016/6/20.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+
+import MiddleNav from '../components/MiddleNav';
+
+class PartPage extends Component {
+
+    render(){
+
+        const {lang} = this.props;
+        const {shopId,partId,regionId} = this.props.params;
+        return(
+            <div>
+                <MiddleNav shopId={shopId} partId={partId} regionId={regionId} onGetPartId={this.getPartId.bind(this)}
+                           onGetRegionId={this.getRegionId.bind(this)}/>
+                {this.props.children}
+            </div>
+        )
+    }
+
+    getPartId(id){
+        let {shopId,partId} = this.props.params;
+        let {routes} = this.props;
+        let url = `/shops/${shopId}/parts/${id}`;
+        if(routes){
+            if(routes.length == 2){
+                url = url + '/' + partId;
+            }else if(routes.length == 3){
+                let path = this.getThirdStageRoutes(routes[2].path);
+                url = url + '/' + path;
+            }else if(routes.length == 4){
+                let path2 = this.getThirdStageRoutes(routes[2].path);
+                url = url + '/' + path2 + '/' + routes[3].path;
+            }
+        }
+        this.context.router.push(url);
+    }
+
+    getRegionId(regionId){
+        if(regionId){
+            let {shopId,partId} = this.props.params;
+            let {routes} = this.props;
+            let url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
+            if(routes){
+                if(routes.length == 2){
+                    url = url + '/' + partId;
+                }else if(routes.length == 3){
+                    let path = this.getThirdStageRoutes(routes[2].path);
+                    url = url + '/' + path;
+                }else if(routes.length == 4){
+                    let path2 = this.getThirdStageRoutes(routes[2].path);
+                    url = url + '/' + path2 + '/' + routes[3].path;
+                }
+            }
+            this.context.router.push(url);
+        }
+    }
+
+    getThirdStageRoutes(path){
+        let {pointId} = this.props.params;
+        if(path.indexOf('allPoints') !== -1){
+            path = 'allPoints';
+            if(pointId && !isNaN(parseInt(pointId))){
+                path = `allPoints/${pointId}`;
+            }
+        }
+        return path;
+    }
+}
+
+PartPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
+export default reduxUtility.connectComponent({
+    component: PartPage,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+    ]
+});

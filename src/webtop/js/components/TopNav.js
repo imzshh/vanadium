@@ -3,20 +3,38 @@ import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import ShopSwitch from '../components/ShopSwitch';
+import TopMenu from '../components/TopMenu';
 
 class TopNav extends Component {
     render() {
         const {lang,shopId} = this.props;
-        let shopSwitch = '';
-        if(shopId !== undefined){
-            shopSwitch = <div className="v-launch-shop">
-                <ShopSwitch shopId={shopId}></ShopSwitch>
-            </div>;
+        const data = [{
+            id: 'index',
+            url: `/shops/${shopId}/index`,
+            name: lang.dashboard
+        },{
+            id: 'part',
+            url: `/shops/${shopId}/parts`,
+            name: lang.part
+        },{
+            id: 'fixture',
+            url: `/shops/${shopId}/fixture`,
+            name: lang.fixture
+        }];
+        let shopSwitchHtml = '',topMenuHtml = '';
+        if(shopId){
+            shopSwitchHtml = <div className="v-launch-shop">
+                        <ShopSwitch shopId={shopId}></ShopSwitch>
+                    </div>;
+            topMenuHtml = <div className='v-menu'>
+                        <TopMenu data={data}></TopMenu>
+                    </div>;
         }
         return (
             <div className="v-top-nav">
                 <div className="v-logo">iDAS</div>
-                {shopSwitch}
+                {shopSwitchHtml}
+                {topMenuHtml}
                 <ul className="v-account-nav-list">
                     <li><Link to="/admin">{lang.managements}</Link></li>
                     <li><Link to="/signout">{lang.signout}</Link></li>

@@ -1,0 +1,118 @@
+.v-points-content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 128px;
+  bottom: 0px;
+  overflow: hidden;
+}
+
+.v-points-left-nav {
+  float: left;
+  height: 100%;
+  width: 221px;
+  box-sizing: border-box;
+  border-right: 1px solid #cccccc;
+  overflow: auto;
+}
+
+.v-position-title {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 220px;
+  height: 45px;
+  text-align: center;
+  line-height: 45px;
+}
+
+.v-points-input {
+  position: absolute;
+  z-index: 5;
+  top: 45px;
+  width: 220px;
+  left: 0;
+  right: 0;
+  height: 30px;
+}
+
+.v-featurn-list {
+  position: absolute;
+  top: 75px;
+  width: 220px;
+  left: 0;
+  right: 0;
+  height: 100%;
+  overflow: auto;
+}
+
+.v-points-chart-nav {
+  margin-left: 220px;
+  height: 100%;
+
+  .v-points-top-list {
+    position: absolute;
+    top: 0;
+    left: 221px;
+    right: 0;
+    height: 45px;
+    font-size: 14px;
+    line-height: 45px;
+    background-color: rgba(0, 0, 0, 0.07);
+    border-bottom: 1px solid #cccccc;
+    >li{
+      display: inline-block;
+      padding-left: 20px;
+    }
+  }
+}
+
+.v-points-chart {
+  padding-top: 45px;
+  height: 100%;
+  overflow: hidden;
+
+  .v-points-form {
+    width: 450px;
+    height: 100%;
+    overflow: auto;
+  }
+
+  .v-points-right-content {
+    position: absolute;
+    top: 45px;
+    left: 671px;
+    bottom: 0;
+    right: 0;
+    padding-left: 5px;
+    overflow: auto;
+  }
+}
+
+.v-btn {
+  margin-top: 10px;
+  text-align: center;
+  width: 450px;
+
+  .ant-btn + .ant-btn,
+  .ant-btn + .ant-btn-group,
+  .ant-btn-group + .ant-btn,
+  .ant-btn-group + .ant-btn-group {
+    margin-left: 10px;
+  }
+}
+
+.v-tendency-row {
+  height: 40px;
+  line-height: 40px;
+}
+
+.v-points-left-menu {
+  text-align: center;
+  margin-top: 45px;
+  >li {
+    border-bottom: 1px solid #cccccc;
+  }
+}

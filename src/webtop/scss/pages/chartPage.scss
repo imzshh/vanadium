@@ -1,0 +1,41 @@
+.v-chart-page {
+  position: absolute;
+  top: 128px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.v-left-form {
+  float: left;
+  width: 450px;
+  height: 100%;
+  overflow: auto;
+}
+
+.v-right-chart {
+  padding-left: 10px;
+  height: 100%;
+  bottom: 5px;
+  overflow: auto;
+}
+
+.v-form-center {
+  text-align: center;
+}
+
+.v-chart-container {
+  position: absolute;
+  padding: 10px;
+  top: 40px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.v-points-query-input {
+  float: right;
+  width: 200px;
+}

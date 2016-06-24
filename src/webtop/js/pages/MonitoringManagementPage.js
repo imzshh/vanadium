@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,message,Modal} from 'antd';
+import {Button,message,Input,Modal} from 'antd';
 import {deleteMonitoring} from '../apis/monitoringManagementApi';
 import {listDevices} from '../apis/devicesApi';
 import {listDeletedFeatures} from '../apis/modelApi';
@@ -12,6 +12,7 @@ import MonitoringManagementTable from '../components/MonitoringManagementTable';
 import DeletedMonitoringTable from '../components/DeletedMonitoringTable';
 import RegionManagementModal from '../components/RegionManagementModal';
 import FunctionSizeModal from '../components/FunctionSizeModal';
+import DeviceModal from '../components/DeviceModal';
 
 const confirm = Modal.confirm;
 
@@ -20,9 +21,8 @@ class MonitoringManagementPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            partId:'',
-            regionId:'',
             deletedFeatures:[],
+            queryValue: '',
             functionSizeVisible:false,
             regionVisible:false,
             deviceVisible:false,
@@ -33,7 +33,15 @@ class MonitoringManagementPage extends Component {
     }
     render(){
         let {lang} = this.props;
-        let {partId,regionId,feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible} = this.state;
+        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue} = this.state;
+        const {partId,regionId} = this.props.params;
+        let pId = '',rId = '';
+        if(partId && !isNaN(parseInt(partId))){
+            pId = partId;
+        }
+        if(regionId && !isNaN(parseInt(regionId))){
+            rId = partId;
+        }
         let model = this.getModel(this.props);
         let features = [];
         let regions = [];
@@ -42,8 +50,7 @@ class MonitoringManagementPage extends Component {
             regions = model.get('regions');
         }
         return (
-            <div>
-                <div className="v-breadcrumb-bar">{lang.monitoringManagement}</div>
+            <div className='v-chart-container'>
                 <div className="v-toolbar">
                     <Button type="primary" onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
                     <Button onClick={this.handlerEditFeatureClick.bind(this)}>{lang.edit}</Button>
@@ -53,58 +60,44 @@ class MonitoringManagementPage extends Component {
                     <Button>{lang.leadMonitoringMessage}</Button>
                     <Button onClick={this.handlerExportMonitoringMessageClick.bind(this)}>{lang.exportMonitoringMessage}</Button>
                     <Button onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
-
-                    <FunctionSizeModal partId={partId} functionSizeVisible={functionSizeVisible} feature={feature} onDisplay={this.handleDisplayFeatureModal.bind(this)}/>
-                    <RegionManagementModal partId={partId} regionVisible={regionVisible} features={features} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
-                    <DeletedMonitoringTable partId={partId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} features={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
+                    <div className='v-points-query-input'>
+                        <Input type="text" placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)}/>
+                    </div>
+                    <FunctionSizeModal partId={pId} functionSizeVisible={functionSizeVisible} feature={feature} onDisplay={this.handleDisplayFeatureModal.bind(this)}/>
+                    <RegionManagementModal partId={pId} regionVisible={regionVisible} features={features} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
+                    <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} features={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
                     <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onDisplay={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
                 </div>
-                <MonitoringManagementTable onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={regionId} features={features} regions={regions}/>
+                <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId} features={features} regions={regions}/>
             </div>
         )
     }
 
-    getModel(props) {
-        const {partCatalogCurrentNode} = props.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return null;
+    componentWillReceiveProps(nextProps){
+        const {partId} = nextProps.params;
+        const model = this.getModel(nextProps);
+        if(model){
+            const features = model.get('features');
+            if (!features) {
+                this.props.getModelDetailRequest({modelId:partId});
+            }
         }
-        const {models, regions} = props;
-        let modelId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            const regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
-        const model = models.getById(modelId);
-        return model;
     }
 
-    componentWillReceiveProps(nextProps){
-        const {partCatalogCurrentNode} = nextProps.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
+    getModel(props) {
+        const {partId} = props.params;
+        if(partId && !isNaN(parseInt(partId))){
+            const {models} = props;
+            const model = models.getById(partId);
+            return model;
         }
-        const {models, regions} = nextProps;
-        let modelId,regionId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
+        return null;
+    }
+
+    handleQueryInputValueChange(e){
         this.setState({
-            partId:modelId,
-            regionId:regionId
+            queryValue: e.target.value
         });
-        const model = models.getById(modelId);
-        const features = model.get('features');
-        if (!features) {
-            this.props.getModelDetailRequest({modelId});
-        }
     }
 
     handleGetFeature(feature){
@@ -115,7 +108,7 @@ class MonitoringManagementPage extends Component {
 
     handlerDeleteFeature(){
         let {lang,setError,} = this.props;
-        let {feature,partId} = this.state;
+        let {feature} = this.state;
         if(feature.key){
             confirm({
                 title: lang.sureDeletePoint + '\"'+ feature.name +'\"？',
@@ -123,7 +116,10 @@ class MonitoringManagementPage extends Component {
                     deleteMonitoring(feature.key).then(({response, body}) => {
                         message.success(lang.deletedSuccessfully);
                     }).then(() => {
-                        this.props.getModelDetailRequest({modelId:partId});
+                        const {partId} = this.props.params;
+                        if(partId && !isNaN(parseInt(partId))){
+                            this.props.getModelDetailRequest({modelId:partId});
+                        }
                     }).catch(err => {
                         setError(err);
                     });

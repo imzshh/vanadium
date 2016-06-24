@@ -363,20 +363,27 @@ class FunctionSizeModal extends Component {
                 FunctionSizeForm: Form.create()(FunctionSizeForm)
             });
         }
-        let modelId = reduxUtility.getModelId(nextProps);
-        let {models} = nextProps;
-        const model = models.getById(modelId);
-        const features = model.get('features');
-        if (!features) {
-            this.props.getModelDetailRequest({modelId});
+        let partId = nextProps.pId;
+        if(partId){
+            let {models} = nextProps;
+            const model = models.getById(partId);
+            if(model){
+                const features = model.get('features');
+                if (!features) {
+                    this.props.getModelDetailRequest({modelId:partId});
+                }
+            }
         }
     }
 
     getModel(props) {
-        let modelId = reduxUtility.getModelId(props);
-        let {models} = props;
-        const model = models.getById(modelId);
-        return model;
+        let modelId = props.pId;
+        if(modelId){
+            let {models} = props;
+            const model = models.getById(modelId);
+            return model;
+        }
+        return null;
     }
 
     handleFunctionSizCancel(){

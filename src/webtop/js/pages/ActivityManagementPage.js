@@ -63,9 +63,15 @@ class ActivityManagementPage extends Component {
         )
     }
 
+    componentWillMount(){
+        let modelId = this.props.params.partId;
+        this.handleListActivities(modelId);
+        this.props.getModelDetailRequest({modelId});
+    }
+
     componentWillReceiveProps(nextProps){
-        let oldModelId = reduxUtility.getModelId(this.props);
-        let newModelId = reduxUtility.getModelId(nextProps);
+        let oldModelId = this.props.params.partId;
+        let newModelId = nextProps.params.partId;
         if(oldModelId != newModelId){
             this.handleListActivities(newModelId);
             this.props.getModelDetailRequest({modelId:newModelId});
