@@ -112,6 +112,10 @@ class SixSigmaChartPage extends Component {
         }).then(() => {
             if(!(statisticPeriodType == 16 || statisticPeriodType == 'any')){
                 this.getSubSixSigmasData(modelId);
+            }else{
+                this.setState({
+                    subChartsData: null
+                });
             }
         }).catch(err => {
             this.props.setError(err);
