@@ -66,8 +66,11 @@ class ReportTimeTypeForm extends Component {
     }
 
     componentWillMount(){
-        let {timeFrom,timeTo,showFormatter,showType} = this.state;
-        this.getFormValue(timeFrom,timeTo,showFormatter,showType);
+        let date = new Date();
+        this.getFormValue(date);
+        this.setState({
+            timeFrom: date
+        });
     }
 
     componentDidUpdate(nextProps,nextState){
@@ -106,9 +109,12 @@ class ReportTimeTypeForm extends Component {
         });
     }
 
-    getFormValue(){
+    getFormValue(fromDate){
         let {type} = this.props;
         let {timeFrom,showFormatter,showType} = this.state;
+        if(fromDate){
+            timeFrom = fromDate
+        }
         let startTime = undefined;
         let endTime = undefined;
         let subTimeTo = undefined;

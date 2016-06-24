@@ -32,22 +32,19 @@ class CpPpPage extends Component {
     constructor() {
         super();
         this.state = {
-            formatter: null,
-            //timeFrom: new Date('2015/8/7'),
-            //timeTo: new Date('2016/2/1'),
-            period: '2',
-            statisticPeriodType: '2',
-            //duritionType: '1',
+            timeFrom: new Date('2015/8/7'),
+            timeTo: new Date('2016/2/1'),
+            period: 2,
+            duritionType: '1',
             displayType: '0',
             reportIndexes: '0',
-            directionSelected: ['x-y-z'],
-            //disabledDuritionType: true,
-            //disabledTimeTo: true,
+            directionSelected: ['x-y-z']
         };
     }
 
     render() {
         const {lang, reportChartData} = this.props;
+        const {period,reportIndexes,displayType} = this.state;
         return (
             <div className='v-chart-page'>
                 <div className='v-left-form'>
@@ -55,12 +52,12 @@ class CpPpPage extends Component {
                         <ReportTimeTypeForm lang={lang} onGetData={this.handlePeriodChanged.bind(this)}/>
                     </Card>
                     <Card title={lang.timeAndShowFormatter}>
-                        <TimeAndShowFormatterForm type={this.state.statisticPeriodType} lang={lang} onGetData={this.getTimeAndShowFormatterFormData.bind(this)}/>
+                        <TimeAndShowFormatterForm type={period} lang={lang} onGetData={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <Card title={lang.paramSelect}>
                         <div className='v-form-center'>
                             <RadioGroup defaultValue="0" onChange={this.handleReportIndexesChanged.bind(this)}
-                                        value={this.state.reportIndexes}>
+                                        value={reportIndexes}>
                                 <Radio key="cp" value='0'>CP</Radio>
                                 <Radio key="cpk" value='1'>CPK</Radio>
                                 <Radio key="pp" value='2'>PP</Radio>
@@ -87,42 +84,32 @@ class CpPpPage extends Component {
                 <Col className='v-right-chart'>
                     <Card>
                         <CpPpReportChart reportChartData={reportChartData}
-                                         reportIndexes={this.state.reportIndexes}
-                                         displayType={this.state.displayType} lang={lang}></CpPpReportChart>
+                                         reportIndexes={reportIndexes}
+                                         displayType={displayType} lang={lang}></CpPpReportChart>
                     </Card>
                 </Col>
             </div>
         )
     }
 
-    handlePeriodChanged(e) {
-        console.log("uhssjs",e);
-        //this.setState({
-        //    period: e.target.value
-        //});
-    }
-
-    getTimeAndShowFormatterFormData(data){
+    handlePeriodChanged(value) {
         this.setState({
-            formatter: data
+            period: value
         });
     }
 
-    //handleReportTimeFromChanged(value) {
-    //    this.setState({timeFrom: value});
-    //}
-    //
-    //handleReportTimeToChanged(value) {
-    //    this.setState({timeTo: value});
-    //}
-
-    //handleDuritionTypeChanged(value) {
-    //    this.setState({duritionType: value});
-    //}
-    //
-    //handleDisplayTypeChanged(value) {
-    //    this.setState({displayType: value});
-    //}
+    getTimeAndShowFormatterFormData(data){
+        let displayType = '0';
+        if(data.showFormatter == "showPercentage"){
+            displayType = '1';
+        }
+        this.setState({
+            timeFrom: data.timeFrom,
+            timeTo: data.timeTo,
+            duritionType: data.showType,
+            displayType: displayType
+        });
+    }
 
     handleReportIndexesChanged(e) {
         this.setState({reportIndexes: e.target.value});
@@ -144,21 +131,29 @@ class CpPpPage extends Component {
 
     _handleQuery() {
         const {partId,regionId} = this.props.params;
-        if(!partId){
-            message.error('请先选择相关设备!');
+        if(!partId || isNaN(parseInt(partId))){
+            const {lang} = this.props;
+            message.error(lang.noSelectedpart);
             return;
         }
-        let options = {
-            duritionType: this.state.duritionType,
-            period: this.state.period,
-            displayType: this.state.displayType,
-            reportIndexes: this.state.reportIndexes,
-            directionSelected: this.state.directionSelected,
-        };
-        if (this.state.timeFrom && this.state.timeTo) {
-            options.timeFrom = this.state.timeFrom.toDateString();
-            options.timeTo = this.state.timeTo.toDateString();
+        const {timeFrom,duritionType,period,displayType,reportIndexes,directionSelected} = this.state;
+        let timeTo = undefined;
+        if(timeFrom){
+            let date = timeFrom.split('-');
+            timeTo = (parseInt(date[0]) + 1) + '-' + date[1] + '-' + date[2];
+            if(period == 16){
+                timeTo = this.state.timeTo;
+            }
         }
+        let options = {
+            duritionType: duritionType,
+            period: period,
+            displayType: displayType,
+            reportIndexes: reportIndexes,
+            directionSelected: directionSelected,
+            timeFrom : timeFrom,
+            timeTo : timeTo
+        };
         if (regionId) {
             Object.assign(options, {regionId: regionId});
 

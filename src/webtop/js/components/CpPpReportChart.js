@@ -11,13 +11,14 @@ class CpPpReportChart extends Component {
 
     shouldComponentUpdate(nextProps, nextState) {
         return nextProps.reportChartData != this.props.reportChartData
-            || nextProps.displayType != this.props.displayType;
+            || nextProps.displayType != this.props.displayType
+            || nextProps.reportIndexes != this.props.reportIndexes;
     }
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
         const {reportChartData, reportIndexes, displayType} =this.props;
-        let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], barName;
+        let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [],yMinValue = null,yMaxValue = null, barName;
         if (reportIndexes == 0) {
             barName = 'CP';
         } else if (reportIndexes == 1) {
@@ -46,6 +47,8 @@ class CpPpReportChart extends Component {
                 valueYellow = (valueYellow * 100 / total).toFixed(2);
                 valueRed = (valueRed * 100 / total).toFixed(2);
                 lableFormatter = '{c}%';
+                yMinValue = 0;
+                yMaxValue = 100;
             } else if (displayType == '1' && total == 0) {
                 valueGreen = 0;
                 valueYellow = 0;
@@ -97,28 +100,20 @@ class CpPpReportChart extends Component {
             },
             legend: {
                 data: [barName + '<1', '1<=' + barName + '<1.33', barName + '>=1.33'],
-                orient: 'vertical',
-                left: 'right',
-            },
-            grid: {
-                top: '1%',
-                left: '1%',
-                right: '1%',
-                bottom: '1%',
-                containLabel: true
+                orient: 'horizontal',
+                left: 'center'
             },
             xAxis: [
                 {
                     type: 'category',
                     data: xAxis,
-                    boundaryGap: ['5%', '5%'],
                 }
             ],
             yAxis: [
                 {
                     type: 'value',
-                    boundaryGap: ['5%', '5%'],
-                    min: 0,
+                    min: yMinValue,
+                    max: yMaxValue
                 }
             ],
             series: [

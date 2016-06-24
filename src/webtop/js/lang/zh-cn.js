@@ -199,6 +199,7 @@ export default {
     normal: '正常',
     noPointSelect:'未选择测点',
     noSelectedShop:'未选择车间',
+    noSelectedpart:'未选择设备',
     number: '数值',
     ok: '确定',
     operation: '操作',
