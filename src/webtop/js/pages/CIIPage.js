@@ -53,55 +53,45 @@ class CIIPage extends Component {
             displayline: getUserSettingValue(userSettings, "displayline", 5),
             specline: getUserSettingValue(userSettings, "specline", 0),
         };
-        return <div className='v-chart-page'>
+        return <div className='v-chart-container'>
             <div className='v-left-form'>
                 <Card title={lang.reportType}>
-                    <RadioGroup defaultValue={this.state.period} value={this.state.period}
-                                onChange={this.handleRadioChanged.bind(this)}>
-                        <Radio key="a" value={1}>{lang.hourly}</Radio>
-                        <Radio key="b" value={2}>{lang.daily}</Radio>
-                        <Radio key="c" value={3}>{lang.weekly}</Radio>
-                        <Radio key="d" value={4}>{lang.monthly}</Radio>
-                    </RadioGroup>
+                    <div className='v-form-center'>
+                        <RadioGroup defaultValue={this.state.period} value={this.state.period}
+                                    onChange={this.handleRadioChanged.bind(this)}>
+                            <Radio key="a" value={1}>{lang.hourly}</Radio>
+                            <Radio key="b" value={2}>{lang.daily}</Radio>
+                            <Radio key="c" value={3}>{lang.weekly}</Radio>
+                            <Radio key="d" value={4}>{lang.monthly}</Radio>
+                        </RadioGroup>
+                    </div>
                 </Card>
                 <Card title={lang.timeScope}>
-                    <Row>
-                        <Col span='6'>{lang.startTime}:</Col>
-                        <Col span='18'>
-                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 150 }} size="small"
+                    <div className='v-form-center'>
+                        {lang.startTime}:<DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
                                                    onChange={this.handleTimeFromChanged.bind(this)}
-                                                   defaultValue={this.state.measuredAtFrom}/>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span='6'>{lang.endTime}:</Col>
-                        <Col span='18'>
-                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ width: 150 }} size="small"
+                                                   defaultValue={this.state.measuredAtFrom}/><br/>
+                       {lang.endTime}:<DatePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ marginTop: 5 }}
                                         onChange={this.handleTimeToChanged.bind(this)}
                                         defaultValue={this.state.measuredAtTo}/>
-                        </Col>
-                    </Row>
+                    </div>
                 </Card>
-                <div className='v-toolbar'>
+                <div className='v-btn'>
                     <Button type="primary" onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
-                    <Button type="primary" onClick={this.showModal.bind(this)}>{lang.targetLine}</Button>
-                    <Button type="primary" onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
+                    <Button onClick={this.showModal.bind(this)}>{lang.targetLine}</Button>
+                    <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                 </div>
             </div>
             <div className='v-right-chart'>
-                <Row>
-                    <Col span="24">
-                        <ParetoChart paretoData={this.state.paretoData} chartType="SixSigma" paretoSetting={paretoSetting}
-                                     orderByDesc="true"></ParetoChart>
-                    </Col>
-                </Row>
-                <Row>
-                    <Col span="24">
-                        <CiiChart ciiData={this.state.ciiData} lang={lang}
-                                  targetLineValue={this.state.targetLineValue}
-                                  getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
-                    </Col>
-                </Row>
+                <Card>
+                    <ParetoChart paretoData={this.state.paretoData} chartType="SixSigma" paretoSetting={paretoSetting}
+                                 orderByDesc="true"></ParetoChart>
+                </Card>
+                <Card>
+                    <CiiChart ciiData={this.state.ciiData} lang={lang}
+                              targetLineValue={this.state.targetLineValue}
+                              getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
+                </Card>
                 <Modal title={lang.targetLine} visible={this.state.targetLineVisible}
                        onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                     <InputNumber min={0} max={100} defaultValue={this.state.targetLineValue}

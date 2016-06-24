@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import QualificationRateReportChart from '../components/QualificationRateReportChart';
+import SamplesSettingModal from '../components/SamplesSettingModal';
 import ExportAction from '../actions/exportActions';
 import {
     Row,
@@ -22,12 +23,39 @@ import {
     Select, message
 } from 'antd';
 
+const createForm = Form.create;
 const RangePicker = DatePicker.RangePicker;
 const RadioGroup = Radio.Group;
+const FormItem = Form.Item;
 
 class QualificationRatePage extends Component {
+    constructor() {
+        super();
+        this.state = {
+            timeFrom: null,
+            timeTo: null,
+            limit: 50,
+            codes: '',
+            queryType: 'sample',
+            isTrendSelected: true,
+            isSpecSelected: true,
+            isRejectSelected: true,
+            isOutofRejectSelected: false,
+            isUndeterminedSelected: false,
+            period: '2',
+            periodDate: new Date('2013/3/1'),
+            queryTypeDisabled: true,
+            showType: 'number',
+            sampleContent: '',
+            sampleFormData: null,
+            sampleVisible: false,
+            SamplesSettingModal: createForm()(SamplesSettingModal)
+        };
+    }
+
     render() {
-        const {currentUser, appState, lang, regionFeatures, qualificationRate} = this.props;
+        const {lang, regionFeatures, qualificationRate} = this.props;
+        const {sampleContent, sampleVisible, SamplesSettingModal} = this.state;
         let children = [];
         if (regionFeatures) {
             regionFeatures[1].forEach(code=> {
@@ -35,8 +63,12 @@ class QualificationRatePage extends Component {
             });
         }
         return (
-            <div className='v-chart-page'>
+            <div className='v-chart-container'>
                 <div className='v-left-form'>
+                    <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
+                        <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
+                        {sampleContent}
+                    </Card>
                     <Card title={lang.showFormatter}>
                         <RadioGroup defaultValue={this.state.showType} value={this.state.showType}
                                     onChange={this.handleShowTypeChanged.bind(this)}>
@@ -54,56 +86,21 @@ class QualificationRatePage extends Component {
                         </RadioGroup>
                     </Card>
                     <Card title={lang.selectProductionTrend}>
-                        <div>
                             <Checkbox defaultChecked={this.state.isTrendSelected}
                                       checked={this.state.isTrendSelected}
-                                      onChange={this.handleTrendChanged.bind(this)}/> Trend
-                        </div>
-                        <div>
+                                      onChange={this.handleTrendChanged.bind(this)}>Trend</Checkbox>
                             <Checkbox defaultChecked={this.state.isSpecSelected}
                                       checked={this.state.isSpecSelected}
-                                      onChange={this.handleSpecChanged.bind(this)}/> Spec
-                        </div>
-                        <div>
+                                      onChange={this.handleSpecChanged.bind(this)}>Spec</Checkbox>
                             <Checkbox defaultChecked={this.state.isRejectSelected}
                                       checked={this.state.isRejectSelected}
-                                      onChange={this.handleRejectChanged.bind(this)} disabled/> Reject
-                        </div>
-                        <div>
+                                      onChange={this.handleRejectChanged.bind(this)} disabled>Reject</Checkbox>
                             <Checkbox defaultChecked={this.state.isOutofRejectSelected}
                                       checked={this.state.isOutofRejectSelected}
-                                      onChange={this.handleOutofRejectChanged.bind(this)}/> Out Of Reject
-                        </div>
-                        <div>
+                                      onChange={this.handleOutofRejectChanged.bind(this)}>Out Of Reject</Checkbox>
                             <Checkbox defaultChecked={this.state.isUndeterminedSelected}
                                       checked={this.state.isUndeterminedSelected}
-                                      onChange={this.handleUndeterminedChanged.bind(this)}/> Undetermined
-                        </div>
-                    </Card>
-                    <Card title={lang.queryCondtionBySample}>
-                        <Row>
-                            <Col span="6">{lang.timeSelect}</Col>
-                            <Col><RangePicker showTime format='yyyy/MM/dd HH:mm:ss'
-                                              style={{ width: 160 }}
-                                              defaultValue={[this.state.timeFrom,this.state.timeTo]}
-                                              onChange={this.handleDateChanged.bind(this)} size="small"/>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col span="6">{lang.code}:</Col>
-                            <Col><Select multiple style={{ width: 160 }}
-                                         onChange={this.handleCodesChanged.bind(this)}
-                                         size="small">{children}</Select></Col>
-
-                        </Row>
-                        <Row>
-                            <Col span="6">{lang.samplesLast}:</Col>
-                            <Col><InputNumber min={1} max={100} size="small"
-                                              defaultValue={50}
-                                              value={this.state.limit}
-                                              onChange={this.handleLimitChanged.bind(this)}/>{lang.samplesEnd}
-                            </Col>
-                        </Row>
+                                      onChange={this.handleUndeterminedChanged.bind(this)}>Undetermined</Checkbox>
                     </Card>
                     <Card title={lang.queryCondtionByDate}>
                         <Row>
@@ -124,50 +121,25 @@ class QualificationRatePage extends Component {
                             </Col>
                         </Row>
                     </Card>
-                    <Row>
-                        <Col span="12">
-                            <Button type="primary" style={{ width: 120 }}
-                                    onClick={this.handleDataQuery.bind(this)}>
-                                {lang.query}</Button>
-                        </Col>
-                        <Col span="12">
-                            <Button type="primary" style={{ width: 120 }}onClick={this.handleExportPdf.bind(this)}>{lang.export}
-                            </Button>
-                        </Col>
-                    </Row>
+                    <div className='v-btn'>
+                        <Button type="primary" onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
+                        <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
+                    </div>
                 </div>
                 <div className='v-right-chart'>
-                    <QualificationRateReportChart
-                        qualificationRate={qualificationRate}
-                        isTrendSelected={this.state.isTrendSelected}
-                        isSpecSelected={this.state.isSpecSelected}
-                        isRejectSelected={this.state.isRejectSelected}
-                        isOutofRejectSelected={this.state.isOutofRejectSelected}
-                        isUndeterminedSelected={this.state.isUndeterminedSelected}
-                        showType={this.state.showType}></QualificationRateReportChart>
+                    <Card>
+                        <QualificationRateReportChart
+                            qualificationRate={qualificationRate}
+                            isTrendSelected={this.state.isTrendSelected}
+                            isSpecSelected={this.state.isSpecSelected}
+                            isRejectSelected={this.state.isRejectSelected}
+                            isOutofRejectSelected={this.state.isOutofRejectSelected}
+                            isUndeterminedSelected={this.state.isUndeterminedSelected}
+                            showType={this.state.showType}></QualificationRateReportChart>
+                    </Card>
                 </div>
             </div>
         )
-    }
-
-    constructor() {
-        super();
-        this.state = {
-            timeFrom: null,
-            timeTo: null,
-            limit: 50,
-            codes: '',
-            queryType: 'sample',
-            isTrendSelected: true,
-            isSpecSelected: true,
-            isRejectSelected: true,
-            isOutofRejectSelected: false,
-            isUndeterminedSelected: false,
-            period: '2',
-            periodDate: new Date('2013/3/1'),
-            queryTypeDisabled: true,
-            showType: 'number',
-        };
     }
 
     componentWillReceiveProps(newProps) {
@@ -187,6 +159,19 @@ class QualificationRatePage extends Component {
         if(partId != newProps.params.partId || regionId != newProps.params.regionId){
             this.props.listRegionFeaturesRequest(type, id);
         }
+    }
+
+    handleDisplaySampleModal(visible){
+        this.setState({
+            sampleVisible: visible
+        });
+    }
+
+    handleClick(){
+        this.setState({
+            sampleVisible: true,
+            SamplesSettingModal: createForm()(SamplesSettingModal)
+        });
     }
 
     handleShowTypeChanged(e) {
@@ -243,19 +228,6 @@ class QualificationRatePage extends Component {
         });
     }
 
-    handleLimitChanged(limit) {
-        this.setState({limit: limit});
-    }
-
-    handleDateChanged([_timeFrom,timeTo]) {
-        this.setState({timeFrom: _timeFrom});
-        this.setState({timeTo: timeTo});
-    }
-
-    handleCodesChanged(value) {
-        this.setState({codes: value});
-    }
-
     handleExportPdf() {
         let options = this._handleQuery();
         ExportAction('qualificationRateReport', options);
@@ -263,14 +235,18 @@ class QualificationRatePage extends Component {
 
     _handleQuery() {
         const {partId,regionId} = this.props.params;
-        if(!partId){
+        const {sampleFormData} = this.state;
+        if(!partId || isNaN(parseInt(partId))){
             message.error('请选择相关设备!');
+            return;
+        }
+        if(!sampleFormData){
             return;
         }
         var options = {
             queryType: this.state.queryType,
-            limit: this.state.limit,
-            codes: this.state.codes,
+            limit: sampleFormData.limit,
+            codes: sampleFormData.codes,
             periodDate: this.state.periodDate.toDateString(),
             period: this.state.period,
             modelId: partId,
@@ -282,8 +258,8 @@ class QualificationRatePage extends Component {
             isUndeterminedSelected: this.state.isUndeterminedSelected,
         };
         if (this.state.timeFrom && this.state.timeTo) {
-            options.timeFrom = this.state.timeFrom.toDateString();
-            options.timeTo = this.state.timeTo.toDateString();
+            options.timeFrom = sampleFormData.timeFrom.toDateString();
+            options.timeTo = sampleFormData.timeTo.toDateString();
         }
         return options;
     }
@@ -291,6 +267,40 @@ class QualificationRatePage extends Component {
     handleDataQuery() {
         let options = this._handleQuery();
         this.props.getQualificationRateRequest(options);
+    }
+
+    getFormData(values){
+        let sampleContent = '';
+        if(values){
+            let timeFrom = this.formatTime(values.timeFrom,'-');
+            let timeTo = this.formatTime(values.timeTo,'-');
+            values.timeFrom = timeFrom;
+            values.timeTo = timeTo;
+            sampleContent = '最近'+ values.limit + '个样本' + ',测量时间从'+ timeFrom + '到' + timeTo;
+            if(!timeFrom || !timeTo){
+                sampleContent = '最近'+ values.limit + '个样本';
+            }
+        }
+        this.setState({
+            sampleFormData: values,
+            sampleContent: sampleContent
+        });
+    }
+
+    formatTime(time,symbol){
+        if(time) {
+            let year = time.getFullYear();
+            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
+            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
+            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
+            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
+            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
+            if(symbol){
+                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
+            }
+            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
+        }
+        return '';
     }
 }
 

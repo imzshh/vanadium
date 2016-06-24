@@ -1,6 +1,10 @@
 .v-chart-page {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: 128px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
 }
 
 .v-left-form {
@@ -19,4 +23,19 @@
 
 .v-form-center {
   text-align: center;
+}
+
+.v-chart-container {
+  position: absolute;
+  padding: 10px;
+  top: 40px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.v-points-query-input {
+  float: right;
+  width: 200px;
 }

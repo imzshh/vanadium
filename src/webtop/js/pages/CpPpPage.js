@@ -46,7 +46,7 @@ class CpPpPage extends Component {
         const {lang, reportChartData} = this.props;
         const {period,reportIndexes,displayType} = this.state;
         return (
-            <div className='v-chart-page'>
+            <div className='v-chart-container'>
                 <div className='v-left-form'>
                     <Card title={lang.reportTimeTypeSelect}>
                         <ReportTimeTypeForm lang={lang} onGetData={this.handlePeriodChanged.bind(this)}/>

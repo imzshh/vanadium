@@ -295,6 +295,7 @@ export default {
     shiftTwoName:'二班班次名称',
     shop:'车间',
     shopSwitch:'切换车间',
+    showBefore: '显示前',
     showNumber: '显示数值',
     showFormatter: '显示方式',
     showPercentage: '显示百分比',

@@ -10,11 +10,10 @@ const Option = Select.Option;
 class PointsSelect extends Component {
 
     render(){
-        let {width,lang} = this.props;
+        let {width,lang,regionId} = this.props;
         if(!width){
             width = "60%";
         }
-        let regionId = reduxUtility.getRegionId(this.props);
         let data = this.handlerGetPoint(regionId);
         let options = [];
         if(data){
@@ -28,26 +27,27 @@ class PointsSelect extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        let modelId = reduxUtility.getModelId(nextProps);
-        if(!modelId){
-            return;
-        }
-        const {models} = nextProps;
-        let model = models.getById(modelId);
-        let features = model.get('features');
-        if(!features || !features.count()){
-            this.props.getModelDetailRequest({modelId});
+        const {partId} = nextProps;
+        if(partId && !isNaN(parseInt(partId))){
+            const {models} = nextProps;
+            let model = models.getById(partId);
+            if(model){
+                let features = model.get('features');
+                if(!features || !features.count()){
+                    this.props.getModelDetailRequest({modelId:partId});
+                }
+            }
         }
     }
 
     getModel(nowProps){
-        let modelId = reduxUtility.getModelId(nowProps);
-        if(!modelId){
-            return;
+        const {partId} = nowProps;
+        if(partId && !isNaN(parseInt(partId))){
+            const {models} = nowProps;
+            let model = models.getById(partId);
+            return model;
         }
-        const {models} = nowProps;
-        let model = models.getById(modelId);
-        return model;
+        return null;
     }
 
     handleSelectChange(value){
@@ -67,7 +67,7 @@ class PointsSelect extends Component {
         if(!features){
             return;
         }
-        if(regionId){
+        if(regionId && !isNaN(parseInt(regionId))){
             if (regions) {
                 regions.forEach(region => {
                     console.log("id",region.get('id'));

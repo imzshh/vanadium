@@ -3,69 +3,34 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
+import {Button,Row,Col,Card,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
 import {listQueryMeasuredValuesResult} from '../apis/dataExportingApi';
-import SelectPointsForm from '../components/SelectPointsForm';
+import SamplesSettingModal from '../components/SamplesSettingModal';
+import PointsSelect from '../components/PointsSelect';
 
 const createForm = Form.create;
 const FormItem = Form.Item;
 
-class DataExportingForm extends Component {
+class DataExportingPage extends Component {
+    constructor(props){
+        super(props);
+        this.state = {
+            SamplesSettingModal: createForm()(SamplesSettingModal),
+            sampleFormData:null,
+            samples: [],
+            points: [],
+            dimensionId: '',
+            sampleVisible: false,
+            measuredValues: [],
+            sampleContent: ''
+        }
+    }
 
     render(){
         let {lang} = this.props;
-        const { getFieldProps } = this.props.form;
-        const formItemLayout = {
-            labelCol: { span: 1 },
-            wrapperCol: { span: 21,offset:1}
-        };
+        const {partId,regionId} = this.props.params;
+        let {samples,points,measuredValues,sampleVisible,sampleContent,SamplesSettingModal,dimensionId} = this.state;
 
-        return(
-            <Form form={this.props.form} horizontal onSubmit={this.handlerSubmit.bind(this)} style={{margin:'1em'}}>
-                <Row type='flex' justify='start'>
-                    <Col span='5'>
-                        <FormItem {...formItemLayout} label={lang.from} inline>
-                            <DatePicker showTime {...getFieldProps('measuredAtFrom')} format="yyyy-MM-dd HH:mm:ss" disabled={!this.props.dateDisabled}/>
-                        </FormItem>
-                        <FormItem {...formItemLayout} label={lang.goTo}>
-                            <DatePicker showTime {...getFieldProps('measuredAtTo')} format="yyyy-MM-dd HH:mm:ss" disabled={!this.props.dateDisabled}/>
-                        </FormItem>
-                    </Col>
-                    <Col span='5'>
-                        <FormItem wrapperCol={{span: 16}}>
-                            <Input type="text" {...getFieldProps('codes',{initialValue:''})} disabled={!this.props.carBodyCodeDisabled}/>
-                        </FormItem>
-                    </Col>
-                    <Col span='5'>
-                        <FormItem  labelCol={{span:2}} wrapperCol= {{span: 16}} label={lang.nearest}>
-                            <Col span='10'>
-                                <InputNumber {...getFieldProps('limit',{initialValue:50})} disabled={!this.props.sampleValueDisabled}/>
-                            </Col>
-                            <Col span='4'>
-                                {lang.samplesEnd}
-                            </Col>
-                        </FormItem>
-                    </Col>
-                    <Col>
-                        <Button htmlType='submit'>{lang.query}</Button>
-                    </Col>
-                </Row>
-            </Form>
-        )
-    }
-
-    handlerSubmit(event){
-        event.preventDefault();
-        this.props.form.validateFields((errors, values) => {
-           this.props.onClick(values);
-        });
-    }
-}
-DataExportingForm = createForm()(DataExportingForm);
-
-class DataExportingTable extends Component {
-    render(){
-        let {lang,samples,points,measuredValues} = this.props;
         let columns = [];
         if(samples&&samples.length){
             columns = [{
@@ -101,149 +66,125 @@ class DataExportingTable extends Component {
             });
         }
 
-        return(
-            <Table dataSource={points} scroll={{x:300,y:300}} useFixedHeader pagination={false} size='middle' columns={columns} bordered/>
-        )
-    }
-}
+        let dataSource = points;
 
-class DataExportingPage extends Component {
-    constructor(props){
-        super(props);
-        this.state = {
-            measuringDateChecked:false,
-            carBodyCodeChecked:false,
-            sampleChecked:true,
-            pointsVisible: false,
-            samples: [],
-            points: [],
-            measuredValues: [],
-            partId:''
+        if(dimensionId){
+            let array = [];
+            points.forEach(item => {
+                if(dimensionId == item.key){
+                    array.push(item);
+                    dataSource = array;
+                }
+            });
         }
-    }
 
-    render(){
-        let {lang} = this.props;
-        let {samples,points,measuredValues,pointsVisible} = this.state;
+        const pagination = {
+            total: dataSource.length,
+            pageSize: 50
+        };
+
         return (
-            <div className="" style={{marginTop:'1em'}}>
-                <h2>{lang.dataExporting}</h2>
-                <Row type='flex' justify='start' style={{margin:'1em'}}>
-                    <Col span='5'>
-                        <label className="ant-checkbox-inline">
-                            <Checkbox defaultChecked={this.state.measuringDateChecked} onChange={this.handlerMeasuringDateChange.bind(this)}/>{lang.measuringTime}
-                        </label>
-                    </Col>
-                    <Col span='5'>
-                        <label className="ant-checkbox-inline">
-                            <Checkbox defaultChecked={this.state.carBodyCodeChecked} onChange={this.handlerCarBodyCodeChange.bind(this)}/>{lang.carBodyCode}
-                        </label>
-                    </Col>
-                    <Col span='5'>
-                        <label className="ant-checkbox-inline">
-                            <Checkbox defaultChecked={this.state.sampleChecked} onChange={this.handlerSampleChange.bind(this)}/>{lang.sampleValue}
-                        </label>
-                    </Col>
-                    <Col>
-                        <Button type="primary" onClick={this.handleSelectPointsClick.bind(this)}>{lang.pointSelect}</Button>
-                        <SelectPointsForm lang={lang} pointsVisible={pointsVisible} onDisplay={this.handleDisplayModal.bind(this)} onSelectPoints={this.handlerPoints.bind(this)}/>
-                    </Col>
-                    <Col>
+            <div className='v-chart-container'>
+                <div className='v-left-form'>
+                    <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
+                        <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
+                        {sampleContent}
+                    </Card>
+                    <Card>
+                        {lang.monitoring}：
+                        <PointsSelect partId={partId} regionId={regionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
+                    </Card>
+                    <div className='v-btn'>
+                        <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         <Button>{lang.export}</Button>
-                    </Col>
-                </Row>
-                <DataExportingForm lang={lang} dateDisabled={this.state.measuringDateChecked} sampleValueDisabled={this.state.sampleChecked}
-                                   carBodyCodeDisabled={this.state.carBodyCodeChecked} onClick={this.handlerClick.bind(this)}/>
-                <DataExportingTable lang={lang}  samples={samples} points={points} measuredValues={measuredValues}/>
+                    </div>
+                </div>
+                <div className='v-right-chart'>
+                    <Table dataSource={dataSource} scroll={{x:300,y:true}} useFixedHeader={true} pagination={pagination} size='middle' columns={columns} bordered/>
+                </div>
             </div>
         )
     }
 
-    componentWillReceiveProps(nextProps) {
-        const {partCatalogCurrentNode} = nextProps.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
-        }
-        const {regions} = nextProps;
-        let modelId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            const regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
+    componentWillMount() {
+        this.handleQuery();
+    }
+
+    handleDisplaySampleModal(visible){
         this.setState({
-            partId: modelId
+            sampleVisible: visible
         });
-        let options = {
-            measuredAtFrom: '',
-            measuredAtTo: '',
-            partId: modelId,
-            codes: '',
-            limit: 50
-        };
-        listQueryMeasuredValuesResult(options).then(({response,body}) => {
-            let result = body.queryMeasuredValuesResult;
-            this.setState({
-                samples: result.samples,
-                points: result.points,
-                measuredValues: result.measuredValues
+    }
+
+    handleClick(){
+        this.setState({
+            sampleVisible: true,
+            SamplesSettingModal: createForm()(SamplesSettingModal)
+        });
+    }
+
+    getDimensionId(value){
+        this.setState({
+            dimensionId: value
+        });
+    }
+
+    handleQuery(){
+        const {sampleFormData} = this.state;
+        const {partId} = this.props.params;
+        if(partId && !isNaN(parseInt(partId)) && sampleFormData){
+            let options = {
+                measuredAtFrom: sampleFormData.timeFrom,
+                measuredAtTo: sampleFormData.timeTo,
+                partId: partId,
+                codes: sampleFormData.codes,
+                limit: sampleFormData.limit
+            };
+            listQueryMeasuredValuesResult(options).then(({response,body}) => {
+                let result = body.queryMeasuredValuesResult;
+                this.setState({
+                    samples: result.samples,
+                    points: result.points,
+                    measuredValues: result.measuredValues
+                });
+            }).catch(err => {
+                this.props.setError(err);
             });
-        }).catch(err => {
-            this.props.setError(err);
-        });
+        }
     }
 
-    handlerPoints(keys){
+    getFormData(values){
+        let sampleContent = '';
+        if(values){
+            let timeFrom = this.formatTime(values.timeFrom,'-');
+            let timeTo = this.formatTime(values.timeTo,'-');
+            values.timeFrom = timeFrom;
+            values.timeTo = timeTo;
+            sampleContent = '最近'+ values.limit + '个样本' + ',测量时间从'+ timeFrom + '到' + timeTo;
+            if(!timeFrom || !timeTo){
+                sampleContent = '最近'+ values.limit + '个样本';
+            }
+        }
         this.setState({
-            points:keys
+            sampleFormData: values,
+            sampleContent: sampleContent
         });
     }
 
-    handleSelectPointsClick(){
-        this.setState({
-            pointsVisible: true
-        });
-    }
-
-    handleDisplayModal(visible){
-        this.setState({
-            pointsVisible:visible
-        });
-    }
-
-    handlerClick(options){
-        let partId = this.state.partId;
-        options.partId = partId;
-        listQueryMeasuredValuesResult(options).then(({response,body}) => {
-            let result = body.queryMeasuredValuesResult;
-            this.setState({
-                samples: result.samples,
-                points: result.points,
-                measuredValues: result.measuredValues
-            });
-        }).catch(err => {
-            this.props.setError(err);
-        });
-    }
-
-    handlerMeasuringDateChange(e){
-        this.setState({
-            measuringDateChecked:e.target.checked
-        });
-    }
-
-    handlerCarBodyCodeChange(e){
-        this.setState({
-            carBodyCodeChecked:e.target.checked
-        });
-    }
-
-    handlerSampleChange(e){
-        this.setState({
-            sampleChecked:e.target.checked
-        });
+    formatTime(time,symbol){
+        if(time) {
+            let year = time.getFullYear();
+            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
+            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
+            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
+            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
+            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
+            if(symbol){
+                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
+            }
+            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
+        }
+        return '';
     }
 }
 

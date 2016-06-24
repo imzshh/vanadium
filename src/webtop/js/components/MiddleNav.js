@@ -40,6 +40,10 @@ class MiddleNav extends Component {
             id: 'recordPointsMessage',
             url:  url + 'recordPointsMessage',
             name: lang.recordPointsMessage
+        },{
+            id: 'correlation',
+            url:  url + 'correlation',
+            name: lang.correlation
         }];
         return (
             <div className='v-middle-nav'>

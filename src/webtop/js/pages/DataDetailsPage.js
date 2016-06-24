@@ -19,11 +19,9 @@ class DataDetailsPage extends Component {
         }
         return(
             <div>
-                <div className="v-main-container">
+                <div className="v-chart-page">
                     <DataDetailsNav shopId={shopId} partId={part_id} regionId={region_id} routers={this.props.routes}></DataDetailsNav>
-                    <div className="v-main-wrap">
-                        {this.props.children}
-                    </div>
+                    {this.props.children}
                 </div>
             </div>
         )

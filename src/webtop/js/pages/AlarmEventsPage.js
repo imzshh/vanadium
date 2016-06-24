@@ -30,22 +30,28 @@ class AlarmEventsPage extends Component {
     render(){
 
         let {lang} = this.props;
+        const {partId,regionId} = this.props.params;
         let {sampleVisible,SamplesSettingModal,sampleContent,alarmEventsList} = this.state;
         let columns = [{
             title:lang.measuringTime,
-            dataIndex: 'finishedAt'
+            dataIndex: 'finishedAt',
+            width: 200
         },{
             title: "VIN",
-            dataIndex: 'code'
+            dataIndex: 'code',
+            width: 200
         },{
             title:lang.dimensionCode,
-            dataIndex: 'dimensionCode'
+            dataIndex: 'dimensionCode',
+            width: 200
         },{
             title:lang.alarmContent,
-            dataIndex: 'content'
+            dataIndex: 'content',
+            width: 300
         },{
             title:lang.alarmType,
-            dataIndex: 'alarmConditionType'
+            dataIndex: 'alarmConditionType',
+            width: 400
         }];
         let dataSource = [];
         let pagination = {
@@ -77,7 +83,7 @@ class AlarmEventsPage extends Component {
 
 
         return (
-            <div className='v-chart-page'>
+            <div className='v-chart-container'>
                 <div className='v-left-form' >
                     <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
@@ -85,12 +91,14 @@ class AlarmEventsPage extends Component {
                     </Card>
                     <Card>
                         {lang.monitoring}：
-                        <PointsSelect onSelected={this.getDimensionId.bind(this)}></PointsSelect>
+                        <PointsSelect partId={partId} regionId={regionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
                     </Card>
-                    <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleSubmitClick.bind(this)}>{lang.query}</Button>
+                    <div className='v-btn'>
+                        <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleSubmitClick.bind(this)}>{lang.query}</Button>
+                    </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Table columns={columns} scroll={{x:true,y:300}} dataSource={dataSource} size='middle' pagination={pagination} onChange={this.handleSelectPage.bind(this)}> </Table>
+                    <Table columns={columns} dataSource={dataSource} size='middle' pagination={pagination} onChange={this.handleSelectPage.bind(this)}> </Table>
                 </div>
             </div>
         )
