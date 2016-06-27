@@ -23,7 +23,6 @@ import {
     Select, message
 } from 'antd';
 
-const createForm = Form.create;
 const RangePicker = DatePicker.RangePicker;
 const RadioGroup = Radio.Group;
 const FormItem = Form.Item;
@@ -43,16 +42,14 @@ class QualificationRatePage extends Component {
             periodDate: new Date('2013/3/1'),
             queryTypeDisabled: true,
             showType: 'number',
-            sampleContent: '',
             sampleFormData: null,
-            sampleVisible: false,
-            SamplesSettingModal: createForm()(SamplesSettingModal)
+            sampleVisible: false
         };
     }
 
     render() {
         const {lang, regionFeatures, qualificationRate} = this.props;
-        const {sampleContent, sampleVisible, SamplesSettingModal} = this.state;
+        const {sampleVisible} = this.state;
         const radioStyle = {
             display: 'block',
             height: '30px',
@@ -69,7 +66,6 @@ class QualificationRatePage extends Component {
                 <div className='v-left-form'>
                     <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                        {sampleContent}
                     </Card>
                     <Card title={lang.showFormatter}>
                         <RadioGroup defaultValue={this.state.showType} value={this.state.showType}
@@ -164,8 +160,7 @@ class QualificationRatePage extends Component {
 
     handleClick(){
         this.setState({
-            sampleVisible: true,
-            SamplesSettingModal: createForm()(SamplesSettingModal)
+            sampleVisible: true
         });
     }
 
@@ -263,37 +258,9 @@ class QualificationRatePage extends Component {
     }
 
     getFormData(values){
-        let sampleContent = '';
-        if(values){
-            let timeFrom = this.formatTime(values.timeFrom,'-');
-            let timeTo = this.formatTime(values.timeTo,'-');
-            values.timeFrom = timeFrom;
-            values.timeTo = timeTo;
-            sampleContent = '最近'+ values.limit + '个样本' + ',测量时间从'+ timeFrom + '到' + timeTo;
-            if(!timeFrom || !timeTo){
-                sampleContent = '最近'+ values.limit + '个样本';
-            }
-        }
         this.setState({
-            sampleFormData: values,
-            sampleContent: sampleContent
+            sampleFormData: values
         });
-    }
-
-    formatTime(time,symbol){
-        if(time) {
-            let year = time.getFullYear();
-            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
-            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
-            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
-            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
-            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
-            if(symbol){
-                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
-            }
-            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
-        }
-        return '';
     }
 }
 

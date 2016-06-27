@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Table,Row,Col,Form,Input,Button,Card,message} from 'antd';
+import {Modal,Table,Row,Col,Input,Button,Card,message} from 'antd';
 
 import ControlChart from '../components/ControlChart';
 import FeatureTree from  '../components/FeatureTree';
@@ -12,17 +12,12 @@ import SamplesSettingModal from '../components/SamplesSettingModal';
 
 import * as controlChartApi from '../apis/controlChartApi';
 
-const createForm = Form.create;
-
 class ControlChartPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
             sampleVisible: false,
-            SamplesSettingModal: createForm()(SamplesSettingModal),
-            sampleContent: '',
-
             sampleSettings: {},
             controlChartModes: '',
             subGroupCapacity: '',
@@ -35,7 +30,7 @@ class ControlChartPage extends Component {
     render() {
 
         let {lang} = this.props;
-        let {controlCharts,subGroup,visible,sampleVisible,sampleContent,SamplesSettingModal} = this.state;
+        let {controlCharts,subGroup,visible,sampleVisible,} = this.state;
         let dataSource = [];
         let sampleCount = '',value = '',subGroupCode = '';
         if(subGroup){
@@ -78,7 +73,6 @@ class ControlChartPage extends Component {
                 <div className='v-points-form'>
                     <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                        {sampleContent}
                     </Card>
                     <Card title={lang.controlChartSet}>
                         <ControlChartSetBox onListeningForm={this.getChangeControlChartSetBoxValue.bind(this)}/>
@@ -139,43 +133,14 @@ class ControlChartPage extends Component {
 
     handleClick(){
         this.setState({
-            sampleVisible: true,
-            SamplesSettingModal: createForm()(SamplesSettingModal)
+            sampleVisible: true
         });
     }
 
     getFormData(values){
-        let sampleContent = '';
-        if(values){
-            let timeFrom = this.formatTime(values.timeFrom,'-');
-            let timeTo = this.formatTime(values.timeTo,'-');
-            values.timeFrom = timeFrom;
-            values.timeTo = timeTo;
-            sampleContent = '最近'+ values.limit + '个样本' + ',测量时间从'+ timeFrom + '到' + timeTo;
-            if(!timeFrom || !timeTo){
-                sampleContent = '最近'+ values.limit + '个样本';
-            }
-        }
         this.setState({
-            sampleSettings: values,
-            sampleContent: sampleContent
+            sampleSettings: values
         });
-    }
-
-    formatTime(time,symbol){
-        if(time) {
-            let year = time.getFullYear();
-            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
-            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
-            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
-            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
-            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
-            if(symbol){
-                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
-            }
-            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
-        }
-        return '';
     }
 
     handleCancelModal(){
