@@ -11,7 +11,7 @@ import FeatureTree from '../components/FeatureTree'
 class AllPointsPage extends Component {
 
     render(){
-        const {lang,models} = this.props;
+        const {lang,models,routes} = this.props;
         const {shopId,partId,regionId,pointId} = this.props.params;
         let url = `/shops/${shopId}/parts/`;
         if(partId){
@@ -23,7 +23,10 @@ class AllPointsPage extends Component {
         url = url + 'allPoints/';
         if(pointId && !isNaN(parseInt(pointId))){
             url = url + `${pointId}/`;
+        }else{
+            message.error(lang.pleaseSelectPoints);
         }
+
         let regions = null,features = null;
         if(models && partId && !isNaN(parseInt(partId))){
             let model = models.getById(partId);
@@ -31,6 +34,10 @@ class AllPointsPage extends Component {
                 regions = model.get('regions');
                 features = model.get('features');
             }
+        }
+        let selectedKey = 3;
+        if(routes[3]){
+            selectedKey = routes[3].path;
         }
         return (
             <div className='v-points-content'>
@@ -46,12 +53,12 @@ class AllPointsPage extends Component {
                     </FeatureTree>
                 </div>
                 <div className='v-points-chart-nav'>
-                    <ul className='v-points-top-list'>
-                        <li><Link to=''>{lang.overview}</Link></li>
-                        <li><Link to={url + 'tendency'}>{lang.tendencyChart}</Link></li>
-                        <li><Link to={url + 'controlChart'}>{lang.controlChart}</Link></li>
-                        <li><Link to={url + 'histogram'}>{lang.histogramChart}</Link></li>
-                    </ul>
+                    <Menu className='v-points-top-list' selectedKeys={[selectedKey]} mode='horizontal'>
+                        <Menu.Item key='overview'><Link to=''>{lang.overview}</Link></Menu.Item>
+                        <Menu.Item key='tendency'><Link to={url + 'tendency'}>{lang.tendencyChart}</Link></Menu.Item>
+                        <Menu.Item key='controlChart'><Link to={url + 'controlChart'}>{lang.controlChart}</Link></Menu.Item>
+                        <Menu.Item key='histogram'><Link to={url + 'histogram'}>{lang.histogramChart}</Link></Menu.Item>
+                    </Menu>
                     {this.props.children}
                 </div>
             </div>

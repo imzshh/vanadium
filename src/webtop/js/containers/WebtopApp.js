@@ -8,20 +8,19 @@ import TopNav from '../components/TopNav';
 class WebtopApp extends Component {
 
     render() {
-        const {
-            appState,
-            lang,
-        } = this.props;
-
+        const {appState,lang,routes} = this.props;
         const {shopId} = this.props.params;
 
         if (!appState.appLoaded) {
             return <div>{lang.loading}</div>;
         }
-
+        let current = '';
+        if(routes[1] || (shopId && isNaN(parseInt(shopId)))){
+            current = routes[1] ? routes[1].path : shopId;
+        }
         return (
             <div className="v-app-wrap">
-                <TopNav shopId={shopId}/>
+                <TopNav shopId={shopId} current={current}/>
                 {this.props.children}
             </div>
         )

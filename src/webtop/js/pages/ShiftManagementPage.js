@@ -205,11 +205,8 @@ class ShiftManagementPage extends Component {
             });
         }
         return (
-            <div>
-                <div className="v-breadcrumb-bar">{lang.shiftManagement}</div>
-                <div className="v-form-container">
-                    <ShiftForm lang={lang} shiftSettings={shiftSettings} onSubmitData={this.onSubmitData.bind(this)}></ShiftForm>
-                </div>
+            <div className="v-only-form">
+                <ShiftForm lang={lang} shiftSettings={shiftSettings} onSubmitData={this.onSubmitData.bind(this)}></ShiftForm>
             </div>
         )
     }

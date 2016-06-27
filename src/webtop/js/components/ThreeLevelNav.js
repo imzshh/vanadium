@@ -3,17 +3,24 @@
  */
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
+import {Menu} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
 
-class DataDetailsNav extends Component {
+const MenuItem = Menu.Item;
+
+class ThreeLevelNav extends Component {
 
     render(){
-        let {data} = this.props;
+        let {data,routes} = this.props;
+        let selectedKey = data[2].id + '';
+        if(routes[3]){
+            selectedKey = routes[3].path;
+        }
         const linkNav = this.forEachData(data);
         return(
-            <ul className='v-chart-nav'>
+            <Menu className='v-chart-nav' selectedKeys={[selectedKey]} mode='horizontal'>
                 {linkNav}
-            </ul>
+            </Menu>
         )
     }
 
@@ -21,7 +28,7 @@ class DataDetailsNav extends Component {
         let liList = [];
         if(data){
             data.forEach(item => {
-                liList.push(<li key={item.name}><Link to={item.url}>{item.label}</Link></li>);
+                liList.push(<MenuItem key={item.name}><Link to={item.url}>{item.label}</Link></MenuItem>);
             });
         }
         return liList;
@@ -29,7 +36,7 @@ class DataDetailsNav extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: DataDetailsNav,
+    component: ThreeLevelNav,
     stateProps: [
         'lang'
     ],

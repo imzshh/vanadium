@@ -128,22 +128,19 @@ class ImportingFeedsPage extends Component{
             return <MenuItem key={item.id}>{item.directory}</MenuItem>;
         });
         return (
-            <div>
-                <div className="v-breadcrumb-bar">{lang.menuItemImportingFeeds}</div>
-                <div className='v-toolbar'>
+            <div className="v-setting-page">
+                <div className='v-setting-tools'>
                     <Button type="primary" onClick={this.handleAdd.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleDelete.bind(this)}>{lang.delete}</Button>
                 </div>
-                <Row type="flex" justify="start">
-                    <Col span='8'>
-                        <Menu selectedKeys={[this.state.current]} onClick={this.handleSelect.bind(this)}>
-                            {loopMenu(importFeedList)}
-                        </Menu>
-                    </Col>
-                    <Col span='8'>
-                        <ImportingFeedsForm lang={lang} importFeed={this.state.importFeed} onSubmitData={this.handleSaveForm.bind(this)}/>
-                    </Col>
-                </Row>
+                <div className="v-setting-left-nav">
+                    <Menu selectedKeys={[this.state.current]} onClick={this.handleSelect.bind(this)}>
+                        {loopMenu(importFeedList)}
+                    </Menu>
+                </div>
+                <div className="v-setting-right-form v-form-container-sm">
+                    <ImportingFeedsForm lang={lang} importFeed={this.state.importFeed} onSubmitData={this.handleSaveForm.bind(this)}/>
+                </div>
             </div>
         )
     }

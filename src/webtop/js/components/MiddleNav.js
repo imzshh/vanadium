@@ -12,7 +12,7 @@ import TopMenu from '../components/TopMenu';
 class MiddleNav extends Component {
 
     render() {
-        const {lang,shopId,onGetPartId,partId,onGetRegionId,regionId} = this.props;
+        const {lang,shopId,onGetPartId,partId,onGetRegionId,regionId,current} = this.props;
         let url = `/shops/${shopId}/parts/`;
         if(partId && !isNaN(parseInt(partId))){
             url = `/shops/${shopId}/parts/${partId}/`;
@@ -37,9 +37,9 @@ class MiddleNav extends Component {
             url:  url + 'allPoints',
             name: lang.monitoringPoints
         },{
-            id: 'recordPointsMessage',
-            url:  url + 'recordPointsMessage',
-            name: lang.recordPointsMessage
+            id: 'recordSamples',
+            url:  url + 'recordSamples',
+            name: lang.recordSamples
         },{
             id: 'correlation',
             url:  url + 'correlation',
@@ -54,7 +54,7 @@ class MiddleNav extends Component {
                     <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onGetPartId={onGetPartId} onGetRegionId={onGetRegionId}></PartsSwitch>
                 </div>
                 <div className='v-middle-menu'>
-                    <TopMenu data={data}></TopMenu>
+                    <TopMenu data={data} current={current}></TopMenu>
                 </div>
             </div>
         )

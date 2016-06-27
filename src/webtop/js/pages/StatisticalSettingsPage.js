@@ -57,11 +57,8 @@ class StatisticalSettingsPage extends Component {
             });
         }
         return (
-            <div>
-                <div className="v-breadcrumb-bar">{lang.menuItemStatisticalSettings}</div>
-                <div className="v-form-container">
-                    <StatisticalSettingsForm lang={lang} data={data} onSubmitData={this.onSubmitData.bind(this)}></StatisticalSettingsForm>
-                </div>
+            <div className="v-only-form">
+                <StatisticalSettingsForm lang={lang} data={data} onSubmitData={this.onSubmitData.bind(this)}></StatisticalSettingsForm>
             </div>
         )
     }

@@ -5,10 +5,14 @@ import {Menu} from "antd";
 
 class AdministrationNav extends Component {
     render() {
-        const {lang} = this.props;
+        const {lang,routes} = this.props;
+        let selectedKey = "organizationManagement";
+        if(routes[1]){
+            selectedKey = routes[1].path;
+        }
         return (
             <div className="v-left-nav">
-                <Menu>
+                <Menu selectedKeys={[selectedKey]}>
                     <Menu.ItemGroup key="organizationManagement" title={lang.organizationManagement}>
                         <Menu.Item key="userManagement"><Link to="/admin/users">{lang.userManagement}</Link></Menu.Item>
                         <Menu.Item key="departmentManagement"><Link to="/admin/departments">{lang.departmentManagement}</Link></Menu.Item>

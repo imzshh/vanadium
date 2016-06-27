@@ -29,9 +29,17 @@ class CorrelationPage extends Component {
             url = url + routes[2].path + '/';
         }
         const data = [{
-            url: url + 'correlationCompute',
-            label: lang.correlationCompute,
-            name: 'correlationCompute'
+            url: url + 'correlationScatter',
+            label: lang.correlationScatter,
+            name: 'correlationScatter'
+        },{
+            url: url + 'correlationTrendChart',
+            label: lang.correlationTrendChart,
+            name: 'correlationTrendChart'
+        },{
+            url: url + 'correlationMatrix',
+            label: lang.correlationMatrix,
+            name: 'correlationMatrix'
         },{
             url: url + 'crossCorrelationParts',
             label: lang.crossCorrelationParts,

@@ -9,25 +9,9 @@ import ThreeLevelNav from '../components/ThreeLevelNav';
 class DataDetailsPage extends Component {
 
     render(){
-        const {shopId,partId,regionId} = this.props.params;
-        const {routes,lang} = this.props;
-        let part_id = '',region_id = '';
-        if(!isNaN(parseInt(partId))){
-            part_id = partId;
-        }
-        if(!isNaN(parseInt(regionId))){
-            region_id = regionId;
-        }
-        let url = `/shops/${shopId}/parts/`;
-        if(part_id){
-            url = `/shops/${shopId}/parts/${part_id}/`;
-        }
-        if(region_id){
-            url = `/shops/${shopId}/parts/${part_id}/regions/${region_id}/`;
-        }
-        if(routes){
-            url = url + routes[2].path + '/';
-        }
+        const {lang,routes} = this.props;
+        let url = this.getUrl();
+
         const data = [{
             url: url + 'pandect',
             label: lang.pandect,
@@ -77,13 +61,48 @@ class DataDetailsPage extends Component {
         return(
             <div>
                 <div className="v-chart-page">
-                    <ThreeLevelNav data={data}></ThreeLevelNav>
+                    <ThreeLevelNav data={data} routes={routes}></ThreeLevelNav>
                     {this.props.children}
                 </div>
             </div>
         )
     }
+
+    componentWillMount(){
+        const {routes} = this.props;
+        if(!routes[3]){
+            let url = this.getUrl() + 'pandect';
+            this.context.router.push(url);
+        }
+    }
+
+    getUrl(){
+        const {shopId,partId,regionId} = this.props.params;
+        const {routes} = this.props;
+        let part_id = '',region_id = '';
+        if(!isNaN(parseInt(partId))){
+            part_id = partId;
+        }
+        if(!isNaN(parseInt(regionId))){
+            region_id = regionId;
+        }
+        let url = `/shops/${shopId}/parts/`;
+        if(part_id){
+            url = `/shops/${shopId}/parts/${part_id}/`;
+        }
+        if(region_id){
+            url = `/shops/${shopId}/parts/${part_id}/regions/${region_id}/`;
+        }
+        if(routes[2]){
+            url = url + routes[2].path + '/';
+        }
+        return url;
+    }
 }
+
+DataDetailsPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: DataDetailsPage,

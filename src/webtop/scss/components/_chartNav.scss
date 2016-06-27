@@ -5,19 +5,8 @@
   padding-left: 20px;
   background-color: rgba(18, 13, 24, 0.09);
   >li {
-    display: inline-block;
-    padding-right: 20px;
-    line-height: 40px;
     font-size: 14px;
-    >a {
-      color: rgba(4, 4, 4, 0.77);
-    }
-    >a:hover {
-      color: rgba(48, 117, 204, 0.77);
-    }
+    border-bottom: none !important;
+    line-height: 40px;
   }
-}
-
-.v-link-clicked {
-  color: aqua;
 }

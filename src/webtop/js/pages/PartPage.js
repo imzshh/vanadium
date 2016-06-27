@@ -10,11 +10,15 @@ class PartPage extends Component {
 
     render(){
 
-        const {lang} = this.props;
+        const {lang,routes} = this.props;
         const {shopId,partId,regionId} = this.props.params;
+        let current = '';
+        if(routes[2] || (partId && isNaN(parseInt(partId)))){
+            current = routes[2] ? routes[2].path : partId;
+        }
         return(
             <div>
-                <MiddleNav shopId={shopId} partId={partId} regionId={regionId} onGetPartId={this.getPartId.bind(this)}
+                <MiddleNav current={current} shopId={shopId} partId={partId} regionId={regionId} onGetPartId={this.getPartId.bind(this)}
                            onGetRegionId={this.getRegionId.bind(this)}/>
                 {this.props.children}
             </div>

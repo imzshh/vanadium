@@ -34,10 +34,8 @@ class TopMenu extends Component {
 
     componentWillMount(){
         const {data,onMenuId} = this.props;
+        this.menuCurrent();
         if(data){
-            this.setState({
-                current: data[0].id + ''
-            });
             if(onMenuId){
                 onMenuId(data[0].id + '');
             }
@@ -50,6 +48,21 @@ class TopMenu extends Component {
         });
         if(this.props.onMenuId){
             this.props.onMenuId(e.key);
+        }
+    }
+
+    menuCurrent(){
+        const {current,data} = this.props;
+        if(data){
+            let path = data[0].id + '';
+            data.forEach(item => {
+                if(current && current.indexOf(item.id) !== -1){
+                    path = item.id;
+                }
+            });
+            this.setState({
+                current: path
+            });
         }
     }
 }
