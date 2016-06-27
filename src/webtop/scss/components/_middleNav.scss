@@ -1,13 +1,15 @@
 .v-middle-nav {
   position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
   z-index: 10;
   border-bottom: 1px solid #cccccc;
-  margin-top: 64px;
-  width: 100%;
   height: 64px;
   background: #ffffff;
 
   .v-middle-logo {
+    position: relative;
     float: left;
     font-size: 16px;
     padding: 0 20px;
@@ -15,13 +17,19 @@
   }
 
   .v-middle-part {
+    position: relative;
     float: left;
+    display: inline-block;
     line-height: 64px;
   }
 
   .v-middle-menu {
+    position: absolute;
+    top: 0;
+    left: 40%;
+    bottom: 0;
     font-size: 16px;
-    float: left;
-    padding: 15px 0px 0px 30%;
+    padding-top: 15px;
+    overflow: hidden;
   }
 }

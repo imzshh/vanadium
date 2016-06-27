@@ -40,7 +40,7 @@ export default {
     chooseLeadFile:'选择导入文件',
     ciiReport:'CII报表',
     correlation:'相关性',
-    correlationArrange:'相关性排列',
+    correlationOrder:'相关性排列',
     company:'公司',
     completedAt: '完成时间',
     component: '零件',

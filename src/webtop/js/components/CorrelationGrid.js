@@ -41,7 +41,12 @@ class CorrelationGrid extends Component {
                 j++;
             });
         }
-        return <div><Table columns={columns} dataSource={data} pagination={false}/></div>
+        const pagination = {
+            pageSize: 50,
+            total: data.length
+        };
+
+        return <div><Table columns={columns} dataSource={data} pagination={pagination}/></div>
     }
 
     shouldComponentUpdate(nextProps, nextState) {

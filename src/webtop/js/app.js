@@ -22,6 +22,7 @@ import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
 import ControlChartPage from './pages/ControlChartPage';
 import CorrelationPage from './pages/CorrelationPage';
+import CorrelationOrderPage from './pages/CorrelationOrderPage';
 import CorrelationReportPage from './pages/CorrelationReportPage';
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
@@ -70,7 +71,6 @@ class Root extends Component {
                                 <Route path="activityManagement" component={ActivityManagementPage}/>
                                 <Route path="alarmEvents" component={AlarmEventsPage}/>
                                 <Route path="cii" component={CiiPage}/>
-                                <Route path="correlation" component={CorrelationPage}/>
                                 <Route path="cpPp" component={CpPpPage}/>
                                 <Route path="dataExporting" component={DataExportingPage}/>
                                 <Route path="monitoringManagement" component={MonitoringManagementPage}/>
@@ -81,6 +81,9 @@ class Root extends Component {
                                 <Route path="controlChart" component={ControlChartPage}/>
                                 <Route path="histogram" component={HistogramPage}/>
                                 <Route path="tendency" component={TendencyPage}/>
+                            </Route>
+                            <Route path="correlation" component={CorrelationPage}>
+                                <Route path="correlationOrder" component={CorrelationOrderPage}/>
                             </Route>
                         </Route>
                         <Route path="sampleManagement" component={SampleManagementPage}/>
