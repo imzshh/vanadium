@@ -218,11 +218,10 @@ class QualificationRateReportChart extends Component {
             },
             legend: {
                 data: legend,
-                orient: 'vertical',
-                left: 'right',
+                orient: 'horizontal',
+                left: 'center',
             },
             grid: {
-                top: '1%',
                 left: '1%',
                 right: '1%',
                 bottom: '1%',

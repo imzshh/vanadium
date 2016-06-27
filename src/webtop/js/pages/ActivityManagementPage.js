@@ -46,8 +46,7 @@ class ActivityManagementPage extends Component {
         }];
 
         return (
-            <div>
-                <div className="v-breadcrumb-bar">{lang.activity}</div>
+            <div className="v-chart-container">
                 <div className="v-toolbar">
                     <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
@@ -58,7 +57,7 @@ class ActivityManagementPage extends Component {
                         <ActivityManagementForm activity={activity} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
                     </Modal>
                 </div>
-                <Table pagination={false} columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
+                <Table size='small' pagination={false} columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
             </div>
         )
     }

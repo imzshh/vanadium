@@ -32,10 +32,7 @@ class QualificationRatePage extends Component {
     constructor() {
         super();
         this.state = {
-            timeFrom: null,
-            timeTo: null,
-            limit: 50,
-            codes: '',
+            sampleFormData: null,
             queryType: 'sample',
             isTrendSelected: true,
             isSpecSelected: true,
@@ -56,6 +53,11 @@ class QualificationRatePage extends Component {
     render() {
         const {lang, regionFeatures, qualificationRate} = this.props;
         const {sampleContent, sampleVisible, SamplesSettingModal} = this.state;
+        const radioStyle = {
+            display: 'block',
+            height: '30px',
+            lineHeight: '30px'
+        };
         let children = [];
         if (regionFeatures) {
             regionFeatures[1].forEach(code=> {
@@ -103,23 +105,16 @@ class QualificationRatePage extends Component {
                                       onChange={this.handleUndeterminedChanged.bind(this)}>Undetermined</Checkbox>
                     </Card>
                     <Card title={lang.queryCondtionByDate}>
-                        <Row>
-                            <Col span="6">{lang.dateSelect}:</Col>
-                            <Col><DatePicker size="small" defaultValue={this.state.periodDate}
-                                             value={this.state.periodDate}
-                                             onChange={this.handleDateSelectChanged.bind(this)}/></Col>
-                        </Row>
-                        <Row >
-                            <Col>
-                                <RadioGroup defaultValue={this.state.period} value={this.state.period}
-                                            onChange={this.handleDateDataSelectChanged.bind(this)}
-                                            size="small" >
-                                    <Radio key="day" style={{display: 'block'}} value='2'>{lang.selectCurrentDayData} </Radio>
-                                    <Radio key="week" style={{display: 'block'}} value='4'>{lang.selectCurrentWeekData} </Radio>
-                                    <Radio key="month" style={{display: 'block'}} value='8'>{lang.selectCurrentMonthData} </Radio>
-                                </RadioGroup>
-                            </Col>
-                        </Row>
+                       {lang.dateSelect}:
+                        <DatePicker size="small" defaultValue={this.state.periodDate}
+                                         value={this.state.periodDate}
+                                         onChange={this.handleDateSelectChanged.bind(this)}/><br/>
+                        <RadioGroup defaultValue={this.state.period} value={this.state.period}
+                                    onChange={this.handleDateDataSelectChanged.bind(this)}>
+                            <Radio key="day" style={radioStyle} value='2'>{lang.selectCurrentDayData} </Radio>
+                            <Radio key="week" style={radioStyle} value='4'>{lang.selectCurrentWeekData} </Radio>
+                            <Radio key="month" style={radioStyle} value='8'>{lang.selectCurrentMonthData} </Radio>
+                        </RadioGroup>
                     </Card>
                     <div className='v-btn'>
                         <Button type="primary" onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
@@ -256,11 +251,9 @@ class QualificationRatePage extends Component {
             isRejectSelected: this.state.isRejectSelected,
             isOutofRejectSelected: this.state.isOutofRejectSelected,
             isUndeterminedSelected: this.state.isUndeterminedSelected,
+            timeFrom: sampleFormData.timeFrom,
+            timeTo: sampleFormData.timeTo
         };
-        if (this.state.timeFrom && this.state.timeTo) {
-            options.timeFrom = sampleFormData.timeFrom.toDateString();
-            options.timeTo = sampleFormData.timeTo.toDateString();
-        }
         return options;
     }
 
