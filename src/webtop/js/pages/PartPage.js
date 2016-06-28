@@ -25,6 +25,14 @@ class PartPage extends Component {
         )
     }
 
+    componentWillMount(){
+        const {shopId,partId} = this.props.params;
+        if(!partId){
+            let url = `/shops/${shopId}/parts/overView`;
+            this.context.router.push(url);
+        }
+    }
+
     getPartId(id){
         let {shopId,partId} = this.props.params;
         let {routes} = this.props;
