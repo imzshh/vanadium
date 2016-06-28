@@ -262,6 +262,7 @@ export default {
     relevantDevice:'相关设备',
     saicCmmRtf:'SAIC-CMM-RTF',
     sampleCode: '样本编号',
+    sample: '样本',
     sampleSet:'样本设置',
     sampleManagement:'样本管理',
     remove:'移除',

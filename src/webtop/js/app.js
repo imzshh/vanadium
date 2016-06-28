@@ -43,6 +43,7 @@ import PartPage from './pages/PartPage';
 import QualificationRatePage from './pages/QualificationRatePage'
 import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import SampleManagementPage from './pages/SampleManagementPage';
+import SamplesPage from './pages/SamplesPage';
 import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
@@ -85,8 +86,10 @@ class Root extends Component {
                             <Route path="correlation" component={CorrelationPage}>
                                 <Route path="correlationOrder" component={CorrelationOrderPage}/>
                             </Route>
+                            <Route path="samples" component={SamplesPage}>
+                                <Route path="sampleManagement" component={SampleManagementPage}/>
+                            </Route>
                         </Route>
-                        <Route path="sampleManagement" component={SampleManagementPage}/>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="departments" component={DepartmentManagementPage}/>

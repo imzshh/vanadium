@@ -37,9 +37,9 @@ class MiddleNav extends Component {
             url:  url + 'allPoints',
             name: lang.monitoringPoints
         },{
-            id: 'recordSamples',
-            url:  url + 'recordSamples',
-            name: lang.recordSamples
+            id: 'samples',
+            url:  url + 'samples',
+            name: lang.sample
         },{
             id: 'correlation',
             url:  url + 'correlation',
