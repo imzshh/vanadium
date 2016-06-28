@@ -20,7 +20,7 @@ class ParetoChart extends Component {
             let totalCount = paretoData.totalCount, index = 0;
             let splitindex = Math.ceil(totalCount * paretoSetting.displayline / 100);
             dataPointList.forEach(data=> {
-                let value = data.value.toFixed(2);
+                let value = parseFloat(data.value).toFixed(2);
                 yBaseLineValue.push(baseLineValue);
                 xAxis.push(data.key);
                 if (splitindex == index) {
