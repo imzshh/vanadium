@@ -27,20 +27,23 @@ class WebtopApp extends Component {
     }
 
     componentWillMount() {
-        const {appState, children, groups} = this.props;
-
+        const {appState, children,routes} = this.props;
+        const {router} = this.context;
+        if(!routes[1]){
+            const {shopId} = this.props.params;
+            router.push(`/shopId/${shopId}/index`);
+        }
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {
             this.props.loadAppInitialState();
             return;
         }
 
-        const {router} = this.context;
-
         if (!children) {
             router.push('/dashboard');
             return;
         }
+
     }
 
     componentWillReceiveProps(newProps) {

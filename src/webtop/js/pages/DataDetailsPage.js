@@ -37,9 +37,9 @@ class DataDetailsPage extends Component {
             label: lang.productQualityReport,
             name: 'productQualityReport'
         },{
-            url: url + 'paretoChart',
+            url: url + 'pareto',
             label: lang.paretoChart,
-            name: 'paretoChart'
+            name: 'pareto'
         },{
             url: url + 'activityManagement',
             label: lang.activity,
@@ -59,11 +59,9 @@ class DataDetailsPage extends Component {
         }];
 
         return(
-            <div>
-                <div className="v-chart-page">
-                    <ThreeLevelNav data={data} routes={routes}></ThreeLevelNav>
-                    {this.props.children}
-                </div>
+            <div className="v-chart-page">
+                <ThreeLevelNav data={data} routes={routes}></ThreeLevelNav>
+                {this.props.children}
             </div>
         )
     }

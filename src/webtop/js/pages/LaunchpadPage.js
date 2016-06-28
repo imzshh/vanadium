@@ -3,18 +3,26 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import {Link} from 'react-router';
 
-import Launchpad from '../components/Launchpad';
 import TopNav from '../components/TopNav';
 
 class LaunchpadPage extends Component {
 
     render(){
+        const {groups} = this.props;
+        let newList = [],code = {};
+        this.getShopList(groups,newList,code);
+        if(newList && newList.length == 1){
+            this.context.router.push(newList[0].props.children.props.to);
+        }
         return (
         <div className="v-app-wrap">
             <TopNav/>
             <div className="v-main-container">
-                <Launchpad></Launchpad>
+                <ul className='v-launch-list'>
+                    {newList}
+                </ul>
                 <div className="v-main-wrap">
                     {this.props.children}
                 </div>
@@ -22,14 +30,67 @@ class LaunchpadPage extends Component {
         </div>
         )
     }
+
+    componentWillMount() {
+        const {groups, listGroupsRequest} = this.props;
+        if (!groups.count()) {
+            listGroupsRequest();
+        }
+    }
+
+    //componentDidUpdate(){
+    //    const {groups} = this.props;
+    //    let newList = [];
+    //    let code = {};
+    //    this.getShopList(groups,newList,code);
+    //    if(newList && newList.length == 1){
+    //        this.context.router.push(newList[0].props.children.props.to);
+    //    }
+    //}
+
+    getShopList(groups,newList,code){
+        if (!groups || !groups.count()) {
+            return null;
+        }
+        groups.map(group => {
+            let type = group.get('type');
+            if(type == 'company'){
+                code.company = group.get('code');
+            }
+            if(type == 'plant'){
+                code.plant = group.get('code');
+            }
+            if (type == 'shop') {
+                let shopCode = code.company + '-' + code.plant + '-' + group.get('code');
+                let url = `/shops/${group.get('id')}/parts`;
+                code.url = url;
+                let liOption = <li key={group.get('id')}>
+                    <Link to={url}>
+                        <span className='v-launch-span'>{shopCode}</span>
+                    </Link>
+                </li>;
+                newList.push(liOption);
+            }
+            const subGroups = group.get('subGroups');
+            if(subGroups){
+                this.getShopList(subGroups,newList,code);
+            }
+        });
+    }
 }
+
+LaunchpadPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: LaunchpadPage,
     stateProps: [
-        'lang'
+        'lang',
+        'groups'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listGroupsRequest'
     ]
 })

@@ -103,7 +103,7 @@ class ControlChartPage extends Component {
     componentWillUpdate(nextProps, nextState) {
         let isUpdate = nextState.sampleSettings != this.state.sampleSettings ||
             nextState.controlChartModes != this.state.controlChartModes ||
-            nextProps.params.pointId != this.props.params.pointId;
+            (nextProps.params.pointId != undefined && nextProps.params.pointId != this.props.params.pointId);
         if(!isUpdate){
             return;
         }

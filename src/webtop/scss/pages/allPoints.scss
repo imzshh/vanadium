@@ -63,6 +63,7 @@
     background-color: rgba(0, 0, 0, 0.07);
     border-bottom: 1px solid #cccccc;
     >li{
+      border-bottom: none !important;
       display: inline-block;
     }
   }

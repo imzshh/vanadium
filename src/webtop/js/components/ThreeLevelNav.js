@@ -12,10 +12,12 @@ class ThreeLevelNav extends Component {
 
     render(){
         let {data,routes} = this.props;
-        let selectedKey = data[2].id + '';
-        if(routes[3]){
-            selectedKey = routes[3].path;
-        }
+        let selectedKey = data[0].name;
+        data.forEach(item => {
+            if(routes[3] && (routes[3].path.indexOf(item.name) != -1)){
+                selectedKey = item.name;
+            }
+        });
         const linkNav = this.forEachData(data);
         return(
             <Menu className='v-chart-nav' selectedKeys={[selectedKey]} mode='horizontal'>

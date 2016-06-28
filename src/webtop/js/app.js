@@ -65,7 +65,6 @@ class Root extends Component {
                 <Router ref="router" history={hashHistory}>
                     <Route path="/shops/:shopId" component={WebtopApp}>
                         <Route path="editPassword" component={EditPasswordPage}/>
-                        <Route path="pareto" component={ParetoPage}/>
                         <Route path="parts(/:partId)(/regions/:regionId)" component={PartPage}>
                             <Route path="dataDetails" component={DataDetailsPage}>
                                 <Route path="activityManagement" component={ActivityManagementPage}/>
@@ -74,6 +73,7 @@ class Root extends Component {
                                 <Route path="cpPp" component={CpPpPage}/>
                                 <Route path="dataExporting" component={DataExportingPage}/>
                                 <Route path="monitoringManagement" component={MonitoringManagementPage}/>
+                                <Route path="pareto" component={ParetoPage}/>
                                 <Route path="qualificationRate" component={QualificationRatePage}/>
                                 <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
                             </Route>
