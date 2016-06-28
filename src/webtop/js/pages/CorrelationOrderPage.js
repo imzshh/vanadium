@@ -5,7 +5,6 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import CorrelationGrid from '../components/CorrelationGrid';
 import * as correlationApi from '../apis/correlationApi';
-import  QueryForm from  '../components/SampleQueryForm';
 import  SamplesSettingModal from  '../components/SamplesSettingModal';
 import * as typeUtility from '../utilities/typeUtility';
 
