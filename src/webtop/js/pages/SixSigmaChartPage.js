@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Row,Col,Button,Select,Form,Card,DatePicker,message} from 'antd';
 import SixSigmaChart from '../components/SixSigmaChart';
 import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
@@ -15,8 +16,13 @@ class SixSigmaChartPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            statisticPeriodType: '',
-            formatter: null,
+            statisticPeriodType: 2,
+            formatter: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                showType: 1,
+                showFormatter: 'showNumber'
+            },
             chartsData: null,
             subChartsData: null
         }
@@ -24,7 +30,7 @@ class SixSigmaChartPage extends Component {
 
     render(){
         let {lang} = this.props;
-        let {statisticPeriodType,chartsData,subChartsData,formatter} = this.state;
+        let {chartsData,subChartsData,statisticPeriodType,formatter} = this.state;
         let showFormatter = '',showType = statisticPeriodType;
 
         if(formatter){
@@ -37,10 +43,10 @@ class SixSigmaChartPage extends Component {
             <div className='v-chart-container'>
                 <div className='v-left-form'>
                     <Card title={lang.reportTimeTypeSelect}>
-                        <ReportTimeTypeForm lang={lang} onGetData={this.getReportTimeTypeForm.bind(this)}/>
+                        <ReportTimeTypeForm lang={lang} data={statisticPeriodType} onChange={this.getReportTimeTypeForm.bind(this)}/>
                     </Card>
                     <Card title={lang.timeAndShowFormatter}>
-                        <TimeAndShowFormatterForm type={statisticPeriodType} lang={lang} onGetData={this.getTimeAndShowFormatterFormData.bind(this)}/>
+                        <TimeAndShowFormatterForm type={statisticPeriodType} data={formatter} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <Row style={{marginTop: '10px'}} type='flex' justify='center'>
                         <Col>
@@ -55,6 +61,28 @@ class SixSigmaChartPage extends Component {
                 </div>
             </div>
         )
+    }
+
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('sixSigmaChartPage');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                statisticPeriodType: data.statisticPeriodType,
+                formatter: data.formatter
+            });
+        }
+    }
+
+    componentDidMount(){
+        this.getSixSigmasData();
+    }
+
+    componentDidUpdate(nextProps,nextState){
+        let isUpdate = nextProps.params.partId != this.props.params.partId;
+        if(isUpdate){
+            this.getSixSigmasData();
+        }
     }
 
     componentWillReceiveProps(nextProps){
@@ -73,16 +101,28 @@ class SixSigmaChartPage extends Component {
         }
     }
 
-    getReportTimeTypeForm(data){
+    getReportTimeTypeForm(value){
+        let {formatter} = this.state;
         this.setState({
-            statisticPeriodType: data
+            statisticPeriodType: value
         });
+        let data = {
+            statisticPeriodType: value,
+            formatter: formatter
+        };
+        webtop.setLocalStorageItem('sixSigmaChartPage',JSON.stringify(data));
     }
 
-    getTimeAndShowFormatterFormData(data){
+    getTimeAndShowFormatterFormData(values){
+        let {statisticPeriodType} = this.state;
         this.setState({
-            formatter: data
+            formatter: values
         });
+        let data = {
+            statisticPeriodType: statisticPeriodType,
+            formatter: values
+        };
+        webtop.setLocalStorageItem('sixSigmaChartPage',JSON.stringify(data));
     }
 
     getSixSigmasData(){
