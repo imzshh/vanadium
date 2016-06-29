@@ -3,71 +3,24 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Button,Row,Col,message,Modal,Table,Card,Pagination } from 'antd';
 import {listSamples,deleteSample} from '../apis/sampleManagementApi';
-import SamplesSettingModal from '../components/SamplesSettingModal';
+import SamplesSettingCard from '../components/SamplesSettingCard';
+import SamplesTable from '../components/SamplesTable';
 
 const confirm = Modal.confirm;
-
-class SampleManagementTable extends Component {
-    render(){
-        let {lang,sampleList,pagination} = this.props;
-        let columns = [{
-            title:lang.measuringTime,
-            key:'measuringTime',
-            dataIndex:'measuringTime',
-            width:80
-        },{
-            title:lang.sampleCode,
-            key:'code',
-            dataIndex:'code',
-            width:50
-        },{
-            title:lang.samplesType,
-            key:'dataType',
-            dataIndex:'dataType',
-            width:50
-        },{
-            title:lang.allMonitoringCount,
-            key:'expectedPointsCount',
-            dataIndex:'expectedPointsCount',
-            width:50
-        },{
-            title:lang.actualMonitoringPointsCount,
-            key:'measuredPointsCount',
-            dataIndex:'measuredPointsCount',
-            width:50
-        }];
-        let dataType = {
-            VectorAutomatic: lang.vectorAutomatic,
-            VectorManual: lang.vectorManual,
-            HaimaCmm: lang.haimaCmm,
-            SaicCmmRtf: lang.saicCmmRtf,
-            FawVwChengduDmo: lang.fawVwChengduDmo,
-            FawVwChengduGapFlush: lang.fawVwChengduGapFlush,
-            FawVwChengduCheckingFixture: lang.fawVwChengduCheckingFixture
-        };
-        sampleList.forEach((item) => {
-            let arry = item.measuredAt.split('T');
-            let timeArray = arry[1].split('.');
-            let time = timeArray[0];
-            item.measuringTime = arry[0] + ' ' + time;
-            item.key = item.id;
-            item.dataType = dataType[item.dataType];
-        });
-
-        return(
-            <Table dataSource={sampleList} pagination={pagination} onRowClick={this.props.onSelectRowKey} onChange={this.props.onPageChange} useFixedHeader  size='middle' columns={columns} bordered/>
-        )
-    }
-}
 
 class SampleManagementPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            sampleVisible: false,
-            sampleFormData: null,
+            sampleFormData: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
             sampleId:'',
             pageNum:1,
             pageSize:50,
@@ -78,7 +31,7 @@ class SampleManagementPage extends Component {
 
     render(){
         let {lang} = this.props;
-        let {sampleList,pageSize,pageNum,totalCount,sampleVisible} = this.state;
+        let {sampleList,pageSize,totalCount,sampleFormData} = this.state;
         const pagination = {
             pageSize: pageSize,
             total: totalCount
@@ -86,37 +39,34 @@ class SampleManagementPage extends Component {
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form'>
-                    <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                    </Card>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className="v-btn">
-                        <Button type="primary"  onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                        <Button type="primary"  onClick={this.handleQuerySamples.bind(this)}>{lang.query}</Button>
                         <Button onClick={this.handleDeleteSample.bind(this)}>{lang.delete}</Button>
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <SampleManagementTable lang={lang} sampleList={sampleList} pagination={pagination} onSelectRowKey={this.handleSelectSample.bind(this)} onPageChange={this.handleChangePage.bind(this)}/>
+                    <SamplesTable lang={lang} sampleList={sampleList} pagination={pagination} onSelectRowKey={this.handleSelectSample.bind(this)}
+                                  onPageChange={this.handleChangePage.bind(this)}/>
                 </div>
             </div>
         )
     }
 
+    componentWillMount(){
+        let sampleFormData = webtop.getLocalStorageItem('sampleSetting');
+        if(sampleFormData){
+            sampleFormData = webtop.jsonParse(sampleFormData);
+            this.setState({
+                sampleFormData: sampleFormData
+            });
+        }
+    }
+
     componentWillReceiveProps(nextProps) {
         const {partId} = nextProps.params;
         const {sampleFormData} = this.state;
-        if(!partId || isNaN(parseInt(partId)) || !sampleFormData){
-            return;
-        }
-        let options = {
-            measuredAtFrom: sampleFormData.timeFrom,
-            measuredAtTo: sampleFormData.timeTo,
-            partId: partId,
-            codes: sampleFormData.codes,
-            pageNum:1,
-            pageSize:50,
-            limit: sampleFormData.limit
-        };
-        this.handleGetSamples(options);
+        this.getQueryData(1,sampleFormData,partId);
     }
 
     handleSelectSample(selectRow){
@@ -125,64 +75,46 @@ class SampleManagementPage extends Component {
         });
     }
 
-    handleDisplaySampleModal(visible){
-        this.setState({
-            sampleVisible: visible
-        });
-    }
-
-    handleClick(){
-        this.setState({
-            sampleVisible: true
-        });
-    }
-
-    getFormData(values){
+    getSamplesSettingFormData(values){
         this.setState({
             sampleFormData: values
         });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+        const {partId} = this.props.params;
+        this.getQueryData(1,values,partId);
     }
 
-    handleQuery(){
-        const {partId} = this.props.params;
-        const {sampleFormData} = this.state;
-        if(!partId || isNaN(parseInt(partId)) || !sampleFormData){
+    getQueryData(pageNum,data,partId){
+        if(!partId || isNaN(parseInt(partId)) || !data){
             return;
         }
         let options = {
-            measuredAtFrom: sampleFormData.timeFrom,
-            measuredAtTo: sampleFormData.timeTo,
+            measuredAtFrom: data.timeFrom,
+            measuredAtTo: data.timeTo,
             partId: partId,
-            codes: sampleFormData.codes,
-            pageNum: 1,
+            codes: data.codes,
+            pageNum: pageNum,
             pageSize: 50,
-            limit: sampleFormData.limit
+            limit: data.limit
         };
         this.handleGetSamples(options);
+    }
+
+    handleQuerySamples(){
+        const {partId} = this.props.params;
+        const {sampleFormData} = this.state;
+        this.getQueryData(1,sampleFormData,partId);
     }
 
     handleChangePage(page){
         const {partId} = this.props.params;
         const {sampleFormData} = this.state;
-        if(!partId || isNaN(parseInt(partId)) || !sampleFormData){
-            return;
-        }
-        let options = {
-            measuredAtFrom: sampleFormData.timeFrom,
-            measuredAtTo: sampleFormData.timeTo,
-            partId: partId,
-            codes: sampleFormData.codes,
-            pageNum: page.current,
-            pageSize: 50,
-            limit: sampleFormData.limit
-        };
-        this.handleGetSamples(options);
+        this.getQueryData(page.current,sampleFormData,partId);
     }
 
     handleGetSamples(options){
         listSamples(options).then(({response,body}) => {
             let obj = body.samples;
-            console.log('gggggg',obj.totalCount);
             this.setState({
                 pageNum:obj.pageNum,
                 pageSize:obj.pageSize,

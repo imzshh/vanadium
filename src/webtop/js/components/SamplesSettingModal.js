@@ -22,7 +22,7 @@ class SamplesSettingModal extends Component {
     }
 
     render(){
-        const {lang,visible,title} = this.props;
+        const {lang,visible,title,data} = this.props;
         const {sampleContent} = this.state;
         const { getFieldProps } = this.props.form;
         const formItemLayout = {
@@ -36,17 +36,17 @@ class SamplesSettingModal extends Component {
                 <Modal visible={visible} title={title} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                     <Form form={this.props.form} horizontal>
                         <FormItem {...formItemLayout} label={lang.startTime}>
-                            <DatePicker showTime {...getFieldProps('timeFrom')} format="yyyy/MM/dd HH:mm:ss"/>
+                            <DatePicker showTime {...getFieldProps('timeFrom',{initialValue: data.timeFrom || undefined})} format="yyyy-MM-dd HH:mm:ss"/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.endTime}>
-                            <DatePicker showTime {...getFieldProps('timeTo')} format="yyyy/MM/dd HH:mm:ss"/>
+                            <DatePicker showTime {...getFieldProps('timeTo',{initialValue: data.timeTo || undefined})} format="yyyy-MM-dd HH:mm:ss"/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.carBodyCode}>
-                            <Input type="text" {...getFieldProps('codes',{initialValue:''})}/>
+                            <Input type="text" {...getFieldProps('codes',{initialValue: data.codes})}/>
                         </FormItem>
                         <FormItem  {...formItemLayout} label={lang.samplesCount}>
                             {lang.nearest}
-                            <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} {...getFieldProps('limit',{initialValue:50})}/>
+                            <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} {...getFieldProps('limit',{initialValue: data.limit})}/>
                             {lang.samplesEnd}
                         </FormItem>
                     </Form>
@@ -56,12 +56,8 @@ class SamplesSettingModal extends Component {
     }
 
     componentDidMount(){
-        this.props.form.validateFields((errors, values) => {
-            this.getSampleContent(values);
-            if(this.props.onQuery){
-                this.props.onQuery(values);
-            }
-        });
+        const {data} = this.props;
+        this.getSampleContent(data);
     }
 
     handleOk(){
@@ -120,7 +116,7 @@ class SamplesSettingModal extends Component {
     }
 
     formatTime(time,symbol){
-        if(time) {
+        if(time && time.constructor === Date) {
             let year = time.getFullYear();
             let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
             let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
@@ -132,7 +128,7 @@ class SamplesSettingModal extends Component {
             }
             return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
         }
-        return '';
+        return time;
     }
 }
 SamplesSettingModal = createForm()(SamplesSettingModal);
