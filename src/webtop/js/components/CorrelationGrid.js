@@ -25,12 +25,14 @@ class CorrelationGrid extends Component {
                                 title: "测点名",
                                 dataIndex: 'name',
                                 key: 'name',
+                                width: 150
                             });
                         } else {
                             columns.push({
                                 title: '#' + i,
                                 dataIndex: '#' + i,
                                 key: '#' + i,
+                                width: 150
                             });
                         }
                     }
@@ -46,7 +48,7 @@ class CorrelationGrid extends Component {
             total: data.length
         };
 
-        return <div><Table columns={columns} dataSource={data} pagination={pagination}/></div>
+        return <div><Table columns={columns} dataSource={data} pagination={pagination} scroll={{x:200,y:200}}/></div>
     }
 
     shouldComponentUpdate(nextProps, nextState) {

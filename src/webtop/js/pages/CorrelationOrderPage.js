@@ -29,7 +29,7 @@ import {
 const RadioGroup = Radio.Group;
 const FormItem = Form.Item;
 
-class CorrelationPage extends Component {
+class CorrelationOrderPage extends Component {
 
     constructor() {
         super();
@@ -62,25 +62,25 @@ class CorrelationPage extends Component {
                 </Card>
                 <Card>
                     <Form form={this.props.form} horizontal>
-                        <FormItem {...formItemLayout} label={<span>{lang.amount}:</span>}>
+                        <FormItem {...formItemLayout} label={lang.amount}>
                             <Checkbox checked={this.state.topNChecked}
                                       onChange={this.onTopNCheckChanged.bind(this)}>{lang.showBefore}</Checkbox>
                             <InputNumber value={this.state.topN} disabled={!this.state.topNChecked}
                                       onChange={this.onTopNChanged.bind(this)}/>个测点
                         </FormItem>
-                        <FormItem {...formItemLayout} label>
+                        <FormItem {...formItemLayout} label=''>
                             <Checkbox checked={this.state.greatThanChecked}
                                       onChange={this.onGreatThanCheckChanged.bind(this)}>显示系数大于</Checkbox>
                             <InputNumber value={this.state.greatThan} step={0.1} disabled={!this.state.greatThanChecked}
                                       onChange={this.onGreatThanChanged.bind(this)}/>的测点
                         </FormItem>
-                        <FormItem label={<span>{lang.correlation}:</span>} {...formItemLayout}>
+                        <FormItem label={lang.correlation} {...formItemLayout}>
                             <RadioGroup onChange={this.onPositiveChanged.bind(this)} value={this.state.isPositive}>
                                 <Radio key="true" value={true}>{lang.positiveCorrelation}</Radio>
                                 <Radio key="false" value={false}>{lang.negativeCorrelation}</Radio>
                             </RadioGroup>
                         </FormItem>
-                        <FormItem label={<span>{lang.pointName}:</span>} {...formItemLayout}>
+                        <FormItem label={lang.pointName} {...formItemLayout}>
                             <Input placeholder={lang.pointName} value={this.state.name}
                                    onChange={this.handleNameChanged.bind(this)}/>
                         </FormItem>
@@ -96,6 +96,16 @@ class CorrelationPage extends Component {
                 <CorrelationGrid correlationData={this.state.correlationData}></CorrelationGrid>
             </div>
         </div>
+    }
+
+    componentWillReceiveProps(nextProps) {
+        this.handleQueryCorrelationData();
+    }
+
+    componentWillUpdate(nextProps){
+        if(nextProps.params.partId != this.props.params.partId){
+            this.handleQueryCorrelationData();
+        }
     }
 
     handleExportPdf() {
@@ -175,10 +185,10 @@ class CorrelationPage extends Component {
 
     _handleQuery() {
         const {partId} = this.props.params;
-        if(!partId || isNaN(parseInt(partId))){
+        const {sampleFormData,topN,isPositive,greatThan,name,topNChecked,greatThanChecked} = this.state;
+        if(!partId || isNaN(parseInt(partId)) || !sampleFormData){
             return;
         }
-        const {sampleFormData,topN,isPositive,greatThan,name,topNChecked,greatThanChecked} = this.state;
         let topNum = 0,greatThanNum = 0;
         if(topNChecked){
             topNum = topN;
@@ -199,14 +209,10 @@ class CorrelationPage extends Component {
         };
         return options;
     }
-
-    componentWillReceiveProps(nextProps) {
-        this.handleQueryCorrelationData();
-    }
 }
 
 export default reduxUtility.connectComponent({
-    component: CorrelationPage,
+    component: CorrelationOrderPage,
     stateProps: [
         'appState',
         'currentUser',
