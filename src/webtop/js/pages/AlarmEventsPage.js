@@ -3,10 +3,11 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Button,Form,Row,Card,Col,DatePicker,InputNumber,Input,message,Modal,Table,Checkbox} from 'antd';
 
 import PointsSelect from '../components/PointsSelect';
-import SamplesSettingModal from '../components/SamplesSettingModal';
+import SamplesSettingCard from '../components/SamplesSettingCard';
 
 import * as alarmEventsApi from '../apis/alarmEventsApi';
 
@@ -19,7 +20,12 @@ class AlarmEventsPage extends Component {
         this.state = {
             sampleVisible: false,
             dimensionId: null,
-            data: null,
+            data: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
             alarmEventsList:null
         }
     }
@@ -28,7 +34,7 @@ class AlarmEventsPage extends Component {
 
         let {lang} = this.props;
         const {partId,regionId} = this.props.params;
-        let {sampleVisible,alarmEventsList} = this.state;
+        let {data,alarmEventsList} = this.state;
         let columns = [{
             title:lang.measuringTime,
             dataIndex: 'finishedAt',
@@ -82,9 +88,7 @@ class AlarmEventsPage extends Component {
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form' >
-                    <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                    </Card>
+                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card>
                         {lang.monitoring}：
                         <PointsSelect partId={partId} regionId={regionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
@@ -100,20 +104,29 @@ class AlarmEventsPage extends Component {
         )
     }
 
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('sampleSetting');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                data: data
+            });
+        }
+    }
+
+    componentDidMount(){
+        this.getAlarmEventsList(1);
+    }
+
     handleSelectPage(e){
         this.getAlarmEventsList(e.current);
     }
 
-    handleDisplaySampleModal(visible){
+    getSamplesSettingFormData(values){
         this.setState({
-            sampleVisible: visible
+            data: values
         });
-    }
-
-    handleClick(){
-        this.setState({
-            sampleVisible: true
-        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
     getDimensionId(value){
@@ -147,12 +160,6 @@ class AlarmEventsPage extends Component {
             });
         }).catch(err => {
             this.props.setError(err);
-        });
-    }
-
-    getFormData(values){
-        this.setState({
-            data: values
         });
     }
 }

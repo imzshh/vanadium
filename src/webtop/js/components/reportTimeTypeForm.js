@@ -8,21 +8,13 @@ const RadioGroup = Radio.Group;
 
 class ReportTimeTypeForm extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            type: 2
-        }
-    }
-
     render(){
-        let {lang} = this.props;
-        let {type} = this.state;
+        let {lang,data} = this.props;
 
         return(
             <div className='v-form-center'>
                 <Form form={this.props.form}>
-                    <RadioGroup value={type} onChange={this.handleChanged.bind(this)}>
+                    <RadioGroup value={data} onChange={this.handleChanged.bind(this)}>
                         <Radio  key="daily" value={2}>{lang.dailyReport}</Radio>
                         <Radio  key="weekly" value={4}>{lang.weeklyReport}</Radio>
                         <Radio  key="monthly" value={8}>{lang.monthlyReport}</Radio>
@@ -34,16 +26,10 @@ class ReportTimeTypeForm extends Component {
         )
     }
 
-    componentWillMount(){
-        let {type} = this.state;
-        this.props.onGetData(type);
-    }
-
     handleChanged(e){
-        this.setState({
-            type: e.target.value
-        });
-        this.props.onGetData(e.target.value);
+        if(this.props.onChange){
+            this.props.onChange(e.target.value);
+        }
     }
 }
 

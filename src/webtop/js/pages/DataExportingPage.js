@@ -3,9 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Button,Row,Col,Card,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
 import {listQueryMeasuredValuesResult} from '../apis/dataExportingApi';
-import SamplesSettingModal from '../components/SamplesSettingModal';
+import SamplesSettingCard from '../components/SamplesSettingCard';
 import PointsSelect from '../components/PointsSelect';
 
 const FormItem = Form.Item;
@@ -14,7 +15,12 @@ class DataExportingPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            sampleFormData:null,
+            sampleFormData:{
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
             samples: [],
             points: [],
             dimensionId: '',
@@ -26,7 +32,7 @@ class DataExportingPage extends Component {
     render(){
         let {lang} = this.props;
         const {partId,regionId} = this.props.params;
-        let {samples,points,measuredValues,sampleVisible,dimensionId} = this.state;
+        let {samples,points,measuredValues,sampleFormData,dimensionId} = this.state;
 
         let columns = [];
         if(samples&&samples.length){
@@ -83,9 +89,7 @@ class DataExportingPage extends Component {
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form'>
-                    <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                    </Card>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card>
                         {lang.monitoring}：
                         <PointsSelect partId={partId} regionId={regionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
@@ -102,26 +106,31 @@ class DataExportingPage extends Component {
         )
     }
 
-    componentWillMount() {
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('sampleSetting');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                sampleFormData: data
+            });
+        }
+    }
+
+    componentDidMount(){
         this.handleQuery();
-    }
-
-    handleDisplaySampleModal(visible){
-        this.setState({
-            sampleVisible: visible
-        });
-    }
-
-    handleClick(){
-        this.setState({
-            sampleVisible: true
-        });
     }
 
     getDimensionId(value){
         this.setState({
             dimensionId: value
         });
+    }
+
+    getSamplesSettingFormData(values){
+        this.setState({
+            sampleFormData: values
+        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
     handleQuery(){
@@ -146,12 +155,6 @@ class DataExportingPage extends Component {
                 this.props.setError(err);
             });
         }
-    }
-
-    getFormData(values){
-        this.setState({
-            sampleFormData: values
-        });
     }
 }
 

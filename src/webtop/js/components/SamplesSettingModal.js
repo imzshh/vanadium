@@ -14,21 +14,14 @@ const FormItem = Form.Item;
 
 class SamplesSettingModal extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            sampleContent: ''
-        }
-    }
-
     render(){
         const {lang,visible,title,data} = this.props;
-        const {sampleContent} = this.state;
         const { getFieldProps } = this.props.form;
         const formItemLayout = {
             labelCol: { span: 6 },
             wrapperCol: { span: 15,offset:1}
         };
+        let sampleContent = this.getSampleContent(data);
 
         return (
             <div>
@@ -53,11 +46,6 @@ class SamplesSettingModal extends Component {
                 </Modal>
             </div>
         )
-    }
-
-    componentDidMount(){
-        const {data} = this.props;
-        this.getSampleContent(data);
     }
 
     handleOk(){
@@ -110,9 +98,7 @@ class SamplesSettingModal extends Component {
                 {timeToContent}
             </ul>;
         }
-        this.setState({
-            sampleContent: sampleContent
-        });
+        return sampleContent;
     }
 
     formatTime(time,symbol){

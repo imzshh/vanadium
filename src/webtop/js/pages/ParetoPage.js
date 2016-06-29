@@ -3,11 +3,13 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import ParetoChart from '../components/ParetoChart';
-import  SamplesSettingModal from  '../components/SamplesSettingModal';
-import * as userSettingApi from '../apis/userSettingApi';
+import * as webtop from '../utilities/webtopUtility';
 import * as typeUtility from '../utilities/typeUtility';
+import ParetoChart from '../components/ParetoChart';
 import ParetoSettingModal from '../components/ParetoSettingModal';
+import  SamplesSettingCard from  '../components/SamplesSettingCard';
+import  SortTypeSettingCard from  '../components/SortTypeSettingCard';
+import  StatisticTypeSettingCard from  '../components/StatisticTypeSettingCard';
 import ExportAction from '../actions/exportActions';
 import * as ParetoApi from '../apis/paretoApi';
 
@@ -50,23 +52,24 @@ class ParetoPage extends Component {
     constructor() {
         super();
         this.state = {
-            chartType: 'Average',
             visible: false,
-            orderByDesc: true,
-            sampleFormData: null,
-            paretoData: null,
-            sampleVisible: false
+            sampleFormData: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
+            data: {
+                chartType: 'Average',
+                orderByDesc: true
+            },
+            paretoData: null
         };
     }
 
     render() {
         const {lang, userSettings} = this.props;
-        const radioStyle = {
-            display: 'block',
-            height: '30px',
-            lineHeight: '30px'
-        };
-        console.log('userSettings',userSettings);
+        const {sampleFormData, data} = this.state;
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
@@ -78,38 +81,20 @@ class ParetoPage extends Component {
 
         return <div className='v-chart-container'>
                 <div className='v-left-form'>
-                    <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} visible={this.state.sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                    </Card>
-                    <Card title={lang.statisticType}>
-                        <RadioGroup value={this.state.chartType} onChange={this.handleChartTypeChanged.bind(this)}>
-                            <Radio style={radioStyle} key="average" value='Average'>{lang.average}</Radio>
-                            <Radio style={radioStyle} key="range" value='Range'>{lang.range}</Radio>
-                            <Radio style={radioStyle} key="sigma" value='Sigma'>{lang.sigma}</Radio>
-                            <Radio style={radioStyle} key="6sigma" value='SixSigma'>{lang.sixSigma}</Radio>
-                            <Radio style={radioStyle} key="cp" value='CP'>{lang.cpValue}</Radio>
-                            <Radio style={radioStyle} key="pp" value='PP'>{lang.ppValue}</Radio>
-                            <Radio style={radioStyle} key="cpk" value='CPK'>{lang.cpkValue}</Radio>
-                            <Radio style={radioStyle} key="ppk" value='PPK'>{lang.ppkValue}</Radio>
-                            <Radio style={radioStyle} key="spec" value='SPEC'>{lang.percentageOfPass}</Radio>
-                        </RadioGroup>
-                    </Card>
-                    <Card title={lang.sortType}>
-                        <RadioGroup value={this.state.orderByDesc} onChange={this.handleOrderChanged.bind(this)}>
-                            <Radio key="asc" value={true}>{lang.asc}</Radio>
-                            <Radio key="desc" value={false}>{lang.desc}</Radio>
-                        </RadioGroup>
-                    </Card>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <StatisticTypeSettingCard data={data} onChange={this.getStatisticTypeValue.bind(this)}></StatisticTypeSettingCard>
+                    <SortTypeSettingCard data={data} onChange={this.getSortTypeValue.bind(this)}></SortTypeSettingCard>
                     <div className='v-btn'>
-                        <Button type="primary" onClick={this.handleShowModal.bind(this)}>{lang.set}</Button>
+                        <Button type="primary" onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
+                        <Button onClick={this.handleShowModal.bind(this)}>{lang.set}</Button>
                         <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                     </div>
                 </div>
                 <div className='v-right-chart'>
                     <Card>
-                        <ParetoChart paretoData={this.state.paretoData} chartType={this.state.chartType}
+                        <ParetoChart paretoData={this.state.paretoData} chartType={data.chartType}
                                      paretoSetting={paretoSetting} lang={lang}
-                                     orderByDesc={this.state.orderByDesc}></ParetoChart>
+                                     orderByDesc={data.orderByDesc}></ParetoChart>
                     </Card>
                 </div>
             <ParetoSettingModal paretoSettingModalVisible={this.state.visible}
@@ -118,15 +103,40 @@ class ParetoPage extends Component {
         </div>
     }
 
+    componentWillMount(){
+        let sampleFormData = webtop.getLocalStorageItem('sampleSetting');
+        let data = webtop.getLocalStorageItem('paretoPage');
+        if(sampleFormData){
+            sampleFormData = webtop.jsonParse(sampleFormData);
+            this.setState({
+                sampleFormData: sampleFormData
+            });
+        }
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                data: data
+            });
+        }
+    }
+
+    componentDidMount(){
+        this.handleQueryParetoData();
+    }
+
     componentDidUpdate(nextProps,nextStates) {
-        let isUpdate = nextStates.sampleFormData != this.state.sampleFormData ||
-            nextStates.chartType != this.state.chartType ||
-            nextStates.orderByDesc != this.state.orderByDesc ||
-            nextProps.userSettings != this.props.userSettings ||
+        let isUpdate = nextProps.userSettings != this.props.userSettings ||
             nextProps.params.partId != this.props.params.partId;
         if(isUpdate){
             this.handleQueryParetoData();
         }
+    }
+
+    getSamplesSettingFormData(values){
+        this.setState({
+            sampleFormData: values
+        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
     handleShowModal() {
@@ -135,45 +145,32 @@ class ParetoPage extends Component {
         });
     }
 
-    handleDisplaySampleModal(visible){
-        this.setState({
-            sampleVisible: visible
-        });
-    }
-
-    handleClick(){
-        this.setState({
-            sampleVisible: true
-        });
-    }
-
-    getFormData(values){
-        this.setState({
-            sampleFormData: values
-        });
-    }
-
     handleExportPdf() {
         let options = this._handleQueryOption();
         ExportAction('paretoReport', options);
     }
 
-    handleChartTypeChanged(e) {
+    getStatisticTypeValue(e) {
+        let data = this.state.data;
+        data.chartType = e.target.value;
         this.setState({
-            chartType: e.target.value
+            data: data
         });
+        webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
     }
 
-    handleOrderChanged(e) {
+    getSortTypeValue(e) {
+        let data = this.state.data;
+        data.orderByDesc = e.target.value;
         this.setState({
-            orderByDesc: e.target.value
+            data: data
         });
+        webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
     }
 
     handleQueryParetoData() {
         let options = this._handleQueryOption();
         ParetoApi.getParetoData(options).then(({response, body}) => {
-            console.log('body',body);
             this.setState({
                 paretoData: {
                     paretoChartData: body.paretoChartData,
@@ -189,8 +186,8 @@ class ParetoPage extends Component {
         if(!partId || isNaN(parseInt(partId))){
             return;
         }
-        const {sampleFormData,orderByDesc,chartType} = this.state;
-        if(!sampleFormData){
+        const {sampleFormData,data} = this.state;
+        if(!sampleFormData || !data){
             return;
         }
         let options = {
@@ -198,8 +195,8 @@ class ParetoPage extends Component {
             measuredAtTo: sampleFormData.timeTo,
             codes: sampleFormData.codes,
             limit: sampleFormData.limit,
-            orderByDesc: orderByDesc,
-            calcModel: chartType,
+            orderByDesc: data.orderByDesc,
+            calcModel: data.chartType,
             modelId: partId
         };
 
