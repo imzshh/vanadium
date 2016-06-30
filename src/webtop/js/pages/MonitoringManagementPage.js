@@ -73,13 +73,28 @@ class MonitoringManagementPage extends Component {
         )
     }
 
-    componentWillReceiveProps(nextProps){
-        const {partId} = nextProps.params;
-        const model = this.getModel(nextProps);
+    componentWillMount(){
+        const {partId} = this.props.params;
+        const model = this.getModel(this.props);
         if(model){
             const features = model.get('features');
             if (!features) {
                 this.props.getModelDetailRequest({modelId:partId});
+            }
+        }
+    }
+
+    componentWillUpdate(nextProps){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId;
+        if(isUpdate){
+            const {partId} = nextProps.params;
+            const model = this.getModel(nextProps);
+            if(model){
+                const features = model.get('features');
+                if (!features) {
+                    nextProps.getModelDetailRequest({modelId:partId});
+                }
             }
         }
     }
@@ -90,6 +105,9 @@ class MonitoringManagementPage extends Component {
             const {models} = props;
             const model = models.getById(partId);
             return model;
+        }else{
+            const {lang} = this.props;
+            message.error(lang.noSelectedpart);
         }
         return null;
     }

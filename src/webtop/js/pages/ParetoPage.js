@@ -59,17 +59,19 @@ class ParetoPage extends Component {
                 codes: '',
                 limit: 50
             },
-            data: {
-                chartType: 'Average',
-                orderByDesc: true
-            },
+            chartType: 'Average',
+            orderByDesc: true,
             paretoData: null
         };
     }
 
     render() {
         const {lang, userSettings} = this.props;
-        const {sampleFormData, data} = this.state;
+        const {sampleFormData, chartType,orderByDesc} = this.state;
+        let data = {
+            chartType: chartType,
+            orderByDesc: orderByDesc
+        };
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
@@ -115,20 +117,29 @@ class ParetoPage extends Component {
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
-                data: data
+                chartType: data.chartType,
+                orderByDesc: data.orderByDesc
             });
         }
     }
 
     componentDidMount(){
-        this.handleQueryParetoData();
+        let options = this.setRequestAgrs(this.props,this.state);
+        if(options){
+            this.getParetoData(options);
+        }
     }
 
-    componentDidUpdate(nextProps,nextStates) {
+    componentWillUpdate(nextProps,nextStates) {
         let isUpdate = nextProps.userSettings != this.props.userSettings ||
-            nextProps.params.partId != this.props.params.partId;
+                nextProps.params.partId != this.props.params.partId ||
+                nextStates.chartType != this.state.chartType ||
+                nextStates.orderByDesc != this.state.orderByDesc;
         if(isUpdate){
-            this.handleQueryParetoData();
+            let options = this.setRequestAgrs(nextProps,nextStates);
+            if(options){
+                this.getParetoData(options);
+            }
         }
     }
 
@@ -146,30 +157,44 @@ class ParetoPage extends Component {
     }
 
     handleExportPdf() {
-        let options = this._handleQueryOption();
-        ExportAction('paretoReport', options);
+        let options = this.setRequestAgrs(this.props,this.state);
+        if(options){
+            ExportAction('paretoReport', options);
+        }
     }
 
     getStatisticTypeValue(e) {
-        let data = this.state.data;
-        data.chartType = e.target.value;
+        const {orderByDesc} = this.state;
         this.setState({
-            data: data
+            chartType: e.target.value
         });
+        let data = {
+            chartType: e.target.value,
+            orderByDesc: orderByDesc
+        };
         webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
     }
 
     getSortTypeValue(e) {
-        let data = this.state.data;
-        data.orderByDesc = e.target.value;
+        const {chartType} = this.state;
         this.setState({
-            data: data
+            orderByDesc: e.target.value
         });
+        let data = {
+            chartType: chartType,
+            orderByDesc: e.target.value
+        };
         webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
     }
 
     handleQueryParetoData() {
-        let options = this._handleQueryOption();
+        let options = this.setRequestAgrs(this.props,this.state);
+        if(options){
+            this.getParetoData(options);
+        }
+    }
+
+    getParetoData(options){
         ParetoApi.getParetoData(options).then(({response, body}) => {
             this.setState({
                 paretoData: {
@@ -180,23 +205,22 @@ class ParetoPage extends Component {
         });
     }
 
-    _handleQueryOption() {
-        const {partId} = this.props.params;
-        const {userSettings} = this.props;
+    setRequestAgrs(nowProps,nowState) {
+        const {partId} = nowProps.params;
+        const {userSettings,lang} = nowProps;
         if(!partId || isNaN(parseInt(partId))){
+            message.error(lang.noSelectedpart);
             return;
         }
-        const {sampleFormData,data} = this.state;
-        if(!sampleFormData || !data){
-            return;
-        }
+        const {sampleFormData} = this.state;
+        const {chartType,orderByDesc} = nowState;
         let options = {
             measuredAtFrom: sampleFormData.timeFrom,
             measuredAtTo: sampleFormData.timeTo,
             codes: sampleFormData.codes,
             limit: sampleFormData.limit,
-            orderByDesc: data.orderByDesc,
-            calcModel: data.chartType,
+            orderByDesc: orderByDesc,
+            calcModel: chartType,
             modelId: partId
         };
 

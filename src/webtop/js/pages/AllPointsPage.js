@@ -20,7 +20,10 @@ class AllPointsPage extends Component {
             message.error(lang.pleaseSelectPoints);
         }
 
-        let selectedKey = 'overview';
+        let selectedKey = 'tendency',treeSelectedkey = '';
+        if(pointId && !isNaN(parseInt(pointId))){
+            treeSelectedkey = pointId;
+        }
         if(pointId && isNaN(parseInt(pointId))){
             selectedKey = pointId;
         }else if(routes[3]){
@@ -33,8 +36,8 @@ class AllPointsPage extends Component {
                     <div className='v-position-title'>
                         {lang.pointMessage}
                     </div>
-                    <FeatureTree lang={lang}
-                                 selectedRegionId={regionId}
+                    <FeatureTree lang={lang} selectedKey={treeSelectedkey} url={url}
+                                 selectedRegionId={regionId} context={this.context.router} routeKey={selectedKey}
                                  regions={regions}
                                  features={features}
                                  onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}>
@@ -42,7 +45,6 @@ class AllPointsPage extends Component {
                 </div>
                 <div className='v-points-chart-nav'>
                     <Menu className='v-points-top-list' selectedKeys={[selectedKey]} mode='horizontal'>
-                        <Menu.Item key='overview'><Link to={url + 'overview'}>{lang.overview}</Link></Menu.Item>
                         <Menu.Item key='tendency'><Link to={url + 'tendency'}>{lang.tendencyChart}</Link></Menu.Item>
                         <Menu.Item key='controlChart'><Link to={url + 'controlChart'}>{lang.controlChart}</Link></Menu.Item>
                         <Menu.Item key='histogram'><Link to={url + 'histogram'}>{lang.histogramChart}</Link></Menu.Item>
@@ -60,7 +62,7 @@ class AllPointsPage extends Component {
         if(pointId && !isNaN(parseInt(pointId))){
             url = url + `${pointId}/`;
         }
-        let path = 'overview';
+        let path = 'tendency';
         if(pointId && isNaN(parseInt(pointId))){
             path = pointId;
         }

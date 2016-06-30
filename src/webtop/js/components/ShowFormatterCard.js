@@ -12,8 +12,8 @@ class ShowFormatterCard extends Component {
     render(){
         const {lang,data} = this.props;
         let value = 'number';
-        if(data && data.showType){
-            value = data.showType;
+        if(data){
+            value = data;
         }
         return (
             <Card title={lang.showFormatter}>

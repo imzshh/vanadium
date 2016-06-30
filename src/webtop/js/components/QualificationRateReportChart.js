@@ -10,13 +10,13 @@ class QualificationRateReportChart extends Component {
     }
 
     shouldComponentUpdate(nextProps, nextState) {
-        return nextProps.qualificationRate != this.props.qualificationRate || (!this.props.qualificationRate) || nextProps.data.showType != this.props.data.showType;
+        return nextProps.qualificationRate != this.props.qualificationRate || (!this.props.qualificationRate) || nextProps.showType != this.props.showType;
     }
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        const {qualificationRate} =this.props;
-        const {showType, isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected} =this.props.data;
+        const {qualificationRate,showType} =this.props;
+        const {isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected} =this.props.data;
         if (!qualificationRate) {
             return;
         }

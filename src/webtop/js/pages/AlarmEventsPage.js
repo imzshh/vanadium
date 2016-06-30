@@ -84,7 +84,6 @@ class AlarmEventsPage extends Component {
             };
         }
 
-
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form' >
@@ -115,11 +114,20 @@ class AlarmEventsPage extends Component {
     }
 
     componentDidMount(){
-        this.getAlarmEventsList(1);
+        this.getAlarmEventsList(1,this.props);
+    }
+
+    componentWillUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId ||
+            nextState.dimensionId != this.state.dimensionId;
+        if(isUpdate){
+            this.getAlarmEventsList(1,nextProps,nextState);
+        }
     }
 
     handleSelectPage(e){
-        this.getAlarmEventsList(e.current);
+        this.getAlarmEventsList(e.current,this.props,this.state);
     }
 
     getSamplesSettingFormData(values){
@@ -136,12 +144,12 @@ class AlarmEventsPage extends Component {
     }
 
     handleSubmitClick(){
-        this.getAlarmEventsList(1);
+        this.getAlarmEventsList(1,this.props,this.state);
     }
 
-    getAlarmEventsList(pageNum){
-        let {dimensionId,data} = this.state;
-        let modelId = this.props.params.partId;
+    getAlarmEventsList(pageNum,nowProps,nowState){
+        let {dimensionId,data} = nowState;
+        let modelId = nowProps.params.partId;
         if(!modelId){
             return;
         }

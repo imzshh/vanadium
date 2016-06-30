@@ -18,7 +18,7 @@ class ActivityTargetsFormControl extends Component {
     }
 
     render() {
-        let {lang,targets,features} = this.props;
+        let {lang,targets,features,modelId} = this.props;
         let {pointsVisible} = this.state;
         let disabled = true;
         let level = "Part";
@@ -54,11 +54,11 @@ class ActivityTargetsFormControl extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        let oldModelId = reduxUtility.getModelId(this.props);
-        let newModelId = reduxUtility.getModelId(nextProps);
+        let oldModelId = this.props.modelId;
+        let newModelId = nextProps.modelId;
         if(oldModelId != newModelId){
-            let {features} =this.props;
-            if(features){
+            let {features} =nextProps;
+            if(!features){
                 this.props.getModelDetailRequest({modelId:newModelId});
             }
         }

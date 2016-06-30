@@ -63,10 +63,16 @@ class SampleManagementPage extends Component {
         }
     }
 
-    componentWillReceiveProps(nextProps) {
-        const {partId} = nextProps.params;
-        const {sampleFormData} = this.state;
-        this.getQueryData(1,sampleFormData,partId);
+    componentDidMount(){
+        this.getQueryData(1,this.props);
+    }
+
+    componentWillUpdate(nextProps) {
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId;
+        if(isUpdate){
+            this.getQueryData(1,nextProps);
+        }
     }
 
     handleSelectSample(selectRow){
@@ -80,36 +86,34 @@ class SampleManagementPage extends Component {
             sampleFormData: values
         });
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
-        const {partId} = this.props.params;
-        this.getQueryData(1,values,partId);
     }
 
-    getQueryData(pageNum,data,partId){
-        if(!partId || isNaN(parseInt(partId)) || !data){
+    getQueryData(pageNum,nowProps){
+        const {partId} = nowProps.params;
+        const {sampleFormData} = this.state;
+        if(!partId || isNaN(parseInt(partId))){
+            const {lang} = this.props;
+            message.error(lang.noSelectedpart);
             return;
         }
         let options = {
-            measuredAtFrom: data.timeFrom,
-            measuredAtTo: data.timeTo,
+            measuredAtFrom: sampleFormData.timeFrom,
+            measuredAtTo: sampleFormData.timeTo,
             partId: partId,
-            codes: data.codes,
+            codes: sampleFormData.codes,
             pageNum: pageNum,
             pageSize: 50,
-            limit: data.limit
+            limit: sampleFormData.limit
         };
         this.handleGetSamples(options);
     }
 
     handleQuerySamples(){
-        const {partId} = this.props.params;
-        const {sampleFormData} = this.state;
-        this.getQueryData(1,sampleFormData,partId);
+        this.getQueryData(1,this.props);
     }
 
     handleChangePage(page){
-        const {partId} = this.props.params;
-        const {sampleFormData} = this.state;
-        this.getQueryData(page.current,sampleFormData,partId);
+        this.getQueryData(page.current,this.props);
     }
 
     handleGetSamples(options){

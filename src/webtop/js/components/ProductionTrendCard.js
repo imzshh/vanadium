@@ -10,6 +10,7 @@ class ProductionTrendCard extends Component {
     render(){
         const {lang,data} = this.props;
         let isTrendSelected = false,isSpecSelected = false,isRejectSelected = false,isOutofRejectSelected = false,isUndeterminedSelected = false;
+        console.log('232323232',data);
         if(data){
             if(data.isTrendSelected){
                 isTrendSelected = data.isTrendSelected;

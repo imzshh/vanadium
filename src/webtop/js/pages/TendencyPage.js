@@ -1,13 +1,14 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Row,Col,Radio,Checkbox,Card,Button,Table,message} from 'antd';
 
 const RadioGroup = Radio.Group;
 
 import TendencyMetricChart from '../components/TendencyMetricsChart';
 import TendencyMetricGrid from '../components/TendencyMetricsGrid';
-import SamplesSettingModal from  '../components/SamplesSettingModal';
+import SamplesSettingCard from  '../components/SamplesSettingCard';
 import ExportAction from '../actions/exportActions';
 
 class TendencyPage extends Component {
@@ -20,13 +21,18 @@ class TendencyPage extends Component {
             valueType: 'deviation',
             isShowCodeModal: false,
             sampleVisible: false,
-            sampleFormData: null
+            sampleFormData: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            }
         };
     }
 
     render() {
         const {tendencyMetrics, lang} = this.props;
-        const {sampleVisible} = this.state;
+        const {sampleFormData} = this.state;
         let metrics = [], statistics = [];
         if (tendencyMetrics && tendencyMetrics.length) {
             metrics = tendencyMetrics[0];
@@ -36,9 +42,7 @@ class TendencyPage extends Component {
         return (
             <div className='v-points-chart'>
                     <div className='v-points-form'>
-                        <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
-                            <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                        </Card>
+                        <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                         <div className='v-btn'>
                             <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                             <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
@@ -84,48 +88,71 @@ class TendencyPage extends Component {
         )
     }
 
-    handleClick(){
-        this.setState({
-            sampleVisible: true
-        });
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('sampleSetting');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                sampleFormData: data
+            });
+        }
     }
 
-    getFormData(values){
-        this.setState({
-            sampleFormData: values
-        });
+    componentDidMount(){
+        let options = this.setRequestArgs(this.props);
+        if(options){
+            this.props.listTendencyMetricsReqeuest(options);
+        }
+    }
+
+    componentWillUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+                nextProps.params.regionId != this.props.params.regionId ||
+                nextProps.params.pointId != this.props.params.pointId;
+        if(isUpdate){
+            let options = this.setRequestArgs(nextProps);
+            if(options){
+                nextProps.listTendencyMetricsReqeuest(options);
+            }
+        }
     }
 
     handleExportPdf() {
-        const {pointId} = this.props.params;
-        if(!pointId || isNaN(parseInt(pointId))){
+        let options = this.setRequestArgs(this.props);
+        if(options){
+            ExportAction('tendencyReport', options);
+        }else{
             const {lang} = this.props;
-            this.props.setError(lang.noPointSelect);
-            return;
+            message.error(lang.noPointSelect);
         }
-        const {sampleFormData} = this.state;
-        let options = sampleFormData;
-        options.dimensionId = pointId;
-        ExportAction('tendencyReport', options);
     }
 
     handleQuery() {
-        const {pointId} = this.props.params;
+        let options = this.setRequestArgs(this.props);
+        if(options){
+            this.props.listTendencyMetricsReqeuest(options);
+        }else{
+            const {lang} = this.props;
+            message.error(lang.noPointSelect);
+        }
+    }
+
+    setRequestArgs(nowProps){
+        const {pointId} = nowProps.params;
         if(pointId && !isNaN(parseInt(pointId))){
             const {sampleFormData} = this.state;
             let options = sampleFormData;
             options.dimensionId = pointId;
-            this.props.listTendencyMetricsReqeuest(options);
-        }else{
-            const {lang} = this.props;
-            this.props.setError(lang.noPointSelect);
+            return options;
         }
+        return null;
     }
 
-    handleDisplaySampleModal(visible){
+    getSamplesSettingFormData(values){
         this.setState({
-            sampleVisible: visible
+            sampleFormData: values
         });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
     handleChartTypeChanged(e) {

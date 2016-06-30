@@ -100,7 +100,7 @@ class DataExportingPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Table dataSource={dataSource} scroll={{x:300,y:true}} useFixedHeader={true} pagination={pagination} size='middle' columns={columns} bordered/>
+                    <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={{height:700}}  pagination={pagination} size='middle' columns={columns}/>
                 </div>
             </div>
         )
@@ -117,7 +117,15 @@ class DataExportingPage extends Component {
     }
 
     componentDidMount(){
-        this.handleQuery();
+        this.getDataExportingData(this.props);
+    }
+
+    componentWillUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId;
+        if(isUpdate){
+            this.getDataExportingData(nextProps);
+        }
     }
 
     getDimensionId(value){
@@ -134,9 +142,13 @@ class DataExportingPage extends Component {
     }
 
     handleQuery(){
+        this.getDataExportingData(this.props);
+    }
+
+    getDataExportingData(nowProps){
         const {sampleFormData} = this.state;
-        const {partId} = this.props.params;
-        if(partId && !isNaN(parseInt(partId)) && sampleFormData){
+        const {partId} = nowProps.params;
+        if(partId && !isNaN(parseInt(partId))){
             let options = {
                 measuredAtFrom: sampleFormData.timeFrom,
                 measuredAtTo: sampleFormData.timeTo,
@@ -152,8 +164,11 @@ class DataExportingPage extends Component {
                     measuredValues: result.measuredValues
                 });
             }).catch(err => {
-                this.props.setError(err);
+                nowProps.setError(err);
             });
+        }else{
+            const {lang} = this.props;
+            message.error(lang.noSelectedpart);
         }
     }
 }

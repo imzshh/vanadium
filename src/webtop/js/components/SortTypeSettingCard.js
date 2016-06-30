@@ -18,8 +18,8 @@ class SortTypeSettingCard extends Component {
         return (
             <Card title={lang.sortType}>
                 <RadioGroup value={value} onChange={this.handleOrderChanged.bind(this)}>
-                    <Radio key="asc" value={true}>{lang.asc}</Radio>
-                    <Radio key="desc" value={false}>{lang.desc}</Radio>
+                    <Radio key="asc" value={false}>{lang.asc}</Radio>
+                    <Radio key="desc" value={true}>{lang.desc}</Radio>
                 </RadioGroup>
             </Card>
         )

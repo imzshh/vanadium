@@ -42,7 +42,7 @@ class ActivityManagementForm extends Component {
             valuePropName: 'targets',
             trigger: 'onTargetsChange',
             controlPropsMapper: (controlProps, data) => {
-                controlProps.modelId = reduxUtility.getModelId(this.props);
+                controlProps.modelId = this.props.partId;
                 return controlProps;
             }
         },{
@@ -60,11 +60,11 @@ class ActivityManagementForm extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        let oldModelId = reduxUtility.getModelId(this.props);
-        let newModelId = reduxUtility.getModelId(nextProps);
+        let oldModelId = this.props.partId;
+        let newModelId = nextProps.partId;
         if(oldModelId != newModelId){
-            let {features} =this.props;
-            if(features){
+            let {features} =nextProps;
+            if(!features){
                 this.props.getModelDetailRequest({modelId:newModelId});
             }
         }
@@ -72,8 +72,8 @@ class ActivityManagementForm extends Component {
 
     handleSave(values){
         let {activity} = this.props;
-        let modelId = reduxUtility.getModelId(this.props);
-        if(!modelId){
+        let modelId = this.props.partId;
+        if(!modelId || isNaN(parseInt(modelId))){
             return null;
         }
         let targets = values.targets;
@@ -98,8 +98,6 @@ class ActivityManagementForm extends Component {
             options.activity.id = activity.key;
             this.handleEditActivity(options);
         }else{
-            console.log("options");
-            console.log(options);
             this.handleAddActivity(options);
         }
     }

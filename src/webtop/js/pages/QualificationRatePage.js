@@ -19,18 +19,18 @@ class QualificationRatePage extends Component {
     constructor() {
         super();
         this.state = {
+            queryType: 'sample',
             data: {
-                queryType: 'sample',
                 isTrendSelected: true,
                 isSpecSelected: true,
                 isRejectSelected: true,
                 isOutofRejectSelected: false,
                 isUndeterminedSelected: false,
-                period: '2',
                 periodDate: new Date('2013/3/1'),
-                regionDisabled: true,
-                showType: 'number'
+                period: '2'
             },
+            regionDisabled: true,
+            showType: 'number',
             sampleFormData: {
                 timeFrom: undefined,
                 timeTo: undefined,
@@ -42,7 +42,11 @@ class QualificationRatePage extends Component {
 
     render() {
         const {lang, regionFeatures, qualificationRate} = this.props;
-        const {sampleFormData,data} = this.state;
+        const {sampleFormData,queryType,data,showType,regionDisabled} = this.state;
+        let queryTypeData = {
+            queryType: queryType,
+            regionDisabled: regionDisabled
+        };
         let children = [];
         if (regionFeatures) {
             regionFeatures[1].forEach(code=> {
@@ -53,8 +57,8 @@ class QualificationRatePage extends Component {
             <div className='v-chart-container'>
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
-                    <ShowFormatterCard data={data} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>
-                    <QueryTypeCard data={data} onChange={this.getQueryTypeValue.bind(this)}></QueryTypeCard>
+                    <ShowFormatterCard data={showType} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>
+                    <QueryTypeCard data={queryTypeData} onChange={this.getQueryTypeValue.bind(this)}></QueryTypeCard>
                     <ProductionTrendCard data={data} onChange={this.getProductionTrendValue.bind(this)}></ProductionTrendCard>
                     <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}></DateCondtionSettingCard>
                     <div className='v-btn'>
@@ -64,7 +68,7 @@ class QualificationRatePage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card>
-                        <QualificationRateReportChart qualificationRate={qualificationRate} data={data}></QualificationRateReportChart>
+                        <QualificationRateReportChart qualificationRate={qualificationRate} data={data} showType={showType}></QualificationRateReportChart>
                     </Card>
                 </div>
             </div>
@@ -84,20 +88,27 @@ class QualificationRatePage extends Component {
             }
             if(data){
                 this.setState({
-                    data: data
+                    queryType: data.queryType,
+                    data: data.data,
+                    regionDisabled: data.regionDisabled,
+                    showType:data.showType
                 });
             }
         }
     }
 
     componentDidMount(){
-        this.handleDataQuery();
+        let options = this._handleQuery(this.props,this.state);
+        this.props.getQualificationRateRequest(options);
     }
 
-    componentDidUpdate(nextProps,nextState){
-        let isUpdate = nextProps.params.partId != this.props.params.partId;
+    componentWillUpdate(nextProps,nextState){
+        let isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId ||
+            nextState.queryType != this.state.queryType;
         if(isUpdate){
-            this.handleDataQuery();
+            let options = this._handleQuery(nextProps,nextState);
+            nextProps.getQualificationRateRequest(options);
         }
     }
 
@@ -120,16 +131,32 @@ class QualificationRatePage extends Component {
 
     getShowFormatterValue(e){
         let value = e.target.value;
-        let data = this.state.data;
-        data.showType = value;
-        this.cacheQueryFormData(data);
+        let {data,regionDisabled,queryType} = this.state;
+        this.setState({
+            showType: value
+        });
+        let options = {
+            data: data,
+            queryType: queryType,
+            regionDisabled: regionDisabled,
+            showType: value
+        };
+        webtop.setLocalStorageItem('qualificationRatePage',JSON.stringify(options));
     }
 
     getQueryTypeValue(e) {
         let value = e.target.value;
-        let data = this.state.data;
-        data.queryType = value;
-        this.cacheQueryFormData(data);
+        let {data,regionDisabled,showType} = this.state;
+        this.setState({
+            queryType: value
+        });
+        let options = {
+            data: data,
+            queryType: value,
+            regionDisabled: regionDisabled,
+            showType: showType
+        };
+        webtop.setLocalStorageItem('qualificationRatePage',JSON.stringify(options));
     }
 
     getProductionTrendValue(value){
@@ -142,7 +169,14 @@ class QualificationRatePage extends Component {
         this.setState({
             data: data
         });
-        webtop.setLocalStorageItem('qualificationRatePage',JSON.stringify(data));
+        let {queryType,regionDisabled,showType} = this.state;
+        let options = {
+            data: data,
+            queryType: queryType,
+            regionDisabled: regionDisabled,
+            showType: showType
+        };
+        webtop.setLocalStorageItem('qualificationRatePage',JSON.stringify(options));
     }
 
     getDateCondtionValue(value) {
@@ -152,18 +186,16 @@ class QualificationRatePage extends Component {
     }
 
     handleExportPdf() {
-        let options = this._handleQuery();
+        let options = this._handleQuery(this.props,this.state);
         ExportAction('qualificationRateReport', options);
     }
 
-    _handleQuery() {
-        const {partId,regionId} = this.props.params;
+    _handleQuery(nowProps,nowState) {
+        const {partId,regionId} = nowProps.params;
         const {sampleFormData,data} = this.state;
+        const {queryType} = nowState;
         if(!partId || isNaN(parseInt(partId))){
             message.error('请选择相关设备!');
-            return;
-        }
-        if(!sampleFormData || !data){
             return;
         }
         let periodDate = data.periodDate;
@@ -171,7 +203,7 @@ class QualificationRatePage extends Component {
             periodDate = new Date(periodDate).toDateString()
         }
         var options = {
-            queryType: data.queryType,
+            queryType: queryType,
             limit: sampleFormData.limit,
             codes: sampleFormData.codes,
             periodDate: periodDate,
@@ -190,7 +222,7 @@ class QualificationRatePage extends Component {
     }
 
     handleDataQuery() {
-        let options = this._handleQuery();
+        let options = this._handleQuery(this.props,this.state);
         this.props.getQualificationRateRequest(options);
     }
 

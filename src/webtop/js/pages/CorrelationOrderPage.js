@@ -3,9 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import CorrelationGrid from '../components/CorrelationGrid';
 import * as correlationApi from '../apis/correlationApi';
-import  SamplesSettingModal from  '../components/SamplesSettingModal';
+import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import * as typeUtility from '../utilities/typeUtility';
 
 import {
@@ -34,11 +35,15 @@ class CorrelationOrderPage extends Component {
     constructor() {
         super();
         this.state = {
-            sampleFormData: null,
+            sampleFormData: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
             correlationData: null,
             topNChecked: true,
             greatThanChecked: false,
-            sampleVisible: false,
             isPositive: false,
             topN: 3,
             greatThan: 0.5,
@@ -48,18 +53,20 @@ class CorrelationOrderPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {sampleVisible} = this.state;
+        const {sampleFormData} = this.state;
 
         const formItemLayout = {
             labelCol: { span: 4 },
             wrapperCol: { span: 14 ,offset:1}
         };
 
+        const formItemLayout2 = {
+            wrapperCol: { span: 14 ,offset:5}
+        };
+
         return <div className='v-chart-container'>
             <div className='v-left-form'>
-                <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
-                    <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                </Card>
+                <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                 <Card>
                     <Form form={this.props.form} horizontal>
                         <FormItem {...formItemLayout} label={lang.amount}>
@@ -68,7 +75,7 @@ class CorrelationOrderPage extends Component {
                             <InputNumber value={this.state.topN} disabled={!this.state.topNChecked}
                                       onChange={this.onTopNChanged.bind(this)}/>个测点
                         </FormItem>
-                        <FormItem {...formItemLayout} label=''>
+                        <FormItem {...formItemLayout2}>
                             <Checkbox checked={this.state.greatThanChecked}
                                       onChange={this.onGreatThanCheckChanged.bind(this)}>显示系数大于</Checkbox>
                             <InputNumber value={this.state.greatThan} step={0.1} disabled={!this.state.greatThanChecked}
@@ -87,7 +94,7 @@ class CorrelationOrderPage extends Component {
                     </Form>
                 </Card>
                 <div className='v-btn'>
-                    <Button type="primary" onClick={this.handleQueryCorrelationData.bind(this)}>{lang.query}</Button>
+                    <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                     <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                 </div>
 
@@ -98,19 +105,52 @@ class CorrelationOrderPage extends Component {
         </div>
     }
 
-    componentWillReceiveProps(nextProps) {
-        this.handleQueryCorrelationData();
-    }
-
-    componentWillUpdate(nextProps){
-        if(nextProps.params.partId != this.props.params.partId){
-            this.handleQueryCorrelationData();
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('sampleSetting');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                sampleFormData: data
+            });
         }
     }
 
+    componentDidMount(){
+        let options = this.setRequestAgrs(this.props);
+        if(options){
+            this.getCorrelationData(options);
+        }
+    }
+
+    componentWillUpdate(nextProps) {
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId;
+        if(isUpdate){
+            let options = this.setRequestAgrs(nextProps);
+            if(options){
+                this.getCorrelationData(options);
+            }else{
+                const {lang} = this.props;
+                message.error(lang.noSelectedpart);
+            }
+        }
+    }
+
+    getSamplesSettingFormData(values){
+        this.setState({
+            sampleFormData: values
+        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+    }
+
     handleExportPdf() {
-        let options = this._handleQuery();
-        ExportAction('correlationReport', options);
+        let options = this.setRequestAgrs(this.props);
+        if(options){
+            ExportAction('correlationReport', options);
+        }else{
+            const {lang} = this.props;
+            message.error(lang.noSelectedpart);
+        }
     }
 
     onTopNCheckChanged(e) {
@@ -155,27 +195,7 @@ class CorrelationOrderPage extends Component {
         });
     }
 
-
-    handleDisplaySampleModal(visible){
-        this.setState({
-            sampleVisible: visible
-        });
-    }
-
-    handleClick(){
-        this.setState({
-            sampleVisible: true
-        });
-    }
-
-    getFormData(values){
-        this.setState({
-            sampleFormData: values
-        });
-    }
-
-    handleQueryCorrelationData() {
-        let options = this._handleQuery();
+    getCorrelationData(options){
         correlationApi.getCorrelationData(options).then(({response, body}) => {
             this.setState({
                 correlationData: body.correlationData
@@ -183,10 +203,20 @@ class CorrelationOrderPage extends Component {
         });
     }
 
-    _handleQuery() {
-        const {partId} = this.props.params;
+    handleQuery() {
+        let options = this.setRequestAgrs(this.props);
+        if(options){
+            this.getCorrelationData(options);
+        }else{
+            const {lang} = this.props;
+            message.error(lang.noSelectedpart);
+        }
+    }
+
+    setRequestAgrs(nowProps) {
+        const {partId} = nowProps.params;
         const {sampleFormData,topN,isPositive,greatThan,name,topNChecked,greatThanChecked} = this.state;
-        if(!partId || isNaN(parseInt(partId)) || !sampleFormData){
+        if(!partId || isNaN(parseInt(partId))){
             return;
         }
         let topNum = 0,greatThanNum = 0;

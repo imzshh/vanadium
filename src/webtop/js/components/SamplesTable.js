@@ -12,27 +12,27 @@ class SamplesTable extends Component {
             title:lang.measuringTime,
             key:'measuringTime',
             dataIndex:'measuringTime',
-            width:80
+            width:'20%'
         },{
             title:lang.sampleCode,
             key:'code',
             dataIndex:'code',
-            width:50
+            width:'20%'
         },{
             title:lang.samplesType,
             key:'dataType',
             dataIndex:'dataType',
-            width:50
+            width:'20%'
         },{
             title:lang.allMonitoringCount,
             key:'expectedPointsCount',
             dataIndex:'expectedPointsCount',
-            width:50
+            width:'20%'
         },{
             title:lang.actualMonitoringPointsCount,
             key:'measuredPointsCount',
             dataIndex:'measuredPointsCount',
-            width:50
+            width:'20%'
         }];
         let dataType = {
             VectorAutomatic: lang.vectorAutomatic,
@@ -53,7 +53,8 @@ class SamplesTable extends Component {
         });
 
         return(
-            <Table dataSource={sampleList} pagination={pagination} onRowClick={this.props.onSelectRowKey} onChange={this.props.onPageChange} useFixedHeader  size='middle' columns={columns} bordered/>
+            <Table dataSource={sampleList} pagination={pagination} onRowClick={this.props.onSelectRowKey} onChange={this.props.onPageChange} bodyStyle={{height:700}}
+                   scroll={{x:true,y:200}}  size='middle' columns={columns}/>
         )
     }
 

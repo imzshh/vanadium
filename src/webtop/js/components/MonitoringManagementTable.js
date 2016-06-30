@@ -114,7 +114,8 @@ class MonitoringManagementTable extends Component {
         }];
 
         return(
-            <Table style={{marginTop:"1em"}} dataSource={dataSource} onRowClick={this.handlerRowClick.bind(this)} scroll={{y:240}} columns={columns} size='middle' pagination={pagination} bordered />
+            <Table style={{marginTop:"1em"}} dataSource={dataSource} onRowClick={this.handlerRowClick.bind(this)} scroll={{y:240}}
+                   bodyStyle={{height:700}} columns={columns} size='middle' pagination={pagination} />
         )
     }
 
