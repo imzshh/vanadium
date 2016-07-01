@@ -12,14 +12,43 @@
   top: 10px;
   left: 10px;
   bottom: 0;
-  width: 450px;
+  width: 350px;
+  overflow: auto;
+}
+
+.v-right-chart-top-tools {
+  position: absolute;
+  top: 10px;
+  left: 360px;
+  right: 10px;
+  height: 50px;
+  line-height: 50px;
+  padding-left: 30px;
+
+  .v-export-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    line-height: 50px;
+    padding-right: 20px;
+  }
+}
+
+.v-right-chart-content {
+  position: absolute;
+  top: 70px;
+  left: 360px;
+  right: 10px;
+  bottom: 0;
+  padding-left: 10px;
   overflow: auto;
 }
 
 .v-right-chart {
   position: absolute;
   top: 10px;
-  left: 460px;
+  left: 360px;
   right: 10px;
   bottom: 0;
   padding-left: 10px;
@@ -49,4 +78,18 @@
   display: block;
   height: 30px;
   line-height: 30px;
+}
+
+.v-region-mgr-menu {
+  width:400px;
+  height:400px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  ul {
+    border-right: none;
+    li {
+      border-right: none;
+      text-align: center;
+    }
+  }
 }

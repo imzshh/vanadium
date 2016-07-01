@@ -24,7 +24,7 @@ class FunctionSizeForm extends Component {
     }
 
     render(){
-        let {lang,data} = this.props;
+        let {lang,data,partId} = this.props;
         let {mathTypeVisible,formulaValue} = this.state;
         const { getFieldProps } = this.props.form;
         let formula = data.formula;
@@ -57,7 +57,7 @@ class FunctionSizeForm extends Component {
                         </Col>
                         <Col span='2' offset='1'>
                             <Button type="primary" style={{height:'2em'}} onClick={this.handleEditFormulas.bind(this)}>{lang.edit}</Button>
-                            <MathTypeModal mathTypeVisible={mathTypeVisible} formula={formula} onArgumentsList={this.getArgumentsList.bind(this)} onDisplay={this.handleDisplayMathTypeModal.bind(this)} onChangeFormula={this.handleFormulaChange.bind(this)}/>
+                            <MathTypeModal mathTypeVisible={mathTypeVisible} partId={partId} formula={formula} onArgumentsList={this.getArgumentsList.bind(this)} onDisplay={this.handleDisplayMathTypeModal.bind(this)} onChangeFormula={this.handleFormulaChange.bind(this)}/>
                         </Col>
                     </FormItem>
                 </div>
@@ -363,8 +363,8 @@ class FunctionSizeModal extends Component {
                 FunctionSizeForm: Form.create()(FunctionSizeForm)
             });
         }
-        let partId = nextProps.pId;
-        if(partId){
+        let partId = nextProps.partId;
+        if(partId && !isNaN(parseInt(partId))){
             let {models} = nextProps;
             const model = models.getById(partId);
             if(model){
@@ -377,8 +377,8 @@ class FunctionSizeModal extends Component {
     }
 
     getModel(props) {
-        let modelId = props.pId;
-        if(modelId){
+        let modelId = props.partId;
+        if(modelId && !isNaN(parseInt(modelId))){
             let {models} = props;
             const model = models.getById(modelId);
             return model;

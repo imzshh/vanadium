@@ -17,12 +17,12 @@ class SixSigmaChartPage extends Component {
         super(props);
         this.state = {
             statisticPeriodType: 2,
-            formatter: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                showType: 1,
-                showFormatter: 'showNumber'
-            },
+            timeFrom: undefined,
+            timeTo: undefined,
+            subTimeFrom: undefined,
+            subTimeTo: undefined,
+            showType: 1,
+            showFormatter: 'showNumber',
             chartsData: null,
             subChartsData: null
         }
@@ -30,15 +30,17 @@ class SixSigmaChartPage extends Component {
 
     render(){
         let {lang} = this.props;
-        let {chartsData,subChartsData,statisticPeriodType,formatter} = this.state;
-        let showFormatter = '',showType = statisticPeriodType;
-
-        if(formatter){
-            if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
-                showType = formatter.showType;
-            }
-            showFormatter = formatter.showFormatter;
+        let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter} = this.state;
+        let type = statisticPeriodType;
+        if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
+            type = showType;
         }
+        let formatter = {
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            showType: showType,
+            showFormatter: showFormatter
+        };
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form'>
@@ -50,13 +52,14 @@ class SixSigmaChartPage extends Component {
                     </Card>
                     <Row style={{marginTop: '10px'}} type='flex' justify='center'>
                         <Col>
-                            <Button type="primary" onClick={this.getSixSigmasData.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </Col>
                     </Row>
                 </div>
                 <div className='v-right-chart'>
-                    <Card>
-                        <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={showType} statisticPeriodType={statisticPeriodType}/>
+                    <Card title={lang.sixSigmaReport}>
+                        <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={type}
+                                       animation={false} statisticPeriodType={statisticPeriodType}/>
                     </Card>
                 </div>
             </div>
@@ -69,46 +72,40 @@ class SixSigmaChartPage extends Component {
             data = webtop.jsonParse(data);
             this.setState({
                 statisticPeriodType: data.statisticPeriodType,
-                formatter: data.formatter
+                timeFrom: data.timeFrom,
+                timeTo: data.timeTo,
+                subTimeFrom: data.subTimeFrom,
+                subTimeTo: data.subTimeTo,
+                showType: data.showType,
+                showFormatter: data.showFormatter
             });
         }
     }
 
     componentDidMount(){
-        this.getSixSigmasData();
+        this.getSixSigmasData(this.state);
     }
 
     componentDidUpdate(nextProps,nextState){
         let isUpdate = nextProps.params.partId != this.props.params.partId;
         if(isUpdate){
-            this.getSixSigmasData();
-        }
-    }
-
-    componentWillReceiveProps(nextProps){
-        let {partId}  = nextProps.params;
-        if(!partId){
-            return;
-        }
-        const {models} = nextProps;
-        let model = models.getById(partId);
-        if(!model){
-            return;
-        }
-        let features = model.get('features');
-        if(!features){
-            this.props.getModelDetailRequest({modelId:partId});
+            this.getSixSigmasData(nextState);
         }
     }
 
     getReportTimeTypeForm(value){
-        let {formatter} = this.state;
+        let {timeFrom,timeTo,showType,subTimeFrom,subTimeTo,showFormatter} = this.state;
         this.setState({
             statisticPeriodType: value
         });
         let data = {
             statisticPeriodType: value,
-            formatter: formatter
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            showType: showType,
+            showFormatter: showFormatter,
+            subTimeFrom: subTimeFrom,
+            subTimeTo: subTimeTo
         };
         webtop.setLocalStorageItem('sixSigmaChartPage',JSON.stringify(data));
     }
@@ -116,31 +113,42 @@ class SixSigmaChartPage extends Component {
     getTimeAndShowFormatterFormData(values){
         let {statisticPeriodType} = this.state;
         this.setState({
-            formatter: values
+            timeFrom: values.timeFrom,
+            timeTo: values.timeTo,
+            showType: values.showType,
+            showFormatter: values.showFormatter,
+            subTimeFrom: values.subTimeFrom,
+            subTimeTo: values.subTimeTo
         });
         let data = {
             statisticPeriodType: statisticPeriodType,
-            formatter: values
+            timeFrom: values.timeFrom,
+            timeTo: values.timeTo,
+            showType: values.showType,
+            showFormatter: values.showFormatter,
+            subTimeFrom: values.subTimeFrom,
+            subTimeTo: values.subTimeTo
         };
         webtop.setLocalStorageItem('sixSigmaChartPage',JSON.stringify(data));
     }
 
-    getSixSigmasData(){
+    handleQuery(){
+        this.getSixSigmasData(this.state);
+    }
+
+    getSixSigmasData(nowState){
         let {partId}  = this.props.params;
-        if(!partId){
+        if(!partId || isNaN(parseInt(partId))){
             return;
         }
-        let {formatter,statisticPeriodType} = this.state;
-        if(!formatter){
-            return;
-        }
+        let {showType,statisticPeriodType,timeFrom,timeTo} = nowState;
         let type = statisticPeriodType;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
-            type = formatter.showType;
+            type = showType;
         }
         let options = {
-            timeFrom: formatter.timeFrom,
-            timeTo: formatter.timeTo,
+            timeFrom: timeFrom,
+            timeTo: timeTo,
             modelId: partId,
             //regionId: 1,
             //dimensionCodes: '',
@@ -150,26 +158,32 @@ class SixSigmaChartPage extends Component {
             this.setState({
                 chartsData: body.series
             });
+            if(statisticPeriodType == 16){
+                this.setState({
+                    subChartsData:null
+                });
+            }
         }).then(() => {
-            if(!(statisticPeriodType == 16 || statisticPeriodType == 'any')){
-                this.getSubSixSigmasData(partId);
+            if(statisticPeriodType != 16){
+                this.getSubSixSigmasData(partId,nowState);
             }
         }).catch(err => {
             this.props.setError(err);
         });
     }
 
-    getSubSixSigmasData(modelId){
-        let {formatter,statisticPeriodType} = this.state;
-        let showType = 2;
+    getSubSixSigmasData(modelId,nowState){
+        let {subTimeFrom,subTimeTo} = this.state;
+        let {statisticPeriodType} = nowState;
+        let subType = 2;
         if(statisticPeriodType == 2 || statisticPeriodType == 'daily'){
-            showType = 1;
+            subType = 1;
         }
         let subOptions = {
-            timeFrom: formatter.subTimeFrom,
-            timeTo: formatter.subTimeTo,
+            timeFrom: subTimeFrom,
+            timeTo: subTimeTo,
             modelId: modelId,
-            statisticPeriodType: showType
+            statisticPeriodType: subType
         };
         sixSigmaApi.getSixSigmasData(subOptions).then(({response,body}) => {
             this.setState({

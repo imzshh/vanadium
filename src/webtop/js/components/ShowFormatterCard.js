@@ -3,9 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import { Card,Radio,message} from 'antd';
+import { Card,Form,Radio,message} from 'antd';
 
 const RadioGroup = Radio.Group;
+const FormItem = Form.Item;
 
 class ShowFormatterCard extends Component {
 
@@ -16,12 +17,14 @@ class ShowFormatterCard extends Component {
             value = data;
         }
         return (
-            <Card title={lang.showFormatter}>
-                <RadioGroup value={value} onChange={this.handleShowTypeChanged.bind(this)}>
-                    <Radio key="number" value="number">{lang.number}</Radio>
-                    <Radio key="percentage" value="percentage">{lang.percentage}</Radio>
-                </RadioGroup>
-            </Card>
+            <Form inline>
+                <FormItem label={<span>{lang.showFormatter}：</span>}>
+                    <RadioGroup value={value} onChange={this.handleShowTypeChanged.bind(this)}>
+                        <Radio key="number" value="number">{lang.number}</Radio>
+                        <Radio key="percentage" value="percentage">{lang.percentage}</Radio>
+                    </RadioGroup>
+                </FormItem>
+            </Form>
         )
     }
 

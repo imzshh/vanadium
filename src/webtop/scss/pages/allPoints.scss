@@ -75,7 +75,8 @@
   overflow: hidden;
 
   .v-points-form {
-    width: 450px;
+    width: 350px;
+    padding: 10px;
     height: 100%;
     overflow: auto;
   }
@@ -83,10 +84,9 @@
   .v-points-right-content {
     position: absolute;
     top: 45px;
-    left: 671px;
+    left: 561px;
     bottom: 0;
     right: 0;
-    padding-left: 5px;
     overflow: auto;
   }
 }
@@ -94,7 +94,7 @@
 .v-btn {
   margin-top: 10px;
   text-align: center;
-  width: 450px;
+  width: 350px;
 
   .ant-btn + .ant-btn,
   .ant-btn + .ant-btn-group,
@@ -104,9 +104,42 @@
   }
 }
 
-.v-tendency-row {
-  height: 40px;
-  line-height: 40px;
+.v-points-right-content-top-tools {
+  position: absolute;
+  top:0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  padding: 10px;
+  line-height: 60px;
+
+  .v-export-btn {
+    position: absolute;
+    top:0;
+    right: 0;
+    bottom: 0;
+    padding-right: 10px;
+  }
+}
+
+.v-points-right-content-chart {
+  position: absolute;
+  top:60px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px;
+  overflow: auto;
+}
+
+.v-points-right-chart {
+  position: absolute;
+  top:0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px;
+  overflow: auto;
 }
 
 .v-points-left-menu {

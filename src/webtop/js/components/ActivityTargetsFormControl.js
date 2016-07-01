@@ -41,14 +41,14 @@ class ActivityTargetsFormControl extends Component {
                     </Col>
                     <Col span='6'>
                         <Button onClick={this.handleAddPoints.bind(this)} disabled={disabled}>{lang.add}</Button>
-                        <SelectPointsForm pointsVisible={pointsVisible} onSelectPoints={this.handleSelectedPoints.bind(this)} onDisplay={this.handleDisplayModal.bind(this)}/>
+                        <SelectPointsForm pointsVisible={pointsVisible} partId={this.props.modelId} onSelectPoints={this.handleSelectedPoints.bind(this)} onDisplay={this.handleDisplayModal.bind(this)}/>
                     </Col>
                     <Col span='6'>
                         <Button onClick={this.handlerRemovePoint.bind(this)} disabled={disabled}>{lang.remove}</Button>
                     </Col>
                 </Row>
-                <Table pagination={false} size='small' scroll={{ y: 200 }} showHeader={false} onRowClick={this.handleSelectPoint.bind(this)}
-                       dataSource={points} columns={columns} locale={{emptyText:''}} bordered  style={{marginTop:"1em"}}/>
+                <Table pagination={false} size='small' scroll={{ y: 200 }} bodyStyle={{height:150}} showHeader={false} onRowClick={this.handleSelectPoint.bind(this)}
+                       dataSource={points} columns={columns} locale={{emptyText:'未选取相关测点'}} style={{marginTop:"1em"}}/>
             </div>
         )
     }

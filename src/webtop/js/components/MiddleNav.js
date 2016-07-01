@@ -48,7 +48,7 @@ class MiddleNav extends Component {
         return (
             <div className='v-middle-nav'>
                 <div className='v-middle-logo'>
-                    <Icon type="setting"></Icon>
+
                 </div>
                 <div className='v-middle-part'>
                     <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onGetPartId={onGetPartId} onGetRegionId={onGetRegionId}></PartsSwitch>

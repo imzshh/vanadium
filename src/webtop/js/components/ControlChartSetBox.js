@@ -24,8 +24,8 @@ class ControlChartSetBox extends Component {
         let {subGroupCapacity,controlChartModes} = this.state;
 
         const formItemLayout = {
-            labelCol: { span: 6 },
-            wrapperCol: { span: 16,offset:1}
+            labelCol: { span: 8 },
+            wrapperCol: { span: 14,offset:1}
         };
         let disabled = false;
         if(controlChartModes == "Individual-MovingRange"){

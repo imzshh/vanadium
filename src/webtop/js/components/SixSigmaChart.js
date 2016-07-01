@@ -38,7 +38,7 @@ class SixSigmaChart extends Component {
     }
 
     getSixSigmaChart(nowProps){
-        let {data,subData,showFormatter,showType,lang} = nowProps;
+        let {data,subData,showFormatter,showType,lang,animation} = nowProps;
         if(!data){
             return;
         }
@@ -114,7 +114,7 @@ class SixSigmaChart extends Component {
         }
 
         let option = {
-            animation: false,
+            animation: animation,
             tooltip: {
                 trigger: 'axis'
             },

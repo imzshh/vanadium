@@ -19,7 +19,7 @@ class AlarmEventsPage extends Component {
         super(props);
         this.state = {
             sampleVisible: false,
-            dimensionId: null,
+            dimensionId: '',
             data: {
                 timeFrom: undefined,
                 timeTo: undefined,
@@ -114,7 +114,7 @@ class AlarmEventsPage extends Component {
     }
 
     componentDidMount(){
-        this.getAlarmEventsList(1,this.props);
+        this.getAlarmEventsList(1,this.props,this.state);
     }
 
     componentWillUpdate(nextProps,nextState){

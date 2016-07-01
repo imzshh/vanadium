@@ -17,7 +17,7 @@ class CpPpReportChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        const {reportChartData, reportIndexes, displayType} =this.props;
+        const {reportChartData, reportIndexes, displayType,animation} =this.props;
         let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [],yMinValue = null,yMaxValue = null, barName;
         if (reportIndexes == 0) {
             barName = 'CP';
@@ -95,6 +95,7 @@ class CpPpReportChart extends Component {
             });
         });
         const option = {
+            animation: animation,
             tooltip: {
                 trigger: 'axis'
             },

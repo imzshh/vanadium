@@ -16,7 +16,7 @@ class CIIChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        const {ciiData, targetLineValue, lang, getClickedStatisticBeginTime} =this.props;
+        const {ciiData, targetLineValue, lang, getClickedStatisticBeginTime,animation} =this.props;
         if (!ciiData) {
             return;
         }
@@ -28,6 +28,7 @@ class CIIChart extends Component {
         });
 
         const option = {
+            animation: animation,
             tooltip: {
                 trigger: 'axis'
             },
