@@ -3,29 +3,29 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Table,Row,Col,Form,Input,Button,Card,message} from 'antd';
+import * as webtop from '../utilities/webtopUtility';
+import {Modal,Table,Row,Col,Input,Button,Card,message} from 'antd';
 
 import ControlChart from '../components/ControlChart';
 import FeatureTree from  '../components/FeatureTree';
 import ControlChartSetBox from '../components/ControlChartSetBox';
-import SamplesSettingModal from '../components/SamplesSettingModal';
+import SamplesSettingCard from '../components/SamplesSettingCard';
 
 import * as controlChartApi from '../apis/controlChartApi';
-
-const createForm = Form.create;
 
 class ControlChartPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            sampleVisible: false,
-            SamplesSettingModal: createForm()(SamplesSettingModal),
-            sampleContent: '',
-
-            sampleSettings: {},
-            controlChartModes: '',
-            subGroupCapacity: '',
+            sampleSettings: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
+            controlChartModes: 'Average-Range',
+            subGroupCapacity: 5,
             controlCharts: null,
             visible: false,
             subGroup: null
@@ -35,7 +35,7 @@ class ControlChartPage extends Component {
     render() {
 
         let {lang} = this.props;
-        let {controlCharts,subGroup,visible,sampleVisible,sampleContent,SamplesSettingModal} = this.state;
+        let {controlCharts,subGroup,visible,sampleSettings,} = this.state;
         let dataSource = [];
         let sampleCount = '',value = '',subGroupCode = '';
         if(subGroup){
@@ -76,10 +76,7 @@ class ControlChartPage extends Component {
         return (
             <div className='v-points-chart'>
                 <div className='v-points-form'>
-                    <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                        {sampleContent}
-                    </Card>
+                    <SamplesSettingCard data={sampleSettings} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card title={lang.controlChartSet}>
                         <ControlChartSetBox onListeningForm={this.getChangeControlChartSetBoxValue.bind(this)}/>
                     </Card>
@@ -106,76 +103,41 @@ class ControlChartPage extends Component {
         )
     }
 
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('sampleSetting');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                sampleSettings: data
+            });
+        }
+    }
+
+    componentDidMount(){
+        let options = this.setRequestAgrs(this.props,this.state);
+        if(options){
+            this.getControlChartsData(options);
+        }
+    }
+
     componentWillUpdate(nextProps, nextState) {
-        let isUpdate = nextState.sampleSettings != this.state.sampleSettings ||
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId ||
             nextState.controlChartModes != this.state.controlChartModes ||
             nextProps.params.pointId != this.props.params.pointId;
-        if(!isUpdate){
-            return;
-        }
-        let {sampleSettings,controlChartModes,subGroupCapacity} = nextState;
-        const {pointId} = nextProps.params;
-        if(pointId && !isNaN(parseInt(pointId))){
-            let options = {
-                limit: sampleSettings.limit,
-                measuredAtFrom: sampleSettings.timeFrom || '',
-                measuredAtTo: sampleSettings.timeTo || '',
-                controlChartModes: controlChartModes,
-                subGroupCapacity: subGroupCapacity,
-                dimensionId: pointId
-            };
-            this.getControlChartsData(options);
-        }else{
-            let {lang} = nextProps;
-            message.error(lang.noPointSelect);
-        }
-    }
-
-    handleDisplaySampleModal(visible){
-        this.setState({
-            sampleVisible: visible
-        });
-    }
-
-    handleClick(){
-        this.setState({
-            sampleVisible: true,
-            SamplesSettingModal: createForm()(SamplesSettingModal)
-        });
-    }
-
-    getFormData(values){
-        let sampleContent = '';
-        if(values){
-            let timeFrom = this.formatTime(values.timeFrom,'-');
-            let timeTo = this.formatTime(values.timeTo,'-');
-            values.timeFrom = timeFrom;
-            values.timeTo = timeTo;
-            sampleContent = '最近'+ values.limit + '个样本' + ',测量时间从'+ timeFrom + '到' + timeTo;
-            if(!timeFrom || !timeTo){
-                sampleContent = '最近'+ values.limit + '个样本';
+        if(isUpdate){
+            let options = this.setRequestAgrs(nextProps, nextState);
+            if(options){
+                this.getControlChartsData(options);
             }
         }
-        this.setState({
-            sampleSettings: values,
-            sampleContent: sampleContent
-        });
     }
 
-    formatTime(time,symbol){
-        if(time) {
-            let year = time.getFullYear();
-            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
-            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
-            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
-            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
-            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
-            if(symbol){
-                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
-            }
-            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
-        }
-        return '';
+    getSamplesSettingFormData(values){
+        this.setState({
+            sampleSettings: values
+        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
     handleCancelModal(){
@@ -186,22 +148,31 @@ class ControlChartPage extends Component {
     }
 
     queryFeaturesList(){
-        let {sampleSettings,controlChartModes,subGroupCapacity} = this.state;
-        const {pointId} = this.props.params;
+        let options = this.setRequestAgrs(this.props,this.state);
+        if(options){
+            this.getControlChartsData(options);
+        }else{
+            const {lang} = this.props;
+            message.error(lang.noPointSelect);
+        }
+    }
+
+    setRequestAgrs(nowProps,nowState){
+        let {sampleSettings,controlChartModes,subGroupCapacity} = nowState;
+        const {pointId} = nowProps.params;
         if(pointId && !isNaN(parseInt(pointId))){
             let options = {
                 limit: sampleSettings.limit,
-                measuredAtFrom: sampleSettings.timeFrom || '',
-                measuredAtTo: sampleSettings.timeTo || '',
+                measuredAtFrom: sampleSettings.timeFrom,
+                measuredAtTo: sampleSettings.timeTo,
+                codes: sampleSettings.codes,
                 controlChartModes: controlChartModes,
                 subGroupCapacity: subGroupCapacity,
                 dimensionId: pointId
             };
-            this.getControlChartsData(options);
-        }else{
-            let {lang} = this.props;
-            message.error(lang.noPointSelect);
+            return options;
         }
+        return null;
     }
 
     getControlChartsData(options){

@@ -123,6 +123,11 @@ class SixSigmaChart extends Component {
                 x: "center",
                 data: legend
             },
+            grid: {
+                left: '1%',
+                right: '1%',
+                containLabel: true
+            },
             xAxis: {
                 type: 'category',
                 axisLabel:{

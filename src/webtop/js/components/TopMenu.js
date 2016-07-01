@@ -8,16 +8,9 @@ import {Menu} from 'antd';
 
 class TopMenu extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            current: ''
-        }
-    }
-
     render(){
-
-        let {lang,data} = this.props;
+        let {data} = this.props;
+        let current = this.menuCurrent();
         let menus = [];
         if(data){
             data.forEach(item => {
@@ -26,31 +19,23 @@ class TopMenu extends Component {
             });
         }
         return (
-            <Menu onClick={this.handleClick.bind(this)} selectedKeys={[this.state.current]} mode="horizontal">
+            <Menu selectedKeys={[current]} mode="horizontal">
                 {menus}
             </Menu>
         )
     }
 
-    componentWillMount(){
-        const {data,onMenuId} = this.props;
+    menuCurrent(){
+        const {current,data} = this.props;
+        let path = data[0].id;
         if(data){
-            this.setState({
-                current: data[0].id + ''
+            data.forEach(item => {
+                if(current && current.indexOf(item.id) !== -1){
+                    path = item.id;
+                }
             });
-            if(onMenuId){
-                onMenuId(data[0].id + '');
-            }
         }
-    }
-
-    handleClick(e){
-        this.setState({
-            current: e.key
-        });
-        if(this.props.onMenuId){
-            this.props.onMenuId(e.key);
-        }
+        return path;
     }
 }
 

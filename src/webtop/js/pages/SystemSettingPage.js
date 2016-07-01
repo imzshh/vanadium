@@ -77,66 +77,68 @@ class SystemSettingForm extends Component {
         });
 
         return (
-            <Form horizontal ref="form" method="POST" form={this.props.form} onSubmit={this._handlerFormSubmit.bind(this)}>
-                <div className="v-form-group">
-                    <div className="v-form-group-title">{lang.smtpSetting}</div>
-                    <div className="v-form-group-actions">
-                        <Button htmlType="button" onClick={this.emailNoTest.bind(this)}>{lang.test}</Button>
-                        <Modal title="测试邮箱收件人" visible={this.state.emailVisible}
-                               onOk={this.handleEmailAddrSendClick.bind(this)} onCancel={this.handleEmailCancel.bind(this)}>
-                            <Input  type="text" {...emailTest}/>
-                        </Modal>
+            <div className="v-only-form">
+                <Form horizontal ref="form" method="POST" form={this.props.form} onSubmit={this._handlerFormSubmit.bind(this)}>
+                    <div className="v-form-group">
+                        <div className="v-form-group-title">{lang.smtpSetting}</div>
+                        <div className="v-form-group-actions">
+                            <Button htmlType="button" onClick={this.emailNoTest.bind(this)}>{lang.test}</Button>
+                            <Modal title="测试邮箱收件人" visible={this.state.emailVisible}
+                                   onOk={this.handleEmailAddrSendClick.bind(this)} onCancel={this.handleEmailCancel.bind(this)}>
+                                <Input  type="text" {...emailTest}/>
+                            </Modal>
+                        </div>
                     </div>
-                </div>
-                <FormItem label={lang.smtpServer} {...formItemLayout}>
-                    <Input  {...smtpServerProps} type="text" />
-                </FormItem>
-                <FormItem label={lang.smtpPort} {...formItemLayout}>
-                    <Input {...smtpPortProps} type="text"/>
-                </FormItem>
-                <FormItem label={lang.smtpEnableSsl} {...formItemLayout}>
-                    <Switch  {...smtpEnableSslProps}/>
-                </FormItem>
-                <FormItem label={lang.smtpUserName} {...formItemLayout}>
-                    <Input  {...smtpUserNameProps} type="text"/>
-                </FormItem>
-                <FormItem label={lang.smtpPassword} {...formItemLayout}>
-                    <Input  {...smtpasswordProps} type="password"/>
-                </FormItem>
-                <FormItem label={lang.smtpEmail} {...formItemLayout}>
-                    <Input  {...smtpEmailProps} type="text"/>
-                </FormItem>
-                <FormItem label={lang.smtpDisplayName} {...formItemLayout}>
-                    <Input  {...smtpDisplayNameProps} type="text"/>
-                </FormItem>
+                    <FormItem label={lang.smtpServer} {...formItemLayout}>
+                        <Input  {...smtpServerProps} type="text" />
+                    </FormItem>
+                    <FormItem label={lang.smtpPort} {...formItemLayout}>
+                        <Input {...smtpPortProps} type="text"/>
+                    </FormItem>
+                    <FormItem label={lang.smtpEnableSsl} {...formItemLayout}>
+                        <Switch  {...smtpEnableSslProps}/>
+                    </FormItem>
+                    <FormItem label={lang.smtpUserName} {...formItemLayout}>
+                        <Input  {...smtpUserNameProps} type="text"/>
+                    </FormItem>
+                    <FormItem label={lang.smtpPassword} {...formItemLayout}>
+                        <Input  {...smtpasswordProps} type="password"/>
+                    </FormItem>
+                    <FormItem label={lang.smtpEmail} {...formItemLayout}>
+                        <Input  {...smtpEmailProps} type="text"/>
+                    </FormItem>
+                    <FormItem label={lang.smtpDisplayName} {...formItemLayout}>
+                        <Input  {...smtpDisplayNameProps} type="text"/>
+                    </FormItem>
 
-                <div className="v-form-group">
-                    <div className="v-form-group-title">{lang.smsSetting}</div>
-                    <div className="v-form-group-actions">
-                        <Button htmlType="button" onClick={this.mobileNoTest.bind(this)}>{lang.test}</Button>
-                        <Modal title="测试短信接收人手机号" visible={this.state.mesVisible}
-                               onOk={this.handleMobileNoSendClick.bind(this)} onCancel={this.handleMesCancel.bind(this)}>
-                            <Input  type="email" {...mesTest}/>
-                        </Modal>
+                    <div className="v-form-group">
+                        <div className="v-form-group-title">{lang.smsSetting}</div>
+                        <div className="v-form-group-actions">
+                            <Button htmlType="button" onClick={this.mobileNoTest.bind(this)}>{lang.test}</Button>
+                            <Modal title="测试短信接收人手机号" visible={this.state.mesVisible}
+                                   onOk={this.handleMobileNoSendClick.bind(this)} onCancel={this.handleMesCancel.bind(this)}>
+                                <Input  type="email" {...mesTest}/>
+                            </Modal>
+                        </div>
                     </div>
-                </div>
-                <FormItem label={lang.smsPort} {...formItemLayout}>
-                    <Input {...smsPortProps} type="text"/>
-                </FormItem>
-                <FormItem label={lang.smsBaudRate} {...formItemLayout}>
-                    <Input  {...smsBaudRateProps} type="text"/>
-                </FormItem>
+                    <FormItem label={lang.smsPort} {...formItemLayout}>
+                        <Input {...smsPortProps} type="text"/>
+                    </FormItem>
+                    <FormItem label={lang.smsBaudRate} {...formItemLayout}>
+                        <Input  {...smsBaudRateProps} type="text"/>
+                    </FormItem>
 
-                <div className="v-form-group">
-                    <div className="v-form-group-title">{lang.otherSetting}</div>
-                </div>
-                <FormItem label={lang.measurementFilesBackupLocation} {...formItemLayout}>
-                    <Input {...measurementFilesBackupLocationProps} type="text"/>
-                </FormItem>
-                <FormItem {...formActionLayout}>
-                    <Button type="primary" size="large" htmlType="submit">{lang.save}</Button>
-                </FormItem>
-            </Form>
+                    <div className="v-form-group">
+                        <div className="v-form-group-title">{lang.otherSetting}</div>
+                    </div>
+                    <FormItem label={lang.measurementFilesBackupLocation} {...formItemLayout}>
+                        <Input {...measurementFilesBackupLocationProps} type="text"/>
+                    </FormItem>
+                    <FormItem {...formActionLayout}>
+                        <Button type="primary" size="large" htmlType="submit">{lang.save}</Button>
+                    </FormItem>
+                </Form>
+            </div>
         )
     }
 

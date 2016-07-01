@@ -25,12 +25,14 @@ class CorrelationGrid extends Component {
                                 title: "测点名",
                                 dataIndex: 'name',
                                 key: 'name',
+                                width: 150
                             });
                         } else {
                             columns.push({
                                 title: '#' + i,
                                 dataIndex: '#' + i,
                                 key: '#' + i,
+                                width: 150
                             });
                         }
                     }
@@ -41,7 +43,12 @@ class CorrelationGrid extends Component {
                 j++;
             });
         }
-        return <div><Table columns={columns} dataSource={data} pagination={false}/></div>
+        const pagination = {
+            pageSize: 50,
+            total: data.length
+        };
+
+        return <Table columns={columns} dataSource={data} bodyStyle={{height:700}} size='middle' pagination={pagination} scroll={{x:200,y:200}}/>
     }
 
     shouldComponentUpdate(nextProps, nextState) {

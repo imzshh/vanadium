@@ -44,4 +44,35 @@ export function getBlackColor() {
     return 'black';
 }
 
+export function setLocalStorageItem(key,value){
+    localStorage.setItem(key,value);
+}
+
+export function getLocalStorageItem(key,value){
+    if(value){
+        return localStorage.getItem(key,value);
+    }else{
+        return localStorage.getItem(key);
+    }
+}
+
+export function removeLocalStorageItem(key){
+    localStorage.removeItem(key);
+}
+
+export function clearLocalStorage(){
+    localStorage.clear();
+}
+
+export function jsonParse(value){
+    try{
+        value = JSON.parse(value);
+    }catch(err){
+        console.error(err);
+        value = null;
+    }finally{
+        return value;
+    }
+}
+
 export const apiPath = "/api/v1";

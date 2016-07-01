@@ -39,9 +39,8 @@ class MonitoringLevelManagementPage extends Component {
             });
         }
         return (
-            <div>
-                <div className="v-breadcrumb-bar">{lang.menuItemMonitoringLevelManagement}</div>
-                <div className="v-toolbar">
+            <div className="v-setting-page">
+                <div className="v-setting-tools">
                     <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
@@ -54,7 +53,7 @@ class MonitoringLevelManagementPage extends Component {
                         </Form>
                     </Modal>
                 </div>
-                <div style={{width:300}}>
+                <div className='v-table'>
                     <Table onRowClick={this.handleSelected.bind(this)} dataSource={monitoringLevels} columns={columns} size='middle' pagination={false} bordered></Table>
                 </div>
             </div>

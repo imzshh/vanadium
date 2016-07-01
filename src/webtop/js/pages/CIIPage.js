@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import CiiChart from '../components/CiiChart';
 import * as ciiApi from  '../apis/ciiApi';
 import ExportAction from '../actions/exportActions';
@@ -29,6 +30,8 @@ import {
     Modal,
 } from 'antd';
 const RadioGroup = Radio.Group;
+const FormItem = Form.Item;
+
 function getUserSettingValue(userSettings, settingName, defaultValue) {
     const setting = userSettings.getById(settingName);
     if (!setting) {
@@ -43,6 +46,20 @@ function getUserSettingValue(userSettings, settingName, defaultValue) {
 }
 
 class CIIPage extends Component {
+
+    constructor() {
+        super();
+        this.state = {
+            measuredAtFrom: undefined,
+            measuredAtTo: undefined,
+            period: 1,
+            ciiData: null,
+            paretoData: null,
+            targetLineValue: 3,
+            targetLineVisible: false,
+        };
+    }
+
     render() {
         const {lang, userSettings} = this.props;
         let paretoSetting = {
@@ -53,12 +70,15 @@ class CIIPage extends Component {
             displayline: getUserSettingValue(userSettings, "displayline", 5),
             specline: getUserSettingValue(userSettings, "specline", 0),
         };
+        const formItemLayout = {
+            labelCol: { span: 6 },
+            wrapperCol: { span: 15,offset: 1}
+        };
         return <div className='v-chart-container'>
             <div className='v-left-form'>
                 <Card title={lang.reportType}>
                     <div className='v-form-center'>
-                        <RadioGroup defaultValue={this.state.period} value={this.state.period}
-                                    onChange={this.handleRadioChanged.bind(this)}>
+                        <RadioGroup value={this.state.period} onChange={this.handleRadioChanged.bind(this)}>
                             <Radio key="a" value={1}>{lang.hourly}</Radio>
                             <Radio key="b" value={2}>{lang.daily}</Radio>
                             <Radio key="c" value={3}>{lang.weekly}</Radio>
@@ -67,14 +87,18 @@ class CIIPage extends Component {
                     </div>
                 </Card>
                 <Card title={lang.timeScope}>
-                    <div className='v-form-center'>
-                        {lang.startTime}:<DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
-                                                   onChange={this.handleTimeFromChanged.bind(this)}
-                                                   defaultValue={this.state.measuredAtFrom}/><br/>
-                       {lang.endTime}:<DatePicker showTime format='yyyy/MM/dd HH:mm:ss' style={{ marginTop: 5 }}
+                    <Form horizontal>
+                        <FormItem label={lang.startTime} {...formItemLayout}>
+                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
+                                        onChange={this.handleTimeFromChanged.bind(this)}
+                                        value={this.state.measuredAtFrom}/>
+                        </FormItem>
+                        <FormItem label={lang.endTime} {...formItemLayout}>
+                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
                                         onChange={this.handleTimeToChanged.bind(this)}
-                                        defaultValue={this.state.measuredAtTo}/>
-                    </div>
+                                        value={this.state.measuredAtTo}/>
+                        </FormItem>
+                    </Form>
                 </Card>
                 <div className='v-btn'>
                     <Button type="primary" onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
@@ -101,6 +125,29 @@ class CIIPage extends Component {
         </div>
     }
 
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('ciiPage');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                period: data.period,
+                measuredAtFrom: data.measuredAtFrom,
+                measuredAtTo: data.measuredAtTo
+            });
+        }
+    }
+
+    componentDidMount(){
+        this.handleQueryCii();
+    }
+
+    componentWillUpdate(nextProps,nextState){
+        if(nextProps.params.partId != this.props.params.partId){
+            let {partId} = nextProps.params;
+            this.handleQueryCiiData(partId);
+        }
+    }
+
     getClickedStatisticBeginTime(beginTime) {
         let {partId} = this.props.params;
         let options = {partId: partId, period: this.state.period, beginTime: beginTime};
@@ -108,7 +155,6 @@ class CIIPage extends Component {
             this.setState({paretoData: {dataPointList: body.paretoData, baseLineValue: 0}});
         });
     }
-
 
     onTargetLineValueChanged(value) {
         this.setState({
@@ -141,30 +187,38 @@ class CIIPage extends Component {
     }
 
     handleRadioChanged(e) {
+        const {measuredAtFrom,measuredAtTo} = this.state;
         this.setState({period: e.target.value}, ()=> {
             this.handleQueryCii();
         });
-    }
-
-    handleTimeFromChanged(value) {
-        this.setState({measuredAtFrom: value});
-    }
-
-    handleTimeToChanged(value) {
-        this.setState({measuredAtTo: value});
-    }
-
-    constructor() {
-        super();
-        this.state = {
-            measuredAtFrom: null,
-            measuredAtTo: null,
-            period: 1,
-            ciiData: null,
-            paretoData: null,
-            targetLineValue: 3,
-            targetLineVisible: false,
+        let data = {
+            period: e.target.value,
+            measuredAtFrom: measuredAtFrom,
+            measuredAtTo: measuredAtTo
         };
+        webtop.setLocalStorageItem('ciiPage',JSON.stringify(data));
+    }
+
+    handleTimeFromChanged(value,dateStr) {
+        const {period,measuredAtTo} = this.state;
+        this.setState({measuredAtFrom: dateStr});
+        let data = {
+            period: period,
+            measuredAtFrom: dateStr,
+            measuredAtTo: measuredAtTo
+        };
+        webtop.setLocalStorageItem('ciiPage',JSON.stringify(data));
+    }
+
+    handleTimeToChanged(value,dateStr) {
+        const {period,measuredAtFrom} = this.state;
+        this.setState({measuredAtTo: dateStr});
+        let data = {
+            period: period,
+            measuredAtFrom: measuredAtFrom,
+            measuredAtTo: dateStr
+        };
+        webtop.setLocalStorageItem('ciiPage',JSON.stringify(data));
     }
 
     handleQueryCii() {
@@ -187,11 +241,11 @@ class CIIPage extends Component {
     _handleQuery(modelId) {
         let options = {period: this.state.period, partId: modelId};
         if (this.state.measuredAtFrom) {
-            options.measuredAtFrom = this.state.measuredAtFrom.toDateString();
+            options.measuredAtFrom = this.state.measuredAtFrom;
         }
 
         if (this.state.measuredAtTo) {
-            options.measuredAtTo = this.state.measuredAtTo.toDateString();
+            options.measuredAtTo = this.state.measuredAtTo;
         }
         return options;
     }

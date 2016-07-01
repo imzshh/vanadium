@@ -15,7 +15,8 @@ class QualificationRateReportChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        const {qualificationRate, showType, isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected} =this.props;
+        const {qualificationRate,showType} =this.props;
+        const {isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected} =this.props.data;
         if (!qualificationRate) {
             return;
         }
@@ -28,7 +29,8 @@ class QualificationRateReportChart extends Component {
             message.error(errorMessage);
             return;
         }
-        let xAxis = [], yAxisTrend = [], yAxisSpec = [], yAxisReject = [], yAxisOutofReject = [], yAxisUndetermined = [], legend = [];
+        let xAxis = [], yAxisTrend = [], yAxisSpec = [], yAxisReject = [], yAxisOutofReject = [], yAxisUndetermined = [],
+            yMinValue = null, yMaxValue = null, legend = [];
         if (qualificationRateReportBySample) {
             qualificationRateReportBySample.forEach(rate=> {
                 let trendValue = 0, specValue = 0, rejectValue = 0, outOfRejectValue = 0, undeterminedValue = 0, total = 0;
@@ -69,6 +71,8 @@ class QualificationRateReportChart extends Component {
                     yAxisOutofReject.push(outOfRejectValue);
                     yAxisUndetermined.push(undeterminedValue);
                 } else {
+                    yMinValue = 0;
+                    yMaxValue = 100;
                     total = (trendValue + rejectValue + specValue + undeterminedValue + outOfRejectValue);
                     yAxisTrend.push({
                         value: (trendValue * 100 / total).toFixed(2)
@@ -129,6 +133,8 @@ class QualificationRateReportChart extends Component {
                     yAxisOutofReject.push(outOfRejectValue);
                     yAxisUndetermined.push(undeterminedValue);
                 } else {
+                    yMinValue = 0;
+                    yMaxValue = 100;
                     total = (trendValue + rejectValue + specValue + undeterminedValue + outOfRejectValue);
                     yAxisTrend.push({
                         value: (trendValue * 100 / total).toFixed(2)
@@ -189,6 +195,8 @@ class QualificationRateReportChart extends Component {
                     yAxisOutofReject.push(outOfRejectValue);
                     yAxisUndetermined.push(undeterminedValue);
                 } else {
+                    yMinValue = 0;
+                    yMaxValue = 100;
                     total = (trendValue + rejectValue + specValue + undeterminedValue + outOfRejectValue);
                     yAxisTrend.push({
                         value: (trendValue * 100 / total).toFixed(2)
@@ -218,11 +226,10 @@ class QualificationRateReportChart extends Component {
             },
             legend: {
                 data: legend,
-                orient: 'vertical',
-                left: 'right',
+                orient: 'horizontal',
+                left: 'center',
             },
             grid: {
-                top: '1%',
                 left: '1%',
                 right: '1%',
                 bottom: '1%',
@@ -239,6 +246,8 @@ class QualificationRateReportChart extends Component {
                 {
                     type: 'value',
                     boundaryGap: ['5%', '5%'],
+                    min: yMinValue,
+                    max: yMaxValue
                 }
             ],
             series: [

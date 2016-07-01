@@ -3,33 +3,36 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Button,Row,Col,Card,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
 import {listQueryMeasuredValuesResult} from '../apis/dataExportingApi';
-import SamplesSettingModal from '../components/SamplesSettingModal';
+import SamplesSettingCard from '../components/SamplesSettingCard';
 import PointsSelect from '../components/PointsSelect';
 
-const createForm = Form.create;
 const FormItem = Form.Item;
 
 class DataExportingPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            SamplesSettingModal: createForm()(SamplesSettingModal),
-            sampleFormData:null,
+            sampleFormData:{
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
             samples: [],
             points: [],
             dimensionId: '',
             sampleVisible: false,
-            measuredValues: [],
-            sampleContent: ''
+            measuredValues: []
         }
     }
 
     render(){
         let {lang} = this.props;
         const {partId,regionId} = this.props.params;
-        let {samples,points,measuredValues,sampleVisible,sampleContent,SamplesSettingModal,dimensionId} = this.state;
+        let {samples,points,measuredValues,sampleFormData,dimensionId} = this.state;
 
         let columns = [];
         if(samples&&samples.length){
@@ -86,10 +89,7 @@ class DataExportingPage extends Component {
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form'>
-                    <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                        {sampleContent}
-                    </Card>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card>
                         {lang.monitoring}：
                         <PointsSelect partId={partId} regionId={regionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
@@ -100,27 +100,32 @@ class DataExportingPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Table dataSource={dataSource} scroll={{x:300,y:true}} useFixedHeader={true} pagination={pagination} size='middle' columns={columns} bordered/>
+                    <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={{height:700}}  pagination={pagination} size='middle' columns={columns}/>
                 </div>
             </div>
         )
     }
 
-    componentWillMount() {
-        this.handleQuery();
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('sampleSetting');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                sampleFormData: data
+            });
+        }
     }
 
-    handleDisplaySampleModal(visible){
-        this.setState({
-            sampleVisible: visible
-        });
+    componentDidMount(){
+        this.getDataExportingData(this.props);
     }
 
-    handleClick(){
-        this.setState({
-            sampleVisible: true,
-            SamplesSettingModal: createForm()(SamplesSettingModal)
-        });
+    componentWillUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId;
+        if(isUpdate){
+            this.getDataExportingData(nextProps);
+        }
     }
 
     getDimensionId(value){
@@ -129,10 +134,21 @@ class DataExportingPage extends Component {
         });
     }
 
+    getSamplesSettingFormData(values){
+        this.setState({
+            sampleFormData: values
+        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+    }
+
     handleQuery(){
+        this.getDataExportingData(this.props);
+    }
+
+    getDataExportingData(nowProps){
         const {sampleFormData} = this.state;
-        const {partId} = this.props.params;
-        if(partId && !isNaN(parseInt(partId)) && sampleFormData){
+        const {partId} = nowProps.params;
+        if(partId && !isNaN(parseInt(partId))){
             let options = {
                 measuredAtFrom: sampleFormData.timeFrom,
                 measuredAtTo: sampleFormData.timeTo,
@@ -148,43 +164,12 @@ class DataExportingPage extends Component {
                     measuredValues: result.measuredValues
                 });
             }).catch(err => {
-                this.props.setError(err);
+                nowProps.setError(err);
             });
+        }else{
+            const {lang} = this.props;
+            message.error(lang.noSelectedpart);
         }
-    }
-
-    getFormData(values){
-        let sampleContent = '';
-        if(values){
-            let timeFrom = this.formatTime(values.timeFrom,'-');
-            let timeTo = this.formatTime(values.timeTo,'-');
-            values.timeFrom = timeFrom;
-            values.timeTo = timeTo;
-            sampleContent = '最近'+ values.limit + '个样本' + ',测量时间从'+ timeFrom + '到' + timeTo;
-            if(!timeFrom || !timeTo){
-                sampleContent = '最近'+ values.limit + '个样本';
-            }
-        }
-        this.setState({
-            sampleFormData: values,
-            sampleContent: sampleContent
-        });
-    }
-
-    formatTime(time,symbol){
-        if(time) {
-            let year = time.getFullYear();
-            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
-            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
-            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
-            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
-            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
-            if(symbol){
-                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
-            }
-            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
-        }
-        return '';
     }
 }
 

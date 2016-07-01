@@ -3,16 +3,14 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-
+import * as webtop from '../utilities/webtopUtility';
 import HistogramChart from '../components/HistogramChart';
-import SamplesSettingModal from  '../components/SamplesSettingModal';
+import SamplesSettingCard from  '../components/SamplesSettingCard';
 
 import * as histogramApi from  '../apis/histogramApi';
 import ExportAction from '../actions/exportActions';
 
-import {Card,Form,Button,message} from 'antd';
-
-const createForm = Form.create;
+import {Card,Button,message} from 'antd';
 
 class HistogramPage extends Component {
 
@@ -20,23 +18,22 @@ class HistogramPage extends Component {
         super();
         this.state = {
             histogramData:null,
-            sampleFormData: null,
-            sampleVisible: false,
-            SamplesSettingModal: createForm()(SamplesSettingModal),
-            sampleContent:''
+            sampleFormData: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            }
         };
     }
 
     render() {
         const {lang} = this.props;
-        const {sampleContent,sampleVisible,histogramData,SamplesSettingModal} = this.state;
+        const {sampleFormData,histogramData} = this.state;
         return (
             <div className='v-points-chart'>
                 <div className='v-points-form'>
-                    <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                        {sampleContent}
-                    </Card>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className='v-btn'>
                         <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
@@ -51,83 +48,81 @@ class HistogramPage extends Component {
         )
     }
 
-    handleClick(){
-        this.setState({
-            sampleVisible: true,
-            SamplesSettingModal: createForm()(SamplesSettingModal)
-        });
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('sampleSetting');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                sampleFormData: data
+            });
+        }
     }
 
-    getFormData(values){
-        let sampleContent = '';
-        if(values){
-            let timeFrom = this.formatTime(values.timeFrom,'-');
-            let timeTo = this.formatTime(values.timeTo,'-');
-            values.timeFrom = timeFrom;
-            values.timeTo = timeTo;
-            sampleContent = '最近'+ values.limit + '个样本' + ',测量时间从'+ timeFrom + '到' + timeTo;
-            if(!timeFrom || !timeTo){
-                sampleContent = '最近'+ values.limit + '个样本';
-            }
+    componentDidMount(){
+        let options = this.setRequestAgrs(this.props);
+        if(options){
+            this.getHistogramData(options);
         }
-        this.setState({
-            sampleFormData: values,
-            sampleContent: sampleContent
-        });
     }
 
-    formatTime(time,symbol){
-        if(time) {
-            let year = time.getFullYear();
-            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
-            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
-            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
-            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
-            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
-            if(symbol){
-                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
+    componentWillUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+                nextProps.params.regionId != this.props.params.regionId ||
+                nextProps.params.pointId != this.props.params.pointId;
+        if(isUpdate){
+            let options = this.setRequestAgrs(nextProps);
+            if(options){
+                this.getHistogramData(options);
             }
-            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
         }
-        return '';
     }
 
     handleExportPdf() {
-        const {pointId} = this.props.params;
-        if(!pointId || isNaN(parseInt(pointId))){
+        let options = this.setRequestAgrs(this.props);
+        if(options){
+            ExportAction('histogramReport', options);
+        }else{
             const {lang} = this.props;
-            this.props.setError(lang.noPointSelect);
-            return;
+            message.error(lang.noPointSelect);
         }
-        const {sampleFormData} = this.state;
-        let options = sampleFormData;
-        options.dimensionId = pointId;
-        ExportAction('histogramReport', options);
     }
 
     handleQuery() {
-        const {pointId} = this.props.params;
+        let options = this.setRequestAgrs(this.props);
+        if(options){
+            this.getHistogramData(options);
+        }else{
+            const {lang} = this.props;
+            message.error(lang.noPointSelect);
+        }
+    }
+
+    getHistogramData(options){
+        histogramApi.getHistogramData(options).then(({response, body}) => {
+            this.setState({
+                histogramData: body.values
+            });
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    setRequestAgrs(nowProps){
+        const {pointId} = nowProps.params;
         if(pointId && !isNaN(parseInt(pointId))){
             const {sampleFormData} = this.state;
             let options = sampleFormData;
             options.dimensionId = pointId;
-            histogramApi.getHistogramData(options).then(({response, body}) => {
-                this.setState({
-                    histogramData: body.values
-                });
-            }).catch(err => {
-                this.props.setError(err);
-            });
-        }else{
-            const {lang} = this.props;
-            this.props.setError(lang.noPointSelect);
+            return options;
         }
+        return null;
     }
 
-    handleDisplaySampleModal(visible){
+    getSamplesSettingFormData(values){
         this.setState({
-            sampleVisible: visible
+            sampleFormData: values
         });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 }
 

@@ -144,38 +144,36 @@ class UserManagementPage extends Component {
         });
 
         return (
-            <Row>
-                <Col span='4' offset='6'>
-                    <div className="v-toolbar">
-                        <Button type="primary" onClick={this.handlerAddClick.bind(this)}>{lang.add}</Button>
-                        <Button onClick={this.handlerResetPwdClick.bind(this)}>{lang.changePassword}</Button>
-                        <Button onClick={this.handlerDelClick.bind(this)}>{lang.delete}</Button>
-                        <Modal title={lang.setPassword} visible={this.state.setPwdVisible}
-                               onOk={this.handlerResetPwdSureClick.bind(this)} onCancel={this.handlerResetPwdCancel.bind(this)}>
-                            <Row type="flex" justify="center">
-                                <Col span='4'>{lang.newPassword}</Col>
-                                <Col span='12'><Input type="password" value={this.state.newPassword} onChange={this.handlerChangeNewPwd.bind(this)}/></Col>
-                            </Row>
-                            <Row type="flex" justify="center" style={{marginTop:'0.5em'}}>
-                                <Col span='4'>{lang.confirmPassword}</Col>
-                                <Col span='12'><Input type="password" value={this.state.rePassword} onChange={this.handlerChangeRePwd.bind(this)}/></Col>
-                            </Row>
-                        </Modal>
-                        <Modal title={lang.confirm} visible={this.state.delVisible}
-                               onOk={this.handlerDelSureClick.bind(this)} onCancel={this.handleDelCancel.bind(this)}>
-                            <p>{lang.confirmDelUser}</p>
-                        </Modal>
-                    </div>
+            <div className="v-setting-page">
+                <div className="v-setting-tools">
+                    <Button type="primary" onClick={this.handlerAddClick.bind(this)}>{lang.add}</Button>
+                    <Button onClick={this.handlerResetPwdClick.bind(this)}>{lang.changePassword}</Button>
+                    <Button onClick={this.handlerDelClick.bind(this)}>{lang.delete}</Button>
+                    <Modal title={lang.setPassword} visible={this.state.setPwdVisible}
+                           onOk={this.handlerResetPwdSureClick.bind(this)} onCancel={this.handlerResetPwdCancel.bind(this)}>
+                        <Row type="flex" justify="center">
+                            <Col span='4'>{lang.newPassword}</Col>
+                            <Col span='12'><Input type="password" value={this.state.newPassword} onChange={this.handlerChangeNewPwd.bind(this)}/></Col>
+                        </Row>
+                        <Row type="flex" justify="center" style={{marginTop:'0.5em'}}>
+                            <Col span='4'>{lang.confirmPassword}</Col>
+                            <Col span='12'><Input type="password" value={this.state.rePassword} onChange={this.handlerChangeRePwd.bind(this)}/></Col>
+                        </Row>
+                    </Modal>
+                    <Modal title={lang.confirm} visible={this.state.delVisible}
+                           onOk={this.handlerDelSureClick.bind(this)} onCancel={this.handleDelCancel.bind(this)}>
+                        <p>{lang.confirmDelUser}</p>
+                    </Modal>
+                </div>
+                <div className="v-setting-left-nav">
                     <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
                         {loopMenu(users)}
                     </Menu>
-                </Col>
-                <Col span='8'>
-                    <div className="v-form-container-sm">
-                        <UserForm lang={lang} data={userData} departments={departments} onSubmitData={this.handleUserFormSubmitData.bind(this)} />
-                    </div>
-                </Col>
-            </Row>
+                </div>
+                <div className="v-setting-right-form v-form-container-sm">
+                    <UserForm lang={lang} data={userData} departments={departments} onSubmitData={this.handleUserFormSubmitData.bind(this)} />
+                </div>
+            </div>
         )
     }
 

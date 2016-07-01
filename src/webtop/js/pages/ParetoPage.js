@@ -3,18 +3,20 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import ParetoChart from '../components/ParetoChart';
-import  QueryForm from  '../components/SampleQueryForm';
-import * as userSettingApi from '../apis/userSettingApi';
+import * as webtop from '../utilities/webtopUtility';
 import * as typeUtility from '../utilities/typeUtility';
+import ParetoChart from '../components/ParetoChart';
 import ParetoSettingModal from '../components/ParetoSettingModal';
+import  SamplesSettingCard from  '../components/SamplesSettingCard';
+import  SortTypeSettingCard from  '../components/SortTypeSettingCard';
+import  StatisticTypeSettingCard from  '../components/StatisticTypeSettingCard';
 import ExportAction from '../actions/exportActions';
 import * as ParetoApi from '../apis/paretoApi';
 
 import {
     Row,
     Col,
-    Collapse,
+    Card,
     Form,
     Input,
     DatePicker,
@@ -30,7 +32,6 @@ import {
     Modal,
 } from 'antd';
 
-const Panel = Collapse.Panel;
 const RadioGroup = Radio.Group;
 
 function getUserSettingValue(userSettings, settingName, defaultValue) {
@@ -47,14 +48,30 @@ function getUserSettingValue(userSettings, settingName, defaultValue) {
 }
 
 class ParetoPage extends Component {
+
+    constructor() {
+        super();
+        this.state = {
+            visible: false,
+            sampleFormData: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
+            chartType: 'Average',
+            orderByDesc: true,
+            paretoData: null
+        };
+    }
+
     render() {
         const {lang, userSettings} = this.props;
-        const radioStyle = {
-            display: 'block',
-            height: '30px',
-            lineHeight: '30px',
+        const {sampleFormData, chartType,orderByDesc} = this.state;
+        let data = {
+            chartType: chartType,
+            orderByDesc: orderByDesc
         };
-
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
@@ -64,152 +81,149 @@ class ParetoPage extends Component {
             specline: getUserSettingValue(userSettings, "specline", 0),
         };
 
-        return <div>
-            <Row>
-                <Col span="6">
-                    <Collapse defaultActiveKey={['1','2','3','4']}>
-                        <Panel header={lang.showFormatter} key='1'>
-                            <QueryForm lang={lang} handleDataQuery={this.handleQuery.bind(this)}></QueryForm>
-                        </Panel>
-                        <Panel header={lang.statisticType} key='2'>
-                            <RadioGroup value={this.state.chartType} onChange={this.handleChartTypeChanged.bind(this)}>
-                                <Radio style={radioStyle} key="average" value='Average'>{lang.average}</Radio>
-                                <Radio style={radioStyle} key="range" value='Range'>{lang.range}</Radio>
-                                <Radio style={radioStyle} key="sigma" value='Sigma'>{lang.sigma}</Radio>
-                                <Radio style={radioStyle} key="6sigma" value='SixSigma'>{lang.sixSigma}</Radio>
-                                <Radio style={radioStyle} key="cp" value='CP'>{lang.cpValue}</Radio>
-                                <Radio style={radioStyle} key="pp" value='PP'>{lang.ppValue}</Radio>
-                                <Radio style={radioStyle} key="cpk" value='CPK'>{lang.cpkValue}</Radio>
-                                <Radio style={radioStyle} key="ppk" value='PPK'>{lang.ppkValue}</Radio>
-                                <Radio style={radioStyle} key="spec" value='SPEC'>{lang.percentageOfPass}</Radio>
-                            </RadioGroup>
-                        </Panel>
-                        <Panel header={lang.sortType} key='3'>
-                            <RadioGroup value={this.state.orderByDesc} onChange={this.handleOrderChanged.bind(this)}>
-                                <Radio key="asc" value={true}>{lang.asc}</Radio>
-                                <Radio key="desc" value={false}>{lang.desc}</Radio>
-                            </RadioGroup>
-                        </Panel>
-                        <Panel header={lang.others} key='4'>
-                            <Button type="primary" style={{ width: 150 }}
-                                    onClick={this.handleShowModal.bind(this)}>{lang.set}</Button>
-                            <Button type="primary" style={{ width: 150 }}
-                                    onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
-                        </Panel>
-                    </Collapse>
-                </Col>
-                <Col span="18">
-                    <ParetoChart paretoData={this.state.paretoData} chartType={this.state.chartType}
-                                 paretoSetting={paretoSetting} lang={lang}
-                                 orderByDesc={this.state.orderByDesc}></ParetoChart>
-                </Col>
-            </Row>
+        return <div className='v-chart-container'>
+                <div className='v-left-form'>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <StatisticTypeSettingCard data={data} onChange={this.getStatisticTypeValue.bind(this)}></StatisticTypeSettingCard>
+                    <SortTypeSettingCard data={data} onChange={this.getSortTypeValue.bind(this)}></SortTypeSettingCard>
+                    <div className='v-btn'>
+                        <Button type="primary" onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
+                        <Button onClick={this.handleShowModal.bind(this)}>{lang.set}</Button>
+                        <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
+                    </div>
+                </div>
+                <div className='v-right-chart'>
+                    <Card>
+                        <ParetoChart paretoData={this.state.paretoData} chartType={data.chartType}
+                                     paretoSetting={paretoSetting} lang={lang}
+                                     orderByDesc={data.orderByDesc}></ParetoChart>
+                    </Card>
+                </div>
             <ParetoSettingModal paretoSettingModalVisible={this.state.visible}
                                 paretoSetting={paretoSetting} lang={lang}
                                 handleShowModal={this.handleShowModal.bind(this)}></ParetoSettingModal>
         </div>
     }
 
-    componentWillReceiveProps(nextProps) {
-        if (nextProps.appState != this.props.appState) {
-            this.handleQueryParetoData(nextProps);
+    componentWillMount(){
+        let sampleFormData = webtop.getLocalStorageItem('sampleSetting');
+        let data = webtop.getLocalStorageItem('paretoPage');
+        if(sampleFormData){
+            sampleFormData = webtop.jsonParse(sampleFormData);
+            this.setState({
+                sampleFormData: sampleFormData
+            });
         }
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                chartType: data.chartType,
+                orderByDesc: data.orderByDesc
+            });
+        }
+    }
+
+    componentDidMount(){
+        let options = this.setRequestAgrs(this.props,this.state);
+        if(options){
+            this.getParetoData(options);
+        }
+    }
+
+    componentWillUpdate(nextProps,nextStates) {
+        let isUpdate = nextProps.userSettings != this.props.userSettings ||
+                nextProps.params.partId != this.props.params.partId ||
+                nextStates.chartType != this.state.chartType ||
+                nextStates.orderByDesc != this.state.orderByDesc;
+        if(isUpdate){
+            let options = this.setRequestAgrs(nextProps,nextStates);
+            if(options){
+                this.getParetoData(options);
+            }
+        }
+    }
+
+    getSamplesSettingFormData(values){
+        this.setState({
+            sampleFormData: values
+        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
     handleShowModal() {
-        if (this.state.visible == false) {
-            this.setState({
-                visible: true
-            });
-        } else {
-            this.setState({
-                visible: false
-            });
-        }
+        this.setState({
+            visible: !this.state.visible
+        });
     }
 
     handleExportPdf() {
-        const {partCatalogCurrentNode} = this.props.appState;
-        const {regions, appState, userSettings, lang} =this.props;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            message.error(lang.selectLeftNode);
-            return;
+        let options = this.setRequestAgrs(this.props,this.state);
+        if(options){
+            ExportAction('paretoReport', options);
         }
-        let options = this._handleQueryOption(regions, appState, userSettings, partCatalogCurrentNode);
-        ExportAction('paretoReport', options);
     }
 
-    handleChartTypeChanged(e) {
-        this.setState({chartType: e.target.value}, () => {
-            this.handleQueryParetoData(this.props);
-        });
-    }
-
-    handleOrderChanged(e) {
-        this.setState({orderByDesc: e.target.value}, () => {
-            this.handleQueryParetoData(this.props);
-        });
-    }
-
-    handleQuery(measuredAtFrom, measuredAtTo, limit, codes) {
+    getStatisticTypeValue(e) {
+        const {orderByDesc} = this.state;
         this.setState({
-            measuredAtFrom: measuredAtFrom,
-            measuredAtTo: measuredAtTo,
-            limit: limit,
-            codes: codes,
-        }, () => {
-            this.handleQueryParetoData(this.props);
+            chartType: e.target.value
+        });
+        let data = {
+            chartType: e.target.value,
+            orderByDesc: orderByDesc
+        };
+        webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
+    }
+
+    getSortTypeValue(e) {
+        const {chartType} = this.state;
+        this.setState({
+            orderByDesc: e.target.value
+        });
+        let data = {
+            chartType: chartType,
+            orderByDesc: e.target.value
+        };
+        webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
+    }
+
+    handleQueryParetoData() {
+        let options = this.setRequestAgrs(this.props,this.state);
+        if(options){
+            this.getParetoData(options);
+        }
+    }
+
+    getParetoData(options){
+        ParetoApi.getParetoData(options).then(({response, body}) => {
+            this.setState({
+                paretoData: {
+                    paretoChartData: body.paretoChartData,
+                    totalCount: body.totalCount
+                }
+            });
         });
     }
 
-    constructor() {
-        super();
-        this.state = {
-            chartType: 'Average',
-            visible: false,
-            orderByDesc: true,
-            measuredAtFrom: null,
-            measuredAtTo: null,
-            limit: 50,
-            codes: '',
-            paretoData: null,
-        };
-    }
-
-    handleQueryParetoData(props) {
-        const {partCatalogCurrentNode} = props.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+    setRequestAgrs(nowProps,nowState) {
+        const {partId} = nowProps.params;
+        const {userSettings,lang} = nowProps;
+        if(!partId || isNaN(parseInt(partId))){
+            message.error(lang.noSelectedpart);
             return;
         }
-
-        const {regions, appState, userSettings} = props;
-        let options = this._handleQueryOption(regions, appState, userSettings, partCatalogCurrentNode);
-        let paretoData = ParetoApi.getParetoData(options).then(({response, body}) => {
-            this.setState({paretoData: {paretoChartData: body.paretoChartData, totalCount: body.totalCount}});
-        });
-    }
-
-    _handleQueryOption(regions, appState, userSettings, partCatalogCurrentNode) {
+        const {sampleFormData} = this.state;
+        const {chartType,orderByDesc} = nowState;
         let options = {
-            limit: this.state.limit,
-            orderByDesc: this.state.orderByDesc,
-            calcModel: this.state.chartType
+            measuredAtFrom: sampleFormData.timeFrom,
+            measuredAtTo: sampleFormData.timeTo,
+            codes: sampleFormData.codes,
+            limit: sampleFormData.limit,
+            orderByDesc: orderByDesc,
+            calcModel: chartType,
+            modelId: partId
         };
-        if (this.state.measuredAtFrom) {
-            options.measuredAtFrom = this.state.measuredAtFrom.toDateString();
-        }
 
-        if (this.state.measuredAtTo) {
-            options.measuredAtTo = this.state.measuredAtTo.toDateString();
-        }
-
-        if (partCatalogCurrentNode.type == 'part') {
-            options.modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            options.regionId = partCatalogCurrentNode.id;
-            let region = regions.getById(options.regionId);
-            options.modelId = region.get('modelId');
-        }
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),

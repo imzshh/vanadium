@@ -8,6 +8,14 @@ import {Cascader} from 'antd';
 
 class PartsSwitch extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            modelId: ''
+        };
+        this.partIdNodes = [];
+    }
+
     render(){
         const {groups,shopId,partId,regionId} = this.props;
         let nodes = [];
@@ -28,7 +36,6 @@ class PartsSwitch extends Component {
         loop(groups);
 
         let defaultValue = this.settingDefalutValue(nodes,partId,regionId);
-
         return(
             <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
         )
@@ -38,6 +45,17 @@ class PartsSwitch extends Component {
         const {groups, listGroupsRequest} = this.props;
         if (!groups.count()) {
             listGroupsRequest();
+        }
+    }
+
+    componentDidUpdate(nextProps){
+        const {partId} = nextProps;
+        if(!partId || isNaN(parseInt(partId))){
+            if(this.partIdNodes.length){
+                if(nextProps.onGetPartId){
+                    nextProps.onGetPartId(this.partIdNodes[0]);
+                }
+            }
         }
     }
 
@@ -88,6 +106,9 @@ class PartsSwitch extends Component {
                 label: item.get('code'),
                 value: type + '-' + item.get('id')
             };
+            if(type == 'part' && !this.partIdNodes.length){
+                this.partIdNodes.push(item.get('id'));
+            }
             if(subGroups){
                 let children = this.getShopsChildrens(subGroups);
                 if(children.length){
@@ -99,7 +120,7 @@ class PartsSwitch extends Component {
         return list;
     }
 
-    handleChange(value,options){
+    handleChange(value){
         let regionId = '';
         if(value){
             value.forEach(item => {

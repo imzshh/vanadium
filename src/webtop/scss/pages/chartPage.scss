@@ -8,16 +8,21 @@
 }
 
 .v-left-form {
-  float: left;
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  bottom: 0;
   width: 450px;
-  height: 100%;
   overflow: auto;
 }
 
 .v-right-chart {
+  position: absolute;
+  top: 10px;
+  left: 460px;
+  right: 10px;
+  bottom: 0;
   padding-left: 10px;
-  height: 100%;
-  bottom: 5px;
   overflow: auto;
 }
 
@@ -38,4 +43,10 @@
 .v-points-query-input {
   float: right;
   width: 200px;
+}
+
+.v-radio-ver {
+  display: block;
+  height: 30px;
+  line-height: 30px;
 }

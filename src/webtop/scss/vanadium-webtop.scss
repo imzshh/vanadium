@@ -1,13 +1,16 @@
 @import "components/variables";
 @import "components/common";
 
+@import "antd-customize";
+
 @import "components/breadcrumbBar";
+@import "components/chartNav";
 @import "components/form";
+@import "components/middleNav";
 @import "components/toolbar";
 @import "components/topNav";
-@import "components/middleNav";
-@import "components/chartNav";
 
-@import "pages/launchpad";
-@import "pages/chartPage";
 @import "pages/allPoints";
+@import "pages/chartPage";
+@import "pages/launchpad";
+@import "pages/systemSettingPage";

@@ -3,14 +3,14 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Button,Form,Row,Card,Col,DatePicker,InputNumber,Input,message,Modal,Table,Checkbox} from 'antd';
 
 import PointsSelect from '../components/PointsSelect';
-import SamplesSettingModal from '../components/SamplesSettingModal';
+import SamplesSettingCard from '../components/SamplesSettingCard';
 
 import * as alarmEventsApi from '../apis/alarmEventsApi';
 
-const createForm = Form.create;
 const FormItem = Form.Item;
 
 class AlarmEventsPage extends Component {
@@ -19,11 +19,14 @@ class AlarmEventsPage extends Component {
         super(props);
         this.state = {
             sampleVisible: false,
-            SamplesSettingModal: createForm()(SamplesSettingModal),
             dimensionId: null,
-            data: null,
-            alarmEventsList:null,
-            sampleContent: ''
+            data: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
+            alarmEventsList:null
         }
     }
 
@@ -31,7 +34,7 @@ class AlarmEventsPage extends Component {
 
         let {lang} = this.props;
         const {partId,regionId} = this.props.params;
-        let {sampleVisible,SamplesSettingModal,sampleContent,alarmEventsList} = this.state;
+        let {data,alarmEventsList} = this.state;
         let columns = [{
             title:lang.measuringTime,
             dataIndex: 'finishedAt',
@@ -81,14 +84,10 @@ class AlarmEventsPage extends Component {
             };
         }
 
-
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form' >
-                    <Card title={lang.sampleSet} extra={<Button onClick={this.handleClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} visible={sampleVisible} onQuery={this.getFormData.bind(this)} onDisplay={this.handleDisplaySampleModal.bind(this)}></SamplesSettingModal>
-                        {sampleContent}
-                    </Card>
+                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card>
                         {lang.monitoring}：
                         <PointsSelect partId={partId} regionId={regionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
@@ -104,21 +103,38 @@ class AlarmEventsPage extends Component {
         )
     }
 
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('sampleSetting');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                data: data
+            });
+        }
+    }
+
+    componentDidMount(){
+        this.getAlarmEventsList(1,this.props);
+    }
+
+    componentWillUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId ||
+            nextState.dimensionId != this.state.dimensionId;
+        if(isUpdate){
+            this.getAlarmEventsList(1,nextProps,nextState);
+        }
+    }
+
     handleSelectPage(e){
-        this.getAlarmEventsList(e.current);
+        this.getAlarmEventsList(e.current,this.props,this.state);
     }
 
-    handleDisplaySampleModal(visible){
+    getSamplesSettingFormData(values){
         this.setState({
-            sampleVisible: visible
+            data: values
         });
-    }
-
-    handleClick(){
-        this.setState({
-            sampleVisible: true,
-            SamplesSettingModal: createForm()(SamplesSettingModal)
-        });
+        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
     getDimensionId(value){
@@ -128,12 +144,12 @@ class AlarmEventsPage extends Component {
     }
 
     handleSubmitClick(){
-        this.getAlarmEventsList(1);
+        this.getAlarmEventsList(1,this.props,this.state);
     }
 
-    getAlarmEventsList(pageNum){
-        let {dimensionId,data} = this.state;
-        let modelId = this.props.params.partId;
+    getAlarmEventsList(pageNum,nowProps,nowState){
+        let {dimensionId,data} = nowState;
+        let modelId = nowProps.params.partId;
         if(!modelId){
             return;
         }
@@ -153,40 +169,6 @@ class AlarmEventsPage extends Component {
         }).catch(err => {
             this.props.setError(err);
         });
-    }
-
-    getFormData(values){
-        let sampleContent = '';
-        if(values){
-            let timeFrom = this.formatTime(values.timeFrom,'-');
-            let timeTo = this.formatTime(values.timeTo,'-');
-            values.timeFrom = timeFrom;
-            values.timeTo = timeTo;
-            sampleContent = '最近'+ values.limit + '个样本' + ',测量时间从'+ timeFrom + '到' + timeTo;
-            if(!timeFrom || !timeTo){
-                sampleContent = '最近'+ values.limit + '个样本';
-            }
-        }
-        this.setState({
-            data: values,
-            sampleContent: sampleContent
-        });
-    }
-
-    formatTime(time,symbol){
-        if(time) {
-            let year = time.getFullYear();
-            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
-            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
-            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
-            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
-            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
-            if(symbol){
-                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
-            }
-            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
-        }
-        return '';
     }
 }
 

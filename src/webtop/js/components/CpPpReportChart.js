@@ -103,6 +103,12 @@ class CpPpReportChart extends Component {
                 orient: 'horizontal',
                 left: 'center'
             },
+            grid: {
+                left: '1%',
+                right: '1%',
+                bottom: '1%',
+                containLabel: true
+            },
             xAxis: [
                 {
                     type: 'category',

@@ -53,24 +53,21 @@ class DepartmentManagementPage extends Component{
         });
 
         return (
-            <div>
-                <div className="v-breadcrumb-bar">{lang.departmentManagement}</div>
-                <div className="v-toolbar">
+            <div className="v-setting-page">
+                <div className="v-setting-tools">
                     <Button type="primary" onClick={this.addDepartment.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.deleteDepartment.bind(this)}>{lang.delete}</Button>
                 </div>
-                <Row type="flex" justify="start">
-                    <Col span='8'>
-                        <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
-                            {loopMenu(departments)}
-                        </Menu>
-                    </Col>
-                    <Col span='8'>
-                        <div className="v-form-container-sm">
-                            <DepartmentForm lang={lang} department={this.state.department} onSubmitData={this.handlerSaveDepartmentForm.bind(this)}/>
-                        </div>
-                    </Col>
-                </Row>
+                <div className="v-setting-left-nav">
+                    <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
+                        {loopMenu(departments)}
+                    </Menu>
+                </div>
+                <div className="v-setting-right-form">
+                    <div className="v-form-container-sm">
+                        <DepartmentForm lang={lang} department={this.state.department} onSubmitData={this.handlerSaveDepartmentForm.bind(this)}/>
+                    </div>
+                </div>
             </div>
         )
     }

@@ -22,6 +22,7 @@ import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
 import ControlChartPage from './pages/ControlChartPage';
 import CorrelationPage from './pages/CorrelationPage';
+import CorrelationOrderPage from './pages/CorrelationOrderPage';
 import CorrelationReportPage from './pages/CorrelationReportPage';
 import CpPpPage from './pages/CpPpPage';
 import CpPpReportPage from './pages/CpPpReportPage';
@@ -42,6 +43,7 @@ import PartPage from './pages/PartPage';
 import QualificationRatePage from './pages/QualificationRatePage'
 import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import SampleManagementPage from './pages/SampleManagementPage';
+import SamplesPage from './pages/SamplesPage';
 import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
@@ -64,16 +66,15 @@ class Root extends Component {
                 <Router ref="router" history={hashHistory}>
                     <Route path="/shops/:shopId" component={WebtopApp}>
                         <Route path="editPassword" component={EditPasswordPage}/>
-                        <Route path="pareto" component={ParetoPage}/>
                         <Route path="parts(/:partId)(/regions/:regionId)" component={PartPage}>
                             <Route path="dataDetails" component={DataDetailsPage}>
                                 <Route path="activityManagement" component={ActivityManagementPage}/>
                                 <Route path="alarmEvents" component={AlarmEventsPage}/>
                                 <Route path="cii" component={CiiPage}/>
-                                <Route path="correlation" component={CorrelationPage}/>
                                 <Route path="cpPp" component={CpPpPage}/>
                                 <Route path="dataExporting" component={DataExportingPage}/>
                                 <Route path="monitoringManagement" component={MonitoringManagementPage}/>
+                                <Route path="pareto" component={ParetoPage}/>
                                 <Route path="qualificationRate" component={QualificationRatePage}/>
                                 <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
                             </Route>
@@ -82,8 +83,13 @@ class Root extends Component {
                                 <Route path="histogram" component={HistogramPage}/>
                                 <Route path="tendency" component={TendencyPage}/>
                             </Route>
+                            <Route path="correlation" component={CorrelationPage}>
+                                <Route path="correlationOrder" component={CorrelationOrderPage}/>
+                            </Route>
+                            <Route path="samples" component={SamplesPage}>
+                                <Route path="sampleManagement" component={SampleManagementPage}/>
+                            </Route>
                         </Route>
-                        <Route path="sampleManagement" component={SampleManagementPage}/>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="departments" component={DepartmentManagementPage}/>

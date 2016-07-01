@@ -11,56 +11,71 @@ import FeatureTree from '../components/FeatureTree'
 class AllPointsPage extends Component {
 
     render(){
-        const {lang,models} = this.props;
-        const {shopId,partId,regionId,pointId} = this.props.params;
-        let url = `/shops/${shopId}/parts/`;
-        if(partId){
-            url = `/shops/${shopId}/parts/${partId}/`;
-        }
-        if(regionId){
-            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
-        }
-        url = url + 'allPoints/';
+        const {lang,regions,features,routes} = this.props;
+        const {regionId,pointId} = this.props.params;
+        let url = this.getPointsUrl();
         if(pointId && !isNaN(parseInt(pointId))){
             url = url + `${pointId}/`;
+        }else{
+            message.error(lang.pleaseSelectPoints);
         }
-        let regions = null,features = null;
-        if(models && partId && !isNaN(parseInt(partId))){
-            let model = models.getById(partId);
-            if(model){
-                regions = model.get('regions');
-                features = model.get('features');
-            }
+
+        let selectedKey = 'tendency',treeSelectedkey = '';
+        if(pointId && !isNaN(parseInt(pointId))){
+            treeSelectedkey = pointId;
         }
+        if(pointId && isNaN(parseInt(pointId))){
+            selectedKey = pointId;
+        }else if(routes[3]){
+            selectedKey = routes[3].path;
+        }
+
         return (
             <div className='v-points-content'>
                 <div className='v-points-left-nav'>
                     <div className='v-position-title'>
                         {lang.pointMessage}
                     </div>
-                    <FeatureTree lang={lang}
-                                 selectedRegionId={regionId}
+                    <FeatureTree lang={lang} selectedKey={treeSelectedkey} url={url}
+                                 selectedRegionId={regionId} context={this.context.router} routeKey={selectedKey}
                                  regions={regions}
                                  features={features}
                                  onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}>
                     </FeatureTree>
                 </div>
                 <div className='v-points-chart-nav'>
-                    <ul className='v-points-top-list'>
-                        <li><Link to=''>{lang.overview}</Link></li>
-                        <li><Link to={url + 'tendency'}>{lang.tendencyChart}</Link></li>
-                        <li><Link to={url + 'controlChart'}>{lang.controlChart}</Link></li>
-                        <li><Link to={url + 'histogram'}>{lang.histogramChart}</Link></li>
-                    </ul>
+                    <Menu className='v-points-top-list' selectedKeys={[selectedKey]} mode='horizontal'>
+                        <Menu.Item key='tendency'><Link to={url + 'tendency'}>{lang.tendencyChart}</Link></Menu.Item>
+                        <Menu.Item key='controlChart'><Link to={url + 'controlChart'}>{lang.controlChart}</Link></Menu.Item>
+                        <Menu.Item key='histogram'><Link to={url + 'histogram'}>{lang.histogramChart}</Link></Menu.Item>
+                    </Menu>
                     {this.props.children}
                 </div>
             </div>
         )
     }
 
+    componentWillMount(){
+        const {routes} = this.props;
+        const {pointId} = this.props.params;
+        let url = this.getPointsUrl();
+        if(pointId && !isNaN(parseInt(pointId))){
+            url = url + `${pointId}/`;
+        }
+        let path = 'tendency';
+        if(pointId && isNaN(parseInt(pointId))){
+            path = pointId;
+        }
+        if(routes[3]){
+            path = routes[3].path;
+        }
+        url = url + path;
+        this.context.router.push(url);
+    }
+
     componentWillReceiveProps(nextProps) {
-        const {partId} = this.props.params;
-        if(!partId){
+        const {partId} = nextProps.params;
+        if(!partId || isNaN(parseInt(partId))){
             return;
         }
         const {models} = nextProps;
@@ -70,7 +85,7 @@ class AllPointsPage extends Component {
         }
         const features = model.get('features');
         if (!features) {
-            this.props.getModelDetailRequest({modelId:partId});
+            nextProps.getModelDetailRequest({modelId:partId});
         }
     }
 
@@ -83,15 +98,9 @@ class AllPointsPage extends Component {
             return;
         }
         const {routes} = this.props;
-        const {shopId,partId,regionId,pointId} = this.props.params;
-        let url = `/shops/${shopId}/parts/`;
-        if(partId){
-            url = `/shops/${shopId}/parts/${partId}/`;
-        }
-        if(regionId){
-            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
-        }
-        url = url + `allPoints/${array[1]}`;
+        const {pointId} = this.props.params;
+        let url = this.getPointsUrl();
+        url = url + `${array[1]}`;
         let path = '';
         if(pointId && isNaN(parseInt(pointId))){
             path = pointId;
@@ -99,8 +108,23 @@ class AllPointsPage extends Component {
         if(routes[3]){
             path = routes[3].path;
         }
-        url = url + `/` + path;
+        if(path){
+            url = url + `/` + path;
+        }
         this.context.router.push(url);
+    }
+
+    getPointsUrl(){
+        const {shopId,partId,regionId} = this.props.params;
+        let url = `/shops/${shopId}/parts/`;
+        if(partId){
+            url = `/shops/${shopId}/parts/${partId}/`;
+        }
+        if(regionId){
+            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
+        }
+        url = url + 'allPoints/';
+        return url;
     }
 }
 

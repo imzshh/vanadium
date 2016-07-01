@@ -46,8 +46,7 @@ class ActivityManagementPage extends Component {
         }];
 
         return (
-            <div>
-                <div className="v-breadcrumb-bar">{lang.activity}</div>
+            <div className="v-chart-container">
                 <div className="v-toolbar">
                     <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
@@ -55,10 +54,10 @@ class ActivityManagementPage extends Component {
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
                     <Modal title={formTitle} visible={visible} footer={[]}
                            onCancel={this.handleCancel.bind(this)}>
-                        <ActivityManagementForm activity={activity} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
+                        <ActivityManagementForm activity={activity} partId={this.props.params.partId} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
                     </Modal>
                 </div>
-                <Table pagination={false} columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
+                <Table size='small' pagination={false} columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
             </div>
         )
     }

@@ -1,0 +1,48 @@
+/**
+ * Created by Administrator on 2016/6/16.
+ */
+import React, {Component, PropTypes} from 'react';
+import {Link} from 'react-router';
+import {Menu} from 'antd';
+import * as reduxUtility from '../utilities/reduxUtility';
+
+const MenuItem = Menu.Item;
+
+class ThreeLevelNav extends Component {
+
+    render(){
+        let {data,routes} = this.props;
+        let selectedKey = data[0].name;
+        data.forEach(item => {
+            if(routes[3] && (routes[3].path.indexOf(item.name) != -1)){
+                selectedKey = item.name;
+            }
+        });
+        const linkNav = this.forEachData(data);
+        return(
+            <Menu className='v-chart-nav' selectedKeys={[selectedKey]} mode='horizontal'>
+                {linkNav}
+            </Menu>
+        )
+    }
+
+    forEachData(data){
+        let liList = [];
+        if(data){
+            data.forEach(item => {
+                liList.push(<MenuItem key={item.name}><Link to={item.url}>{item.label}</Link></MenuItem>);
+            });
+        }
+        return liList;
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: ThreeLevelNav,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {
     Row,
     Col,
@@ -34,9 +35,9 @@ class CpPpPage extends Component {
         this.state = {
             timeFrom: new Date('2015/8/7'),
             timeTo: new Date('2016/2/1'),
-            period: 2,
             duritionType: '1',
             displayType: '0',
+            period: 2,
             reportIndexes: '0',
             directionSelected: ['x-y-z']
         };
@@ -44,15 +45,25 @@ class CpPpPage extends Component {
 
     render() {
         const {lang, reportChartData} = this.props;
-        const {period,reportIndexes,displayType} = this.state;
+        const {period,reportIndexes,displayType,timeFrom,timeTo,duritionType} = this.state;
+        let showFormatter = 'showNumber';
+        if(displayType == "1"){
+            showFormatter = 'showPercentage';
+        }
+        let data = {
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            showType: duritionType,
+            showFormatter: showFormatter
+        };
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form'>
                     <Card title={lang.reportTimeTypeSelect}>
-                        <ReportTimeTypeForm lang={lang} onGetData={this.handlePeriodChanged.bind(this)}/>
+                        <ReportTimeTypeForm lang={lang} data={period} onChange={this.handlePeriodChanged.bind(this)}/>
                     </Card>
                     <Card title={lang.timeAndShowFormatter}>
-                        <TimeAndShowFormatterForm type={period} lang={lang} onGetData={this.getTimeAndShowFormatterFormData.bind(this)}/>
+                        <TimeAndShowFormatterForm type={period} data={data} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <Card title={lang.paramSelect}>
                         <div className='v-form-center'>
@@ -92,13 +103,52 @@ class CpPpPage extends Component {
         )
     }
 
+    componentWillMount(){
+        let data = webtop.getLocalStorageItem('cpPpPage');
+        if(data){
+            data = webtop.jsonParse(data);
+            this.setState({
+                period: data.period,
+                timeFrom: data.timeFrom,
+                timeTo: data.timeTo,
+                duritionType: data.duritionType,
+                displayType: data.displayType
+            });
+        }
+    }
+
+    componentDidMount(){
+        this.handleQueryClick();
+    }
+
+    componentWillUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextState.period != this.state.period ||
+            nextState.duritionType != this.state.duritionType ||
+            nextState.displayType != this.state.displayType;
+        if(isUpdate){
+            let options = this._handleQuery(nextProps,nextState);
+            nextProps.listCpPpReportReqeuest(options);
+        }
+    }
+
     handlePeriodChanged(value) {
+        const {timeFrom,timeTo,duritionType,period,displayType} = this.state;
         this.setState({
             period: value
         });
+        let options = {
+            period: period,
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            duritionType: duritionType,
+            displayType: displayType
+        };
+        webtop.setLocalStorageItem('cpPpPage',JSON.stringify(options));
     }
 
     getTimeAndShowFormatterFormData(data){
+        const {period} = this.state;
         let displayType = '0';
         if(data.showFormatter == "showPercentage"){
             displayType = '1';
@@ -109,6 +159,14 @@ class CpPpPage extends Component {
             duritionType: data.showType,
             displayType: displayType
         });
+        let options = {
+            period: period,
+            timeFrom: data.timeFrom,
+            timeTo: data.timeTo,
+            duritionType: data.showType,
+            displayType: displayType
+        };
+        webtop.setLocalStorageItem('cpPpPage',JSON.stringify(options));
     }
 
     handleReportIndexesChanged(e) {
@@ -120,23 +178,24 @@ class CpPpPage extends Component {
     }
 
     handleQueryClick() {
-        let options = this._handleQuery();
+        let options = this._handleQuery(this.props,this.state);
         this.props.listCpPpReportReqeuest(options);
     }
 
     handleExportPdf() {
-        let options = this._handleQuery();
+        let options = this._handleQuery(this.props,this.state);
         ExportAction('cpPpReport', options);
     }
 
-    _handleQuery() {
-        const {partId,regionId} = this.props.params;
+    _handleQuery(nowProps,nowState) {
+        const {partId,regionId} = nowProps.params;
         if(!partId || isNaN(parseInt(partId))){
             const {lang} = this.props;
             message.error(lang.noSelectedpart);
             return;
         }
-        const {timeFrom,duritionType,period,displayType,reportIndexes,directionSelected} = this.state;
+        const {timeFrom,reportIndexes,directionSelected} = this.state;
+        const {duritionType,period,displayType} = nowState;
         let timeTo = undefined;
         if(timeFrom){
             let date = timeFrom.split('-');

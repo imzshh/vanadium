@@ -7,13 +7,13 @@ import TopMenu from '../components/TopMenu';
 
 class TopNav extends Component {
     render() {
-        const {lang,shopId} = this.props;
+        const {lang,shopId,current} = this.props;
         const data = [{
             id: 'index',
             url: `/shops/${shopId}/index`,
             name: lang.dashboard
         },{
-            id: 'part',
+            id: 'parts',
             url: `/shops/${shopId}/parts`,
             name: lang.part
         },{
@@ -27,7 +27,7 @@ class TopNav extends Component {
                         <ShopSwitch shopId={shopId}></ShopSwitch>
                     </div>;
             topMenuHtml = <div className='v-menu'>
-                        <TopMenu data={data}></TopMenu>
+                        <TopMenu data={data} current={current}></TopMenu>
                     </div>;
         }
         return (
