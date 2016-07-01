@@ -89,16 +89,20 @@ class CpPpPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <Button type="primary" onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
+                    </div>
+                </div>
+                <div className='v-right-chart-top-tools'>
+                    <div className='v-export-btn'>
                         <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                     </div>
                 </div>
-                <Col className='v-right-chart'>
-                    <Card>
-                        <CpPpReportChart reportChartData={reportChartData}
+                <div className='v-right-chart-content'>
+                    <Card title={lang.cpCpkReport}>
+                        <CpPpReportChart reportChartData={reportChartData} animation={false}
                                          reportIndexes={reportIndexes}
                                          displayType={displayType} lang={lang}></CpPpReportChart>
                     </Card>
-                </Col>
+                </div>
             </div>
         )
     }
@@ -122,10 +126,7 @@ class CpPpPage extends Component {
     }
 
     componentWillUpdate(nextProps,nextState){
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextState.period != this.state.period ||
-            nextState.duritionType != this.state.duritionType ||
-            nextState.displayType != this.state.displayType;
+        const isUpdate = nextProps.params.partId != this.props.params.partId;
         if(isUpdate){
             let options = this._handleQuery(nextProps,nextState);
             nextProps.listCpPpReportReqeuest(options);

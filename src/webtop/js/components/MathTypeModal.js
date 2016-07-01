@@ -110,18 +110,22 @@ class MathTypeModal extends Component {
                     <div className="v-form-group-title">{lang.argumentsBinding}</div>
                 </div>
                 <Table columns={columns} onRowClick={this.handleGetRowData.bind(this)} dataSource={data} pagination={false} scroll={{ y: 200 }} locale={{ emptyText: ''}} bordered/>
-                <SelectPointsForm pointsVisible={pointsVisible} onDisplay={this.handleDisplayPointsModal.bind(this)} onSelectPoints={this.handleGetPoint.bind(this)}/>
+                <SelectPointsForm partId={this.props.partId} pointsVisible={pointsVisible} onDisplay={this.handleDisplayPointsModal.bind(this)} onSelectPoints={this.handleGetPoint.bind(this)}/>
             </Modal>
         )
     }
 
     componentWillReceiveProps(nextProps) {
-        let modelId = reduxUtility.getModelId(nextProps);
-        let {models} = nextProps;
-        const model = models.getById(modelId);
-        const features = model.get('features');
-        if (!features) {
-            this.props.getModelDetailRequest({modelId});
+        let modelId = nextProps.partId;
+        if(modelId && !isNaN(parseInt(modelId))){
+            let {models} = nextProps;
+            const model = models.getById(modelId);
+            if(model){
+                const features = model.get('features');
+                if (!features) {
+                    this.props.getModelDetailRequest({modelId});
+                }
+            }
         }
         if (this.props.formula != nextProps.formula) {
             this.setState({
@@ -131,7 +135,11 @@ class MathTypeModal extends Component {
     }
 
     getModel(props) {
-        let modelId = reduxUtility.getModelId(props);
+        let modelId = props.partId;
+        console.log('modelId',modelId);
+        if(!modelId || isNaN(parseInt(modelId))){
+            return null;
+        }
         let {models} = props;
         const model = models.getById(modelId);
         return model;

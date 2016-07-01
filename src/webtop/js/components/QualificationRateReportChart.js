@@ -15,7 +15,7 @@ class QualificationRateReportChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        const {qualificationRate,showType} =this.props;
+        const {qualificationRate,showType,animation} =this.props;
         const {isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected} =this.props.data;
         if (!qualificationRate) {
             return;
@@ -221,6 +221,7 @@ class QualificationRateReportChart extends Component {
 
 
         const option = {
+            animation: animation,
             tooltip: {
                 trigger: 'axis'
             },

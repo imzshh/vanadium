@@ -12,17 +12,14 @@ class ReportTimeTypeForm extends Component {
         let {lang,data} = this.props;
 
         return(
-            <div className='v-form-center'>
-                <Form form={this.props.form}>
-                    <RadioGroup value={data} onChange={this.handleChanged.bind(this)}>
-                        <Radio  key="daily" value={2}>{lang.dailyReport}</Radio>
-                        <Radio  key="weekly" value={4}>{lang.weeklyReport}</Radio>
-                        <Radio  key="monthly" value={8}>{lang.monthlyReport}</Radio>
-                        <Radio  key="any" value={16}>{lang.anyTime}</Radio>
-                    </RadioGroup>
-                </Form>
-            </div>
-
+            <Form form={this.props.form}>
+                <RadioGroup value={data} onChange={this.handleChanged.bind(this)}>
+                    <Radio  key="daily" value={2}>{lang.dailyReport}</Radio>
+                    <Radio  key="weekly" value={4}>{lang.weeklyReport}</Radio>
+                    <Radio  key="monthly" value={8}>{lang.monthlyReport}</Radio>
+                    <Radio  key="any" value={16}>{lang.anyTime}</Radio>
+                </RadioGroup>
+            </Form>
         )
     }
 

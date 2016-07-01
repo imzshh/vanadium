@@ -75,20 +75,22 @@ class RegionManagementModal extends Component {
                                 <Col span='17'>
                                     <Collapse defaultActiveKey={['1']}>
                                         <Panel header={lang.monitoringName} key="1">
-                                            <Menu selectedKeys={[this.state.monitoringCurrent]} style={{width:500}} onClick={this.handlerMonitoringSelect.bind(this)}>
-                                                {loopPoints(pointList)}
-                                            </Menu>
+                                            <div className='v-region-mgr-menu'>
+                                                <Menu selectedKeys={[this.state.monitoringCurrent]} onClick={this.handlerMonitoringSelect.bind(this)}>
+                                                    {loopPoints(pointList)}
+                                                </Menu>
+                                            </div>
                                         </Panel>
                                     </Collapse>
-                                    <Button type="primary" style={{marginTop:'1em'}} onClick={this.handlerSubmit.bind(this)}>{lang.save}</Button>
+                                    <Button style={{marginTop:'1em'}} onClick={this.handlerSubmit.bind(this)}>{lang.save}</Button>
                                 </Col>
                                 <Col span='4'>
                                     <Row>
-                                        <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
+                                        <Button style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
                                         <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleDisplayModal.bind(this)} features={features} regions={regions} onSelectPoints={this.handleSelectedPoints.bind(this)}/>
                                     </Row>
                                     <Row style={{marginTop:'1em'}}>
-                                        <Button type="primary" style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
+                                        <Button style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
                                     </Row>
                                 </Col>
                             </Row>

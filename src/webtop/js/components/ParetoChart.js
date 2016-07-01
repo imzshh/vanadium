@@ -12,7 +12,7 @@ class ParetoChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        const {paretoData, paretoSetting, chartType, lang} =this.props;
+        const {paretoData, paretoSetting, chartType, lang,animation} =this.props;
         let xAxis = [], yAxis = [], yBaseLineValue = [];
         if (paretoData) {
             let dataPointList = paretoData.paretoChartData.dataPointList;
@@ -82,6 +82,7 @@ class ParetoChart extends Component {
         }
 
         const option = {
+            animation: animation,
             tooltip: {
                 trigger: 'axis'
             },

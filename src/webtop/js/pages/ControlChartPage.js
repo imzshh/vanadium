@@ -84,7 +84,14 @@ class ControlChartPage extends Component {
                         <Button type="primary" onClick={this.queryFeaturesList.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <ControlChart lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)}/>
+                <div className='v-points-right-content'>
+                    <div className='v-points-right-content-top-tools'>
+                        <div className='v-export-btn'>
+                            <Button>{lang.export}</Button>
+                        </div>
+                    </div>
+                    <ControlChart lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
+                </div>
                 <Modal footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
                     <Row style={{marginBottom:"1em"}}>
                         <Col span="8">

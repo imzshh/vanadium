@@ -27,7 +27,7 @@ class ControlChart extends Component {
         };
 
         return (
-            <div className='v-points-right-content'>
+            <div className='v-points-right-content-chart'>
                 <Card title={topTitle}>
                     <div ref="topChart" style={heightDiv}></div>
                 </Card>
@@ -54,7 +54,7 @@ class ControlChart extends Component {
     }
 
     refreshChart(nextProps) {
-        const {data,lang,onDbClick} = nextProps;
+        const {data,lang,onDbClick,animation} = nextProps;
         if(!data){
             return;
         }
@@ -100,6 +100,7 @@ class ControlChart extends Component {
         };
 
         let topOption = {
+            animation: animation,
             tooltip: {
                 trigger: 'axis'
             },

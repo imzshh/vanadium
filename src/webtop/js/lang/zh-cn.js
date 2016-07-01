@@ -315,6 +315,7 @@ export default {
     sixUpperLimit: '6σ上限',
     sixSigma: '6δ',
     sixSigmaLine: '6δ基准线：',
+    sixSigmaReport:'6δ报表',
     sixSigmaPercentageOfPass: '6δ合格率',
     smsBaudRate: 'SMS波特率',
     smsPort: 'SMS端口号',

@@ -36,13 +36,19 @@ class HistogramPage extends Component {
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className='v-btn'>
                         <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
-                        <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                     </div>
                 </div>
                 <div className='v-points-right-content'>
-                    <Card>
-                        <HistogramChart histogramData={histogramData}></HistogramChart>
-                    </Card>
+                    <div className='v-points-right-content-top-tools'>
+                        <div className='v-export-btn'>
+                            <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
+                        </div>
+                    </div>
+                    <div className='v-points-right-content-chart'>
+                        <Card title={lang.histogramChart}>
+                            <HistogramChart histogramData={histogramData} animation={false}></HistogramChart>
+                        </Card>
+                    </div>
                 </div>
             </div>
         )

@@ -2,10 +2,11 @@
  * Created by benyue.liu on 2016/5/17.
  */
 import React, {Component} from 'react';
-import {Row,Col,Menu,Input,Button,Table,Checkbox,message,Modal} from 'antd';
+import {Row,Col,Select,Menu,Input,Button,Table,Checkbox,message,Modal} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
 const SubMenu = Menu.SubMenu;
 const MenuItemGroup = Menu.ItemGroup;
+const Option = Select.Option;
 
 class SelectPointsForm extends Component {
 
@@ -34,7 +35,8 @@ class SelectPointsForm extends Component {
         if(featureValue){
             let data = [];
             dataSource.forEach(item => {
-                if(item.name.indexOf(featureValue) != -1){
+                let name = (item.name).toUpperCase()
+                if(name.indexOf(featureValue.toUpperCase()) != -1){
                     data.push(item);
                 }
             });
@@ -42,7 +44,7 @@ class SelectPointsForm extends Component {
         }
 
         let loopRegions = data => data.map((item) => {
-            return <Menu.Item key={item.get('id')}>{item.get('name')}</Menu.Item>;
+            return <Option key={item.get('id')} value={item.get('id')}>{item.get('name')}</Option>;
         });
         const columns = [{
             title:lang.monitoringName,
@@ -58,64 +60,40 @@ class SelectPointsForm extends Component {
         return(
             <Modal title={lang.pointSelect} visible={pointsVisible} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
-                <Row type='flex' justify='start'>
-                    <Col span='5'>
-                        <Button onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
-                    </Col>
-                    <Col span='5'>
-                        <Menu mode="horizontal" onClick={this.handlerSelectRegion.bind(this)}>
-                            <SubMenu title={lang.pointRegion}>
-                                {loopRegions(regions)}
-                            </SubMenu>
-                        </Menu>
-                    </Col>
-                    <Col span='10'>
-                        <Row>
-                            <Col span='8'>{lang.query}</Col>
-                            <Col span='14'><Input type='text' value={featureValue} onChange={this.handeChangeValue.bind(this)}/></Col>
-                        </Row>
-                    </Col>
-                </Row>
-                <Table rowSelection={rowSelection} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}  columns={columns} dataSource={dataSource}/>
+                <ul className='v-top-tools'>
+                    <li>
+                        <Button style={{width:'100%'}} onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
+                    </li>
+                    <li>
+                        <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion} onChange={this.handlerSelectRegion.bind(this)}>{loopRegions(regions)}</Select>
+                    </li>
+                    <li>
+                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handeChangeValue.bind(this)}/>
+                    </li>
+                </ul>
+                <Table rowSelection={rowSelection} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}
+                       bodyStyle={{height: 400}} columns={columns} dataSource={dataSource}/>
             </Modal>
         )
     }
 
     componentWillReceiveProps(nextProps) {
-        const {partCatalogCurrentNode} = nextProps.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
-            return;
-        }
-        const {models, regions} = nextProps;
-        let modelId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            const regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
-        const model = models.getById(modelId);
-        const features = model.get('features');
-        if (!features) {
-            this.props.getModelDetailRequest({modelId});
+        const {partId,models} = nextProps;
+        if(partId && !isNaN(parseInt(partId))){
+            const model = models.getById(partId);
+            const features = model.get('features');
+            if (!features) {
+                this.props.getModelDetailRequest({modelId:partId});
+            }
         }
     }
 
     getModel(props) {
-        const {partCatalogCurrentNode} = props.appState;
-        if (!partCatalogCurrentNode || partCatalogCurrentNode.type !== 'part' && partCatalogCurrentNode.type != 'region') {
+        let modelId = props.partId;
+        if(!modelId || isNaN(parseInt(modelId))){
             return null;
         }
-        const {models, regions} = props;
-        let modelId = null;
-        if (partCatalogCurrentNode.type === 'part') {
-            modelId = partCatalogCurrentNode.id;
-        } else if (partCatalogCurrentNode.type == 'region') {
-            const regionId = partCatalogCurrentNode.id;
-            const region = regions.getById(regionId);
-            modelId = region.get('modelId');
-        }
+        const {models} = props;
         const model = models.getById(modelId);
         return model;
     }
@@ -132,9 +110,9 @@ class SelectPointsForm extends Component {
         });
     }
 
-    handlerSelectRegion(e){
+    handlerSelectRegion(key){
         this.setState({
-            regionId:e.key
+            regionId:key
         });
     }
 
@@ -202,10 +180,12 @@ export default reduxUtility.connectComponent({
         'appState',
         'features',
         'models',
+        'groups',
         'regions'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest'
+        'getModelDetailRequest',
+        'listGroupsRequest'
     ]
 });

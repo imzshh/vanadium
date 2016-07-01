@@ -16,7 +16,7 @@ class HistogramChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        const {histogramData, lang} =this.props;
+        const {histogramData, lang,animation} =this.props;
         if (!histogramData) {
             return;
         }
@@ -27,6 +27,7 @@ class HistogramChart extends Component {
         });
 
         const option = {
+                animation: animation,
                 tooltip: {
                     trigger: 'axis'
 

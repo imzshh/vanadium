@@ -186,8 +186,8 @@ class MonitoringManagementPage extends Component {
     }
 
     handleDeletedMonitoringClick(){
-        let {partId} = this.state;
-        if(partId){
+        let {partId} = this.props.params;
+        if(partId && !isNaN(parseInt(partId))){
             listDeletedFeatures(partId).then(({response,body}) => {
                 this.setState({
                     deletedFeatures:body.features,

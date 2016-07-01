@@ -57,11 +57,11 @@ class CorrelationOrderPage extends Component {
 
         const formItemLayout = {
             labelCol: { span: 4 },
-            wrapperCol: { span: 14 ,offset:1}
+            wrapperCol: { span: 19 ,offset:1}
         };
 
         const formItemLayout2 = {
-            wrapperCol: { span: 14 ,offset:5}
+            wrapperCol: { span: 19 ,offset:5}
         };
 
         return <div className='v-chart-container'>
@@ -95,11 +95,15 @@ class CorrelationOrderPage extends Component {
                 </Card>
                 <div className='v-btn'>
                     <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
-                    <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                 </div>
 
             </div>
-            <div className='v-right-chart'>
+            <div className='v-right-chart-top-tools'>
+                <div className='v-export-btn'>
+                    <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
+                </div>
+            </div>
+            <div className='v-right-chart-content'>
                 <CorrelationGrid correlationData={this.state.correlationData}></CorrelationGrid>
             </div>
         </div>

@@ -31,13 +31,6 @@ class LaunchpadPage extends Component {
         )
     }
 
-    componentWillMount() {
-        const {groups, listGroupsRequest} = this.props;
-        if (!groups.count()) {
-            listGroupsRequest();
-        }
-    }
-
     //componentDidUpdate(){
     //    const {groups} = this.props;
     //    let newList = [];
@@ -47,6 +40,41 @@ class LaunchpadPage extends Component {
     //        this.context.router.push(newList[0].props.children.props.to);
     //    }
     //}
+
+    componentWillMount() {
+        const {appState} = this.props;
+        // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
+        if (!appState.appLoaded) {
+            this.props.loadAppInitialState();
+            return;
+        }
+    }
+
+    componentWillReceiveProps(newProps) {
+        const {appState, error, userSettings,groups, listGroupsRequest} = newProps;
+        if (!appState.appLoaded) {
+            return;
+        }
+
+        const {router} = this.context;
+        const {currentUser} = appState;
+        if (!currentUser) {
+            router.push('/signin');
+            return;
+        }
+        if (!groups.count()) {
+            listGroupsRequest();
+        }
+
+        if (error && error !== this._lastError) {
+            message.error(error.message);
+            this._lastError = error;
+        }
+
+        if (!userSettings || !userSettings.count()) {
+            this.props.listUserSettingRequest();
+        }
+    }
 
     getShopList(groups,newList,code){
         if (!groups || !groups.count()) {
@@ -87,10 +115,15 @@ export default reduxUtility.connectComponent({
     component: LaunchpadPage,
     stateProps: [
         'lang',
-        'groups'
+        'groups',
+        'error',
+        'appState',
+        'userSettings'
     ],
     actionProps: [
         'setError',
-        'listGroupsRequest'
+        'listGroupsRequest',
+        'loadAppInitialState',
+        'listUserSettingRequest'
     ]
 })

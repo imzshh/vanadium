@@ -51,70 +51,71 @@ class MonitoringManagementTable extends Component {
         let columns = [{
             title:lang.monitoringName,
             dataIndex:'name',
-            width:120
+            width:150
         },{
             title:lang.description,
             dataIndex:'description',
-            width:180
+            width:200
         },{
             title:lang.theoreticalValue,
             dataIndex:'Nominal',
-            width:100
+            width:150
         },{
             title:lang.trendUpperLimit,
             dataIndex:'TrendUpper',
-            width:80
+            width:100
         },{
             title:lang.trendLowerLimit,
             dataIndex:'TrendLower',
-            width:80
+            width:100
         },{
             title:lang.specUpperLimit,
             dataIndex:'SpecUpper',
-            width:80
+            width:100
         },{
             title:lang.specLowerLimit,
             dataIndex:'SpecLower',
-            width:80
+            width:100
         },{
             title:lang.rejectUpperLimit,
             dataIndex:'RejectUpper',
-            width:90
+            width:100
         },{
             title:lang.rejectLowerLimit,
             dataIndex:'RejectLower',
-            width:90
+            width:100
         },{
             title:lang.cpUpperLimit,
             dataIndex:'CpUpper',
-            width:80
+            width:100
         },{
             title:lang.cpLowerLimit,
             dataIndex:'CpLower',
-            width:80
+            width:100
         },{
             title:lang.cpkUpperLimit,
             dataIndex:'CpkUpper',
-            width:80
+            width:100
         },{
             title:lang.cpkLowerLimit,
             dataIndex:'CpkLower',
-            width:80
+            width:100
         },{
             title:lang.sixUpperLimit,
             dataIndex:'SixSigmaUpper',
-            width:80
+            width:100
         },{
             title:lang.sixLowerLimit,
             dataIndex:'SixSigmaLower',
-            width:80
+            width:100
         },{
             title:lang.monitoringLevel,
-            dataIndex:'monitoringLevel'
+            dataIndex:'monitoringLevel',
+            width:200
         }];
 
         return(
-            <Table style={{marginTop:"1em"}} dataSource={dataSource} onRowClick={this.handlerRowClick.bind(this)} scroll={{y:240}}
+            <Table style={{marginTop:"1em"}} dataSource={dataSource} onRowClick={this.handlerRowClick.bind(this)} scroll={{x:200,y:200}}
                    bodyStyle={{height:700}} columns={columns} size='middle' pagination={pagination} />
         )
     }

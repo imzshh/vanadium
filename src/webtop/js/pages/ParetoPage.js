@@ -89,13 +89,17 @@ class ParetoPage extends Component {
                     <div className='v-btn'>
                         <Button type="primary" onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
                         <Button onClick={this.handleShowModal.bind(this)}>{lang.set}</Button>
+                    </div>
+                </div>
+                <div className='v-right-chart-top-tools'>
+                    <div className='v-export-btn'>
                         <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart'>
-                    <Card>
+                <div className='v-right-chart-content'>
+                    <Card title={lang.paretoChart}>
                         <ParetoChart paretoData={this.state.paretoData} chartType={data.chartType}
-                                     paretoSetting={paretoSetting} lang={lang}
+                                     paretoSetting={paretoSetting} lang={lang} animation={false}
                                      orderByDesc={data.orderByDesc}></ParetoChart>
                     </Card>
                 </div>

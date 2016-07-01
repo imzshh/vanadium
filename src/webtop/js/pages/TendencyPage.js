@@ -2,9 +2,10 @@ import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Row,Col,Radio,Checkbox,Card,Button,Table,message} from 'antd';
+import {Row,Col,Radio,Form,Checkbox,Card,Button,Table,message} from 'antd';
 
 const RadioGroup = Radio.Group;
+const FormItem = Form.Item;
 
 import TendencyMetricChart from '../components/TendencyMetricsChart';
 import TendencyMetricGrid from '../components/TendencyMetricsGrid';
@@ -38,51 +39,51 @@ class TendencyPage extends Component {
             metrics = tendencyMetrics[0];
             statistics = tendencyMetrics[1];
         }
-
         return (
             <div className='v-points-chart'>
                     <div className='v-points-form'>
                         <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                         <div className='v-btn'>
                             <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
-                            <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                         </div>
                     </div>
                     <div className='v-points-right-content'>
-                        <Row className='v-tendency-row'>
-                            <Col span="6" offset='2'>
-                                {lang.chartType}:
-                                <RadioGroup value={this.state.chartType}
-                                            onChange={this.handleChartTypeChanged.bind(this)}>
-                                    <Radio key="line" value='line'>{lang.line}</Radio>
-                                    <Radio key="bar" value='bar'>{lang.bar}</Radio>
-                                </RadioGroup>
-                            </Col>
-                            <Col span="6">
-                                {lang.showValue}:
-                                <RadioGroup value={this.state.valueType}
-                                            onChange={this.handleValueTypeChanged.bind(this)}>
-                                    <Radio key="a" value='deviation'>{lang.deviation}</Radio>
-                                    <Radio key="b" value='measured'>{lang.measured}</Radio>
-                                </RadioGroup>
-                            </Col>
-                            <Col span="6">
-                                {lang.others}:
-                                <label>
+                        <div className='v-points-right-content-top-tools'>
+                            <Form inline>
+                                <FormItem label={<span>{lang.chartType}：</span>}>
+                                    <RadioGroup value={this.state.chartType}
+                                                onChange={this.handleChartTypeChanged.bind(this)}>
+                                        <Radio key="line" value='line'>{lang.line}</Radio>
+                                        <Radio key="bar" value='bar'>{lang.bar}</Radio>
+                                    </RadioGroup>
+                                </FormItem>
+                                <FormItem label={<span>{lang.showValue}：</span>}>
+                                    <RadioGroup value={this.state.valueType}
+                                                onChange={this.handleValueTypeChanged.bind(this)}>
+                                        <Radio key="a" value='deviation'>{lang.deviation}</Radio>
+                                        <Radio key="b" value='measured'>{lang.measured}</Radio>
+                                    </RadioGroup>
+                                </FormItem>
+                                <FormItem label={<span>{lang.others}：</span>}>
                                     <Checkbox defaultChecked={this.state.isShowNullValue}
-                                              onChange={this.handleShowNullValueChanged.bind(this)}/> {lang.isShowNullValue}
-                                </label>
-                            </Col>
-                        </Row>
-                        <Card>
-                            <TendencyMetricChart
-                                metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
-                                lang={lang}
-                                isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
-                        </Card>
-                        <TendencyMetricGrid
-                            statistics={statistics} valueType={this.state.valueType}
-                            lang={lang}></TendencyMetricGrid>
+                                              onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
+                                </FormItem>
+                            </Form>
+                            <div className='v-export-btn'>
+                                <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
+                            </div>
+                        </div>
+                        <div className='v-points-right-content-chart'>
+                            <Card title={lang.tendencyChart}>
+                                <TendencyMetricChart
+                                    metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
+                                    lang={lang} animation={false}
+                                    isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
+                            </Card>
+                            <TendencyMetricGrid
+                                statistics={statistics} valueType={this.state.valueType}
+                                lang={lang}></TendencyMetricGrid>
+                        </div>
                     </div>
             </div>
         )

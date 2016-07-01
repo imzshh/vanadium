@@ -103,16 +103,20 @@ class CIIPage extends Component {
                 <div className='v-btn'>
                     <Button type="primary" onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
                     <Button onClick={this.showModal.bind(this)}>{lang.targetLine}</Button>
+                </div>
+            </div>
+            <div className='v-right-chart-top-tools'>
+                <div className='v-export-btn'>
                     <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
                 </div>
             </div>
-            <div className='v-right-chart'>
-                <Card>
+            <div className='v-right-chart-content'>
+                <Card title={lang.paretoChart}>
                     <ParetoChart paretoData={this.state.paretoData} chartType="SixSigma" paretoSetting={paretoSetting}
                                  orderByDesc="true"></ParetoChart>
                 </Card>
-                <Card>
-                    <CiiChart ciiData={this.state.ciiData} lang={lang}
+                <Card title={lang.ciiReport}>
+                    <CiiChart ciiData={this.state.ciiData} lang={lang} animation={false}
                               targetLineValue={this.state.targetLineValue}
                               getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
                 </Card>
@@ -188,9 +192,7 @@ class CIIPage extends Component {
 
     handleRadioChanged(e) {
         const {measuredAtFrom,measuredAtTo} = this.state;
-        this.setState({period: e.target.value}, ()=> {
-            this.handleQueryCii();
-        });
+        this.setState({period: e.target.value});
         let data = {
             period: e.target.value,
             measuredAtFrom: measuredAtFrom,

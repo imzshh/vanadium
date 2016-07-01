@@ -96,10 +96,14 @@ class DataExportingPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                    </div>
+                </div>
+                <div className='v-right-chart-top-tools'>
+                    <div className='v-export-btn'>
                         <Button>{lang.export}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart'>
+                <div className='v-right-chart-content'>
                     <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={{height:700}}  pagination={pagination} size='middle' columns={columns}/>
                 </div>
             </div>

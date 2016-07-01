@@ -54,7 +54,9 @@ class ActivityManagementPage extends Component {
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
                     <Modal title={formTitle} visible={visible} footer={[]}
                            onCancel={this.handleCancel.bind(this)}>
-                        <ActivityManagementForm activity={activity} partId={this.props.params.partId} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
+                        <div className='v-form-container-sm'>
+                            <ActivityManagementForm activity={activity} partId={this.props.params.partId} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
+                        </div>
                     </Modal>
                 </div>
                 <Table size='small' pagination={false} columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>

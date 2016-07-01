@@ -17,7 +17,7 @@ class TendencyMetricChart extends Component {
     }
 
     componentDidUpdate() {
-        const {metrics, chartType, valueType, isShowNullValue, lang} = this.props;
+        const {metrics, chartType, valueType, isShowNullValue, lang,animation} = this.props;
         const myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
         let title = '';
@@ -172,6 +172,7 @@ class TendencyMetricChart extends Component {
         });
 
         const option = {
+            animation: animation,
             tooltip: {
                 trigger: 'axis',
             },
