@@ -1,11 +1,13 @@
 var path = require("path");
 var gulp = require("gulp");
+var replace = require('gulp-replace');
 var sass = require("gulp-sass");
 
 var vanadiumVersion = require('./package.json').version;
 // lib versions
 var versions = {
-    vanadium: vanadiumVersion
+    vanadium: vanadiumVersion,
+    antd: require("antd/package.json").version
 };
 
 var nodeRoot = "./node_modules";
@@ -30,6 +32,32 @@ gulp.task("sass:watch", ["sass"], function () {
 });
 
 
+gulp.task("html", function () {
+    return gulp.src(sourceRoot + '/webtop/index.html')
+        .pipe(replace('/node_modules/antd/dist/', './lib/antd-' + versions.antd + '/'))
+        .pipe(replace('/build/webtop/lib/vanadium-0.1.0/', './lib/vanadium-' + versions.vanadium + '/'))
+        .pipe(replace('<script src="/node_modules/systemjs/dist/system.js"></script>', ''))
+        .pipe(replace('/app/index.js', './lib/vanadium-' + versions.vanadium + '/js/vanadium-webtop.js'))
+        .pipe(gulp.dest(destinationRoot));
+});
+
+
+gulp.task("vendors-antd", function () {
+    return gulp.src(nodeRoot + '/antd/dist/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/antd-' + versions.antd));
+});
+
+
+gulp.task("vendors", ["vendors-antd"], function () {
+
+});
+
+
 gulp.task("server", ["sass:watch"], function () {
     require('./dev-server');
+});
+
+
+gulp.task("pack", ["html", "sass", "vendors"], function () {
+
 });

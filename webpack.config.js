@@ -9,6 +9,8 @@ var nodeRoot = path.join(__dirname, 'node_modules');
 var __DEV__ = !JSON.parse(process.env.BUILD_RELEASE || 'false') && process.env.NODE_ENV != 'production';
 var __MOCK_API__ = !!JSON.parse(process.env.MOCK_API || 'false');
 
+console.log('__DEV__: ', __DEV__);
+
 var definePlugin = new webpack.DefinePlugin({
     __DEV__: __DEV__,
     __MOCK_API__: __MOCK_API__
@@ -25,6 +27,33 @@ if (__DEV__) {
     entry = [
         'app.js'
     ];
+}
+
+var sourceMapFilename = null;
+if (__DEV__) {
+    sourceMapFilename = '[file].map';
+}
+
+var devtool = null;
+if (__DEV__) {
+    devtool = 'source-map';
+}
+
+var externals = {};
+if (__DEV__) {
+    externals = {
+        antd: 'antd',
+        'babel-polyfill': 'babel-polyfill',
+        echarts: 'echarts',
+        history: 'history',
+        immutable: 'immutable',
+        react: 'react',
+        'react-bootstrap': 'react-bootstrap',
+        'react-dom': 'react-dom',
+        'react-redux': 'react-redux',
+        'react-router': 'react-router',
+        redux: 'redux',
+    };
 }
 
 var plugins = [
@@ -44,6 +73,14 @@ if (__DEV__) {
 }
 
 
+var jsxLoaders = [];
+if (__DEV__) {
+    jsxLoaders = ['react-hot', 'babel'];
+} else {
+    jsxLoaders = ['babel'];
+}
+
+
 module.exports = {
     entry: entry,
     output: {
@@ -52,22 +89,10 @@ module.exports = {
         path: path.resolve('./build/webtop/lib/vanadium-' + version + '/js'),
         publicPath: '/build/webtop/lib/vanadium-' + version + '/js',
         filename: 'vanadium-webtop.js',
-        sourceMapFilename: '[file].map'
+        sourceMapFilename: sourceMapFilename
     },
-    devtool: 'source-map',
-    externals: {
-        antd: 'antd',
-        'babel-polyfill': 'babel-polyfill',
-        echarts: 'echarts',
-        history: 'history',
-        immutable: 'immutable',
-        react: 'react',
-        'react-bootstrap': 'react-bootstrap',
-        'react-dom': 'react-dom',
-        'react-redux': 'react-redux',
-        'react-router': 'react-router',
-        redux: 'redux',
-    },
+    devtool: devtool,
+    externals: externals,
     resolve: {
         root: [libRoot, nodeRoot],
         extensions: ['', '.js', '.jsx']
@@ -80,12 +105,12 @@ module.exports = {
         loaders: [
             {
                 test: /\.js$/,
-                loaders: ['react-hot', 'babel'],
+                loaders: jsxLoaders,
                 exclude: /node_modules/
             },
             {
                 test: /\.jsx$/,
-                loaders: ['react-hot', 'babel'],
+                loaders: jsxLoaders,
                 exclude: /node_modules/
             }
         ]
