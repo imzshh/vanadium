@@ -72,6 +72,7 @@ class Root extends Component {
         return (
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
+                    <Route path="/" component={LaunchpadPage} />
                     <Route path="/shops/:shopId" component={WebtopApp}>
                         <Route path="editPassword" component={EditPasswordPage}/>
                         <Route path="parts(/:partId)(/regions/:regionId)" component={PartPage}>
