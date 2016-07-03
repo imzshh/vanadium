@@ -11,7 +11,7 @@
   "license": "ISC",
   "dependencies": {
     "antd": "~1.0.1",
-    "babel-polyfill": "~6.7.2",
+    "babel-polyfill": "^6.7.4",
     "bluebird": "~3.3.4",
     "cookies-js": "~1.2.2",
     "echarts": "~3.1.5",
