@@ -35,9 +35,7 @@ class ShopSwitch extends Component {
         loop(groups,code);
 
         return(
-            <div>
-                <span>{shopCode}</span><Link to={'/launchpad'} style={{marginLeft: '5px',color:'#3CBEFE'}}>{lang.shopSwitch}</Link>
-            </div>
+            <Link to={'/launchpad'} className='v-shop-switch-link'>{shopCode}</Link>
         )
     }
 

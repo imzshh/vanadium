@@ -33,8 +33,8 @@ class MiddleNav extends Component {
             url: url + 'dataDetails',
             name: lang.details
         },{
-            id: 'allPoints',
-            url:  url + 'allPoints',
+            id: 'points',
+            url:  url + 'points',
             name: lang.monitoringPoints
         },{
             id: 'samples',

@@ -11,29 +11,114 @@ class FeatureTree extends Component {
         this.state = {
             searchValue: null,
             expandedKeys: [],
+            pointIdSelectedIsUpdate: false,
             expandedFlag: false
         };
     }
 
     render() {
-        const {regions, features, lang, selectedRegionId,selectedKey,url,context,routeKey} = this.props;
-        let treeNodes = [], keys = [];
-        let selectedKeys = [];
+        const {model,selectedKey,selectedRegionId} = this.props;
+        let regions = [], features = [];
         let {searchValue,expandedKeys,expandedFlag} = this.state;
         if (searchValue) {
             searchValue = searchValue.toUpperCase();
         }
+        if(model){
+            regions = model.get('regions');
+            features = model.get('features');
+        }
+       let {treeNodes,keys,selectedKeys} = this.getPointsListData(regions,features,selectedRegionId);
 
-        let featureNodes = [];
+        let subExpandedKeys = keys;
+        if(expandedFlag && !searchValue){
+            subExpandedKeys = expandedKeys;
+        }
+        let subKey = selectedKeys[0];
+        selectedKeys.forEach(item => {
+            if(item){
+                let array = item.split('_');
+                if(array[1] == selectedKey){
+                    subKey = item;
+                    return false;
+                }
+            }
+        });
+
+        return (
+            <div>
+                <div className='v-points-input'>
+                    <Input id="largeInput" size="large" placeholder="搜索"
+                            onChange={this.handleSearchChanged.bind(this)}/>
+                </div>
+                <div className='v-featurn-list'>
+                    <Tree expandedKeys={subExpandedKeys} selectedKeys={[subKey]} onSelect={this.handleFeatureSelect.bind(this)}
+                          onExpand={this.handleFeatureTreeExpanded.bind(this)}>
+                        {treeNodes}
+                    </Tree>
+                </div>
+            </div>
+        )
+    }
+
+    componentWillMount(){
+        const {model,selectedKey,selectedRegionId} = this.props;
+        let regions = [], features = [], key = [];
+        if(model){
+            regions = model.get('regions');
+            features = model.get('features');
+        }
+        const {selectedKeys} = this.getPointsListData(regions,features,selectedRegionId);
+        if(selectedKeys[0] && !selectedKey){
+            key.push(selectedKeys[0]);
+            this.props.onCurrentNodeChanged(key);
+        }
+    }
+
+    componentWillUpdate(nextProps){
+        const {model,selectedRegionId,partId} = nextProps;
+        let isUpdate = partId != this.props.partId ||
+                    selectedRegionId != this.props.selectedRegionId;
+        if(!isUpdate){
+            return;
+        }
+        let regions = [], features = [], key = [];
+        if(model){
+            regions = model.get('regions');
+            features = model.get('features');
+        }
+        const {selectedKeys} = this.getPointsListData(regions,features,selectedRegionId);
+        if(selectedKeys[0]){
+            key.push(selectedKeys[0]);
+            nextProps.onCurrentNodeChanged(key);
+        }
+    }
+
+    handleSearchChanged(e) {
+        this.setState({searchValue: e.target.value});
+    }
+
+    handleFeatureSelect(key) {
+        this.props.onCurrentNodeChanged(key);
+    }
+
+    handleFeatureTreeExpanded(keys){
+        this.setState({
+            expandedKeys: keys,
+            expandedFlag: true
+        });
+    }
+
+    getPointsListData(regions,features,selectedRegionId){
+        const {lang} = this.props;
+        const {searchValue} = this.state;
+        let treeNodes = [], selectedKeys = [],keys = [], featureNodes = [];
         if (features) {
             if (regions) {
                 regions.forEach(region => {
                     if (selectedRegionId && region.get('id') != selectedRegionId) {
                         return;
                     }
-
                     let dimensionIdsOfRegion = region.get('dimensionIds');
-
                     featureNodes = [];
                     features.forEach(feature => {
                         let dimensions = feature.get('dimensions');
@@ -94,56 +179,12 @@ class FeatureTree extends Component {
                 keys.push("no-region");
             }
         }
-        let subExpandedKeys = keys;
-        if(expandedKeys.length && expandedFlag && !searchValue){
-            subExpandedKeys = expandedKeys;
-        }
-        let subKey = selectedKeys[0];
-        selectedKeys.forEach(item => {
-            if(item){
-                let array = item.split('_');
-                if(array[1] == selectedKey){
-                    subKey = item;
-                    return false;
-                }
-            }
-        });
-        if(!selectedKey){
-            if(selectedKeys[0]){
-                let id = (selectedKeys[0].split('_'))[1];
-                let path = url + id + '/' + routeKey;
-                context.push(path);
-            }
-        }
-        return (
-        <div>
-            <div className='v-points-input'>
-                <Input id="largeInput" size="large" placeholder="搜索"
-                        onChange={this.handleSearchChanged.bind(this)}/>
-            </div>
-            <div className='v-featurn-list'>
-                <Tree expandedKeys={subExpandedKeys} selectedKeys={[subKey]} onSelect={this.handleFeatureSelect.bind(this)}
-                      onExpand={this.handleFeatureTreeExpanded.bind(this)}>
-                    {treeNodes}
-                </Tree>
-            </div>
-        </div>
-    )
-    }
+        return {
+            treeNodes: treeNodes,
+            keys: keys,
+            selectedKeys: selectedKeys
 
-    handleSearchChanged(e) {
-        this.setState({searchValue: e.target.value});
-    }
-
-    handleFeatureSelect(key) {
-        this.props.onCurrentNodeChanged(key);
-    }
-
-    handleFeatureTreeExpanded(keys){
-        this.setState({
-            expandedKeys: keys,
-            expandedFlag: true
-        });
+        };
     }
 }
 

@@ -73,10 +73,13 @@ class PartPage extends Component {
 
     getThirdStageRoutes(path){
         let {pointId} = this.props.params;
-        if(path.indexOf('allPoints') !== -1){
-            path = 'allPoints';
+        if(path.indexOf('points') !== -1){
+            path = 'points';
             if(pointId && !isNaN(parseInt(pointId))){
-                path = `allPoints/${pointId}`;
+                path = `points/${pointId}`;
+            }
+            if(pointId && isNaN(parseInt(pointId))){
+                path = 'points/' + pointId;
             }
         }
         return path;

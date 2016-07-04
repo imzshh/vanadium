@@ -8,38 +8,35 @@ import {Menu, message} from 'antd';
 
 import FeatureTree from '../components/FeatureTree'
 
-class AllPointsPage extends Component {
+class PointsPage extends Component {
 
     render(){
-        const {lang,regions,features,routes} = this.props;
-        const {regionId,pointId} = this.props.params;
+        const {lang,routes} = this.props;
+        const {regionId,pointId,partId} = this.props.params;
+        let selectedKey = 'tendency',treeSelectedkey = '';
         let url = this.getPointsUrl();
         if(pointId && !isNaN(parseInt(pointId))){
             url = url + `${pointId}/`;
+            treeSelectedkey = pointId;
         }else{
             message.error(lang.pleaseSelectPoints);
         }
 
-        let selectedKey = 'tendency',treeSelectedkey = '';
-        if(pointId && !isNaN(parseInt(pointId))){
-            treeSelectedkey = pointId;
-        }
         if(pointId && isNaN(parseInt(pointId))){
             selectedKey = pointId;
         }else if(routes[3]){
             selectedKey = routes[3].path;
         }
-
+        let model = this.getModel();
         return (
             <div className='v-points-content'>
                 <div className='v-points-left-nav'>
                     <div className='v-position-title'>
                         {lang.pointMessage}
                     </div>
-                    <FeatureTree lang={lang} selectedKey={treeSelectedkey} url={url}
-                                 selectedRegionId={regionId} context={this.context.router} routeKey={selectedKey}
-                                 regions={regions}
-                                 features={features}
+                    <FeatureTree lang={lang} selectedKey={treeSelectedkey}
+                                 selectedRegionId={regionId}
+                                 model={model} partId={partId}
                                  onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}>
                     </FeatureTree>
                 </div>
@@ -57,7 +54,10 @@ class AllPointsPage extends Component {
 
     componentWillMount(){
         const {routes} = this.props;
-        const {pointId} = this.props.params;
+        const {pointId,partId} = this.props.params;
+        if(partId && !isNaN(parseInt(partId))){
+            this.props.getModelDetailRequest({modelId:partId});
+        }
         let url = this.getPointsUrl();
         if(pointId && !isNaN(parseInt(pointId))){
             url = url + `${pointId}/`;
@@ -75,18 +75,19 @@ class AllPointsPage extends Component {
 
     componentWillReceiveProps(nextProps) {
         const {partId} = nextProps.params;
-        if(!partId || isNaN(parseInt(partId))){
-            return;
-        }
-        const {models} = nextProps;
-        const model = models.getById(partId);
-        if(!model){
-            return;
-        }
-        const features = model.get('features');
-        if (!features) {
+        if (partId != this.props.params.partId) {
             nextProps.getModelDetailRequest({modelId:partId});
         }
+    }
+
+    getModel(){
+        const {partId} = this.props.params;
+        if(partId && !isNaN(parseInt(partId))){
+            const {models} = this.props;
+            const model = models.getById(partId);
+            return model;
+        }
+        return null;
     }
 
     handleFeatureSelect(key){
@@ -123,17 +124,17 @@ class AllPointsPage extends Component {
         if(regionId){
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
         }
-        url = url + 'allPoints/';
+        url = url + 'points/';
         return url;
     }
 }
 
-AllPointsPage.contextTypes = {
+PointsPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: AllPointsPage,
+    component: PointsPage,
     stateProps: [
         'models',
         'features',
