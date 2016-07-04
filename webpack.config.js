@@ -22,11 +22,13 @@ if (__DEV__) {
         'webpack-dev-server/client?http://localhost:8080',
         'webpack/hot/only-dev-server',
         'babel-polyfill',
+        'matchmedia-polyfill',
         'app.js'
     ];
 } else {
     entry = [
         'babel-polyfill',
+        'matchmedia-polyfill',
         'app.js'
     ];
 }
