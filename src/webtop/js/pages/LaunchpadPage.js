@@ -51,7 +51,7 @@ class LaunchpadPage extends Component {
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, error, userSettings,groups, listGroupsRequest} = newProps;
+        const {appState, error, groups, listGroupsRequest} = newProps;
         if (!appState.appLoaded) {
             return;
         }
@@ -62,6 +62,7 @@ class LaunchpadPage extends Component {
             router.push('/signin');
             return;
         }
+
         if (!groups.count()) {
             listGroupsRequest();
         }
@@ -69,10 +70,6 @@ class LaunchpadPage extends Component {
         if (error && error !== this._lastError) {
             message.error(error.message);
             this._lastError = error;
-        }
-
-        if (!userSettings || !userSettings.count()) {
-            this.props.listUserSettingRequest();
         }
     }
 
@@ -118,7 +115,6 @@ export default reduxUtility.connectComponent({
         'groups',
         'error',
         'appState',
-        'userSettings'
     ],
     actionProps: [
         'setError',
