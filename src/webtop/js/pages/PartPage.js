@@ -3,29 +3,60 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
+import {Card,Tree,Icon} from 'antd';
 
 import MiddleNav from '../components/MiddleNav';
+import PartsTree from '../components/PartsTree';
 
 class PartPage extends Component {
 
-    render(){
+    constructor(props){
+        super(props);
+        this.state = {
+            isShowPartsTree: false
+        }
+    }
 
+    render(){
         const {lang,routes} = this.props;
         const {shopId,partId,regionId} = this.props.params;
+        const {isShowPartsTree} = this.state;
         let current = '';
         if(routes[2] || (partId && isNaN(parseInt(partId)))){
             current = routes[2] ? routes[2].path : partId;
         }
+        let partsTreeHtml = <div>{this.props.children}</div>;
+        if(isShowPartsTree){
+            partsTreeHtml = <div className='v-parts-page'>
+                <div className='v-parts-tree'>
+                    <Icon type='cross' onClick={this.handleIconClick.bind(this)}></Icon>
+                    <PartsTree shopId={shopId} partId={partId} regionId={regionId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
+                </div>
+                <div className='v-parts-right-content'>
+                    {this.props.children}
+                </div>
+            </div>;
+        }
         return(
             <div>
-                <MiddleNav current={current} shopId={shopId} partId={partId} regionId={regionId} onGetPartId={this.getPartId.bind(this)}
-                           onGetRegionId={this.getRegionId.bind(this)} context={this.context.router}/>
-                {this.props.children}
+                <MiddleNav current={current} shopId={shopId} partId={partId} regionId={regionId} onGetPartId={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
+                           onGetRegionId={this.changeRegionIdInLocationUrl.bind(this)} context={this.context.router} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
+                {partsTreeHtml}
             </div>
         )
     }
 
     componentWillMount(){
+        let isShow = webtop.getLocalStorageItem('partPage_tree');
+        if(!isShow || isShow == 'false'){
+            isShow = false;
+        }else if(isShow == 'true'){
+            isShow = true;
+        }
+        this.setState({
+            isShowPartsTree: isShow
+        });
         const {shopId,partId} = this.props.params;
         if(!partId){
             let url = `/shops/${shopId}/parts/overView`;
@@ -33,7 +64,55 @@ class PartPage extends Component {
         }
     }
 
-    getPartId(id){
+    handleIconClick(){
+        const {isShowPartsTree} = this.state;
+        webtop.setLocalStorageItem('partPage_tree','' + !isShowPartsTree);
+        this.setState({
+            isShowPartsTree: !isShowPartsTree
+        });
+    }
+
+    showPartsTreeCard(){
+        const {isShowPartsTree} = this.state;
+        webtop.setLocalStorageItem('partPage_tree',''+ !isShowPartsTree);
+        this.setState({
+            isShowPartsTree: !isShowPartsTree
+        });
+    }
+
+    getPartsTreeNode(key){
+        if(key[0]){
+            let nodes = key[0].split('_');
+            if(nodes[0] == 'part'){
+                this.changePartIdInLocationUrl(nodes[1]);
+            }else if(nodes[0] == 'region'){
+                const {regions} = this.props;
+                const region = regions.getById(nodes[1]);
+                const modelId = region.get('modelId');
+                if(modelId){
+                    this.changePartIdAndRegionIdInLocationUrl(modelId,nodes[1]);
+                }
+            }
+        }
+    }
+
+    changePartIdAndRegionIdInLocationUrl(partId,regionId){
+        let {shopId} = this.props.params;
+        let {routes} = this.props;
+        let url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
+        if(routes){
+            if(routes.length == 3){
+                let path = this.getThirdStageRoutes(routes[2].path);
+                url = url + '/' + path;
+            }else if(routes.length == 4){
+                let path2 = this.getThirdStageRoutes(routes[2].path);
+                url = url + '/' + path2 + '/' + routes[3].path;
+            }
+        }
+        this.context.router.push(url);
+    }
+
+    changePartIdInLocationUrl(id){
         let {shopId,partId} = this.props.params;
         let {routes} = this.props;
         let url = `/shops/${shopId}/parts/${id}`;
@@ -51,7 +130,7 @@ class PartPage extends Component {
         this.context.router.push(url);
     }
 
-    getRegionId(regionId){
+    changeRegionIdInLocationUrl(regionId){
         if(regionId){
             let {shopId,partId} = this.props.params;
             let {routes} = this.props;
@@ -93,7 +172,9 @@ PartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: PartPage,
     stateProps: [
-        'lang'
+        'lang',
+        'models',
+        'regions'
     ],
     actionProps: [
     ]

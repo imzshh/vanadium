@@ -40,7 +40,7 @@ function getNavData(url,lang){
 class MiddleNav extends Component {
 
     render() {
-        const {lang,shopId,onGetPartId,partId,onGetRegionId,regionId,current,context} = this.props;
+        const {lang,shopId,onGetPartId,partId,onGetRegionId,regionId,current,context,showPartsCascader} = this.props;
         let url = `/shops/${shopId}/parts/`;
         if(partId && !isNaN(parseInt(partId))){
             url = `/shops/${shopId}/parts/${partId}/`;
@@ -49,19 +49,31 @@ class MiddleNav extends Component {
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
         }
         let data = getNavData(url,lang);
-        return (
-            <div className='v-middle-nav'>
-                <div className='v-middle-logo'>
-
+        let partsSwitchHtml = '';
+        if(!showPartsCascader){
+            partsSwitchHtml =  <div>
+                <div className='v-middle-logo' onClick={this.handleClick.bind(this)}>
+                    <Icon type='bars'></Icon>
                 </div>
                 <div className='v-middle-part'>
                     <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onGetPartId={onGetPartId} onGetRegionId={onGetRegionId}></PartsSwitch>
                 </div>
+            </div>;
+        }
+        return (
+            <div className='v-middle-nav'>
+                {partsSwitchHtml}
                 <div className='v-middle-menu'>
                     <TopMenu data={data} current={current} context={context}></TopMenu>
                 </div>
             </div>
         )
+    }
+
+    handleClick(){
+        if(this.props.onShowPartsTree){
+            this.props.onShowPartsTree();
+        }
     }
 }
 
