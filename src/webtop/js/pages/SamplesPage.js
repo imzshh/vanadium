@@ -6,20 +6,24 @@ import * as reduxUtility from '../utilities/reduxUtility';
 
 import ThreeLevelNav from '../components/ThreeLevelNav';
 
+function getNavData(url,lang){
+    return [{
+        url: url + 'sampleManagement',
+        label: lang.sampleManagement,
+        name: 'sampleManagement'
+    },{
+        url: url + 'recordSamples',
+        label: lang.recordSamples,
+        name: 'recordSamples'
+    }];
+}
+
 class SamplesPage extends Component {
 
     render(){
         const {routes,lang} = this.props;
         let url = this.getUrl();
-        const data = [{
-            url: url + 'sampleManagement',
-            label: lang.sampleManagement,
-            name: 'sampleManagement'
-        },{
-            url: url + 'recordSamples',
-            label: lang.recordSamples,
-            name: 'recordSamples'
-        }];
+        const data = getNavData(url,lang);
 
         return(
             <div>
@@ -32,10 +36,11 @@ class SamplesPage extends Component {
     }
 
     componentWillMount(){
-        const {routes} = this.props;
+        const {routes,lang} = this.props;
         if(!routes[3]){
-            let url = this.getUrl() + 'sampleManagement';
-            this.context.router.push(url);
+            let url = this.getUrl();
+            const data = getNavData(url,lang);
+            this.context.router.push(data[0].url);
         }
     }
 

@@ -6,32 +6,36 @@ import * as reduxUtility from '../utilities/reduxUtility';
 
 import ThreeLevelNav from '../components/ThreeLevelNav';
 
+function getNavData(url,lang){
+    return [{
+        url: url + 'correlationScatter',
+        label: lang.correlationScatter,
+        name: 'correlationScatter'
+    },{
+        url: url + 'correlationTrendChart',
+        label: lang.correlationTrendChart,
+        name: 'correlationTrendChart'
+    },{
+        url: url + 'correlationMatrix',
+        label: lang.correlationMatrix,
+        name: 'correlationMatrix'
+    },{
+        url: url + 'crossCorrelationParts',
+        label: lang.crossCorrelationParts,
+        name: 'crossCorrelationParts'
+    },{
+        url: url + 'correlationOrder',
+        label: lang.correlationOrder,
+        name: 'correlationOrder'
+    }];
+}
+
 class CorrelationPage extends Component {
 
     render(){
         const {routes,lang} = this.props;
         let url = this.getUrl();
-        const data = [{
-            url: url + 'correlationScatter',
-            label: lang.correlationScatter,
-            name: 'correlationScatter'
-        },{
-            url: url + 'correlationTrendChart',
-            label: lang.correlationTrendChart,
-            name: 'correlationTrendChart'
-        },{
-            url: url + 'correlationMatrix',
-            label: lang.correlationMatrix,
-            name: 'correlationMatrix'
-        },{
-            url: url + 'crossCorrelationParts',
-            label: lang.crossCorrelationParts,
-            name: 'crossCorrelationParts'
-        },{
-            url: url + 'correlationOrder',
-            label: lang.correlationOrder,
-            name: 'correlationOrder'
-        }];
+        const data = getNavData(url,lang);
 
         return(
             <div className="v-chart-page">
@@ -42,10 +46,11 @@ class CorrelationPage extends Component {
     }
 
     componentWillMount(){
-        const {routes} = this.props;
+        const {routes,lang} = this.props;
         if(!routes[3]){
-            let url = this.getUrl() + 'correlationScatter';
-            this.context.router.push(url);
+            let url = this.getUrl();
+            const data = getNavData(url,lang);
+            this.context.router.push(data[0].url);
         }
     }
 

@@ -19,7 +19,7 @@ class PartPage extends Component {
         return(
             <div>
                 <MiddleNav current={current} shopId={shopId} partId={partId} regionId={regionId} onGetPartId={this.getPartId.bind(this)}
-                           onGetRegionId={this.getRegionId.bind(this)}/>
+                           onGetRegionId={this.getRegionId.bind(this)} context={this.context.router}/>
                 {this.props.children}
             </div>
         )

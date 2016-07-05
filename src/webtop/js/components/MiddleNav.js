@@ -9,10 +9,38 @@ import {Icon} from 'antd';
 import PartsSwitch from '../components/PartsSwitch';
 import TopMenu from '../components/TopMenu';
 
+function getNavData(url,lang){
+    return [{
+        id: 'overView',
+        url: url + 'overView',
+        name: lang.overview
+    },{
+        id: 'pointsChart',
+        url: url + 'pointsChart',
+        name: lang.monitoringPointsChart
+    },{
+        id: 'dataDetails',
+        url: url + 'dataDetails',
+        name: lang.details
+    },{
+        id: 'points',
+        url:  url + 'points',
+        name: lang.monitoringPoints
+    },{
+        id: 'samples',
+        url:  url + 'samples',
+        name: lang.sample
+    },{
+        id: 'correlation',
+        url:  url + 'correlation',
+        name: lang.correlation
+    }];
+}
+
 class MiddleNav extends Component {
 
     render() {
-        const {lang,shopId,onGetPartId,partId,onGetRegionId,regionId,current} = this.props;
+        const {lang,shopId,onGetPartId,partId,onGetRegionId,regionId,current,context} = this.props;
         let url = `/shops/${shopId}/parts/`;
         if(partId && !isNaN(parseInt(partId))){
             url = `/shops/${shopId}/parts/${partId}/`;
@@ -20,31 +48,7 @@ class MiddleNav extends Component {
         if(regionId && !isNaN(parseInt(regionId))){
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
         }
-        let data = [{
-            id: 'overView',
-            url: url + 'overView',
-            name: lang.overview
-        },{
-            id: 'pointsChart',
-            url: url + 'pointsChart',
-            name: lang.monitoringPointsChart
-        },{
-            id: 'dataDetails',
-            url: url + 'dataDetails',
-            name: lang.details
-        },{
-            id: 'points',
-            url:  url + 'points',
-            name: lang.monitoringPoints
-        },{
-            id: 'samples',
-            url:  url + 'samples',
-            name: lang.sample
-        },{
-            id: 'correlation',
-            url:  url + 'correlation',
-            name: lang.correlation
-        }];
+        let data = getNavData(url,lang);
         return (
             <div className='v-middle-nav'>
                 <div className='v-middle-logo'>
@@ -54,7 +58,7 @@ class MiddleNav extends Component {
                     <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onGetPartId={onGetPartId} onGetRegionId={onGetRegionId}></PartsSwitch>
                 </div>
                 <div className='v-middle-menu'>
-                    <TopMenu data={data} current={current}></TopMenu>
+                    <TopMenu data={data} current={current} context={context}></TopMenu>
                 </div>
             </div>
         )

@@ -6,57 +6,61 @@ import * as reduxUtility from '../utilities/reduxUtility';
 
 import ThreeLevelNav from '../components/ThreeLevelNav';
 
+function getNavData(url,lang){
+    return [{
+        url: url + 'pandect',
+        label: lang.pandect,
+        name: 'pandect'
+    },{
+        url: url + 'qualificationRate',
+        label: lang.percentageOfPassReport,
+        name: 'qualificationRate'
+    },{
+        url: url + 'sixSigmaChart',
+        label: lang.sixSigmaPercentageOfPass,
+        name: 'sixSigmaChart'
+    },{
+        url: url + 'cpPp',
+        label: lang.cpCpkReport,
+        name: 'cpPp'
+    },{
+        url: url + 'cii',
+        label: lang.ciiReport,
+        name: 'cii'
+    },{
+        url: url + 'productQualityReport',
+        label: lang.productQualityReport,
+        name: 'productQualityReport'
+    },{
+        url: url + 'pareto',
+        label: lang.paretoChart,
+        name: 'pareto'
+    },{
+        url: url + 'activityManagement',
+        label: lang.activity,
+        name: 'activityManagement'
+    },{
+        url: url + 'alarmEvents',
+        label: lang.alarmMessages,
+        name: 'alarmEvents'
+    },{
+        url: url + 'dataExporting',
+        label: lang.dataExporting,
+        name: 'dataExporting'
+    },{
+        url: url + 'monitoringManagement',
+        label: lang.monitoringManagement,
+        name: 'monitoringManagement'
+    }];
+}
+
 class DataDetailsPage extends Component {
 
     render(){
         const {lang,routes} = this.props;
         let url = this.getUrl();
 
-        const data = [{
-            url: url + 'pandect',
-            label: lang.pandect,
-            name: 'pandect'
-        },{
-            url: url + 'qualificationRate',
-            label: lang.percentageOfPassReport,
-            name: 'qualificationRate'
-        },{
-            url: url + 'sixSigmaChart',
-            label: lang.sixSigmaPercentageOfPass,
-            name: 'sixSigmaChart'
-        },{
-            url: url + 'cpPp',
-            label: lang.cpCpkReport,
-            name: 'cpPp'
-        },{
-            url: url + 'cii',
-            label: lang.ciiReport,
-            name: 'cii'
-        },{
-            url: url + 'productQualityReport',
-            label: lang.productQualityReport,
-            name: 'productQualityReport'
-        },{
-            url: url + 'pareto',
-            label: lang.paretoChart,
-            name: 'pareto'
-        },{
-            url: url + 'activityManagement',
-            label: lang.activity,
-            name: 'activityManagement'
-        },{
-            url: url + 'alarmEvents',
-            label: lang.alarmMessages,
-            name: 'alarmEvents'
-        },{
-            url: url + 'dataExporting',
-            label: lang.dataExporting,
-            name: 'dataExporting'
-        },{
-            url: url + 'monitoringManagement',
-            label: lang.monitoringManagement,
-            name: 'monitoringManagement'
-        }];
+        const data = getNavData(url,lang);
 
         return(
             <div className="v-chart-page">
@@ -67,10 +71,11 @@ class DataDetailsPage extends Component {
     }
 
     componentWillMount(){
-        const {routes} = this.props;
+        const {routes,lang} = this.props;
         if(!routes[3]){
-            let url = this.getUrl() + 'pandect';
-            this.context.router.push(url);
+            let url = this.getUrl();
+            const data = getNavData(url,lang);
+            this.context.router.push(data[0].url);
         }
     }
 
