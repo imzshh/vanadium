@@ -17,7 +17,6 @@ import configureStore from './store/configureStore';
 // Page的引用，按照字母顺序排序
 import ActivityManagementPage from './pages/ActivityManagementPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
-import PointsPage from './pages/PointsPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
 import ControlChartPage from './pages/ControlChartPage';
@@ -40,6 +39,8 @@ import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import PartPage from './pages/PartPage';
+import PointsFeaturesPage from './pages/PointsFeaturesPage';
+import PointsPage from './pages/PointsPage';
 import QualificationRatePage from './pages/QualificationRatePage'
 import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import SampleManagementPage from './pages/SampleManagementPage';
@@ -78,7 +79,7 @@ class Root extends Component {
                                 <Route path="qualificationRate" component={QualificationRatePage}/>
                                 <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
                             </Route>
-                            <Route path="points"   />
+                            <Route path="points" component={PointsFeaturesPage}/>
                             <Route path="points/:pointId" component={PointsPage}>
                                 <Route path="controlChart" component={ControlChartPage}/>
                                 <Route path="histogram" component={HistogramPage}/>

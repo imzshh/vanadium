@@ -13,29 +13,27 @@ class PointsPage extends Component {
     render(){
         const {lang,routes} = this.props;
         const {regionId,pointId,partId} = this.props.params;
-        let selectedKey = 'tendency',treeSelectedkey = '';
+        let selectedKey = 'tendency',current = '';
         let url = this.getPointsUrl();
         if(pointId && !isNaN(parseInt(pointId))){
             url = url + `${pointId}/`;
-            treeSelectedkey = pointId;
+            current = pointId;
         }else{
             message.error(lang.pleaseSelectPoints);
         }
-
-        if(pointId && isNaN(parseInt(pointId))){
-            selectedKey = pointId;
-        }else if(routes[3]){
+        if(routes[3]){
             selectedKey = routes[3].path;
         }
         let model = this.getModel();
+
         return (
             <div className='v-points-content'>
                 <div className='v-points-left-nav'>
                     <div className='v-position-title'>
                         {lang.pointMessage}
                     </div>
-                    <FeatureTree lang={lang} selectedKey={treeSelectedkey}
-                                 selectedRegionId={regionId}
+                    <FeatureTree lang={lang} current={current}
+                                 regionId={regionId} pointId={pointId}
                                  model={model} partId={partId}
                                  onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}>
                     </FeatureTree>
@@ -52,31 +50,17 @@ class PointsPage extends Component {
         )
     }
 
-    componentWillMount(){
-        const {routes} = this.props;
-        const {pointId,partId} = this.props.params;
-        if(partId && !isNaN(parseInt(partId))){
-            this.props.getModelDetailRequest({modelId:partId});
-        }
-        let url = this.getPointsUrl();
-        if(pointId && !isNaN(parseInt(pointId))){
-            url = url + `${pointId}/`;
-        }
-        let path = 'tendency';
-        if(pointId && isNaN(parseInt(pointId))){
-            path = pointId;
-        }
-        if(routes[3]){
-            path = routes[3].path;
-        }
-        url = url + path;
-        this.context.router.push(url);
-    }
-
     componentWillReceiveProps(nextProps) {
         const {partId} = nextProps.params;
-        if (partId != this.props.params.partId) {
-            nextProps.getModelDetailRequest({modelId:partId});
+        const {models} = nextProps;
+        if(partId && !isNaN(parseInt(partId))){
+            const model = models.getById(partId);
+            if(model){
+                const features = model.get('features');
+                if(!features){
+                    this.props.getModelDetailRequest({modelId:partId});
+                }
+            }
         }
     }
 

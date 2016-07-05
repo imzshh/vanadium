@@ -25,13 +25,6 @@ class TopMenu extends Component {
         )
     }
 
-    componentWillMount(){
-        const {data,context} = this.props;
-        if(context){
-            context.push(data[0].url);
-        }
-    }
-
     menuCurrent(){
         const {current,data} = this.props;
         let path = data[0].id;
