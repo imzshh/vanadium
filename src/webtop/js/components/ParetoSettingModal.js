@@ -27,7 +27,13 @@ class ParetoSettingModal extends Component {
     render() {
         const {paretoSetting, paretoSettingModalVisible, handleModalShow, form, lang}=this.props;
         const {getFieldProps} = this.props.form;
-        let sigmaLine, sixSigmaLine, cpLine, cpkLine, displayline, specline;
+        let sigmaLine, sixSigmaLine, cpLine, cpkLine, displayline, specline ,avgLine , rangeLine;
+        avgLine = getFieldProps('avgLine', {
+            initialValue: paretoSetting.avgLine
+        });
+        rangeLine = getFieldProps('rangeLine', {
+            initialValue: paretoSetting.rangeLine
+        });
         sigmaLine = getFieldProps('sigmaLine', {
             initialValue: paretoSetting.sigmaLine
         });
@@ -49,6 +55,10 @@ class ParetoSettingModal extends Component {
         return <Modal title={lang.set} visible={paretoSettingModalVisible}
                       onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
             <Form horizontal form={form}>
+                <FormItem label={lang.average}>
+                    <InputNumber style={{ width: 150 }} {...avgLine} step={0.01}/></FormItem>
+                <FormItem label={lang.range}>
+                    <InputNumber style={{ width: 150 }} {...rangeLine} step={0.01}/></FormItem>
                 <FormItem label={lang.sigmaLine}>
                     <InputNumber style={{ width: 150 }} {...sigmaLine} step={0.01}/></FormItem>
                 <FormItem label={lang.sixSigmaLine}>
@@ -68,6 +78,8 @@ class ParetoSettingModal extends Component {
     handleOk() {
         const {handleShowModal, form, lang}=this.props;
         let options = [];
+        options.push({key: 'avgLine', value: form.getFieldValue("avgLine")});
+        options.push({key: 'rangeLine', value: form.getFieldValue("rangeLine")});
         options.push({key: 'sigmaLine', value: form.getFieldValue("sigmaLine")});
         options.push({key: 'sixSigmaLine', value: form.getFieldValue("sixSigmaLine")});
         options.push({key: 'cpLine', value: form.getFieldValue("cpLine")});
@@ -76,6 +88,7 @@ class ParetoSettingModal extends Component {
         options.push({key: 'specline', value: form.getFieldValue("specline")});
         userSettingApi.saveUserSettings({userSettings: options}).then(()=> {
             message.success(lang.saveSuccess);
+
         });
         handleShowModal();
     }
@@ -88,6 +101,8 @@ class ParetoSettingModal extends Component {
     constructor() {
         super();
         this.state = {
+            avgLine:0.2,
+            rangeLine: 0.2,
             sigmaLine: 0.2,
             sixSigmaLine: 1.33,
             cpLine: 3,

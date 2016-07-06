@@ -73,6 +73,8 @@ class ParetoPage extends Component {
             orderByDesc: orderByDesc
         };
         let paretoSetting = {
+            avgLine: getUserSettingValue(userSettings, "avgLine", 0.2),
+            rangeLine: getUserSettingValue(userSettings, "rangeLine", 0.2),
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
             cpLine: getUserSettingValue(userSettings, "cpLine", 3),
