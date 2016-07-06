@@ -156,7 +156,16 @@ class CIIPage extends Component {
         let {partId} = this.props.params;
         let options = {partId: partId, period: this.state.period, beginTime: beginTime};
         ciiApi.getCiiItemData(options).then(({response, body}) => {
-            this.setState({paretoData: {dataPointList: body.paretoData, baseLineValue: 0}});
+            let len = (body.paretoData).length;
+            this.setState({
+                paretoData: {
+                    paretoChartData: {
+                        dataPointList: body.paretoData,
+                        baseLineValue: 0
+                    },
+                    totalCount: len
+                }
+            });
         });
     }
 

@@ -8,10 +8,6 @@ import ThreeLevelNav from '../components/ThreeLevelNav';
 
 function getNavData(url,lang){
     return [{
-        url: url + 'pandect',
-        label: lang.pandect,
-        name: 'pandect'
-    },{
         url: url + 'qualificationRate',
         label: lang.percentageOfPassReport,
         name: 'qualificationRate'
