@@ -24,9 +24,9 @@ function getNavData(url,lang){
         label: lang.ciiReport,
         name: 'cii'
     },{
-        url: url + 'productQualityReport',
+        url: url + 'productQuality',
         label: lang.productQualityReport,
-        name: 'productQualityReport'
+        name: 'productQuality'
     },{
         url: url + 'pareto',
         label: lang.paretoChart,

@@ -22,8 +22,14 @@ class CIIChart extends Component {
         }
         let xAxis = [], yAxis = [], targetLineYAxis = [];
         ciiData.forEach(value=> {
-            xAxis.push(value.beginTime);
-            yAxis.push({value: value.ciiValue.toFixed(2), itemStyle: {normal: {color: webtop.getGreenColor()}}});
+            let date = value.beginTime.substring(0,10) + ' ' + value.beginTime.substring(11,19);
+            xAxis.push(date);
+            let ciiValue =  value.ciiValue.toFixed(2);
+            let colorVal = webtop.getGreenColor();
+            if(ciiValue>3){
+                colorVal = webtop.getRedColor();
+            }
+            yAxis.push({value: ciiValue, itemStyle: {normal: {color: colorVal}}});
             targetLineYAxis.push(targetLineValue);
         });
 
@@ -62,11 +68,17 @@ class CIIChart extends Component {
                     name: "CII",
                     type: 'line',
                     stack: 'chart',
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    showAllSymbol:true,
+                    itemStyle: {normal: {color: webtop.getGreyishColor()}},
                     data: yAxis,
                 },
                 {
                     name: lang.targetLine,
                     type: 'line',
+                    symbol: 'none',
+                    itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}},
                     stack: 'targeLine',
                     data: targetLineYAxis,
                 },

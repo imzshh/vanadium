@@ -114,7 +114,7 @@ class FeatureTree extends Component {
                             onChange={this.handleSearchChanged.bind(this)}/>
                 </div>
                 <div className='v-featurn-list'>
-                    <Tree expandedKeys={keys} selectedKeys={[selectedKey]} onSelect={this.handleFeatureSelect.bind(this)}
+                    <Tree expandedKeys={keys} autoExpandParent selectedKeys={[selectedKey]} onSelect={this.handleFeatureSelect.bind(this)}
                           onExpand={this.handleFeatureTreeExpanded.bind(this)}>
                         {treeNodes}
                     </Tree>
