@@ -13,7 +13,7 @@ class ParetoChart extends Component {
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
         const {paretoData, paretoSetting, chartType, lang,animation} =this.props;
-        let xAxis = [], yAxis = [], yBaseLineValue = [];
+        let xAxis = [], yAxis = [], yBaseLineValue = [],yMinValue = null;
         if (paretoData) {
             let dataPointList = paretoData.paretoChartData.dataPointList;
             let baseLineValue = paretoData.paretoChartData.baseLineValue;
@@ -27,12 +27,13 @@ class ParetoChart extends Component {
                     yAxis.push({value: value, itemStyle: {normal: {color: webtop.getBlackColor()}}});
                 } else {
                     if (chartType == "Average") {
-                        if ((Math.abs(value) <= baseLineValue)) {
+                        if (value <= baseLineValue) {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
                         } else {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
                         }
                     } else if (chartType == "Range" || chartType == "Sigma" || chartType == "SixSigma") {
+                        yMinValue = 0;
                         // 极差值、标准差的值越小越好
                         if (value <= baseLineValue) {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
@@ -41,6 +42,7 @@ class ParetoChart extends Component {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
                         }
                     } else if (chartType == "CP" || chartType == "CPK") {
+                        yMinValue = 0;
                         // CP、CPK的值越大越好
                         if (value >= baseLineValue) {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
@@ -49,6 +51,7 @@ class ParetoChart extends Component {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
                         }
                     } else if (chartType == "PP" || chartType == "PPK") {
+                        yMinValue = 0;
                         if (value >= baseLineValue) {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
                         }
@@ -109,7 +112,7 @@ class ParetoChart extends Component {
                 {
                     type: 'value',
                     boundaryGap: ['5%', '5%'],
-                    min:0,
+                    min:yMinValue,
                 }
             ],
             series: [

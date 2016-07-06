@@ -58,3 +58,42 @@
     right: 0;
     overflow: hidden;
 }
+
+.v-parts-page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: auto;
+}
+
+.v-parts-tree {
+    position: absolute;
+    top: 64px;
+    z-index: 200;
+    left: 0;
+    bottom: 0;
+    width: 220px;
+    padding: 10px;
+    border-right: 1px solid #cccccc;
+    background-color: white;
+    overflow: auto;
+
+    i {
+        position: relative;
+        width: 100%;
+        margin-left: 100px;
+        padding-right: 20px;
+    }
+}
+
+.v-parts-right-content {
+    position: absolute;
+    top: 0;
+    left: 221px;
+    bottom: 0;
+    right: 0;
+    padding: 10px;
+    overflow: auto;
+}

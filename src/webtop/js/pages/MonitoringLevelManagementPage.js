@@ -131,7 +131,6 @@ class MonitoringLevelManagementPage extends Component {
     handleOk(){
         let {lang} = this.props;
         let {monitoringLevel,monitoringLevelValue} = this.state;
-        console.log(monitoringLevelValue);
         if(monitoringLevel.key){
             let options = {
                 monitoringLevelId: monitoringLevel.id,

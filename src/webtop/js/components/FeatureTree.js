@@ -16,24 +16,21 @@ class FeatureTree extends Component {
     }
 
     render() {
-        const {regions, features, lang, selectedRegionId,selectedKey,url,context,routeKey} = this.props;
-        let treeNodes = [], keys = [];
-        let selectedKeys = [];
-        let {searchValue,expandedKeys,expandedFlag} = this.state;
-        if (searchValue) {
-            searchValue = searchValue.toUpperCase();
-        }
+        const {model,current,regionId,lang} = this.props;
+        const {searchValue,expandedKeys,expandedFlag} = this.state;
+        let regions = [],features = [],treeNodes = [], selectedKeys = [],keys = [], featureNodes = [];
 
-        let featureNodes = [];
+        if(model){
+            regions = model.get('regions');
+            features = model.get('features');
+        }
         if (features) {
             if (regions) {
                 regions.forEach(region => {
-                    if (selectedRegionId && region.get('id') != selectedRegionId) {
+                    if (regionId && region.get('id') != regionId) {
                         return;
                     }
-
                     let dimensionIdsOfRegion = region.get('dimensionIds');
-
                     featureNodes = [];
                     features.forEach(feature => {
                         let dimensions = feature.get('dimensions');
@@ -46,7 +43,7 @@ class FeatureTree extends Component {
                             if(dimension.get('code')){
                                 featureName = feature.get('name') + '[' + dimension.get('code') + ']';
                             }
-                            if (searchValue && featureName.toUpperCase().indexOf(searchValue) === -1) {
+                            if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {
                                 return;
                             }
                             let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
@@ -61,7 +58,7 @@ class FeatureTree extends Component {
                 });
             }
 
-            if (!selectedRegionId) {
+            if (!regionId) {
                 featureNodes = [];
                 features.forEach(feature => {
                     let dimensions = feature.get('dimensions');
@@ -81,7 +78,7 @@ class FeatureTree extends Component {
                         if(dimension.get('code')){
                             featureName = feature.get('name') + '[' + dimension.get('code') + ']';
                         }
-                        if (searchValue && featureName.toUpperCase().indexOf(searchValue) === -1) {
+                        if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {
                             return;
                         }
                         let key = 'dimension_' + dimension.get('id') + '_no-region';
@@ -94,41 +91,53 @@ class FeatureTree extends Component {
                 keys.push("no-region");
             }
         }
-        let subExpandedKeys = keys;
-        if(expandedKeys.length && expandedFlag && !searchValue){
-            subExpandedKeys = expandedKeys;
+
+        if(expandedFlag && !searchValue){
+            keys = expandedKeys;
         }
-        let subKey = selectedKeys[0];
+
+        let selectedKey = selectedKeys[0];
         selectedKeys.forEach(item => {
             if(item){
                 let array = item.split('_');
-                if(array[1] == selectedKey){
-                    subKey = item;
+                if(array[1] == current){
+                    selectedKey = item;
                     return false;
                 }
             }
         });
-        if(!selectedKey){
-            if(selectedKeys[0]){
-                let id = (selectedKeys[0].split('_'))[1];
-                let path = url + id + '/' + routeKey;
-                context.push(path);
+
+        return (
+            <div>
+                <div className='v-points-input'>
+                    <Input id="largeInput" size="large" placeholder="搜索"
+                            onChange={this.handleSearchChanged.bind(this)}/>
+                </div>
+                <div className='v-featurn-list'>
+                    <Tree expandedKeys={keys} selectedKeys={[selectedKey]} onSelect={this.handleFeatureSelect.bind(this)}
+                          onExpand={this.handleFeatureTreeExpanded.bind(this)}>
+                        {treeNodes}
+                    </Tree>
+                </div>
+            </div>
+        )
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {model,regionId} = nextProps;
+        let isUpdate = model != this.props.model ||
+                    regionId != this.props.regionId;
+        if(isUpdate){
+            let regions = [],features = [];
+            if(model){
+                regions = model.get('regions');
+                features = model.get('features');
+            }
+            const pointIdKeys = this.getFirstPointId(regions,features,regionId);
+            if(pointIdKeys && pointIdKeys.length){
+                this.props.onCurrentNodeChanged(pointIdKeys);
             }
         }
-        return (
-        <div>
-            <div className='v-points-input'>
-                <Input id="largeInput" size="large" placeholder="搜索"
-                        onChange={this.handleSearchChanged.bind(this)}/>
-            </div>
-            <div className='v-featurn-list'>
-                <Tree expandedKeys={subExpandedKeys} selectedKeys={[subKey]} onSelect={this.handleFeatureSelect.bind(this)}
-                      onExpand={this.handleFeatureTreeExpanded.bind(this)}>
-                    {treeNodes}
-                </Tree>
-            </div>
-        </div>
-    )
     }
 
     handleSearchChanged(e) {
@@ -144,6 +153,55 @@ class FeatureTree extends Component {
             expandedKeys: keys,
             expandedFlag: true
         });
+    }
+
+    getFirstPointId(regions,features,regionId){
+        let pointIdKeys = [];
+        if (features) {
+            if (regions) {
+                regions.forEach(region => {
+                    if (regionId && region.get('id') != regionId) {
+                        return;
+                    }
+                    let dimensionIdsOfRegion = region.get('dimensionIds');
+                    features.forEach(feature => {
+                        let dimensions = feature.get('dimensions');
+                        dimensions.forEach(dimension => {
+                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                                return;
+                            }
+                            let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
+                            if(!pointIdKeys.length){
+                                pointIdKeys.push(key);
+                            }
+                        });
+                    });
+                });
+            }
+
+            if (!regionId) {
+                features.forEach(feature => {
+                    let dimensions = feature.get('dimensions');
+                    dimensions.forEach(dimension => {
+                        let isInAnyRegion = false;
+                        regions.forEach(region => {
+                            let dimensionIdsOfRegion = region.get('dimensionIds');
+                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
+                                isInAnyRegion = true;
+                            }
+                        });
+                        if (isInAnyRegion) {
+                            return;
+                        }
+                        let key = 'dimension_' + dimension.get('id') + '_no-region';
+                        if(!pointIdKeys.length){
+                            pointIdKeys.push(key);
+                        }
+                    });
+                });
+            }
+        }
+        return pointIdKeys;
     }
 }
 

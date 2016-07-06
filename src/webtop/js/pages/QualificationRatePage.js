@@ -53,13 +53,17 @@ class QualificationRatePage extends Component {
                 children.push(<Option key={code}>{code}</Option>);
             });
         }
+        let cardHtml = <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>;
+        if(queryType == 'period'){
+            cardHtml = <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}></DateCondtionSettingCard>;
+        }
+
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form'>
-                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <QueryTypeCard data={queryTypeData} onChange={this.getQueryTypeValue.bind(this)}></QueryTypeCard>
+                    {cardHtml}
                     <ProductionTrendCard data={data} onChange={this.getProductionTrendValue.bind(this)}></ProductionTrendCard>
-                    <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}></DateCondtionSettingCard>
                     <div className='v-btn'>
                         <Button type="primary" onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
                     </div>

@@ -5,29 +5,33 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import ShopSwitch from '../components/ShopSwitch';
 import TopMenu from '../components/TopMenu';
 
+function getNavData(shopId,lang){
+    return [{
+        id: 'index',
+        url: `/shops/${shopId}/index`,
+        name: lang.dashboard
+    },{
+        id: 'parts',
+        url: `/shops/${shopId}/parts`,
+        name: lang.part
+    },{
+        id: 'fixture',
+        url: `/shops/${shopId}/fixture`,
+        name: lang.fixture
+    }];
+}
+
 class TopNav extends Component {
     render() {
-        const {lang,shopId,current} = this.props;
-        const data = [{
-            id: 'index',
-            url: `/shops/${shopId}/index`,
-            name: lang.dashboard
-        },{
-            id: 'parts',
-            url: `/shops/${shopId}/parts`,
-            name: lang.part
-        },{
-            id: 'fixture',
-            url: `/shops/${shopId}/fixture`,
-            name: lang.fixture
-        }];
+        const {lang,shopId,current,context} = this.props;
+        const data = getNavData(shopId,lang);
         let shopSwitchHtml = '',topMenuHtml = '';
         if(shopId){
             shopSwitchHtml = <div className="v-launch-shop">
                         <ShopSwitch shopId={shopId}></ShopSwitch>
                     </div>;
             topMenuHtml = <div className='v-menu'>
-                        <TopMenu data={data} current={current}></TopMenu>
+                        <TopMenu data={data} current={current} context={context}></TopMenu>
                     </div>;
         }
         return (
