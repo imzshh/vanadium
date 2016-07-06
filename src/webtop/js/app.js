@@ -44,6 +44,7 @@ import QualificationRatePage from './pages/QualificationRatePage'
 import QualificationRateReportPage from './pages/QualificationRateReportPage'
 import SampleManagementPage from './pages/SampleManagementPage';
 import SamplesPage from './pages/SamplesPage';
+import SampleRecordingPage from './pages/SampleRecordingPage';
 import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
@@ -88,6 +89,7 @@ class Root extends Component {
                             </Route>
                             <Route path="samples" component={SamplesPage}>
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
+                                <Route path="recordSamples" component={SampleRecordingPage}/>
                             </Route>
                         </Route>
                     </Route>
