@@ -40,8 +40,8 @@ class PartPage extends Component {
         }
         return(
             <div>
-                <MiddleNav current={current} shopId={shopId} partId={partId} regionId={regionId} onGetPartId={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
-                           onGetRegionId={this.changeRegionIdInLocationUrl.bind(this)} context={this.context.router} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
+                <MiddleNav current={current} shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
+                           onRegionIdChange={this.changeRegionIdInLocationUrl.bind(this)} context={this.context.router} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
                 {partsTreeHtml}
             </div>
         )

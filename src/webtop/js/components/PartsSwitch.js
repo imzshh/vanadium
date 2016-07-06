@@ -52,8 +52,8 @@ class PartsSwitch extends Component {
         const {partId} = nextProps;
         if(!partId || isNaN(parseInt(partId))){
             if(this.partIdNodes.length){
-                if(nextProps.onGetPartId){
-                    nextProps.onGetPartId(this.partIdNodes[0]);
+                if(nextProps.onPartIdChange){
+                    nextProps.onPartIdChange(this.partIdNodes[0]);
                 }
             }
         }
@@ -126,16 +126,16 @@ class PartsSwitch extends Component {
             value.forEach(item => {
                 let values = item.split('-');
                 if(values[0] == 'part'){
-                    if(this.props.onGetPartId){
-                        this.props.onGetPartId(values[1]);
+                    if(this.props.onPartIdChange){
+                        this.props.onPartIdChange(values[1]);
                     }
                 }
                 if(values[0] == 'region'){
                     regionId = values[1];
                 }
             });
-            if(this.props.onGetRegionId){
-                this.props.onGetRegionId(regionId);
+            if(this.props.onRegionIdChange){
+                this.props.onRegionIdChange(regionId);
             }
         }
     }
