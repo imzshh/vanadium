@@ -111,14 +111,14 @@ class CIIPage extends Component {
                 </div>
             </div>
             <div className='v-right-chart-content'>
-                <Card title={lang.paretoChart}>
-                    <ParetoChart paretoData={this.state.paretoData} chartType="SixSigma" paretoSetting={paretoSetting}
-                                 orderByDesc="true"></ParetoChart>
-                </Card>
                 <Card title={lang.ciiReport}>
                     <CiiChart ciiData={this.state.ciiData} lang={lang} animation={false}
                               targetLineValue={this.state.targetLineValue}
                               getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
+                </Card>
+                <Card title={lang.paretoChart}>
+                    <ParetoChart paretoData={this.state.paretoData} chartType="SixSigma" paretoSetting={paretoSetting}
+                                 orderByDesc="true"></ParetoChart>
                 </Card>
                 <Modal title={lang.targetLine} visible={this.state.targetLineVisible}
                        onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
@@ -156,7 +156,16 @@ class CIIPage extends Component {
         let {partId} = this.props.params;
         let options = {partId: partId, period: this.state.period, beginTime: beginTime};
         ciiApi.getCiiItemData(options).then(({response, body}) => {
-            this.setState({paretoData: {dataPointList: body.paretoData, baseLineValue: 0}});
+            let len = (body.paretoData).length;
+            this.setState({
+                paretoData: {
+                    paretoChartData: {
+                        dataPointList: body.paretoData,
+                        baseLineValue: 0
+                    },
+                    totalCount: len
+                }
+            });
         });
     }
 

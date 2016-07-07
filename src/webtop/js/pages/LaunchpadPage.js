@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Link} from 'react-router';
+import {Link,message} from 'react-router';
 
 import TopNav from '../components/TopNav';
 

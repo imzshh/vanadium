@@ -8,10 +8,6 @@ import ThreeLevelNav from '../components/ThreeLevelNav';
 
 function getNavData(url,lang){
     return [{
-        url: url + 'pandect',
-        label: lang.pandect,
-        name: 'pandect'
-    },{
         url: url + 'qualificationRate',
         label: lang.percentageOfPassReport,
         name: 'qualificationRate'
@@ -28,9 +24,9 @@ function getNavData(url,lang){
         label: lang.ciiReport,
         name: 'cii'
     },{
-        url: url + 'productQualityReport',
+        url: url + 'productQuality',
         label: lang.productQualityReport,
-        name: 'productQualityReport'
+        name: 'productQuality'
     },{
         url: url + 'pareto',
         label: lang.paretoChart,

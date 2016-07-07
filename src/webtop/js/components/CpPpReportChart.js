@@ -11,8 +11,7 @@ class CpPpReportChart extends Component {
 
     shouldComponentUpdate(nextProps, nextState) {
         return nextProps.reportChartData != this.props.reportChartData
-            || nextProps.displayType != this.props.displayType
-            || nextProps.reportIndexes != this.props.reportIndexes;
+            || nextProps.displayType != this.props.displayType;
     }
 
     componentDidUpdate() {

@@ -40,7 +40,7 @@ function getNavData(url,lang){
 class MiddleNav extends Component {
 
     render() {
-        const {lang,shopId,onGetPartId,partId,onGetRegionId,regionId,current,context,showPartsCascader} = this.props;
+        const {lang,shopId,onPartIdChange,partId,onRegionIdChange,regionId,current,context,showPartsCascader} = this.props;
         let url = `/shops/${shopId}/parts/`;
         if(partId && !isNaN(parseInt(partId))){
             url = `/shops/${shopId}/parts/${partId}/`;
@@ -56,7 +56,7 @@ class MiddleNav extends Component {
                     <Icon type='bars'></Icon>
                 </div>
                 <div className='v-middle-part'>
-                    <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onGetPartId={onGetPartId} onGetRegionId={onGetRegionId}></PartsSwitch>
+                    <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
                 </div>
             </div>;
         }
