@@ -203,10 +203,7 @@ class ParetoPage extends Component {
     getParetoData(options){
         ParetoApi.getParetoData(options).then(({response, body}) => {
             this.setState({
-                paretoData: {
-                    paretoChartData: body.paretoChartData,
-                    totalCount: body.totalCount
-                }
+                paretoData: body
             });
         });
     }

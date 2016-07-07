@@ -13,7 +13,7 @@ class ParetoChart extends Component {
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
         const {paretoData, paretoSetting, chartType, lang,animation} =this.props;
-        let xAxis = [], yAxis = [], yBaseLineValue = [],yMinValue = null;
+        let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
         if (paretoData) {
             let dataPointList = paretoData.paretoChartData.dataPointList;
             let baseLineValue = paretoData.paretoChartData.baseLineValue;
@@ -21,13 +21,14 @@ class ParetoChart extends Component {
             let splitindex = Math.ceil(totalCount * paretoSetting.displayline / 100);
             dataPointList.forEach(data=> {
                 let value = parseFloat(data.value).toFixed(2);
-                yBaseLineValue.push(baseLineValue);
+                yLowBaseLineValue.push(-baseLineValue);
+                yUpBaseLineValue.push(baseLineValue);
                 xAxis.push(data.key);
                 if (splitindex == index) {
                     yAxis.push({value: value, itemStyle: {normal: {color: webtop.getBlackColor()}}});
                 } else {
                     if (chartType == "Average") {
-                        if (value <= baseLineValue) {
+                        if (Math.abs(value) <= baseLineValue) {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
                         } else {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
@@ -123,11 +124,21 @@ class ParetoChart extends Component {
                     data: yAxis,
                 },
                 {
-                    name: "baseline",
+                    name: "upBaseline",
                     type: 'line',
-                    stack: 'baseline',
-                    data: yBaseLineValue,
+                    symbol: 'none',
+                    itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}},
+                    stack: 'upBaseline',
+                    data: yUpBaseLineValue,
                 },
+                {
+                    name: "lowBaseline",
+                    type: 'line',
+                    symbol: 'none',
+                    itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}},
+                    stack: 'lowBaseline',
+                    data: yLowBaseLineValue,
+                }
             ]
         };
 
