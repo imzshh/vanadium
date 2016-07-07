@@ -10,6 +10,7 @@ const RadioGroup = Radio.Group;
 
 import SamplesSettingCard from '../components/SamplesSettingCard';
 
+import * as correlationApi from '../apis/correlationApi';
 
 class CorrelationMatrixPage extends Component {
 
@@ -104,8 +105,13 @@ class CorrelationMatrixPage extends Component {
         }
     }
 
-    handleGetCorrelationMatrixData(){
-
+    handleGetCorrelationMatrixData(options){
+        correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
+            this.setState({
+                correlations: body.correlations,
+                metricSet: body.metricSet
+            });
+        });
     }
 
     getSamplesSettingFormData(values){

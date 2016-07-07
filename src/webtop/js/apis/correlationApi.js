@@ -17,7 +17,25 @@ export function getCorrelationData(options) {
     }
     var requestOptions = {
         endPoint: `/correlationData`,
-        body: options,
+        body: options
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function getCorrelationMatrixData(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    correlations: null,
+                    metricSet: null
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/correlationMatrix`,
+        body: options
     };
     return apiUtility.get(requestOptions);
 }

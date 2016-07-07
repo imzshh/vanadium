@@ -6,11 +6,13 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Button,Card,Radio,Checkbox,Table,message} from 'antd';
 
+const RadioGroup = Radio.Group;
+
 import PartsSwitch from '../components/PartsSwitch';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import SamplesSettingModal from '../components/SamplesSettingModal';
 
-const RadioGroup = Radio.Group;
+import * as correlationApi from '../apis/correlationApi';
 
 class CrossCorrelationPartsPage extends Component {
 
@@ -19,6 +21,8 @@ class CrossCorrelationPartsPage extends Component {
         this.state = {
             thisSampleModalVisible: false,
             compareSampleModalVisible: false,
+            sampleSelectedRowKeys: [],
+            pointSelectedRowKeys: [],
             dimensionId: null,
             thisSampleData: {
                 timeFrom: undefined,
@@ -39,7 +43,7 @@ class CrossCorrelationPartsPage extends Component {
 
         const {lang} = this.props;
         const {shopId,partId,regionId} = this.props.params;
-        const {thisSampleData,thisSampleModalVisible,compareSampleModalVisible,compareSampleData} = this.state;
+        const {thisSampleData,thisSampleModalVisible,compareSampleModalVisible,compareSampleData,sampleSelectedRowKeys,pointSelectedRowKeys} = this.state;
         const sampleColumns = [{
             title: lang.sampleOfPartOne,
             dataIndex: 'sampleOfPartOne'
@@ -47,19 +51,34 @@ class CrossCorrelationPartsPage extends Component {
             title: lang.sampleOfPartTwo,
             dataIndex: 'sampleOfPartTwo'
         }];
+        const sampleDataSource = [{
+            key: 1,
+            sampleOfPartOne: 'rrrrrr',
+            sampleOfPartTwo: 'uuuuuuu'
+        },{
+            key: 2,
+            sampleOfPartOne: '55',
+            sampleOfPartTwo: '666'
+        },{
+            key: 3,
+            sampleOfPartOne: '7777',
+            sampleOfPartTwo: '88888888'
+        }];
         const sampleRowSelection = {
-            selectedRowKeys: [],
+            selectedRowKeys: sampleSelectedRowKeys,
+            onChange: this.getSampleIdsList.bind(this)
         };
 
         const pointColumns = [{
-                title: lang.pointOfPartOne,
-                dataIndex: 'pointOfPartOne'
-            },{
-                title: lang.pointOfPartTwo,
-                dataIndex: 'pointOfPartTwo'
+            title: lang.pointOfPartOne,
+            dataIndex: 'pointOfPartOne'
+        },{
+            title: lang.pointOfPartTwo,
+            dataIndex: 'pointOfPartTwo'
         }];
         const pointRowSelection = {
-            selectedRowKeys: [],
+            selectedRowKeys: pointSelectedRowKeys,
+            onChange: this.getPointIdsList.bind(this)
         };
 
         return (
@@ -77,7 +96,7 @@ class CrossCorrelationPartsPage extends Component {
                         </div>
                     </Card>
                     <Card title={lang.samplesSelect}>
-                        <Table rowSelection={sampleRowSelection} columns={sampleColumns} scroll={{x:true,y:200}} pagination={false} dataSource={[]}></Table>
+                        <Table rowSelection={sampleRowSelection} columns={sampleColumns} size='small' scroll={{x:true,y:200}} pagination={false} dataSource={sampleDataSource}></Table>
                     </Card>
                     <Card title={lang.pointSelect}>
                         <Table rowSelection={pointRowSelection} columns={pointColumns} scroll={{x:true,y:200}} pagination={false} dataSource={[]}></Table>
@@ -175,6 +194,10 @@ class CrossCorrelationPartsPage extends Component {
         });
     }
 
+    getPointIdsList(keys){
+
+    }
+
     getSamplesSettingCompareData(values){
         this.setState({
             compareSampleData: values
@@ -191,6 +214,13 @@ class CrossCorrelationPartsPage extends Component {
     hideSamplesSettingCompareModalClick(flag){
         this.setState({
             compareSampleModalVisible: flag
+        });
+    }
+
+    getSampleIdsList(keys){
+        console.log('keys',keys);
+        this.setState({
+            sampleSelectedRowKeys: keys
         });
     }
 }

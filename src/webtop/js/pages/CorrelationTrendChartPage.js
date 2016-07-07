@@ -9,6 +9,7 @@ import {Button,Card,message} from 'antd';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 
+import * as correlationApi from '../apis/correlationApi';
 
 class CorrelationTrendChartPage extends Component {
 
@@ -103,8 +104,13 @@ class CorrelationTrendChartPage extends Component {
         }
     }
 
-    handleGetCorrelationTrendChartData(){
-
+    handleGetCorrelationTrendChartData(options){
+        correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
+            this.setState({
+                correlations: body.correlations,
+                metricSet: body.metricSet
+            });
+        });
     }
 
     getSamplesSettingFormData(values){

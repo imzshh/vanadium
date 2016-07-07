@@ -9,6 +9,7 @@ import {Button,Card,message} from 'antd';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 
+import * as correlationApi from '../apis/correlationApi';
 
 class CorrelationScatterPage extends Component {
 
@@ -103,8 +104,13 @@ class CorrelationScatterPage extends Component {
         }
     }
 
-    handleGetCorrelationScatterData(){
-
+    handleGetCorrelationScatterData(options){
+        correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
+            this.setState({
+                correlations: body.correlations,
+                metricSet: body.metricSet
+            });
+        });
     }
 
     getSamplesSettingFormData(values){
