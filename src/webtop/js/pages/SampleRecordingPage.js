@@ -88,9 +88,11 @@ class SampleRecordingForm extends Component {
                 return false;
             }
             let submitValue = {
-                StartAt: DateTime.format(values.startDate, 'yyyy-MM-dd HH:mm:ss'),
-                code: values.sampleCode,
-                metrics: metrics
+                cycle: {
+                    startedAt: DateTime.format(values.startDate, 'yyyy-MM-dd HH:mm:ss'),
+                    code: values.sampleCode,
+                    metrics: metrics
+                }
             };
             this.props.onSubmit(submitValue, () => {
                 this.props.form.resetFields();
@@ -168,7 +170,7 @@ class SampleRecordingPage extends Component {
         if(! partId || isNaN(parseInt(partId))){
             return;
         }
-        values.modelId = partId;
+        values.cycle.modelId = partId;
         this.props.sampleRecodingRequest(values, (error) => {
             if (error) {
                 message.error(error.message);
