@@ -19,7 +19,7 @@ class SamplesSettingCard extends Component {
     render(){
         const {lang,data} = this.props;
         return (
-            <Card title={lang.sampleSet} extra={<Button onClick={this.handleShowModalClick.bind(this)}>{lang.changeSamplesSetting}</Button>}>
+            <Card title={lang.sampleSet} extra={<span onClick={this.handleShowModalClick.bind(this)}>{lang.changeSamplesSetting}</span>}>
                 <SamplesSettingModal title={lang.changeSamplesSetting} data={data} visible={this.state.modalVisible} showContent={true}
                                      onQuery={this.getFormData.bind(this)} onDisplay={this.handleHideModal.bind(this)}></SamplesSettingModal>
             </Card>

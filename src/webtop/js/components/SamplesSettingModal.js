@@ -73,8 +73,8 @@ class SamplesSettingModal extends Component {
         if(values){
             const liStyle = {
                 display: 'block',
-                height: '40px',
-                lineHeight: '40px'
+                height: '20px',
+                lineHeight: '20px'
             };
             let timeFromContent = '',timeToContent = '',limitContent = '',codesContent = '';
             let timeFrom = this.formatTime(values.timeFrom,'-');
