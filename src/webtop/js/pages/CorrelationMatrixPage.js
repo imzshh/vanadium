@@ -35,9 +35,6 @@ class CorrelationMatrixPage extends Component {
             <div className='v-chart-container'>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
-                    <Card>
-
-                    </Card>
                     <div className='v-btn'>
                         <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleGetCorrelationMatrixData.bind(this)}>{lang.query}</Button>
                     </div>

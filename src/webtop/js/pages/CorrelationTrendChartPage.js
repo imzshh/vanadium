@@ -36,8 +36,8 @@ class CorrelationTrendChartPage extends Component {
             <div className='v-chart-container'>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
-                    <Card>
-                        <FeaturesMultipleTree lang={lang} regionId={regionId} model={model} current={dimensionIds} onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
+                    <Card title={lang.pointSelect}>
+                        <FeaturesMultipleTree height='500px' multiple={true} lang={lang} regionId={regionId} model={model} current={dimensionIds} onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
                     </Card>
                     <div className='v-btn'>
                         <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleGetCorrelationTrendChartData.bind(this)}>{lang.query}</Button>

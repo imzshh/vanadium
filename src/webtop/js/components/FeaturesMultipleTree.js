@@ -17,13 +17,17 @@ class FeaturesMultipleTree extends Component {
     }
 
     render() {
-        const {model,current,regionId,lang} = this.props;
+        const {model,current,regionId,lang,height,multiple} = this.props;
         const {searchValue,expandedKeys,expandedFlag} = this.state;
         let regions = [],features = [],treeNodes = [], keys = [], featureNodes = [];
 
         if(model){
             regions = model.get('regions');
             features = model.get('features');
+        }
+        let treeHeight = '400px';
+        if(height){
+            treeHeight = height;
         }
         if (features) {
             if (regions) {
@@ -99,10 +103,12 @@ class FeaturesMultipleTree extends Component {
             <div>
                 <Input id="largeInput" size="large" placeholder="搜索"
                        onChange={this.handleSearchChanged.bind(this)}/>
-                <Tree checkable={true} expandedKeys={keys} multiple={true} autoExpandParent selectedKeys={current}
-                      onCheck={this.handleFeatureCheck.bind(this)} onExpand={this.handleFeatureTreeExpanded.bind(this)}>
-                    {treeNodes}
-                </Tree>
+                <div style={{height:treeHeight,overflow:'auto'}}>
+                    <Tree checkable={true} expandedKeys={keys} multiple={multiple} autoExpandParent selectedKeys={current}
+                          onCheck={this.handleFeatureCheck.bind(this)} onExpand={this.handleFeatureTreeExpanded.bind(this)}>
+                        {treeNodes}
+                    </Tree>
+                </div>
             </div>
         )
     }
