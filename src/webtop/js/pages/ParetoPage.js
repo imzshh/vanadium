@@ -73,8 +73,8 @@ class ParetoPage extends Component {
             orderByDesc: orderByDesc
         };
         let paretoSetting = {
-            avgLine: getUserSettingValue(userSettings, "avgLine", 0.2),
-            rangeLine: getUserSettingValue(userSettings, "rangeLine", 0.2),
+            avgLine: getUserSettingValue(userSettings, "avgLine", 1),
+            rangeLine: getUserSettingValue(userSettings, "rangeLine", 2),
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
             cpLine: getUserSettingValue(userSettings, "cpLine", 3),
@@ -231,6 +231,8 @@ class ParetoPage extends Component {
         };
 
         let paretoSetting = {
+            avgLine: getUserSettingValue(userSettings, "avgLine", 1),
+            rangeLine: getUserSettingValue(userSettings, "rangeLine", 2),
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
             cpLine: getUserSettingValue(userSettings, "cpLine", 3),
@@ -238,6 +240,8 @@ class ParetoPage extends Component {
             displayline: getUserSettingValue(userSettings, "displayline", 5),
             specline: getUserSettingValue(userSettings, "specline", 0),
         };
+        options.avgLine = paretoSetting.avgLine;
+        options.rangeLine = paretoSetting.rangeLine;
         options.sigmaLine = paretoSetting.sigmaLine;
         options.sixSigmaLine = paretoSetting.sixSigmaLine;
         options.cpLine = paretoSetting.cpLine;
