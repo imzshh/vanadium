@@ -52,8 +52,8 @@ class SampleRecordingForm extends Component {
                 <FormItem {...formItemLayout} label={lang.measuringTime} required >
                     <DatePicker showTime {...getFieldProps('startDate')} format="yyyy-MM-dd HH:mm:ss" />
                 </FormItem>
-                <FormItem {...formItemLayout} label="测点名称" style={{ padding: '45px 0 15px 0' }}>
-                    <p className="ant-form-text" >测量值</p>
+                <FormItem {...formItemLayout} label="样本编号" style={{ padding: '45px 0 15px 0' }}>
+                   <Input type="text" {...getFieldProps('sampleCode')} required style={{ width: 200 }} />
                 </FormItem>
                 <div style={dimensionsWrap}>
                     {featuresFormItems}
@@ -89,6 +89,7 @@ class SampleRecordingForm extends Component {
             }
             let submitValue = {
                 StartAt: DateTime.format(values.startDate, 'yyyy-MM-dd HH:mm:ss'),
+                code: values.sampleCode,
                 metrics: metrics
             };
             this.props.onSubmit(submitValue, () => {
@@ -168,7 +169,6 @@ class SampleRecordingPage extends Component {
             return;
         }
         values.modelId = partId;
-        values.code = models.getById(partId).get('code');
         this.props.sampleRecodingRequest(values, (error) => {
             if (error) {
                 message.error(error.message);
