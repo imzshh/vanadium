@@ -64,6 +64,7 @@ class LaunchpadPage extends Component {
         }
         if (!groups.count()) {
             listGroupsRequest();
+            return;
         }
 
         if (error && error !== this._lastError) {
