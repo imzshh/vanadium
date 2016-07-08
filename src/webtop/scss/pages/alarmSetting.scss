@@ -1,0 +1,19 @@
+.offset-alarm-ul {
+  display: inline-block;
+  margin-left: 10px;
+  li {
+    display: inline-block;
+    span {
+      width: 50px;
+      vertical-align: middle;
+    }
+
+    .ant-select {
+      width: 80px;
+    }
+
+    input {
+      width: 50px;
+    }
+  }
+}

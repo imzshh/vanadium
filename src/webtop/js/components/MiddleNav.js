@@ -25,7 +25,7 @@ function getNavData(url,lang){
     },{
         id: 'points',
         url:  url + 'points',
-        name: lang.monitoringPoints
+        name: lang.monitoring
     },{
         id: 'samples',
         url:  url + 'samples',

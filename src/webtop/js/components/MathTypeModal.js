@@ -39,7 +39,7 @@ class MathTypeModal extends Component {
             dataIndex: 'name',
             width:200
         },{
-            title: lang.monitoringPoints,
+            title: lang.monitoring,
             dataIndex: 'pointName',
             width:200
         }];

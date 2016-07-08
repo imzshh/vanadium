@@ -36,6 +36,10 @@ function getNavData(url,lang){
         label: lang.activity,
         name: 'activityManagement'
     },{
+        url: url + 'alarmSetting',
+        label: lang.alarmSetting,
+        name: 'alarmSetting'
+    },{
         url: url + 'alarmEvents',
         label: lang.alarmMessages,
         name: 'alarmEvents'

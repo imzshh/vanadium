@@ -63,6 +63,30 @@ class CrossCorrelationPartsPage extends Component {
             key: 3,
             sampleOfPartOne: '7777',
             sampleOfPartTwo: '88888888'
+        },{
+            key: 12,
+            sampleOfPartOne: 'rrrrrr',
+            sampleOfPartTwo: 'uuuuuuu'
+        },{
+            key: 22,
+            sampleOfPartOne: '55',
+            sampleOfPartTwo: '666'
+        },{
+            key: 32,
+            sampleOfPartOne: '7777',
+            sampleOfPartTwo: '88888888'
+        },{
+            key: 11,
+            sampleOfPartOne: 'rrrrrr',
+            sampleOfPartTwo: 'uuuuuuu'
+        },{
+            key: 21,
+            sampleOfPartOne: '55',
+            sampleOfPartTwo: '666'
+        },{
+            key: 31,
+            sampleOfPartOne: '7777',
+            sampleOfPartTwo: '88888888'
         }];
         const sampleRowSelection = {
             selectedRowKeys: sampleSelectedRowKeys,
@@ -96,10 +120,12 @@ class CrossCorrelationPartsPage extends Component {
                         </div>
                     </Card>
                     <Card title={lang.samplesSelect}>
-                        <Table rowSelection={sampleRowSelection} columns={sampleColumns} size='small' scroll={{x:true,y:200}} pagination={false} dataSource={sampleDataSource}></Table>
+                        <Table rowSelection={sampleRowSelection} onRowClick={this.handleSampleTableRowClick.bind(this)} columns={sampleColumns} size='small' scroll={{x:true,y:200}}
+                               style={{margin:'-10px'}} pagination={false} dataSource={sampleDataSource}></Table>
                     </Card>
                     <Card title={lang.pointSelect}>
-                        <Table rowSelection={pointRowSelection} columns={pointColumns} scroll={{x:true,y:200}} pagination={false} dataSource={[]}></Table>
+                        <Table rowSelection={pointRowSelection} onRowClick={this.handlePointTableRowClick.bind(this)} columns={pointColumns} size='small' scroll={{x:true,y:200}}
+                               style={{margin:'-10px'}} pagination={false} dataSource={[]}></Table>
                     </Card>
                 </div>
                 <div className='v-right-chart-top-tools'>
@@ -159,20 +185,70 @@ class CrossCorrelationPartsPage extends Component {
         }
     }
 
-    getModel(){
-        const {partId} = this.props.params;
+    getPoints(partId){
+        let points = [];
         if(partId && !isNaN(parseInt(partId))){
             const {models} = this.props;
+            let features = [];
             const model = models.getById(partId);
-            return model;
+            if(model){
+                features = model.get('features');
+            }
+            features.forEach(feature => {
+                let dimensions = feature.get('dimensions');
+                dimensions.forEach(dimension => {
+                    let featureName = feature.get('name');
+                    if(dimension.get('code')){
+                        featureName = feature.get('name') + '[' + dimension.get('code') + ']';
+                    }
+                    let obj = {
+                        name: featureName,
+                        id: dimension.get('id')
+                    };
+                    points.push(obj);
+                });
+            });
         }
-        return null;
+        return points;
+    }
+
+    handleSampleTableRowClick(value){
+        const {sampleSelectedRowKeys} = this.state;
+        let keys = [].concat(sampleSelectedRowKeys);
+        if(keys.indexOf(value.key) == -1){
+            keys.push(value.key);
+        }else{
+            keys.splice(keys.indexOf(value.key),1);
+        }
+        this.setState({
+            sampleSelectedRowKeys: keys
+        });
+    }
+
+    handlePointTableRowClick(value){
+        const {pointSelectedRowKeys} = this.state;
+        let keys = [].concat(pointSelectedRowKeys);
+        if(keys.indexOf(value.key) == -1){
+            keys.push(value.key);
+        }else{
+            keys.splice(keys.indexOf(value.key),1);
+        }
+        this.setState({
+            pointSelectedRowKeys: keys
+        });
     }
 
     getPartId(partId){
-        this.setState({
-            dimensionId: partId
-        });
+        const {models} = this.props;
+        if(partId && !isNaN(parseInt(partId))){
+            const model = models.getById(partId);
+            if(model){
+                const features = model.get('features');
+                if(!features){
+                    this.props.getModelDetailRequest({modelId:partId});
+                }
+            }
+        }
     }
 
     getSamplesSettingOfThisPartData(values){

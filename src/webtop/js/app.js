@@ -17,6 +17,7 @@ import configureStore from './store/configureStore';
 // Page的引用，按照字母顺序排序
 import ActivityManagementPage from './pages/ActivityManagementPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
+import AlarmSettingPage from './pages/AlarmSettingPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
 import ControlChartPage from './pages/ControlChartPage';
@@ -76,6 +77,7 @@ class Root extends Component {
                             <Route path="dataDetails" component={DataDetailsPage}>
                                 <Route path="activityManagement" component={ActivityManagementPage}/>
                                 <Route path="alarmEvents" component={AlarmEventsPage}/>
+                                <Route path="alarmSetting" component={AlarmSettingPage}/>
                                 <Route path="cii" component={CiiPage}/>
                                 <Route path="cpPp" component={CpPpPage}/>
                                 <Route path="dataExporting" component={DataExportingPage}/>

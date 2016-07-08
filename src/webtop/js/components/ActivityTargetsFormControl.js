@@ -36,7 +36,7 @@ class ActivityTargetsFormControl extends Component {
                     <Col span='12'>
                         <RadioGroup onChange={this.handleRadioChange.bind(this)} value={level}>
                             <Radio key="Part" value="Part">{lang.part}</Radio>
-                            <Radio key="Point" value="Point">{lang.monitoringPoints}</Radio>
+                            <Radio key="Point" value="Point">{lang.monitoring}</Radio>
                         </RadioGroup>
                     </Col>
                     <Col span='6'>

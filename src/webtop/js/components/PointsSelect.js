@@ -70,7 +70,6 @@ class PointsSelect extends Component {
         if(regionId && !isNaN(parseInt(regionId))){
             if (regions) {
                 regions.forEach(region => {
-                    console.log("id",region.get('id'));
                     if(regionId == region.get('id')){
                         let dimensionIdsOfRegion = region.get('dimensionIds');
                         features.forEach(feature => {

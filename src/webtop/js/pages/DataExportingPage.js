@@ -37,7 +37,7 @@ class DataExportingPage extends Component {
         let columns = [];
         if(samples&&samples.length){
             columns = [{
-                title:lang.monitoringPoints,
+                title:lang.monitoring,
                 key:'name',
                 dataIndex:'name',
                 width: 100
