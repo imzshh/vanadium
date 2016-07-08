@@ -38,7 +38,7 @@ class DeletedMonitoringTable extends Component {
                     <Button type="primary" onClick={this.handleRecoverFeatures.bind(this)}>{lang.recovery}</Button>
                 </Row>
                 <Row style={{marginTop:'1em'}}>
-                    <Table onRowClick={this.handleSelectedFeature.bind(this)} dataSource={dataSource} columns={columns} size='middle' pagination={false} bordered/>
+                    <Table onRowClick={this.handleSelectedFeature.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={dataSource} columns={columns} size='middle' pagination={false} bordered/>
                 </Row>
             </Modal>
         )
@@ -61,9 +61,23 @@ class DeletedMonitoringTable extends Component {
         }
     }
 
+    settingRowStyle(value){
+        const {featureId} = this.state;
+        let className = '';
+        if(featureId == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
+    }
+
     handleSelectedFeature(data,index){
+        const {featureId} = this.state;
+        let key = '';
+        if(featureId != data.key){
+            key = data.key;
+        }
         this.setState({
-            featureId: data.key
+            featureId: key
         });
     }
 

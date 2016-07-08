@@ -24,8 +24,6 @@ class DeviceModal extends Component {
     render() {
         let {lang,groups,appState,devices} = this.props;
         let {visible,current} = this.state;
-        console.log("devices");
-        console.log(devices);
 
         if (!appState.appLoaded) {
             return <div>{lang.loading}</div>;

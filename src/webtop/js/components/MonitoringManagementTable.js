@@ -7,6 +7,13 @@ import {Table,Row,Col,Input} from 'antd';
 
 class MonitoringManagementTable extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            selectedKey: ''
+        }
+    }
+
     render(){
         let {lang,features,regionId,regions} = this.props;
         let dataSource = [];
@@ -115,7 +122,7 @@ class MonitoringManagementTable extends Component {
         }];
 
         return(
-            <Table style={{marginTop:"1em"}} dataSource={dataSource} onRowClick={this.handlerRowClick.bind(this)} scroll={{x:200,y:200}}
+            <Table style={{marginTop:"1em"}} dataSource={dataSource} rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handlerRowClick.bind(this)} scroll={{x:200,y:200}}
                    bodyStyle={{height:700}} columns={columns} size='middle' pagination={pagination} />
         )
     }
@@ -135,6 +142,15 @@ class MonitoringManagementTable extends Component {
             return features;
         }
         return data;
+    }
+
+    settingRowStyle(value){
+        const {selectedKey} = this.state;
+        let className = '';
+        if(selectedKey == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
     }
 
     handleInteData(feature,dimension){
@@ -179,7 +195,15 @@ class MonitoringManagementTable extends Component {
     }
 
     handlerRowClick(data,index) {
-        this.props.onClickRow(data);
+        const {selectedKey} = this.state;
+        let keys = {};
+        if(selectedKey != data.key){
+            keys = data;
+        }
+        this.setState({
+            selectedKey: keys.key
+        });
+        this.props.onClickRow(keys);
     }
 }
 module.exports = MonitoringManagementTable;

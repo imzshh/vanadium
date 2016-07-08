@@ -59,7 +59,7 @@ class ActivityManagementPage extends Component {
                         </div>
                     </Modal>
                 </div>
-                <Table size='small' pagination={false} columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
+                <Table size='small' pagination={false} rowClassName={this.settingRowStyle.bind(this)} columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
             </div>
         )
     }
@@ -77,6 +77,15 @@ class ActivityManagementPage extends Component {
             this.handleListActivities(newModelId);
             this.props.getModelDetailRequest({modelId:newModelId});
         }
+    }
+
+    settingRowStyle(value){
+        const {activity} = this.state;
+        let className = '';
+        if(activity.key == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
     }
 
     handleCancel(){
@@ -136,8 +145,13 @@ class ActivityManagementPage extends Component {
     }
 
     handleSelected(data){
+        const {activity} = this.state;
+        let selectedKeys = data;
+        if(activity.key == data.key){
+            selectedKeys = {};
+        }
         this.setState({
-            activity: data
+            activity: selectedKeys
         });
     }
 

@@ -22,7 +22,7 @@ class SelectPointsForm extends Component {
 
     render() {
         let {lang,pointsVisible} = this.props;
-        let {featureValue} = this.state;
+        let {featureValue,selectedRows} = this.state;
         let dataSource = [],pageSize = 15,features = [],regions = [];
         let model = this.getModel(this.props);
         if(model){
@@ -51,6 +51,7 @@ class SelectPointsForm extends Component {
             dataIndex:'name'
         }];
         const rowSelection = {
+            selectedRowKeys: selectedRows,
             onChange:(selectedRowKeys, selectedRows) => {
                 this.setState({
                     selectedRows:selectedRows
@@ -71,7 +72,7 @@ class SelectPointsForm extends Component {
                         <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handeChangeValue.bind(this)}/>
                     </li>
                 </ul>
-                <Table rowSelection={rowSelection} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}
+                <Table rowSelection={rowSelection} onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}
                        bodyStyle={{height: 400}} columns={columns} dataSource={dataSource}/>
             </Modal>
         )
@@ -96,6 +97,19 @@ class SelectPointsForm extends Component {
         const {models} = props;
         const model = models.getById(modelId);
         return model;
+    }
+
+    handleTableRowClick(data){
+        const {selectedRows} = this.state;
+        let keys = [].concat(selectedRows);
+        if(keys.indexOf(data.key) == -1){
+            keys.push(data.key);
+        }else{
+            keys.splice(keys.indexOf(data.key),1);
+        }
+        this.setState({
+            selectedRows: keys
+        });
     }
 
     handeChangeValue(e){
@@ -165,12 +179,18 @@ class SelectPointsForm extends Component {
 
     handlerSelectPointsOk(){
         let selectedRows = this.state.selectedRows;
-        this.props.onSelectPoints(selectedRows);
-        this.props.onDisplay(false);
+        if(this.props.onSelectPoints){
+            this.props.onSelectPoints(selectedRows);
+        }
+        if(this.props.onDisplay){
+            this.props.onDisplay(false);
+        }
     }
 
     handlerSelectPointsCancel(){
-        this.props.onDisplay(false);
+        if(this.props.onDisplay){
+            this.props.onDisplay(false);
+        }
     }
 }
 export default reduxUtility.connectComponent({
