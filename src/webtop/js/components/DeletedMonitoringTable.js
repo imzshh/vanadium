@@ -10,75 +10,58 @@ const confirm = Modal.confirm;
 
 class DeletedMonitoringTable extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            featureId: ''
-        }
-    }
-
     render(){
         let {lang,features} = this.props;
         let columns = [{
             title:lang.monitoringName,
-            dataIndex:'name'
+            dataIndex:'name',
+            width: 100
         },{
             title:lang.description,
-            dataIndex:'description'
+            dataIndex:'description',
+            width: 150
         },{
             title:lang.deleteTime,
-            dataIndex:'deletedAt'
+            dataIndex:'deletedAt',
+            width: 150
+        },{
+            title: lang.operation,
+            width: 80,
+            render: this.handleClick.bind(this)
         }];
+        const bodyStyle = {
+            height: 500,
+            overflow:'auto'
+        };
         let dataSource = this.handleFormatFeatures(features);
 
         return(
-            <Modal title={lang.didDeleteMonitoring} visible={this.props.DeletedMonitoringVisible}
+            <Modal title={lang.deletedMonitoring} visible={this.props.DeletedMonitoringVisible}
                    footer={[]} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
-                <Row>
-                    <Button type="primary" onClick={this.handleRecoverFeatures.bind(this)}>{lang.recovery}</Button>
-                </Row>
-                <Row style={{marginTop:'1em'}}>
-                    <Table onRowClick={this.handleSelectedFeature.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={dataSource} columns={columns} size='middle' pagination={false} bordered/>
-                </Row>
+                <Table bodyStyle={bodyStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:200,y:200}} pagination={false} bordered/>
             </Modal>
         )
     }
 
-    handleRecoverFeatures(){
+    handleClick(text,data,index){
+        const {lang} = this.props;
+        return  <a onClick={this.recoverFeatures.bind(this,text,data,index)}>{lang.recovery}</a>;
+    }
+
+    recoverFeatures(text,data,index){
         let {lang} = this.props;
-        let {featureId} = this.state;
-        if(featureId){
-            recoverFeature(featureId).then(({response,body}) => {
+        if(data.key){
+            recoverFeature(data.key).then(({response,body}) => {
                 message.success(lang.recoverSuccessfully);
-                this.setState({
-                    featureId: ''
-                });
             }).then(() => {
-                this.props.onGetFeatures();
+                if(this.props.onGetFeatures){
+                    this.props.onGetFeatures();
+                }
             }).catch(err => {
                 this.props.setError(err);
             });
         }
-    }
-
-    settingRowStyle(value){
-        const {featureId} = this.state;
-        let className = '';
-        if(featureId == value.key){
-            className = 'v-table-tr';
-        }
-        return className;
-    }
-
-    handleSelectedFeature(data,index){
-        const {featureId} = this.state;
-        let key = '';
-        if(featureId != data.key){
-            key = data.key;
-        }
-        this.setState({
-            featureId: key
-        });
+        return false;
     }
 
     handleFormatFeatures(features){
