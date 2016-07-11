@@ -28,7 +28,7 @@ class PartSummaryControl extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            partSummary: {}
+            partSummary: null
         }
     }
 
@@ -65,10 +65,10 @@ class PartSummaryControl extends Component {
                 <div className={`v-part-summary-control-picture${partId ? '' : '-unset'}`}></div>
                 <div className="v-part-summary-control-attributes">
                     <div className="v-part-summary-control-attribute">
-                        合格率：{editMode ? "" : (partSummary.percentageInSpec || 0) + '%'}
+                        合格率：{editMode ? "" : (partSummary ? (partSummary.percentageInSpec || 0) + '%' : lang.loading)}
                     </div>
                     <div className="v-part-summary-control-attribute">
-                        报警数量：{editMode ? "" : partSummary.alarmCount || 0}
+                        报警数量：{editMode ? "" : (partSummary ? partSummary.alarmCount || 0 : lang.loading)}
                     </div>
                 </div>
             </div>
