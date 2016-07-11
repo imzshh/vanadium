@@ -75,4 +75,12 @@ export function jsonParse(value){
     }
 }
 
+function unsafeEvalJSON(value) {
+    return eval('(' + value + ')');
+}
+
+export function parseJSV(value) {
+    return unsafeEvalJSON(value);
+}
+
 export const apiPath = "/api/v1";

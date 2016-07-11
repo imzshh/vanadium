@@ -1,0 +1,25 @@
+.v-list {
+    .v-list-item {
+        padding: 0 5px;
+        line-height: 2em;
+
+        .v-list-item-actions {
+            display: none;
+            float: right;
+
+            a {
+                color: #999999;
+            }
+        }
+
+        &:hover {
+            .v-list-item-actions {
+                display: block;
+            }
+        }
+
+        a {
+            display: block;
+        }
+    }
+}

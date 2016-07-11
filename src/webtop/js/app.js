@@ -35,6 +35,7 @@ import DataDetailsPage from './pages/DataDetailsPage';
 import DataExportingPage from './pages/DataExportingPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
+import EditSummaryChartPage from './pages/EditSummaryChartPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
@@ -56,10 +57,12 @@ import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 import SixSigmaChartPage from './pages/SixSigmaChartPage';
 import StatisticalSettingsPage from './pages/StatisticalSettingsPage';
+import SummaryChartsPage from './pages/SummaryChartsPage';
 import SystemSettingPage from './pages/SystemSettingPage';
 import TendencyPage from './pages/TendencyPage';
 import TendencyReportPage from './pages/TendencyReportPage';
 import UserManagementPage from './pages/UserManagementPage';
+import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
 
 import WebtopApp from './containers/WebtopApp';
 import AdministrationContainer from './containers/AdministrationContainer';
@@ -71,10 +74,16 @@ class Root extends Component {
         return (
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
+                    <Route path="/" component={LaunchpadPage}/>
                     <Route path="/shops/:shopId" component={WebtopApp}>
+                        <Route path="summary" component={SummaryChartsPage}>
+                            <Route path="new" component={EditSummaryChartPage}/>
+                            <Route path=":reportId" component={ViewSummaryChartPage}/>
+                            <Route path=":reportId/edit" component={EditSummaryChartPage}/>
+                        </Route>
                         <Route path="editPassword" component={EditPasswordPage}/>
                         <Route path="parts(/:partId)(/regions/:regionId)" component={PartPage}>
-                            <Route path="dataDetails" component={DataDetailsPage}>
+                            <Route path="details" component={DataDetailsPage}>
                                 <Route path="activityManagement" component={ActivityManagementPage}/>
                                 <Route path="alarmEvents" component={AlarmEventsPage}/>
                                 <Route path="alarmSetting" component={AlarmSettingPage}/>
@@ -114,7 +123,6 @@ class Root extends Component {
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
-                    <Route path="/dashboard" component={DashboardPage}/>
                     <Router path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>
                         <Route path="/correlationReport" component={CorrelationReportPage}/>
