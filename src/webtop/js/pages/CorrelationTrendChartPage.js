@@ -8,6 +8,8 @@ import {Button,Card,message} from 'antd';
 
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import SamplesSettingCard from '../components/SamplesSettingCard';
+import CorrelationTrendChart from '../components/CorrelationTrendChart';
+import PointsCorrelationTable from '../components/PointsCorrelationTable';
 
 import * as correlationApi from '../apis/correlationApi';
 
@@ -16,13 +18,15 @@ class CorrelationTrendChartPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            dimensionIds: [],
+            dimensionIds: null,
             data: {
                 timeFrom: undefined,
                 timeTo: undefined,
                 codes: '',
                 limit: 50
-            }
+            },
+            metricSet: null,
+            correlations: null
         }
     }
 
@@ -30,17 +34,22 @@ class CorrelationTrendChartPage extends Component {
 
         const {lang} = this.props;
         const {regionId} = this.props.params;
-        const {data,dimensionIds} = this.state;
+        const {data,dimensionIds,metricSet,correlations} = this.state;
+        let pointIds = [];
+        if(dimensionIds){
+            pointIds = dimensionIds;
+        }
         let model = this.getModel();
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree height='500px' multiple={true} lang={lang} regionId={regionId} model={model} current={dimensionIds} onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
+                        <FeaturesMultipleTree height='500px' multiple={true} lang={lang} regionId={regionId} model={model} current={pointIds}
+                                              onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
                     </Card>
                     <div className='v-btn'>
-                        <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleGetCorrelationTrendChartData.bind(this)}>{lang.query}</Button>
+                        <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleQueryCorrelationTrendChartData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
                 <div className='v-right-chart-top-tools'>
@@ -49,7 +58,10 @@ class CorrelationTrendChartPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart-content'>
-                    <Card></Card>
+                    <Card title={lang.tendencyChart}>
+                        <CorrelationTrendChart data={metricSet} animation={false}></CorrelationTrendChart>
+                    </Card>
+                    <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet}></PointsCorrelationTable>
                 </div>
             </div>
         )
@@ -57,23 +69,36 @@ class CorrelationTrendChartPage extends Component {
 
     componentWillMount(){
         let data = webtop.getLocalStorageItem('sampleSetting');
-        //let dimensionIds = webtop.getLocalStorageItem('correlationTrendChartPage');
+        let dimensionIds = webtop.getLocalStorageItem('correlationTrendChartPage');
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
-                //dimensionIds: dimensionIds,
                 data: data
             });
+        }
+        if(dimensionIds){
+            dimensionIds = webtop.jsonParse(dimensionIds);
+            this.setState({
+                dimensionIds: dimensionIds
+            });
+            this.handleGetCorrelationTrendChartData(dimensionIds,data);
         }
     }
 
     componentDidMount(){
-
+        this.handleQueryCorrelationTrendChartData();
     }
 
     componentWillReceiveProps(nextProps) {
-        const {partId} = nextProps.params;
+        const {partId,regionId} = nextProps.params;
         const {models} = nextProps;
+        const isUpdate = partId != this.props.params.partId ||
+                regionId != this.props.params.regionId;
+        if(isUpdate){
+            this.setState({
+                dimensionIds: null
+            });
+        }
         if(partId && !isNaN(parseInt(partId))){
             const model = models.getById(partId);
             if(model){
@@ -96,15 +121,40 @@ class CorrelationTrendChartPage extends Component {
     }
 
     componentWillUpdate(nextProps,nextState){
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId ||
-            nextState.dimensionId != this.state.dimensionId;
-        if(isUpdate){
-
+        if(nextState.dimensionIds != this.state.dimensionIds){
+            this.handleQueryCorrelationTrendChartData();
         }
     }
 
-    handleGetCorrelationTrendChartData(options){
+    handleQueryCorrelationTrendChartData(){
+        const {dimensionIds,data} = this.state;
+        this.handleGetCorrelationTrendChartData(dimensionIds,data);
+    }
+
+    handleGetCorrelationTrendChartData(dimensionIds,data){
+        const {partId,regionId} = this.props.params;
+        if(!dimensionIds || !dimensionIds.length){
+            const {lang} = this.props;
+            message.error(lang.noPointSelect);
+            return null;
+        }
+        let pointIds = [];
+        dimensionIds.forEach(dimensionId => {
+            let id = (dimensionId.split('_'))[1];
+            pointIds.push(id);
+        });
+        let options = {
+            limit: data.limit,
+            timeFrom: data.timeFrom,
+            timeTo: data.timeTo,
+            codes: data.codes,
+            dimensionIds: pointIds
+        };
+        if(regionId && !isNaN(parseInt(regionId))){
+            options.regionId = regionId;
+        }else if(partId && !isNaN(parseInt(partId)) && !regionId){
+            options.modelId = partId;
+        }
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
             this.setState({
                 correlations: body.correlations,
@@ -121,8 +171,7 @@ class CorrelationTrendChartPage extends Component {
     }
 
     getDimensionIds(value){
-        console.log('value',value);
-        //webtop.setLocalStorageItem('correlationTrendChartPage',value);
+        webtop.setLocalStorageItem('correlationTrendChartPage',JSON.stringify(value));
         this.setState({
             dimensionIds: value
         });

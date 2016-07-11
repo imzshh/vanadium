@@ -9,6 +9,8 @@ import {Button,Card,Radio,message} from 'antd';
 const RadioGroup = Radio.Group;
 
 import SamplesSettingCard from '../components/SamplesSettingCard';
+import CorrelationMatrixChart from '../components/CorrelationMatrixChart';
+import PointsCorrelationTable from '../components/PointsCorrelationTable';
 
 import * as correlationApi from '../apis/correlationApi';
 
@@ -17,39 +19,47 @@ class CorrelationMatrixPage extends Component {
     constructor(props){
         super(props);
         this.state = {
+            dimensionIds: [],
             data: {
                 timeFrom: undefined,
                 timeTo: undefined,
                 codes: '',
                 limit: 50
-            }
+            },
+            metricSet: null,
+            tableData: null
         }
     }
 
     render(){
 
         const {lang} = this.props;
-        const {data} = this.state;
-
+        const {data,metricSet,dimensionIds,tableData} = this.state;
+        if(!tableData){
+            return null;
+        }
+        let chartType = 'line';
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className='v-btn'>
-                        <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleGetCorrelationMatrixData.bind(this)}>{lang.query}</Button>
+                        <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
                 <div className='v-right-chart-top-tools'>
-                    <RadioGroup value='bar'>
-                        <Radio key="bar" value='bar'>{lang.tendencyChart}</Radio>
-                        <Radio key="line" value='line'>{lang.scatter}</Radio>
+                    <RadioGroup value='line'>
+                        <Radio key="line" value='line'>{lang.tendencyChart}</Radio>
+                        <Radio key="scatter" value='scatter'>{lang.scatter}</Radio>
                     </RadioGroup>
                     <div className='v-export-btn'>
 
                     </div>
                 </div>
                 <div className='v-right-chart-content'>
-                    <Card></Card>
+                    <CorrelationMatrixChart data={metricSet} animation={false} height={400} chartType={chartType}></CorrelationMatrixChart>
+                    <PointsCorrelationTable lang={lang} selectedKeys={dimensionIds} correlations={tableData.correlations} metricSet={tableData.metricSet}
+                                            onChange={this.getDimensionIds.bind(this)}></PointsCorrelationTable>
                 </div>
             </div>
         )
@@ -62,50 +72,63 @@ class CorrelationMatrixPage extends Component {
             this.setState({
                 data: data
             });
+            this.initTableData(data);
         }
-    }
-
-    componentDidMount(){
-
-    }
-
-    componentWillReceiveProps(nextProps) {
-        const {partId} = nextProps.params;
-        const {models} = nextProps;
-        if(partId && !isNaN(parseInt(partId))){
-            const model = models.getById(partId);
-            if(model){
-                const features = model.get('features');
-                if(!features){
-                    this.props.getModelDetailRequest({modelId:partId});
-                }
-            }
-        }
-    }
-
-    getModel(){
-        const {partId} = this.props.params;
-        if(partId && !isNaN(parseInt(partId))){
-            const {models} = this.props;
-            const model = models.getById(partId);
-            return model;
-        }
-        return null;
     }
 
     componentWillUpdate(nextProps,nextState){
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId ||
-            nextState.dimensionId != this.state.dimensionId;
+        const isUpdate = nextProps.params.partId != this.props.params.partId;
         if(isUpdate){
+            const {data} = this.state;
+            this.initTableData(data);
+            this.setState({
+                dimensionIds: []
+            });
+        }
+        if(nextState.dimensionIds != this.state.dimensionIds){
 
         }
     }
 
-    handleGetCorrelationMatrixData(options){
+    initTableData(data){
+        const {partId} = this.props.params;
+        if(!data || !partId || isNaN(parseInt(partId))){
+            return;
+        }
+        let options = {
+            limit: data.limit,
+            timeFrom: data.timeFrom,
+            timeTo: data.timeTo,
+            codes: data.codes,
+            modelId: partId
+        };
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
             this.setState({
-                correlations: body.correlations,
+                tableData: body
+            });
+        });
+    }
+
+    handleQueryCorrelationMatrixData(){
+        const {data,dimensionIds} = this.state;
+        this.handleGetCorrelationMatrixData(data,dimensionIds);
+    }
+
+    handleGetCorrelationMatrixData(data,dimensionIds){
+        const {partId} = this.props.params;
+        if(!data || !partId || isNaN(parseInt(partId))){
+            return;
+        }
+        let options = {
+            limit: data.limit,
+            timeFrom: data.timeFrom,
+            timeTo: data.timeTo,
+            codes: data.codes,
+            modelId: partId,
+            dimensionIds: dimensionIds
+        };
+        correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
+            this.setState({
                 metricSet: body.metricSet
             });
         });
@@ -116,6 +139,12 @@ class CorrelationMatrixPage extends Component {
             data: values
         });
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+    }
+
+    getDimensionIds(keys){
+        this.setState({
+            dimensionIds: keys
+        });
     }
 }
 

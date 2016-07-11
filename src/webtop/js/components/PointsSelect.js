@@ -10,9 +10,13 @@ const Option = Select.Option;
 class PointsSelect extends Component {
 
     render(){
-        let {width,lang,regionId} = this.props;
+        let {width,lang,regionId,value} = this.props;
         if(!width){
             width = "60%";
+        }
+        let initValue = '';
+        if(value){
+            initValue = value;
         }
         let data = this.handlerGetPoint(regionId);
         let options = [];
@@ -22,7 +26,7 @@ class PointsSelect extends Component {
             });
         }
         return (
-            <Select allowClear={true} showSearch optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }} onChange={this.handleSelectChange.bind(this)}>{options}</Select>
+            <Select allowClear={true} showSearch defaultValue={initValue} optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }} onChange={this.handleSelectChange.bind(this)}>{options}</Select>
         )
     }
 
@@ -33,7 +37,7 @@ class PointsSelect extends Component {
             let model = models.getById(partId);
             if(model){
                 let features = model.get('features');
-                if(!features || !features.count()){
+                if(!features){
                     this.props.getModelDetailRequest({modelId:partId});
                 }
             }
