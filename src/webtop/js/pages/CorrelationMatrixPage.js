@@ -26,6 +26,7 @@ class CorrelationMatrixPage extends Component {
                 codes: '',
                 limit: 50
             },
+            chartType: 'line',
             metricSet: null,
             tableData: null
         }
@@ -34,11 +35,10 @@ class CorrelationMatrixPage extends Component {
     render(){
 
         const {lang} = this.props;
-        const {data,metricSet,dimensionIds,tableData} = this.state;
+        const {data,metricSet,dimensionIds,tableData,chartType} = this.state;
         if(!tableData){
             return null;
         }
-        let chartType = 'line';
         return (
             <div className='v-chart-container'>
                 <div className='v-left-form' >
@@ -48,7 +48,7 @@ class CorrelationMatrixPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart-top-tools'>
-                    <RadioGroup value='line'>
+                    <RadioGroup value={chartType} onChange={this.handleChartTypeChange.bind(this)}>
                         <Radio key="line" value='line'>{lang.tendencyChart}</Radio>
                         <Radio key="scatter" value='scatter'>{lang.scatter}</Radio>
                     </RadioGroup>
@@ -59,7 +59,7 @@ class CorrelationMatrixPage extends Component {
                 <div className='v-right-chart-content'>
                     <CorrelationMatrixChart data={metricSet} animation={false} height={400} chartType={chartType}></CorrelationMatrixChart>
                     <PointsCorrelationTable lang={lang} selectedKeys={dimensionIds} correlations={tableData.correlations} metricSet={tableData.metricSet}
-                                            onChange={this.getDimensionIds.bind(this)}></PointsCorrelationTable>
+                                            pageSize={50} onChange={this.getDimensionIds.bind(this)}></PointsCorrelationTable>
                 </div>
             </div>
         )
@@ -78,16 +78,22 @@ class CorrelationMatrixPage extends Component {
 
     componentWillUpdate(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId;
+        const {data} = this.state;
         if(isUpdate){
-            const {data} = this.state;
             this.initTableData(data);
             this.setState({
                 dimensionIds: []
             });
         }
         if(nextState.dimensionIds != this.state.dimensionIds){
-
+            this.handleGetCorrelationMatrixData(data,nextState.dimensionIds);
         }
+    }
+
+    handleChartTypeChange(e){
+        this.setState({
+            chartType: e.target.value
+        });
     }
 
     initTableData(data){

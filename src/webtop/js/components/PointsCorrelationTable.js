@@ -7,14 +7,14 @@ import {Table} from 'antd';
 class PointsCorrelationTable extends Component {
 
     render (){
-        const {correlations,metricSet,height,selectedKeys} = this.props;
+        const {correlations,metricSet,height,selectedKeys,pageSize} = this.props;
         let bodyStyle = {
             height: 300
         };
         let divStyle = {
             textAlign: 'center',
             width: '100%',
-            verticalAlign: 'middle',
+            marginTop: 150,
             height: 300
         };
         if(height){
@@ -26,6 +26,13 @@ class PointsCorrelationTable extends Component {
         const data = this.integrateData();
         const columns = data.columns;
         const dataSource = data.dataSource;
+        let pagination = false;
+        if(pageSize){
+            pagination = {
+                pageSize: pageSize ,
+                total:dataSource.length
+            }
+        }
         let rowSelection = null;
         if(selectedKeys){
             rowSelection = {
@@ -34,7 +41,8 @@ class PointsCorrelationTable extends Component {
             };
         }
         return (
-            <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:200,y:200}}></Table>
+            <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:200,y:200}}
+                   pagination={pagination}></Table>
         )
     }
 
@@ -53,7 +61,8 @@ class PointsCorrelationTable extends Component {
             let column = {
                 title: dimension.fullName,
                 dataIndex: 'dimension_' + dimension.id,
-                width: 100
+                sorter: (a, b) => a['dimension_' + dimension.id] - b['dimension_' + dimension.id],
+                width: 120
             };
             let obj = {
                 key: dimension.id,

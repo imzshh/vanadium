@@ -85,10 +85,6 @@ class CorrelationTrendChartPage extends Component {
         }
     }
 
-    componentDidMount(){
-        this.handleQueryCorrelationTrendChartData();
-    }
-
     componentWillReceiveProps(nextProps) {
         const {partId,regionId} = nextProps.params;
         const {models} = nextProps;
@@ -141,7 +137,10 @@ class CorrelationTrendChartPage extends Component {
         let pointIds = [];
         dimensionIds.forEach(dimensionId => {
             let id = (dimensionId.split('_'))[1];
-            pointIds.push(id);
+            let name = (dimensionId.split('_'))[0];
+            if(name == 'dimension'){
+                pointIds.push(id);
+            }
         });
         let options = {
             limit: data.limit,

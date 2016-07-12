@@ -15,7 +15,7 @@ class CorrelationTrendChart extends Component {
         return <div ref="container" style={{height:h}}></div>
     }
 
-    componentDidUpdate(nextProps) {
+    componentWillUpdate(nextProps) {
         if (nextProps.data == this.props.data) {
             return;
         }
@@ -31,7 +31,7 @@ class CorrelationTrendChart extends Component {
                 let yAxis = [];
                 legendData.push(dimension.fullName);
                 cycles.forEach(cycle => {
-                    let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19)
+                    let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
                     xAxis.push(cycle.code + ' / ' + date);
                     let flag = true;
                     metrics.forEach(metric => {

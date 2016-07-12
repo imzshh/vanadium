@@ -14,10 +14,6 @@ class PointsSelect extends Component {
         if(!width){
             width = "60%";
         }
-        let initValue = '';
-        if(value){
-            initValue = value;
-        }
         let data = this.handlerGetPoint(regionId);
         let options = [];
         if(data){
@@ -26,7 +22,7 @@ class PointsSelect extends Component {
             });
         }
         return (
-            <Select allowClear={true} showSearch defaultValue={initValue} optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }} onChange={this.handleSelectChange.bind(this)}>{options}</Select>
+            <Select allowClear={true} showSearch value={value} optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }} onChange={this.handleSelectChange.bind(this)}>{options}</Select>
         )
     }
 

@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-7-11.
  */
 import React, {Component, PropTypes} from 'react';
+import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
 
 class CorrelationScatterChart extends Component {
@@ -15,7 +16,7 @@ class CorrelationScatterChart extends Component {
         return <div ref="container" style={{height:h}}></div>
     }
 
-    componentDidUpdate(nextProps) {
+    componentWillUpdate(nextProps) {
         if (nextProps.data == this.props.data) {
             return;
         }
@@ -79,9 +80,10 @@ class CorrelationScatterChart extends Component {
                 }
             ],
             series: [
-                {
+                {   name: legendData[0],
                     type: 'scatter',
-                    data: yAxis
+                    data: yAxis,
+                    itemStyle: {normal: {color: webtop.getGreenColor()}}
                 }
             ]
         };
