@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card,Radio,message} from 'antd';
+import {Button,Card,Radio,Input,message} from 'antd';
 
 const RadioGroup = Radio.Group;
 
@@ -20,6 +20,7 @@ class CorrelationMatrixPage extends Component {
         super(props);
         this.state = {
             dimensionIds: [],
+            searchValue: '',
             data: {
                 timeFrom: undefined,
                 timeTo: undefined,
@@ -35,7 +36,7 @@ class CorrelationMatrixPage extends Component {
     render(){
 
         const {lang} = this.props;
-        const {data,metricSet,dimensionIds,tableData,chartType} = this.state;
+        const {data,metricSet,dimensionIds,tableData,chartType,searchValue} = this.state;
         if(!tableData){
             return null;
         }
@@ -58,6 +59,11 @@ class CorrelationMatrixPage extends Component {
                 </div>
                 <div className='v-right-chart-content'>
                     <CorrelationMatrixChart data={metricSet} animation={false} height={400} chartType={chartType}></CorrelationMatrixChart>
+                    <ul className='v-point-search-ul'>
+                        <li>{lang.monitoring}：</li>
+                        <li><Input value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/></li>
+                        <li><Button onClick={this.handleQueryPoint.bind(this)}>{lang.ok}</Button></li>
+                    </ul>
                     <PointsCorrelationTable lang={lang} selectedKeys={dimensionIds} correlations={tableData.correlations} metricSet={tableData.metricSet}
                                             pageSize={50} onChange={this.getDimensionIds.bind(this)}></PointsCorrelationTable>
                 </div>
@@ -88,6 +94,16 @@ class CorrelationMatrixPage extends Component {
         if(nextState.dimensionIds != this.state.dimensionIds){
             this.handleGetCorrelationMatrixData(data,nextState.dimensionIds);
         }
+    }
+
+    handleQueryPoint(){
+
+    }
+
+    handleSearchValueChange(e){
+        this.setState({
+            searchValue: e.target.value
+        });
     }
 
     handleChartTypeChange(e){

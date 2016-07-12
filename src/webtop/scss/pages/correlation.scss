@@ -7,3 +7,15 @@
 .v-table-tr {
   background-color: rgb(234,248,254);
 }
+
+.v-point-search-ul {
+  height: 50px;
+  line-height: 50px;
+  li {
+    display: inline-block;
+  }
+  li:nth-child(2) {
+     width: 300px;
+     padding: 0 10px;
+  }
+}

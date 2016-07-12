@@ -59,31 +59,25 @@ class AlarmSettingPage extends Component {
 
                 </div>
                 <div className='v-right-chart-content'>
-                    <Row className='v-form-container-sm'>
-                      <Col span='4'>{lang.alarmName}</Col>
-                      <Col span='16'>
-                          <Input/>
-                      </Col>
-                    </Row>
-                    <Row className='v-form-container-lg'>
-                        <Col span='2'>{lang.alarmUser}</Col>
-                        <Col span='10'>
-                            <Table pagination={false} columns={usersColumns} scroll={{x:true,y:200}} dataSource={usersDataSource}></Table>
-                        </Col>
-                    </Row>
-                    <Row className='v-form-container-lg'>
-                        <Col span='2'>{lang.monitoringPoints}</Col>
-                        <Col span='10'>
-                            <Table pagination={false} columns={pointsColumns} scroll={{x:true,y:200}} dataSource={pointsDataSource}></Table>
-                            <AlarmSettingModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)}></AlarmSettingModal>
-                        </Col>
-                    </Row>
-                    <Row className='v-form-container-sm'>
-                        <Col span='4'>{lang.alarmRule}</Col>
-                        <Col span='16'>
-                            以上测点中触发<InputNumber />个即报警
-                        </Col>
-                    </Row>
+                    <ul className='v-show-ul'>
+                      <li>{lang.alarmName}</li>
+                      <li>
+                          <Input style={{width:300}}/>
+                      </li><br/>
+                      <li className='v-font-ver-top'>{lang.alarmUser}</li>
+                      <li>
+                          <Table pagination={false} style={{width:500}} columns={usersColumns} scroll={{x:true,y:200}} dataSource={usersDataSource}></Table>
+                      </li><br/>
+                      <li className='v-font-ver-top'>{lang.monitoringPoints}</li>
+                      <li>
+                          <Table pagination={false} style={{width:500}} columns={pointsColumns} scroll={{x:true,y:200}} dataSource={pointsDataSource}></Table>
+                          <AlarmSettingModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)}></AlarmSettingModal>
+                      </li><br/>
+                      <li>{lang.alarmRule}</li>
+                      <li>
+                          以上测点中触发<InputNumber style={{margin:'5px 5px'}}/>个即报警
+                      </li>
+                    </ul>
                 </div>
             </div>
         )
