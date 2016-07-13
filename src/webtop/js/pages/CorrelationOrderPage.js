@@ -135,7 +135,7 @@ class CorrelationOrderPage extends Component {
                 this.getCorrelationData(options);
             }else{
                 const {lang} = this.props;
-                message.error(lang.noSelectedpart);
+                message.error(lang.noSelectedPart);
             }
         }
     }
@@ -153,7 +153,7 @@ class CorrelationOrderPage extends Component {
             ExportAction('correlationReport', options);
         }else{
             const {lang} = this.props;
-            message.error(lang.noSelectedpart);
+            message.error(lang.noSelectedPart);
         }
     }
 
@@ -213,7 +213,7 @@ class CorrelationOrderPage extends Component {
             this.getCorrelationData(options);
         }else{
             const {lang} = this.props;
-            message.error(lang.noSelectedpart);
+            message.error(lang.noSelectedPart);
         }
     }
 
