@@ -70,3 +70,18 @@ export function deleteActivity(activityId) {
     };
     return apiUtility.del(requestOptions);
 }
+
+export function listComparisonOfActivities(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/activities/${options.activityId}/dimensionStatisticComparisons`,
+        body: options
+    };
+    return apiUtility.get(requestOptions);
+}
