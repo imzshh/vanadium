@@ -5,7 +5,10 @@ import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts'
 class TendencyMetricChart extends Component {
     render() {
-        return <div ref="container" style={{height:600}}></div>
+        let containerStyle = {
+            height: 'calc(100vh - 460px)'
+        };
+        return <div ref="container" style={containerStyle}></div>
     }
 
     shouldComponentUpdate(nextProps, nextState) {
