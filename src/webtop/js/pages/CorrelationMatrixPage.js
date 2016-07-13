@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card,Radio,Input,message} from 'antd';
+import {Button,Card,Radio,Checkbox,Input,message} from 'antd';
 
 const RadioGroup = Radio.Group;
 
@@ -27,6 +27,7 @@ class CorrelationMatrixPage extends Component {
                 codes: '',
                 limit: 50
             },
+            isShowEmpty: true,
             chartType: 'line',
             metricSet: null,
             tableData: null
@@ -36,9 +37,13 @@ class CorrelationMatrixPage extends Component {
     render(){
 
         const {lang} = this.props;
-        const {data,metricSet,dimensionIds,tableData,chartType,searchValue} = this.state;
+        const {data,metricSet,dimensionIds,tableData,chartType,searchValue,isShowEmpty} = this.state;
         if(!tableData){
             return null;
+        }
+        let disabled = false;
+        if(chartType == 'scatter'){
+            disabled = true;
         }
         return (
             <div className='v-chart-container'>
@@ -53,6 +58,7 @@ class CorrelationMatrixPage extends Component {
                         <Radio key="line" value='line'>{lang.tendencyChart}</Radio>
                         <Radio key="scatter" value='scatter'>{lang.scatter}</Radio>
                     </RadioGroup>
+                    <Checkbox checked={isShowEmpty} disabled={disabled} onChange={this.handleIsShowNullValueChange.bind(this)}>{lang.isShowNullValue}</Checkbox>
                     <div className='v-export-btn'>
 
                     </div>
@@ -94,6 +100,12 @@ class CorrelationMatrixPage extends Component {
         if(nextState.dimensionIds != this.state.dimensionIds){
             this.handleGetCorrelationMatrixData(data,nextState.dimensionIds);
         }
+    }
+
+    handleIsShowNullValueChange(e){
+        this.setState({
+            isShowEmpty: e.target.checked
+        });
     }
 
     handleQueryPoint(){

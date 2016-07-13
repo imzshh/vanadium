@@ -13,7 +13,7 @@ class CorrelationScatterChart extends Component {
         if(height){
             h = height
         }
-        return <div ref="container" style={{height:h}}></div>
+        return <div ref="container" style={{height:h,width:h}}></div>
     }
 
     componentWillUpdate(nextProps) {
@@ -22,7 +22,7 @@ class CorrelationScatterChart extends Component {
         }
         const myChart = echarts.init(this.refs.container);
         const {data,animation} = nextProps;
-        let yAxis = [],legendData = [],xAxis = [];
+        let yAxis = [],legendData = [],xAxis = [],minValue = 0,maxValue = 0;
         if (data) {
             const {dimensions,cycles,metrics} = data;
             if(!cycles.length || !metrics.length){
@@ -35,6 +35,10 @@ class CorrelationScatterChart extends Component {
                     if (metric.cycleId == cycle.id) {
                         if(metric.deviation === undefined){
                             flag = false;
+                        }
+                        if(flag){
+                            minValue = metric.deviation > minValue ? minValue : metric.deviation;
+                            maxValue = metric.deviation > maxValue ? metric.deviation : maxValue;
                         }
                         if (dimensions[0].id == metric.dimensionId) {
                             if(flag){
@@ -71,12 +75,18 @@ class CorrelationScatterChart extends Component {
             xAxis: [
                 {
                     type: 'value',
-                    data: xAxis
+                    min: minValue - 0.1,
+                    max: maxValue + 0.1,
+                    data: xAxis,
+                    boundaryGap: true
                 }
             ],
             yAxis: [
                 {
-                    type: 'value'
+                    type: 'value',
+                    min: minValue - 0.1,
+                    max: maxValue + 0.1,
+                    boundaryGap: true
                 }
             ],
             series: [

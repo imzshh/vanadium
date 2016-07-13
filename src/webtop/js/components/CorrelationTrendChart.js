@@ -16,11 +16,13 @@ class CorrelationTrendChart extends Component {
     }
 
     componentWillUpdate(nextProps) {
-        if (nextProps.data == this.props.data) {
+        const {data,animation,isShowEmpty} = nextProps;
+        let isUpdateChart = data != this.props.data ||
+                            isShowEmpty != this.props.isShowEmpty;
+        if (!isUpdateChart) {
             return;
         }
         const myChart = echarts.init(this.refs.container);
-        const {data,animation} = nextProps;
         let series = [],legendData = [],xAxis = [];
         if (data) {
             const {dimensions,cycles,metrics} = data;
@@ -43,7 +45,9 @@ class CorrelationTrendChart extends Component {
                                 if(flag){
                                     yAxis.push(metric.deviation);
                                 }else{
-                                    yAxis.push('');
+                                    if(isShowEmpty){
+                                        yAxis.push('');
+                                    }
                                 }
                             }
                         }

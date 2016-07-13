@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card,message} from 'antd';
+import {Button,Card,Checkbox,message} from 'antd';
 
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import SamplesSettingCard from '../components/SamplesSettingCard';
@@ -26,6 +26,7 @@ class CorrelationTrendChartPage extends Component {
                 limit: 50
             },
             metricSet: null,
+            isShowEmpty: true,
             correlations: null
         }
     }
@@ -34,7 +35,7 @@ class CorrelationTrendChartPage extends Component {
 
         const {lang} = this.props;
         const {regionId} = this.props.params;
-        const {data,dimensionIds,metricSet,correlations} = this.state;
+        const {data,dimensionIds,metricSet,correlations,isShowEmpty} = this.state;
         let pointIds = [];
         if(dimensionIds){
             pointIds = dimensionIds;
@@ -53,13 +54,14 @@ class CorrelationTrendChartPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart-top-tools'>
+                    <Checkbox checked={isShowEmpty} onChange={this.handleIsShowNullValueChange.bind(this)}>{lang.isShowNullValue}</Checkbox>
                     <div className='v-export-btn'>
                         <Button >{lang.export}</Button>
                     </div>
                 </div>
                 <div className='v-right-chart-content'>
                     <Card title={lang.tendencyChart}>
-                        <CorrelationTrendChart data={metricSet} animation={false}></CorrelationTrendChart>
+                        <CorrelationTrendChart data={metricSet} animation={false} isShowEmpty={isShowEmpty}></CorrelationTrendChart>
                     </Card>
                     <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet}></PointsCorrelationTable>
                 </div>
@@ -120,6 +122,12 @@ class CorrelationTrendChartPage extends Component {
         if(nextState.dimensionIds != this.state.dimensionIds){
             this.handleQueryCorrelationTrendChartData();
         }
+    }
+
+    handleIsShowNullValueChange(e){
+        this.setState({
+            isShowEmpty: e.target.checked
+        });
     }
 
     handleQueryCorrelationTrendChartData(){
