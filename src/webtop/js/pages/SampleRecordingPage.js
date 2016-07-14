@@ -42,15 +42,15 @@ class SampleRecordingForm extends Component {
             const fieldName = `dimensionId_${feature.get('id')}`;
             featuresFormItems.push(
                 <FormItem {...formItemLayout} label={labelName} key={feature.get('id')} >
-                    <Input type="number" {...getFieldProps(fieldName)} step="0.01" style={{ width: 200 }} />
+                    <Input type="number" name={fieldName} step="0.01" style={{ width: 200 }} />
                 </FormItem>
             );
         });
 
         return (
             <Form ref="form" style={{ height: '100%' }} form={this.props.form} onSubmit={this.handleFormSubmit.bind(this)}>
-                <FormItem {...formItemLayout} label={lang.measuringTime} required >
-                    <DatePicker showTime {...getFieldProps('startDate')} format="yyyy-MM-dd HH:mm:ss" />
+                <FormItem {...formItemLayout} label={lang.measuringTime}  >
+                    <DatePicker showTime {...getFieldProps('startDate')} format="yyyy-MM-dd HH:mm:ss" required />
                 </FormItem>
                 <FormItem {...formItemLayout} label="样本编号" style={{ padding: '45px 0 15px 0' }}>
                    <Input type="text" {...getFieldProps('sampleCode')} required style={{ width: 200 }} />
@@ -67,7 +67,7 @@ class SampleRecordingForm extends Component {
 
     handleFormSubmit(event) {
         event.preventDefault();
-
+        var curForm = event.target;
         this.props.form.validateFields((errors, values) => {
             if (! values.startDate) {
                 message.error('请选择日期');
@@ -75,12 +75,14 @@ class SampleRecordingForm extends Component {
             }
             
             let metrics = []
-            for (let key in values) {
-                if (/dimensionId/.test(key) && values[key] !== undefined) {
-                    metrics.push({
-                        dimensionId: parseInt(key.substr(12)),
-                        actual: parseFloat(values[key])
-                    })
+            for (let key in curForm) {
+                if (curForm[key]) {
+                    if (/dimensionId/.test(curForm[key].name) && curForm[key].value.trim() !== '') {
+                        metrics.push({
+                            dimensionId: parseInt(curForm[key].name.substr(12)),
+                            actual: parseFloat(curForm[key].value)
+                        })
+                    }
                 }
             }
             if (metrics.length === 0) {
