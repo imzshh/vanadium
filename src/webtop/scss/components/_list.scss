@@ -13,13 +13,23 @@
         }
 
         &:hover {
+            background: #eaf8fe;
+
             .v-list-item-actions {
                 display: block;
+
+                a:hover {
+                    background: none;
+                }
             }
         }
 
         a {
             display: block;
+
+            &:hover {
+                background: #eaf8fe;
+            }
         }
     }
 }
