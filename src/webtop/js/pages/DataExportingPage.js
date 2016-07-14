@@ -172,7 +172,7 @@ class DataExportingPage extends Component {
             });
         }else{
             const {lang} = this.props;
-            message.error(lang.noSelectedpart);
+            message.error(lang.noSelectedPart);
         }
     }
 }

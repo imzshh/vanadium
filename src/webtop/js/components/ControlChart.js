@@ -120,7 +120,7 @@ class ControlChart extends Component {
                 },
             series: [
                 {
-                    name: lang.contreLine,
+                    name: lang.centreLine,
                     type: 'line',
                     symbol: 'none',
                     data:topContre,
@@ -169,7 +169,7 @@ class ControlChart extends Component {
                 },
             series: [
                 {
-                    name:  lang.contreLine,
+                    name:  lang.centreLine,
                     type: 'line',
                     symbol: 'none',
                     data:bottomContre,

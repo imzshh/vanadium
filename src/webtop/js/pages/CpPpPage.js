@@ -192,7 +192,7 @@ class CpPpPage extends Component {
         const {partId,regionId} = nowProps.params;
         if(!partId || isNaN(parseInt(partId))){
             const {lang} = this.props;
-            message.error(lang.noSelectedpart);
+            message.error(lang.noSelectedPart);
             return;
         }
         const {timeFrom,reportIndexes,directionSelected} = this.state;

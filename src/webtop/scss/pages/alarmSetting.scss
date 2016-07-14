@@ -17,3 +17,25 @@
     }
   }
 }
+
+.v-show-ul {
+  li{
+    display: inline-block;
+    padding-left: 10px;
+    margin: 10px 0;
+  }
+}
+
+.v-hide-ul {
+  display: none;
+}
+
+.v-alarm-setting-card {
+  height: 400px;
+  width: 100%;
+}
+
+.v-font-ver-top {
+  vertical-align: top;
+  padding-top: 5px;
+}

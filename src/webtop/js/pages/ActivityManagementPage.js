@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,message,Modal,Table} from 'antd';
 import {listActivities,deleteActivity} from '../apis/activityManagementApi';
 import ActivityManagementForm from '../components/ActivityManagementForm';
+import ComparisonOfActivityModal from '../components/ComparisonOfActivityModal';
 
 const confirm = Modal.confirm;
 
@@ -14,6 +15,7 @@ class ActivityManagementPage extends Component {
     constructor(props){
         super(props);
         this.state = {
+            comparisonVisible: false,
             activities: [],
             activity: {},
             visible: false
@@ -22,7 +24,8 @@ class ActivityManagementPage extends Component {
 
     render(){
         let {lang} = this.props;
-        let {activities,activity,visible} = this.state;
+        let {activities,activity,visible,comparisonVisible} = this.state;
+        const {partId,regionId} = this.props.params;
         let formTitle = lang.addActivity;
         if(activity.key){
             formTitle = lang.editActivity;
@@ -52,6 +55,8 @@ class ActivityManagementPage extends Component {
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
+
+                    <ComparisonOfActivityModal partId={partId} regionId={regionId} activity={activity} visible={comparisonVisible} onIsShowModal={this.handleIsShowComparisonOfActivityModal.bind(this)}></ComparisonOfActivityModal>
                     <Modal title={formTitle} visible={visible} footer={[]}
                            onCancel={this.handleCancel.bind(this)}>
                         <div className='v-form-container-sm'>
@@ -86,6 +91,18 @@ class ActivityManagementPage extends Component {
             className = 'v-table-tr';
         }
         return className;
+    }
+
+    handleContrastClick(){
+        this.setState({
+            comparisonVisible: true
+        });
+    }
+
+    handleIsShowComparisonOfActivityModal(visible){
+        this.setState({
+            comparisonVisible: visible
+        });
     }
 
     handleCancel(){
@@ -138,10 +155,6 @@ class ActivityManagementPage extends Component {
                 onCancel() {}
             });
         }
-    }
-
-    handleContrastClick(){
-
     }
 
     handleSelected(data){

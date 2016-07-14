@@ -107,7 +107,7 @@ class MonitoringManagementPage extends Component {
             return model;
         }else{
             const {lang} = this.props;
-            message.error(lang.noSelectedpart);
+            message.error(lang.noSelectedPart);
         }
         return null;
     }

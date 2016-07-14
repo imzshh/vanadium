@@ -56,11 +56,11 @@ class TendencyMetricGrid extends Component {
             dataIndex: 'measuredPPK',
             key: 'measuredPPK',
         }, {
-            title: lang.minimum,
+            title: lang.minimal,
             dataIndex: 'measuredMinimum',
             key: 'measuredMinimum',
         }, {
-            title: lang.maximum,
+            title: lang.maximal,
             dataIndex: 'measuredMaximum',
             key: 'measuredMaximum',
         }, {
@@ -112,13 +112,13 @@ class TendencyMetricGrid extends Component {
             dataIndex: 'ppk',
             key: 'ppk',
         }, {
-            title: lang.minimum,
-            dataIndex: 'minimum',
-            key: 'minimum',
+            title: lang.minimal,
+            dataIndex: 'minimal',
+            key: 'minimal',
         }, {
-            title: lang.maximum,
-            dataIndex: 'maximum',
-            key: 'maximum',
+            title: lang.maximal,
+            dataIndex: 'maximal',
+            key: 'maximal',
         }, {
             title: lang.range,
             dataIndex: 'range',

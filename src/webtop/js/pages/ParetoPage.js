@@ -212,7 +212,7 @@ class ParetoPage extends Component {
         const {partId} = nowProps.params;
         const {userSettings,lang} = nowProps;
         if(!partId || isNaN(parseInt(partId))){
-            message.error(lang.noSelectedpart);
+            message.error(lang.noSelectedPart);
             return;
         }
         const {sampleFormData} = this.state;
