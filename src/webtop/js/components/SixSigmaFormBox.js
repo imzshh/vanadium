@@ -1,0 +1,36 @@
+/**
+ * Created by Administrator on 2016-7-14.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {InputNumber} from 'antd';
+
+class SixSigmaFormBox extends Component {
+
+    render(){
+        const {lang,form,data} = this.props;
+        const { getFieldProps } = form;
+        let amountOfCycles = '',limit = '';
+        if(data){
+            limit = data.limit;
+            amountOfCycles = data.amountOfCycles;
+        }
+        return (
+            <ul className='v-show-ul'>
+                <li>{lang.sixSigma}:</li>
+                <li><InputNumber min={0} max={100} {...getFieldProps('limit',{initialValue: limit})}/>{lang.times}sigma</li>
+                <br/>
+                <li>{lang.samplesCount}:</li>
+                <li><InputNumber min={0} {...getFieldProps('amountOfCycles',{initialValue: amountOfCycles})}/></li>
+            </ul>
+        )
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: SixSigmaFormBox,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: []
+});

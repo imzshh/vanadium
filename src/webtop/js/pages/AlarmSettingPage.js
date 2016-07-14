@@ -5,42 +5,53 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Input,InputNumber,Table,Checkbox,Row,Col,message} from 'antd';
 
-import AlarmSettingModal from '../components/AlarmSettingModal';
+import AlarmConditionModal from '../components/AlarmConditionModal';
 
 class AlarmSettingPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            visible: false
+            visible: false,
+            pointId: null,
+            pointList: [],
+            userId: null,
+            usersDataSource: null,
+            userList: []
         }
     }
 
     render(){
         const {lang} = this.props;
-        const {visible} = this.state;
+        const {visible,usersDataSource} = this.state;
         const usersColumns = [{
             title: '用户',
-            dataIndex: 'users'
+            dataIndex: 'memberName'
         },{
             title: '短信通知',
-            dataIndex: 'sms'
+            render: (text,data,index) => {
+                let checked = false;
+                if(data.channels.indexOf('sms') != -1){
+                    checked = true;
+                }
+                return <Checkbox value='sms' checked={checked} onChange={this.handleSMSCheckBoxChange.bind(this,data)}></Checkbox>
+            }
         },{
             title: '邮箱通知',
-            dataIndex: 'email'
-        }];
-        const usersDataSource = [{
-            key: 1,
-            users: '333',
-            sms: <Checkbox value='33334444'></Checkbox>,
-            email: <Checkbox value='55556666'></Checkbox>
+            render: (text,data,index) => {
+                let checked = false;
+                if(data.channels.indexOf('email') != -1){
+                    checked = true;
+                }
+                return <Checkbox value='email' checked={checked} onChange={this.handleEmailCheckBoxChange.bind(this,data)}></Checkbox>
+            }
         }];
 
         const pointsColumns = [{
             title: '测点',
             dataIndex: 'points'
         },{
-            title: '报警规则',
+            title: '报警条件',
             dataIndex: 'alarmRule'
         },{
             title: '操作',
@@ -71,7 +82,7 @@ class AlarmSettingPage extends Component {
                       <li className='v-font-ver-top'>{lang.monitoringPoints}</li>
                       <li>
                           <Table pagination={false} style={{width:500}} columns={pointsColumns} scroll={{x:true,y:200}} dataSource={pointsDataSource}></Table>
-                          <AlarmSettingModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)}></AlarmSettingModal>
+                          <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>
                       </li><br/>
                       <li>{lang.alarmRule}</li>
                       <li>
@@ -83,17 +94,81 @@ class AlarmSettingPage extends Component {
         )
     }
 
+    componentWillMount(){
+        const usersDataSource = [{
+            key: 3,
+            memberName: "Eric",
+            channels: "sms,email"
+        }];
+        this.setState({
+            usersDataSource: usersDataSource
+        });
+    }
+
     settingPoint(data){
         this.setState({
             visible: true
         });
-        console.log('data',data);
+    }
+
+    handleSMSCheckBoxChange(data){
+        const {usersDataSource} = this.state;
+        let users = [].concat(usersDataSource);
+        users.forEach(user => {
+            if(user.key == data.key){
+                let channels = user.channels;
+                if(channels){
+                    let list = channels.split(',');
+                    if(list.indexOf('sms') != -1){
+                        list.splice(list.indexOf('sms'),1);
+                        user.channels = list.join();
+                    }else{
+                        list.push('sms');
+                        user.channels = list.join();
+                    }
+                }else{
+                    user.channels = 'sms';
+                }
+            }
+        });
+        this.setState({
+            usersDataSource: users
+        });
+    }
+
+    handleEmailCheckBoxChange(data){
+        const {usersDataSource} = this.state;
+        let users = [].concat(usersDataSource);
+        users.forEach(user => {
+            if(user.key == data.key){
+                let channels = user.channels;
+                if(channels){
+                    let list = channels.split(',');
+                    if(list.indexOf('email') != -1){
+                        list.splice(list.indexOf('email'),1);
+                        user.channels = list.join();
+                    }else{
+                        list.push('email');
+                        user.channels = list.join();
+                    }
+                }else{
+                    user.channels = 'email';
+                }
+            }
+        });
+        this.setState({
+            usersDataSource: users
+        });
     }
 
     handleShowAlarmSettingModal(visible){
         this.setState({
             visible: visible
         });
+    }
+
+    getAlarmSettingFormValues(values){
+
     }
 }
 

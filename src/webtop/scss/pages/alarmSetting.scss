@@ -19,10 +19,23 @@
 }
 
 .v-show-ul {
+  height: 500px;
+  width: 100%;
   li{
     display: inline-block;
     padding-left: 10px;
-    margin: 10px 0;
+    margin: 5px 0;
+  }
+}
+
+.v-process-ul {
+  height: 600px;
+  width: 100%;
+  overflow: auto;
+  li{
+    display: inline-block;
+    padding-left: 10px;
+    margin: 5px 0;
   }
 }
 
@@ -31,7 +44,7 @@
 }
 
 .v-alarm-setting-card {
-  height: 400px;
+  height: 500px;
   width: 100%;
 }
 
