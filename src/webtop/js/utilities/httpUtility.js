@@ -1,7 +1,7 @@
 /**
  * Created by Fossil on 2015/1/1.
  */
-var Promise = require('bluebird');
+// var Promise = require('bluebird');
 var objectUtility = require('./objectUtility');
 
 var requestSeed = 0;

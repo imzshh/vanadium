@@ -40,3 +40,18 @@ export function deleteSample(sampleId) {
     };
     return apiUtility.del(requestOptions);
 }
+
+export function sampleRecoding (options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            })
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/cycles`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}

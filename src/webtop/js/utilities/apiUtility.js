@@ -1,4 +1,4 @@
-import Promise from 'bluebird';
+// import Promise from 'bluebird';
 import * as httpUtility from './httpUtility';
 import * as webtopUtility from './webtopUtility';
 
@@ -33,7 +33,7 @@ function doApiRequest(method, path, data) {
                     resolve(response);
                 }
             })
-            .caught(function (error) {
+            .catch(function (error) {
                 console.error(error);
                 reject(error);
             });

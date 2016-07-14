@@ -1,0 +1,197 @@
+/**
+ * Created by xingxing.wu on 2016/7/6.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import DateTime from '../utilities/DateTime';
+import {
+    Button,
+    Col,
+    Form,
+    message,
+    Input,
+    Row,
+    DatePicker,
+    Spin
+} from 'antd';
+
+const createForm = Form.create;
+const FormItem = Form.Item;
+
+class SampleRecordingForm extends Component {
+    render() {
+        const {lang, features} = this.props;
+        const {getFieldProps, getFieldError, isFieldValidating} = this.props.form;
+        const formItemLayout = {
+            labelCol: {span: 6},
+            wrapperCol: {span: 15, offset:1}
+        };
+        const btnStyle = {
+            position: 'absolute',
+            top: 0,
+            right: 0
+        };
+        const dimensionsWrap = {
+            maxHeight: '70%',
+            width: '100%',
+            overflow: 'auto'
+        }
+        let featuresFormItems = [];
+        features.forEach(feature => {
+            const labelName = `${feature.get('code')}[${feature.getIn(['dimensions', 0, 'code'])}]`;
+            const fieldName = `dimensionId_${feature.get('id')}`;
+            featuresFormItems.push(
+                <FormItem {...formItemLayout} label={labelName} key={feature.get('id')} >
+                    <Input type="number" {...getFieldProps(fieldName)} step="0.01" style={{ width: 200 }} />
+                </FormItem>
+            );
+        });
+
+        return (
+            <Form ref="form" style={{ height: '100%' }} form={this.props.form} onSubmit={this.handleFormSubmit.bind(this)}>
+                <FormItem {...formItemLayout} label={lang.measuringTime} required >
+                    <DatePicker showTime {...getFieldProps('startDate')} format="yyyy-MM-dd HH:mm:ss" />
+                </FormItem>
+                <FormItem {...formItemLayout} label="样本编号" style={{ padding: '45px 0 15px 0' }}>
+                   <Input type="text" {...getFieldProps('sampleCode')} required style={{ width: 200 }} />
+                </FormItem>
+                <div style={dimensionsWrap}>
+                    {featuresFormItems}
+                </div>
+                <div style={btnStyle}>
+                    <Button type="primary" htmlType="submit">{lang.ok}</Button>
+                </div>
+            </Form>
+        )
+    }
+
+    handleFormSubmit(event) {
+        event.preventDefault();
+
+        this.props.form.validateFields((errors, values) => {
+            if (! values.startDate) {
+                message.error('请选择日期');
+                return false;
+            }
+            
+            let metrics = []
+            for (let key in values) {
+                if (/dimensionId/.test(key) && values[key] !== undefined) {
+                    metrics.push({
+                        dimensionId: parseInt(key.substr(12)),
+                        actual: parseFloat(values[key])
+                    })
+                }
+            }
+            if (metrics.length === 0) {
+                message.error('请输入至少一个测点值');
+                return false;
+            }
+            let submitValue = {
+                cycle: {
+                    startedAt: DateTime.format(values.startDate, 'yyyy-MM-dd HH:mm:ss'),
+                    code: values.sampleCode,
+                    metrics: metrics
+                }
+            };
+            this.props.onSubmit(submitValue, () => {
+                this.props.form.resetFields();
+            });
+        });
+    }
+}
+
+SampleRecordingForm = createForm()(SampleRecordingForm);
+
+class SampleRecordingPage extends Component {
+    render() {
+        const {lang, models, params} = this.props;
+        const wrapStyle = {
+            maxWidth: '720px',
+            height: '100%',
+            margin: '20px auto',
+            position: 'relative'
+        }
+        const msgStyle = {
+            fontSize: '14px',
+            textAlign: 'center',
+            marginTop: '40px',
+            color: '#999'
+        }
+        if(! params.partId || isNaN(parseInt(params.partId))){
+            return null;
+        }
+        const model = models.getById(params.partId);
+        if (! model) {
+            return null;
+        }
+        const features = model.get('features');
+        if (! features) {
+            return (
+                <div style={msgStyle}>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
+        return (
+            <div style={wrapStyle}>
+                <SampleRecordingForm lang={lang} features={features} onSubmit={this.handleFormSubmit.bind(this)}/>
+            </div>
+        )
+    }
+
+    componentWillMount () {
+        this.checkAndGetFeatures(this.props);
+    }
+
+    componentWillReceiveProps(nextProps) {
+        this.checkAndGetFeatures(nextProps);
+    }
+
+    checkAndGetFeatures (props) {
+        const {partId} = props.params;
+        if(!partId || isNaN(parseInt(partId))){
+            return;
+        }
+        const {models} = props;
+        const model = models.getById(partId);
+        if(!model){
+            return;
+        }
+        const features = model.get('features');
+        if (!features) {
+            props.getModelDetailRequest({modelId:partId});
+        }
+    } 
+
+    handleFormSubmit (values, callback) {
+        const {partId} = this.props.params;
+        const {models} = this.props;
+        if(! partId || isNaN(parseInt(partId))){
+            return;
+        }
+        values.cycle.modelId = partId;
+        this.props.sampleRecodingRequest(values, (error) => {
+            if (error) {
+                message.error(error.message);
+                return;
+            }
+            this.props.clearError();
+            message.success('测点数据保存成功');
+            callback();
+        });
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: SampleRecordingPage,
+    stateProps: [
+        'lang',
+        'models'
+    ],
+    actionProps: [
+        'clearError',
+        'getModelDetailRequest',
+        'sampleRecodingRequest'
+    ]
+});
