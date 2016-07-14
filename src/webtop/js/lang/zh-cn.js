@@ -403,6 +403,7 @@ export default {
     vectorAutomatic:'Vector自动导出文件',
     vectorManual:'Vector手动导出文件',
     view: '查看',
+    viewActivity: '查看事件日志',
     week:['周日','周一','周二','周三','周四','周五','周六'],
     weekly: '周',
     weeklyReport: '周报表',

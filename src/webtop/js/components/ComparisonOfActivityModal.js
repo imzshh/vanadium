@@ -3,10 +3,11 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Table,InputNumber,Modal,message} from 'antd';
-import {listComparisonOfActivities} from '../apis/activityManagementApi';
+import {Button,Table,Card,InputNumber,Modal,message} from 'antd';
+import {listComparisonOfActivities,listDimensionMetricSet} from '../apis/activityManagementApi';
 
 import ComparisonOfActivityChart from '../components/ComparisonOfActivityChart';
+import ActivityModal from '../components/ActivityModal';
 
 class ComparisonOfActivityModal extends Component {
 
@@ -14,13 +15,17 @@ class ComparisonOfActivityModal extends Component {
         super(props);
         this.state = {
             samples: 50,
-            comparisons: null
+            dimensionId: '',
+            activity: null,
+            activityVisible: false,
+            comparisons: null,
+            chartsData: null
         }
     }
 
     render() {
         const {lang,visible} = this.props;
-        const {samples,comparisons} = this.state;
+        const {samples,comparisons,chartsData,activityVisible,activity} = this.state;
         const before =  '(' + lang.before + ')';
         const after =  '(' + lang.after + ')';
         const columns = [{
@@ -177,20 +182,59 @@ class ComparisonOfActivityModal extends Component {
         };
 
         return (
-            <Modal footer={[]} onCancel={this.handleCancelModal.bind(this)} visible={visible} width='700'>
+            <Modal footer={[]} onCancel={this.handleCancelModal.bind(this)} visible={visible} width={800}>
                 <ul className='v-show-ul'>
                     <li>{lang.samplesCount}:</li>
                     <li><InputNumber value={samples} style={{margin:'0 3px'}} onChang={this.handleSamplesChange.bind(this)}></InputNumber></li>
                     <li><Button type='primary' onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button></li>
                 </ul>
-                <ComparisonOfActivityChart data={comparisons}></ComparisonOfActivityChart>
-                <Table columns={columns} dataSource={dataSource} scroll={{x: 200,y: 200}} bodyStyle={{height:400}} pagination={pagination}></Table>
+                <Card>
+                    <ComparisonOfActivityChart data={chartsData} animation={false} chartType='bar' onClick={this.handleChartClick.bind(this)}></ComparisonOfActivityChart>
+                    <ActivityModal visible={activityVisible} data={activity} onIsShowModal={this.handleIsShowActivityModal.bind(this)}></ActivityModal>
+                </Card>
+                <Table columns={columns} dataSource={dataSource} scroll={{x: 200,y: 200}} bodyStyle={{height:400}} pagination={pagination}
+                       onRowClick={this.handleGetTableRowData.bind(this)} rowClassName={this.settingRowStyle.bind(this)}></Table>
             </Modal>
         )
     }
 
-    handleQueryClick(){
-        const {activity,partId,regionId,lang} = this.props;
+    componentWillUpdate(nextProps,nextState){
+        if(nextState.dimensionId != this.state.dimensionId){
+            this.getDimensionMetricSetData(nextState.dimensionId);
+        }
+        const {activity,partId,regionId} = this.props;
+        let isUpdateTable = nextProps.activity != activity ||
+            nextProps.partId != partId ||
+            nextProps.regionId != regionId;
+        if(isUpdateTable){
+            this.getPointsData(nextProps);
+        }
+    }
+
+    handleIsShowActivityModal(visible){
+        this.setState({
+            activityVisible: visible
+        });
+    }
+
+    handleChartClick(data){
+        this.setState({
+            activityVisible: data.visible,
+            activity: data.activity
+        });
+    }
+
+    settingRowStyle(value){
+        const {dimensionId} = this.state;
+        let className = '';
+        if(dimensionId == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
+    }
+
+    getPointsData(nowProps){
+        const {activity,partId,regionId,lang} = nowProps;
         const {samples} = this.state;
         if(!activity || !activity.id){
             message.error(lang.noSelectedActivity);
@@ -210,7 +254,38 @@ class ComparisonOfActivityModal extends Component {
         }
         listComparisonOfActivities(options).then(({request,body}) => {
             this.setState({
-                comparisons: body.comparisons
+                comparisons: body.comparisons,
+                dimensionId: (body.comparisons)[0].dimension.id
+            });
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    handleQueryClick(){
+        this.getPointsData(this.props);
+    }
+
+    handleGetTableRowData(data){
+        this.setState({
+            dimensionId: data.key
+        });
+    }
+
+    getDimensionMetricSetData(dimensionId){
+        if(!dimensionId){
+            return;
+        }
+        const {activity} = this.props;
+        const {samples} = this.state;
+        let options = {
+            activityId: activity.id,
+            dimensionId: dimensionId,
+            Backtracking: samples
+        };
+        listDimensionMetricSet(options).then(({request,body}) => {
+            this.setState({
+                chartsData: body
             });
         }).catch(err => {
             this.props.setError(err);
