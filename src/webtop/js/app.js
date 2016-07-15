@@ -1,3 +1,4 @@
+import './utilities/console.js';
 import {getAccessToken} from './utilities/webtopUtility';
 import React, {Component} from 'react';
 import ReactDOM from 'react-dom';
