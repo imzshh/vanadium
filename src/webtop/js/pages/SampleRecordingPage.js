@@ -20,7 +20,7 @@ const FormItem = Form.Item;
 
 class SampleRecordingForm extends Component {
     render() {
-        const {lang, features} = this.props;
+        const {lang} = this.props;
         const {getFieldProps, getFieldError, isFieldValidating} = this.props.form;
         const formItemLayout = {
             labelCol: {span: 6},
@@ -31,33 +31,15 @@ class SampleRecordingForm extends Component {
             top: 0,
             right: 0
         };
-        const dimensionsWrap = {
-            maxHeight: '70%',
-            width: '100%',
-            overflow: 'auto'
-        }
-        let featuresFormItems = [];
-        features.forEach(feature => {
-            const labelName = `${feature.get('code')}[${feature.getIn(['dimensions', 0, 'code'])}]`;
-            const fieldName = `dimensionId_${feature.get('id')}`;
-            featuresFormItems.push(
-                <FormItem {...formItemLayout} label={labelName} key={feature.get('id')} >
-                    <Input type="number" name={fieldName} step="0.01" style={{ width: 200 }} />
-                </FormItem>
-            );
-        });
 
         return (
-            <Form ref="form" style={{ height: '100%' }} form={this.props.form} onSubmit={this.handleFormSubmit.bind(this)}>
+            <Form ref="form" form={this.props.form} onSubmit={this.handleFormSubmit.bind(this)}>
                 <FormItem {...formItemLayout} label={lang.measuringTime}  >
                     <DatePicker showTime {...getFieldProps('startDate')} format="yyyy-MM-dd HH:mm:ss" required />
                 </FormItem>
-                <FormItem {...formItemLayout} label="样本编号" style={{ padding: '45px 0 15px 0' }}>
+                <FormItem {...formItemLayout} label="样本编号" style={{ paddingBottom: '15px' }}>
                    <Input type="text" {...getFieldProps('sampleCode')} required style={{ width: 200 }} />
                 </FormItem>
-                <div style={dimensionsWrap}>
-                    {featuresFormItems}
-                </div>
                 <div style={btnStyle}>
                     <Button type="primary" htmlType="submit">{lang.ok}</Button>
                 </div>
@@ -74,26 +56,10 @@ class SampleRecordingForm extends Component {
                 return false;
             }
             
-            let metrics = []
-            for (let key in curForm) {
-                if (curForm[key]) {
-                    if (/dimensionId/.test(curForm[key].name) && curForm[key].value.trim() !== '') {
-                        metrics.push({
-                            dimensionId: parseInt(curForm[key].name.substr(12)),
-                            actual: parseFloat(curForm[key].value)
-                        })
-                    }
-                }
-            }
-            if (metrics.length === 0) {
-                message.error('请输入至少一个测点值');
-                return false;
-            }
             let submitValue = {
                 cycle: {
                     startedAt: DateTime.format(values.startDate, 'yyyy-MM-dd HH:mm:ss'),
-                    code: values.sampleCode,
-                    metrics: metrics
+                    code: values.sampleCode
                 }
             };
             this.props.onSubmit(submitValue, () => {
@@ -113,13 +79,22 @@ class SampleRecordingPage extends Component {
             height: '100%',
             margin: '20px auto',
             position: 'relative'
-        }
+        };
         const msgStyle = {
             fontSize: '14px',
             textAlign: 'center',
             marginTop: '40px',
             color: '#999'
-        }
+        };
+        const dimensionsWrap = {
+            maxHeight: '70%',
+            width: '100%',
+            overflow: 'auto'
+        };
+        const formItemLayout = {
+            labelCol: {span: 6},
+            wrapperCol: {span: 15, offset:1}
+        };
         if(! params.partId || isNaN(parseInt(params.partId))){
             return null;
         }
@@ -135,9 +110,22 @@ class SampleRecordingPage extends Component {
                 </div>
             )
         }
+        let featuresFormItems = [];
+        features.forEach(feature => {
+            const labelName = `${feature.get('code')}[${feature.getIn(['dimensions', 0, 'code'])}]`;
+            const fieldName = `dimensionId_${feature.get('id')}`;
+            featuresFormItems.push(
+                <FormItem {...formItemLayout} label={labelName} key={feature.get('id')} >
+                    <Input type="number" name={fieldName} step="0.01" style={{ width: 200 }} />
+                </FormItem>
+            );
+        });
         return (
             <div style={wrapStyle}>
-                <SampleRecordingForm lang={lang} features={features} onSubmit={this.handleFormSubmit.bind(this)}/>
+                <SampleRecordingForm lang={lang} onSubmit={this.handleFormSubmit.bind(this)}/>
+                <div style={dimensionsWrap} ref="dimensions">
+                    {featuresFormItems}
+                </div>
             </div>
         )
     }
@@ -172,6 +160,21 @@ class SampleRecordingPage extends Component {
         if(! partId || isNaN(parseInt(partId))){
             return;
         }
+        let metrics = []
+        var dimensionWrap = this.refs.dimensions;
+        dimensionWrap.querySelectorAll('input').forEach((d) => {
+            if (d.value.trim() != '') {
+                metrics.push({
+                    dimensionId: parseInt(d.name.substr(12)),
+                    actual: parseFloat(d.value.trim())
+                })
+            }
+        });
+        if (metrics.length === 0) {
+            message.error('请输入至少一个测点值');
+            return false;
+        }
+        values.cycle.metrics = metrics;
         values.cycle.modelId = partId;
         this.props.sampleRecodingRequest(values, (error) => {
             if (error) {
@@ -181,6 +184,9 @@ class SampleRecordingPage extends Component {
             this.props.clearError();
             message.success('测点数据保存成功');
             callback();
+            dimensionWrap.querySelectorAll('input').forEach((d) => {
+                d.value = '';
+            });
         });
     }
 }
