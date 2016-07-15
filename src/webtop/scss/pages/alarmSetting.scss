@@ -52,3 +52,30 @@
   vertical-align: top;
   padding-top: 5px;
 }
+
+.v-table-render-space {
+  width: 8px;
+}
+
+.v-hide {
+  display: none !important;
+}
+
+.v-table-no-border-bottom {
+  .ant-table-placeholder {
+    height: 100px;
+    line-height: 100px;
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+    border-bottom: none !important;
+    position: absolute;
+    top: 50px;
+    left: 0;
+    width: 100%;
+  }
+}
+
+.v-alarm-form-item-title {
+  width: 60px;
+}

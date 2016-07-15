@@ -6,11 +6,21 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Input,InputNumber,Select,Checkbox,Radio,message} from 'antd';
 
 const RadioGroup = Radio.Group;
+const Option = Select.Option;
 
 class DeviationFormBox extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            alarmLowerKey: 'UT',
+            alarmUpperKey: 'LT'
+        }
+    }
+
     render(){
         const {lang,form,data} = this.props;
+        const {alarmUpperKey,alarmLowerKey} = this.state;
         const { getFieldProps } = form;
         const radioStyle = {
             height: '30px',
@@ -20,7 +30,7 @@ class DeviationFormBox extends Component {
         const inputStyle = {
             margin: '5px 5px'
         };
-        let upperLimit = '',lowerLimit = '',repetition = '',connection = '',consecutive = '',subConsecutive = '';
+        let upperLimit = null,lowerLimit = null,repetition = 'once',connection = null,consecutive = null,subConsecutive = null;
         if(data){
             upperLimit = data.upperLimit;
             lowerLimit = data.lowerLimit;
@@ -37,6 +47,9 @@ class DeviationFormBox extends Component {
         }
 
         let repetitionValue = form.getFieldValue('repetition');
+        if(!repetitionValue){
+            repetitionValue = repetition;
+        }
         let connectionDisabled = false,consecutiveDisabled = false;
         if(repetitionValue == 'once'){
             connectionDisabled = true;
@@ -47,19 +60,41 @@ class DeviationFormBox extends Component {
             connectionDisabled = true;
         }
 
+        let upperLimitDisabled = true,lowerLimitDisabled = true;
+        if(alarmUpperKey == 'autoU'){
+            upperLimitDisabled = false;
+        }
+        if(alarmLowerKey == 'autoL'){
+            lowerLimitDisabled = false;
+        }
+
         return (
             <ul className='v-show-ul'>
                 <li>{lang.alarmUpper}</li>
-                <li><Select style={{width: 100}}></Select></li>
-                <li><InputNumber {...getFieldProps('upperLimit',{initialValue: upperLimit})}/></li><br/>
+                <li>
+                    <Select style={{width: 100}} value={alarmUpperKey} onChange={this.handleAlarmUpperChange.bind(this)}>
+                        <Option key='UT' value='UT'>UT</Option>
+                        <Option key='US' value='US'>US</Option>
+                        <Option key='UR' value='UR'>UR</Option>
+                        <Option key='autoU' value='autoU'>自定义</Option>
+                    </Select>
+                </li>
+                <li><InputNumber step={0.1} {...getFieldProps('upperLimit',{initialValue: upperLimit})} disabled={upperLimitDisabled}/></li><br/>
                 <li>{lang.alarmLower}</li>
-                <li><Select style={{width: 100}}></Select></li>
-                <li><InputNumber {...getFieldProps('lowerLimit',{initialValue: lowerLimit})}/></li><br/>
+                <li>
+                    <Select style={{width: 100}} value={alarmLowerKey} onChange={this.handleAlarmLowerChange.bind(this)}>
+                        <Option key='LT' value='LT'>LT</Option>
+                        <Option key='LS' value='LS'>LS</Option>
+                        <Option key='LR' value='LR'>LR</Option>
+                        <Option key='autoL' value='autoL'>自定义</Option>
+                    </Select>
+                </li>
+                <li><InputNumber step={0.1} {...getFieldProps('lowerLimit',{initialValue: lowerLimit})} disabled={lowerLimitDisabled}/></li><br/>
                 <li className='v-font-ver-top'>{lang.repetition}:</li>
                 <li>
                     <RadioGroup {...getFieldProps('repetition',{initialValue: repetition})}>
                         <Radio style={radioStyle} key='once' value='once'>单次触发即提醒</Radio><br/>
-                        <Radio style={radioStyle} key='connection' value='connection'>联系触发</Radio><InputNumber min={0} style={inputStyle}
+                        <Radio style={radioStyle} key='connection' value='connection'>连续触发</Radio><InputNumber min={0} style={inputStyle}
                         disabled={connectionDisabled} {...getFieldProps('connection',{initialValue: connection})}/>次即提醒<br/>
                         <Radio style={radioStyle} key='consecutive' value='consecutive'>连续</Radio><InputNumber min={0} style={inputStyle}
                         disabled={consecutiveDisabled} {...getFieldProps('consecutive',{initialValue: consecutive})}/>次中，触发
@@ -68,6 +103,18 @@ class DeviationFormBox extends Component {
                 </li>
             </ul>
         )
+    }
+
+    handleAlarmUpperChange(value){
+        this.setState({
+            alarmUpperKey: value
+        });
+    }
+
+    handleAlarmLowerChange(value){
+        this.setState({
+            alarmLowerKey: value
+        });
     }
 }
 

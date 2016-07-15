@@ -67,9 +67,9 @@ class AlarmConditionModal extends Component {
 
     handleOk(){
         this.props.form.validateFields((errors, values) => {
-            if(this.props.onChage){
+            if(this.props.onChange){
                 let data = this.getAlarmConditionData(values);
-                this.props.onChage(data);
+                this.props.onChange(data);
             }
         });
         if(this.props.onShowModal){
@@ -89,6 +89,8 @@ class AlarmConditionModal extends Component {
             data = this.trimDeviationFormData(data);
         }else if(alarmItemValue == 'processControl'){
             data = this.trimProcessControlFormData(data);
+        }else if(alarmItemValue == 'distribution'){
+            data.limit = data.limit / 100;
         }
         return data;
     }
@@ -104,30 +106,46 @@ class AlarmConditionModal extends Component {
             controlSetting: {}
         };
         if(data.outOfStd){
-            obj.controlSetting.outOfStd.limit = data.limit;
+            obj.controlSetting.outOfStd = {
+                limit:data.limit
+            };
         }
         if(data.oneSide){
-            obj.controlSetting.oneSide.backtracking = data.oneSideBacktracking;
+            obj.controlSetting.oneSide = {
+                backtracking:data.oneSideBacktracking
+            };
         }
         if(data.monotonic){
-            obj.controlSetting.monotonic.backtracking = data.monotonicBacktracking;
+            obj.controlSetting.monotonic = {
+                backtracking:data.monotonicBacktracking
+            };
         }
         if(data.alternate){
-            obj.controlSetting.alternate.backtracking = data.alternateBacktracking;
+            obj.controlSetting.alternate = {
+                backtracking:data.alternateBacktracking
+            };
         }
         if(data.oneSideAndOutOfTwoStd){
-            obj.controlSetting.oneSideAndOutOfTwoStd.recurrence = data.oneSideAndOutOfTwoStdRecurrence;
-            obj.controlSetting.oneSideAndOutOfTwoStd.backtracking = data.oneSideAndOutOfTwoStdBacktracking;
+            obj.controlSetting.oneSideAndOutOfTwoStd = {
+                recurrence: data.oneSideAndOutOfTwoStdRecurrence,
+                backtracking: data.oneSideAndOutOfTwoStdBacktracking
+            };
         }
         if(data.oneSideAndOutOfOneStd){
-            obj.controlSetting.oneSideAndOutOfOneStd.recurrence = data.oneSideAndOutOfOneStdRecurrence;
-            obj.controlSetting.oneSideAndOutOfOneStd.backtracking = data.oneSideAndOutOfOneStdBacktracking;
+            obj.controlSetting.oneSideAndOutOfOneStd = {
+                recurrence: data.oneSideAndOutOfOneStdRecurrence,
+                backtracking: data.oneSideAndOutOfOneStdBacktracking
+            };
         }
         if(data.inOneStd){
-            obj.controlSetting.inOneStd.recurrence = data.inOneStdRecurrence;
+            obj.controlSetting.inOneStd = {
+                recurrence: data.inOneStdRecurrence
+            };
         }
         if(data.outOfOneStd){
-            obj.controlSetting.outOfOneStd.recurrence = data.outOfOneStdRecurrence;
+            obj.controlSetting.outOfOneStd = {
+                recurrence: data.outOfOneStdRecurrence
+            };
         }
         return obj;
     }

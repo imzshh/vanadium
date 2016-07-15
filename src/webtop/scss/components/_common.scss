@@ -97,3 +97,18 @@
     padding: 10px;
     overflow: auto;
 }
+
+.v-nav-no-border-right {
+    .ant-menu-vertical {
+        border-right: none;
+    }
+    li {
+        border-right: none !important;
+    }
+}
+
+.v-nav-no-border-bottom {
+    li {
+        border-bottom: none !important;
+    }
+}

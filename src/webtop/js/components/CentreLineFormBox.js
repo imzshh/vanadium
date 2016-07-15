@@ -12,7 +12,7 @@ class CentreLineFormBox extends Component {
     render(){
         const {lang,form,data} = this.props;
         const { getFieldProps } = form;
-        let groupBy = '',limit = '',capacityOfGroup = '',groupMethod = '',periodType = '';
+        let groupBy = 'amount',limit = null,capacityOfGroup = null,groupMethod = '',periodType = '';
         if(data){
             limit = data.limit;
             groupBy = data.groupBy;
@@ -25,12 +25,16 @@ class CentreLineFormBox extends Component {
             lineHeight: '30px'
         };
         let groupType = form.getFieldValue('groupBy');
-        let amountDisabled = false,periodDisabled = false;
-        if(groupType == 'amount'){
-            periodDisabled = true;
-        }else if(groupType == 'period'){
-            amountDisabled = true;
+        let amountShow = '',periodShow = '';
+        if(!groupType){
+            groupType = groupBy;
         }
+        if(groupType == 'amount'){
+            periodShow = 'v-hide';
+        }else if(groupType == 'period'){
+            amountShow = 'v-hide';
+        }
+
         return (
             <ul className='v-show-ul'>
                 <li>
@@ -41,18 +45,18 @@ class CentreLineFormBox extends Component {
                 </li><br/>
                 <li>{lang.alarmValue}:</li>
                 <li><InputNumber min={0} {...getFieldProps('limit',{initialValue: limit})}/></li><br/>
-                <li>{lang.samplesCount}:</li>
-                <li><InputNumber min={0} {...getFieldProps('capacityOfGroup',{initialValue: capacityOfGroup})} disabled={amountDisabled}/></li><br/>
-                <li>{lang.calculateType}:</li>
-                <li>
-                    <RadioGroup {...getFieldProps('groupMethod',{initialValue: groupMethod})} disabled={amountDisabled}>
+                <li className={amountShow}>{lang.samplesCount}:</li>
+                <li className={amountShow}><InputNumber min={0} {...getFieldProps('capacityOfGroup',{initialValue: capacityOfGroup})}/></li><br className={amountShow}/>
+                <li className={amountShow}>{lang.calculateType}:</li>
+                <li className={amountShow}>
+                    <RadioGroup {...getFieldProps('groupMethod',{initialValue: groupMethod})}>
                         <Radio style={radioNavStyle} key='moving' value='moving'>{lang.calculateOfMove}</Radio>
                         <Radio style={radioNavStyle} key='segmented' value='segmented'>{lang.sectionalizedCalculate}</Radio>
                     </RadioGroup>
-                </li><br/>
-                <li>{lang.cycleOfStatistic}:</li>
-                <li>
-                    <RadioGroup {...getFieldProps('periodType',{initialValue: periodType})} disabled={periodDisabled}>
+                </li><br className={amountShow}/>
+                <li className={periodShow}>{lang.cycleOfStatistic}:</li>
+                <li className={periodShow}>
+                    <RadioGroup {...getFieldProps('periodType',{initialValue: periodType})}>
                         <Radio style={radioNavStyle} key='hour' value='hour'>{lang.hourly}</Radio>
                         <Radio style={radioNavStyle} key='day' value='day'>{lang.daily}</Radio>
                         <Radio style={radioNavStyle} key='week' value='week'>{lang.weekly}</Radio>

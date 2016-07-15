@@ -10,7 +10,7 @@ class SixSigmaFormBox extends Component {
     render(){
         const {lang,form,data} = this.props;
         const { getFieldProps } = form;
-        let amountOfCycles = '',limit = '';
+        let amountOfCycles = null,limit = null;
         if(data){
             limit = data.limit;
             amountOfCycles = data.amountOfCycles;

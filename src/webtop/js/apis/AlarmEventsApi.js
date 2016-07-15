@@ -26,3 +26,65 @@ export function listAlarmEvents(options) {
     };
     return apiUtility.get(requestOptions);
 }
+
+export function listAlarmRules(modelId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    alarmRules: []
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/models/${modelId}/alarmRules`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function detailsAlarmRule(alarmRuleId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    alarmRule: []
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/alarmRules/${alarmRuleId}`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function deleteAlarmRule(alarmRuleId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/alarmRules/${alarmRuleId}`
+    };
+    return apiUtility.del(requestOptions);
+}
+
+export function saveAlarmSetting(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/alarmRules`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+

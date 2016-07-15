@@ -10,10 +10,10 @@ class DistributionFormBox extends Component {
     render(){
         const {lang,form,data} = this.props;
         const { getFieldProps } = form;
-        let limit = '',amountOfCycles = '';
+        let limit = null,amountOfCycles = null;
         if(data){
             limit = data.limit;
-            amountOfCycles = data.amountOfCycles;
+            amountOfCycles = data.amountOfCycles * 100;
         }
         return (
             <ul className='v-show-ul'>
