@@ -42,16 +42,19 @@ class LaunchpadPage extends Component {
     //}
 
     componentWillMount() {
-        const {appState} = this.props;
+        const {appState, groups} = this.props;
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {
             this.props.loadAppInitialState();
-            return;
+        }
+
+        if (!groups.count()) {
+            this.props.listGroupsRequest();
         }
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, error, groups, listGroupsRequest} = newProps;
+        const {appState, error} = newProps;
         if (!appState.appLoaded) {
             return;
         }
@@ -60,11 +63,6 @@ class LaunchpadPage extends Component {
         const {currentUser} = appState;
         if (!currentUser) {
             router.push('/signin');
-            return;
-        }
-
-        if (!groups.count()) {
-            listGroupsRequest();
             return;
         }
 
