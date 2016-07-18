@@ -28,7 +28,7 @@ class ComparisonOfActivityChart extends Component {
     setChartOption(nowProps){
         const myChart = echarts.init(this.refs.container);
         const {animation,data,chartType} = nowProps;
-        let series = [],xAxis = [];
+        let series = [],xAxis = [],activityHtml = '',isActivity = false;
         if (data) {
             const {activity,metricSet} = data;
             const {dimensions,cycles,metrics} = metricSet;
@@ -91,17 +91,28 @@ class ComparisonOfActivityChart extends Component {
                     }
                     lines.push(lineObj);
                 });
-                let yAxis = [];
-                let limitStyle = {
-                    normal: {
-                        color: webtop.getGreenColor()
-                    }
-                };
+                activityHtml = 'lt : ' + lt + '<br/>ut : ' + ut + '<br/>ls : ' + ls +  '<br>us : ' + us + '<br/>lr : ' + lr + '<br/>ur : ' + ur;
+                let yAxis = [],aYAxis = [];
                 cycles.forEach(cycle => {
                     let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                    let time1 = new Date(cycle.startedAt);
+                    let time2 = new Date(activity.createdAt);
+                    if(time2 < time1){
+                        isActivity = true;
+                    }
+                    if(isActivity){
+                        aYAxis.push(0);
+                    }else{
+                        aYAxis.push('');
+                    }
                     xAxis.push(cycle.code + ' / ' + date);
                     let flag = true;
                     metrics.forEach(metric => {
+                        let limitStyle = {
+                            normal: {
+                                color: webtop.getGreenColor()
+                            }
+                        };
                         if (metric.cycleId == cycle.id) {
                             if(metric.deviation === undefined){
                                 flag = false;
@@ -139,22 +150,27 @@ class ComparisonOfActivityChart extends Component {
                 lines.forEach(line => {
                     series.push(line);
                 });
+                if(!isActivity){
+                    aYAxis.push(0);
+                }
+                if(activity){
+                    let date = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
+                    let option = {
+                        type: 'line',
+                        stack: 'activity',
+                        symbol: 'circle',
+                        symbolSize: 10,
+                        showAllSymbol:true,
+                        tooltip : {
+                            trigger: 'item',
+                            formatter: activity.title + ' / ' + date + '<br/>' + activityHtml
+                        },
+                        data:aYAxis,
+                        itemStyle: {normal: {color: webtop.getRedColor()}}
+                    };
+                    series.push(option);
+                }
             });
-            if(activity){
-                let date = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
-                xAxis.push(activity.title + ' / ' + date);
-                let obj = {
-                    type: 'line',
-                    zlevel: 2,
-                    stack: 'activity',
-                    symbol: 'circle',
-                    symbolSize: 10,
-                    showAllSymbol:true,
-                    data:[0],
-                    itemStyle: {normal: {color: webtop.getRedColor()}}
-                };
-                series.push(obj);
-            }
         }
         const option = {
             animation: animation,
