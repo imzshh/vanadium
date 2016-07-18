@@ -1,0 +1,138 @@
+$chart-item-width: 160px;
+$chart-item-height: 160px;
+$chart-item-gap: 10px;
+
+.v-summary-charts-page {
+    top: 64px;
+
+    .v-chart-container {
+        top: 0;
+    }
+
+    .v-left-form {
+        width: 200px;
+        border-right: 1px solid #ccc;
+    }
+
+    .v-right-chart {
+        left: 210px;
+    }
+}
+
+.v-summary-chart-title {
+    text-align: center;
+    font-size: 18px;
+    line-height: 1.5em;
+}
+
+.v-summary-chart {
+    position: relative;
+    width: 100%;
+    height: 500px;
+
+    .v-summary-chart-center-bg {
+        position: absolute;
+        left: 10%;
+        top: 10%;
+        right: 10%;
+        bottom: 10%;
+        width: 80%;
+        height: 80%;
+        background: #ebebeb;
+        border-top-left-radius: 80%;
+        border-top-right-radius: 80%;
+        border-bottom-left-radius: 80%;
+        border-bottom-right-radius: 80%;
+    }
+
+    .v-summary-chart-items {
+    }
+
+    .v-summary-chart-item {
+        position: absolute;
+        width: 160px;
+        height: 160px;
+        background: #ffffff;
+        border: 1px solid #bfbfbf;
+    }
+
+    .v-summary-chart-item-1 {
+        left: 0;
+        top: 0;
+    }
+
+    .v-summary-chart-item-2 {
+        left: ($chart-item-width + $chart-item-gap ) * 1;
+        top: 0;
+    }
+
+    .v-summary-chart-item-3 {
+        right: ($chart-item-width + $chart-item-gap ) * 1;
+        top: 0;
+    }
+
+    .v-summary-chart-item-4 {
+        right: 0;
+        top: 0;
+    }
+
+    .v-summary-chart-item-5 {
+        right: 0;
+        top: ($chart-item-height + $chart-item-gap ) * 1;
+    }
+
+    .v-summary-chart-item-6 {
+        right: 0;
+        top: ($chart-item-height + $chart-item-gap ) * 2;
+    }
+
+    .v-summary-chart-item-7 {
+        right: ($chart-item-width + $chart-item-gap ) * 1;
+        top: ($chart-item-height + $chart-item-gap ) * 2;
+    }
+
+    .v-summary-chart-item-8 {
+        left: ($chart-item-width + $chart-item-gap ) * 1;
+        top: ($chart-item-height + $chart-item-gap ) * 2;
+    }
+
+    .v-summary-chart-item-9 {
+        left: 0;
+        top: ($chart-item-height + $chart-item-gap ) * 2;
+    }
+
+    .v-summary-chart-item-10 {
+        left: 0;
+        top: ($chart-item-height + $chart-item-gap ) * 1;
+    }
+}
+
+.v-part-summary-control {
+    .v-part-summary-control-title {
+        text-align: center;
+        line-height: 2em;
+
+        a {
+            display: block;
+        }
+    }
+
+    .v-part-summary-control-picture {
+        height: 80px;
+        background: url(../images/default-part-picture.png) center center no-repeat;
+    }
+
+    .v-part-summary-control-picture-unset {
+        height: 80px;
+        background: #fcfcfc;
+    }
+
+    .v-part-summary-control-attributes {
+        padding: 0 5px;
+        color: #999999;
+
+        .v-part-summary-control-attribute {
+            line-height: 2em;
+        }
+    }
+}

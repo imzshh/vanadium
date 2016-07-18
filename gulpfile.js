@@ -16,7 +16,8 @@ var destinationRoot = "./build/webtop";
 
 
 gulp.task("default", [
-    "sass"
+    "sass",
+    "images"
 ]);
 
 
@@ -24,6 +25,13 @@ gulp.task("sass", function () {
     return gulp.src(sourceRoot + '/webtop/scss/*.scss')
         .pipe(sass.sync().on('error', sass.logError))
         .pipe(gulp.dest(destinationRoot + '/lib/vanadium-' + versions.vanadium + '/css'));
+});
+
+
+gulp.task("images", function () {
+    return gulp.src(sourceRoot + '/webtop/images/**/*.*')
+        .pipe(sass.sync().on('error', sass.logError))
+        .pipe(gulp.dest(destinationRoot + '/lib/vanadium-' + versions.vanadium + '/images'));
 });
 
 
@@ -53,11 +61,11 @@ gulp.task("vendors", ["vendors-antd"], function () {
 });
 
 
-gulp.task("server", ["sass:watch"], function () {
+gulp.task("server", ["sass:watch", "images"], function () {
     require('./dev-server');
 });
 
 
-gulp.task("pack", ["html", "sass", "vendors"], function () {
+gulp.task("pack", ["html", "sass", "images", "vendors"], function () {
 
 });

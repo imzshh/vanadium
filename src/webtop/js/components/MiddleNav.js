@@ -11,16 +11,12 @@ import TopMenu from '../components/TopMenu';
 
 function getNavData(url,lang){
     return [{
-        id: 'overView',
-        url: url + 'overView',
-        name: lang.overview
-    },{
         id: 'pointsChart',
         url: url + 'pointsChart',
         name: lang.monitoringPointsChart
     },{
-        id: 'dataDetails',
-        url: url + 'dataDetails',
+        id: 'details',
+        url: url + 'details',
         name: lang.details
     },{
         id: 'points',

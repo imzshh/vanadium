@@ -59,7 +59,7 @@ class PartPage extends Component {
         });
         const {shopId,partId} = this.props.params;
         if(!partId){
-            let url = `/shops/${shopId}/parts/overView`;
+            let url = `/shops/${shopId}/parts/details`;
             this.context.router.push(url);
         }
     }

@@ -7,9 +7,9 @@ import TopMenu from '../components/TopMenu';
 
 function getNavData(shopId,lang){
     return [{
-        id: 'index',
-        url: `/shops/${shopId}/index`,
-        name: lang.dashboard
+        id: 'summary',
+        url: `/shops/${shopId}/summary`,
+        name: lang.summaryCharts
     },{
         id: 'parts',
         url: `/shops/${shopId}/parts`,
