@@ -10,17 +10,8 @@ const Option = Select.Option;
 
 class DeviationFormBox extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            alarmLowerKey: 'UT',
-            alarmUpperKey: 'LT'
-        }
-    }
-
     render(){
         const {lang,form,data} = this.props;
-        const {alarmUpperKey,alarmLowerKey} = this.state;
         const { getFieldProps } = form;
         const radioStyle = {
             height: '30px',
@@ -30,10 +21,12 @@ class DeviationFormBox extends Component {
         const inputStyle = {
             margin: '5px 5px'
         };
-        let upperLimit = null,lowerLimit = null,repetition = 'once',connection = null,consecutive = null,subConsecutive = null;
-        if(data){
+        let upperLimit = null,upperLimitCode = 'UT',lowerLimitCode = 'LT',lowerLimit = null,repetition = 'once',connection = null,consecutive = null,subConsecutive = null;
+        if(data && data.category == 'deviation'){
             upperLimit = data.upperLimit;
             lowerLimit = data.lowerLimit;
+            upperLimitCode = data.upperLimitCode;
+            lowerLimitCode = data.lowerLimitCode;
             if(data.recurrence == data.backtracking && data.backtracking == 1){
                 repetition = 'once';
             }else if(data.recurrence == data.backtracking && data.backtracking > 1){
@@ -61,10 +54,18 @@ class DeviationFormBox extends Component {
         }
 
         let upperLimitDisabled = true,lowerLimitDisabled = true;
-        if(alarmUpperKey == 'autoU'){
+        let alarmLowerKey = form.getFieldValue('lowerLimitCode');
+        if(alarmLowerKey == undefined){
+            alarmLowerKey = lowerLimitCode;
+        }
+        let alarmUpperKey = form.getFieldValue('upperLimitCode');
+        if(alarmUpperKey == undefined){
+            alarmUpperKey = upperLimitCode;
+        }
+        if(alarmUpperKey == null || alarmUpperKey == 'null'){
             upperLimitDisabled = false;
         }
-        if(alarmLowerKey == 'autoL'){
+        if(alarmLowerKey == null || alarmLowerKey == 'null'){
             lowerLimitDisabled = false;
         }
 
@@ -72,21 +73,21 @@ class DeviationFormBox extends Component {
             <ul className='v-show-ul'>
                 <li>{lang.alarmUpper}</li>
                 <li>
-                    <Select style={{width: 100}} value={alarmUpperKey} onChange={this.handleAlarmUpperChange.bind(this)}>
+                    <Select style={{width: 100}} {...getFieldProps('upperLimitCode',{initialValue: upperLimitCode})}>
                         <Option key='UT' value='UT'>UT</Option>
                         <Option key='US' value='US'>US</Option>
                         <Option key='UR' value='UR'>UR</Option>
-                        <Option key='autoU' value='autoU'>自定义</Option>
+                        <Option key={null} value={null}>自定义</Option>
                     </Select>
                 </li>
                 <li><InputNumber step={0.1} {...getFieldProps('upperLimit',{initialValue: upperLimit})} disabled={upperLimitDisabled}/></li><br/>
                 <li>{lang.alarmLower}</li>
                 <li>
-                    <Select style={{width: 100}} value={alarmLowerKey} onChange={this.handleAlarmLowerChange.bind(this)}>
+                    <Select style={{width: 100}} {...getFieldProps('lowerLimitCode',{initialValue: lowerLimitCode})}>
                         <Option key='LT' value='LT'>LT</Option>
                         <Option key='LS' value='LS'>LS</Option>
                         <Option key='LR' value='LR'>LR</Option>
-                        <Option key='autoL' value='autoL'>自定义</Option>
+                        <Option key={null} value={null}>自定义</Option>
                     </Select>
                 </li>
                 <li><InputNumber step={0.1} {...getFieldProps('lowerLimit',{initialValue: lowerLimit})} disabled={lowerLimitDisabled}/></li><br/>
@@ -103,18 +104,6 @@ class DeviationFormBox extends Component {
                 </li>
             </ul>
         )
-    }
-
-    handleAlarmUpperChange(value){
-        this.setState({
-            alarmUpperKey: value
-        });
-    }
-
-    handleAlarmLowerChange(value){
-        this.setState({
-            alarmLowerKey: value
-        });
     }
 }
 

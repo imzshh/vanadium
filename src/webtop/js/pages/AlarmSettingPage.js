@@ -19,6 +19,7 @@ class AlarmSettingPage extends Component {
         super(props);
         this.state = {
             visible: false,
+            pointData: null,
             conditions: [],
             pointsModalVisible: false,
             usersModalVisible: false,
@@ -38,7 +39,7 @@ class AlarmSettingPage extends Component {
     render(){
         const {lang} = this.props;
         const {partId} = this.props.params;
-        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,pointsModalVisible,usersModalVisible} = this.state;
+        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,pointsModalVisible,usersModalVisible,pointData} = this.state;
         let menuNodes = [];
         if(alarmRules){
             alarmRules.map((item) => {
@@ -100,9 +101,11 @@ class AlarmSettingPage extends Component {
         let pointsDataSource = [];
         if(conditions){
             conditions.forEach(point => {
+                console.log('point',point);
                 let pointName = this.getPointName(point.targetId);
                 let obj = {
                     key: point.targetId,
+                    point: point,
                     alarmRule: 'hshshshshsh',
                     pointName: pointName
                 };
@@ -145,7 +148,8 @@ class AlarmSettingPage extends Component {
                             <Card className='v-table-no-border-bottom'>
                                 <Table pagination={false} style={{width:500,margin: '-24px'}} columns={pointsColumns} scroll={{x:true,y:200}} dataSource={pointsDataSource}></Table>
                             </Card>
-                            <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>
+                            <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
+                                                 onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>
                         </li>
                         <li className='v-font-ver-top'>
                             <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
@@ -216,6 +220,7 @@ class AlarmSettingPage extends Component {
     handleAddAlarm(){
         this.setState({
             conditions: [],
+            pointData: null,
             pointIndex: null,
             pointIds: null,
             userIndex: null,
@@ -277,6 +282,7 @@ class AlarmSettingPage extends Component {
         this.getAlarmRuleDetails(e.key);
         this.setState({
             current: e.key,
+            pointData: null,
             pointIds: null,
             pointIndex: null
         });
@@ -285,6 +291,7 @@ class AlarmSettingPage extends Component {
     handleSelectedPointsSure(keys){
         this.setState({
             pointIds: keys,
+            pointData: null,
             pointIndex: null,
             visible: true
         });
@@ -330,6 +337,7 @@ class AlarmSettingPage extends Component {
     handleSettingPoint(data,index){
         this.setState({
             visible: true,
+            pointData: data.point,
             pointIndex: index,
             pointIds: [data.key]
         });
@@ -345,6 +353,7 @@ class AlarmSettingPage extends Component {
             }
         });
         this.setState({
+            pointData: null,
             conditions: list
         });
     }
@@ -445,8 +454,8 @@ class AlarmSettingPage extends Component {
         if(pointIndex !== null){
             list.forEach((item,index) => {
                 if(item.targetId == pointIds[0] && index == pointIndex){
-                    if(item.detail != data){
-                        item.detail = data;
+                    if(item.detail != data.data){
+                        item.detail = data.data;
                     }
                 }
             });
@@ -455,8 +464,8 @@ class AlarmSettingPage extends Component {
                 let obj = {
                     targetType: "Dimension",
                     targetId: item,
-                    category: "deviation",
-                    detail: data,
+                    category: data.category,
+                    detail: data.data,
                     disabled: false
                 };
                 list.push(obj);
@@ -507,6 +516,9 @@ class AlarmSettingPage extends Component {
         };
         alarmApi.saveAlarmSetting(options).then(({request,body}) => {
             message.success(lang.saveSuccess);
+            this.setState({
+                pointData: null
+            });
         }).catch(err => {
             this.props.setError(err);
         });

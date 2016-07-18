@@ -13,7 +13,7 @@ class CentreLineFormBox extends Component {
         const {lang,form,data} = this.props;
         const { getFieldProps } = form;
         let groupBy = 'amount',limit = null,capacityOfGroup = null,groupMethod = '',periodType = '';
-        if(data){
+        if(data && data.category == 'average'){
             limit = data.limit;
             groupBy = data.groupBy;
             capacityOfGroup = data.capacityOfGroup;

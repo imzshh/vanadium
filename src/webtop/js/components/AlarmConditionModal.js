@@ -59,6 +59,15 @@ class AlarmConditionModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {data} = this.props;
+        if(data){
+            this.setState({
+                alarmItemValue: data.category
+            });
+        }
+    }
+
     handleAlarmItemChange(e){
         this.setState({
             alarmItemValue: e.target.value
@@ -92,7 +101,7 @@ class AlarmConditionModal extends Component {
         }else if(alarmItemValue == 'distribution'){
             data.limit = data.limit / 100;
         }
-        return data;
+        return {data:data,category:alarmItemValue};
     }
 
     trimProcessControlFormData(data){
@@ -152,9 +161,15 @@ class AlarmConditionModal extends Component {
 
     trimDeviationFormData(data){
         let obj = {
-            lowerLimit: data.lowerLimit,
-            upperLimit: data.upperLimit
+            upperLimitCode: data.upperLimitCode,
+            lowerLimitCode: data.lowerLimitCode
         };
+        if(!data.upperLimitCode || data.upperLimitCode == 'null'){
+            obj.upperLimit = data.upperLimit;
+        }
+        if(!data.lowerLimitCode || data.lowerLimitCode == 'null'){
+            obj.lowerLimit = data.lowerLimit;
+        }
         if(data.repetition == 'once'){
             obj.recurrence = 1;
             obj.backtracking = 1;

@@ -11,7 +11,7 @@ class DistributionFormBox extends Component {
         const {lang,form,data} = this.props;
         const { getFieldProps } = form;
         let limit = null,amountOfCycles = null;
-        if(data){
+        if(data && data.category == 'distribution'){
             limit = data.limit;
             amountOfCycles = data.amountOfCycles * 100;
         }

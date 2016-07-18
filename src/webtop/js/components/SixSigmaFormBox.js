@@ -11,13 +11,13 @@ class SixSigmaFormBox extends Component {
         const {lang,form,data} = this.props;
         const { getFieldProps } = form;
         let amountOfCycles = null,limit = null;
-        if(data){
+        if(data && data.category == 'sixSigma'){
             limit = data.limit;
             amountOfCycles = data.amountOfCycles;
         }
         return (
             <ul className='v-show-ul'>
-                <li>{lang.sixSigma}:</li>
+                <li style={{marginLeft:'22px'}}>{lang.sixSigma}:</li>
                 <li><InputNumber min={0} max={100} {...getFieldProps('limit',{initialValue: limit})}/>{lang.times}sigma</li>
                 <br/>
                 <li>{lang.samplesCount}:</li>

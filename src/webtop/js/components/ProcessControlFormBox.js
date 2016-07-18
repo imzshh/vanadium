@@ -16,7 +16,7 @@ class ProcessControlFormBox extends Component {
             outOfStdLimit = null,oneSideBacktracking = null,monotonicBacktracking = null,alternateBacktracking = null,
             oneSideAndOutOfTwoStdRecurrence = null,oneSideAndOutOfTwoStdBacktracking = null,oneSideAndOutOfOneStdRecurrence = null,
             oneSideAndOutOfOneStdBacktracking = null,inOneStdRecurrence = null,outOfOneStdRecurrence = null;
-        if(data){
+        if(data && data.category == 'processControl'){
             limitType = data.limitType;
             lowerLimit = data.lowerLimit;
             upperLimit = data.upperLimit;
