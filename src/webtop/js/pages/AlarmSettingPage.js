@@ -101,7 +101,6 @@ class AlarmSettingPage extends Component {
         let pointsDataSource = [];
         if(conditions){
             conditions.forEach(point => {
-                console.log('point',point);
                 let pointName = this.getPointName(point.targetId);
                 let obj = {
                     key: point.targetId,
