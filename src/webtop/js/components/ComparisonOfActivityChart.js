@@ -27,6 +27,9 @@ class ComparisonOfActivityChart extends Component {
 
     setChartOption(nowProps){
         const myChart = echarts.init(this.refs.container);
+        window.addEventListener('resize', function () {
+            myChart.resize();
+        });
         const {animation,data,chartType} = nowProps;
         let series = [],xAxis = [],activityHtml = '',isActivity = false;
         if (data) {

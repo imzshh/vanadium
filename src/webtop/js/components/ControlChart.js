@@ -60,6 +60,10 @@ class ControlChart extends Component {
         }
         const topChart = echarts.init(this.refs.topChart);
         const bottomChart = echarts.init(this.refs.bottomChart);
+        window.addEventListener('resize', function () {
+            topChart.resize();
+            bottomChart.resize();
+        });
 
         let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topContre = [],topSubGroupCode = [],
             yBottomAxis = [],bottomContre = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [];

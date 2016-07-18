@@ -23,6 +23,9 @@ class CorrelationTrendChart extends Component {
             return;
         }
         const myChart = echarts.init(this.refs.container);
+        window.addEventListener('resize', function () {
+            myChart.resize();
+        });
         let series = [],legendData = [],xAxis = [];
         if (data) {
             const {dimensions,cycles,metrics} = data;

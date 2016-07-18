@@ -21,6 +21,9 @@ class CorrelationScatterChart extends Component {
             return;
         }
         const myChart = echarts.init(this.refs.container);
+        window.addEventListener('resize', function () {
+            myChart.resize();
+        });
         const {data,animation} = nextProps;
         let yAxis = [],legendData = [],xAxis = [],minValue = 0,maxValue = 0;
         if (data) {
