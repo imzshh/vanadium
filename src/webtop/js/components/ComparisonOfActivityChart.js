@@ -31,16 +31,16 @@ class ComparisonOfActivityChart extends Component {
             myChart.resize();
         });
         const {animation,data,chartType} = nowProps;
-        let series = [],xAxis = [],activityHtml = '',isActivity = false;
+        let series = [],xAxis = [],isActivity = false;
         if (data) {
             const {activity,metricSet} = data;
             const {dimensions,cycles,metrics} = metricSet;
             if(!cycles.length || !metrics.length){
                 return;
             }
-            let metricsLength = metrics.length;
+            let metricsLength = metrics.length + 1;
             dimensions.forEach(dimension => {
-                let lines = [];
+                let limitSeries = [];
                 const tolerances = dimension.tolerances;
                 let ur = '',lr = '',ut = '',lt = '',us = '',ls = '';
                 tolerances.forEach(tolerance => {
@@ -92,10 +92,9 @@ class ComparisonOfActivityChart extends Component {
                         }
 
                     }
-                    lines.push(lineObj);
+                    limitSeries.push(lineObj);
                 });
-                activityHtml = 'lt : ' + lt + '<br/>ut : ' + ut + '<br/>ls : ' + ls +  '<br>us : ' + us + '<br/>lr : ' + lr + '<br/>ur : ' + ur;
-                let yAxis = [],aYAxis = [];
+                let dimensionSeries = [],activitySeries = [];
                 cycles.forEach(cycle => {
                     let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
                     let time1 = new Date(cycle.startedAt);
@@ -104,9 +103,12 @@ class ComparisonOfActivityChart extends Component {
                         isActivity = true;
                     }
                     if(isActivity){
-                        aYAxis.push(0);
+                        let activityDate = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
+                        activitySeries.push(0);
+                        dimensionSeries.push('');
+                        xAxis.push(activity.title + ' / ' + activityDate);
                     }else{
-                        aYAxis.push('');
+                        activitySeries.push('');
                     }
                     xAxis.push(cycle.code + ' / ' + date);
                     let flag = true;
@@ -135,43 +137,45 @@ class ComparisonOfActivityChart extends Component {
                                     }else if(metric.deviation > lt){
                                         limitStyle.normal.color =  webtop.getGreenColor();
                                     }
-                                    yAxis.push({value:metric.deviation,itemStyle: limitStyle});
+                                    dimensionSeries.push({value:metric.deviation,itemStyle: limitStyle});
                                 }else{
                                     limitStyle.normal.color =  webtop.getGreenColor();
-                                    yAxis.push({value:'',itemStyle: limitStyle});
+                                    dimensionSeries.push({value:'',itemStyle: limitStyle});
                                 }
                             }
                         }
                     });
                 });
-                let obj = {
+                if(!isActivity){
+                    let activityDate = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
+                    activitySeries.push(0);
+                    dimensionSeries.push('');
+                    xAxis.push(activity.title + ' / ' + activityDate);
+                }else{
+                    activitySeries.push('');
+                }
+                let dimensionObj = {
                     name: 'value',
                     type: chartType,
-                    data: yAxis
+                    data: dimensionSeries
                 };
-                series.push(obj);
-                lines.forEach(line => {
-                    series.push(line);
+                series.push(dimensionObj);
+                limitSeries.forEach(limit => {
+                    series.push(limit);
                 });
-                if(!isActivity){
-                    aYAxis.push(0);
-                }
                 if(activity){
-                    let date = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
-                    let option = {
+                    let activityObj = {
                         type: 'line',
-                        stack: 'activity',
                         symbol: 'circle',
                         symbolSize: 10,
                         showAllSymbol:true,
                         tooltip : {
-                            trigger: 'item',
-                            formatter: activity.title + ' / ' + date + '<br/>' + activityHtml
+                            show: false
                         },
-                        data:aYAxis,
+                        data:activitySeries,
                         itemStyle: {normal: {color: webtop.getRedColor()}}
                     };
-                    series.push(option);
+                    series.push(activityObj);
                 }
             });
         }
