@@ -490,13 +490,13 @@ class AlarmSettingPage extends Component {
             message.error(lang.noSelectedPart);
             return;
         }
-        const {conditions,followers,minAbnormalTargetsCount} = this.state;
+        const {conditions,followers,minAbnormalTargetsCount,name} = this.state;
         let options = {
             alarmRule: {
                 targetType: "Model",
                 targetId: partId,
                 category: "cycleDetect",
-                name: "报警规则名称",
+                name: name,
                 conditions: conditions,
                 detail: {
                     minAbnormalTargetsCount: minAbnormalTargetsCount
