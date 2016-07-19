@@ -31,7 +31,7 @@ class ComparisonOfActivityChart extends Component {
             myChart.resize();
         });
         const {animation,data,chartType} = nowProps;
-        let series = [],xAxis = [],isActivity = false;
+        let series = [],xAxis = [],isActivity = false,activityAddFlag = false;
         if (data) {
             const {activity,metricSet} = data;
             const {dimensions,cycles,metrics} = metricSet;
@@ -99,10 +99,11 @@ class ComparisonOfActivityChart extends Component {
                     let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
                     let time1 = new Date(cycle.startedAt);
                     let time2 = new Date(activity.createdAt);
-                    if(time2 < time1){
+                    if(time2 < time1 && !isActivity){
                         isActivity = true;
                     }
-                    if(isActivity){
+                    if(isActivity && !activityAddFlag){
+                        activityAddFlag = true;
                         let activityDate = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
                         activitySeries.push(0);
                         dimensionSeries.push('');
@@ -111,7 +112,7 @@ class ComparisonOfActivityChart extends Component {
                         activitySeries.push('');
                     }
                     xAxis.push(cycle.code + ' / ' + date);
-                    let flag = true;
+                    let deviationFlag = true;
                     metrics.forEach(metric => {
                         let limitStyle = {
                             normal: {
@@ -120,10 +121,10 @@ class ComparisonOfActivityChart extends Component {
                         };
                         if (metric.cycleId == cycle.id) {
                             if(metric.deviation === undefined){
-                                flag = false;
+                                deviationFlag = false;
                             }
                             if (dimension.id == metric.dimensionId) {
-                                if(flag){
+                                if(deviationFlag){
                                     if(metric.deviation > ut && us > metric.deviation){
                                         limitStyle.normal.color =  webtop.getYellowColor();
                                     }else if(metric.deviation > us){
@@ -167,10 +168,13 @@ class ComparisonOfActivityChart extends Component {
                     let activityObj = {
                         type: 'line',
                         symbol: 'circle',
+                        stack: 'activity',
                         symbolSize: 10,
                         showAllSymbol:true,
                         tooltip : {
-                            show: false
+                            show: false,
+                            trigger: 'item',
+                            formatter: null
                         },
                         data:activitySeries,
                         itemStyle: {normal: {color: webtop.getRedColor()}}
