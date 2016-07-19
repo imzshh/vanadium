@@ -118,3 +118,27 @@
     }
   }
 }
+
+.v-cancel-card-padding {
+  margin: -24px;
+}
+
+.v-table-td{
+  .ant-table-placeholder {
+    height: 100px;
+    line-height: 100px;
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+    border-bottom: none;
+    position: absolute;
+    top: 50px;
+    left: 0;
+    width: 100%;
+  }
+  td {
+    height: 51px;
+    padding: 0 0;
+    word-break: break-all;
+  }
+}

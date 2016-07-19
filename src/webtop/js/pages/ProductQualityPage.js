@@ -8,7 +8,9 @@ import {Button,Card,message} from 'antd';
 
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import SamplesSettingCard from '../components/SamplesSettingCard';
+import ProductQualityTable from '../components/ProductQualityTable';
 
+import * as productApi from '../apis/productQualityApi';
 
 class ProductQualityPage extends Component {
 
@@ -21,7 +23,8 @@ class ProductQualityPage extends Component {
                 timeTo: undefined,
                 codes: '',
                 limit: 50
-            }
+            },
+            metricSet: null
         }
     }
 
@@ -29,7 +32,7 @@ class ProductQualityPage extends Component {
 
         const {lang} = this.props;
         const {regionId} = this.props.params;
-        const {data,dimensionIds} = this.state;
+        const {data,dimensionIds,metricSet} = this.state;
         let model = this.getModel();
         return (
             <div className='v-chart-container'>
@@ -48,7 +51,11 @@ class ProductQualityPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart-content'>
-                    <Card></Card>
+                    <Card>
+                        <div className='v-cancel-card-padding v-table-td'>
+                            <ProductQualityTable data={metricSet}></ProductQualityTable>
+                        </div>
+                    </Card>
                 </div>
             </div>
         )
@@ -56,18 +63,12 @@ class ProductQualityPage extends Component {
 
     componentWillMount(){
         let data = webtop.getLocalStorageItem('sampleSetting');
-        //let dimensionIds = webtop.getLocalStorageItem('productQualityPage');
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
-                //dimensionIds: dimensionIds,
                 data: data
             });
         }
-    }
-
-    componentDidMount(){
-
     }
 
     componentWillReceiveProps(nextProps) {
@@ -96,15 +97,45 @@ class ProductQualityPage extends Component {
 
     componentWillUpdate(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId ||
-            nextState.dimensionId != this.state.dimensionId;
+            nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
-
+            this.setState({
+                dimensionIds: []
+            });
         }
     }
 
     handleGetProductQualityData(){
+        const {lang} = this.props;
+        const {dimensionIds,data} = this.state;
+        if(!dimensionIds || !dimensionIds.length){
+            message.error(lang.noPointSelect);
+            return;
+        }
+        let pointIds = [];
+        dimensionIds.forEach(dimensionId => {
+            let pointId = (dimensionId.split('_'))[1];
+            pointIds.push(pointId);
+        });
+        let options = {
+            includeDimensionStatistic: true,
+            dimensionIds: pointIds,
+            timeFrom: data.timeFrom,
+            timeTo: data.timeTo,
+            limit: data.limit,
+            codes: data.codes
+        };
+        this.getProductQualityDataRequest(options);
+    }
 
+    getProductQualityDataRequest(options){
+        productApi.listProductQuality(options).then(({request,body}) => {
+            this.setState({
+                metricSet: body.metricSet
+            });
+        }).catch(err => {
+            this.props.setError(err);
+        });
     }
 
     getSamplesSettingFormData(values){
@@ -115,8 +146,6 @@ class ProductQualityPage extends Component {
     }
 
     getDimensionIds(value){
-        console.log('value',value);
-        //webtop.setLocalStorageItem('productQualityPage',value);
         this.setState({
             dimensionIds: value
         });
