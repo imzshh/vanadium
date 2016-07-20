@@ -7,7 +7,11 @@ import {Table} from 'antd';
 
 class SamplesTable extends Component {
     render(){
-        let {lang,sampleList,pagination} = this.props;
+        let {lang,sampleList,pagination,height} = this.props;
+        let tableHeight = 500;
+        if(height){
+            tableHeight = height;
+        }
         let columns = [{
             title:lang.measuringTime,
             key:'measuringTime',
@@ -43,22 +47,34 @@ class SamplesTable extends Component {
             FawVwChengduGapFlush: lang.fawVwChengduGapFlush,
             FawVwChengduCheckingFixture: lang.fawVwChengduCheckingFixture
         };
+        let samples = [];
         sampleList.forEach((item) => {
             let arry = item.measuredAt.split('T');
             let timeArray = arry[1].split('.');
             let time = timeArray[0];
-            item.measuringTime = arry[0] + ' ' + time;
-            item.key = item.id;
-            item.dataType = dataType[item.dataType];
+            let sampleItem = {
+                key: item.id,
+                id: item.id,
+                measuringTime: arry[0] + ' ' + time,
+                code: item.code,
+                dataType: dataType[item.dataType],
+                expectedPointsCount: item.expectedPointsCount,
+                measuredPointsCount: item.measuredPointsCount
+            };
+            samples.push(sampleItem);
         });
 
         return(
-            <Table dataSource={sampleList} pagination={pagination} onRowClick={this.props.onSelectRowKey} onChange={this.props.onPageChange} bodyStyle={{height:700}}
+            <Table dataSource={samples} pagination={pagination} onRowClick={this.props.onSelectRowKey} onChange={this.props.onPageChange} bodyStyle={{height:tableHeight}}
                    scroll={{x:true,y:200}}  size='middle' columns={columns}/>
         )
     }
-
-
 }
 
-module.exports = SamplesTable;
+export default reduxUtility.connectComponent({
+    component: SamplesTable,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: []
+});
