@@ -15,8 +15,8 @@ function getNavData(url,lang){
         url: url + 'overView',
         name: lang.overview
     },{
-        id: 'pointsChart',
-        url: url + 'pointsChart',
+        id: 'pointChart',
+        url: url + 'pointChart',
         name: lang.monitoringPointsChart
     },{
         id: 'dataDetails',

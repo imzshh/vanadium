@@ -44,6 +44,7 @@ import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import PartPage from './pages/PartPage';
+import PointChartPage from './pages/PointChartPage';
 import PointsFeaturesPage from './pages/PointsFeaturesPage';
 import PointsPage from './pages/PointsPage';
 import ProductQualityPage from './pages/ProductQualityPage';
@@ -105,6 +106,7 @@ class Root extends Component {
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
                             </Route>
+                            <Route path="pointChart" component={PointChartPage} />
                         </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
