@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-7-19.
  */
 import React, {Component, PropTypes} from 'react';
+import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Table} from 'antd';
@@ -9,6 +10,11 @@ import {Table} from 'antd';
 class ProductQualityTable extends Component {
 
     render(){
+        const {height} = this.props;
+        let tableHeight = '300px';
+        if(height){
+            tableHeight = height + 'px';
+        }
         let tableData = this.trimProductQuality();
         let columns = [],dataSource = [];
         if(tableData){
@@ -16,7 +22,7 @@ class ProductQualityTable extends Component {
             dataSource = tableData.dataSource;
         }
         return (
-            <Table columns={columns} dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}></Table>
+            <Table columns={columns} ref='myTable' bodyStyle={{height:tableHeight}} useFixedHeader={true} dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}></Table>
         )
     }
 
@@ -141,13 +147,13 @@ class ProductQualityTable extends Component {
                                 lineHeight: '51px',
                                 width: '220px',
                                 textAlign: 'center',
-                                margin: '-5px 0 -6px',
+                                margin: '0 0',
                                 wordBreak: 'break-all',
                                 backgroundColor: webtop.getGrayColor()
                             };
-                            if(!text){
+                            if(text == undefined || text == 'undefined'){
                                 spanStyle.backgroundColor = webtop.getGrayColor();
-                                spanStyle.margin = '-2px 0 -9px';
+                                spanStyle.margin = '0 0 -6px';
                             }else if(Math.abs(parseFloat(text)) < us){
                                 spanStyle.backgroundColor = webtop.getGreenColor();
                             }else if(Math.abs(parseFloat(text)) > us && Math.abs(parseFloat(text)) < ur){

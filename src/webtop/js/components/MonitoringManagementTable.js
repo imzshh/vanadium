@@ -15,7 +15,11 @@ class MonitoringManagementTable extends Component {
     }
 
     render(){
-        let {lang,features,regionId,regions} = this.props;
+        let {lang,features,regionId,regions,height} = this.props;
+        let tableHeight = 500;
+        if(height){
+            tableHeight = height;
+        }
         let dataSource = [];
         if (features&&regions) {
             dataSource = [];
@@ -123,7 +127,7 @@ class MonitoringManagementTable extends Component {
 
         return(
             <Table style={{marginTop:"1em"}} dataSource={dataSource} rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handlerRowClick.bind(this)} scroll={{x:200,y:200}}
-                   bodyStyle={{height:700}} columns={columns} size='middle' pagination={pagination} />
+                   bodyStyle={{height:tableHeight}} columns={columns} size='middle' pagination={pagination} />
         )
     }
 
