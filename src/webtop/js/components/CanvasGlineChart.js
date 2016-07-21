@@ -10,42 +10,26 @@ class CanvasGlineChart extends Component {
 
     render(){
         const {style} = this.props;
-        return <canvas ref="container" style={style}></canvas>
+        return <canvas ref="container" id='canvas' style={style}></canvas>
     }
 
-    componentWillUpdate(nextProps,nextState) {
-        const {data} = nextProps;
-        const myChart = echarts.init(this.refs.container);
-        let markLine = [];
-        if(data){
-            markLine[0] = {x:data.beginX,y:data.beginY};
-            markLine[1] = {x:data.endX,y:data.endY};
+    componentWillUpdate(nextProps){
+        let canvas = ReactDOM.findDOMNode(this.refs.container);
+        let context = canvas.getContext('2d');
+        const {data,style} = nextProps;
+        if(data && style){
+            let fromX = data.beginX - style.left;
+            let fromY = data.beginY - style.top;
+            let toX = data.endX - style.left;
+            let toY = data.endY - style.top;
+            context.strokeStyle =  `rgba(${data.r},${data.g},${data.b},${data.a})`;
+            context.lineWidth = data.width;
+            context.beginPath();
+            context.moveTo(fromX,fromY);
+            context.lineTo(toX,toY);
+            context.stroke();
+            context.closePath();
         }
-        const option = {
-            animation: false,
-            tooltip: {
-                trigger: 'axis'
-            },
-            xAxis: {
-                type: 'category',
-                show: false,
-                data: []
-            },
-            yAxis: {
-                type: 'value',
-                show: false
-            },
-            series: [{
-                type: 'map',
-                data: [],
-                symbol: 'circle',
-                showAllSymbol: true,
-                markLine: {
-                    data: markLine
-                }
-            }]
-        };
-        myChart.setOption(option);
     }
 }
 

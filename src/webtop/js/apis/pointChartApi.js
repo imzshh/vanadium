@@ -52,3 +52,17 @@ export function getMetricSet(options) {
     };
     return apiUtility.get(requestOptions);
 }
+
+export function listSettingsApp() {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/settings/application`
+    };
+    return apiUtility.get(requestOptions);
+}

@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Link} from 'react-router';
-import {Menu,Button,message} from 'antd';
+import {Menu,Button,Checkbox,message} from 'antd';
 
 import * as pointApi from '../apis/pointChartApi';
 
@@ -24,7 +24,9 @@ class PointChartPage extends Component {
             components: [],
             pointIds: null,
             chartType: 'bar',
+            settings: null,
             metricSet: null,
+            isShowNullValue: true,
             sampleSetData: {
                 timeFrom: undefined,
                 timeTo: undefined,
@@ -35,8 +37,9 @@ class PointChartPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
-        const {pointChartList,current,components,chartType,sampleSetModalVisible,sampleSetData,metricSet} = this.state;
+        const {lang,setError} = this.props;
+        let url = this.getUrl();
+        const {pointChartList,current,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings} = this.state;
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
@@ -50,29 +53,29 @@ class PointChartPage extends Component {
                         top: component.top,
                         width: component.width,
                         height: component.height,
-                        border: '1px solid red'
+                        border: '1px solid rgba(0, 0, 0, 0.2)'
                     };
-                    let chartHtml = <PointDetailsChart key={component.id} style={styleObj} chartType={chartType} animation={false} metrics={null}></PointDetailsChart>
+                    let pointId = component.componentConfig.pointId;
+                    let chartHtml = <PointDetailsChart key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings}
+                                                        url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}></PointDetailsChart>
                     chartOptions.push(chartHtml);
                 }else if(component.componentType == 'PartPicture'){
-                    let imgUrl = component.componentConfig.imageData;
+                    let imgUrl = "data:data:image/jpg;base64," + component.componentConfig.imageData;
                     let imgStyle = {
                         position: 'absolute',
                         left: component.left,
                         top: component.top,
                         width: component.width,
                         height: component.height,
-                        border: '1px solid red'
                     };
-                    //imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
+                    imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
                 }else if(component.componentType == 'Line'){
                     let lineStyle = {
                         position: 'absolute',
                         left: component.left,
                         top: component.top,
                         width: component.width,
-                        height: component.height,
-                        border: '1px solid red'
+                        height: component.height
                     };
                     let lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}></CanvasGlineChart>;
                     lineOptions.push(lineHtml);
@@ -92,6 +95,8 @@ class PointChartPage extends Component {
                             <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
                             <Button>{lang.statisticParams}</Button>
                             <Button onClick={this.handleChartSwitchClick.bind(this)}>{lang.chartSwitch}</Button>
+                            <Checkbox style={{display:'inline-block',marginLeft:'8px'}} defaultChecked={isShowNullValue}
+                                      onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
                             <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
                                                  onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}></SamplesSettingModal>
                         </div>
@@ -116,6 +121,7 @@ class PointChartPage extends Component {
         }
         const {partId} = this.props.params;
         this.getPointsChartList(partId);
+        this.getSettingsAppRequest();
     }
 
     componentWillUpdate(nextProps,nextState){
@@ -123,6 +129,27 @@ class PointChartPage extends Component {
         if(pointIds != this.state.pointIds){
             this.getMetricSetDataRequest(sampleSetData,pointIds);
         }
+    }
+
+    getUrl(){
+        const {shopId,partId,regionId} = this.props.params;
+        let url = '';
+        if(shopId && !isNaN(parseInt(shopId))){
+            url = `/shops/${shopId}`;
+        }
+        if(partId && !isNaN(parseInt(partId))){
+            url = `/shops/${shopId}/parts/${partId}`;
+        }
+        if(regionId && !isNaN(parseInt(regionId))){
+            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
+        }
+        return url;
+    }
+
+    handleShowNullValueChanged(e) {
+        this.setState({
+            isShowNullValue: e.target.checked
+        });
     }
 
     handleShowSampleSetModal(){
@@ -234,9 +261,18 @@ class PointChartPage extends Component {
             includeDimensionStatistic: true
         };
         pointApi.getMetricSet(options).then(({request,body}) => {
-            console.log('data',body.metricSet);
             this.setState({
                 metricSet: body.metricSet
+            });
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    getSettingsAppRequest(){
+        pointApi.listSettingsApp().then(({request,body}) => {
+            this.setState({
+                settings: body.settings
             });
         }).catch(err => {
             this.props.setError(err);

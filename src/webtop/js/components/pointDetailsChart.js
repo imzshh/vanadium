@@ -3,240 +3,306 @@
  */
 import React, {Component, ProTypes} from  'react';
 import echarts, {line, bar} from 'echarts';
-import {message} from 'antd';
+import * as webtop from '../utilities/webtopUtility';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {message,Dropdown,Menu} from 'antd';
+import {Link} from 'react-router';
 
 class PointDetailsChart extends Component {
 
     render(){
-        const {style} = this.props;
-        return <div ref="container" style={style}></div>
-    }
-
-    componentWillUpdate(nextProps,nextState) {
-        const {metrics,chartType,animation,lang} = nextProps;
-        let isUpdateChart = metrics != this.props.metrics ||
-            chartType != this.props.chartType;
-        const myChart = echarts.init(this.refs.container);
-        let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
-        let title = '';
-        if(isUpdateChart && metrics){
-            metrics.forEach(metric=> {
-                let isTrendSet = Boolean(metric.trendUpper && metric.trendLower),
-                    isSpecSet = Boolean(metric.specUpper && metric.specLower),
-                    isRejectSet = Boolean(metric.rejectUpper && metric.rejectLower);
-
-                var barColor = 'red', value = metric.deviation;
-                if (isTrendSet && !isSpecSet && !isRejectSet) {
-                    if (metric.trendLower <= value && value <= metric.trendUpper) {
-                        barColor = '#00B550';
-                    }
-                }
-                if (!isTrendSet && isSpecSet && !isRejectSet) {
-                    if (metric.specLower <= value && value <= metric.specUpper) {
-                        barColor = '#00B550';
-                    }
-                }
-                if (!isTrendSet && !isSpecSet && isRejectSet) {
-                    if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                        barColor = '#00B550';
-                    }
-                    else {
-                        barColor = 'fuchsia';
-                    }
-                }
-                if (isTrendSet && isSpecSet && !isRejectSet) {
-                    if (metric.specLower < metric.trendLower && metric.specUpper > metric.trendUpper) {
-                        if (metric.trendLower <= value && value <= metric.trendUpper) {
-                            barColor = '#00B550';
+        const {style,pointId,data,lang,url,settings} = this.props;
+        let cpLower = 1,cpUpper = 1.33,ppLower = 1,ppUpper = 1.33,ppkLower = 1,ppkUpper = 1.33,sixSigmaLower = 2,sixSigmaUpper = 3;
+        let pointName = '',specLower = '',specUpper = '',average = '',cp = '',pp = '',ppk = '',sixSigma = '';
+        let backgroundColorCp = '',backgroundColorPp = '',backgroundColorPpk = '',backgroundColorSixSigma = '';
+        if(data){
+            const {dimensions} = data;
+            dimensions.forEach(dimension => {
+                if(dimension.id == pointId){
+                    pointName = dimension.fullName;
+                    const {tolerances,statistic} = dimension;
+                    average = parseFloat(statistic.average).toFixed(2);
+                    cp = parseFloat(statistic.cp).toFixed(2);
+                    pp = parseFloat(statistic.pp).toFixed(2);
+                    ppk = parseFloat(statistic.ppk).toFixed(2);
+                    sixSigma = parseFloat(statistic.sixSigma).toFixed(2);
+                    tolerances.forEach(tolerance => {
+                        if(tolerance.code == 'SpecLower'){
+                            specLower = tolerance.value;
+                        }else if(tolerance.code == 'SpecUpper'){
+                            specUpper = tolerance.value;
                         }
-                        else if (metric.specLower <= value && value <= metric.specUpper) {
-                            barColor = '#FAC200';
-                        }
-                    }
-                    else {
-                        if (metric.specLower <= value && value <= metric.specUpper) {
-                            barColor = '#00B550';
-                        }
-                        else if (metric.trendLower <= value && value <= metric.trendUpper) {
-                            barColor = '#FAC200';
-                        }
-                    }
-                }
-                if (isTrendSet && !isSpecSet && isRejectSet) {
-                    if (metric.trendLower <= value && value <= metric.trendUpper) {
-                        barColor = '#00B550';
-                    }
-                    else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                        barColor = 'red';
-                    }
-                    else {
-                        barColor = 'fuchsia';
-                    }
-                }
-                if (!isTrendSet && isSpecSet && isRejectSet) {
-                    if (metric.specLower <= value && value <= metric.specUpper) {
-                        barColor = '#00B550';
-                    }
-                    else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                        barColor = 'red';
-                    }
-                    else {
-                        barColor = 'fuchsia';
-                    }
-                }
-                if (isTrendSet && isSpecSet && isRejectSet) {
-                    if (metric.specLower < metric.trendLower && metric.specUpper > metric.trendUpper) {
-                        if (metric.trendLower <= value && value <= metric.trendUpper) {
-                            barColor = '#00B550';
-                        }
-                        else if (metric.specLower <= value && value <= metric.specUpper) {
-                            barColor = '#FAC200';
-                        }
-                        else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                            barColor = 'red';
-                        }
-                        else {
-                            barColor = 'fuchsia';
-                        }
-                    }
-                    else {
-                        if (metric.specLower <= value && value <= metric.specUpper) {
-                            barColor = '#00B550';
-                        }
-                        else if (metric.trendLower <= value && value <= metric.trendUpper) {
-                            barColor = '#FAC200';
-                        }
-                        else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                            barColor = 'red';
-                        }
-                        else {
-                            barColor = 'fuchsia';
-                        }
-                    }
-                }
-                if (metric.flag == "Abandoned") {
-                    barColor = "gray";
-                }
-                xAxis.push(metric.code + "/" + metric.time);
-
-                //if ((metric && metric.value)) {
-                //    yAxis.push({
-                //        value: metric.value, itemStyle: {
-                //            normal: {
-                //                color: barColor
-                //            }
-                //        },
-                //        metric: metric
-                //    });
-                //    utAxis.push({
-                //        value: metric.trendUpper + metric.theoreticalValue,
-                //        itemStyle: {normal: {color: '#00B550'}}
-                //    });
-                //    ltAxis.push({
-                //        value: metric.trendLower + metric.theoreticalValue,
-                //        itemStyle: {normal: {color: '#00B550'}}
-                //    });
-                //    usAxis.push({
-                //        value: metric.specUpper + metric.theoreticalValue,
-                //        itemStyle: {normal: {color: '#FAC200'}}
-                //    });
-                //    lsAxis.push({
-                //        value: metric.specLower + metric.theoreticalValue,
-                //        itemStyle: {normal: {color: '#FAC200'}}
-                //    });
-                //    urAxis.push({value: metric.rejectUpper + metric.theoreticalValue, itemStyle: {normal: {color: 'red'}}});
-                //    lrAxis.push({value: metric.rejectLower + metric.theoreticalValue, itemStyle: {normal: {color: 'red'}}});
-                //    title = lang.measured;
-                //}
-                if(metric && metric.deviation) {
-                    yAxis.push({
-                        value: metric.deviation,
-                        itemStyle: {
-                            normal: {
-                                color: barColor
-                            }
-                        },
-                        metric: metric
                     });
-                    utAxis.push({value: metric.trendUpper, itemStyle: {normal: {color: '#00B550'}}});
-                    ltAxis.push({value: metric.trendLower, itemStyle: {normal: {color: '#00B550'}}});
-                    usAxis.push({value: metric.specUpper, itemStyle: {normal: {color: '#FAC200'}}});
-                    lsAxis.push({value: metric.specLower, itemStyle: {normal: {color: '#FAC200'}}});
-                    urAxis.push({value: metric.rejectUpper, itemStyle: {normal: {color: 'red'}}});
-                    lrAxis.push({value: metric.rejectLower, itemStyle: {normal: {color: 'red'}}});
-                    title = lang.deviation;
+                    if(settings){
+                        settings.forEach(setting => {
+                            if(setting.value){
+                                if(setting.name == 'cpLower'){
+                                    cpLower = parseFloat(setting.value);
+                                }else if(setting.name == 'cpUpper'){
+                                    cpUpper = parseFloat(setting.value);
+                                }else if(setting.name == 'ppLower'){
+                                    ppLower = parseFloat(setting.value);
+                                }else if(setting.name == 'ppUpper'){
+                                    ppUpper = parseFloat(setting.value);
+                                }else if(setting.name == 'ppkLower'){
+                                    ppkLower = parseFloat(setting.value);
+                                }else if(setting.name == 'ppkUpper'){
+                                    ppkUpper = parseFloat(setting.value);
+                                }else if(setting.name == 'sixSigmaLower'){
+                                    sixSigmaLower = parseFloat(setting.value);
+                                }else if(setting.name == 'sixSigmaUpper'){
+                                    sixSigmaUpper = parseFloat(setting.value);
+                                }
+                            }
+                        });
+                    }
+                    let cpValue = parseFloat(statistic.cp);
+                    backgroundColorCp = this.getBackgroundColor(cpValue,cpLower,cpUpper,'bigger');
+                    let ppValue = parseFloat(statistic.pp);
+                    backgroundColorPp = this.getBackgroundColor(ppValue,ppLower,ppUpper,'bigger');
+                    let ppkValue = parseFloat(statistic.ppk);
+                    backgroundColorPpk = this.getBackgroundColor(ppkValue,ppkLower,ppkUpper,'bigger');
+                    let sixSigmaValue = parseFloat(statistic.sixSigma);
+                    backgroundColorSixSigma = this.getBackgroundColor(sixSigmaValue,sixSigmaLower,sixSigmaUpper);
                 }
             });
         }
 
+        let menu = <Menu></Menu>;
+
+        if(url && pointId){
+            let tendencyUrl = url + `/points/${pointId}/tendency`;
+            let histogramUrl = url + `/points/${pointId}/histogram`;
+            let controlChartUrl = url + `/points/${pointId}/controlChart`;
+            menu = <Menu>
+                <Menu.Item key="0">
+                    <Link to={tendencyUrl}>{lang.tendencyChart}</Link>
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item key="1">
+                    <Link to={histogramUrl}>{lang.histogramChart}</Link>
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item key="3">
+                    <Link to={controlChartUrl}>{lang.controlChart}</Link>
+                </Menu.Item>
+            </Menu>;
+        }
+
+        return <div style={style}>
+            <ul className='v-pointchart-top-ul'>
+                <li>{specLower}</li>
+                <li>AV:{average}</li>
+                <li>{specUpper}</li>
+            </ul>
+            <div ref="container" style={{height:117,width:180}}></div>
+            <div className='v-pointchart-middle-div'>
+                <Dropdown overlay={menu} trigger={['click']}><a>{pointName}</a></Dropdown>
+            </div>
+            <ul className='v-pointchart-bottom-ul'>
+                <li style={{backgroundColor: backgroundColorCp}}>CP</li>
+                <li style={{backgroundColor: backgroundColorPp}}>PP</li>
+                <li style={{backgroundColor: backgroundColorPpk}}>PPK</li>
+                <li style={{backgroundColor: backgroundColorSixSigma}}>6σ</li>
+                <li>{cp}</li>
+                <li>{pp}</li>
+                <li>{ppk}</li>
+                <li>{sixSigma}</li>
+            </ul>
+        </div>
+    }
+
+    componentWillUpdate(nextProps,nextState) {
+        const {data,chartType,animation,pointId,isShowNullValue,settings} = nextProps;
+        let isUpdateChart = data != this.props.data ||
+            isShowNullValue != this.props.isShowNullValue ||
+            settings != this.props.settings ||
+            chartType != this.props.chartType;
+        const myChart = echarts.init(this.refs.container);
+        let series = [],xAxis = [],pointName = '';
+        if(isUpdateChart && data){
+            const {dimensions,cycles,metrics} = data;
+            if(!cycles.length || !metrics.length){
+                return;
+            }
+            dimensions.forEach(dimension => {
+                if(dimension.id == pointId){
+                    pointName = dimension.fullName;
+                    let lines = [];
+                    const {tolerances,statistic} = dimension;
+                    let ur = '',lr = '',ut = '',lt = '',us = '',ls = '';
+                    tolerances.forEach(tolerance => {
+                        if(tolerance.code == 'Nominal'){
+                            return;
+                        }
+                        let lineObj = {
+                            symbol: 'none',
+                            type: 'line',
+                            data: [],
+                            itemStyle: {normal: {color: webtop.getGreenColor(),lineStyle:{width:1}}}
+                        };
+                        if(tolerance.code == 'TrendUpper'){
+                            lineObj.name = 'ut';
+                            ut = parseFloat(tolerance.value);
+                        }else if(tolerance.code == 'TrendLower'){
+                            lineObj.name = 'lt';
+                            lt = parseFloat(tolerance.value);
+                        }else if(tolerance.code == 'SpecUpper'){
+                            lineObj.name = 'us';
+                            lineObj.itemStyle.normal.color = webtop.getYellowColor();
+                            us = parseFloat(tolerance.value);
+                        }else if(tolerance.code == 'SpecLower'){
+                            lineObj.name = 'ls';
+                            lineObj.itemStyle.normal.color = webtop.getYellowColor();
+                            ls = parseFloat(tolerance.value);
+                        }else if(tolerance.code == 'RejectUpper'){
+                            lineObj.name = 'ur';
+                            lineObj.itemStyle.normal.color = webtop.getRedColor();
+                            ur = parseFloat(tolerance.value);
+                        }else if(tolerance.code == 'RejectLower'){
+                            lineObj.name = 'lr';
+                            lineObj.itemStyle.normal.color = webtop.getRedColor();
+                            lr = parseFloat(tolerance.value);
+                        }
+                        lines.push(lineObj);
+                    });
+
+                    let yAxis = [];
+                    cycles.forEach(cycle => {
+                        let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                        xAxis.push(cycle.code + ' / ' + date);
+                        let flag = true;
+                        metrics.forEach(metric => {
+                            let limitStyle = {
+                                normal: {
+                                    color: webtop.getGreenColor()
+                                }
+                            };
+                            if (metric.cycleId == cycle.id) {
+                                if(metric.deviation === undefined){
+                                    flag = false;
+                                }
+                                if (dimension.id == metric.dimensionId) {
+                                    if(flag){
+                                        let deviation = parseFloat(metric.deviation);
+                                        if(deviation > ut && us > deviation){
+                                            limitStyle.normal.color =  webtop.getYellowColor();
+                                        }else if(deviation > us){
+                                            limitStyle.normal.color =  webtop.getRedColor();
+                                        }else if(deviation > ls && lt > deviation){
+                                            limitStyle.normal.color =  webtop.getYellowColor();
+                                        }else if(deviation < ls){
+                                            limitStyle.normal.color =  webtop.getRedColor();
+                                        }else if(deviation < ut){
+                                            limitStyle.normal.color =  webtop.getGreenColor();
+                                        }else if(deviation > lt){
+                                            limitStyle.normal.color =  webtop.getGreenColor();
+                                        }
+                                        yAxis.push({value:metric.deviation,itemStyle: limitStyle});
+                                    }else{
+                                        if(isShowNullValue){
+                                            limitStyle.normal.color =  webtop.getGreenColor();
+                                            yAxis.push({value:'',itemStyle: limitStyle});
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    });
+                    let obj = {
+                        name: pointName,
+                        type: 'bar',
+                        data: yAxis
+                    };
+                    if(chartType == 'line'){
+                        obj.type = 'line';
+                        obj.symbol = 'circle';
+                        obj.symbolSize = 2;
+                        obj.lineStyle ={normal: {color: webtop.getGrayColor(), width: 1}};
+                        obj.showAllSymbol = true;
+                    }
+                    series.push(obj);
+                    let yAxisLength = yAxis.length;
+                    lines.forEach(line => {
+                        for(let i=0;i < yAxisLength;i++){
+                            if(line.name == 'ut'){
+                                line.data.push(ut);
+                            }else if(line.name == 'lt'){
+                                line.data.push(lt);
+                            }else if(line.name == 'us'){
+                                line.data.push(us);
+                            }else if(line.name == 'ls'){
+                                line.data.push(ls);
+                            }else if(line.name == 'ur'){
+                                line.data.push(ur);
+                            }else if(line.name == 'lr'){
+                                line.data.push(lr);
+                            }
+                        }
+                        series.push(line);
+                    });
+                }
+            });
+        }
         const option = {
             animation: animation,
             tooltip: {
                 trigger: 'axis'
             },
+            grid: {
+                top: '10%',
+                left: '0',
+                right: '8%',
+                bottom: '0',
+                containLabel: true
+            },
             xAxis: {
                 type: 'category',
-                data: []
+                show:false,
+                axisLabel: {
+                    margin:0
+                },
+                data:xAxis
             },
             yAxis: {
-                type: 'value'
-            },
-            series: [
-                {
-                    name: title,
-                    type: chartType,
-                    data: yAxis,
-                    symbol: 'circle',
-                    showAllSymbol: true,
-                    symbolSize: 6,
-                    lineStyle: {normal: {color: '#000', width: 1}}
-                },
-                {
-                    name: 'ut',
-                    type: 'line',
-                    data: utAxis,
-                    symbolSize: 0,
-                    lineStyle: {normal: {color: '#00B550', width: 1}}
-                },
-                {
-                    name: 'lt',
-                    type: 'line',
-                    data: ltAxis,
-                    symbolSize: 0,
-                    lineStyle: {normal: {color: '#00B550', width: 1}}
-                },
-                {
-                    name: 'us',
-                    type: 'line',
-                    data: usAxis,
-                    symbolSize: 0,
-                    lineStyle: {normal: {color: '#FAC200', width: 1}}
-                },
-                {
-                    name: 'ls',
-                    type: 'line',
-                    data: lsAxis,
-                    symbolSize: 0,
-                    lineStyle: {normal: {color: '#FAC200', width: 1}}
-                },
-                {
-                    name: 'ur',
-                    type: 'line',
-                    data: urAxis,
-                    symbolSize: 0,
-                    lineStyle: {normal: {color: 'red', width: 1}}
-                },
-                {
-                    name: 'lr',
-                    type: 'line',
-                    data: lrAxis,
-                    symbolSize: 0,
-                    lineStyle: {normal: {color: 'red', width: 1}}
+                type: 'value',
+                show: false,
+                axisLabel: {
+                    margin:0
                 }
-            ]
+            },
+            series: series
         };
         myChart.setOption(option);
     }
+
+    getBackgroundColor(value,lower,upper,tendency){
+        let backgroundColor = '';
+        if(value <= lower){
+            if(tendency == 'bigger'){
+                backgroundColor = webtop.getRedColor();
+            }else{
+                backgroundColor = webtop.getGreenColor();
+            }
+        }else if(value > lower && value < upper){
+            backgroundColor = webtop.getYellowColor();
+        }else if(value >= upper){
+            if(tendency == 'bigger'){
+                backgroundColor = webtop.getGreenColor();
+            }else{
+                backgroundColor = webtop.getRedColor();
+            }
+        }
+        return backgroundColor;
+    }
 }
 
-module.exports = PointDetailsChart;
+export default reduxUtility.connectComponent({
+    component: PointDetailsChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});
