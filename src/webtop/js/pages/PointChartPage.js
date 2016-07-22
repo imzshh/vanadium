@@ -12,6 +12,9 @@ import * as pointApi from '../apis/pointChartApi';
 import PointDetailsChart from '../components/PointDetailsChart';
 import SamplesSettingModal from '../components/SamplesSettingModal';
 import CanvasGlineChart from '../components/CanvasGlineChart';
+import StatisticParamsModal from '../components/StatisticParamsModal';
+import TurnPageSetModal from '../components/TurnPageSetModal';
+import RefreshSetModal from '../components/RefreshSetModal';
 
 class PointChartPage extends Component {
 
@@ -20,10 +23,17 @@ class PointChartPage extends Component {
         this.state = {
             pointChartList: [],
             sampleSetModalVisible: false,
+            statisticParamsVisible: false,
+            turnPageSetModalVisible: false,
+            refreshSetModalVisible: false,
             current: null,
             components: [],
             pointIds: null,
             chartType: 'bar',
+            autoTurnPage: false,
+            turnPageTimeInterval: 15,
+            autoRefresh: false,
+            refreshTimeInterval: 15,
             settings: null,
             metricSet: null,
             isShowNullValue: true,
@@ -39,7 +49,8 @@ class PointChartPage extends Component {
     render(){
         const {lang,setError} = this.props;
         let url = this.getUrl();
-        const {pointChartList,current,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings} = this.state;
+        const {pointChartList,current,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,
+            statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
@@ -66,7 +77,7 @@ class PointChartPage extends Component {
                         left: component.left,
                         top: component.top,
                         width: component.width,
-                        height: component.height,
+                        height: component.height
                     };
                     imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
                 }else if(component.componentType == 'Line'){
@@ -92,13 +103,21 @@ class PointChartPage extends Component {
                 <div className='v-pointchart-right-content'>
                     <div className='v-pointchart-content-top-tool'>
                         <div className='v-toolbar'>
+                            <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
+                            <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
                             <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
-                            <Button>{lang.statisticParams}</Button>
+                            <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
                             <Button onClick={this.handleChartSwitchClick.bind(this)}>{lang.chartSwitch}</Button>
                             <Checkbox style={{display:'inline-block',marginLeft:'8px'}} defaultChecked={isShowNullValue}
                                       onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
                             <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
                                                  onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}></SamplesSettingModal>
+                            <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
+                                                onChange={this.handleGetTableSelectedValue.bind(this)}></StatisticParamsModal>
+                            <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
+                                              onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}></TurnPageSetModal>
+                            <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
+                                              onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}></RefreshSetModal>
                         </div>
                     </div>
                     <div className='v-pointchart-content-chart'>
@@ -131,6 +150,15 @@ class PointChartPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        if(this.autoRefreshFlag){
+            clearInterval(this.autoRefreshFlag);
+        }
+        if(this.autoTurnPageFlag){
+            clearInterval(this.autoTurnPageFlag);
+        }
+    }
+
     getUrl(){
         const {shopId,partId,regionId} = this.props.params;
         let url = '';
@@ -144,6 +172,100 @@ class PointChartPage extends Component {
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
         }
         return url;
+    }
+
+    handleAutoTurnPage(){
+        const {current,pointChartList} = this.state;
+        let pageNum = 0;
+        if(pointChartList){
+            let listLength = pointChartList.length;
+            pointChartList.forEach((list,index) => {
+                if(list.id == current){
+                    pageNum = index;
+                }
+            });
+            let key = pointChartList[0].id;
+            if(pageNum < listLength - 1){
+                key = pointChartList[pageNum + 1].id;
+            }
+            this.setState({
+                current: key + ''
+            });
+            this.getPointsChartDataRequest(key);
+        }
+    }
+
+    handleShowTurnPageSetModal(){
+        this.setState({
+            turnPageSetModalVisible: true
+        });
+    }
+
+    handleShowOrHideTurnPageSetModal(visible){
+        this.setState({
+            turnPageSetModalVisible: visible
+        });
+    }
+
+    handleGetTurnPageSetChangeValue(values){
+        //this.setState({
+        //    autoTurnPage: values.isAuto,
+        //    turnPageTimeInterval: values.second
+        //});
+        this.turnPageByAuto(values.isAuto,values.second);
+    }
+
+    turnPageByAuto(isAuto,second){
+        if(isAuto && !this.autoTurnPageFlag){
+            let autoTurnPageTime = parseInt(second,10) * 1000;
+            this.autoTurnPageFlag = setInterval(() => this.handleAutoTurnPage(),autoTurnPageTime);
+        }
+    }
+
+    handleShowRefreshSetModal(){
+        this.setState({
+            refreshSetModalVisible: true
+        });
+    }
+
+    handleShowOrHideRefreshSettModal(visible){
+        this.setState({
+            refreshSetModalVisible: visible
+        });
+    }
+
+    handleGetRefreshSetChangeValue(values){
+        this.refreshPageByAuto(values.isAuto,values.second);
+        //this.setState({
+        //    autoRefresh: values.isAuto,
+        //    refreshTimeInterval: values.second
+        //});
+    }
+
+    refreshPageByAuto(isAuto,second){
+        const {sampleSetData,pointIds} = this.state;
+        if(isAuto && !this.autoRefreshFlag){
+            let autoRefreshTime = parseInt(second, 10) * 1000;
+            this.autoRefreshFlag = setInterval(()=> this.getMetricSetDataRequest(sampleSetData,pointIds),autoRefreshTime);
+        }
+    }
+
+    handleShowStatisticParamsModal(){
+        this.setState({
+            statisticParamsVisible: true
+        });
+    }
+
+    handleShowOrHideStatisticParamsModal(visible){
+        this.setState({
+            statisticParamsVisible: visible
+        });
+    }
+
+    handleGetTableSelectedValue(keys){
+        this.setState({
+            statisticParams: keys
+        });
     }
 
     handleShowNullValueChanged(e) {
@@ -187,10 +309,10 @@ class PointChartPage extends Component {
     }
 
     handleSelectMenuItem(e){
-        this.getPointsChartDataRequest(e.key);
         this.setState({
             current: e.key
         });
+        this.getPointsChartDataRequest(e.key);
     }
 
     getPointsChartList(partId){

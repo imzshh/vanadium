@@ -13,10 +13,10 @@ class CanvasGlineChart extends Component {
         return <canvas ref="container" id='canvas' style={style}></canvas>
     }
 
-    componentWillUpdate(nextProps){
+    componentDidMount(){
         let canvas = ReactDOM.findDOMNode(this.refs.container);
         let context = canvas.getContext('2d');
-        const {data,style} = nextProps;
+        const {data,style} = this.props;
         if(data && style){
             let fromX = data.beginX - style.left;
             let fromY = data.beginY - style.top;

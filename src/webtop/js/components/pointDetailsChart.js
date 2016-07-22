@@ -118,9 +118,9 @@ class PointDetailsChart extends Component {
             isShowNullValue != this.props.isShowNullValue ||
             settings != this.props.settings ||
             chartType != this.props.chartType;
-        const myChart = echarts.init(this.refs.container);
-        let series = [],xAxis = [],pointName = '';
         if(isUpdateChart && data){
+            const myChart = echarts.init(this.refs.container);
+            let series = [],xAxis = [],pointName = '';
             const {dimensions,cycles,metrics} = data;
             if(!cycles.length || !metrics.length){
                 return;
@@ -243,37 +243,37 @@ class PointDetailsChart extends Component {
                     });
                 }
             });
-        }
-        const option = {
-            animation: animation,
-            tooltip: {
-                trigger: 'axis'
-            },
-            grid: {
-                top: '10%',
-                left: '0',
-                right: '8%',
-                bottom: '0',
-                containLabel: true
-            },
-            xAxis: {
-                type: 'category',
-                show:false,
-                axisLabel: {
-                    margin:0
+            const option = {
+                animation: animation,
+                tooltip: {
+                    trigger: 'axis'
                 },
-                data:xAxis
-            },
-            yAxis: {
-                type: 'value',
-                show: false,
-                axisLabel: {
-                    margin:0
-                }
-            },
-            series: series
-        };
-        myChart.setOption(option);
+                grid: {
+                    top: '10%',
+                    left: '0',
+                    right: '8%',
+                    bottom: '0',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    show:false,
+                    axisLabel: {
+                        margin:0
+                    },
+                    data:xAxis
+                },
+                yAxis: {
+                    type: 'value',
+                    show: false,
+                    axisLabel: {
+                        margin:0
+                    }
+                },
+                series: series
+            };
+            myChart.setOption(option);
+        }
     }
 
     getBackgroundColor(value,lower,upper,tendency){
