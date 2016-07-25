@@ -108,7 +108,7 @@ class Root extends Component {
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
                             </Route>
-                            <Route path="pointChart" component={PointChartPage} />
+                            <Route path="pointChart(/:reportId)" component={PointChartPage} />
                         </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>

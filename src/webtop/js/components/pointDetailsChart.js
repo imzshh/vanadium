@@ -11,10 +11,11 @@ import {Link} from 'react-router';
 class PointDetailsChart extends Component {
 
     render(){
-        const {style,pointId,data,lang,url,settings} = this.props;
-        let cpLower = 1,cpUpper = 1.33,ppLower = 1,ppUpper = 1.33,ppkLower = 1,ppkUpper = 1.33,sixSigmaLower = 2,sixSigmaUpper = 3;
-        let pointName = '',specLower = '',specUpper = '',average = '',cp = '',pp = '',ppk = '',sixSigma = '';
-        let backgroundColorCp = '',backgroundColorPp = '',backgroundColorPpk = '',backgroundColorSixSigma = '';
+        const {style,pointId,data,lang,url,settings,statisticParams} = this.props;
+        let cpLower = 1,cpUpper = 1.33,ppLower = 1,ppUpper = 1.33,ppkLower = 1,ppkUpper = 1.33,sixSigmaLower = 2,sixSigmaUpper = 3,
+            cpkLower = 1,cpkUpper = 1.33;
+        let pointName = '',specLower = '',specUpper = '',average = '',cp = '',cpk = '',pp = '',ppk = '',sixSigma = '',range = '',percentageInSpec = '';
+        let ulChildren = [],ulChildrenValue = [];
         if(data){
             const {dimensions} = data;
             dimensions.forEach(dimension => {
@@ -23,9 +24,12 @@ class PointDetailsChart extends Component {
                     const {tolerances,statistic} = dimension;
                     average = parseFloat(statistic.average).toFixed(2);
                     cp = parseFloat(statistic.cp).toFixed(2);
+                    cpk = parseFloat(statistic.cpk).toFixed(2);
                     pp = parseFloat(statistic.pp).toFixed(2);
                     ppk = parseFloat(statistic.ppk).toFixed(2);
                     sixSigma = parseFloat(statistic.sixSigma).toFixed(2);
+                    range = parseFloat(statistic.range).toFixed(2);
+                    percentageInSpec = parseFloat(statistic.percentageInSpec).toFixed(2);
                     tolerances.forEach(tolerance => {
                         if(tolerance.code == 'SpecLower'){
                             specLower = tolerance.value;
@@ -52,18 +56,55 @@ class PointDetailsChart extends Component {
                                     sixSigmaLower = parseFloat(setting.value);
                                 }else if(setting.name == 'sixSigmaUpper'){
                                     sixSigmaUpper = parseFloat(setting.value);
+                                }else if(setting.name == 'cpkLower'){
+                                    cpkLower = parseFloat(setting.value);
+                                }else if(setting.name == 'cpkUpper'){
+                                    cpkUpper = parseFloat(setting.value);
                                 }
                             }
                         });
                     }
-                    let cpValue = parseFloat(statistic.cp);
-                    backgroundColorCp = this.getBackgroundColor(cpValue,cpLower,cpUpper,'bigger');
-                    let ppValue = parseFloat(statistic.pp);
-                    backgroundColorPp = this.getBackgroundColor(ppValue,ppLower,ppUpper,'bigger');
-                    let ppkValue = parseFloat(statistic.ppk);
-                    backgroundColorPpk = this.getBackgroundColor(ppkValue,ppkLower,ppkUpper,'bigger');
-                    let sixSigmaValue = parseFloat(statistic.sixSigma);
-                    backgroundColorSixSigma = this.getBackgroundColor(sixSigmaValue,sixSigmaLower,sixSigmaUpper);
+                    if(statisticParams){
+                        statisticParams.forEach((param,index) => {
+                            let itemBackgroundColor = '';
+                            let itemValue = '';
+                            if(param == 'CP'){
+                                let cpValue = parseFloat(statistic.cp);
+                                itemBackgroundColor = this.getBackgroundColor(cpValue,cpLower,cpUpper,'bigger');
+                                itemValue = cp;
+                            }else if(param == 'CPK'){
+                                let cpkValue = parseFloat(statistic.cpk);
+                                itemBackgroundColor = this.getBackgroundColor(cpkValue,cpkLower,cpkUpper,'bigger');
+                                itemValue = cpk;
+                            }else if(param == 'PP'){
+                                let ppValue = parseFloat(statistic.pp);
+                                itemBackgroundColor = this.getBackgroundColor(ppValue,ppLower,ppUpper,'bigger');
+                                itemValue = pp;
+                            }else if(param == 'PPK'){
+                                let ppkValue = parseFloat(statistic.ppk);
+                                itemBackgroundColor = this.getBackgroundColor(ppkValue,ppkLower,ppkUpper,'bigger');
+                                itemValue = ppk;
+                            }else if(param == 'sixSigma'){
+                                let sixSigmaValue = parseFloat(statistic.sixSigma);
+                                itemBackgroundColor = this.getBackgroundColor(sixSigmaValue,sixSigmaLower,sixSigmaUpper);
+                                itemValue = sixSigma;
+                            }else if(param == 'RNG'){
+                                itemValue = range;
+                            }else if(param == 'LST'){
+                                let lastBuildData = this.getLastBuild();
+                                if(lastBuildData){
+                                    itemBackgroundColor = lastBuildData.itemStyle;
+                                    itemValue = lastBuildData.value;
+                                }
+                            }else if(param == 'ACC'){
+                                itemValue = percentageInSpec;
+                            }
+                            let liItem = <li key={param} style={{backgroundColor: itemBackgroundColor}}>{param}</li>;
+                            let liItemValue = <li key={index}>{itemValue}</li>;
+                            ulChildren.push(liItem);
+                            ulChildrenValue.push(liItemValue);
+                        });
+                    }
                 }
             });
         }
@@ -100,14 +141,8 @@ class PointDetailsChart extends Component {
                 <Dropdown overlay={menu} trigger={['click']}><a>{pointName}</a></Dropdown>
             </div>
             <ul className='v-pointchart-bottom-ul'>
-                <li style={{backgroundColor: backgroundColorCp}}>CP</li>
-                <li style={{backgroundColor: backgroundColorPp}}>PP</li>
-                <li style={{backgroundColor: backgroundColorPpk}}>PPK</li>
-                <li style={{backgroundColor: backgroundColorSixSigma}}>6σ</li>
-                <li>{cp}</li>
-                <li>{pp}</li>
-                <li>{ppk}</li>
-                <li>{sixSigma}</li>
+                {ulChildren}
+                {ulChildrenValue}
             </ul>
         </div>
     }
@@ -276,8 +311,77 @@ class PointDetailsChart extends Component {
         }
     }
 
+    getLastBuild(){
+        let dimensionObj = null;
+        const {data,pointId} = this.props;
+        if(data){
+            const {dimensions,cycles,metrics} = data;
+            if(!cycles.length || !metrics.length){
+                return null;
+            }
+            dimensions.forEach(dimension => {
+                if(dimension.id == pointId){
+                    const {tolerances} = dimension;
+                    let ur = '',lr = '',ut = '',lt = '',us = '',ls = '';
+                    tolerances.forEach(tolerance => {
+                        if(tolerance.code == 'Nominal'){
+                            return null;
+                        }
+                        if(tolerance.code == 'TrendUpper'){
+                            ut = parseFloat(tolerance.value);
+                        }else if(tolerance.code == 'TrendLower'){
+                            lt = parseFloat(tolerance.value);
+                        }else if(tolerance.code == 'SpecUpper'){
+                            us = parseFloat(tolerance.value);
+                        }else if(tolerance.code == 'SpecLower'){
+                            ls = parseFloat(tolerance.value);
+                        }else if(tolerance.code == 'RejectUpper'){
+                            ur = parseFloat(tolerance.value);
+                        }else if(tolerance.code == 'RejectLower'){
+                            lr = parseFloat(tolerance.value);
+                        }
+                    });
+                    cycles.forEach(cycle => {
+                        let flag = true;
+                        metrics.forEach(metric => {
+                            let colorStyle = webtop.getGreenColor();
+                            if (metric.cycleId == cycle.id) {
+                                if(metric.deviation === undefined){
+                                    flag = false;
+                                }
+                                if (dimension.id == metric.dimensionId) {
+                                    if(flag){
+                                        let deviation = parseFloat(metric.deviation);
+                                        if(deviation > ut && us > deviation){
+                                            colorStyle =  webtop.getYellowColor();
+                                        }else if(deviation > us){
+                                            colorStyle =  webtop.getRedColor();
+                                        }else if(deviation > ls && lt > deviation){
+                                            colorStyle =  webtop.getYellowColor();
+                                        }else if(deviation < ls){
+                                            colorStyle =  webtop.getRedColor();
+                                        }else if(deviation < ut){
+                                            colorStyle =  webtop.getGreenColor();
+                                        }else if(deviation > lt){
+                                            colorStyle =  webtop.getGreenColor();
+                                        }
+                                        dimensionObj = {value:metric.deviation,itemStyle: colorStyle};
+                                    }
+                                }
+                            }
+                        });
+                    });
+                }
+            });
+        }
+        return dimensionObj;
+    }
+
     getBackgroundColor(value,lower,upper,tendency){
         let backgroundColor = '';
+        if(!lower || !upper){
+            return backgroundColor;
+        }
         if(value <= lower){
             if(tendency == 'bigger'){
                 backgroundColor = webtop.getRedColor();

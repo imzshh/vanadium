@@ -26,8 +26,8 @@ class PointChartPage extends Component {
             statisticParamsVisible: false,
             turnPageSetModalVisible: false,
             refreshSetModalVisible: false,
-            current: null,
             components: [],
+            statisticParams: [],
             pointIds: null,
             chartType: 'bar',
             autoTurnPage: false,
@@ -48,8 +48,9 @@ class PointChartPage extends Component {
 
     render(){
         const {lang,setError} = this.props;
+        const {reportId} = this.props.params;
         let url = this.getUrl();
-        const {pointChartList,current,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,
+        const {pointChartList,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,statisticParams,
             statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
@@ -67,11 +68,15 @@ class PointChartPage extends Component {
                         border: '1px solid rgba(0, 0, 0, 0.2)'
                     };
                     let pointId = component.componentConfig.pointId;
-                    let chartHtml = <PointDetailsChart key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings}
-                                                        url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}></PointDetailsChart>
+                    let statistic = component.componentConfig.statisticsParams;
+                    if(statisticParams && statisticParams.length){
+                        statistic = statisticParams;
+                    }
+                    let chartHtml = <PointDetailsChart key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
+                                                        url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}></PointDetailsChart>;
                     chartOptions.push(chartHtml);
                 }else if(component.componentType == 'PartPicture'){
-                    let imgUrl = "data:data:image/jpg;base64," + component.componentConfig.imageData;
+                    let imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
                     let imgStyle = {
                         position: 'absolute',
                         left: component.left,
@@ -96,7 +101,7 @@ class PointChartPage extends Component {
         return (
             <div className='v-points-content'>
                 <div className='v-pointchart-left-nav'>
-                    <Menu selectedKeys={[current]} onClick={this.handleSelectMenuItem.bind(this)}>
+                    <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
                         {loopMenu(pointChartList)}
                     </Menu>
                 </div>
@@ -115,7 +120,7 @@ class PointChartPage extends Component {
                             <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
                                                  onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}></SamplesSettingModal>
                             <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
-                                                onChange={this.handleGetTableSelectedValue.bind(this)}></StatisticParamsModal>
+                                                data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}></StatisticParamsModal>
                             <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
                                               onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}></TurnPageSetModal>
                             <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
@@ -148,7 +153,6 @@ class PointChartPage extends Component {
                 isShowNullValue = true;
             }
             this.setState({
-                current: pageParams.current + '',
                 chartType: pageParams.chartType || 'bar',
                 autoTurnPage: pageParams.autoTurnPage || false,
                 turnPageTimeInterval: pageParams.turnPageTimeInterval || 15,
@@ -165,14 +169,30 @@ class PointChartPage extends Component {
     }
 
     componentDidMount(){
-        const {current,pointIds,sampleSetData,autoTurnPage,turnPageTimeInterval,autoRefresh,refreshTimeInterval} = this.state;
-        this.getPointsChartDataRequest(current);
-        if(autoTurnPage){
-            this.turnPageByAuto(autoTurnPage,turnPageTimeInterval);
+        const {pointIds,sampleSetData,autoTurnPage,turnPageTimeInterval,autoRefresh,refreshTimeInterval} = this.state;
+        const {reportId} = this.props.params;
+        if(reportId && !isNaN(parseInt(reportId))){
+            this.getPointsChartDataRequest(reportId);
+            if(autoTurnPage){
+                this.turnPageByAuto(autoTurnPage,turnPageTimeInterval);
+            }
         }
         this.getMetricSetDataRequest(sampleSetData,pointIds);
         if(autoRefresh){
             this.refreshPageByAuto(autoRefresh,refreshTimeInterval);
+        }
+    }
+
+    componentWillUpdate(nextProps,nextState){
+        const {reportId} = nextProps.params;
+        const {autoTurnPage,turnPageTimeInterval} = nextState;
+        if(reportId != this.props.params.reportId){
+            if(reportId && !isNaN(parseInt(reportId))){
+                this.getPointsChartDataRequest(reportId);
+                if(autoTurnPage){
+                    this.turnPageByAuto(autoTurnPage,turnPageTimeInterval);
+                }
+            }
         }
     }
 
@@ -209,12 +229,13 @@ class PointChartPage extends Component {
     }
 
     handleAutoTurnPage(turnPage){
-        const {current,pointChartList} = this.state;
+        const {pointChartList} = this.state;
+        const {reportId} = this.props.params;
         let pageNum = 0;
         if(pointChartList){
             let listLength = pointChartList.length;
             pointChartList.forEach((list,index) => {
-                if(list.id == current){
+                if(list.id == reportId){
                     pageNum = index;
                 }
             });
@@ -230,10 +251,8 @@ class PointChartPage extends Component {
                     key = pointChartList[pageNum + 1].id;
                 }
             }
-            this.setState({
-                current: key + ''
-            });
-            this.getPointsChartDataRequest(key);
+            let url = this.getUrl() + `/pointChart/${key}`;
+            this.context.router.push(url);
         }
     }
 
@@ -393,10 +412,8 @@ class PointChartPage extends Component {
     }
 
     handleSelectMenuItem(e){
-        this.setState({
-            current: e.key
-        });
-        this.getPointsChartDataRequest(e.key);
+        let url = this.getUrl() + `/pointChart/${e.key}`;
+        this.context.router.push(url);
     }
 
     getPointsChartList(partId){
@@ -456,12 +473,10 @@ class PointChartPage extends Component {
                 let pageParams = webtop.getLocalStorageItem('pointChartPage');
                 if(pageParams){
                     pageParams = webtop.jsonParse(pageParams);
-                    pageParams.current = reportId;
                     pageParams.pointIds = pointIds;
                 }else{
                     pageParams = {
-                        pointIds: pointIds,
-                        current: reportId
+                        pointIds: pointIds
                     };
                 }
                 webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));

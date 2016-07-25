@@ -21,28 +21,28 @@ class StatisticParamsModal extends Component {
             dataIndex: 'name'
         }];
         const dataSource = [{
-            key: 'cp',
+            key: 'CP',
             name: 'CP'
         },{
-            key: 'cpk',
+            key: 'CPK',
             name: 'CPK'
         },{
-            key: 'pp',
+            key: 'PP',
             name: 'PP'
         },{
-            key: 'ppk',
+            key: 'PPK',
             name: 'PPK'
         },{
             key: 'sixSigma',
             name: '6σ'
         },{
-            key: 'range',
+            key: 'RNG',
             name: 'Range'
         },{
-            key: 'lastBuild',
+            key: 'LST',
             name: 'Last Build'
         },{
-            key: 'spec',
+            key: 'ACC',
             name: '% in Spec'
         }];
         const rowSelection = {
@@ -57,7 +57,17 @@ class StatisticParamsModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {data} = this.props;
+        this.setState({
+            selectedRowKeys: data
+        });
+    }
+
     handleTableRowsSelectedChange(selectedRowKeys,selectedRows){
+        if(selectedRowKeys.length > 4){
+            return;
+        }
         this.setState({
             selectedRowKeys: selectedRowKeys
         });
@@ -74,7 +84,9 @@ class StatisticParamsModal extends Component {
             }
         });
         if(isAdd){
-            keys.push(data.key);
+            if(selectedRowKeys.length < 4){
+                keys.push(data.key);
+            }
         }
         this.setState({
             selectedRowKeys: keys
