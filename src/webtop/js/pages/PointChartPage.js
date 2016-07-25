@@ -103,6 +103,8 @@ class PointChartPage extends Component {
                 <div className='v-pointchart-right-content'>
                     <div className='v-pointchart-content-top-tool'>
                         <div className='v-toolbar'>
+                            <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
+                            <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
                             <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
                             <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
                             <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
@@ -132,10 +134,29 @@ class PointChartPage extends Component {
 
     componentWillMount(){
         let data = webtop.getLocalStorageItem('sampleSetting');
+        let pageParams = webtop.getLocalStorageItem('pointChartPage');
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
                 sampleSetData: data
+            });
+        }
+        if(pageParams){
+            pageParams = webtop.jsonParse(pageParams);
+            let isShowNullValue = pageParams.isShowNullValue;
+            if(isShowNullValue == undefined){
+                isShowNullValue = true;
+            }
+            this.setState({
+                current: pageParams.current + '',
+                chartType: pageParams.chartType || 'bar',
+                autoTurnPage: pageParams.autoTurnPage || false,
+                turnPageTimeInterval: pageParams.turnPageTimeInterval || 15,
+                isShowNullValue: isShowNullValue,
+                autoRefresh: pageParams.autoRefresh || false,
+                refreshTimeInterval: pageParams.refreshTimeInterval || 15,
+                pointIds: pageParams.pointIds,
+                pointChartList: pageParams.pointChartList || []
             });
         }
         const {partId} = this.props.params;
@@ -143,10 +164,15 @@ class PointChartPage extends Component {
         this.getSettingsAppRequest();
     }
 
-    componentWillUpdate(nextProps,nextState){
-        const {pointIds,sampleSetData} = nextState;
-        if(pointIds != this.state.pointIds){
-            this.getMetricSetDataRequest(sampleSetData,pointIds);
+    componentDidMount(){
+        const {current,pointIds,sampleSetData,autoTurnPage,turnPageTimeInterval,autoRefresh,refreshTimeInterval} = this.state;
+        this.getPointsChartDataRequest(current);
+        if(autoTurnPage){
+            this.turnPageByAuto(autoTurnPage,turnPageTimeInterval);
+        }
+        this.getMetricSetDataRequest(sampleSetData,pointIds);
+        if(autoRefresh){
+            this.refreshPageByAuto(autoRefresh,refreshTimeInterval);
         }
     }
 
@@ -174,7 +200,15 @@ class PointChartPage extends Component {
         return url;
     }
 
-    handleAutoTurnPage(){
+    handlePageUp(){
+        this.handleAutoTurnPage('up');
+    }
+
+    handlePageDown(){
+        this.handleAutoTurnPage('down');
+    }
+
+    handleAutoTurnPage(turnPage){
         const {current,pointChartList} = this.state;
         let pageNum = 0;
         if(pointChartList){
@@ -186,7 +220,15 @@ class PointChartPage extends Component {
             });
             let key = pointChartList[0].id;
             if(pageNum < listLength - 1){
-                key = pointChartList[pageNum + 1].id;
+                if(turnPage == 'up'){
+                    if(pageNum <= 0){
+                        key = pointChartList[listLength - 1].id;
+                    }else{
+                        key = pointChartList[pageNum - 1].id;
+                    }
+                }else if(turnPage == 'down'){
+                    key = pointChartList[pageNum + 1].id;
+                }
             }
             this.setState({
                 current: key + ''
@@ -208,17 +250,28 @@ class PointChartPage extends Component {
     }
 
     handleGetTurnPageSetChangeValue(values){
-        //this.setState({
-        //    autoTurnPage: values.isAuto,
-        //    turnPageTimeInterval: values.second
-        //});
+        let pageParams = webtop.getLocalStorageItem('pointChartPage');
+        if(pageParams){
+            pageParams = webtop.jsonParse(pageParams);
+            pageParams.autoTurnPage = values.isAuto;
+            pageParams.turnPageTimeInterval = values.second;
+        }else{
+            pageParams = {
+                autoTurnPage: values.isAuto,
+                turnPageTimeInterval: values.second
+            };
+        }
+        webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
+        if(!values.isAuto && this.autoTurnPageFlag){
+            clearInterval(this.autoTurnPageFlag);
+        }
         this.turnPageByAuto(values.isAuto,values.second);
     }
 
     turnPageByAuto(isAuto,second){
         if(isAuto && !this.autoTurnPageFlag){
             let autoTurnPageTime = parseInt(second,10) * 1000;
-            this.autoTurnPageFlag = setInterval(() => this.handleAutoTurnPage(),autoTurnPageTime);
+            this.autoTurnPageFlag = setInterval(() => this.handleAutoTurnPage('down'),autoTurnPageTime);
         }
     }
 
@@ -235,11 +288,22 @@ class PointChartPage extends Component {
     }
 
     handleGetRefreshSetChangeValue(values){
+        let pageParams = webtop.getLocalStorageItem('pointChartPage');
+        if(pageParams){
+            pageParams = webtop.jsonParse(pageParams);
+            pageParams.autoRefresh = values.isAuto;
+            pageParams.refreshTimeInterval = values.second;
+        }else{
+            pageParams = {
+                autoRefresh: values.isAuto,
+                refreshTimeInterval: values.second
+            };
+        }
+        webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
+        if(!values.isAuto && this.autoRefreshFlag){
+            clearInterval(this.autoRefreshFlag);
+        }
         this.refreshPageByAuto(values.isAuto,values.second);
-        //this.setState({
-        //    autoRefresh: values.isAuto,
-        //    refreshTimeInterval: values.second
-        //});
     }
 
     refreshPageByAuto(isAuto,second){
@@ -269,6 +333,16 @@ class PointChartPage extends Component {
     }
 
     handleShowNullValueChanged(e) {
+        let pageParams = webtop.getLocalStorageItem('pointChartPage');
+        if(pageParams){
+            pageParams = webtop.jsonParse(pageParams);
+            pageParams.isShowNullValue = e.target.checked;
+        }else{
+            pageParams = {
+                isShowNullValue: e.target.checked
+            };
+        }
+        webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
         this.setState({
             isShowNullValue: e.target.checked
         });
@@ -303,6 +377,16 @@ class PointChartPage extends Component {
         }else if(chartType == 'line'){
             type = 'bar';
         }
+        let pageParams = webtop.getLocalStorageItem('pointChartPage');
+        if(pageParams){
+            pageParams = webtop.jsonParse(pageParams);
+            pageParams.chartType = type;
+        }else{
+            pageParams = {
+                chartType: type
+            };
+        }
+        webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
         this.setState({
             chartType: type
         });
@@ -345,6 +429,16 @@ class PointChartPage extends Component {
 
     getPointsChartListRequest(options){
         pointApi.listPointsChart(options).then(({request,body}) => {
+            let pageParams = webtop.getLocalStorageItem('pointChartPage');
+            if(pageParams){
+                pageParams = webtop.jsonParse(pageParams);
+                pageParams.pointChartList = body.reports;
+            }else{
+                pageParams = {
+                    pointChartList: body.reports
+                };
+            }
+            webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
             this.setState({
                 pointChartList: body.reports
             });
@@ -354,14 +448,32 @@ class PointChartPage extends Component {
     }
 
     getPointsChartDataRequest(reportId){
+        let pointIds = null;
         pointApi.getReport(reportId).then(({request,body}) => {
             if(body.report.detail){
                 let components = body.report.detail.components;
-                let pointIds = this.getPointIds(components);
+                pointIds = this.getPointIds(components);
+                let pageParams = webtop.getLocalStorageItem('pointChartPage');
+                if(pageParams){
+                    pageParams = webtop.jsonParse(pageParams);
+                    pageParams.current = reportId;
+                    pageParams.pointIds = pointIds;
+                }else{
+                    pageParams = {
+                        pointIds: pointIds,
+                        current: reportId
+                    };
+                }
+                webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
                 this.setState({
                     components: body.report.detail.components,
                     pointIds: pointIds
                 });
+            }
+        }).then(() => {
+            if(pointIds){
+                const {sampleSetData} = this.state;
+                this.getMetricSetDataRequest(sampleSetData,pointIds);
             }
         }).catch(err => {
             this.props.setError(err);
