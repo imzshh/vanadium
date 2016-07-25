@@ -6,7 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Card,Tree,Icon} from 'antd';
 
-import MiddleNav from '../components/MiddleNav';
+import PartMiddleNav from '../components/PartMiddleNav';
 import PartsTree from '../components/PartsTree';
 
 class PartPage extends Component {
@@ -40,7 +40,7 @@ class PartPage extends Component {
         }
         return(
             <div>
-                <MiddleNav current={current} shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
+                <PartMiddleNav current={current} shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
                            onRegionIdChange={this.changeRegionIdInLocationUrl.bind(this)} context={this.context.router} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
                 {partsTreeHtml}
             </div>
