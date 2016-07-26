@@ -30,7 +30,7 @@ class TopNav extends Component {
             shopSwitchHtml = <div className="v-launch-shop">
                         <ShopSwitch shopId={shopId}></ShopSwitch>
                     </div>;
-            topMenuHtml = <div className='v-menu'>
+            topMenuHtml = <div className='v-menu v-nav-no-border-bottom'>
                         <TopMenu data={data} current={current} context={context}></TopMenu>
                     </div>;
         }

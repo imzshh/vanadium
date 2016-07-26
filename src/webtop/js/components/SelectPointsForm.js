@@ -22,7 +22,7 @@ class SelectPointsForm extends Component {
 
     render() {
         let {lang,pointsVisible} = this.props;
-        let {featureValue,selectedRows} = this.state;
+        let {featureValue,selectedRows,regionId} = this.state;
         let dataSource = [],pageSize = 15,features = [],regions = [];
         let model = this.getModel(this.props);
         if(model){
@@ -30,7 +30,7 @@ class SelectPointsForm extends Component {
             regions = model.get('regions');
         }
         if(features){
-            dataSource = this.handlerGetPoint(this.state.regionId);
+            dataSource = this.handlerGetPoint(features,regions,regionId);
         }
         if(featureValue){
             let data = [];
@@ -54,7 +54,7 @@ class SelectPointsForm extends Component {
             selectedRowKeys: selectedRows,
             onChange:(selectedRowKeys, selectedRows) => {
                 this.setState({
-                    selectedRows:selectedRows
+                    selectedRows:selectedRowKeys
                 });
             }
         };
@@ -69,22 +69,29 @@ class SelectPointsForm extends Component {
                         <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion} onChange={this.handlerSelectRegion.bind(this)}>{loopRegions(regions)}</Select>
                     </li>
                     <li>
-                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handeChangeValue.bind(this)}/>
+                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handleChangeValue.bind(this)}/>
                     </li>
                 </ul>
-                <Table rowSelection={rowSelection} onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}
-                       bodyStyle={{height: 400}} columns={columns} dataSource={dataSource}/>
+                <div className='v-table-no-border-bottom'>
+                    <Table rowSelection={rowSelection} onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}
+                           bodyStyle={{height: 400}} columns={columns} dataSource={dataSource}/>
+                </div>
             </Modal>
         )
     }
 
     componentWillReceiveProps(nextProps) {
+        if(nextProps.partId == this.props.partId){
+            return;
+        }
         const {partId,models} = nextProps;
         if(partId && !isNaN(parseInt(partId))){
             const model = models.getById(partId);
-            const features = model.get('features');
-            if (!features) {
-                this.props.getModelDetailRequest({modelId:partId});
+            if(model){
+                const features = model.get('features');
+                if (!features) {
+                    this.props.getModelDetailRequest({modelId:partId});
+                }
             }
         }
     }
@@ -112,7 +119,7 @@ class SelectPointsForm extends Component {
         });
     }
 
-    handeChangeValue(e){
+    handleChangeValue(e){
         this.setState({
             featureValue:e.target.value
         });
@@ -130,8 +137,7 @@ class SelectPointsForm extends Component {
         });
     }
 
-    handlerGetPoint(regionId){
-        let {features,regions} = this.props;
+    handlerGetPoint(features,regions,regionId){
         let dataSource = [];
         if(regionId){
             if (regions) {

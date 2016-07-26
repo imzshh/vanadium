@@ -27,7 +27,7 @@ class RegionManagementModal extends Component {
     }
 
     render(){
-        let {lang,features,regions} = this.props;
+        let {lang,features,regions,partId} = this.props;
         let {points,regionsCurrent,pointsVisible} = this.state;
         let {regionList,pointList,regionName} = this.handlerGetRegionsAndPoints(regionsCurrent);
         if(points){
@@ -87,7 +87,7 @@ class RegionManagementModal extends Component {
                                 <Col span='4'>
                                     <Row>
                                         <Button style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
-                                        <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleDisplayModal.bind(this)} features={features} regions={regions} onSelectPoints={this.handleSelectedPoints.bind(this)}/>
+                                        <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleDisplayModal.bind(this)} partId={partId} onSelectPoints={this.handleSelectedPoints.bind(this)}/>
                                     </Row>
                                     <Row style={{marginTop:'1em'}}>
                                         <Button style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
