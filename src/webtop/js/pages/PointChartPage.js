@@ -184,7 +184,7 @@ class PointChartPage extends Component {
     }
 
     componentWillUpdate(nextProps,nextState){
-        const {reportId} = nextProps.params;
+        const {reportId,partId} = nextProps.params;
         const {autoTurnPage,turnPageTimeInterval} = nextState;
         if(reportId != this.props.params.reportId){
             if(reportId && !isNaN(parseInt(reportId))){
@@ -193,6 +193,13 @@ class PointChartPage extends Component {
                     this.turnPageByAuto(autoTurnPage,turnPageTimeInterval);
                 }
             }
+        }
+        if(partId != this.props.params.partId){
+            this.getPointsChartList(partId);
+            this.setState({
+                components: [],
+                pointIds: null
+            });
         }
     }
 

@@ -160,6 +160,8 @@ class PartPage extends Component {
             if(pointId && isNaN(parseInt(pointId))){
                 path = 'points/' + pointId;
             }
+        }else if(path.indexOf('pointChart') !== -1){
+            path = 'pointChart';
         }
         return path;
     }
