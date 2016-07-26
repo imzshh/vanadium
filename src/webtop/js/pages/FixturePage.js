@@ -3,7 +3,6 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
 import {Card,Tree,Icon} from 'antd';
 
 import FixtureNav from '../components/FixtureNav';
