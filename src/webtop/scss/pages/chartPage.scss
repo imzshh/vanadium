@@ -151,3 +151,12 @@
 .v-padding-left-right-ten {
   padding: 0 10px;
 }
+
+.v-activity-ul {
+  width: 100%;
+  li{
+    display: inline-block;
+    padding-left: 10px;
+    margin: 5px 0;
+  }
+}

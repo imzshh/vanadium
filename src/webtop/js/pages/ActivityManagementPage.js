@@ -19,14 +19,15 @@ class ActivityManagementPage extends Component {
             comparisonVisible: false,
             activities: [],
             activity: {},
-            visible: false,
+            activityFormVisible: false,
+            formType: 'add',
             tableHeight: null
         };
     }
 
     render(){
         let {lang} = this.props;
-        let {activities,activity,visible,comparisonVisible,tableHeight} = this.state;
+        let {activities,activity,activityFormVisible,comparisonVisible,tableHeight,formType} = this.state;
         let height = 500;
         if(tableHeight){
             height = tableHeight;
@@ -63,10 +64,11 @@ class ActivityManagementPage extends Component {
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
 
                     <ComparisonOfActivityModal partId={partId} regionId={regionId} activity={activity} visible={comparisonVisible} onIsShowModal={this.handleIsShowComparisonOfActivityModal.bind(this)}></ComparisonOfActivityModal>
-                    <Modal title={formTitle} visible={visible} footer={[]}
-                           onCancel={this.handleCancel.bind(this)}>
+                    <Modal title={formTitle} visible={activityFormVisible} footer={[]}
+                           onCancel={this.handleCancelActivityFormModal.bind(this)}>
                         <div className='v-form-container-sm'>
-                            <ActivityManagementForm activity={activity} partId={this.props.params.partId} onDisplay={this.handleCancelModal.bind(this)} onListActivity={this.handleListActivities.bind(this)}/>
+                            <ActivityManagementForm activity={activity} formType={formType} partId={this.props.params.partId} onDisplay={this.handleCancelModal.bind(this)}
+                                                    onListActivity={this.handleListActivities.bind(this)}/>
                         </div>
                     </Modal>
                 </div>
@@ -133,21 +135,22 @@ class ActivityManagementPage extends Component {
         });
     }
 
-    handleCancel(){
+    handleCancelActivityFormModal(){
         this.setState({
-            visible: false
+            activityFormVisible: false
         });
     }
 
     handleCancelModal(visible){
         this.setState({
-            visible: visible
+            activityFormVisible: visible
         });
     }
 
     handleAddClick(){
         this.setState({
-            visible: true,
+            formType: 'add',
+            activityFormVisible: true,
             activity: {}
         });
     }
@@ -156,7 +159,8 @@ class ActivityManagementPage extends Component {
         let {activity} = this.state;
         if(activity.key){
             this.setState({
-                visible: true
+                formType: 'edit',
+                activityFormVisible: true
             });
         }
     }
@@ -169,7 +173,7 @@ class ActivityManagementPage extends Component {
                 title: lang.confirmDeleteActivity,
                 onOk: () => {
                     deleteActivity(activity.key).then(({response,body}) => {
-                        message.success(lang.editSuccessfully);
+                        message.success(lang.deletedSuccessfully);
                         this.setState({
                             activity: {}
                         });
