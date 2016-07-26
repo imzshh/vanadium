@@ -10,7 +10,12 @@ class CanvasGlineChart extends Component {
 
     render(){
         const {style} = this.props;
-        return <canvas ref="container" id='canvas' style={style}></canvas>
+        let canvasStyle = {
+            position: 'absolute',
+            left: style.left,
+            top: style.top
+        };
+        return <canvas ref="container" id='canvas' style={canvasStyle} width={style.width} height={style.height}></canvas>
     }
 
     componentDidMount(){

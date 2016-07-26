@@ -62,7 +62,6 @@ import SystemSettingPage from './pages/SystemSettingPage';
 import TendencyPage from './pages/TendencyPage';
 import TendencyReportPage from './pages/TendencyReportPage';
 import UserManagementPage from './pages/UserManagementPage';
-import CanvasPage from './pages/CanvasPage';
 
 import WebtopApp from './containers/WebtopApp';
 import AdministrationContainer from './containers/AdministrationContainer';
@@ -74,7 +73,6 @@ class Root extends Component {
         return (
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
-                    <Route path="/canvas" component={CanvasPage}/>
                     <Route path="/shops/:shopId" component={WebtopApp}>
                         <Route path="editPassword" component={EditPasswordPage}/>
                         <Route path="parts(/:partId)(/regions/:regionId)" component={PartPage}>
