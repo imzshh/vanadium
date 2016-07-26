@@ -110,7 +110,7 @@ class Root extends Component {
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
                             </Route>
                         </Route>
-                        <Route path='fixture' component={FixturePage}>
+                        <Route path='fixture(/:fixtureId)' component={FixturePage}>
                             <Route path="calibration" component={CalibrationPage}/>
                             <Route path="adjustment" component={AdjustmentPage}/>
                             <Route path="relevantPoints" component={RelevantPointsPage}/>

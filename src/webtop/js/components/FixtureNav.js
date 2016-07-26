@@ -14,15 +14,15 @@ import * as fixtureApi from '../apis/fixtureApi';
 function getNavData(url,lang){
     return [{
         id: 'calibration',
-        url: url + 'calibration',
+        url: url + '/calibration',
         name: lang.calibrationRecord
     },{
         id: 'adjustment',
-        url: url + 'adjustment',
+        url: url + '/adjustment',
         name: lang.adjustmentRecord
     },{
         id: 'relevantPoints',
-        url: url + 'relevantPoints',
+        url: url + '/relevantPoints',
         name: lang.relevantPoints
     }];
 }
@@ -30,14 +30,12 @@ function getNavData(url,lang){
 class FixtureNav extends Component {
 
     render() {
-        const {lang,context,urlParams,routes,fixtures,onLineIdChange} = this.props;
-        console.log('fixtures',fixtures);
+        const {lang,context,urlParams,routes} = this.props;
         let current = 'calibrations';
-        if(routes && routes.length == 2){
-
+        if(routes && routes[2]){
+            current = routes[2].path;
         }
-        const {shopId} = urlParams;
-        let url = `/shops/${shopId}/fixture/`;
+        let url = this.getFixtureUrl();
         let data = getNavData(url,lang);
         return (
             <div className='v-middle-nav'>
@@ -45,7 +43,7 @@ class FixtureNav extends Component {
                     <Icon type='bars'></Icon>
                 </div>
                 <div className='v-middle-part'>
-                    <LinesSwitch urlParams={urlParams} onLineIdChange={onLineIdChange}></LinesSwitch>
+                    <LinesSwitch urlParams={urlParams} context={context} routes={routes}></LinesSwitch>
                 </div>
                 <div className='v-middle-menu'>
                     <TopMenu data={data} current={current} context={context}></TopMenu>
@@ -54,19 +52,26 @@ class FixtureNav extends Component {
         )
     }
 
-    componentDidMount(){
-        this.props.listFixturesRequest();
+    getFixtureUrl(){
+        const {urlParams} = this.props;
+        const {shopId,fixtureId} = urlParams;
+        let url = '';
+        if(shopId && !isNaN(parseInt(shopId))){
+            url = `/shops/${shopId}/fixture`;
+            if(fixtureId && !isNaN(parseInt(fixtureId))){
+                url = url + `/${fixtureId}`;
+            }
+        }
+        return url;
     }
 }
 
 export default reduxUtility.connectComponent({
     component: FixtureNav,
     stateProps: [
-        'lang',
-        'fixtures'
+        'lang'
     ],
     actionProps: [
-        'setError',
-        'listFixturesRequest'
+        'setError'
     ]
 });

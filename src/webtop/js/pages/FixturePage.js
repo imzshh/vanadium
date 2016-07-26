@@ -11,20 +11,16 @@ import FixtureNav from '../components/FixtureNav';
 class FixturePage extends Component {
 
     render(){
-        const {lang,params,routes} = this.props;
-        console.log('routes',routes);
+        const {params,routes} = this.props;
         return (
-            <div className=''>
-                <FixtureNav urlParams={params} context={this.context} routes={routes} onLineIdChange={this.handleLineIdChange.bind(this)}/>
+            <div className='v-fixture-page'>
+                <FixtureNav urlParams={params} context={this.context} routes={routes}/>
+                {this.props.children}
             </div>
         )
     }
 
     componentDidMount(){
-
-    }
-
-    handleLineIdChange(){
 
     }
 }

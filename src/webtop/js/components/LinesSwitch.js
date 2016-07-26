@@ -10,9 +10,6 @@ class LinesSwitch extends Component {
 
     constructor(props){
         super(props);
-        this.state = {
-            modelId: ''
-        };
         this.lineIdNodes = [];
     }
 
@@ -49,38 +46,35 @@ class LinesSwitch extends Component {
         }
     }
 
-    componentDidUpdate(nextProps){
-        const {fixtureId} = nextProps.urlParams;
-        if(!fixtureId || isNaN(parseInt(fixtureId))){
-            if(this.lineIdNodes.length){
-                if(nextProps.onLineIdChange){
-                    nextProps.onLineIdChange(this.lineIdNodes[0]);
-                }
-            }
-        }
-    }
 
     settingDefalutValue(nodes,fixtureId){
         let station = [];
-        if(fixtureId){
-            nodes.forEach(node => {
-                let modelNodes = node.children;
-                if(modelNodes && modelNodes.length){
-                    modelNodes.forEach(model => {
-                        let lineNodes = model.children;
-                        if(lineNodes && lineNodes.length){
-                            lineNodes.forEach(line => {
-                                if(line.value == ('line-' + fixtureId)){
-                                    station.push(node.value);
-                                    station.push(model.value);
+        nodes.forEach(line => {
+            let productStationNodes = line.children;
+            if(productStationNodes && productStationNodes.length){
+                productStationNodes.forEach(productStation => {
+                    let fixtureNodes = productStation.children;
+                    if(fixtureNodes && fixtureNodes.length){
+                        fixtureNodes.forEach((fixture,index) => {
+                            if(fixtureId && fixture.value == ('fixture-' + fixtureId)){
+                                station.push(line.value);
+                                station.push(productStation.value);
+                                station.push(fixture.value);
+                            }else{
+                                if(index == 0){
+                                    console.log('fixture.value',fixture.value);
                                     station.push(line.value);
+                                    station.push(productStation.value);
+                                    station.push(fixture.value);
+                                    let fixtureValue = (fixture.value).split('-');
+                                    this.handleFixtureIdChangePush(fixtureValue[1]);
                                 }
-                            });
-                        }
-                    });
-                }
-            });
-        }
+                            }
+                        });
+                    }
+                });
+            }
+        });
         return station;
     }
 
@@ -92,9 +86,6 @@ class LinesSwitch extends Component {
         array.forEach(item => {
             const subGroups = item.get('subGroups');
             let type = item.get('type');
-            if(type != 'line'){
-                return;
-            }
             let obj = {
                 label: item.get('code'),
                 value: type + '-' + item.get('id')
@@ -117,12 +108,26 @@ class LinesSwitch extends Component {
         if(value){
             value.forEach(item => {
                 let values = item.split('-');
-                if(values[0] == 'line'){
-                    if(this.props.onLineIdChange){
-                        this.props.onLineIdChange(values[1]);
-                    }
+                if(values[0] == 'fixture'){
+                    this.handleFixtureIdChangePush(values[1]);
                 }
             });
+        }
+    }
+
+    handleFixtureIdChangePush(nextFixtureId){
+        const {urlParams,routes,context} = this.props;
+        const {fixtureId,shopId} = urlParams;
+        if(fixtureId != nextFixtureId){
+            if(shopId && !isNaN(parseInt(shopId))){
+                let url = `/shops/${shopId}/fixture/${nextFixtureId}`;
+                if(routes && routes[2]){
+                    url = url + `/${routes[2].path}`;
+                }else{
+                    url = url + `/calibration`;
+                }
+                context.router.push(url);
+            }
         }
     }
 }
