@@ -16,8 +16,10 @@ import configureStore from './store/configureStore';
 
 // Page的引用，按照字母顺序排序
 import ActivityManagementPage from './pages/ActivityManagementPage';
+import AdjustmentPage from './pages/AdjustmentPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
 import AlarmSettingPage from './pages/AlarmSettingPage';
+import CalibrationPage from './pages/CalibrationPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
 import ControlChartPage from './pages/ControlChartPage';
@@ -35,6 +37,7 @@ import DataDetailsPage from './pages/DataDetailsPage';
 import DataExportingPage from './pages/DataExportingPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
+import FixturePage from './pages/FixturePage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
@@ -47,8 +50,9 @@ import PartPage from './pages/PartPage';
 import PointsFeaturesPage from './pages/PointsFeaturesPage';
 import PointsPage from './pages/PointsPage';
 import ProductQualityPage from './pages/ProductQualityPage';
-import QualificationRatePage from './pages/QualificationRatePage'
-import QualificationRateReportPage from './pages/QualificationRateReportPage'
+import QualificationRatePage from './pages/QualificationRatePage';
+import QualificationRateReportPage from './pages/QualificationRateReportPage';
+import RelevantPointsPage from './pages/RelevantPointsPage';
 import SampleManagementPage from './pages/SampleManagementPage';
 import SamplesPage from './pages/SamplesPage';
 import SampleRecordingPage from './pages/SampleRecordingPage';
@@ -105,6 +109,11 @@ class Root extends Component {
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
                             </Route>
+                        </Route>
+                        <Route path='fixture' component={FixturePage}>
+                            <Route path="calibration" component={CalibrationPage}/>
+                            <Route path="adjustment" component={AdjustmentPage}/>
+                            <Route path="relevantPoints" component={RelevantPointsPage}/>
                         </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
