@@ -392,6 +392,7 @@ export default {
     timeSelect: '选择时间:',
     timeScope:'时间范围',
     title:'标题',
+    spec: '公差',
     trendLowerLimit: 'Trend下限',
     trendUpperLimit: 'Trend上限',
     uploadFile: '上传文件',

@@ -21,8 +21,16 @@ class PointsSelect extends Component {
                 options.push(<Option key={item.key} value={item.key}>{item.name}</Option>);
             });
         }
+        let selectHtml = <Select allowClear={true} showSearch optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }}
+                                 onChange={this.handleSelectChange.bind(this)}>{options}</Select>;
+        if(value){
+            selectHtml = <Select allowClear={true} showSearch value={value} optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }}
+                                 onChange={this.handleSelectChange.bind(this)}>{options}</Select>;
+        }
         return (
-            <Select allowClear={true} showSearch value={value} optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }} onChange={this.handleSelectChange.bind(this)}>{options}</Select>
+            <div style={{display: 'inline'}}>
+                {selectHtml}
+            </div>
         )
     }
 

@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2016/5/23.
  */
 import React, {Component, PropTypes} from 'react';
+import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,message,Modal,Table} from 'antd';
 import {listActivities,deleteActivity} from '../apis/activityManagementApi';
@@ -18,13 +19,18 @@ class ActivityManagementPage extends Component {
             comparisonVisible: false,
             activities: [],
             activity: {},
-            visible: false
+            visible: false,
+            tableHeight: null
         };
     }
 
     render(){
         let {lang} = this.props;
-        let {activities,activity,visible,comparisonVisible} = this.state;
+        let {activities,activity,visible,comparisonVisible,tableHeight} = this.state;
+        let height = 500;
+        if(tableHeight){
+            height = tableHeight;
+        }
         const {partId,regionId} = this.props.params;
         let formTitle = lang.addActivity;
         if(activity.key){
@@ -49,8 +55,8 @@ class ActivityManagementPage extends Component {
         }];
 
         return (
-            <div className="v-chart-container">
-                <div className="v-toolbar">
+            <div className="v-chart-container" ref='container'>
+                <div className="v-toolbar v-toolbar-left-top">
                     <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
@@ -64,7 +70,8 @@ class ActivityManagementPage extends Component {
                         </div>
                     </Modal>
                 </div>
-                <Table size='small' pagination={false} rowClassName={this.settingRowStyle.bind(this)} columns={columns} dataSource={activities} onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
+                <Table size='small' pagination={false} rowClassName={this.settingRowStyle.bind(this)} columns={columns} dataSource={activities} bodyStyle={{height:height}}
+                       onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
             </div>
         )
     }
@@ -73,9 +80,30 @@ class ActivityManagementPage extends Component {
         let modelId = this.props.params.partId;
         this.handleListActivities(modelId);
         this.props.getModelDetailRequest({modelId});
+
+    }
+
+    componentDidMount(){
+        let myDiv = ReactDOM.findDOMNode(this.refs.container);
+        let divHeight = myDiv.offsetHeight;
+        this.setState({
+            tableHeight: divHeight - 50
+        });
     }
 
     componentWillReceiveProps(nextProps){
+        let myDiv = ReactDOM.findDOMNode(this.refs.content);
+        const {tableHeight} = this.state;
+        if(myDiv){
+            let countFlag = 1;
+            window.addEventListener('resize', () => {
+                if(tableHeight != myDiv.offsetHeight && countFlag == 1) {
+                    this.setState({
+                        tableHeight: myDiv.offsetHeight - 50
+                    });
+                }
+            });
+        }
         let oldModelId = this.props.params.partId;
         let newModelId = nextProps.params.partId;
         if(oldModelId != newModelId){

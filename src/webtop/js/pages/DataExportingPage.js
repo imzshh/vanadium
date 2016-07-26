@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2016/5/9.
  */
 import React, {Component, PropTypes} from 'react';
+import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Button,Row,Col,Card,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
@@ -23,17 +24,21 @@ class DataExportingPage extends Component {
             },
             samples: [],
             points: [],
-            dimensionId: '',
+            dimensionId: null,
             sampleVisible: false,
-            measuredValues: []
+            measuredValues: [],
+            tableHeight: null
         }
     }
 
     render(){
         let {lang} = this.props;
         const {partId,regionId} = this.props.params;
-        let {samples,points,measuredValues,sampleFormData,dimensionId} = this.state;
-
+        let {samples,points,measuredValues,sampleFormData,dimensionId,tableHeight} = this.state;
+        let height = 700;
+        if(tableHeight){
+            height = tableHeight;
+        }
         let columns = [];
         if(samples&&samples.length){
             columns = [{
@@ -46,7 +51,7 @@ class DataExportingPage extends Component {
                 let obj = {
                     title:item.code,
                     key:item.id,
-                    dataIndex:item.id,
+                    dataIndex:'samples_'+ item.id,
                     width: 100
                 };
                 columns.push(obj);
@@ -60,16 +65,19 @@ class DataExportingPage extends Component {
                 }
                 measuredValues.forEach(item => {
                     if(menu.key == item.pointId){
-                        menu[item.sampleId] = '';
+                        menu['samples_' + item.sampleId] = '';
                         if(item.deviation){
-                            menu[item.sampleId] = item.deviation
+                            menu['samples_' + item.sampleId] = item.deviation
                         }
                     }
                 });
             });
         }
 
-        let dataSource = points;
+        let dataSource = [];
+        if(samples && samples.length){
+            dataSource = points;
+        }
 
         if(dimensionId){
             let array = [];
@@ -80,10 +88,9 @@ class DataExportingPage extends Component {
                 }
             });
         }
-
-        const pagination = {
-            total: dataSource.length,
-            pageSize: 50
+        let pagination = {
+            pageSize: 50,
+            total: dataSource.length
         };
 
         return (
@@ -92,7 +99,7 @@ class DataExportingPage extends Component {
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card>
                         {lang.monitoring}：
-                        <PointsSelect partId={partId} regionId={regionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
+                        <PointsSelect partId={partId} regionId={regionId} value={dimensionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
                     </Card>
                     <div className='v-btn'>
                         <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
@@ -103,8 +110,8 @@ class DataExportingPage extends Component {
                         <Button>{lang.export}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart-content'>
-                    <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={{height:700}}  pagination={pagination} size='middle' columns={columns}/>
+                <div className='v-right-chart-content' ref='content'>
+                    <Table columns={columns} dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={{height:height}}  pagination={pagination}></Table>
                 </div>
             </div>
         )
@@ -121,7 +128,27 @@ class DataExportingPage extends Component {
     }
 
     componentDidMount(){
+        let myDiv = ReactDOM.findDOMNode(this.refs.content);
+        let divHeight = myDiv.offsetHeight;
+        this.setState({
+            tableHeight: divHeight - 120
+        });
         this.getDataExportingData(this.props);
+    }
+
+    componentWillReceiveProps(nextProps) {
+        let myDiv = ReactDOM.findDOMNode(this.refs.content);
+        const {tableHeight} = this.state;
+        if(myDiv){
+            let countFlag = 1;
+            window.addEventListener('resize', () => {
+                if(tableHeight != myDiv.offsetHeight && countFlag == 1){
+                    this.setState({
+                        tableHeight: myDiv.offsetHeight - 120
+                    });
+                }
+            });
+        }
     }
 
     componentWillUpdate(nextProps,nextState){

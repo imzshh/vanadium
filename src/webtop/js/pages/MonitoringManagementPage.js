@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2016/5/4.
  */
 import React, {Component, PropTypes} from 'react';
+import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message,Input,Modal} from 'antd';
 import {deleteMonitoring} from '../apis/monitoringManagementApi';
@@ -28,12 +29,13 @@ class MonitoringManagementPage extends Component {
             deviceVisible:false,
             DeletedMonitoringVisible:false,
             feature: {},
+            tableHeight: null,
             devices: []
         }
     }
     render(){
         let {lang} = this.props;
-        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue} = this.state;
+        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue,tableHeight} = this.state;
         const {partId,regionId} = this.props.params;
         let pId = '',rId = '';
         if(partId && !isNaN(parseInt(partId))){
@@ -50,8 +52,8 @@ class MonitoringManagementPage extends Component {
             regions = model.get('regions');
         }
         return (
-            <div className='v-chart-container'>
-                <div className="v-toolbar">
+            <div className='v-chart-container' ref='container'>
+                <div className="v-toolbar v-toolbar-left-top">
                     <Button type="primary" onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
                     <Button onClick={this.handlerEditFeatureClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
@@ -68,7 +70,10 @@ class MonitoringManagementPage extends Component {
                     <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} features={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
                     <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onDisplay={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
                 </div>
-                <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId} features={features} regions={regions}/>
+                <div className='v-padding-left-right-ten'>
+                    <MonitoringManagementTable queryValue={queryValue} height={tableHeight} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId}
+                                               features={features} regions={regions}/>
+                </div>
             </div>
         )
     }
@@ -81,6 +86,28 @@ class MonitoringManagementPage extends Component {
             if (!features) {
                 this.props.getModelDetailRequest({modelId:partId});
             }
+        }
+    }
+
+    componentDidMount(){
+        let myDiv = ReactDOM.findDOMNode(this.refs.container);
+        this.setState({
+            tableHeight: myDiv.offsetHeight - 135
+        });
+    }
+
+    componentWillReceiveProps(nextProps) {
+        let myDiv = ReactDOM.findDOMNode(this.refs.container);
+        const {tableHeight} = this.state;
+        if(myDiv){
+            let countFlag = 1;
+            window.addEventListener('resize', () => {
+                if(tableHeight != myDiv.offsetHeight && countFlag == 1){
+                    this.setState({
+                        tableHeight: myDiv.offsetHeight - 135
+                    });
+                }
+            });
         }
     }
 
