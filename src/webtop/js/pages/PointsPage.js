@@ -10,8 +10,16 @@ import FeatureTree from '../components/FeatureTree'
 
 class PointsPage extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            isUrlChange: false
+        }
+    }
+
     render(){
         const {lang,routes} = this.props;
+        const {isUrlChange} = this.state;
         const {regionId,pointId,partId} = this.props.params;
         let selectedKey = 'tendency',current = '';
         let url = this.getPointsUrl();
@@ -32,7 +40,7 @@ class PointsPage extends Component {
                     <div className='v-position-title'>
                         {lang.pointMessage}
                     </div>
-                    <FeatureTree lang={lang} current={current}
+                    <FeatureTree lang={lang} current={current} isUrlChange={isUrlChange}
                                  regionId={regionId} pointId={pointId}
                                  model={model} partId={partId}
                                  onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}>
@@ -51,6 +59,13 @@ class PointsPage extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
+        let isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId;
+        if(isUpdate){
+             this.setState({
+                 isUrlChange: true
+             });
+        }
         const {partId} = nextProps.params;
         const {models} = nextProps;
         if(partId && !isNaN(parseInt(partId))){

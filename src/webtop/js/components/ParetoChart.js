@@ -12,6 +12,9 @@ class ParetoChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
+        window.addEventListener('resize', function () {
+            myChart.resize();
+        });
         const {paretoData, paretoSetting, chartType, lang,animation} =this.props;
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
         if (paretoData) {

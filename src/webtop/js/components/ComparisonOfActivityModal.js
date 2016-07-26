@@ -185,7 +185,7 @@ class ComparisonOfActivityModal extends Component {
             <Modal footer={[]} onCancel={this.handleCancelModal.bind(this)} visible={visible} width={800}>
                 <ul className='v-show-ul'>
                     <li>{lang.samplesCount}:</li>
-                    <li><InputNumber value={samples} style={{margin:'0 3px'}} onChang={this.handleSamplesChange.bind(this)}></InputNumber></li>
+                    <li><InputNumber value={samples} style={{margin:'0 3px'}} onChange={this.handleSamplesChange.bind(this)}></InputNumber></li>
                     <li><Button type='primary' onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button></li>
                 </ul>
                 <Card>
@@ -199,15 +199,16 @@ class ComparisonOfActivityModal extends Component {
     }
 
     componentWillUpdate(nextProps,nextState){
-        if(nextState.dimensionId != this.state.dimensionId){
-            this.getDimensionMetricSetData(nextState.dimensionId);
-        }
         const {activity,partId,regionId} = this.props;
         let isUpdateTable = nextProps.activity != activity ||
             nextProps.partId != partId ||
+            nextState.samples != this.state.samples ||
             nextProps.regionId != regionId;
         if(isUpdateTable){
             this.getPointsData(nextProps);
+        }
+        if(nextState.dimensionId != this.state.dimensionId || isUpdateTable){
+            this.getDimensionMetricSetData(nextState);
         }
     }
 
@@ -272,12 +273,12 @@ class ComparisonOfActivityModal extends Component {
         });
     }
 
-    getDimensionMetricSetData(dimensionId){
+    getDimensionMetricSetData(nowState){
+        const {activity} = this.props;
+        const {samples,dimensionId} = nowState;
         if(!dimensionId){
             return;
         }
-        const {activity} = this.props;
-        const {samples} = this.state;
         let options = {
             activityId: activity.id,
             dimensionId: dimensionId,
@@ -319,9 +320,9 @@ class ComparisonOfActivityModal extends Component {
         return dataSource;
     }
 
-    handleSamplesChange(e){
+    handleSamplesChange(value){
         this.setState({
-            samples: e.target.value
+            samples: value
         });
     }
 

@@ -43,6 +43,9 @@ class SixSigmaChart extends Component {
             return;
         }
         let myChart =  echarts.init(this.refs.sixSigma);
+        window.addEventListener('resize', function () {
+            myChart.resize();
+        });
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null;
         data.forEach((menu,index) => {
             legend.push(menu.name);

@@ -20,6 +20,9 @@ class CpPpReportChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
+        window.addEventListener('resize', function () {
+            myChart.resize();
+        });
         const {reportChartData, reportIndexes, displayType,animation} =this.props;
         let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [],yMinValue = null,yMaxValue = null, barName;
         if (reportIndexes == 0) {
