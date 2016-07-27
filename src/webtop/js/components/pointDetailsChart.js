@@ -15,7 +15,7 @@ class PointDetailsChart extends Component {
         let cpLower = 1,cpUpper = 1.33,ppLower = 1,ppUpper = 1.33,ppkLower = 1,ppkUpper = 1.33,sixSigmaLower = 2,sixSigmaUpper = 3,
             cpkLower = 1,cpkUpper = 1.33;
         let pointName = '',specLower = '',specUpper = '',average = '',cp = '',cpk = '',pp = '',ppk = '',sixSigma = '',range = '',percentageInSpec = '';
-        let ulChildren = [],ulChildrenValue = [];
+        let ulChildren = [],ulChildrenValue = [],topHtml = '';
         if(data){
             const {dimensions} = data;
             dimensions.forEach(dimension => {
@@ -37,6 +37,11 @@ class PointDetailsChart extends Component {
                             specUpper = tolerance.value;
                         }
                     });
+                    topHtml = <ul className='v-pointchart-top-ul'>
+                        <li>{specLower}</li>
+                        <li>AV:{average}</li>
+                        <li>{specUpper}</li>
+                    </ul>;
                     if(settings){
                         settings.forEach(setting => {
                             if(setting.value){
@@ -131,11 +136,7 @@ class PointDetailsChart extends Component {
         }
 
         return <div style={style}>
-            <ul className='v-pointchart-top-ul'>
-                <li>{specLower}</li>
-                <li>AV:{average}</li>
-                <li>{specUpper}</li>
-            </ul>
+            {topHtml}
             <div ref="container" style={{height:117,width:180}}></div>
             <div className='v-pointchart-middle-div'>
                 <Dropdown overlay={menu} trigger={['click']}><a>{pointName}</a></Dropdown>
