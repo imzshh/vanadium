@@ -63,9 +63,9 @@ class PartsTree extends Component {
                 return;
             }
             let key = type + '_' + item.get('id');
-            let option = <TreeNode key={key} title={item.get('code')}></TreeNode>
+            let option = <TreeNode key={key} title={item.get('code')}></TreeNode>;
             if(subGroups){
-                option = <TreeNode key={key} title={item.get('code')}>{this.getShopsChildrens(subGroups)}</TreeNode>
+                option = <TreeNode key={key} title={item.get('code')}>{this.getShopsChildrens(subGroups)}</TreeNode>;
             }
             list.push(option);
         });
