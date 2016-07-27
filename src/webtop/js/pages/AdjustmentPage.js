@@ -65,8 +65,7 @@ class AdjustmentPage extends Component {
             width: 100
         },{
             title: lang.code,
-            dataIndex: 'nextCycleCode',
-            width: 100
+            dataIndex: 'nextCycleCode'
         }];
         return (
             <div className='v-page-content'>
