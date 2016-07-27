@@ -10,7 +10,10 @@ class PartsTree extends Component {
 
     render(){
         const {groups,shopId,partId,regionId} = this.props;
-        let selectedKey = 'part_' + partId;
+        let selectedKey = '';
+        if(partId && !isNaN(parseInt(partId))){
+            selectedKey = 'part_' + partId;
+        }
         if(regionId && !isNaN(parseInt(regionId))){
             selectedKey = 'region_' + regionId;
         }
