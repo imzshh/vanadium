@@ -10,3 +10,14 @@
     line-height: 60px;
   }
 }
+
+.v-select-point-content-ul {
+  width: 100%;
+  li{
+    display: block;
+    height: 100%;
+    width: 50%;
+    padding-left: 10px;
+    overflow: auto;
+  }
+}
