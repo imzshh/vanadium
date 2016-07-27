@@ -11,8 +11,8 @@ import TopMenu from '../components/TopMenu';
 
 function getNavData(url,lang){
     return [{
-        id: 'pointsChart',
-        url: url + 'pointsChart',
+        id: 'pointChart',
+        url: url + 'pointChart',
         name: lang.monitoringPointsChart
     },{
         id: 'details',
@@ -33,7 +33,7 @@ function getNavData(url,lang){
     }];
 }
 
-class MiddleNav extends Component {
+class PartMiddleNav extends Component {
 
     render() {
         const {lang,shopId,onPartIdChange,partId,onRegionIdChange,regionId,current,context,showPartsCascader} = this.props;
@@ -74,7 +74,7 @@ class MiddleNav extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: MiddleNav,
+    component: PartMiddleNav,
     stateProps: [
         'lang'
     ],

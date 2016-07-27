@@ -1,0 +1,101 @@
+.v-pointchart-left-nav {
+  float: left;
+  height: 100%;
+  width: 221px;
+  box-sizing: border-box;
+  border-right: 1px solid #cccccc;
+  overflow: auto;
+}
+
+.v-pointchart-right-content {
+  position: absolute;
+  left: 222px;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.v-pointchart-content-top-tool {
+  position: absolute;
+  padding: 10px;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 60px;
+}
+
+.v-pointchart-content-chart {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: auto;
+}
+
+.v-pointchart-canvas {
+  position: absolute;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 1276px;
+  height: 887px;
+}
+
+.v-pointchart-top-ul {
+  height: 20px;
+  width: 180px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+  li:nth-child(1){
+    display: inline-block;
+    text-align: center;
+    height: 20px;
+    line-height: 20px;
+    width: 50px;
+  }
+  li:nth-child(2){
+    display: inline-block;
+    text-align: center;
+    height: 20px;
+    line-height: 20px;
+    width: 78px;
+    border-left: 1px solid rgba(0, 0, 0, 0.2);
+    border-right: 1px solid rgba(0, 0, 0, 0.2);
+  }
+  li:nth-child(3){
+    display: inline-block;
+    text-align: center;
+    height: 20px;
+    line-height: 20px;
+    width: 50px;
+  }
+}
+
+.v-pointchart-middle-div {
+  text-align: center;
+  height: 20px;
+  line-height: 20px;
+  width: 180px;
+  border-top: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.v-pointchart-bottom-ul {
+  height: 40px;
+  width: 180px;
+  border-top: 1px solid rgba(0, 0, 0, 0.2);
+  li {
+    display: inline-block;
+    text-align: center;
+    height: 20px;
+    line-height: 20px;
+    width: 45px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    border-right: 1px solid rgba(0, 0, 0, 0.2);
+    &:nth-child(4){
+      width: 44px;
+    }
+    &:nth-child(8){
+      width: 44px;
+    }
+  }
+}
