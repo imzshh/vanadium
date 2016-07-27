@@ -38,7 +38,7 @@ class FixtureNav extends Component {
         let url = this.getFixtureUrl();
         let data = getNavData(url,lang);
         return (
-            <div className='v-middle-nav'>
+            <div className='v-two-level-menu'>
                 <div className='v-middle-logo'>
                     <Icon type='bars'></Icon>
                 </div>

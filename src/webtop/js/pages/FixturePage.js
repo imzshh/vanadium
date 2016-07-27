@@ -12,7 +12,7 @@ class FixturePage extends Component {
     render(){
         const {params,routes} = this.props;
         return (
-            <div className='v-fixture-page'>
+            <div>
                 <FixtureNav urlParams={params} context={this.context} routes={routes}/>
                 {this.props.children}
             </div>

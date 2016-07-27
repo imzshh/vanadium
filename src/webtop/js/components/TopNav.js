@@ -35,7 +35,7 @@ class TopNav extends Component {
                     </div>;
         }
         return (
-            <div className="v-top-nav">
+            <div className="v-one-level-menu">
                 <div className="v-logo"><Link to="/launchpad">iDAS</Link></div>
                 {shopSwitchHtml}
                 {topMenuHtml}

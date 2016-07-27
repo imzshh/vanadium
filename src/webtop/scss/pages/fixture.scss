@@ -1,22 +1,27 @@
-.v-fixture-page {
-  position: absolute;
-  top: 64px;
+.v-fixture-content-left {
+  position: fixed;
+  top: 120px;
   left: 0;
-  right: 0;
   bottom: 0;
+  width: 300px;
+  overflow: auto;
+  border-right: 1px solid #cccccc;
 }
 
-.v-navMenu-li-border {
-  border-bottom: none !important;
-  li {
-    border-bottom: none !important;
-  }
-}
-
-.v-fixture-children-page {
+.v-fixture-content-right {
   position: absolute;
-  top: 64px;
-  left: 0;
+  top: 180px;
+  left: 300px;
   right: 0;
   bottom: 0;
+  overflow: auto;
+}
+
+.v-fixture-tools {
+  position: fixed;
+  padding: 10px;
+  top: 120px;
+  left: 300px;
+  right: 0;
+  height: 50px;
 }

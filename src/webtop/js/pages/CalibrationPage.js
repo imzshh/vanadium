@@ -19,13 +19,14 @@ class CalibrationPage extends Component {
             dataSource: [],
             modalVisible: false,
             formModalType: 'add',
-            modalData: null
+            modalData: null,
+            CalibrationFormModal: create()(CalibrationFormModal)
         }
     }
 
     render(){
         const {lang} = this.props;
-        const {dataSource,modalVisible,formModalType,modalData} = this.state;
+        const {dataSource,modalVisible,formModalType,modalData,CalibrationFormModal} = this.state;
         let columns = [{
             title: lang.calibrationTime,
             dataIndex: 'time',
@@ -44,14 +45,21 @@ class CalibrationPage extends Component {
             width: 80
         }];
         return (
-            <div className='v-fixture-children-page'>
-                <Button onClick={this.handleShowAddCalibrationModal.bind(this)}>{lang.addCalibration}</Button>
-                <Button onClick={this.handleShowEditCalibrationModal.bind(this)}>{lang.menuItemEdit}</Button>
-                <Button onClick={this.handleDeleteSelectedCalibration.bind(this)}>{lang.delete}</Button>
-                <Table columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
-                       rowClassName={this.settingRowStyle.bind(this)}></Table>
-                <CalibrationFormModal visible={modalVisible} formType={formModalType} data={modalData} onIsShowModal={this.handleCancelCalibrationFormModal.bind(this)}
-                                      onSave={this.handleSaveCalibrationFormData.bind(this)}></CalibrationFormModal>
+            <div className='v-page-content'>
+                <div className='v-fixture-content-left'></div>
+                <div className='v-fixture-tools'>
+                    <div className='v-toolbar'>
+                        <Button onClick={this.handleShowAddCalibrationModal.bind(this)}>{lang.addCalibration}</Button>
+                        <Button onClick={this.handleShowEditCalibrationModal.bind(this)}>{lang.menuItemEdit}</Button>
+                        <Button onClick={this.handleDeleteSelectedCalibration.bind(this)}>{lang.delete}</Button>
+                    </div>
+                </div>
+                <div className='v-fixture-content-right'>
+                    <Table columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
+                           rowClassName={this.settingRowStyle.bind(this)}></Table>
+                    <CalibrationFormModal visible={modalVisible} formType={formModalType} data={modalData} onIsShowModal={this.handleCancelCalibrationFormModal.bind(this)}
+                                          onSave={this.handleSaveCalibrationFormData.bind(this)}></CalibrationFormModal>
+                </div>
             </div>
         )
     }
@@ -64,7 +72,8 @@ class CalibrationPage extends Component {
     handleShowAddCalibrationModal(){
         this.setState({
             modalVisible: true,
-            formModalType: 'add'
+            formModalType: 'add',
+            CalibrationFormModal: create()(CalibrationFormModal)
         });
     }
 
@@ -74,7 +83,8 @@ class CalibrationPage extends Component {
         if(modalData){
             this.setState({
                 modalVisible: true,
-                formModalType: 'edit'
+                formModalType: 'edit',
+                CalibrationFormModal: create()(CalibrationFormModal)
             });
         }else{
             message.error(lang.noSelectedCalibration);
@@ -172,15 +182,18 @@ class CalibrationPage extends Component {
         if(fixtureId && !isNaN(parseInt(fixtureId))){
             const {modalData} = this.state;
             let options = {
-                id: modalData.id,
-                fixtureId: fixtureId,
-                operatorName: data.operatorName,
-                calibratedX: data.calibratedX,
-                calibratedY: data.calibratedY,
-                calibratedZ: data.calibratedZ,
-                operatedAt: this.formatTime(data.operatedAt)
+                fixtureCalibrationId: modalData.id,
+                calibration: {
+                    id: modalData.id,
+                    fixtureId: fixtureId,
+                    operatorName: data.operatorName,
+                    calibratedX: data.calibratedX,
+                    calibratedY: data.calibratedY,
+                    calibratedZ: data.calibratedZ,
+                    operatedAt: this.formatTime(data.operatedAt)
+                }
             };
-            calibrationApi.addCalibration({calibration: options}).then(({request,body}) => {
+            calibrationApi.editCalibration(options).then(({request,body}) => {
                 message.success(lang.editSuccessfully);
             }).then(() => {
                 this.getCalibrationDetailsOfFixture(fixtureId);

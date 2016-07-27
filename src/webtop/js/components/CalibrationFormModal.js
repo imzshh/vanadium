@@ -72,7 +72,6 @@ class CalibrationFormModal extends Component {
     }
 }
 
-CalibrationFormModal = Form.create()(CalibrationFormModal);
 export default reduxUtility.connectComponent({
     component: CalibrationFormModal,
     stateProps: [
