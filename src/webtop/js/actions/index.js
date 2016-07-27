@@ -13,6 +13,7 @@ exportModule(require('./cpPpReportActions'));
 exportModule(require('./departmentsActions'));
 exportModule(require('./devicesActions'));
 exportModule(require('./errorActions'));
+exportModule(require('./fixtureActions'));
 exportModule(require('./groupActions'));
 exportModule(require('./importingFeedsActions'));
 exportModule(require('./modelActions'));

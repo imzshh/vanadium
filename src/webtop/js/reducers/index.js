@@ -18,6 +18,9 @@ export const error = reducerUtility.createReducer(null, errorHandlers);
 import featureHandlers from './featureHandlers';
 export const features = reducerUtility.createDataTableReducer(featureHandlers);
 
+import fixtureHandlers from './fixtureHandlers';
+export const fixtures = reducerUtility.createDataTableReducer(fixtureHandlers);
+
 import groupHandlers from './groupHandlers';
 export const groups = reducerUtility.createDataTableReducer(groupHandlers);
 
