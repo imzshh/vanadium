@@ -10,7 +10,7 @@ export function getAdjustmentDetails(fixtureId) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    calibrations: []
+                    adjustments: []
                 }
             });
         });

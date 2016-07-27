@@ -52,6 +52,7 @@ class PartsTree extends Component {
     }
 
     getShopsChildrens(array){
+        const {noShowLevel,onlyPart} = this.props;
         if(!array){
             return [];
         }
@@ -59,13 +60,20 @@ class PartsTree extends Component {
         array.forEach(item => {
             const subGroups = item.get('subGroups');
             let type = item.get('type');
+            let disabled = false;
+            if(onlyPart && type != 'part'){
+                disabled = true;
+            }
             if(type == 'line'){
                 return;
             }
+            if(noShowLevel == type){
+                return;
+            }
             let key = type + '_' + item.get('id');
-            let option = <TreeNode key={key} title={item.get('code')}></TreeNode>;
+            let option = <TreeNode key={key} title={item.get('code')} disabled={disabled}></TreeNode>;
             if(subGroups){
-                option = <TreeNode key={key} title={item.get('code')}>{this.getShopsChildrens(subGroups)}</TreeNode>;
+                option = <TreeNode key={key} title={item.get('code')} disabled={disabled}>{this.getShopsChildrens(subGroups)}</TreeNode>;
             }
             list.push(option);
         });

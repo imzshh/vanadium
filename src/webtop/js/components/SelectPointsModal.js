@@ -18,12 +18,13 @@ class SelectPointsModal extends Component {
             selectedRows:[],
             Visible:false,
             regionId:'',
+            partId: null,
             featureValue: ''
         }
     }
 
     render() {
-        let {lang,visible} = this.props;
+        let {lang,visible,shopId} = this.props;
         let {featureValue,selectedRows} = this.state;
         let dataSource = [],pageSize = 15,features = [],regions = [];
         let model = this.getModel(this.props);
@@ -37,7 +38,7 @@ class SelectPointsModal extends Component {
         if(featureValue){
             let data = [];
             dataSource.forEach(item => {
-                let name = (item.name).toUpperCase()
+                let name = (item.name).toUpperCase();
                 if(name.indexOf(featureValue.toUpperCase()) != -1){
                     data.push(item);
                 }
@@ -75,22 +76,24 @@ class SelectPointsModal extends Component {
                         <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handeChangeValue.bind(this)}/>
                     </li>
                 </ul>
-                <ul className='v-select-point-content-ul'>
-                    <li>
-                        <PartsTree shopId={} onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
-                    </li>
-                    <li>
+
+                <div className='v-select-point-content-div'>
+                    <div className='v-left-part-tree'>
+                        <PartsTree shopId={shopId} noShowLevel='region' onlyPart={true} onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
+                    </div>
+                    <div className='v-right-point-table'>
                         <Table rowSelection={rowSelection} onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}}
-                               scroll={{ y: 240 }} bodyStyle={{height: 400}} columns={columns} dataSource={dataSource}/>
-                    </li>
-                </ul>
+                               scroll={{ y: 240 }} bodyStyle={{height: 350}} columns={columns} dataSource={dataSource}/>
+                    </div>
+                </div>
             </Modal>
         )
     }
 
-    componentWillReceiveProps(nextProps) {
-        const {partId,models} = nextProps;
-        if(partId && !isNaN(parseInt(partId))){
+    componentWillUpdate(nextProps,nextState){
+        const {partId} = nextState;
+        if(partId != this.state.partId && partId){
+            const {models} = nextProps;
             const model = models.getById(partId);
             const features = model.get('features');
             if (!features) {
