@@ -52,7 +52,8 @@ import PointsPage from './pages/PointsPage';
 import ProductQualityPage from './pages/ProductQualityPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
-import RelevantPointsPage from './pages/RelevantPointsPage';
+import RelatedDimensionPage from './pages/RelatedDimensionPage';
+import RelatedPartPage from './pages/RelatedPartPage';
 import SampleManagementPage from './pages/SampleManagementPage';
 import SamplesPage from './pages/SamplesPage';
 import SampleRecordingPage from './pages/SampleRecordingPage';
@@ -113,7 +114,8 @@ class Root extends Component {
                         <Route path='fixture(/:fixtureId)' component={FixturePage}>
                             <Route path="calibration" component={CalibrationPage}/>
                             <Route path="adjustment" component={AdjustmentPage}/>
-                            <Route path="relevantPoints" component={RelevantPointsPage}/>
+                            <Route path="relatedDimension" component={RelatedDimensionPage}/>
+                            <Route path="relatedPart" component={RelatedPartPage}/>
                         </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>

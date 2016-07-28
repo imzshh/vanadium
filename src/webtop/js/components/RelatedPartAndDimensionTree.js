@@ -1,0 +1,103 @@
+/**
+ * Created by idas on 2016/7/28.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Row, Tree, Input} from 'antd';
+const TreeNode = Tree.TreeNode;
+
+class RelatedPartAndDimensionTree extends Component {
+
+    render(){
+        const {groups,shopId,partId,dimensionId} = this.props;
+        let selectedKey = '';
+        if(partId && !isNaN(parseInt(partId))){
+            selectedKey = 'part_' + partId;
+        }
+        if(dimensionId && !isNaN(parseInt(dimensionId))){
+            selectedKey = 'dimension_' + dimensionId;
+        }
+        let nodes = [];
+        const loop = (groups) => {
+            if (!groups || !groups.count()) {
+                return null;
+            }
+            groups.map(group => {
+                const subGroups = group.get('subGroups');
+                let type = group.get('type');
+                if(type == 'shop' && group.get('id') == shopId){
+                    nodes = this.getShopsChildrens(subGroups);
+                }
+                loop(subGroups);
+            });
+        };
+
+        loop(groups);
+        if(!nodes.length){
+            return null;
+        }
+
+        return (
+            <Tree defaultExpandAll onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
+                {nodes}
+            </Tree>
+        )
+    }
+
+    componentWillMount(){
+        const {groups, listGroupsRequest} = this.props;
+        if (!groups.count()) {
+            listGroupsRequest();
+        }
+    }
+
+    getShopsChildrens(array){
+        const {showDimension,data} = this.props;
+        if(!array || !data){
+            return [];
+        }
+        const {parts,dimensions} = data;
+        let list = [];
+        array.forEach(item => {
+            const subGroups = item.get('subGroups');
+            let type = item.get('type');
+            if(type == 'line' || type == 'region'){
+                return;
+            }
+            let key = type + '_' + item.get('id');
+            let option = <TreeNode key={key} title={item.get('code')} ></TreeNode>;
+            if(subGroups && type != 'part'){
+                option = <TreeNode key={key} title={item.get('code')}>{this.getShopsChildrens(subGroups)}</TreeNode>;
+            }
+            if(showDimension && dimensions && type == 'part'){
+                let dimensionsTree = [];
+                dimensions.forEach(dimension => {
+                    if(dimension.modelId == item.get('id')){
+                        let dimensionNode = <TreeNode key={'dimension_' + dimension.id} title={dimension.name}></TreeNode>;
+                        dimensionsTree.push(dimensionNode);
+                    }
+                });
+                option = <TreeNode key={key} title={item.get('code')}>{dimensionsTree}</TreeNode>;
+            }
+            list.push(option);
+        });
+        return list;
+    }
+
+    handleSelectedTreeNode(key){
+        if(this.props.onSelect){
+            this.props.onSelect(key);
+        }
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: RelatedPartAndDimensionTree,
+    stateProps: [
+        'groups',
+        'lang'
+    ],
+    actionProps: [
+        'listGroupsRequest'
+    ]
+});

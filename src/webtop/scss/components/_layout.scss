@@ -9,6 +9,8 @@
   background-color: rgba(11, 11, 11, 0.08);
 
   .v-logo {
+    position: relative;
+    z-index: 999;
     float: left;
     display: inline-block;
     padding: 0 10px;
@@ -25,6 +27,8 @@
   }
 
   .v-launch-shop {
+    position: relative;
+    z-index: 999;
     float: left;
     padding: 0 10px;
     font-size: 16px;
@@ -34,6 +38,7 @@
 
   .v-menu {
     position: relative;
+    z-index: 1;
     top: 0;
     left: 0;
     bottom: 0;
@@ -59,6 +64,7 @@
 
   .v-account-nav-list {
     position: absolute;
+    z-index: 99;
     top: 0;
     right: 0;
     bottom: 0;
@@ -91,6 +97,7 @@
 
   .v-middle-logo {
     position: relative;
+    z-index: 999;
     float: left;
     font-size: 16px;
     padding: 0 20px;
@@ -99,6 +106,7 @@
 
   .v-middle-part {
     position: relative;
+    z-index: 999;
     float: left;
     display: inline-block;
     line-height: 55px;
@@ -106,6 +114,7 @@
 
   .v-middle-menu {
     position: relative;
+    z-index: 1;
     top: 0;
     left: 0;
     width: 100%;
@@ -120,7 +129,7 @@
       bottom: 0;
       margin: auto;
       height: 55px;
-      width: 288px;
+      width: 384px;
       list-style: none;
       background: none;
       color: #666;

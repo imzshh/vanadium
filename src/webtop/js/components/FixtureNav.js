@@ -21,9 +21,13 @@ function getNavData(url,lang){
         url: url + '/adjustment',
         name: lang.adjustmentRecord
     },{
-        id: 'relevantPoints',
-        url: url + '/relevantPoints',
-        name: lang.relevantPoints
+        id: 'relatedDimension',
+        url: url + '/relatedDimension',
+        name: lang.relatedDimension
+    },{
+        id: 'relatedPart',
+        url: url + '/relatedPart',
+        name: lang.relatedPart
     }];
 }
 

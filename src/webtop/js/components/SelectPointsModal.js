@@ -17,7 +17,7 @@ class SelectPointsModal extends Component {
         this.state = {
             selectedRows:[],
             Visible:false,
-            regionId:'',
+            regionId:undefined,
             partId: null,
             featureValue: ''
         }
@@ -25,15 +25,15 @@ class SelectPointsModal extends Component {
 
     render() {
         let {lang,visible,shopId} = this.props;
-        let {featureValue,selectedRows} = this.state;
+        let {featureValue,selectedRows,regionId} = this.state;
         let dataSource = [],pageSize = 15,features = [],regions = [];
-        let model = this.getModel(this.props);
+        let model = this.getModel();
         if(model){
             features = model.get('features');
             regions = model.get('regions');
         }
         if(features){
-            dataSource = this.handlerGetPoint(this.state.regionId);
+            dataSource = this.handlerGetPoint(features,regions,regionId);
         }
         if(featureValue){
             let data = [];
@@ -53,14 +53,6 @@ class SelectPointsModal extends Component {
             title:lang.monitoringName,
             dataIndex:'name'
         }];
-        const rowSelection = {
-            selectedRowKeys: selectedRows,
-            onChange:(selectedRowKeys, selectedRows) => {
-                this.setState({
-                    selectedRows:selectedRows
-                });
-            }
-        };
         return(
             <Modal title={lang.pointSelect} visible={visible} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
@@ -69,7 +61,7 @@ class SelectPointsModal extends Component {
                         <Button style={{width:'100%'}} onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
                     </li>
                     <li>
-                        <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
+                        <Select value={regionId} allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
                                 onChange={this.handlerSelectRegion.bind(this)}>{loopRegions(regions)}</Select>
                     </li>
                     <li>
@@ -79,11 +71,11 @@ class SelectPointsModal extends Component {
 
                 <div className='v-select-point-content-div'>
                     <div className='v-left-part-tree'>
-                        <PartsTree shopId={shopId} noShowLevel='region' onlyPart={true} onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
+                        <PartsTree shopId={shopId} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
                     </div>
                     <div className='v-right-point-table'>
-                        <Table rowSelection={rowSelection} onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}}
-                               scroll={{ y: 240 }} bodyStyle={{height: 350}} columns={columns} dataSource={dataSource}/>
+                        <Table onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}}
+                               rowClassName={this.settingRowStyle.bind(this)} scroll={{ y: 240 }} bodyStyle={{height: 350}} columns={columns} dataSource={dataSource}/>
                     </div>
                 </div>
             </Modal>
@@ -102,30 +94,43 @@ class SelectPointsModal extends Component {
         }
     }
 
-    handleSelectedPartId(key){
-        console.log('part-key',key);
+    settingRowStyle(value){
+        const {dimensionId} = this.state;
+        let className = '';
+        if(dimensionId == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
     }
 
-    getModel(props) {
-        let modelId = props.partId;
+    handleSelectedPartId(key){
+        let part = key[0].split('_');
+        if(part[0] == 'part'){
+            this.setState({
+                partId: part[1],
+                regionId: undefined
+            });
+        }
+    }
+
+    getModel() {
+        let modelId = this.state.partId;
         if(!modelId || isNaN(parseInt(modelId))){
             return null;
         }
-        const {models} = props;
+        const {models} = this.props;;
         const model = models.getById(modelId);
         return model;
     }
 
     handleTableRowClick(data){
-        const {selectedRows} = this.state;
-        let keys = [].concat(selectedRows);
-        if(keys.indexOf(data.key) == -1){
-            keys.push(data.key);
-        }else{
-            keys.splice(keys.indexOf(data.key),1);
+        const {dimensionId} = this.state;
+        let key = data.key;
+        if(key == dimensionId){
+            key = '';
         }
         this.setState({
-            selectedRows: keys
+            dimensionId: key
         });
     }
 
@@ -137,7 +142,7 @@ class SelectPointsModal extends Component {
 
     handlerGetAllPoint(){
         this.setState({
-            regionId:''
+            regionId: undefined
         });
     }
 
@@ -147,8 +152,7 @@ class SelectPointsModal extends Component {
         });
     }
 
-    handlerGetPoint(regionId){
-        let {features,regions} = this.props;
+    handlerGetPoint(features,regions,regionId){
         let dataSource = [];
         if(regionId){
             if (regions) {
@@ -195,9 +199,9 @@ class SelectPointsModal extends Component {
     }
 
     handlerSelectPointsOk(){
-        let selectedRows = this.state.selectedRows;
+        let dimensionId = this.state.dimensionId;
         if(this.props.onSelectPoints){
-            this.props.onSelectPoints(selectedRows);
+            this.props.onSelectPoints(dimensionId);
         }
         if(this.props.onIsShowModal){
             this.props.onIsShowModal(false);

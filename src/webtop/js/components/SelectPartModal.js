@@ -9,20 +9,37 @@ import PartsTree from '../components/PartsTree';
 
 class SelectPartModal extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            partId: null
+        }
+    }
+
     render(){
         const {shopId,title,visible} = this.props;
 
         return (
-            <Modal title={title} visible={visible} onCancel={this.handleCancelModal.bind(this)} footer={[]}>
+            <Modal title={title} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
                 <PartsTree shopId={shopId} onlyPart={true} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
             </Modal>
         )
     }
 
     handleSelectedPartId(key){
+        let part = key.split('_');
+        if(part[0] == 'part'){
+            this.setState({
+                partId: part[1]
+            });
+        }
+    }
+
+    handleSureSelectedPart(){
         const {onSelected,onIsShowModal} = this.props;
+        const {partId} = this.state;
         if(onSelected){
-            onSelected(key);
+            onSelected(partId);
         }
         if(onIsShowModal){
             onIsShowModal(false);
