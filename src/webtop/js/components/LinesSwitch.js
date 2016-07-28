@@ -62,7 +62,6 @@ class LinesSwitch extends Component {
                                 station.push(fixture.value);
                             }else{
                                 if(index == 0){
-                                    console.log('fixture.value',fixture.value);
                                     station.push(line.value);
                                     station.push(productStation.value);
                                     station.push(fixture.value);

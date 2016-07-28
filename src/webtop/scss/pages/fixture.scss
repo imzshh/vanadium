@@ -26,20 +26,15 @@
   height: 50px;
 }
 
-.v-related-part-content {
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 500px;
-  overflow: auto;
-}
+.v-fixture-show-tree {
+  .v-fixture-content-left {
+    left: 221px;
+  }
+  .v-fixture-content-right {
+    left: 521px;
+  }
 
-.v-related-dimension-content {
-  position: absolute;
-  top: 0;
-  left: 500px;
-  bottom: 0;
-  right: 0;
-  overflow: auto;
+  .v-fixture-tools {
+    left: 521px;
+  }
 }

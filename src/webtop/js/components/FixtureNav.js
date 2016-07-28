@@ -34,21 +34,27 @@ function getNavData(url,lang){
 class FixtureNav extends Component {
 
     render() {
-        const {lang,context,urlParams,routes} = this.props;
+        const {lang,context,urlParams,routes,showFixtureCascader} = this.props;
         let current = 'calibrations';
         if(routes && routes[2]){
             current = routes[2].path;
         }
         let url = this.getFixtureUrl();
         let data = getNavData(url,lang);
-        return (
-            <div className='v-two-level-menu'>
-                <div className='v-middle-logo'>
+        let fixturesSwitchHtml = '';
+        if(!showFixtureCascader){
+            fixturesSwitchHtml =  <div>
+                <div className='v-middle-logo' onClick={this.handleClick.bind(this)}>
                     <Icon type='bars'></Icon>
                 </div>
                 <div className='v-middle-part'>
                     <LinesSwitch urlParams={urlParams} context={context} routes={routes}></LinesSwitch>
                 </div>
+            </div>;
+        }
+        return (
+            <div className='v-two-level-menu'>
+                {fixturesSwitchHtml}
                 <div className='v-middle-menu'>
                     <div className='v-fixture-middle-menu'>
                         <TopMenu data={data} current={current} context={context}></TopMenu>
@@ -69,6 +75,12 @@ class FixtureNav extends Component {
             }
         }
         return url;
+    }
+
+    handleClick(){
+        if(this.props.onShowFixturesTree){
+            this.props.onShowFixturesTree();
+        }
     }
 }
 
