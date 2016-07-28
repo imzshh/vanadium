@@ -38,9 +38,11 @@ class CorrelationPage extends Component {
         const data = getNavData(url,lang);
 
         return(
-            <div className="v-chart-page">
+            <div className="v-page-content">
                 <ThreeLevelNav data={data} routes={routes}></ThreeLevelNav>
-                {this.props.children}
+                <div className="v-chart-page">
+                    {this.props.children}
+                </div>
             </div>
         )
     }

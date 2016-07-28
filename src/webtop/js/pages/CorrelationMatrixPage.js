@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card,Radio,Checkbox,Input,message} from 'antd';
+import {Button,Card,Radio,Checkbox,Input,Spin,message} from 'antd';
 
 const RadioGroup = Radio.Group;
 
@@ -38,15 +38,25 @@ class CorrelationMatrixPage extends Component {
 
         const {lang} = this.props;
         const {data,metricSet,dimensionIds,tableData,chartType,searchValue,isShowEmpty} = this.state;
+        const msgStyle = {
+            fontSize: '14px',
+            textAlign: 'center',
+            marginTop: '40px',
+            color: '#999'
+        };
         if(!tableData){
-            return null;
+            return (
+                <div style={msgStyle}>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
         }
         let disabled = false;
         if(chartType == 'scatter'){
             disabled = true;
         }
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className='v-btn'>

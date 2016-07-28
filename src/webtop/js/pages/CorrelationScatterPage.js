@@ -37,7 +37,7 @@ class CorrelationScatterPage extends Component {
         const {regionId,partId} = this.props.params;
         const {data,metricSet,correlations,firstDimensionIds,secondDimensionIds} = this.state;
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card title={lang.firstPointSelect}>
