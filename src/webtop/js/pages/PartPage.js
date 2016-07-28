@@ -28,8 +28,8 @@ class PartPage extends Component {
         }
         let partsTreeHtml = <div>{this.props.children}</div>;
         if(isShowPartsTree){
-            partsTreeHtml = <div className='v-parts-page'>
-                <div className='v-parts-tree'>
+            partsTreeHtml = <div className='v-parts-page v-parts-page-catalog-panel-expanded'>
+                <div className='v-page-left-tree'>
                     <Icon type='cross' onClick={this.handleIconClick.bind(this)}></Icon>
                     <PartsTree shopId={shopId} partId={partId} regionId={regionId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
                 </div>

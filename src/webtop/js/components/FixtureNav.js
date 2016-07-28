@@ -50,7 +50,9 @@ class FixtureNav extends Component {
                     <LinesSwitch urlParams={urlParams} context={context} routes={routes}></LinesSwitch>
                 </div>
                 <div className='v-middle-menu'>
-                    <TopMenu data={data} current={current} context={context}></TopMenu>
+                    <div className='v-fixture-middle-menu'>
+                        <TopMenu data={data} current={current} context={context}></TopMenu>
+                    </div>
                 </div>
             </div>
         )

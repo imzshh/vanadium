@@ -87,7 +87,7 @@ class DataExportingPage extends Component {
         };
 
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card>

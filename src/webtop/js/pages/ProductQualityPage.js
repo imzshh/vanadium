@@ -32,7 +32,7 @@ class ProductQualityPage extends Component {
         const {data,dimensionIds} = this.state;
         let model = this.getModel();
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card>

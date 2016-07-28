@@ -57,7 +57,7 @@ class CpPpPage extends Component {
             showFormatter: showFormatter
         };
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form'>
                     <Card title={lang.reportTimeTypeSelect}>
                         <ReportTimeTypeForm lang={lang} data={period} onChange={this.handlePeriodChanged.bind(this)}/>

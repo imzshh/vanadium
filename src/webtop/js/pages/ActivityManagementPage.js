@@ -49,7 +49,7 @@ class ActivityManagementPage extends Component {
         }];
 
         return (
-            <div className="v-chart-container">
+            <div>
                 <div className="v-toolbar">
                     <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>

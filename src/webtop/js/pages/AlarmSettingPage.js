@@ -54,7 +54,7 @@ class AlarmSettingPage extends Component {
             alarmRule: 'hi啊是阿叔赛'
         }];
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form'>
 
                 </div>

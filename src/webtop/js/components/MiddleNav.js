@@ -61,10 +61,12 @@ class MiddleNav extends Component {
             </div>;
         }
         return (
-            <div className='v-middle-nav'>
+            <div className='v-two-level-menu'>
                 {partsSwitchHtml}
                 <div className='v-middle-menu'>
-                    <TopMenu data={data} current={current} context={context}></TopMenu>
+                    <div className='v-part-middle-menu'>
+                        <TopMenu data={data} current={current} context={context}></TopMenu>
+                    </div>
                 </div>
             </div>
         )

@@ -59,7 +59,7 @@ class QualificationRatePage extends Component {
         }
 
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form'>
                     <QueryTypeCard data={queryTypeData} onChange={this.getQueryTypeValue.bind(this)}></QueryTypeCard>
                     {cardHtml}
