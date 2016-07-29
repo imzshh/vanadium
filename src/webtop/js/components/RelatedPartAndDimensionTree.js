@@ -15,7 +15,7 @@ class RelatedPartAndDimensionTree extends Component {
             selectedKey = 'part_' + partId;
         }
         if(dimensionId && !isNaN(parseInt(dimensionId))){
-            selectedKey = 'dimension_' + dimensionId;
+            selectedKey = `dimension_${dimensionId}_part_${partId}`;
         }
         let nodes = [];
         const loop = (groups) => {
@@ -88,7 +88,8 @@ class RelatedPartAndDimensionTree extends Component {
                 let dimensionsTree = [];
                 dimensions.forEach(dimension => {
                     if(dimension.modelId == item.get('id')){
-                        let dimensionNode = <TreeNode key={'dimension_' + dimension.id} title={dimension.name}></TreeNode>;
+                        let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
+                        let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}></TreeNode>;
                         dimensionsTree.push(dimensionNode);
                     }
                 });

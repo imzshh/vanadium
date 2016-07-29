@@ -29,9 +29,9 @@ class RelatedPartPage extends Component {
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
-                        <Button onClick={this.handleShowSelectPartModal.bind(this)}>{lang.addRelatedPart}</Button>
-                        <Button onClick={this.handleDeleteSelectedRelatedPart.bind(this)}>{lang.cancelRelatedPart}</Button>
-                        <Button >{lang.view}</Button>
+                        <Button onClick={this.handleShowSelectPartModal.bind(this)}>{lang.addRelated}</Button>
+                        <Button onClick={this.handleDeleteSelectedRelatedPart.bind(this)}>{lang.cancelRelated}</Button>
+                        <Button onClick={this.handleViewPoints.bind(this)}>{lang.view}</Button>
                     </div>
                     <SelectPartModal shopId={shopId} title={lang.selectRelatedPart} visible={selectPartModalVisible}
                                      onIsShowModal={this.handleShowOrHideSelectPartModal.bind(this)} onSelected={this.handleGetSelectedPart.bind(this)}></SelectPartModal>
@@ -49,6 +49,20 @@ class RelatedPartPage extends Component {
         const {groups, listGroupsRequest} = this.props;
         if (!groups.count()) {
             listGroupsRequest();
+        }
+    }
+
+    handleViewPoints(){
+        const {relatedPartId} = this.state;
+        if(relatedPartId){
+            let {shopId} = this.props.params;
+            if(shopId && !isNaN(parseInt(shopId))){
+                let url = `/shops/${shopId}/parts/${relatedPartId}/points`;
+                this.context.router.push(url);
+            }
+        }else{
+            let {lang} = this.props;
+            message.error(lang.noSelectedRelatedPart);
         }
     }
 
@@ -148,6 +162,10 @@ class RelatedPartPage extends Component {
         }
     }
 }
+
+RelatedPartPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: RelatedPartPage,
