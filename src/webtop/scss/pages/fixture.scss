@@ -1,6 +1,6 @@
 .v-fixture-content-left {
   position: fixed;
-  top: 120px;
+  top: 105px;
   left: 0;
   bottom: 0;
   width: 300px;
@@ -10,7 +10,7 @@
 
 .v-fixture-content-right {
   position: absolute;
-  top: 180px;
+  top: 165px;
   left: 300px;
   right: 0;
   bottom: 0;
@@ -20,7 +20,7 @@
 .v-fixture-tools {
   position: fixed;
   padding: 10px;
-  top: 120px;
+  top: 105px;
   left: 300px;
   right: 0;
   height: 50px;
@@ -36,5 +36,18 @@
 
   .v-fixture-tools {
     left: 521px;
+  }
+}
+
+.v-hide-left-nav {
+  .v-fixture-content-right {
+    left: 0;
+  }
+  .v-fixture-content-left {
+    width: 0;
+    border-right: none;
+  }
+  .v-fixture-tools {
+    left: 0;
   }
 }

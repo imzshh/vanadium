@@ -27,7 +27,7 @@ class RelatedDimensionPage extends Component {
         const {shopId} = this.props.params;
         const {selectPointsModalVisible,relatedData,relatedDimensionId} = this.state;
         return (
-            <div className='v-page-content'>
+            <div className='v-page-content v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>

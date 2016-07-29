@@ -75,7 +75,7 @@ class AdjustmentPage extends Component {
             dataIndex: 'nextCycleCode'
         }];
         return (
-            <div className='v-page-content'>
+            <div className='v-page-content v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
