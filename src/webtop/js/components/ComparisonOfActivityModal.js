@@ -183,7 +183,7 @@ class ComparisonOfActivityModal extends Component {
 
         return (
             <Modal footer={[]} onCancel={this.handleCancelModal.bind(this)} visible={visible} width={800}>
-                <ul className='v-show-ul'>
+                <ul className='v-activity-ul'>
                     <li>{lang.samplesCount}:</li>
                     <li><InputNumber value={samples} style={{margin:'0 3px'}} onChange={this.handleSamplesChange.bind(this)}></InputNumber></li>
                     <li><Button type='primary' onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button></li>
@@ -199,12 +199,9 @@ class ComparisonOfActivityModal extends Component {
     }
 
     componentWillUpdate(nextProps,nextState){
-        const {activity,partId,regionId} = this.props;
-        let isUpdateTable = nextProps.activity != activity ||
-            nextProps.partId != partId ||
-            nextState.samples != this.state.samples ||
-            nextProps.regionId != regionId;
-        if(isUpdateTable){
+        let isUpdateTable = (nextProps.visible == true && nextProps.visible != this.props.visible) ||
+            nextState.samples != this.state.samples;
+        if(isUpdateTable ){
             this.getPointsData(nextProps);
         }
         if(nextState.dimensionId != this.state.dimensionId || isUpdateTable){
