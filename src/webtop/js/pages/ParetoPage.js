@@ -100,7 +100,7 @@ class ParetoPage extends Component {
                 </div>
                 <div className='v-right-chart-content'>
                     <Card title={lang.paretoChart}>
-                        <ParetoChart paretoData={this.state.paretoData} chartType={data.chartType}
+                        <ParetoChart paretoData={this.state.paretoData} chartType={data.chartType} isSpin={true}
                                      paretoSetting={paretoSetting} lang={lang} animation={false}
                                      orderByDesc={data.orderByDesc}></ParetoChart>
                     </Card>

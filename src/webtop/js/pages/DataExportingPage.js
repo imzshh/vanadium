@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Row,Col,Card,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
+import {Button,Row,Col,Spin,Card,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
 import {listQueryMeasuredValuesResult} from '../apis/dataExportingApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import PointsSelect from '../components/PointsSelect';
@@ -22,7 +22,7 @@ class DataExportingPage extends Component {
                 limit: 50
             },
             samples: [],
-            points: [],
+            points: null,
             dimensionId: '',
             sampleVisible: false,
             measuredValues: []
@@ -52,7 +52,7 @@ class DataExportingPage extends Component {
                 columns.push(obj);
             });
         }
-
+        let dataSource = [];
         if(points){
             points.forEach(menu => {
                 if(!menu.key){
@@ -67,24 +67,30 @@ class DataExportingPage extends Component {
                     }
                 });
             });
-        }
+            dataSource = points;
 
-        let dataSource = points;
-
-        if(dimensionId){
-            let array = [];
-            points.forEach(item => {
-                if(dimensionId == item.key){
-                    array.push(item);
-                    dataSource = array;
-                }
-            });
+            if(dimensionId){
+                let array = [];
+                points.forEach(item => {
+                    if(dimensionId == item.key){
+                        array.push(item);
+                        dataSource = array;
+                    }
+                });
+            }
         }
 
         const pagination = {
             total: dataSource.length,
             pageSize: 50
         };
+        let dataExportingTableHtml = <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={{height:700}}  pagination={pagination} size='middle'
+                        columns={columns}/>;
+        if(!points){
+            dataExportingTableHtml = <div className='v-init-loading'>
+                请稍后，数据正在加载中 <Spin />
+            </div>;
+        }
 
         return (
             <div>
@@ -104,7 +110,7 @@ class DataExportingPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart-content'>
-                    <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={{height:700}}  pagination={pagination} size='middle' columns={columns}/>
+                    {dataExportingTableHtml}
                 </div>
             </div>
         )

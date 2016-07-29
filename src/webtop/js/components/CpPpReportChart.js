@@ -2,11 +2,20 @@
  * Created by jianglei on 2016/4/6.
  */
 import React, {Component, PropTypes} from 'react';
-import echarts, {line, bar} from 'echarts'
+import echarts, {line, bar} from 'echarts';
+import {Spin} from 'antd';
 
 class CpPpReportChart extends Component {
 
     render() {
+        const {reportChartData} =this.props;
+        if(!reportChartData){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         let containerStyle = {
             height: 'calc(100vh - 350px)'
         };

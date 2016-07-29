@@ -3,9 +3,17 @@
  */
 import React, {Component, ProTypes} from  'react';
 import echarts, {line, bar} from 'echarts';
-import {message} from 'antd';
+import {Spin,message} from 'antd';
 class QualificationRateReportChart extends Component {
     render() {
+        const {qualificationRate} =this.props;
+        if(!qualificationRate){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         return <div ref="container" style={{height:600}}></div>
     }
 

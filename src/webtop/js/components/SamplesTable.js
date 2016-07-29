@@ -3,11 +3,18 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Table} from 'antd';
+import {Table,Spin} from 'antd';
 
 class SamplesTable extends Component {
     render(){
         let {lang,sampleList,pagination} = this.props;
+        if(!sampleList){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         let columns = [{
             title:lang.measuringTime,
             key:'measuringTime',

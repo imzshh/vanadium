@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
 import * as webtop from '../utilities/webtopUtility';
+import {Spin} from 'antd';
 
 Number.prototype.toPercent = function(){
     return (Math.round(this * 10000)/100).toFixed(2) + '%';
@@ -12,6 +13,14 @@ Number.prototype.toPercent = function(){
 class SixSigmaChart extends Component {
 
     render(){
+        const {data} = this.props;
+        if(!data){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         return <div ref="sixSigma" style={{height:600}}></div>
     }
 
