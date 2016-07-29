@@ -65,9 +65,24 @@ class RelatedPartAndDimensionTree extends Component {
                 return;
             }
             let key = type + '_' + item.get('id');
-            let option = <TreeNode key={key} title={item.get('code')} ></TreeNode>;
+            let isAddPartTreeNode = false;
+            if(type == 'part'){
+                parts.forEach(partItem => {
+                    if(partItem.id == item.get('id')){
+                        isAddPartTreeNode = true;
+                    }
+                });
+            }else{
+                isAddPartTreeNode = true;
+            }
+            let option = null;;
             if(subGroups && type != 'part'){
-                option = <TreeNode key={key} title={item.get('code')}>{this.getShopsChildrens(subGroups)}</TreeNode>;
+                let treeHtmlList = this.getShopsChildrens(subGroups);
+                if(treeHtmlList.length != 0){
+                    option = <TreeNode key={key} title={item.get('code')}>{treeHtmlList}</TreeNode>;
+                }
+            }else{
+                option = <TreeNode key={key} title={item.get('code')} ></TreeNode>;
             }
             if(showDimension && dimensions && type == 'part'){
                 let dimensionsTree = [];
@@ -79,7 +94,9 @@ class RelatedPartAndDimensionTree extends Component {
                 });
                 option = <TreeNode key={key} title={item.get('code')}>{dimensionsTree}</TreeNode>;
             }
-            list.push(option);
+            if(isAddPartTreeNode && option){
+                list.push(option);
+            }
         });
         return list;
     }
