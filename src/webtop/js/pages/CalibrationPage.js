@@ -87,7 +87,7 @@ class CalibrationPage extends Component {
                 CalibrationFormModal: create()(CalibrationFormModal)
             });
         }else{
-            message.error(lang.noSelectedCalibration);
+            message.error(lang.noSelectedCalibrationRecord);
         }
     }
 

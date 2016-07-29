@@ -110,7 +110,7 @@ class AdjustmentPage extends Component {
                 AdjustmentFormModal: create()(AdjustmentFormModal)
             });
         }else{
-            message.error(lang.noSelectedAdjustment);
+            message.error(lang.noSelectedAdjustmentRecord);
         }
     }
 
