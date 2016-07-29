@@ -12,13 +12,6 @@ class CorrelationMatrixChart extends Component {
 
     render() {
         const {lang,height,animation,data,chartType} = this.props;
-        if(!data){
-            return (
-                <div className='v-init-loading'>
-                    请稍后，数据正在加载中 <Spin />
-                </div>
-            )
-        }
         let title = lang.tendencyChart;
         let chartHtml = <CorrelationTrendChart data={data} animation={animation} height={height}></CorrelationTrendChart>;
         if(chartType == 'scatter'){

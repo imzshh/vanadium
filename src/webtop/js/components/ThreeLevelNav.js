@@ -27,7 +27,7 @@ class ThreeLevelNav extends Component {
     }
 
     componentWillMount(){
-        let {data,routes,context,url} = this.props;
+        let {data,routes,context} = this.props;
         let path = data[0].url;
         data.forEach(item => {
             if(routes[3] && (routes[3].path.indexOf(item.name) != -1)){

@@ -42,6 +42,13 @@ class CorrelationMatrixPage extends Component {
         if(chartType == 'scatter'){
             disabled = true;
         }
+        if(!tableData){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         return (
             <div>
                 <div className='v-left-form' >
@@ -67,7 +74,7 @@ class CorrelationMatrixPage extends Component {
                         <li><Input value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/></li>
                         <li><Button onClick={this.handleQueryPoint.bind(this)}>{lang.ok}</Button></li>
                     </ul>
-                    <PointsCorrelationTable lang={lang} selectedKeys={dimensionIds} tableData={tableData}
+                    <PointsCorrelationTable lang={lang} selectedKeys={dimensionIds} correlations={tableData.correlations} metricSet={tableData.metricSet}
                                             pageSize={50} onChange={this.getDimensionIds.bind(this)}></PointsCorrelationTable>
                 </div>
             </div>

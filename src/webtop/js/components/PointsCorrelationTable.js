@@ -7,8 +7,8 @@ import {Table,Spin} from 'antd';
 class PointsCorrelationTable extends Component {
 
     render (){
-        const {tableData,height,selectedKeys,pageSize} = this.props;
-        if(!tableData){
+        const {height,selectedKeys,pageSize,correlations,metricSet} = this.props;
+        if(!correlations || !metricSet){
             return (
                 <div className='v-init-loading'>
                     请稍后，数据正在加载中 <Spin />
@@ -51,11 +51,7 @@ class PointsCorrelationTable extends Component {
     }
 
     integrateData(){
-        const {lang,tableData} = this.props;
-        if(!tableData){
-            return [];
-        }
-        const {correlations,metricSet} = tableData;
+        const {lang,correlations,metricSet} = this.props;
         const {dimensions} = metricSet;
         let dataSource = [],columns = [{title: lang.pointName,dataIndex: 'name',width:100}];
         dimensions.forEach(dimension => {

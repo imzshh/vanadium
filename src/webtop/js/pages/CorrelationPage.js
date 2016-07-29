@@ -39,7 +39,7 @@ class CorrelationPage extends Component {
 
         return(
             <div className="v-page-content">
-                <ThreeLevelNav data={data} routes={routes}></ThreeLevelNav>
+                <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
                 <div className="v-chart-page">
                     {this.props.children}
                 </div>

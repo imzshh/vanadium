@@ -3,22 +3,14 @@
  */
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
-import {Spin} from 'antd';
 
 class CorrelationTrendChart extends Component {
 
     render() {
-        const {height,data} = this.props;
+        const {height} = this.props;
         let h = 600;
         if(height){
             h = height
-        }
-        if(!data){
-            return (
-                <div className='v-init-loading'>
-                    请稍后，数据正在加载中 <Spin />
-                </div>
-            )
         }
         return <div ref="container" style={{height:h}}></div>
     }
