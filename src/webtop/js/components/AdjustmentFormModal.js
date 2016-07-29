@@ -71,19 +71,19 @@ class AdjustmentFormModal extends Component {
 
     handleSubmitFormData(){
         const {onSave,onIsShowModal} = this.props;
-        if(onSave){
-            this.props.form.validateFields((errors, values) => {
-                if(values.operatedAt){
+        this.props.form.validateFields((errors, values) => {
+            if(values.operatedAt){
+                if(onSave){
                     onSave(values);
-                }else{
-                    const {lang} = this.props;
-                    message.error(lang.addAdjustmentTime);
                 }
-            });
-        }
-        if(onIsShowModal){
-            onIsShowModal(false);
-        }
+                if(onIsShowModal){
+                    onIsShowModal(false);
+                }
+            }else{
+                const {lang} = this.props;
+                message.error(lang.addAdjustmentTime);
+            }
+        });
     }
 
     handleCancelModal(){
