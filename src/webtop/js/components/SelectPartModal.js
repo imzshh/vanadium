@@ -18,16 +18,17 @@ class SelectPartModal extends Component {
 
     render(){
         const {shopId,title,visible} = this.props;
+        const {partId} = this.state;
 
         return (
             <Modal title={title} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
-                <PartsTree shopId={shopId} onlyPart={true} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
+                <PartsTree shopId={shopId} onlyPart={true} partId={partId} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
             </Modal>
         )
     }
 
     handleSelectedPartId(key){
-        let part = key.split('_');
+        let part = key[0].split('_');
         if(part[0] == 'part'){
             this.setState({
                 partId: part[1]

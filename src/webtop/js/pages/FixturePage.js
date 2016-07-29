@@ -62,7 +62,7 @@ class FixturePage extends Component {
 
     handleIconClick(){
         const {isShowFixturesTree} = this.state;
-        webtop.setLocalStorageItem('partPage_tree','' + !isShowFixturesTree);
+        webtop.setLocalStorageItem('fixturePage_tree','' + !isShowFixturesTree);
         this.setState({
             isShowFixturesTree: !isShowFixturesTree
         });
