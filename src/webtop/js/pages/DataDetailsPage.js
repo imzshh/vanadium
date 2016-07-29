@@ -64,7 +64,7 @@ class DataDetailsPage extends Component {
 
         return(
             <div className="v-page-content">
-                <ThreeLevelNav data={data} routes={routes}></ThreeLevelNav>
+                <ThreeLevelNav data={data} routes={routes} context={this.context} url={url}></ThreeLevelNav>
                 <div className="v-chart-page">
                     {this.props.children}
                 </div>
@@ -72,8 +72,8 @@ class DataDetailsPage extends Component {
         )
     }
 
-    componentWillMount(){
-        const {routes,lang} = this.props;
+    componentWillReceiveProps(nextProps){
+        const {routes,lang} = nextProps;
         if(!routes[3]){
             let url = this.getUrl();
             const data = getNavData(url,lang);

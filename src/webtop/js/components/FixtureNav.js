@@ -64,6 +64,15 @@ class FixtureNav extends Component {
         )
     }
 
+    componentWillReceiveProps(nextProps){
+        const {routes,lang} = nextProps;
+        if(!routes[2]){
+            let url = this.getFixtureUrl();
+            let data = getNavData(url,lang);
+            this.context.router.push(data[0].url);
+        }
+    }
+
     getFixtureUrl(){
         const {urlParams} = this.props;
         const {shopId,fixtureId} = urlParams;
