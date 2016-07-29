@@ -38,19 +38,6 @@ class CorrelationMatrixPage extends Component {
 
         const {lang} = this.props;
         const {data,metricSet,dimensionIds,tableData,chartType,searchValue,isShowEmpty} = this.state;
-        const msgStyle = {
-            fontSize: '14px',
-            textAlign: 'center',
-            marginTop: '40px',
-            color: '#999'
-        };
-        if(!tableData){
-            return (
-                <div style={msgStyle}>
-                    请稍后，数据正在加载中 <Spin />
-                </div>
-            )
-        }
         let disabled = false;
         if(chartType == 'scatter'){
             disabled = true;
@@ -80,7 +67,7 @@ class CorrelationMatrixPage extends Component {
                         <li><Input value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/></li>
                         <li><Button onClick={this.handleQueryPoint.bind(this)}>{lang.ok}</Button></li>
                     </ul>
-                    <PointsCorrelationTable lang={lang} selectedKeys={dimensionIds} correlations={tableData.correlations} metricSet={tableData.metricSet}
+                    <PointsCorrelationTable lang={lang} selectedKeys={dimensionIds} tableData={tableData}
                                             pageSize={50} onChange={this.getDimensionIds.bind(this)}></PointsCorrelationTable>
                 </div>
             </div>

@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Table,Modal,Form,message} from 'antd';
+import {Button,Table,Modal,Form,Spin,message} from 'antd';
 
 const confirm = Modal.confirm;
 const create = Form.create;
@@ -27,6 +27,13 @@ class CalibrationPage extends Component {
     render(){
         const {lang} = this.props;
         const {dataSource,modalVisible,formModalType,modalData,CalibrationFormModal} = this.state;
+        if(!dataSource){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         let columns = [{
             title: lang.calibrationTime,
             dataIndex: 'time',
