@@ -13,20 +13,20 @@ import * as fixtureApi from '../apis/fixtureApi';
 
 function getNavData(url,lang){
     return [{
-        id: 'calibration',
-        url: url + '/calibration',
+        id: 'calibrations',
+        url: url + '/calibrations',
         name: lang.calibrationRecord
     },{
-        id: 'adjustment',
-        url: url + '/adjustment',
+        id: 'adjustments',
+        url: url + '/adjustments',
         name: lang.adjustmentRecord
     },{
-        id: 'relatedDimension',
-        url: url + '/relatedDimension',
+        id: 'relatedDimensions',
+        url: url + '/relatedDimensions',
         name: lang.relatedDimension
     },{
-        id: 'relatedPart',
-        url: url + '/relatedPart',
+        id: 'relatedParts',
+        url: url + '/relatedParts',
         name: lang.relatedPart
     }];
 }
@@ -64,13 +64,17 @@ class FixtureNav extends Component {
         )
     }
 
-    componentWillReceiveProps(nextProps){
-        const {routes,lang} = nextProps;
-        if(!routes[2]){
-            let url = this.getFixtureUrl();
-            let data = getNavData(url,lang);
-            this.context.router.push(data[0].url);
-        }
+    componentWillMount(){
+        let {lang,routes,context} = this.props;
+        let url = this.getFixtureUrl();
+        let data = getNavData(url,lang);
+        let path = data[0].url;
+        data.forEach(item => {
+            if(routes[2] && (routes[2].path.indexOf(item.id) != -1)){
+                path = item.url;
+            }
+        });
+        context.router.push(path);
     }
 
     getFixtureUrl(){
@@ -78,7 +82,7 @@ class FixtureNav extends Component {
         const {shopId,fixtureId} = urlParams;
         let url = '';
         if(shopId && !isNaN(parseInt(shopId))){
-            url = `/shops/${shopId}/fixture`;
+            url = `/shops/${shopId}/fixtures`;
             if(fixtureId && !isNaN(parseInt(fixtureId))){
                 url = url + `/${fixtureId}`;
             }

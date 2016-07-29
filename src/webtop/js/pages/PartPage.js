@@ -40,7 +40,7 @@ class PartPage extends Component {
         }
         return(
             <div>
-                <MiddleNav current={current} shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
+                <MiddleNav routes={routes} current={current} shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
                            onRegionIdChange={this.changeRegionIdInLocationUrl.bind(this)} context={this.context.router} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
                 {partsTreeHtml}
             </div>
@@ -57,11 +57,11 @@ class PartPage extends Component {
         this.setState({
             isShowPartsTree: isShow
         });
-        const {shopId,partId} = this.props.params;
-        if(!partId){
-            let url = `/shops/${shopId}/parts/overView`;
-            this.context.router.push(url);
-        }
+        // const {shopId,partId} = this.props.params;
+        // if(!partId){
+        //     let url = `/shops/${shopId}/parts`;
+        //     this.context.router.push(url);
+        // }
     }
 
     handleIconClick(){
@@ -118,7 +118,9 @@ class PartPage extends Component {
         let url = `/shops/${shopId}/parts/${id}`;
         if(routes){
             if(routes.length == 2){
-                url = url + '/' + partId;
+                if(partId && isNaN(parseInt(partId))){
+                    url = url + '/' + partId;
+                }
             }else if(routes.length == 3){
                 let path = this.getThirdStageRoutes(routes[2].path);
                 url = url + '/' + path;
@@ -130,14 +132,16 @@ class PartPage extends Component {
         this.context.router.push(url);
     }
 
-    changeRegionIdInLocationUrl(regionId){
+    changeRegionIdInLocationUrl(partId,regionId){
         if(regionId){
-            let {shopId,partId} = this.props.params;
+            let {shopId} = this.props.params;
             let {routes} = this.props;
             let url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
             if(routes){
                 if(routes.length == 2){
-                    url = url + '/' + partId;
+                    if(partId && isNaN(parseInt(partId))){
+                        url = url + '/' + partId;
+                    }
                 }else if(routes.length == 3){
                     let path = this.getThirdStageRoutes(routes[2].path);
                     url = url + '/' + path;

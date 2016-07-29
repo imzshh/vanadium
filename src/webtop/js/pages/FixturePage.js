@@ -53,11 +53,11 @@ class FixturePage extends Component {
         this.setState({
             isShowFixturesTree: isShow
         });
-        const {shopId,fixtureId} = this.props.params;
-        if(!fixtureId){
-            let url = `/shops/${shopId}/fixture`;
-            this.context.router.push(url);
-        }
+        // const {shopId,fixtureId} = this.props.params;
+        // if(!fixtureId){
+        //     let url = `/shops/${shopId}/fixtures`;
+        //     this.context.router.push(url);
+        // }
     }
 
     handleIconClick(){
@@ -88,9 +88,9 @@ class FixturePage extends Component {
     changeFixtureIdInLocationUrl(id){
         let {shopId,fixtureId} = this.props.params;
         let {routes} = this.props;
-        let url = `/shops/${shopId}/fixture/${id}`;
+        let url = `/shops/${shopId}/fixtures/${id}`;
         if(routes[2]){
-            url = url + `/${routes[2]}`;
+            url = url + `/${routes[2].path}`;
         }
         this.context.router.push(url);
     }

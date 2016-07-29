@@ -119,11 +119,11 @@ class LinesSwitch extends Component {
         const {fixtureId,shopId} = urlParams;
         if(fixtureId != nextFixtureId){
             if(shopId && !isNaN(parseInt(shopId))){
-                let url = `/shops/${shopId}/fixture/${nextFixtureId}`;
+                let url = `/shops/${shopId}/fixtures/${nextFixtureId}`;
                 if(routes && routes[2]){
                     url = url + `/${routes[2].path}`;
                 }else{
-                    url = url + `/calibration`;
+                    url = url + `/calibrations`;
                 }
                 context.router.push(url);
             }

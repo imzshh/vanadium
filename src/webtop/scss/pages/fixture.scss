@@ -37,6 +37,19 @@
   .v-fixture-tools {
     left: 521px;
   }
+
+  .v-hide-left-nav {
+    .v-fixture-content-right {
+      left: 221px;
+    }
+    .v-fixture-content-left {
+      width: 221px;
+      border-right: none;
+    }
+    .v-fixture-tools {
+      left: 221px;
+    }
+  }
 }
 
 .v-hide-left-nav {

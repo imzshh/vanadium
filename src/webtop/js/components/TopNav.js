@@ -15,8 +15,8 @@ function getNavData(shopId,lang){
         url: `/shops/${shopId}/parts`,
         name: lang.part
     },{
-        id: 'fixture',
-        url: `/shops/${shopId}/fixture`,
+        id: 'fixtures',
+        url: `/shops/${shopId}/fixtures`,
         name: lang.fixture
     }];
 }
