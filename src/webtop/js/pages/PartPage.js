@@ -101,7 +101,9 @@ class PartPage extends Component {
         let {routes} = this.props;
         let url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
         if(routes){
-            if(routes.length == 3){
+            if(routes.length == 2){
+                url = url + '/overView';
+            }else if(routes.length == 3){
                 let path = this.getThirdStageRoutes(routes[2].path);
                 url = url + '/' + path;
             }else if(routes.length == 4){
@@ -120,6 +122,8 @@ class PartPage extends Component {
             if(routes.length == 2){
                 if(partId && isNaN(parseInt(partId))){
                     url = url + '/' + partId;
+                }else{
+                    url = url + '/overView';
                 }
             }else if(routes.length == 3){
                 let path = this.getThirdStageRoutes(routes[2].path);
@@ -139,9 +143,7 @@ class PartPage extends Component {
             let url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
             if(routes){
                 if(routes.length == 2){
-                    if(partId && isNaN(parseInt(partId))){
-                        url = url + '/' + partId;
-                    }
+                    url = url + '/overView';
                 }else if(routes.length == 3){
                     let path = this.getThirdStageRoutes(routes[2].path);
                     url = url + '/' + path;
