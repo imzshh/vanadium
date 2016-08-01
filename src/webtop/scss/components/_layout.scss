@@ -189,6 +189,13 @@
   }
 }
 
+.v-menu-no-border {
+  border-right: none !important;
+  li {
+    border-right: none !important;
+  }
+}
+
 .v-page-left-tree {
   position: fixed;
   top: 55px;

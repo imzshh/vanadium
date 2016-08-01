@@ -133,12 +133,6 @@ class LinesSwitch extends Component {
                     }else if(routes.length == 4){
                         url = url + `/${routes[2].path}/${routes[3].path}`;
                     }
-                }else{
-                    if(stationId && isNaN(parseInt(stationId))){
-                        url = url + `/${stationId}`;
-                    }else{
-                        url = url + `/fixtureChart`;
-                    }
                 }
                 context.router.push(url);
             }

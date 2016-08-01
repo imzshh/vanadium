@@ -43,3 +43,48 @@ export function getFixtureSummaries(options) {
     return apiUtility.get(requestOptions);
 }
 
+export function getReport(reportId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/reports/${reportId}`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function getMetricSet(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    metricSet: null
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/metricSet`,
+        body: options
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function listSettingsApp() {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/settings/application`
+    };
+    return apiUtility.get(requestOptions);
+}
+

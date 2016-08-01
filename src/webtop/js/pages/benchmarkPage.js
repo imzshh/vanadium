@@ -34,7 +34,7 @@ class BenchmarkPage extends Component {
         const data = getNavData(url,lang);
 
         return(
-            <div>
+            <div className="v-show-left-menu">
                 <div className="v-page-content">
                     <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
                     <div className="v-chart-page">

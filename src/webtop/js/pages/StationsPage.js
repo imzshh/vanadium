@@ -23,26 +23,31 @@ class StationsPage extends Component {
         const {params,routes} = this.props;
         const {shopId,stationId} = params;
         const {isShowFixturesTree} = this.state;
-        let fixtureTreeHtml = <div>{this.props.children}</div>;
+        let fixtureTreeHtml = <div>
+            <div className="v-fixtureId-menu">
+                <FixturesMenu urlParams={params} context={this.context} routes={routes}></FixturesMenu>
+            </div>
+            {this.props.children}
+        </div>;
+        let subPageClass = '';
         if(isShowFixturesTree){
-            fixtureTreeHtml = <div>
-                <div className='v-page-left-tree'>
+            subPageClass = 'v-fixture-show-tree';
+            fixtureTreeHtml = <div className='v-page-left-tree'>
                     <Icon type='cross' onClick={this.handleIconClick.bind(this)}></Icon>
                     <FixtureTree shopId={shopId} stationId={stationId} onSelect={this.getFixturesTreeNode.bind(this)}></FixtureTree>
-                </div>
-                <div className='v-fixture-show-tree'>
-                    {this.props.children}
-                </div>
-            </div>;
+                </div>;
         }
         return (
-            <div className="v-show-fixtureId-menu">
+            <div>
                 <FixtureNav urlParams={params} context={this.context} routes={routes} showFixtureCascader={isShowFixturesTree}
                             onShowFixturesTree={this.handleShowFixturesTree.bind(this)}/>
-                <div className="v-fixtureId-menu">
-                    <FixturesMenu urlParams={params} context={this.context} routes={routes}></FixturesMenu>
-                </div>
                 {fixtureTreeHtml}
+                <div className={subPageClass}>
+                    <div className="v-fixtureId-menu">
+                        <FixturesMenu urlParams={params} context={this.context} routes={routes}></FixturesMenu>
+                    </div>
+                    {this.props.children}
+                </div>
             </div>
         )
     }
@@ -102,12 +107,6 @@ class StationsPage extends Component {
                 url = url + `/${routes[2].path}`;
             }else if(routes.length == 4){
                 url = url + `/${routes[2].path}/${routes[3].path}`;
-            }
-        }else{
-            if(stationId && isNaN(parseInt(stationId))){
-                url = url + `/${stationId}`;
-            }else{
-                url = url + `/fixtureChart`;
             }
         }
         this.context.router.push(url);
