@@ -25,7 +25,7 @@ class RelatedPartPage extends Component {
         const {shopId} = this.props.params;
         const {selectPartModalVisible,relatedData,relatedPartId} = this.state;
         return (
-            <div className='v-page-content v-hide-left-nav'>
+            <div className='v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>

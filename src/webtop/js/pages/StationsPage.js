@@ -9,7 +9,7 @@ import {Card,Tree,Icon} from 'antd';
 import FixtureNav from '../components/FixtureNav';
 import FixtureTree from '../components/FixtureTree';
 
-class FixturePage extends Component {
+class StationsPage extends Component {
 
     constructor(props){
         super(props);
@@ -53,11 +53,6 @@ class FixturePage extends Component {
         this.setState({
             isShowFixturesTree: isShow
         });
-        // const {shopId,fixtureId} = this.props.params;
-        // if(!fixtureId){
-        //     let url = `/shops/${shopId}/fixtures`;
-        //     this.context.router.push(url);
-        // }
     }
 
     handleIconClick(){
@@ -79,7 +74,7 @@ class FixturePage extends Component {
     getFixturesTreeNode(key){
         if(key[0]){
             let nodes = key[0].split('_');
-            if(nodes[0] == 'fixture'){
+            if(nodes[0] == 'productStation'){
                 this.changeFixtureIdInLocationUrl(nodes[1]);
             }
         }
@@ -88,7 +83,7 @@ class FixturePage extends Component {
     changeFixtureIdInLocationUrl(id){
         let {shopId,fixtureId} = this.props.params;
         let {routes} = this.props;
-        let url = `/shops/${shopId}/fixtures/${id}`;
+        let url = `/shops/${shopId}/stations/${id}`;
         if(routes[2]){
             url = url + `/${routes[2].path}`;
         }
@@ -97,12 +92,12 @@ class FixturePage extends Component {
 }
 
 
-FixturePage.contextTypes = {
+StationsPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: FixturePage,
+    component: StationsPage,
     stateProps: [
         'lang'
     ],

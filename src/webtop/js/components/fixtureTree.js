@@ -9,10 +9,10 @@ const TreeNode = Tree.TreeNode;
 class FixtureTree extends Component {
 
     render(){
-        const {fixtures,shopId,fixtureId} = this.props;
+        const {fixtures,shopId,stationId} = this.props;
         let selectedKey = '';
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
-            selectedKey = 'fixture_' + fixtureId;
+        if(stationId && !isNaN(parseInt(stationId))){
+            selectedKey = 'productStation_' + stationId;
         }
         let nodes = [];
         const loop = (groups) => {
@@ -56,6 +56,9 @@ class FixtureTree extends Component {
         array.forEach(item => {
             const subGroups = item.get('subGroups');
             let type = item.get('type');
+            if(type == 'fixture'){
+                return;
+            }
             let key = type + '_' + item.get('id');
             let option = <TreeNode key={key} title={item.get('code')}></TreeNode>;
             if(subGroups){

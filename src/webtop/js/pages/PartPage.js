@@ -57,11 +57,6 @@ class PartPage extends Component {
         this.setState({
             isShowPartsTree: isShow
         });
-        // const {shopId,partId} = this.props.params;
-        // if(!partId){
-        //     let url = `/shops/${shopId}/parts`;
-        //     this.context.router.push(url);
-        // }
     }
 
     handleIconClick(){

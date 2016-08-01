@@ -19,6 +19,7 @@ import ActivityManagementPage from './pages/ActivityManagementPage';
 import AdjustmentPage from './pages/AdjustmentPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
 import AlarmSettingPage from './pages/AlarmSettingPage';
+import BenchmarkPage from './pages/BenchmarkPage';
 import CalibrationPage from './pages/CalibrationPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
@@ -37,7 +38,8 @@ import DataDetailsPage from './pages/DataDetailsPage';
 import DataExportingPage from './pages/DataExportingPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
-import FixturePage from './pages/FixturePage';
+import FixtureChartPage from './pages/FixtureChartPage';
+import StationsPage from './pages/StationsPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
@@ -111,11 +113,14 @@ class Root extends Component {
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
                             </Route>
                         </Route>
-                        <Route path='fixtures(/:fixtureId)' component={FixturePage}>
-                            <Route path="calibrations" component={CalibrationPage}/>
-                            <Route path="adjustments" component={AdjustmentPage}/>
-                            <Route path="relatedDimensions" component={RelatedDimensionPage}/>
-                            <Route path="relatedParts" component={RelatedPartPage}/>
+                        <Route path='stations(/:stationId)(/fixtures/:fixtureId)' component={StationsPage}>
+                            <Route path="fixtureChart" component={FixtureChartPage}/>
+                            <Route path="benchmark" component={BenchmarkPage}>
+                                <Route path="calibrations" component={CalibrationPage}/>
+                                <Route path="adjustments" component={AdjustmentPage}/>
+                                <Route path="relatedDimensions" component={RelatedDimensionPage}/>
+                                <Route path="relatedParts" component={RelatedPartPage}/>
+                            </Route>
                         </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
