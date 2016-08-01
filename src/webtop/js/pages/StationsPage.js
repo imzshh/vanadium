@@ -8,6 +8,7 @@ import {Card,Tree,Icon} from 'antd';
 
 import FixtureNav from '../components/FixtureNav';
 import FixtureTree from '../components/FixtureTree';
+import FixturesMenu from '../components/FixturesMenu';
 
 class StationsPage extends Component {
 
@@ -20,14 +21,14 @@ class StationsPage extends Component {
 
     render(){
         const {params,routes} = this.props;
-        const {shopId,fixtureId} = params;
+        const {shopId,stationId} = params;
         const {isShowFixturesTree} = this.state;
         let fixtureTreeHtml = <div>{this.props.children}</div>;
         if(isShowFixturesTree){
             fixtureTreeHtml = <div>
                 <div className='v-page-left-tree'>
                     <Icon type='cross' onClick={this.handleIconClick.bind(this)}></Icon>
-                    <FixtureTree shopId={shopId} fixtureId={fixtureId} onSelect={this.getFixturesTreeNode.bind(this)}></FixtureTree>
+                    <FixtureTree shopId={shopId} stationId={stationId} onSelect={this.getFixturesTreeNode.bind(this)}></FixtureTree>
                 </div>
                 <div className='v-fixture-show-tree'>
                     {this.props.children}
@@ -35,9 +36,12 @@ class StationsPage extends Component {
             </div>;
         }
         return (
-            <div>
+            <div className="v-show-fixtureId-menu">
                 <FixtureNav urlParams={params} context={this.context} routes={routes} showFixtureCascader={isShowFixturesTree}
                             onShowFixturesTree={this.handleShowFixturesTree.bind(this)}/>
+                <div className="v-fixtureId-menu">
+                    <FixturesMenu urlParams={params} context={this.context} routes={routes}></FixturesMenu>
+                </div>
                 {fixtureTreeHtml}
             </div>
         )
@@ -81,11 +85,30 @@ class StationsPage extends Component {
     }
 
     changeFixtureIdInLocationUrl(id){
-        let {shopId,fixtureId} = this.props.params;
+        let {shopId,stationId} = this.props.params;
+        if(stationId == id){
+            return;
+        }
         let {routes} = this.props;
         let url = `/shops/${shopId}/stations/${id}`;
-        if(routes[2]){
-            url = url + `/${routes[2].path}`;
+        if(routes){
+            if(routes.length == 2){
+                if(stationId && isNaN(parseInt(stationId))){
+                    url = url + `/${stationId}`;
+                }else{
+                    url = url + `/fixtureChart`;
+                }
+            }else if(routes.length == 3){
+                url = url + `/${routes[2].path}`;
+            }else if(routes.length == 4){
+                url = url + `/${routes[2].path}/${routes[3].path}`;
+            }
+        }else{
+            if(stationId && isNaN(parseInt(stationId))){
+                url = url + `/${stationId}`;
+            }else{
+                url = url + `/fixtureChart`;
+            }
         }
         this.context.router.push(url);
     }

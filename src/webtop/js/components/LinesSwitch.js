@@ -34,7 +34,6 @@ class LinesSwitch extends Component {
         loop(fixtures);
 
         let defaultValue = this.settingDefalutValue(nodes,stationId);
-        console.log('defaultValue',defaultValue);
         return(
             <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} 
                       allowClear={false}></Cascader >
@@ -50,7 +49,6 @@ class LinesSwitch extends Component {
 
     componentDidUpdate(nextProps){
         const {stationId} = nextProps.urlParams;
-        console.log('stationId',stationId);
         if(!stationId || isNaN(parseInt(stationId))){
             if(this.stationIdNodes){
                 this.handleStationIdChangePush(this.stationIdNodes);
@@ -117,6 +115,9 @@ class LinesSwitch extends Component {
     handleStationIdChangePush(nextStationsId){
         const {urlParams,routes,context} = this.props;
         const {stationId,shopId} = urlParams;
+        if(stationId == nextStationsId){
+            return;
+        }
         if(stationId != nextStationsId){
             if(shopId && !isNaN(parseInt(shopId))){
                 let url = `/shops/${shopId}/stations/${nextStationsId}`;

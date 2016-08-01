@@ -26,6 +26,15 @@
   height: 50px;
 }
 
+.v-fixture-chart-content {
+  position: absolute;
+  top: 105px;
+  left: 201px;
+  right: 0;
+  bottom: 0;
+  overflow: auto;
+}
+
 .v-fixture-show-tree {
   .v-fixture-content-left {
     left: 221px;
@@ -63,4 +72,32 @@
   .v-fixture-tools {
     left: 0;
   }
+}
+
+.v-show-fixtureId-menu {
+  .v-three-level-menu {
+    left: 201px;
+  }
+  .v-hide-left-nav {
+    .v-fixture-content-right {
+      left: 201px;
+    }
+    .v-fixture-content-left {
+      width: 0;
+      border-right: none;
+    }
+    .v-fixture-tools {
+      left: 201px;
+    }
+  }
+}
+
+.v-fixtureId-menu {
+  position: fixed;
+  z-index: 100;
+  padding: 10px;
+  top: 105px;
+  left: 0;
+  width: 200px;
+  bottom: 0;
 }
