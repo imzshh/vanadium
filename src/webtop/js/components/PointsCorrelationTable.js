@@ -2,26 +2,24 @@
  * Created by Administrator on 2016-7-11.
  */
 import React, {Component, PropTypes} from 'react';
-import {Table} from 'antd';
+import {Table,Spin} from 'antd';
 
 class PointsCorrelationTable extends Component {
 
     render (){
-        const {correlations,metricSet,height,selectedKeys,pageSize} = this.props;
+        const {height,selectedKeys,pageSize,correlations,metricSet} = this.props;
+        if(!correlations || !metricSet){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         let bodyStyle = {
-            height: 300
-        };
-        let divStyle = {
-            textAlign: 'center',
-            width: '100%',
-            marginTop: 150,
             height: 300
         };
         if(height){
             bodyStyle.height = height;
-        }
-        if(!correlations || !metricSet){
-            return <div style={divStyle}>暂无数据</div>;
         }
         const data = this.integrateData();
         const columns = data.columns;
@@ -50,11 +48,10 @@ class PointsCorrelationTable extends Component {
         if(this.props.onChange){
             this.props.onChange(keys);
         }
-        console.log('keys',keys);
     }
 
     integrateData(){
-        const {correlations,metricSet,lang} = this.props;
+        const {lang,correlations,metricSet} = this.props;
         const {dimensions} = metricSet;
         let dataSource = [],columns = [{title: lang.pointName,dataIndex: 'name',width:100}];
         dimensions.forEach(dimension => {

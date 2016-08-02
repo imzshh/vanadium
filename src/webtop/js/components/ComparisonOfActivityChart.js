@@ -5,10 +5,19 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
+import {Spin} from 'antd';
 
 class ComparisonOfActivityChart extends Component {
 
     render(){
+        const {data} =this.props;
+        if(!data){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         return <div ref="container" style={{height:300}}></div>
     }
 

@@ -3,14 +3,294 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import {Button,Table,Modal,Form,message} from 'antd';
+
+const confirm = Modal.confirm;
+const create = Form.create;
+
+import AdjustmentFormModal from '../components/AdjustmentFormModal';
+import * as adjustmentApi from '../apis/adjustmentApi';
 
 class AdjustmentPage extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            dataSource: [],
+            modalVisible: false,
+            formModalType: 'add',
+            modalData: null,
+            AdjustmentFormModal: create()(AdjustmentFormModal)
+        }
+    }
+
     render(){
         const {lang} = this.props;
+        const {dataSource,modalVisible,formModalType,modalData,AdjustmentFormModal} = this.state;
+        if(!dataSource){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
+        let columns = [{
+            title: lang.adjustmentTime,
+            dataIndex: 'time',
+            width: 150
+        },{
+            title: lang.shimAdjustedX,
+            dataIndex: 'shimAdjustedX',
+            width: 80
+        },{
+            title: lang.shimAdjustedY,
+            dataIndex: 'shimAdjustedY',
+            width: 80
+        },{
+            title: lang.shimAdjustedZ,
+            dataIndex: 'shimAdjustedZ',
+            width: 80
+        },{
+            title: lang.shimTotalX,
+            dataIndex: 'shimTotalX',
+            width: 100
+        },{
+            title: lang.shimTotalY,
+            dataIndex: 'shimTotalY',
+            width: 100
+        },{
+            title: lang.shimTotalZ,
+            dataIndex: 'shimTotalZ',
+            width: 100
+        },{
+            title: lang.adjustmentReason,
+            dataIndex: 'reason',
+            width: 120
+        },{
+            title: lang.operatorName,
+            dataIndex: 'operatorName',
+            width: 100
+        },{
+            title: lang.code,
+            dataIndex: 'nextCycleCode'
+        }];
         return (
-            <div></div>
+            <div className='v-hide-left-nav'>
+                <div className='v-fixture-content-left'></div>
+                <div className='v-fixture-tools'>
+                    <div className='v-toolbar'>
+                        <Button onClick={this.handleShowAddAdjustmentModal.bind(this)}>{lang.addAdjustment}</Button>
+                        <Button onClick={this.handleShowEditAdjustmentModal.bind(this)}>{lang.menuItemEdit}</Button>
+                        <Button onClick={this.handleDeleteSelectedAdjustment.bind(this)}>{lang.delete}</Button>
+                    </div>
+                </div>
+                <div className='v-fixture-content-right'>
+                    <Table columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
+                           rowClassName={this.settingRowStyle.bind(this)} scroll={{x:200,y:200}}></Table>
+                    <AdjustmentFormModal visible={modalVisible} formType={formModalType} data={modalData} onIsShowModal={this.handleCancelAdjustmentFormModal.bind(this)}
+                                          onSave={this.handleSaveAdjustmentFormData.bind(this)}></AdjustmentFormModal>
+                </div>
+            </div>
         )
+    }
+
+    componentDidMount(){
+        const {fixtureId} = this.props.params;
+        this.getAdjustmentDetailsOfFixture(fixtureId);
+    }
+
+    handleShowAddAdjustmentModal(){
+        this.setState({
+            modalVisible: true,
+            formModalType: 'add',
+            AdjustmentFormModal: create()(AdjustmentFormModal)
+        });
+    }
+
+    handleShowEditAdjustmentModal(){
+        const {lang} = this.props;
+        const {modalData} = this.state;
+        if(modalData){
+            this.setState({
+                modalVisible: true,
+                formModalType: 'edit',
+                AdjustmentFormModal: create()(AdjustmentFormModal)
+            });
+        }else{
+            message.error(lang.noSelectedAdjustmentRecord);
+        }
+    }
+
+    handleCancelAdjustmentFormModal(visible){
+        this.setState({
+            modalVisible: visible
+        });
+    }
+
+    handleDeleteSelectedAdjustment(){
+        const {modalData} = this.state;
+        if(modalData){
+            const {lang} = this.props;
+            confirm({
+                title: lang.sureDeleteSelectedAdjustment,
+                onOk: () => {
+                    this.deleteNowSelectedAdjustment(modalData);
+                },
+                onCancel: () => {}
+            });
+        }
+    }
+
+    deleteNowSelectedAdjustment(modalData){
+        adjustmentApi.deleteAdjustment(modalData.key).then(({request,body}) => {
+            const {lang} = this.props;
+            message.success(lang.deletedSuccessfully);
+            this.setState({
+                modalData: null
+            });
+        }).then(() => {
+            const {fixtureId} = this.props.params;
+            if(fixtureId && !isNaN(parseInt(fixtureId))){
+                this.getAdjustmentDetailsOfFixture(fixtureId);
+            }
+        }).catch(err => {
+            this.props.setError(err)
+        });
+    }
+
+    handleTableRowClick(data){
+        let rowData = null;
+        const {modalData} = this.state;
+        if(!modalData){
+            rowData = data;
+        }else{
+            if(modalData.key != data.key){
+                rowData = data;
+            }
+        }
+        this.setState({
+            modalData: rowData
+        });
+    }
+
+    handleSaveAdjustmentFormData(values){
+        const {formModalType} = this.state;
+        if(formModalType == 'add'){
+            this.handleAddAdjustment(values);
+        }else if(formModalType == 'edit'){
+            this.handleEditAdjustment(values);
+        }
+    }
+
+    handleAddAdjustment(data){
+        const {lang} = this.props;
+        const {fixtureId} = this.props.params;
+        if(fixtureId && !isNaN(parseInt(fixtureId))){
+            let options = {
+                fixtureId: fixtureId,
+                operatorName: data.operatorName,
+                shimAdjustedX: data.shimAdjustedX,
+                shimAdjustedY: data.shimAdjustedY,
+                shimAdjustedZ: data.shimAdjustedZ,
+                shimTotalX: data.shimTotalX,
+                shimTotalY: data.shimTotalY,
+                shimTotalZ: data.shimTotalZ,
+                reason: data.reason,
+                nextCycleCode: data.nextCycleCode,
+                operatedAt: this.formatTime(data.operatedAt)
+            };
+            adjustmentApi.addAdjustment({adjustment: options}).then(({request,body}) => {
+                message.success(lang.addSuccessfully);
+            }).then(() => {
+                this.getAdjustmentDetailsOfFixture(fixtureId);
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }else{
+            message.error(lang.noSelectedFixture);
+        }
+    }
+
+    handleEditAdjustment(data){
+        const {lang} = this.props;
+        const {fixtureId} = this.props.params;
+        if(fixtureId && !isNaN(parseInt(fixtureId))){
+            const {modalData} = this.state;
+            let options = {
+                fixtureAdjustmentId: modalData.id,
+                adjustment: {
+                    id: modalData.id,
+                    fixtureId: fixtureId,
+                    operatorName: data.operatorName,
+                    shimAdjustedX: data.shimAdjustedX,
+                    shimAdjustedY: data.shimAdjustedY,
+                    shimAdjustedZ: data.shimAdjustedZ,
+                    shimTotalX: data.shimTotalX,
+                    shimTotalY: data.shimTotalY,
+                    shimTotalZ: data.shimTotalZ,
+                    reason: data.reason,
+                    nextCycleCode: data.nextCycleCode,
+                    operatedAt: this.formatTime(data.operatedAt)
+                }
+            };
+            adjustmentApi.editAdjustment(options).then(({request,body}) => {
+                message.success(lang.editSuccessfully);
+            }).then(() => {
+                this.getAdjustmentDetailsOfFixture(fixtureId);
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }else{
+            message.error(lang.noSelectedFixture);
+        }
+    }
+
+    settingRowStyle(value){
+        const {modalData} = this.state;
+        if(modalData){
+            let className = '';
+            if(modalData.key == value.key){
+                className = 'v-table-tr';
+            }
+            return className;
+        }
+    }
+
+    getAdjustmentDetailsOfFixture(fixtureId){
+        adjustmentApi.getAdjustmentDetails(fixtureId).then(({request,body}) => {
+            let data = this.perfectAdjustment(body.adjustments);
+            this.setState({
+                dataSource: data
+            });
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    perfectAdjustment(data){
+        let adjustmentList = [];
+        if(data){
+            adjustmentList = data;
+            adjustmentList.forEach(item => {
+                let date = (item.operatedAt).substring(0,10) + ' ' + (item.operatedAt).substring(11,19);
+                item.key = item.id;
+                item.time = date;
+            });
+        }
+        return adjustmentList;
+    }
+
+    formatTime(time){
+        if(time && time.constructor === Date) {
+            let year = time.getFullYear();
+            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
+            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
+            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
+            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
+            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
+            time = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+        }
+        return time;
     }
 }
 
@@ -19,5 +299,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang'
     ],
-    actionProps: []
+    actionProps: [
+        'setError'
+    ]
 });

@@ -3,13 +3,20 @@
  */
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
-import {Card} from 'antd';
+import {Card,Spin} from 'antd';
 import * as webtop from '../utilities/webtopUtility';
 
 class ControlChart extends Component {
 
     render(){
         let {data,lang} = this.props;
+        if(!data){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         let topTitle = lang.averageControlChart;
         let bottomTitle = lang.rangeControlChart;
         if(data&&data.length == 2){

@@ -2,9 +2,19 @@
  * Created by jianglei on 2016/3/31.
  */
 import React, {Component, PropTypes} from 'react';
-import echarts, {line, bar} from 'echarts'
+import echarts, {line, bar} from 'echarts';
+import {Spin} from 'antd';
+
 class TendencyMetricChart extends Component {
     render() {
+        const {metrics} = this.props;
+        if(!metrics){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         let containerStyle = {
             height: 'calc(100vh - 460px)'
         };

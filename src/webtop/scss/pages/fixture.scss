@@ -1,14 +1,123 @@
-.v-fixture-page {
-  position: absolute;
-  top: 64px;
+.v-fixture-content-left {
+  position: fixed;
+  top: 105px;
   left: 0;
-  right: 0;
   bottom: 0;
+  width: 300px;
+  overflow: auto;
+  border-right: 1px solid #cccccc;
 }
 
-.v-navMenu-li-border {
-  border-bottom: none !important;
-  li {
-    border-bottom: none !important;
+.v-fixture-content-right {
+  position: absolute;
+  top: 50px;
+  left: 501px;
+  right: 0;
+  bottom: 0;
+  overflow: auto;
+}
+
+.v-fixture-chart-left-nav {
+  position: fixed;
+  top: 105px;
+  z-index: 100;
+  left: 201px;
+  bottom: 0;
+  width: 200px;
+  overflow: auto;
+  border-right: 1px solid #cccccc;
+}
+
+.v-fixture-chart-content {
+  position: absolute;
+  top: 105px;
+  left: 401px;
+  right: 0;
+  bottom: 0;
+  overflow: auto;
+}
+
+.v-fixture-tools {
+  position: fixed;
+  padding: 10px;
+  top: 145px;
+  left: 501px;
+  right: 0;
+  height: 50px;
+}
+
+.v-fixture-show-tree {
+  .v-fixtureId-menu{
+    left: 221px;
   }
+  .v-fixture-chart-left-nav {
+    left: 422px;
+  }
+  .v-fixture-chart-content {
+    left: 622px;
+  }
+
+  .v-fixture-content-left {
+    left: 422px;
+  }
+  .v-fixture-content-right {
+    left: 722px;
+  }
+  .v-fixture-tools {
+    left: 722px;
+  }
+
+  .v-show-left-menu {
+    .v-three-level-menu {
+      left: 422px;
+    }
+  }
+
+  .v-hide-left-nav {
+    .v-three-level-menu {
+      left: 422px;
+    }
+    .v-fixture-content-right {
+      left: 422px;
+    }
+    .v-fixture-content-left {
+      width: 0;
+      border-right: none;
+    }
+    .v-fixture-tools {
+      left: 422px;
+    }
+  }
+}
+
+.v-show-left-menu {
+  .v-three-level-menu {
+    left: 201px;
+  }
+}
+
+.v-hide-left-nav {
+  .v-three-level-menu {
+    left: 201px;
+  }
+  .v-fixture-content-right {
+    left: 201px;
+  }
+  .v-fixture-content-left {
+    width: 0;
+    border-right: none;
+  }
+  .v-fixture-tools {
+    left: 201px;
+  }
+}
+
+.v-fixtureId-menu {
+  position: fixed;
+  border-right: 1px solid #cccccc;
+  z-index: 100;
+  top: 105px;
+  left: 0;
+  width: 200px;
+  bottom: 0;
 }

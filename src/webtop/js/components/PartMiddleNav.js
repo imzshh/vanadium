@@ -37,13 +37,7 @@ class PartMiddleNav extends Component {
 
     render() {
         const {lang,shopId,onPartIdChange,partId,onRegionIdChange,regionId,current,context,showPartsCascader} = this.props;
-        let url = `/shops/${shopId}/parts/`;
-        if(partId && !isNaN(parseInt(partId))){
-            url = `/shops/${shopId}/parts/${partId}/`;
-        }
-        if(regionId && !isNaN(parseInt(regionId))){
-            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
-        }
+        let url = this.getUrl();
         let data = getNavData(url,lang);
         let partsSwitchHtml = '';
         if(!showPartsCascader){
@@ -57,13 +51,40 @@ class PartMiddleNav extends Component {
             </div>;
         }
         return (
-            <div className='v-middle-nav'>
+            <div className='v-two-level-menu'>
                 {partsSwitchHtml}
-                <div className='v-middle-menu v-nav-no-border-bottom'>
-                    <TopMenu data={data} current={current} context={context}></TopMenu>
+                <div className='v-middle-menu'>
+                    <div className='v-part-middle-menu'>
+                        <TopMenu data={data} current={current} context={context}></TopMenu>
+                    </div>
                 </div>
             </div>
         )
+    }
+
+    componentWillMount(){
+        let {lang,routes,context} = this.props;
+        let url = this.getUrl();
+        let data = getNavData(url,lang);
+        let path = data[0].url;
+        data.forEach(item => {
+            if(routes.length == 3 && (routes[2].path.indexOf(item.id) != -1)){
+                path = item.url;
+            }
+        });
+        context.push(path);
+    }
+
+    getUrl(){
+        const {shopId,partId,regionId} = this.props;
+        let url = `/shops/${shopId}/parts/`;
+        if(partId && !isNaN(parseInt(partId))){
+            url = `/shops/${shopId}/parts/${partId}/`;
+        }
+        if(regionId && !isNaN(parseInt(regionId))){
+            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
+        }
+        return url;
     }
 
     handleClick(){

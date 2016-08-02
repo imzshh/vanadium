@@ -28,8 +28,8 @@ class PartPage extends Component {
         }
         let partsTreeHtml = <div>{this.props.children}</div>;
         if(isShowPartsTree){
-            partsTreeHtml = <div className='v-parts-page'>
-                <div className='v-parts-tree'>
+            partsTreeHtml = <div className='v-parts-page v-parts-page-catalog-panel-expanded'>
+                <div className='v-page-left-tree'>
                     <Icon type='cross' onClick={this.handleIconClick.bind(this)}></Icon>
                     <PartsTree shopId={shopId} partId={partId} regionId={regionId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
                 </div>
@@ -40,7 +40,7 @@ class PartPage extends Component {
         }
         return(
             <div>
-                <PartMiddleNav current={current} shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
+                <PartMiddleNav routes={routes} current={current} shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
                            onRegionIdChange={this.changeRegionIdInLocationUrl.bind(this)} context={this.context.router} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
                 {partsTreeHtml}
             </div>
@@ -101,7 +101,9 @@ class PartPage extends Component {
         let {routes} = this.props;
         let url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
         if(routes){
-            if(routes.length == 3){
+            if(routes.length == 2){
+                url = url + '/overView';
+            }else if(routes.length == 3){
                 let path = this.getThirdStageRoutes(routes[2].path);
                 url = url + '/' + path;
             }else if(routes.length == 4){
@@ -118,7 +120,11 @@ class PartPage extends Component {
         let url = `/shops/${shopId}/parts/${id}`;
         if(routes){
             if(routes.length == 2){
-                url = url + '/' + partId;
+                if(partId && isNaN(parseInt(partId))){
+                    url = url + '/' + partId;
+                }else{
+                    url = url + '/overView';
+                }
             }else if(routes.length == 3){
                 let path = this.getThirdStageRoutes(routes[2].path);
                 url = url + '/' + path;
@@ -130,14 +136,14 @@ class PartPage extends Component {
         this.context.router.push(url);
     }
 
-    changeRegionIdInLocationUrl(regionId){
+    changeRegionIdInLocationUrl(partId,regionId){
         if(regionId){
-            let {shopId,partId} = this.props.params;
+            let {shopId} = this.props.params;
             let {routes} = this.props;
             let url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
             if(routes){
                 if(routes.length == 2){
-                    url = url + '/' + partId;
+                    url = url + '/overView';
                 }else if(routes.length == 3){
                     let path = this.getThirdStageRoutes(routes[2].path);
                     url = url + '/' + path;

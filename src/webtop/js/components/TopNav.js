@@ -15,8 +15,8 @@ function getNavData(shopId,lang){
         url: `/shops/${shopId}/parts`,
         name: lang.part
     },{
-        id: 'fixture',
-        url: `/shops/${shopId}/fixture`,
+        id: 'stations',
+        url: `/shops/${shopId}/stations`,
         name: lang.fixture
     }];
 }
@@ -35,7 +35,7 @@ class TopNav extends Component {
                     </div>;
         }
         return (
-            <div className="v-top-nav">
+            <div className="v-one-level-menu">
                 <div className="v-logo"><Link to="/launchpad">iDAS</Link></div>
                 {shopSwitchHtml}
                 {topMenuHtml}

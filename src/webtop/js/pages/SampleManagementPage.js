@@ -39,7 +39,7 @@ class SampleManagementPage extends Component {
             total: totalCount
         };
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className="v-btn">

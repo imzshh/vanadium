@@ -31,7 +31,7 @@ class WebtopApp extends Component {
         const {router} = this.context;
         if(!routes[1]){
             const {shopId} = this.props.params;
-            router.push(`/shopId/${shopId}/index`);
+            router.push(`/shops/${shopId}/index`);
         }
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {

@@ -83,7 +83,7 @@ class ParetoPage extends Component {
             specline: getUserSettingValue(userSettings, "specline", 0),
         };
 
-        return <div className='v-chart-container'>
+        return <div>
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <StatisticTypeSettingCard data={data} onChange={this.getStatisticTypeValue.bind(this)}></StatisticTypeSettingCard>
@@ -100,7 +100,7 @@ class ParetoPage extends Component {
                 </div>
                 <div className='v-right-chart-content'>
                     <Card title={lang.paretoChart}>
-                        <ParetoChart paretoData={this.state.paretoData} chartType={data.chartType}
+                        <ParetoChart paretoData={this.state.paretoData} chartType={data.chartType} isSpin={true}
                                      paretoSetting={paretoSetting} lang={lang} animation={false}
                                      orderByDesc={data.orderByDesc}></ParetoChart>
                     </Card>

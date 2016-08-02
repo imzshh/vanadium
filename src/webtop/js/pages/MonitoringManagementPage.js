@@ -53,7 +53,7 @@ class MonitoringManagementPage extends Component {
         }
         return (
             <div className='v-chart-container' ref='container'>
-                <div className="v-toolbar v-toolbar-left-top">
+                <div className="v-toolbar v-btn-list-padding">
                     <Button type="primary" onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
                     <Button onClick={this.handlerEditFeatureClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>

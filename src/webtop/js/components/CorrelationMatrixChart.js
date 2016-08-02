@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Card,Radio,message} from 'antd';
+import {Button,Card,Radio,Spin,message} from 'antd';
 
 import CorrelationTrendChart from '../components/CorrelationTrendChart';
 import CorrelationScatterChart from '../components/CorrelationScatterChart';

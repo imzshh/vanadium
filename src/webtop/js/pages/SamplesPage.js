@@ -28,7 +28,7 @@ class SamplesPage extends Component {
         return(
             <div>
                 <div className="v-chart-page">
-                    <ThreeLevelNav data={data} routes={routes}></ThreeLevelNav>
+                    <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
                     {this.props.children}
                 </div>
             </div>

@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Table,Row,Col,Input} from 'antd';
+import {Table,Row,Col,Spin,Input} from 'antd';
 
 class MonitoringManagementTable extends Component {
 
@@ -17,8 +17,15 @@ class MonitoringManagementTable extends Component {
     render(){
         let {lang,features,regionId,regions,height} = this.props;
         let tableHeight = 500;
-        if(height){
+        if(height) {
             tableHeight = height;
+        }
+        if(!features){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
         }
         let dataSource = [];
         if (features&&regions) {

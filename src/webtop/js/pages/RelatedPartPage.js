@@ -1,0 +1,180 @@
+/**
+ * Created by idas on 2016/7/28.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Button,message} from 'antd';
+
+import SelectPartModal from '../components/SelectPartModal';
+import RelatedPartAndDimensionTree from '../components/RelatedPartAndDimensionTree';
+import * as relatedApi from '../apis/relatedApi';
+
+class RelatedPartPage extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            selectPartModalVisible: false,
+            relatedData: null,
+            relatedPartId: null
+        }
+    }
+
+    render(){
+        const {lang} = this.props;
+        const {shopId} = this.props.params;
+        const {selectPartModalVisible,relatedData,relatedPartId} = this.state;
+        return (
+            <div className='v-hide-left-nav'>
+                <div className='v-fixture-content-left'></div>
+                <div className='v-fixture-tools'>
+                    <div className='v-toolbar'>
+                        <Button onClick={this.handleShowSelectPartModal.bind(this)}>{lang.addRelated}</Button>
+                        <Button onClick={this.handleDeleteSelectedRelatedPart.bind(this)}>{lang.cancelRelated}</Button>
+                        <Button onClick={this.handleViewPoints.bind(this)}>{lang.view}</Button>
+                    </div>
+                    <SelectPartModal shopId={shopId} title={lang.selectRelatedPart} visible={selectPartModalVisible}
+                                     onIsShowModal={this.handleShowOrHideSelectPartModal.bind(this)} onSelected={this.handleGetSelectedPart.bind(this)}></SelectPartModal>
+                </div>
+                <div className='v-fixture-content-right'>
+                        <RelatedPartAndDimensionTree shopId={shopId} data={relatedData} partId={relatedPartId}
+                                                     onSelect={this.handleGetSelectedRelatedPart.bind(this)}></RelatedPartAndDimensionTree>
+                </div>
+            </div>
+        )
+    }
+
+    componentDidMount(){
+        this.getRelatedData();
+        const {groups, listGroupsRequest} = this.props;
+        if (!groups.count()) {
+            listGroupsRequest();
+        }
+    }
+
+    handleViewPoints(){
+        const {relatedPartId} = this.state;
+        if(relatedPartId){
+            let {shopId} = this.props.params;
+            if(shopId && !isNaN(parseInt(shopId))){
+                let url = `/shops/${shopId}/parts/${relatedPartId}/points`;
+                this.context.router.push(url);
+            }
+        }else{
+            let {lang} = this.props;
+            message.error(lang.noSelectedRelatedPart);
+        }
+    }
+
+    handleGetSelectedRelatedPart(key){
+        const {relatedPartId} = this.state;
+        let partId = null;
+        if(key[0]){
+            let part = key[0].split('_');
+            if(part[0] == 'part'){
+                if(relatedPartId != part[1]){
+                    partId = part[1];
+                }
+            }
+        }
+        this.setState({
+            relatedPartId: partId
+        });
+    }
+
+    handleShowSelectPartModal(){
+        this.setState({
+            selectPartModalVisible: true
+        });
+    }
+
+    handleShowOrHideSelectPartModal(visible){
+        this.setState({
+            selectPartModalVisible: visible
+        });
+    }
+
+    handleGetSelectedPart(partId){
+        this.putRelatedPart(partId);
+    }
+
+    handleDeleteSelectedRelatedPart(){
+        const {lang} = this.props;
+        const {relatedPartId} = this.state;
+        if(relatedPartId){
+            confirm({
+                title: lang.sureDeleteSelectedRelatedPart,
+                onOk:() => {
+                    this.deleteRelatedPart(relatedPartId);
+                },
+                onCancel:() => {}
+            });
+        }else{
+            message.error(lang.noSelectedRelatedPart);
+        }
+    }
+
+    putRelatedPart(partId){
+        const {fixtureId} = this.props.params;
+        const {lang} = this.props;
+        if(fixtureId && !isNaN(parseInt(fixtureId))){
+            relatedApi.putRelatedPart({fixtureId,partId}).then(({request,body}) => {
+                message.success(lang.addSuccessfully);
+            }).then(() => {
+                this.getRelatedData();
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }else{
+            message.error(lang.noSelectedFixture);
+        }
+    }
+
+    deleteRelatedPart(partId){
+        const {fixtureId} = this.props.params;
+        const {lang} = this.props;
+        if(fixtureId && !isNaN(parseInt(fixtureId))){
+            relatedApi.deleteRelatedPart({fixtureId,partId}).then(({request,body}) => {
+                message.success(lang.deletedSuccessfully);
+            }).then(() => {
+                this.getRelatedData();
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }else{
+            message.error(lang.noSelectedFixture);
+        }
+    }
+
+    getRelatedData(){
+        const {fixtureId} = this.props.params;
+        if(fixtureId && !isNaN(parseInt(fixtureId))){
+            relatedApi.getRelatedData(fixtureId).then(({request,body}) => {
+                this.setState({
+                    relatedData: body
+                });
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }else{
+            const {lang} = this.props;
+            message.error(lang.noSelectedFixture);
+        }
+    }
+}
+
+RelatedPartPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
+export default reduxUtility.connectComponent({
+    component: RelatedPartPage,
+    stateProps: [
+        'lang',
+        'groups'
+    ],
+    actionProps: [
+        'setError',
+        'listGroupsRequest'
+    ]
+});

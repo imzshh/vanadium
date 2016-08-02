@@ -4,9 +4,18 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
 import * as webtop from '../utilities/webtopUtility';
+import {Spin} from 'antd';
 
 class ParetoChart extends Component {
     render() {
+        const {paretoData,isSpin} =this.props;
+        if(!paretoData && isSpin){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         return <div ref="container" style={{height:600}}></div>
     }
 

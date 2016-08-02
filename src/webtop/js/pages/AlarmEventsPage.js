@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Form,Row,Card,Col,DatePicker,InputNumber,Input,message,Modal,Table,Checkbox} from 'antd';
+import {Button,Form,Row,Card,Spin,Col,DatePicker,InputNumber,Input,message,Modal,Table,Checkbox} from 'antd';
 
 import PointsSelect from '../components/PointsSelect';
 import SamplesSettingCard from '../components/SamplesSettingCard';
@@ -83,9 +83,15 @@ class AlarmEventsPage extends Component {
                 total: alarmEventsList.totalCount
             };
         }
-
+        let alarmEventTableHtml = <Table columns={columns} dataSource={dataSource} size='middle'
+                                         pagination={pagination} onChange={this.handleSelectPage.bind(this)}> </Table>;
+        if(!alarmEventsList){
+            alarmEventTableHtml = <div className='v-init-loading'>
+                请稍后，数据正在加载中 <Spin />
+            </div>;
+        }
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card>
@@ -97,7 +103,7 @@ class AlarmEventsPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Table columns={columns} dataSource={dataSource} size='middle' pagination={pagination} onChange={this.handleSelectPage.bind(this)}> </Table>
+                    {alarmEventTableHtml}
                 </div>
             </div>
         )

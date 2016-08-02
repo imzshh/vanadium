@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,message,Table,Modal} from 'antd';
+import {Button,Row,Col,Spin,message,Table,Modal} from 'antd';
 import {listDeletedFeatures,recoverFeature} from '../apis/modelApi';
 
 const confirm = Modal.confirm;
@@ -12,6 +12,13 @@ class DeletedMonitoringTable extends Component {
 
     render(){
         let {lang,features} = this.props;
+        if(!features){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
+        }
         let columns = [{
             title:lang.monitoringName,
             dataIndex:'name',

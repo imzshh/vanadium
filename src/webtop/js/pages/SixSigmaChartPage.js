@@ -42,7 +42,7 @@ class SixSigmaChartPage extends Component {
             showFormatter: showFormatter
         };
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form'>
                     <Card title={lang.reportTimeTypeSelect}>
                         <ReportTimeTypeForm lang={lang} data={statisticPeriodType} onChange={this.getReportTimeTypeForm.bind(this)}/>

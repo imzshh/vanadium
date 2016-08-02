@@ -20,10 +20,21 @@ class ThreeLevelNav extends Component {
         });
         const linkNav = this.forEachData(data);
         return(
-            <Menu className='v-chart-nav' selectedKeys={[selectedKey]} mode='horizontal'>
+            <Menu className='v-three-level-menu' selectedKeys={[selectedKey]} mode='horizontal'>
                 {linkNav}
             </Menu>
         )
+    }
+
+    componentWillMount(){
+        let {data,routes,context} = this.props;
+        let path = data[0].url;
+        data.forEach(item => {
+            if(routes[3] && (routes[3].path.indexOf(item.name) != -1)){
+                path = item.url;
+            }
+        });
+        context.router.push(path);
     }
 
     forEachData(data){

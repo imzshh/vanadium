@@ -20,6 +20,7 @@ import ActivityManagementPage from './pages/ActivityManagementPage';
 import AdjustmentPage from './pages/AdjustmentPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
 import AlarmSettingPage from './pages/AlarmSettingPage';
+import BenchmarkPage from './pages/BenchmarkPage';
 import CalibrationPage from './pages/CalibrationPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
@@ -39,7 +40,7 @@ import DataExportingPage from './pages/DataExportingPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
-import FixturePage from './pages/FixturePage';
+import FixtureChartPage from './pages/FixtureChartPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
@@ -55,7 +56,8 @@ import PointsPage from './pages/PointsPage';
 import ProductQualityPage from './pages/ProductQualityPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
-import RelevantPointsPage from './pages/RelevantPointsPage';
+import RelatedDimensionPage from './pages/RelatedDimensionPage';
+import RelatedPartPage from './pages/RelatedPartPage';
 import SampleManagementPage from './pages/SampleManagementPage';
 import SamplesPage from './pages/SamplesPage';
 import SampleRecordingPage from './pages/SampleRecordingPage';
@@ -63,6 +65,7 @@ import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 import SixSigmaChartPage from './pages/SixSigmaChartPage';
+import StationsPage from './pages/StationsPage';
 import StatisticalSettingsPage from './pages/StatisticalSettingsPage';
 import SummaryChartsPage from './pages/SummaryChartsPage';
 import SystemSettingPage from './pages/SystemSettingPage';
@@ -122,10 +125,14 @@ class Root extends Component {
                             </Route>
                             <Route path="pointChart(/:reportId)" component={PointChartPage} />
                         </Route>
-                        <Route path='fixture(/:fixtureId)' component={FixturePage}>
-                            <Route path="calibration" component={CalibrationPage}/>
-                            <Route path="adjustment" component={AdjustmentPage}/>
-                            <Route path="relevantPoints" component={RelevantPointsPage}/>
+                        <Route path='stations(/:stationId)(/fixtures/:fixtureId)' component={StationsPage}>
+                            <Route path="fixtureChart" component={FixtureChartPage}/>
+                            <Route path="benchmark" component={BenchmarkPage}>
+                                <Route path="calibrations" component={CalibrationPage}/>
+                                <Route path="adjustments" component={AdjustmentPage}/>
+                                <Route path="relatedDimensions" component={RelatedDimensionPage}/>
+                                <Route path="relatedParts" component={RelatedPartPage}/>
+                            </Route>
                         </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>

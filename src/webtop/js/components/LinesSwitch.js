@@ -10,12 +10,12 @@ class LinesSwitch extends Component {
 
     constructor(props){
         super(props);
-        this.lineIdNodes = [];
+        this.stationIdNodes = null;
     }
 
     render(){
         const {fixtures,urlParams} = this.props;
-        const {shopId,fixtureId} = urlParams;
+        const {shopId,stationId} = urlParams;
         let nodes = [];
         const loop = (fixtures) => {
             if (!fixtures || !fixtures.count()) {
@@ -33,9 +33,10 @@ class LinesSwitch extends Component {
 
         loop(fixtures);
 
-        let defaultValue = this.settingDefalutValue(nodes,fixtureId);
+        let defaultValue = this.settingDefalutValue(nodes,stationId);
         return(
-            <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
+            <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} 
+                      allowClear={false}></Cascader >
         )
     }
 
@@ -46,31 +47,24 @@ class LinesSwitch extends Component {
         }
     }
 
+    componentDidUpdate(nextProps){
+        const {stationId} = nextProps.urlParams;
+        if(!stationId || isNaN(parseInt(stationId))){
+            if(this.stationIdNodes){
+                this.handleStationIdChangePush(this.stationIdNodes);
+            }
+        }
+    }
 
-    settingDefalutValue(nodes,fixtureId){
+    settingDefalutValue(nodes,stationId){
         let station = [];
-        nodes.forEach(line => {
+        nodes.forEach((line,lineIndex) => {
             let productStationNodes = line.children;
             if(productStationNodes && productStationNodes.length){
-                productStationNodes.forEach(productStation => {
-                    let fixtureNodes = productStation.children;
-                    if(fixtureNodes && fixtureNodes.length){
-                        fixtureNodes.forEach((fixture,index) => {
-                            if(fixtureId && fixture.value == ('fixture-' + fixtureId)){
-                                station.push(line.value);
-                                station.push(productStation.value);
-                                station.push(fixture.value);
-                            }else{
-                                if(index == 0){
-                                    console.log('fixture.value',fixture.value);
-                                    station.push(line.value);
-                                    station.push(productStation.value);
-                                    station.push(fixture.value);
-                                    let fixtureValue = (fixture.value).split('-');
-                                    this.handleFixtureIdChangePush(fixtureValue[1]);
-                                }
-                            }
-                        });
+                productStationNodes.forEach((productStation,index) => {
+                    if(stationId && productStation.value == ('productStation-' + stationId)){
+                        station.push(line.value);
+                        station.push(productStation.value);
                     }
                 });
             }
@@ -86,12 +80,15 @@ class LinesSwitch extends Component {
         array.forEach(item => {
             const subGroups = item.get('subGroups');
             let type = item.get('type');
+            if(type == 'fixture'){
+                return;
+            }
             let obj = {
                 label: item.get('code'),
                 value: type + '-' + item.get('id')
             };
-            if(type == 'line' && !this.lineIdNodes.length){
-                this.lineIdNodes.push(item.get('id'));
+            if(type == 'productStation' && !this.stationIdNodes){
+                this.stationIdNodes = item.get('id');
             }
             if(subGroups){
                 let children = this.getShopsChildrens(subGroups);
@@ -108,23 +105,34 @@ class LinesSwitch extends Component {
         if(value){
             value.forEach(item => {
                 let values = item.split('-');
-                if(values[0] == 'fixture'){
-                    this.handleFixtureIdChangePush(values[1]);
+                if(values[0] == 'productStation'){
+                    this.handleStationIdChangePush(values[1]);
                 }
             });
         }
     }
 
-    handleFixtureIdChangePush(nextFixtureId){
+    handleStationIdChangePush(nextStationsId){
         const {urlParams,routes,context} = this.props;
-        const {fixtureId,shopId} = urlParams;
-        if(fixtureId != nextFixtureId){
+        const {stationId,shopId} = urlParams;
+        if(stationId == nextStationsId){
+            return;
+        }
+        if(stationId != nextStationsId){
             if(shopId && !isNaN(parseInt(shopId))){
-                let url = `/shops/${shopId}/fixture/${nextFixtureId}`;
-                if(routes && routes[2]){
-                    url = url + `/${routes[2].path}`;
-                }else{
-                    url = url + `/calibration`;
+                let url = `/shops/${shopId}/stations/${nextStationsId}`;
+                if(routes){
+                    if(routes.length == 2){
+                        if(stationId && isNaN(parseInt(stationId))){
+                            url = url + `/${stationId}`;
+                        }else{
+                            url = url + `/fixtureChart`;
+                        }
+                    }else if(routes.length == 3){
+                        url = url + `/${routes[2].path}`;
+                    }else if(routes.length == 4){
+                        url = url + `/${routes[2].path}/${routes[3].path}`;
+                    }
                 }
                 context.router.push(url);
             }

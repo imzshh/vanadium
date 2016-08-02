@@ -10,3 +10,19 @@
     line-height: 60px;
   }
 }
+
+.v-select-point-content-div {
+  display: block;
+  width: 488px;
+
+  .v-left-part-tree {
+    display: inline-block;
+    float: left;
+    width: 150px;
+  }
+
+  .v-right-point-table {
+    display: inline-block;
+    width: 338px;
+  }
+}

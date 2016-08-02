@@ -64,7 +64,7 @@ class CorrelationOrderPage extends Component {
             wrapperCol: { span: 19 ,offset:5}
         };
 
-        return <div className='v-chart-container'>
+        return <div>
             <div className='v-left-form'>
                 <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                 <Card>

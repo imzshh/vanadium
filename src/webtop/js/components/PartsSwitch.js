@@ -121,11 +121,12 @@ class PartsSwitch extends Component {
     }
 
     handleChange(value){
-        let regionId = '';
+        let regionId = '',partId = '';
         if(value){
             value.forEach(item => {
                 let values = item.split('-');
                 if(values[0] == 'part'){
+                    partId = values[1];
                     if(this.props.onPartIdChange){
                         this.props.onPartIdChange(values[1]);
                     }
@@ -135,7 +136,7 @@ class PartsSwitch extends Component {
                 }
             });
             if(this.props.onRegionIdChange){
-                this.props.onRegionIdChange(regionId);
+                this.props.onRegionIdChange(partId,regionId);
             }
         }
     }

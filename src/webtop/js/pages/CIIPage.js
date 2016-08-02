@@ -74,7 +74,7 @@ class CIIPage extends Component {
             labelCol: { span: 6 },
             wrapperCol: { span: 15,offset: 1}
         };
-        return <div className='v-chart-container'>
+        return <div>
             <div className='v-left-form'>
                 <Card title={lang.reportType}>
                     <div className='v-form-center'>

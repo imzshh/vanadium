@@ -29,8 +29,15 @@ class ActivityManagementPage extends Component {
         let {lang} = this.props;
         let {activities,activity,activityFormVisible,comparisonVisible,tableHeight,formType} = this.state;
         let height = 500;
-        if(tableHeight){
+        if(tableHeight) {
             height = tableHeight;
+        }
+        if(!activities){
+            return (
+                <div className='v-init-loading'>
+                    请稍后，数据正在加载中 <Spin />
+                </div>
+            )
         }
         const {partId,regionId} = this.props.params;
         let formTitle = lang.addActivity;
