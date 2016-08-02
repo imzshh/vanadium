@@ -8,7 +8,6 @@ import {Card,Tree,Icon} from 'antd';
 
 import FixtureNav from '../components/FixtureNav';
 import FixtureTree from '../components/FixtureTree';
-import FixturesMenu from '../components/FixturesMenu';
 
 class StationsPage extends Component {
 
@@ -23,12 +22,7 @@ class StationsPage extends Component {
         const {params,routes} = this.props;
         const {shopId,stationId} = params;
         const {isShowFixturesTree} = this.state;
-        let fixtureTreeHtml = <div>
-            <div className="v-fixtureId-menu">
-                <FixturesMenu urlParams={params} context={this.context} routes={routes}></FixturesMenu>
-            </div>
-            {this.props.children}
-        </div>;
+        let fixtureTreeHtml = '';
         let subPageClass = '';
         if(isShowFixturesTree){
             subPageClass = 'v-fixture-show-tree';
@@ -41,11 +35,8 @@ class StationsPage extends Component {
             <div>
                 <FixtureNav urlParams={params} context={this.context} routes={routes} showFixtureCascader={isShowFixturesTree}
                             onShowFixturesTree={this.handleShowFixturesTree.bind(this)}/>
-                {fixtureTreeHtml}
                 <div className={subPageClass}>
-                    <div className="v-fixtureId-menu">
-                        <FixturesMenu urlParams={params} context={this.context} routes={routes}></FixturesMenu>
-                    </div>
+                    {fixtureTreeHtml}
                     {this.props.children}
                 </div>
             </div>
@@ -84,13 +75,13 @@ class StationsPage extends Component {
         if(key[0]){
             let nodes = key[0].split('_');
             if(nodes[0] == 'productStation'){
-                this.changeFixtureIdInLocationUrl(nodes[1]);
+                this.changeStationIdInLocationUrl(nodes[1]);
             }
         }
     }
 
-    changeFixtureIdInLocationUrl(id){
-        let {shopId,stationId} = this.props.params;
+    changeStationIdInLocationUrl(id){
+        let {shopId,stationId,fixtureId} = this.props.params;
         if(stationId == id){
             return;
         }
@@ -101,12 +92,22 @@ class StationsPage extends Component {
                 if(stationId && isNaN(parseInt(stationId))){
                     url = url + `/${stationId}`;
                 }else{
-                    url = url + `/fixtureChart`;
+                    url = url + `/stationFixturesReport`;
                 }
             }else if(routes.length == 3){
-                url = url + `/${routes[2].path}`;
+                if(routes[2].path.indexOf('fixtures') != -1){
+                    if(fixtureId && isNaN(parseInt(fixtureId))){
+                        url = url + `/fixtures/${fixtureId}`;
+                    }else{
+                        url = url + `/fixtures/calibrations`;
+                    }
+                }else if(routes[2].path.indexOf('stationFixturesReport') != -1){
+                    url = url + `/stationFixturesReport`;
+                }else{
+                    url = url + `/${routes[2].path}`;
+                }
             }else if(routes.length == 4){
-                url = url + `/${routes[2].path}/${routes[3].path}`;
+                url = url + `/fixtures/${routes[3].path}`;
             }
         }
         this.context.router.push(url);

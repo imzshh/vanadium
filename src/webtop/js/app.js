@@ -20,7 +20,6 @@ import ActivityManagementPage from './pages/ActivityManagementPage';
 import AdjustmentPage from './pages/AdjustmentPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
 import AlarmSettingPage from './pages/AlarmSettingPage';
-import BenchmarkPage from './pages/BenchmarkPage';
 import CalibrationPage from './pages/CalibrationPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
@@ -40,7 +39,7 @@ import DataExportingPage from './pages/DataExportingPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
-import FixtureChartPage from './pages/FixtureChartPage';
+import FixturesPage from './pages/FixturesPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
@@ -65,6 +64,7 @@ import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 import SixSigmaChartPage from './pages/SixSigmaChartPage';
+import StationFixturesReportPage from './pages/StationFixturesReportPage';
 import StationsPage from './pages/StationsPage';
 import StatisticalSettingsPage from './pages/StatisticalSettingsPage';
 import SummaryChartsPage from './pages/SummaryChartsPage';
@@ -125,9 +125,9 @@ class Root extends Component {
                             </Route>
                             <Route path="pointChart(/:reportId)" component={PointChartPage} />
                         </Route>
-                        <Route path='stations(/:stationId)(/fixtures/:fixtureId)' component={StationsPage}>
-                            <Route path="fixtureChart" component={FixtureChartPage}/>
-                            <Route path="benchmark" component={BenchmarkPage}>
+                        <Route path='stations(/:stationId)' component={StationsPage}>
+                            <Route path="stationFixturesReport(/:stationReportId)" component={StationFixturesReportPage}/>
+                            <Route path="fixtures(/:fixtureId)" component={FixturesPage}>
                                 <Route path="calibrations" component={CalibrationPage}/>
                                 <Route path="adjustments" component={AdjustmentPage}/>
                                 <Route path="relatedDimensions" component={RelatedDimensionPage}/>

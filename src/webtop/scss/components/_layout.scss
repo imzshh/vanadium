@@ -6,7 +6,7 @@
   right: 0;
   height: 55px;
   line-height: 55px;
-  background-color: rgba(11, 11, 11, 0.08);
+  background-color: #EFEFEF;
 
   .v-logo {
     position: relative;
@@ -54,7 +54,7 @@
       bottom: 0;
       margin: auto;
       height: 55px;
-      width: 220px;
+      width: 235px;
       list-style: none;
       background: none;
       color: #666;
@@ -92,7 +92,7 @@
   right: 0;
   height: 50px;
   line-height: 50px;
-  background-color: rgba(11, 11, 11, 0.04);
+  background-color: #F8F8F8;
   border-bottom: 1px solid #cccccc;
 
   .v-middle-logo {
@@ -114,7 +114,7 @@
 
   .v-middle-menu {
     position: relative;
-    z-index: 1;
+    z-index: 99;
     top: 0;
     left: 0;
     width: 100%;

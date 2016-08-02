@@ -7,26 +7,29 @@ import {Menu} from 'antd';
 
 import * as api from '../apis/fixtureChartApi';
 
-class FixtureChartPage extends Component {
+class StationFixturesReportPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
             reportList: null,
-            reportData: null,
-            selectedKey: ''
+            reportData: null
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {reportList,selectedKey,reportData} = this.state;
-        if(!reportList){
-            return null;
-        }
+        const {reportList,reportData} = this.state;
+        const {stationReportId} = this.props.params;
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
+        let leftNavHtml = '暂无数据';
+        if(reportList && reportList.length != 0){
+            leftNavHtml = <Menu selectedKeys={[stationReportId + '']} onClick={this.handleSelectReportId.bind(this)}>
+                {loopMenu(reportList)}
+            </Menu>
+        }
         let chartHtml = '';
         if(reportData){
             let components = reportData.detail.components;
@@ -49,9 +52,7 @@ class FixtureChartPage extends Component {
         return(
             <div>
                 <div className='v-fixture-chart-left-nav'>
-                    <Menu selectedKeys={[selectedKey]} onClick={this.handleSelectReportId.bind(this)}>
-                        {loopMenu(reportList)}
-                    </Menu>
+                    {leftNavHtml}
                 </div>
                 <div className='v-fixture-chart-content'>
                     {chartHtml}
@@ -61,15 +62,29 @@ class FixtureChartPage extends Component {
     }
 
     componentWillMount(){
-        this.getFixtureReportList(2);
+        const {stationReportId,shopId,stationId} = this.props.params;
+        if(stationId && !isNaN(parseInt(stationId))){
+            this.getFixtureReportList(stationId);
+        }
+        if(stationReportId && !isNaN(parseInt(stationReportId))){
+            let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${stationReportId}`;
+            this.context.router.push(url);
+            this.getFixtureReportData(stationReportId);
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {stationId} = nextProps.params;
+        if(stationId != this.props.params.stationId){
+            this.getFixtureReportList(stationId);
+        }
     }
 
     handleSelectReportId(e){
-        const {selectedKey} = this.state;
-        if(selectedKey != e.key){
-            this.setState({
-                selectedKey: e.key
-            });
+        const {stationReportId,shopId,stationId} = this.props.params;
+        if(stationReportId != e.key){
+            let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${e.key}`;
+            this.context.router.push(url);
             this.getFixtureReportData(e.key);
         }
     }
@@ -111,8 +126,12 @@ class FixtureChartPage extends Component {
     }
 }
 
+StationFixturesReportPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
 export default reduxUtility.connectComponent({
-    component: FixtureChartPage,
+    component: StationFixturesReportPage,
     stateProps: [
         'lang'
     ],

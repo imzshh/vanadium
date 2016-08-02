@@ -23,10 +23,10 @@ class CanvasGlineChart extends Component {
         let context = canvas.getContext('2d');
         const {data,style} = this.props;
         if(data && style){
-            let fromX = data.beginX - style.left;
-            let fromY = data.beginY - style.top;
-            let toX = data.endX - style.left;
-            let toY = data.endY - style.top;
+            let fromX = (data.beginX - style.left);
+            let fromY = (data.beginY - style.top);
+            let toX = (data.endX - style.left);
+            let toY = (data.endY - style.top);
             context.strokeStyle =  `rgba(${data.r},${data.g},${data.b},${data.a})`;
             context.lineWidth = data.width;
             context.beginPath();

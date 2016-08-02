@@ -1,45 +1,36 @@
 .v-pointchart-left-nav {
-  float: left;
-  height: 100%;
+  position: fixed;
+  top: 105px;
+  left: 0;
+  bottom: 0;
   width: 221px;
   box-sizing: border-box;
   border-right: 1px solid #cccccc;
   overflow: auto;
 }
 
-.v-pointchart-right-content {
-  position: absolute;
-  left: 222px;
-  top: 0;
-  right: 0;
-  bottom: 0;
-}
-
 .v-pointchart-content-top-tool {
   position: absolute;
   padding: 10px;
-  left: 0;
-  top: 0;
+  left: 222px;
+  top: 105px;
   right: 0;
   height: 60px;
 }
 
 .v-pointchart-content-chart {
   position: absolute;
-  top: 60px;
-  left: 0;
+  top: 165px;
+  left: 222px;
   right: 0;
   bottom: 0;
   overflow: auto;
 }
 
-.v-pointchart-canvas {
-  position: absolute;
-  z-index: 100;
-  top: 0;
-  left: 0;
-  width: 1276px;
-  height: 887px;
+.v-parts-page-catalog-panel-expanded {
+  .v-pointchart-left-nav {
+    left: 221px;
+  }
 }
 
 .v-pointchart-top-ul {

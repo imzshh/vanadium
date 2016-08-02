@@ -62,8 +62,10 @@ class CalibrationPage extends Component {
                     </div>
                 </div>
                 <div className='v-fixture-content-right'>
-                    <Table columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
-                           rowClassName={this.settingRowStyle.bind(this)}></Table>
+                    <div className="v-fixture-table">
+                        <Table columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
+                               size='middle' rowClassName={this.settingRowStyle.bind(this)}></Table>
+                    </div>
                     <CalibrationFormModal visible={modalVisible} formType={formModalType} data={modalData} onIsShowModal={this.handleCancelCalibrationFormModal.bind(this)}
                                           onSave={this.handleSaveCalibrationFormData.bind(this)}></CalibrationFormModal>
                 </div>

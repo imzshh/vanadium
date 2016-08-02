@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import ThreeLevelNav from '../components/ThreeLevelNav';
+import FixturesMenu from '../components/FixturesMenu';
 
 function getNavData(url,lang){
     return [{
@@ -26,10 +27,10 @@ function getNavData(url,lang){
     }];
 }
 
-class BenchmarkPage extends Component {
+class FixturesPage extends Component {
 
     render(){
-        const {routes,lang} = this.props;
+        const {routes,lang,params} = this.props;
         let url = this.getUrl();
         const data = getNavData(url,lang);
 
@@ -38,6 +39,9 @@ class BenchmarkPage extends Component {
                 <div className="v-page-content">
                     <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
                     <div className="v-chart-page">
+                        <div className="v-fixtureId-menu">
+                            <FixturesMenu urlParams={params} context={this.context} routes={routes}></FixturesMenu>
+                        </div>
                         {this.props.children}
                     </div>
                 </div>
@@ -59,22 +63,21 @@ class BenchmarkPage extends Component {
         const {routes} = this.props;
         let url = `/shops/${shopId}/stations/`;
         if(stationId && !isNaN(parseInt(stationId))){
-            url = `/shops/${shopId}/stations/${stationId}/`;
+            url = `/shops/${shopId}/stations/${stationId}/fixtures/`;
         }
         if(fixtureId && !isNaN(parseInt(fixtureId))){
             url = `/shops/${shopId}/stations/${stationId}/fixtures/${fixtureId}/`;
         }
-        url = url + 'benchmark/';
         return url;
     }
 }
 
-BenchmarkPage.contextTypes = {
+FixturesPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: BenchmarkPage,
+    component: FixturesPage,
     stateProps: [
         'lang'
     ],

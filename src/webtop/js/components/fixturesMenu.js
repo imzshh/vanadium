@@ -53,15 +53,15 @@ class FixturesMenu extends Component {
     }
 
     componentWillUpdate(nextProps){
-        const {fixtureId} = nextProps.urlParams;
-        if(fixtureId != this.props.urlParams.fixtureId){
+        const {stationId} = nextProps.urlParams;
+        if(stationId != this.props.urlParams.stationId){
             this.fixtureIdNodes = null;
         }
     }
 
     componentDidUpdate(nextProps){
-        const {fixtureId} = nextProps.urlParams;
-        if(!fixtureId || isNaN(parseInt(fixtureId))){
+        const {stationId} = nextProps.urlParams;
+        if(!stationId || isNaN(parseInt(stationId))){
             if(this.fixtureIdNodes){
                 this.handleFixtureIdChangePush(this.fixtureIdNodes);
             }
@@ -71,39 +71,52 @@ class FixturesMenu extends Component {
     handleFixtureIdChangePush(nextFixtureId){
         const {urlParams,routes,context} = this.props;
         const {stationId,shopId,fixtureId} = urlParams;
-        if(fixtureId == nextFixtureId){
-            return;
+        let url = `/shops/${shopId}/stations/${stationId}/fixtures`;
+        if(nextFixtureId && !isNaN(parseInt(nextFixtureId))){
+            url = url +  `/stations/${stationId}/fixtures/${nextFixtureId}`;
         }
-        if(shopId && !isNaN(parseInt(shopId))){
-            let url = `/shops/${shopId}`;
-            if(stationId && !isNaN(parseInt(stationId))){
-                url = url +  `/stations/${stationId}/fixtures/${nextFixtureId}`;
-            }
-            if(routes){
-                if(routes.length == 2){
-                    if(stationId && isNaN(parseInt(stationId))){
-                        url = url + `/${stationId}`;
-                    }else{
-                        url = url + `/fixtureChart`;
-                    }
-                }else if(routes.length == 3){
-                    url = url + `/${routes[2].path}`;
-                }else if(routes.length == 4){
-                    url = url + `/${routes[2].path}/${routes[3].path}`;
-                }
-            }else{
-                if(stationId && isNaN(parseInt(stationId))){
-                    url = url + `/${stationId}`;
+        if(routes){
+            if(routes.length == 3){
+                if(fixtureId && isNaN(parseInt(fixtureId))){
+                    url = url + `/${fixtureId}`;
                 }else{
-                    url = url + `/fixtureChart`;
+                    url = url + `/calibrations`;
                 }
+            }else if(routes.length == 4){
+                url = url + `/${routes[3].path}`;
+            }else{
+                url = url + `/calibrations`;
             }
-            context.router.push(url);
+        }else{
+            url = url + `/calibrations`;
         }
+        context.router.push(url);
     }
 
     handleSelectFixtureId(e){
-        console.log('e',e);
+        const {urlParams,routes,context} = this.props;
+        const {stationId,shopId,fixtureId} = urlParams;
+        let key = (e.key).split('_');
+        if(fixtureId != key[1]){
+            let url = `/shops/${shopId}/stations/${stationId}/fixtures/${key[1]}`;
+            if(routes){
+                if(routes.length == 3){
+                    if(fixtureId && isNaN(parseInt(fixtureId))){
+                        url = url + `/${fixtureId}`;
+                    }else{
+                        url = url + `/calibrations`;
+                    }
+                }else if(routes.length == 4){
+                    url = url + `/${routes[3].path}`;
+                }else{
+                    url = url + `/calibrations`;
+                }
+            }else{
+                url = url + `/calibrations`;
+            }
+            context.router.push(url);
+        }
+
     }
 
     getFixturesList(array){

@@ -26,23 +26,25 @@ class PartPage extends Component {
         if(routes[2] || (partId && isNaN(parseInt(partId)))){
             current = routes[2] ? routes[2].path : partId;
         }
-        let partsTreeHtml = <div>{this.props.children}</div>;
+        let partsTreeHtml = '',pageStyle = 'v-parts-page',contentStyle = '';
         if(isShowPartsTree){
-            partsTreeHtml = <div className='v-parts-page v-parts-page-catalog-panel-expanded'>
-                <div className='v-page-left-tree'>
+            contentStyle = 'v-parts-right-content';
+            pageStyle = 'v-parts-page v-parts-page-catalog-panel-expanded';
+            partsTreeHtml = <div className='v-page-left-tree'>
                     <Icon type='cross' onClick={this.handleIconClick.bind(this)}></Icon>
                     <PartsTree shopId={shopId} partId={partId} regionId={regionId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
-                </div>
-                <div className='v-parts-right-content'>
-                    {this.props.children}
-                </div>
-            </div>;
+                </div>;
         }
         return(
             <div>
                 <PartMiddleNav routes={routes} current={current} shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
                            onRegionIdChange={this.changeRegionIdInLocationUrl.bind(this)} context={this.context.router} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
-                {partsTreeHtml}
+                <div className={pageStyle}>
+                    {partsTreeHtml}
+                    <div className={contentStyle}>
+                        {this.props.children}
+                    </div>
+                </div>
             </div>
         )
     }

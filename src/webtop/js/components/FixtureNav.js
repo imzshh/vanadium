@@ -13,12 +13,12 @@ import * as fixtureApi from '../apis/fixtureApi';
 
 function getNavData(url,lang){
     return [{
-        id: 'fixtureChart',
-        url: url + '/fixtureChart',
+        id: 'stationFixturesReport',
+        url: url + '/stationFixturesReport',
         name: lang.fixtureChart
     },{
-        id: 'benchmark',
-        url: url + '/benchmark',
+        id: 'fixtures',
+        url: url + '/fixtures',
         name: lang.benchmark
     }];
 }
@@ -27,7 +27,7 @@ class FixtureNav extends Component {
 
     render() {
         const {lang,context,urlParams,routes,showFixtureCascader} = this.props;
-        let current = 'fixtureChart';
+        let current = 'stationFixturesReport';
         if(routes && routes[2]){
             current = routes[2].path;
         }
@@ -77,9 +77,6 @@ class FixtureNav extends Component {
             url = `/shops/${shopId}/stations`;
             if(stationId && !isNaN(parseInt(stationId))){
                 url = url + `/${stationId}`;
-            }
-            if(fixtureId && !isNaN(parseInt(fixtureId))){
-                url = url + `/fixtures/${fixtureId}`;
             }
         }
         return url;

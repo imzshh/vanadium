@@ -57,6 +57,15 @@ class PointChartPage extends Component {
         });
         let chartOptions = [],imgHtml = '',lineOptions = [];
         if(components){
+            let referStyle = null;
+            components.forEach(component => {
+                if(component.componentType == 'PartPicture'){
+                    referStyle = {
+                        left: component.left,
+                        top: component.top
+                    };
+                }
+            });
             components.forEach(component => {
                 if(component.componentType == 'PointStatusInfo'){
                     let styleObj = {
@@ -67,12 +76,28 @@ class PointChartPage extends Component {
                         height: component.height,
                         border: '1px solid rgba(0, 0, 0, 0.2)'
                     };
+                    let position = [0,0];
+                    if(referStyle){
+                        if(component.top > referStyle.top){
+                            if(component.left > referStyle.left){
+                                position = [-230,-200];
+                            }else{
+                                position = [200,-200];
+                            }
+                        }else{
+                            if(component.left > referStyle.left){
+                                position = [-230,200];
+                            }else{
+                                position = [200,200];
+                            }
+                        }
+                    }
                     let pointId = component.componentConfig.pointId;
                     let statistic = component.componentConfig.statisticsParams;
                     if(statisticParams && statisticParams.length){
                         statistic = statisticParams;
                     }
-                    let chartHtml = <PointDetailsChart key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
+                    let chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
                                                         url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}></PointDetailsChart>;
                     chartOptions.push(chartHtml);
                 }else if(component.componentType == 'PartPicture'){
@@ -99,39 +124,37 @@ class PointChartPage extends Component {
             });
         }
         return (
-            <div className='v-points-content'>
+            <div className='v-page-content'>
                 <div className='v-pointchart-left-nav'>
                     <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
                         {loopMenu(pointChartList)}
                     </Menu>
                 </div>
-                <div className='v-pointchart-right-content'>
-                    <div className='v-pointchart-content-top-tool'>
-                        <div className='v-toolbar'>
-                            <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
-                            <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
-                            <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
-                            <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
-                            <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
-                            <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
-                            <Button onClick={this.handleChartSwitchClick.bind(this)}>{lang.chartSwitch}</Button>
-                            <Checkbox style={{display:'inline-block',marginLeft:'8px'}} defaultChecked={isShowNullValue}
-                                      onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
-                            <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
-                                                 onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}></SamplesSettingModal>
-                            <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
-                                                data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}></StatisticParamsModal>
-                            <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
-                                              onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}></TurnPageSetModal>
-                            <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
-                                              onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}></RefreshSetModal>
-                        </div>
+                <div className='v-pointchart-content-top-tool'>
+                    <div className='v-toolbar'>
+                        <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
+                        <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
+                        <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
+                        <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
+                        <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
+                        <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
+                        <Button onClick={this.handleChartSwitchClick.bind(this)}>{lang.chartSwitch}</Button>
+                        <Checkbox style={{display:'inline-block',marginLeft:'8px'}} defaultChecked={isShowNullValue}
+                                  onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
+                        <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
+                                             onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}></SamplesSettingModal>
+                        <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
+                                            data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}></StatisticParamsModal>
+                        <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
+                                          onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}></TurnPageSetModal>
+                        <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
+                                          onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}></RefreshSetModal>
                     </div>
-                    <div className='v-pointchart-content-chart'>
-                        {chartOptions}
-                        {imgHtml}
-                        {lineOptions}
-                    </div>
+                </div>
+                <div className="v-pointchart-content-chart">
+                    {chartOptions}
+                    {imgHtml}
+                    {lineOptions}
                 </div>
             </div>
         )
@@ -163,7 +186,11 @@ class PointChartPage extends Component {
                 pointChartList: pageParams.pointChartList || []
             });
         }
-        const {partId} = this.props.params;
+        const {partId,reportId} = this.props.params;
+        if(reportId && !isNaN(parseInt(reportId))){
+            let url = this.getUrl() + `/pointChart/${reportId}`;
+            this.context.router.push(url);
+        }
         this.getPointsChartList(partId);
         this.getSettingsAppRequest();
     }

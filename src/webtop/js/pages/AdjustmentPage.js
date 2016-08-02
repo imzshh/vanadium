@@ -37,7 +37,7 @@ class AdjustmentPage extends Component {
         let columns = [{
             title: lang.adjustmentTime,
             dataIndex: 'time',
-            width: 150
+            width: 200
         },{
             title: lang.shimAdjustedX,
             dataIndex: 'shimAdjustedX',
@@ -63,16 +63,17 @@ class AdjustmentPage extends Component {
             dataIndex: 'shimTotalZ',
             width: 100
         },{
-            title: lang.adjustmentReason,
-            dataIndex: 'reason',
-            width: 120
-        },{
             title: lang.operatorName,
             dataIndex: 'operatorName',
-            width: 100
+            width: 120
         },{
             title: lang.code,
-            dataIndex: 'nextCycleCode'
+            dataIndex: 'nextCycleCode',
+            width: 150
+        },{
+            title: lang.adjustmentReason,
+            dataIndex: 'reason',
+            width: 150
         }];
         return (
             <div className='v-hide-left-nav'>
@@ -85,8 +86,10 @@ class AdjustmentPage extends Component {
                     </div>
                 </div>
                 <div className='v-fixture-content-right'>
-                    <Table columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
-                           rowClassName={this.settingRowStyle.bind(this)} scroll={{x:200,y:200}}></Table>
+                    <div className="v-fixture-table">
+                        <Table columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
+                               rowClassName={this.settingRowStyle.bind(this)} scroll={{x:200,y:200}}></Table>
+                    </div>
                     <AdjustmentFormModal visible={modalVisible} formType={formModalType} data={modalData} onIsShowModal={this.handleCancelAdjustmentFormModal.bind(this)}
                                           onSave={this.handleSaveAdjustmentFormData.bind(this)}></AdjustmentFormModal>
                 </div>

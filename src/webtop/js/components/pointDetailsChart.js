@@ -149,7 +149,7 @@ class PointDetailsChart extends Component {
     }
 
     componentWillUpdate(nextProps,nextState) {
-        const {data,chartType,animation,pointId,isShowNullValue,settings} = nextProps;
+        const {data,chartType,animation,pointId,isShowNullValue,settings,position} = nextProps;
         let isUpdateChart = data != this.props.data ||
             isShowNullValue != this.props.isShowNullValue ||
             settings != this.props.settings ||
@@ -282,7 +282,8 @@ class PointDetailsChart extends Component {
             const option = {
                 animation: animation,
                 tooltip: {
-                    trigger: 'axis'
+                    trigger: 'axis',
+                    position: position
                 },
                 grid: {
                     top: '10%',

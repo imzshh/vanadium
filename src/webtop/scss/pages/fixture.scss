@@ -21,17 +21,20 @@
   position: fixed;
   top: 105px;
   z-index: 100;
-  left: 201px;
+  left: 0;
   bottom: 0;
   width: 200px;
   overflow: auto;
   border-right: 1px solid #cccccc;
+  li{
+    text-align: center;
+  }
 }
 
 .v-fixture-chart-content {
   position: absolute;
   top: 105px;
-  left: 401px;
+  left: 200px;
   right: 0;
   bottom: 0;
   overflow: auto;
@@ -51,10 +54,10 @@
     left: 221px;
   }
   .v-fixture-chart-left-nav {
-    left: 422px;
+    left: 222px;
   }
   .v-fixture-chart-content {
-    left: 622px;
+    left: 422px;
   }
 
   .v-fixture-content-left {
@@ -120,4 +123,10 @@
   left: 0;
   width: 200px;
   bottom: 0;
+}
+
+.v-fixture-table {
+  td,th{
+    text-align: center;
+  }
 }

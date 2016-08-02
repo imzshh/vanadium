@@ -106,6 +106,7 @@ class LinesSwitch extends Component {
             value.forEach(item => {
                 let values = item.split('-');
                 if(values[0] == 'productStation'){
+                    debugger;
                     this.handleStationIdChangePush(values[1]);
                 }
             });
@@ -113,11 +114,9 @@ class LinesSwitch extends Component {
     }
 
     handleStationIdChangePush(nextStationsId){
+        debugger;
         const {urlParams,routes,context} = this.props;
-        const {stationId,shopId} = urlParams;
-        if(stationId == nextStationsId){
-            return;
-        }
+        const {stationId,shopId,fixtureId} = urlParams;
         if(stationId != nextStationsId){
             if(shopId && !isNaN(parseInt(shopId))){
                 let url = `/shops/${shopId}/stations/${nextStationsId}`;
@@ -126,12 +125,24 @@ class LinesSwitch extends Component {
                         if(stationId && isNaN(parseInt(stationId))){
                             url = url + `/${stationId}`;
                         }else{
-                            url = url + `/fixtureChart`;
+                            url = url + `/stationFixturesReport`;
                         }
                     }else if(routes.length == 3){
-                        url = url + `/${routes[2].path}`;
+                        if(routes[2].path.indexOf('fixtures') != -1){
+                            if(fixtureId && isNaN(parseInt(fixtureId))){
+                                url = url + `/fixtures/${fixtureId}`;
+                            }else{
+                                url = url + `/fixtures/calibrations`;
+                            }
+                        }else if(routes[2].path.indexOf('stationFixturesReport') != -1){
+                            url = url + `/stationFixturesReport`;
+                        }else{
+                            url = url + `/${routes[2].path}`;
+                        }
                     }else if(routes.length == 4){
-                        url = url + `/${routes[2].path}/${routes[3].path}`;
+                        if(routes[2].path.indexOf('fixtures') != -1){
+                            url = url + `/fixtures/${routes[3].path}`;
+                        }
                     }
                 }
                 context.router.push(url);
