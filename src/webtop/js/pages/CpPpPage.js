@@ -33,8 +33,8 @@ class CpPpPage extends Component {
     constructor() {
         super();
         this.state = {
-            timeFrom: new Date('2015/8/7'),
-            timeTo: new Date('2016/2/1'),
+            timeFrom: new Date('2015-8-7'),
+            timeTo: new Date('2016-2-1'),
             duritionType: '1',
             displayType: '0',
             period: 2,
