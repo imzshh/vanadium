@@ -66,8 +66,10 @@ class FixturesMenu extends Component {
     }
 
     componentDidUpdate(nextProps){
-        const {stationId} = nextProps.urlParams;
-        if(!stationId || isNaN(parseInt(stationId))){
+        const {stationId,fixtureId} = nextProps.urlParams;
+        let isPush = stationId != this.props.urlParams.stationId ||
+            (!fixtureId || isNaN(parseInt(fixtureId)));
+        if(isPush){
             if(this.fixtureIdNodes){
                 this.handleFixtureIdChangePush(this.fixtureIdNodes);
             }
@@ -79,7 +81,7 @@ class FixturesMenu extends Component {
         const {stationId,shopId,fixtureId} = urlParams;
         let url = `/shops/${shopId}/stations/${stationId}/fixtures`;
         if(nextFixtureId && !isNaN(parseInt(nextFixtureId))){
-            url = url +  `/stations/${stationId}/fixtures/${nextFixtureId}`;
+            url = url +  `/${nextFixtureId}`;
         }
         if(routes){
             if(routes.length == 3){

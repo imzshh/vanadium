@@ -81,11 +81,15 @@ class StationFixturesReportPage extends Component {
     }
 
     handleSelectReportId(e){
+        this.handleReportIdChange(e.key);
+    }
+
+    handleReportIdChange(reportId){
         const {stationReportId,shopId,stationId} = this.props.params;
-        if(stationReportId != e.key){
-            let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${e.key}`;
+        if(stationReportId != reportId){
+            let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${reportId}`;
             this.context.router.push(url);
-            this.getFixtureReportData(e.key);
+            this.getFixtureReportData(reportId);
         }
     }
 
@@ -95,10 +99,21 @@ class StationFixturesReportPage extends Component {
             targetId: stationId,
             category: 'StationFixturesReport'
         };
+        let reportList = null;
         api.getFixtureReport(options).then(({request,body}) => {
+            reportList = body.reports;
             this.setState({
                 reportList: body.reports
             });
+        }).then(() => {
+            if(reportList && reportList.length){
+                let id = reportList[0].id;
+                this.handleReportIdChange(id);
+            }else{
+                this.setState({
+                    reportData: null
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });
