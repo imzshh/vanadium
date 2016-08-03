@@ -59,11 +59,11 @@ class PartPage extends Component {
         this.setState({
             isShowPartsTree: isShow
         });
-        const {shopId,partId} = this.props.params;
-        if(!partId){
-            let url = `/shops/${shopId}/parts/details`;
-            this.context.router.push(url);
-        }
+        // const {shopId,partId} = this.props.params;
+        // if(!partId){
+        //     let url = `/shops/${shopId}/parts/details`;
+        //     this.context.router.push(url);
+        // }
     }
 
     handleIconClick(){
@@ -98,13 +98,17 @@ class PartPage extends Component {
         }
     }
 
-    changePartIdAndRegionIdInLocationUrl(partId,regionId){
-        let {shopId} = this.props.params;
+    changePartIdAndRegionIdInLocationUrl(newPartId,regionId){
+        let {shopId,partId} = this.props.params;
         let {routes} = this.props;
-        let url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
+        let url = `/shops/${shopId}/parts/${newPartId}/regions/${regionId}`;
         if(routes){
             if(routes.length == 2){
-                url = url + '/overView';
+                if(partId && isNaN(parseInt(partId))){
+                    url = url + '/' + partId;
+                }else{
+                    url = url + '/overView';
+                }
             }else if(routes.length == 3){
                 let path = this.getThirdStageRoutes(routes[2].path);
                 url = url + '/' + path;
@@ -138,14 +142,18 @@ class PartPage extends Component {
         this.context.router.push(url);
     }
 
-    changeRegionIdInLocationUrl(partId,regionId){
+    changeRegionIdInLocationUrl(newPartId,regionId){
         if(regionId){
-            let {shopId} = this.props.params;
+            let {shopId,partId} = this.props.params;
             let {routes} = this.props;
-            let url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
+            let url = `/shops/${shopId}/parts/${newPartId}/regions/${regionId}`;
             if(routes){
                 if(routes.length == 2){
-                    url = url + '/overView';
+                    if(partId && isNaN(parseInt(partId))){
+                        url = url + `/${partId}`;
+                    }else{
+                        url = url + '/overView';
+                    }
                 }else if(routes.length == 3){
                     let path = this.getThirdStageRoutes(routes[2].path);
                     url = url + '/' + path;
