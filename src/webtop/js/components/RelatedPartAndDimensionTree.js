@@ -75,7 +75,7 @@ class RelatedPartAndDimensionTree extends Component {
             }else{
                 isAddPartTreeNode = true;
             }
-            let option = null;;
+            let option = null;
             if(subGroups && type != 'part'){
                 let treeHtmlList = this.getShopsChildrens(subGroups);
                 if(treeHtmlList.length != 0){
@@ -93,7 +93,11 @@ class RelatedPartAndDimensionTree extends Component {
                         dimensionsTree.push(dimensionNode);
                     }
                 });
-                option = <TreeNode key={key} title={item.get('code')}>{dimensionsTree}</TreeNode>;
+                if(dimensionsTree.length){
+                    option = <TreeNode key={key} title={item.get('code')}>{dimensionsTree}</TreeNode>;
+                }else{
+                    option = null;
+                }
             }
             if(isAddPartTreeNode && option){
                 list.push(option);
