@@ -33,8 +33,8 @@ class CpPpPage extends Component {
     constructor() {
         super();
         this.state = {
-            timeFrom: new Date('2015-8-7'),
-            timeTo: new Date('2016-2-1'),
+            timeFrom: new Date(),
+            timeTo: undefined,
             duritionType: '1',
             displayType: '0',
             period: 2,
@@ -113,7 +113,7 @@ class CpPpPage extends Component {
             data = webtop.jsonParse(data);
             this.setState({
                 period: data.period,
-                timeFrom: data.timeFrom,
+                timeFrom: data.timeFrom || new Date(),
                 timeTo: data.timeTo,
                 duritionType: data.duritionType,
                 displayType: data.displayType
@@ -199,8 +199,12 @@ class CpPpPage extends Component {
         const {duritionType,period,displayType} = nowState;
         let timeTo = undefined;
         if(timeFrom){
-            let date = timeFrom.split('-');
-            timeTo = (parseInt(date[0]) + 1) + '-' + date[1] + '-' + date[2];
+            if(timeFrom.constructor === Date){
+                timeTo = `${timeFrom.getFullYear()}-${timeFrom.getMonth() + 1}-${timeFrom.getDate()}`;
+            }else{
+                let date = timeFrom.split('-');
+                timeTo = (parseInt(date[0]) + 1) + '-' + date[1] + '-' + date[2];
+            }
             if(period == 16){
                 timeTo = this.state.timeTo;
             }
