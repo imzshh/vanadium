@@ -48,9 +48,7 @@ class FixtureNav extends Component {
             <div className='v-two-level-menu'>
                 {fixturesSwitchHtml}
                 <div className='v-middle-menu'>
-                    <div className='v-fixture-middle-menu'>
-                        <TopMenu data={data} current={current} context={context}></TopMenu>
-                    </div>
+                    <TopMenu data={data} current={current} context={context}></TopMenu>
                 </div>
             </div>
         )
