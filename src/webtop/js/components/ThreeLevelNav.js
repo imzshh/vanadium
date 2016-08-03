@@ -11,11 +11,19 @@ const MenuItem = Menu.Item;
 class ThreeLevelNav extends Component {
 
     render(){
-        let {data,routes} = this.props;
+        let {data,routes,params} = this.props;
         let selectedKey = data[0].name;
         data.forEach(item => {
-            if(routes[3] && (routes[3].path.indexOf(item.name) != -1)){
-                selectedKey = item.name;
+            if(routes){
+                if(routes.length == 3){
+                    if(params && isNaN(parseInt(params))){
+                        selectedKey = params;
+                    }
+                }else if(routes.length == 4){
+                    if(routes[3].path.indexOf(item.name) != -1){
+                        selectedKey = item.name;
+                    }
+                }
             }
         });
         const linkNav = this.forEachData(data);

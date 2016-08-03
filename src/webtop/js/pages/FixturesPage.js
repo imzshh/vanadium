@@ -31,13 +31,14 @@ class FixturesPage extends Component {
 
     render(){
         const {routes,lang,params} = this.props;
+        const {fixtureId} = params;
         let url = this.getUrl();
         const data = getNavData(url,lang);
 
         return(
             <div className="v-show-left-menu">
                 <div className="v-page-content">
-                    <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
+                    <ThreeLevelNav data={data} routes={routes} context={this.context} params={fixtureId}></ThreeLevelNav>
                     <div className="v-chart-page">
                         <div className="v-fixtureId-menu">
                             <FixturesMenu urlParams={params} context={this.context} routes={routes}></FixturesMenu>

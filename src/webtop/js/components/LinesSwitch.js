@@ -106,7 +106,6 @@ class LinesSwitch extends Component {
             value.forEach(item => {
                 let values = item.split('-');
                 if(values[0] == 'productStation'){
-                    debugger;
                     this.handleStationIdChangePush(values[1]);
                 }
             });
@@ -114,7 +113,6 @@ class LinesSwitch extends Component {
     }
 
     handleStationIdChangePush(nextStationsId){
-        debugger;
         const {urlParams,routes,context} = this.props;
         const {stationId,shopId,fixtureId} = urlParams;
         if(stationId != nextStationsId){
