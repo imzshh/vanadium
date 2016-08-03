@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-7-25.
  */
 import React, {Component, PropTypes} from 'react';
+import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Table,Modal,Form,Spin,message} from 'antd';
 
@@ -20,13 +21,18 @@ class CalibrationPage extends Component {
             modalVisible: false,
             formModalType: 'add',
             modalData: null,
+            tableHeight: null,
             CalibrationFormModal: create()(CalibrationFormModal)
         }
     }
 
     render(){
         const {lang} = this.props;
-        const {dataSource,modalVisible,formModalType,modalData,CalibrationFormModal} = this.state;
+        const {dataSource,modalVisible,formModalType,modalData,CalibrationFormModal,tableHeight} = this.state;
+        let height = 300;
+        if(tableHeight){
+            height = tableHeight;
+        }
         if(!dataSource){
             return (
                 <div className='v-init-loading'>
@@ -37,19 +43,19 @@ class CalibrationPage extends Component {
         let columns = [{
             title: lang.calibrationTime,
             dataIndex: 'time',
-            width: 120
+            width: 200
         },{
             title: 'X',
             dataIndex: 'calibratedX',
-            width: 80
+            width: 100
         },{
             title: 'Y',
             dataIndex: 'calibratedY',
-            width: 80
+            width: 100
         },{
             title: 'Z',
             dataIndex: 'calibratedZ',
-            width: 80
+            width: 100
         }];
         return (
             <div className='v-hide-left-nav'>
@@ -61,10 +67,12 @@ class CalibrationPage extends Component {
                         <Button onClick={this.handleDeleteSelectedCalibration.bind(this)}>{lang.delete}</Button>
                     </div>
                 </div>
-                <div className='v-fixture-content-right'>
+                <div className='v-fixture-content-right' ref="tableContent">
                     <div className="v-fixture-table">
-                        <Table columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
-                               size='middle' rowClassName={this.settingRowStyle.bind(this)}></Table>
+                        <div style={{width: 500}}>
+                            <Table bodyStyle={{height: height}} columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)}
+                                   size='middle' rowClassName={this.settingRowStyle.bind(this)} scroll={{x:200,y:200}}></Table>
+                        </div>
                     </div>
                     <CalibrationFormModal visible={modalVisible} formType={formModalType} data={modalData} onIsShowModal={this.handleCancelCalibrationFormModal.bind(this)}
                                           onSave={this.handleSaveCalibrationFormData.bind(this)}></CalibrationFormModal>
@@ -76,6 +84,26 @@ class CalibrationPage extends Component {
     componentDidMount(){
         const {fixtureId} = this.props.params;
         this.getCalibrationDetailsOfFixture(fixtureId);
+        let myDiv = ReactDOM.findDOMNode(this.refs.tableContent);
+        this.setState({
+            tableHeight: myDiv.offsetHeight - 38
+        });
+    }
+
+    componentWillReceiveProps(nextProps) {
+        let myDiv = ReactDOM.findDOMNode(this.refs.tableContent);
+        const {tableHeight} = this.state;
+        if(myDiv){
+            let countFlag = 1;
+            window.addEventListener('resize', () => {
+                if(tableHeight != myDiv.offsetHeight && countFlag == 1){
+                    this.setState({
+                        tableHeight: myDiv.offsetHeight - 38
+                    });
+                    countFlag++;
+                }
+            });
+        }
     }
 
     handleShowAddCalibrationModal(){

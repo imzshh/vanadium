@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-7-25.
  */
 import React, {Component, PropTypes} from 'react';
+import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Table,Modal,Form,message} from 'antd';
 
@@ -20,13 +21,18 @@ class AdjustmentPage extends Component {
             modalVisible: false,
             formModalType: 'add',
             modalData: null,
+            tableHeight: null,
             AdjustmentFormModal: create()(AdjustmentFormModal)
         }
     }
 
     render(){
         const {lang} = this.props;
-        const {dataSource,modalVisible,formModalType,modalData,AdjustmentFormModal} = this.state;
+        const {dataSource,modalVisible,formModalType,modalData,AdjustmentFormModal,tableHeight} = this.state;
+        let height = 300;
+        if(tableHeight){
+            height = tableHeight;
+        }
         if(!dataSource){
             return (
                 <div className='v-init-loading'>
@@ -37,7 +43,7 @@ class AdjustmentPage extends Component {
         let columns = [{
             title: lang.adjustmentTime,
             dataIndex: 'time',
-            width: 200
+            width: 180
         },{
             title: lang.shimAdjustedX,
             dataIndex: 'shimAdjustedX',
@@ -65,15 +71,15 @@ class AdjustmentPage extends Component {
         },{
             title: lang.operatorName,
             dataIndex: 'operatorName',
-            width: 120
+            width: 100
         },{
             title: lang.code,
             dataIndex: 'nextCycleCode',
-            width: 150
+            width: 120
         },{
             title: lang.adjustmentReason,
             dataIndex: 'reason',
-            width: 150
+            width: 200
         }];
         return (
             <div className='v-hide-left-nav'>
@@ -85,10 +91,12 @@ class AdjustmentPage extends Component {
                         <Button onClick={this.handleDeleteSelectedAdjustment.bind(this)}>{lang.delete}</Button>
                     </div>
                 </div>
-                <div className='v-fixture-content-right'>
+                <div className='v-fixture-content-right' ref="tableContent">
                     <div className="v-fixture-table">
-                        <Table columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
-                               rowClassName={this.settingRowStyle.bind(this)} scroll={{x:200,y:200}}></Table>
+                        <div style={{width: 1140}}>
+                            <Table bodyStyle={{height: height}} columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
+                                   rowClassName={this.settingRowStyle.bind(this)} scroll={{x:200,y:200}}></Table>
+                        </div>
                     </div>
                     <AdjustmentFormModal visible={modalVisible} formType={formModalType} data={modalData} onIsShowModal={this.handleCancelAdjustmentFormModal.bind(this)}
                                           onSave={this.handleSaveAdjustmentFormData.bind(this)}></AdjustmentFormModal>
@@ -100,6 +108,26 @@ class AdjustmentPage extends Component {
     componentDidMount(){
         const {fixtureId} = this.props.params;
         this.getAdjustmentDetailsOfFixture(fixtureId);
+        let myDiv = ReactDOM.findDOMNode(this.refs.tableContent);
+        this.setState({
+            tableHeight: myDiv.offsetHeight - 60
+        });
+    }
+
+    componentWillReceiveProps(nextProps) {
+        let myDiv = ReactDOM.findDOMNode(this.refs.tableContent);
+        const {tableHeight} = this.state;
+        if(myDiv){
+            let countFlag = 1;
+            window.addEventListener('resize', () => {
+                if(tableHeight != myDiv.offsetHeight && countFlag == 1){
+                    this.setState({
+                        tableHeight: myDiv.offsetHeight - 60
+                    });
+                    countFlag++;
+                }
+            });
+        }
     }
 
     handleShowAddAdjustmentModal(){
