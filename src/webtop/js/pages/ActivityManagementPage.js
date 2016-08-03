@@ -63,8 +63,8 @@ class ActivityManagementPage extends Component {
         }];
 
         return (
-            <div className="v-chart-container" ref='container'>
-                <div className="v-toolbar v-toolbar-left-top">
+            <div ref='container'>
+                <div className="v-toolbar v-btn-list-padding">
                     <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>

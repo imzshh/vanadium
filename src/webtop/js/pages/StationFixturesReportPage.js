@@ -24,13 +24,13 @@ class StationFixturesReportPage extends Component {
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
-        let leftNavHtml = '暂无数据';
+        let leftNavHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
         if(reportList && reportList.length != 0){
             leftNavHtml = <Menu selectedKeys={[stationReportId + '']} onClick={this.handleSelectReportId.bind(this)}>
                 {loopMenu(reportList)}
             </Menu>
         }
-        let chartHtml = '';
+        let chartHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
         if(reportData){
             let components = reportData.detail.components;
             if(components){

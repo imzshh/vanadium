@@ -34,7 +34,12 @@ class FixturesPage extends Component {
         const {fixtureId} = params;
         let url = this.getUrl();
         const data = getNavData(url,lang);
-
+        let fixtureHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
+        if(fixtureId && !isNaN(parseInt(fixtureId))){
+            fixtureHtml = <div>
+                {this.props.children}
+            </div>;
+        }
         return(
             <div className="v-show-left-menu">
                 <div className="v-page-content">
@@ -43,7 +48,7 @@ class FixturesPage extends Component {
                         <div className="v-fixtureId-menu">
                             <FixturesMenu urlParams={params} context={this.context} routes={routes}></FixturesMenu>
                         </div>
-                        {this.props.children}
+                        {fixtureHtml}
                     </div>
                 </div>
             </div>

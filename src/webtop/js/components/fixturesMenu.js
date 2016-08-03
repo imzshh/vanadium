@@ -14,7 +14,7 @@ class FixturesMenu extends Component {
     }
     
     render(){
-        const {fixtures,urlParams} = this.props;
+        const {fixtures,urlParams,lang} = this.props;
         const {stationId,fixtureId} = urlParams;
         let selectedKey = '';
         if(fixtureId && !isNaN(parseInt(fixtureId))){
@@ -38,10 +38,16 @@ class FixturesMenu extends Component {
         const loopMenu = data => data.map((item) => {
             return <MenuItem key={item.value}>{item.label}</MenuItem>;
         });
-        return (
-            <Menu selectedKeys={[selectedKey]} onClick={this.handleSelectFixtureId.bind(this)}>
+        let fixtureMenuHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
+        if(fixturesList && fixturesList.length != 0){
+            fixtureMenuHtml = <Menu selectedKeys={[selectedKey]} onClick={this.handleSelectFixtureId.bind(this)}>
                 {loopMenu(fixturesList)}
             </Menu>
+        }
+        return (
+            <div>
+                {fixtureMenuHtml}
+            </div>
         )
     }
 

@@ -23,8 +23,8 @@ class SixSigmaChartPage extends Component {
             subTimeTo: undefined,
             showType: 1,
             showFormatter: 'showNumber',
-            chartsData: null,
-            subChartsData: null
+            chartsData: [],
+            subChartsData: []
         }
     }
 
@@ -72,7 +72,7 @@ class SixSigmaChartPage extends Component {
             data = webtop.jsonParse(data);
             this.setState({
                 statisticPeriodType: data.statisticPeriodType,
-                timeFrom: data.timeFrom,
+                timeFrom: data.timeFrom || undefined,
                 timeTo: data.timeTo,
                 subTimeFrom: data.subTimeFrom,
                 subTimeTo: data.subTimeTo,
@@ -83,7 +83,10 @@ class SixSigmaChartPage extends Component {
     }
 
     componentDidMount(){
-        this.getSixSigmasData(this.state);
+        const {timeTo} = this.state;
+        if(timeTo){
+            this.getSixSigmasData(this.state);
+        }
     }
 
     componentDidUpdate(nextProps,nextState){

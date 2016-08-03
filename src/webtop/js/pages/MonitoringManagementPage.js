@@ -52,7 +52,7 @@ class MonitoringManagementPage extends Component {
             regions = model.get('regions');
         }
         return (
-            <div className='v-chart-container' ref='container'>
+            <div ref='container'>
                 <div className="v-toolbar v-btn-list-padding">
                     <Button type="primary" onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
                     <Button onClick={this.handlerEditFeatureClick.bind(this)}>{lang.edit}</Button>

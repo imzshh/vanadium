@@ -113,7 +113,7 @@ class AlarmSettingPage extends Component {
         }
 
         return (
-            <div className='v-chart-container'>
+            <div>
                 <div className='v-left-form v-nav-no-border-right'>
                     <Menu style={{margin: '10px auto',textAlign: 'center'}} selectedKeys={[current]} onClick={this.handleSelectedMenuNode.bind(this)}>
                         {menuNodes}
@@ -134,7 +134,7 @@ class AlarmSettingPage extends Component {
                         <li className='v-font-ver-top v-alarm-form-item-title'>{lang.alarmUser}</li>
                         <li>
                             <Card className='v-table-no-border-bottom'>
-                                <Table pagination={false} style={{width:500,margin: '-24px'}} columns={usersColumns} scroll={{x:true,y:200}} dataSource={userData}></Table>
+                                <Table pagination={false} size="middle" style={{width:500,margin: '-24px'}} columns={usersColumns} scroll={{x:true,y:200}} dataSource={userData}></Table>
                             </Card>
                         </li>
                         <li className='v-font-ver-top'>
@@ -145,7 +145,7 @@ class AlarmSettingPage extends Component {
                         <li className='v-font-ver-top v-alarm-form-item-title'>{lang.monitoringPoints}</li>
                         <li>
                             <Card className='v-table-no-border-bottom'>
-                                <Table pagination={false} style={{width:500,margin: '-24px'}} columns={pointsColumns} scroll={{x:true,y:200}} dataSource={pointsDataSource}></Table>
+                                <Table pagination={false} size="middle" style={{width:500,margin: '-24px'}} columns={pointsColumns} scroll={{x:true,y:200}} dataSource={pointsDataSource}></Table>
                             </Card>
                             <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
                                                  onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>
