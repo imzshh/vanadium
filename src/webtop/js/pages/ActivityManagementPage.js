@@ -20,18 +20,13 @@ class ActivityManagementPage extends Component {
             activities: [],
             activity: {},
             activityFormVisible: false,
-            formType: 'add',
-            tableHeight: null
+            formType: 'add'
         };
     }
 
     render(){
         let {lang} = this.props;
-        let {activities,activity,activityFormVisible,comparisonVisible,tableHeight,formType} = this.state;
-        let height = 500;
-        if(tableHeight) {
-            height = tableHeight;
-        }
+        let {activities,activity,activityFormVisible,comparisonVisible,formType} = this.state;
         if(!activities){
             return (
                 <div className='v-init-loading'>
@@ -47,40 +42,47 @@ class ActivityManagementPage extends Component {
         let columns = [{
             title: lang.time,
             dataIndex: 'createdAt',
-            width: 100
+            width: 200
         },{
             title: lang.title,
             dataIndex: 'title',
-            width: 100
+            width: 200
         },{
             title: lang.content,
             dataIndex: 'content',
-            width: 100
+            width: 300
         },{
             title: lang.nextSampleCode,
             dataIndex: 'nextSampleCode',
-            width: 100
+            width: 200
         }];
-
+        const tableHeight = {
+            height: 'calc(100vh - 230px)',
+            minHeight: 300
+        };
         return (
-            <div ref='container'>
+            <div>
                 <div className="v-toolbar v-btn-list-padding">
                     <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
 
-                    <ComparisonOfActivityModal partId={partId} regionId={regionId} activity={activity} visible={comparisonVisible} onIsShowModal={this.handleIsShowComparisonOfActivityModal.bind(this)}></ComparisonOfActivityModal>
+                    <ComparisonOfActivityModal partId={partId} regionId={regionId} activity={activity} visible={comparisonVisible}
+                                               onIsShowModal={this.handleIsShowComparisonOfActivityModal.bind(this)}></ComparisonOfActivityModal>
                     <Modal title={formTitle} visible={activityFormVisible} footer={[]}
                            onCancel={this.handleCancelActivityFormModal.bind(this)}>
                         <div className='v-form-container-sm'>
-                            <ActivityManagementForm activity={activity} formType={formType} partId={this.props.params.partId} onDisplay={this.handleCancelModal.bind(this)}
+                            <ActivityManagementForm activity={activity} formType={formType} partId={this.props.params.partId}
+                                                    onDisplay={this.handleCancelModal.bind(this)}
                                                     onListActivity={this.handleListActivities.bind(this)}/>
                         </div>
                     </Modal>
                 </div>
-                <Table size='small' pagination={false} rowClassName={this.settingRowStyle.bind(this)} columns={columns} dataSource={activities} bodyStyle={{height:height}}
-                       onRowClick={this.handleSelected.bind(this)} useFixedHeader bordered></Table>
+                <div style={{width: 920}}>
+                    <Table size='small' pagination={false} rowClassName={this.settingRowStyle.bind(this)} columns={columns} dataSource={activities}
+                           bodyStyle={tableHeight} onRowClick={this.handleSelected.bind(this)} bordered scroll={{x:200,y:200}}></Table>
+                </div>
             </div>
         )
     }
@@ -92,27 +94,7 @@ class ActivityManagementPage extends Component {
 
     }
 
-    componentDidMount(){
-        let myDiv = ReactDOM.findDOMNode(this.refs.container);
-        let divHeight = myDiv.offsetHeight;
-        this.setState({
-            tableHeight: divHeight - 50
-        });
-    }
-
     componentWillReceiveProps(nextProps){
-        let myDiv = ReactDOM.findDOMNode(this.refs.content);
-        const {tableHeight} = this.state;
-        if(myDiv){
-            let countFlag = 1;
-            window.addEventListener('resize', () => {
-                if(tableHeight != myDiv.offsetHeight && countFlag == 1) {
-                    this.setState({
-                        tableHeight: myDiv.offsetHeight - 50
-                    });
-                }
-            });
-        }
         let oldModelId = this.props.params.partId;
         let newModelId = nextProps.params.partId;
         if(oldModelId != newModelId){

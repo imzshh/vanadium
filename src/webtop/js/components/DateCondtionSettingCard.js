@@ -13,8 +13,8 @@ class DateCondtionSettingCard extends Component {
     render(){
         const {lang,data} = this.props;
         const formItemLayout = {
-            labelCol: { span: 4 },
-            wrapperCol: { span: 15,offset:1}
+            labelCol: { span: 6 },
+            wrapperCol: { span: 16,offset:1}
         };
         let period = '2',periodDate = undefined;
         if(data){

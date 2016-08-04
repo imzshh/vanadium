@@ -83,7 +83,11 @@ class AlarmEventsPage extends Component {
                 total: alarmEventsList.totalCount
             };
         }
-        let alarmEventTableHtml = <Table columns={columns} dataSource={dataSource} size='middle'
+        let tableStyle = {
+            height: 'calc(100vh - 260px)',
+            minHeight: 300
+        };
+        let alarmEventTableHtml = <Table columns={columns} dataSource={dataSource} size='middle' bodyStyle={tableStyle} scroll={{x:200,y:200}}
                                          pagination={pagination} onChange={this.handleSelectPage.bind(this)}> </Table>;
         if(!alarmEventsList){
             alarmEventTableHtml = <div className='v-init-loading'>

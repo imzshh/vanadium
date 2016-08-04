@@ -26,19 +26,18 @@ class DataExportingPage extends Component {
             points: null,
             dimensionId: '',
             sampleVisible: false,
-            measuredValues: [],
-            tableHeight: null
+            measuredValues: []
         }
     }
 
     render(){
         let {lang} = this.props;
         const {partId,regionId} = this.props.params;
-        let {samples,points,measuredValues,sampleFormData,dimensionId,tableHeight} = this.state;
-        let height = 700;
-        if(tableHeight){
-            height = tableHeight;
-        }
+        let {samples,points,measuredValues,sampleFormData,dimensionId} = this.state;
+        let tableStyle = {
+            height: 'calc(100vh - 310px)',
+            minHeight: 300
+        };
         let columns = [];
         if(samples&&samples.length){
             columns = [{
@@ -89,7 +88,7 @@ class DataExportingPage extends Component {
             pageSize: 50,
             total: dataSource.length
         };
-        let dataExportingTableHtml = <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={{height:700}}  pagination={pagination} size='middle'
+        let dataExportingTableHtml = <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
                         columns={columns}/>;
         if(!points){
             dataExportingTableHtml = <div className='v-init-loading'>
@@ -114,7 +113,7 @@ class DataExportingPage extends Component {
                         <Button>{lang.export}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart-content' ref='content'>
+                <div className='v-right-chart-content'>
                     {dataExportingTableHtml}
                 </div>
             </div>
@@ -132,27 +131,7 @@ class DataExportingPage extends Component {
     }
 
     componentDidMount(){
-        let myDiv = ReactDOM.findDOMNode(this.refs.content);
-        let divHeight = myDiv.offsetHeight;
-        this.setState({
-            tableHeight: divHeight - 120
-        });
         this.getDataExportingData(this.props);
-    }
-
-    componentWillReceiveProps(nextProps) {
-        let myDiv = ReactDOM.findDOMNode(this.refs.content);
-        const {tableHeight} = this.state;
-        if(myDiv){
-            let countFlag = 1;
-            window.addEventListener('resize', () => {
-                if(tableHeight != myDiv.offsetHeight && countFlag == 1){
-                    this.setState({
-                        tableHeight: myDiv.offsetHeight - 120
-                    });
-                }
-            });
-        }
     }
 
     componentWillUpdate(nextProps,nextState){

@@ -16,7 +16,11 @@ class ParetoChart extends Component {
                 </div>
             )
         }
-        return <div ref="container" style={{height:600}}></div>
+        let containerStyle = {
+            height: 'calc(100vh - 260px)',
+            minHeight: 300
+        };
+        return <div ref="container" style={containerStyle}></div>
     }
 
     componentDidUpdate() {

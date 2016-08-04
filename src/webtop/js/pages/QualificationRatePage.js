@@ -57,7 +57,8 @@ class QualificationRatePage extends Component {
         if(queryType == 'period'){
             cardHtml = <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}></DateCondtionSettingCard>;
         }
-
+        const cardSwitchHtml = <ShowFormatterCard data={showType} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
+        const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
         return (
             <div>
                 <div className='v-left-form'>
@@ -68,14 +69,8 @@ class QualificationRatePage extends Component {
                         <Button type="primary" onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart-top-tools'>
-                    <ShowFormatterCard data={showType} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>
-                    <div className='v-export-btn'>
-                        <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
-                    </div>
-                </div>
-                <div className='v-right-chart-content'>
-                    <Card title={lang.percentageOfPassReport}>
+                <div className='v-right-chart'>
+                    <Card title={cardSwitchHtml} extra={cardButtonHtml}>
                         <QualificationRateReportChart animation={false} qualificationRate={qualificationRate} data={data} showType={showType}></QualificationRateReportChart>
                     </Card>
                 </div>

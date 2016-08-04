@@ -74,6 +74,8 @@ class CIIPage extends Component {
             labelCol: { span: 6 },
             wrapperCol: { span: 15,offset: 1}
         };
+        const ciiCardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
+        const paretoCardButtonHtml = <a>{lang.export}</a>;
         return <div>
             <div className='v-left-form'>
                 <Card title={lang.reportType}>
@@ -105,18 +107,13 @@ class CIIPage extends Component {
                     <Button onClick={this.showModal.bind(this)}>{lang.targetLine}</Button>
                 </div>
             </div>
-            <div className='v-right-chart-top-tools'>
-                <div className='v-export-btn'>
-                    <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
-                </div>
-            </div>
-            <div className='v-right-chart-content'>
-                <Card title={lang.ciiReport}>
+            <div className='v-right-chart'>
+                <Card title={lang.ciiReport} extra={ciiCardButtonHtml}>
                     <CiiChart ciiData={this.state.ciiData} lang={lang} animation={false}
                               targetLineValue={this.state.targetLineValue}
                               getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
                 </Card>
-                <Card title={lang.paretoChart}>
+                <Card title={lang.paretoChart} extra={paretoCardButtonHtml}>
                     <ParetoChart paretoData={this.state.paretoData} chartType="SixSigma" paretoSetting={paretoSetting}
                                  orderByDesc="true"></ParetoChart>
                 </Card>

@@ -82,30 +82,29 @@ class ParetoPage extends Component {
             displayline: getUserSettingValue(userSettings, "displayline", 5),
             specline: getUserSettingValue(userSettings, "specline", 0),
         };
-
+        const titleHtml = <RadioGroup value={orderByDesc} onChange={this.getSortTypeValue.bind(this)}>
+            <Radio key="asc" value={false}>{lang.asc}</Radio>
+            <Radio key="desc" value={true}>{lang.desc}</Radio>
+        </RadioGroup>;
+        const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
         return <div>
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <StatisticTypeSettingCard data={data} onChange={this.getStatisticTypeValue.bind(this)}></StatisticTypeSettingCard>
-                    <SortTypeSettingCard data={data} onChange={this.getSortTypeValue.bind(this)}></SortTypeSettingCard>
                     <div className='v-btn'>
                         <Button type="primary" onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
                         <Button onClick={this.handleShowModal.bind(this)}>{lang.set}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart-top-tools'>
-                    <div className='v-export-btn'>
-                        <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
-                    </div>
-                </div>
-                <div className='v-right-chart-content'>
-                    <Card title={lang.paretoChart}>
+
+                <div className='v-right-chart'>
+                    <Card title={titleHtml} extra={cardButtonHtml}>
                         <ParetoChart paretoData={this.state.paretoData} chartType={data.chartType} isSpin={true}
                                      paretoSetting={paretoSetting} lang={lang} animation={false}
                                      orderByDesc={data.orderByDesc}></ParetoChart>
                     </Card>
                 </div>
-            <ParetoSettingModal paretoSettingModalVisible={this.state.visible}
+                <ParetoSettingModal paretoSettingModalVisible={this.state.visible}
                                 paretoSetting={paretoSetting} lang={lang}
                                 handleShowModal={this.handleShowModal.bind(this)}></ParetoSettingModal>
         </div>

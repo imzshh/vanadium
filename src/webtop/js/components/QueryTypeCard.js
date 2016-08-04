@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import { Card,Radio,message} from 'antd';
 
 const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 
 class QueryTypeCard extends Component {
 
@@ -21,11 +22,13 @@ class QueryTypeCard extends Component {
         }
         return (
             <Card title={lang.selectQueryType}>
-                <RadioGroup onChange={this.handleQueryTypeChanged.bind(this)} value={value}>
-                    <Radio key="sample" value='sample'>{lang.queryBySample}</Radio>
-                    <Radio key="region" value='region' disabled={disabled}>{lang.queryByRegion}</Radio>
-                    <Radio key="period" value='period'>{lang.queryPeriod} </Radio>
-                </RadioGroup>
+                <div className="v-form-center">
+                    <RadioGroup onChange={this.handleQueryTypeChanged.bind(this)} value={value} size="small">
+                        <RadioButton key="sample" value='sample'>{lang.sample}</RadioButton>
+                        <RadioButton key="region" value='region' disabled={disabled}>{lang.region}</RadioButton>
+                        <RadioButton key="period" value='period'>{lang.time} </RadioButton>
+                    </RadioGroup>
+                </div>
             </Card>
         )
     }

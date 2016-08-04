@@ -7,13 +7,22 @@
   overflow: hidden;
 }
 
+.ant-form-item {
+  margin-bottom: 10px;
+}
+
 .v-left-form {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 0;
+  left: 0;
   bottom: 0;
-  width: 350px;
+  width: 300px;
+  padding: 10px;
   overflow: auto;
+
+  h3{
+    font-weight: 500;
+  }
 
   .ant-card + .ant-card {
     margin-top: 8px;
@@ -44,11 +53,10 @@
 .v-right-chart-top-tools {
   position: absolute;
   top: 10px;
-  left: 360px;
-  right: 10px;
+  left: 300px;
+  right: 0;
   height: 50px;
   line-height: 50px;
-  padding-left: 30px;
 
   .v-export-btn {
     position: absolute;
@@ -63,21 +71,29 @@
 .v-right-chart-content {
   position: absolute;
   top: 70px;
-  left: 360px;
-  right: 10px;
+  left: 300px;
+  right: 0;
   bottom: 0;
-  padding-left: 10px;
   overflow: auto;
 }
 
 .v-right-chart {
   position: absolute;
-  top: 10px;
-  left: 360px;
-  right: 10px;
+  top: 0;
+  left: 300px;
+  right: 0;
   bottom: 0;
-  padding-left: 10px;
+  padding-top: 10px;
   overflow: auto;
+  .ant-card-head {
+    padding-left: 8px;
+  }
+  .ant-card-body {
+    padding: 8px;
+  }
+  h3{
+    font-weight: 500;
+  }
 }
 
 .v-form-center {
