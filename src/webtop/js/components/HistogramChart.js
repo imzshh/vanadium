@@ -16,7 +16,7 @@ class HistogramChart extends Component {
                 </div>
             )
         }
-        return <div ref="container" style={{height:600}}></div>
+        return <div ref="container" style={{height:400}}></div>
     }
 
     shouldComponentUpdate(nextProps, nextState) {

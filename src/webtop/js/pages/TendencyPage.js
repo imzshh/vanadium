@@ -5,6 +5,7 @@ import * as webtop from '../utilities/webtopUtility';
 import {Row,Col,Radio,Form,Checkbox,Card,Button,Table,message} from 'antd';
 
 const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 const FormItem = Form.Item;
 
 import TendencyMetricChart from '../components/TendencyMetricsChart';
@@ -39,51 +40,46 @@ class TendencyPage extends Component {
             metrics = tendencyMetrics[0];
             statistics = tendencyMetrics[1];
         }
+        const switchHtml = <Form inline>
+            <FormItem label={<span>{lang.chartType}：</span>}>
+                <RadioGroup value={this.state.chartType} size="small"
+                            onChange={this.handleChartTypeChanged.bind(this)}>
+                    <RadioButton key="line" value='line'>{lang.line}</RadioButton>
+                    <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
+                </RadioGroup>
+            </FormItem>
+            <FormItem label={<span>{lang.showValue}：</span>}>
+                <RadioGroup value={this.state.valueType} size="small"
+                            onChange={this.handleValueTypeChanged.bind(this)}>
+                    <RadioButton key="a" value='deviation'>{lang.deviation}</RadioButton>
+                    <RadioButton key="b" value='measured'>{lang.measured}</RadioButton>
+                </RadioGroup>
+            </FormItem>
+            <FormItem label={<span>{lang.others}：</span>}>
+                <Checkbox defaultChecked={this.state.isShowNullValue}
+                          onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
+            </FormItem>
+        </Form>;
+
+        const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
         return (
-            <div className='v-points-chart'>
+            <div>
                     <div className='v-points-form'>
                         <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                         <div className='v-btn'>
                             <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
-                    <div className='v-points-right-content'>
-                        <div className='v-points-right-content-top-tools'>
-                            <Form inline>
-                                <FormItem label={<span>{lang.chartType}：</span>}>
-                                    <RadioGroup value={this.state.chartType}
-                                                onChange={this.handleChartTypeChanged.bind(this)}>
-                                        <Radio key="line" value='line'>{lang.line}</Radio>
-                                        <Radio key="bar" value='bar'>{lang.bar}</Radio>
-                                    </RadioGroup>
-                                </FormItem>
-                                <FormItem label={<span>{lang.showValue}：</span>}>
-                                    <RadioGroup value={this.state.valueType}
-                                                onChange={this.handleValueTypeChanged.bind(this)}>
-                                        <Radio key="a" value='deviation'>{lang.deviation}</Radio>
-                                        <Radio key="b" value='measured'>{lang.measured}</Radio>
-                                    </RadioGroup>
-                                </FormItem>
-                                <FormItem label={<span>{lang.others}：</span>}>
-                                    <Checkbox defaultChecked={this.state.isShowNullValue}
-                                              onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
-                                </FormItem>
-                            </Form>
-                            <div className='v-export-btn'>
-                                <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
-                            </div>
-                        </div>
-                        <div className='v-points-right-content-chart'>
-                            <Card title={lang.tendencyChart}>
-                                <TendencyMetricChart
-                                    metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
-                                    lang={lang} animation={false}
-                                    isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
-                            </Card>
-                            <TendencyMetricGrid
-                                statistics={statistics} valueType={this.state.valueType}
-                                lang={lang}></TendencyMetricGrid>
-                        </div>
+                    <div className='v-points-chart-content'>
+                        <Card title={switchHtml} extra={cardButtonHtml}>
+                            <TendencyMetricChart
+                                metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
+                                lang={lang} animation={false}
+                                isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
+                        </Card>
+                        <TendencyMetricGrid
+                            statistics={statistics} valueType={this.state.valueType}
+                            lang={lang}></TendencyMetricGrid>
                     </div>
             </div>
         )

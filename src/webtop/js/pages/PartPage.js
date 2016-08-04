@@ -59,11 +59,6 @@ class PartPage extends Component {
         this.setState({
             isShowPartsTree: isShow
         });
-        // const {shopId,partId} = this.props.params;
-        // if(!partId){
-        //     let url = `/shops/${shopId}/parts/details`;
-        //     this.context.router.push(url);
-        // }
     }
 
     handleIconClick(){
@@ -107,7 +102,7 @@ class PartPage extends Component {
                 if(partId && isNaN(parseInt(partId))){
                     url = url + '/' + partId;
                 }else{
-                    url = url + '/overView';
+                    url = url + '/pointChart';
                 }
             }else if(routes.length == 3){
                 let path = this.getThirdStageRoutes(routes[2].path);
@@ -129,7 +124,7 @@ class PartPage extends Component {
                 if(partId && isNaN(parseInt(partId))){
                     url = url + '/' + partId;
                 }else{
-                    url = url + '/overView';
+                    url = url + '/pointChart';
                 }
             }else if(routes.length == 3){
                 let path = this.getThirdStageRoutes(routes[2].path);
@@ -152,7 +147,7 @@ class PartPage extends Component {
                     if(partId && isNaN(parseInt(partId))){
                         url = url + `/${partId}`;
                     }else{
-                        url = url + '/overView';
+                        url = url + '/pointChart';
                     }
                 }else if(routes.length == 3){
                     let path = this.getThirdStageRoutes(routes[2].path);
