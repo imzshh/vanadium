@@ -47,8 +47,11 @@ class CorrelationGrid extends Component {
             pageSize: 50,
             total: data.length
         };
-
-        return <Table columns={columns} dataSource={data} bodyStyle={{height:700}} size='middle' pagination={pagination} scroll={{x:200,y:200}}/>
+        let tableStyle = {
+            height: 'calc(100vh - 310px)',
+            minHeight: 300
+        };
+        return <Table columns={columns} dataSource={data} bodyStyle={tableStyle} size='middle' pagination={pagination} scroll={{x:200,y:200}}/>
     }
 
     shouldComponentUpdate(nextProps, nextState) {

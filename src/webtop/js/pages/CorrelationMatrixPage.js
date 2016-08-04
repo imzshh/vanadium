@@ -49,6 +49,16 @@ class CorrelationMatrixPage extends Component {
                 </div>
             )
         }
+        
+        const cardTitleHtml = <div>
+            <RadioGroup value={chartType} onChange={this.handleChartTypeChange.bind(this)}>
+                <Radio key="line" value='line'>{lang.tendencyChart}</Radio>
+                <Radio key="scatter" value='scatter'>{lang.scatter}</Radio>
+            </RadioGroup>
+            <Checkbox checked={isShowEmpty} disabled={disabled} onChange={this.handleIsShowNullValueChange.bind(this)}>
+                {lang.isShowNullValue}</Checkbox>
+        </div>;
+        const cardButtonHtml = <a></a>;
         return (
             <div>
                 <div className='v-left-form' >
@@ -57,18 +67,10 @@ class CorrelationMatrixPage extends Component {
                         <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart-top-tools'>
-                    <RadioGroup value={chartType} onChange={this.handleChartTypeChange.bind(this)}>
-                        <Radio key="line" value='line'>{lang.tendencyChart}</Radio>
-                        <Radio key="scatter" value='scatter'>{lang.scatter}</Radio>
-                    </RadioGroup>
-                    <Checkbox checked={isShowEmpty} disabled={disabled} onChange={this.handleIsShowNullValueChange.bind(this)}>{lang.isShowNullValue}</Checkbox>
-                    <div className='v-export-btn'>
-
-                    </div>
-                </div>
-                <div className='v-right-chart-content'>
-                    <CorrelationMatrixChart data={metricSet} animation={false} height={400} chartType={chartType}></CorrelationMatrixChart>
+                <div className='v-right-chart'>
+                    <Card title={cardTitleHtml} extra={cardButtonHtml}>
+                        <CorrelationMatrixChart data={metricSet} animation={false} chartType={chartType}></CorrelationMatrixChart>
+                    </Card>
                     <ul className='v-point-search-ul'>
                         <li>{lang.monitoring}：</li>
                         <li><Input value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/></li>

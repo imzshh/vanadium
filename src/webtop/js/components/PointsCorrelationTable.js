@@ -23,6 +23,7 @@ class PointsCorrelationTable extends Component {
         }
         const data = this.integrateData();
         const columns = data.columns;
+        const tableWidth = columns.length * 120 - 20;
         const dataSource = data.dataSource;
         let pagination = false;
         if(pageSize){
@@ -39,8 +40,10 @@ class PointsCorrelationTable extends Component {
             };
         }
         return (
-            <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:200,y:200}}
-                   pagination={pagination}></Table>
+            <div style={{width: tableWidth}}>
+                <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:200,y:200}}
+                       pagination={pagination} size="middle"></Table>
+            </div>
         )
     }
 
