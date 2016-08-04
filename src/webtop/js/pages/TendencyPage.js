@@ -55,7 +55,7 @@ class TendencyPage extends Component {
                     <RadioButton key="b" value='measured'>{lang.measured}</RadioButton>
                 </RadioGroup>
             </FormItem>
-            <FormItem label={<span>{lang.others}：</span>}>
+            <FormItem>
                 <Checkbox defaultChecked={this.state.isShowNullValue}
                           onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
             </FormItem>
