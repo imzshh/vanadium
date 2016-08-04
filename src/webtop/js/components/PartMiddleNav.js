@@ -43,7 +43,9 @@ class PartMiddleNav extends Component {
         if(!showPartsCascader){
             partsSwitchHtml =  <div>
                 <div className='v-middle-logo' onClick={this.handleClick.bind(this)}>
-                    <Icon type='bars'></Icon>
+                    <a>
+                        <Icon type='bars'></Icon>
+                    </a>
                 </div>
                 <div className='v-middle-part'>
                     <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>

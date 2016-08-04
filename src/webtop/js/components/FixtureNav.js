@@ -37,7 +37,9 @@ class FixtureNav extends Component {
         if(!showFixtureCascader){
             fixturesSwitchHtml =  <div>
                 <div className='v-middle-logo' onClick={this.handleClick.bind(this)}>
-                    <Icon type='bars'></Icon>
+                    <a>
+                        <Icon type='bars'></Icon>
+                    </a>
                 </div>
                 <div className='v-middle-part'>
                     <LinesSwitch urlParams={urlParams} context={context} routes={routes}></LinesSwitch>
