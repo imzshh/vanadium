@@ -8,7 +8,6 @@ class FixtureSummariesTable extends Component {
     
     render(){
         const {style,fixtureSummary,lang} = this.props;
-        console.log('fixtureSummary',fixtureSummary);
         let title = '',calibratedX = '',calibratedY = '',calibratedZ = '',shimAdjustedX = '',shimAdjustedY = '',shimAdjustedZ = '',
             shimTotalX = '',shimTotalY = '',shimTotalZ = '';
         if(fixtureSummary){
