@@ -187,7 +187,7 @@ export default {
     IndividualControlChart:'单值控制图',
     individualMovingRange: '单值-移动极差',
     inputTimeFirst:'请输入查询的开始时间或结束时间！',
-    isShowNullValue: ' 是否显示空值样本',
+    isShowNullValue: ' 显示空值样本',
     jurisdiction:'权限',
     lead:'导入',
     leadMessagePreview:'导入信息预览',
