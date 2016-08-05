@@ -41,26 +41,27 @@ class CorrelationTrendChartPage extends Component {
             pointIds = dimensionIds;
         }
         let model = this.getModel();
+        const cardTitleHtml = <Checkbox checked={isShowEmpty} onChange={this.handleIsShowNullValueChange.bind(this)}>{lang.isShowNullValue}</Checkbox>;
+        const cardButtonHtml = <a>{lang.export}</a>;
+        const treeStyle = {
+            minHeight: 'calc(100vh - 460px)',
+            maxHeight: 'calc(100vh - 400px)',
+            overflow:'auto'
+        };
         return (
             <div>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree height='500px' multiple={true} lang={lang} regionId={regionId} model={model} current={pointIds}
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={pointIds}
                                               onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
                     </Card>
                     <div className='v-btn'>
                         <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleQueryCorrelationTrendChartData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart-top-tools'>
-                    <Checkbox checked={isShowEmpty} onChange={this.handleIsShowNullValueChange.bind(this)}>{lang.isShowNullValue}</Checkbox>
-                    <div className='v-export-btn'>
-                        <Button >{lang.export}</Button>
-                    </div>
-                </div>
-                <div className='v-right-chart-content'>
-                    <Card title={lang.tendencyChart}>
+                <div className='v-right-chart'>
+                    <Card title={cardTitleHtml} extra={cardButtonHtml}>
                         <CorrelationTrendChart data={metricSet} animation={false} isShowEmpty={isShowEmpty}></CorrelationTrendChart>
                     </Card>
                     <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet}></PointsCorrelationTable>
@@ -71,19 +72,11 @@ class CorrelationTrendChartPage extends Component {
 
     componentWillMount(){
         let data = webtop.getLocalStorageItem('sampleSetting');
-        let dimensionIds = webtop.getLocalStorageItem('correlationTrendChartPage');
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
                 data: data
             });
-        }
-        if(dimensionIds){
-            dimensionIds = webtop.jsonParse(dimensionIds);
-            this.setState({
-                dimensionIds: dimensionIds
-            });
-            this.handleGetCorrelationTrendChartData(dimensionIds,data);
         }
     }
 
@@ -178,7 +171,6 @@ class CorrelationTrendChartPage extends Component {
     }
 
     getDimensionIds(value){
-        webtop.setLocalStorageItem('correlationTrendChartPage',JSON.stringify(value));
         this.setState({
             dimensionIds: value
         });

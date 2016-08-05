@@ -8,12 +8,13 @@ import echarts, {line, bar} from 'echarts';
 class CorrelationScatterChart extends Component {
 
     render() {
-        const {height} = this.props;
-        let h = 600;
-        if(height){
-            h = height
-        }
-        return <div ref="container" style={{height:h,width:h}}></div>
+        let divStyle = {
+            height: 'calc(100vh - 260px)',
+            minHeight: 300,
+            width: 'calc(100vh - 260px)',
+            minWidth: 300
+        };
+        return <div ref="container" style={divStyle}></div>
     }
 
     componentWillUpdate(nextProps) {

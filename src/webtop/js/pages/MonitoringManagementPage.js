@@ -29,13 +29,12 @@ class MonitoringManagementPage extends Component {
             deviceVisible:false,
             DeletedMonitoringVisible:false,
             feature: {},
-            tableHeight: null,
             devices: []
         }
     }
     render(){
         let {lang} = this.props;
-        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue,tableHeight} = this.state;
+        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue} = this.state;
         const {partId,regionId} = this.props.params;
         let pId = '',rId = '';
         if(partId && !isNaN(parseInt(partId))){
@@ -71,7 +70,7 @@ class MonitoringManagementPage extends Component {
                     <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onDisplay={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
                 </div>
                 <div className='v-padding-left-right-ten'>
-                    <MonitoringManagementTable queryValue={queryValue} height={tableHeight} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId}
+                    <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId}
                                                features={features} regions={regions}/>
                 </div>
             </div>
@@ -86,28 +85,6 @@ class MonitoringManagementPage extends Component {
             if (!features) {
                 this.props.getModelDetailRequest({modelId:partId});
             }
-        }
-    }
-
-    componentDidMount(){
-        let myDiv = ReactDOM.findDOMNode(this.refs.container);
-        this.setState({
-            tableHeight: myDiv.offsetHeight - 135
-        });
-    }
-
-    componentWillReceiveProps(nextProps) {
-        let myDiv = ReactDOM.findDOMNode(this.refs.container);
-        const {tableHeight} = this.state;
-        if(myDiv){
-            let countFlag = 1;
-            window.addEventListener('resize', () => {
-                if(tableHeight != myDiv.offsetHeight && countFlag == 1){
-                    this.setState({
-                        tableHeight: myDiv.offsetHeight - 135
-                    });
-                }
-            });
         }
     }
 

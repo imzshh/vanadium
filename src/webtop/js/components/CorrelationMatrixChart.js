@@ -11,16 +11,14 @@ import CorrelationScatterChart from '../components/CorrelationScatterChart';
 class CorrelationMatrixChart extends Component {
 
     render() {
-        const {lang,height,animation,data,chartType} = this.props;
-        let title = lang.tendencyChart;
-        let chartHtml = <CorrelationTrendChart data={data} animation={animation} height={height}></CorrelationTrendChart>;
+        const {animation,data,chartType} = this.props;
+        let chartHtml = <CorrelationTrendChart data={data} animation={animation}></CorrelationTrendChart>;
         if(chartType == 'scatter'){
-            title = lang.scatter;
-            chartHtml = <CorrelationScatterChart data={data} animation={animation} height={height}></CorrelationScatterChart>;
+            chartHtml = <CorrelationScatterChart data={data} animation={animation}></CorrelationScatterChart>;
         }
-        return <Card title={title}>
+        return <div>
             {chartHtml}
-        </Card>
+        </div>
     }
 }
 

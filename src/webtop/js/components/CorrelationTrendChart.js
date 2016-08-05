@@ -7,12 +7,11 @@ import echarts, {line, bar} from 'echarts';
 class CorrelationTrendChart extends Component {
 
     render() {
-        const {height} = this.props;
-        let h = 600;
-        if(height){
-            h = height
-        }
-        return <div ref="container" style={{height:h}}></div>
+        let divStyle = {
+            height: 'calc(100vh - 310px)',
+            minHeight: 300
+        };
+        return <div ref="container" style={divStyle}></div>
     }
 
     componentWillUpdate(nextProps) {

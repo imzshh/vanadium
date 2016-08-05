@@ -22,49 +22,38 @@ class ControlChart extends Component {
         if(data&&data.length == 2){
             if(data[0].controlChartMode == "Individual"){
                 topTitle = lang.IndividualControlChart;
-            }
+                }
             if(data[1].controlChartMode == "StandardDeviation"){
                 bottomTitle = lang.sigmaControlChart;
-            }else if(data[1].controlChartMode == "MovingRange"){
+                }else if(data[1].controlChartMode == "MovingRange"){
                 bottomTitle = lang.movingRangeControlChart;
-            }
+                }
         }
         let heightDiv = {
-            height: 500
+            height: 300
         };
-
+        const topHtml = <a>{lang.export}</a>;
+        const bottomHtml = <a>{lang.export}</a>;
         return (
-            <div className='v-points-right-content-chart'>
-                <Card title={topTitle}>
+            <div>
+                <Card title={topTitle} extra={topHtml}>
                     <div ref="topChart" style={heightDiv}></div>
                 </Card>
-                <Card title={bottomTitle} style={{marginTop: 10}}>
+                <Card title={bottomTitle} style={{marginTop: 10}} extra={bottomHtml}>
                     <div ref="bottomChart" style={heightDiv}></div>
                 </Card>
             </div>
         )
     }
 
-    shouldComponentUpdate(nextProps, nextState){
-        return false;
-    }
-
-    componentDidMount() {
-        this.refreshChart(this.props);
-    }
-
-    componentWillReceiveProps(nextProps) {
-        if (nextProps.data === this.props.data) {
-            return;
+    componentWillUpdate(nextProps) {
+        if (nextProps.data != this.props.data) {
+            this.refreshChart(nextProps);
         }
-        this.refreshChart(nextProps);
     }
 
     refreshChart(nextProps) {
         const {data,lang,onDbClick,animation} = nextProps;
-        if(!data){
-            return;
-        }
         const topChart = echarts.init(this.refs.topChart);
         const bottomChart = echarts.init(this.refs.bottomChart);
         window.addEventListener('resize', function () {
@@ -72,37 +61,43 @@ class ControlChart extends Component {
             bottomChart.resize();
         });
 
-        let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topContre = [],topSubGroupCode = [],
-            yBottomAxis = [],bottomContre = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [];
-        let tContre = (data[0].lowerLimit + data[0].upperLimit)/2 ;
-        let topSubGroups = data[0].subGroups;
-        topSubGroups.forEach(group => {
-            let xname = lang.subGroupCode + ":" + group.name;
-            topSubGroupCode.push(xname);
-            topContre.push(tContre);
-            topLowerLimit.push(data[0].lowerLimit);
-            topUpperLimit.push(data[0].upperLimit);
-            let topColor = webtop.getGreenColor();
-            if(data[0].lowerLimit > group.value || data[0].upperLimit < group.value){
-                topColor = webtop.getRedColor();
-            }
-            yTopAxis.push({value:group.value, itemStyle: {normal: {color: topColor}}});
-        });
+        let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
+            yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
+        let topSubGroups = [],bottomSubGroups = [];
+        if(data && data.length){
+            let tCenter = (data[0].lowerLimit + data[0].upperLimit)/2 ;
+            topSubGroups = data[0].subGroups;
+            topTitle = data[0].controlChartMode;
+            topSubGroups.forEach(group => {
+                let xName = lang.subGroupCode + ":" + group.name;
+                topSubGroupCode.push(xName);
+                topCenter.push(tCenter ? parseFloat(tCenter).toFixed(2) : tCenter);
+                topLowerLimit.push(data[0].lowerLimit ? parseFloat(data[0].lowerLimit).toFixed(2) : data[0].lowerLimit);
+                topUpperLimit.push(data[0].upperLimit ? parseFloat(data[0].upperLimit).toFixed(2) : data[0].upperLimit);
+                let topColor = webtop.getGreenColor();
+                if(data[0].lowerLimit > group.value || data[0].upperLimit < group.value){
+                    topColor = webtop.getRedColor();
+                }
+                yTopAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: topColor}}});
+            });
 
-        let bottomSubGroups = data[1].subGroups;
-        let bContre = (data[1].lowerLimit + data[1].upperLimit)/2 ;
-        bottomSubGroups.forEach(group => {
-            let xname = lang.subGroupCode + ":" + group.name;
-            bottomSubGroupCode.push(xname);
-            bottomContre.push(bContre);
-            bottomLowerLimit.push(data[1].lowerLimit);
-            bottomUpperLimit.push(data[1].upperLimit);
-            let bottomColor = webtop.getGreenColor();
-            if(data[1].lowerLimit > group.value || data[1].upperLimit < group.value){
-                bottomColor = webtop.getRedColor();
-            }
-            yBottomAxis.push({value:group.value, itemStyle: {normal: {color: bottomColor}}});
-        });
+            bottomSubGroups = data[1].subGroups;
+            bottomTitle = data[1].controlChartMode;
+            let bCenter = (data[1].lowerLimit + data[1].upperLimit)/2 ;
+            bottomSubGroups.forEach(group => {
+                let xname = lang.subGroupCode + ":" + group.name;
+                bottomSubGroupCode.push(xname);
+                bottomCenter.push(bCenter ? parseFloat(bCenter).toFixed(2) : bCenter);
+                bottomLowerLimit.push(data[1].lowerLimit ? parseFloat(data[1].lowerLimit).toFixed(2) : data[1].lowerLimit);
+                bottomUpperLimit.push(data[1].upperLimit ? parseFloat(data[1].upperLimit).toFixed(2) : data[1].upperLimit);
+                let bottomColor = webtop.getGreenColor();
+                if(data[1].lowerLimit > group.value || data[1].upperLimit < group.value){
+                    bottomColor = webtop.getRedColor();
+                }
+                yBottomAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: bottomColor}}});
+            });
+        }
+
         let limitStyle = {
             color: webtop.getRedColor(),
             lineStyle:{
@@ -116,9 +111,10 @@ class ControlChart extends Component {
                 trigger: 'axis'
             },
             grid: {
-                left: '3%',
-                right: '3%',
-                bottom: '3%',
+                top: '0.5%',
+                left: '0.5%',
+                right: '0.5%',
+                bottom: '0.5%',
                 containLabel: true
             },
             xAxis: {
@@ -134,7 +130,7 @@ class ControlChart extends Component {
                     name: lang.centreLine,
                     type: 'line',
                     symbol: 'none',
-                    data:topContre,
+                    data:topCenter,
                     itemStyle: {normal: {color: webtop.getGreyishColor()}}
                 },{
                     name: lang.upperControlLimit,
@@ -149,7 +145,7 @@ class ControlChart extends Component {
                     data:topLowerLimit,
                     itemStyle: {normal: limitStyle}
                 },{
-                    name: data[0].controlChartMode,
+                    name: topTitle,
                     type: 'line',
                     symbol: 'circle',
                     symbolSize: 8,
@@ -161,13 +157,15 @@ class ControlChart extends Component {
         };
 
         let BottomOption = {
+            animation: animation,
             tooltip:{
                 trigger: 'axis'
             },
             grid:{
-                left: '3%',
-                right: '3%',
-                bottom: '3%',
+                top: '0.5%',
+                left: '0.5%',
+                right: '0.5%',
+                bottom: '0.5%',
                 containLabel: true
             },
             xAxis:{
@@ -183,7 +181,7 @@ class ControlChart extends Component {
                     name:  lang.centreLine,
                     type: 'line',
                     symbol: 'none',
-                    data:bottomContre,
+                    data:bottomCenter,
                     itemStyle: {normal: {color: webtop.getGreyishColor()}}
                 },{
                     name: lang.upperControlLimit,
@@ -198,7 +196,7 @@ class ControlChart extends Component {
                     data:bottomLowerLimit,
                     itemStyle: {normal: limitStyle}
                 },{
-                    name: data[1].controlChartMode,
+                    name: bottomTitle,
                     type: 'line',
                     symbol: 'circle',
                     symbolSize: 8,

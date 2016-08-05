@@ -21,7 +21,11 @@ class SixSigmaChart extends Component {
                 </div>
             )
         }
-        return <div ref="sixSigma" style={{height:600}}></div>
+        const divHeight = {
+            height:  'calc(100vh - 260px)',
+            minHeight: 300
+        };
+        return <div ref="sixSigma" style={divHeight}></div>
     }
 
     shouldComponentUpadte(nextProps,nextState){

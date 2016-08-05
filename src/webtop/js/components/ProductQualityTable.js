@@ -10,11 +10,7 @@ import {Table} from 'antd';
 class ProductQualityTable extends Component {
 
     render(){
-        const {height} = this.props;
-        let tableHeight = '300px';
-        if(height){
-            tableHeight = height + 'px';
-        }
+        const {style} = this.props;
         let tableData = this.trimProductQuality();
         let columns = [],dataSource = [];
         if(tableData){
@@ -22,7 +18,7 @@ class ProductQualityTable extends Component {
             dataSource = tableData.dataSource;
         }
         return (
-            <Table columns={columns} ref='myTable' bodyStyle={{height:tableHeight}} useFixedHeader={true} dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}></Table>
+            <Table columns={columns} ref='myTable' bodyStyle={style} useFixedHeader={true} dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}></Table>
         )
     }
 

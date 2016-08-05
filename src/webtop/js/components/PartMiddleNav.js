@@ -43,7 +43,9 @@ class PartMiddleNav extends Component {
         if(!showPartsCascader){
             partsSwitchHtml =  <div>
                 <div className='v-middle-logo' onClick={this.handleClick.bind(this)}>
-                    <Icon type='bars'></Icon>
+                    <a>
+                        <Icon type='bars'></Icon>
+                    </a>
                 </div>
                 <div className='v-middle-part'>
                     <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
@@ -66,8 +68,10 @@ class PartMiddleNav extends Component {
         let data = getNavData(url,lang);
         let path = data[0].url;
         data.forEach(item => {
-            if(routes.length == 3 && (routes[2].path.indexOf(item.id) != -1)){
-                path = item.url;
+            if(routes){
+                if(routes[2] && routes[2].path.indexOf(item.id) != -1){
+                    path = item.url;
+                }
             }
         });
         context.push(path);

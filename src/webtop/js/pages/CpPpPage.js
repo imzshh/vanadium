@@ -56,6 +56,7 @@ class CpPpPage extends Component {
             showType: duritionType,
             showFormatter: showFormatter
         };
+        const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
         return (
             <div>
                 <div className='v-left-form'>
@@ -91,13 +92,8 @@ class CpPpPage extends Component {
                         <Button type="primary" onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart-top-tools'>
-                    <div className='v-export-btn'>
-                        <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
-                    </div>
-                </div>
-                <div className='v-right-chart-content'>
-                    <Card title={lang.cpCpkReport}>
+                <div className='v-right-chart'>
+                    <Card title={lang.cpCpkReport} extra={cardButtonHtml}>
                         <CpPpReportChart reportChartData={reportChartData} animation={false}
                                          reportIndexes={reportIndexes}
                                          displayType={displayType} lang={lang}></CpPpReportChart>

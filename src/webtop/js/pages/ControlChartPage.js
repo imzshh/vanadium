@@ -26,7 +26,7 @@ class ControlChartPage extends Component {
             },
             controlChartModes: 'Average-Range',
             subGroupCapacity: 5,
-            controlCharts: null,
+            controlCharts: [],
             visible: false,
             subGroup: null
         };
@@ -74,7 +74,7 @@ class ControlChartPage extends Component {
         }];
 
         return (
-            <div className='v-points-chart'>
+            <div>
                 <div className='v-points-form'>
                     <SamplesSettingCard data={sampleSettings} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card title={lang.controlChartSet}>
@@ -84,12 +84,7 @@ class ControlChartPage extends Component {
                         <Button type="primary" onClick={this.queryFeaturesList.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-points-right-content'>
-                    <div className='v-points-right-content-top-tools'>
-                        <div className='v-export-btn'>
-                            <Button>{lang.export}</Button>
-                        </div>
-                    </div>
+                <div className='v-points-chart-content'>
                     <ControlChart lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
                 </div>
                 <Modal footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>

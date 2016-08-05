@@ -25,36 +25,38 @@ class ProductQualityPage extends Component {
                 codes: '',
                 limit: 50
             },
-            metricSet: null,
-            tableHeight: null,
-            treeHeight: null
+            metricSet: null
         }
     }
 
     render(){
         const {lang} = this.props;
         const {regionId} = this.props.params;
-        const {data,dimensionIds,metricSet,tableHeight,treeHeight} = this.state;
+        const {data,dimensionIds,metricSet} = this.state;
         let model = this.getModel();
+        let treeStyle = {
+            minHeight: 'calc(100vh - 420px)',
+            maxHeight: 'calc(100vh - 360px)',
+            overflow:'auto'
+        };
+        let tableStyle = {
+            height: 'calc(100vh - 210px)',
+            minHeight: 300
+        };
         return (
-            <div className='v-chart-container'>
-                <div className='v-left-form' ref='formContent'>
+            <div>
+                <div className='v-left-form'>
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card>
-                        <FeaturesMultipleTree lang={lang} regionId={regionId} model={model} height={treeHeight} current={dimensionIds} onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
+                        <FeaturesMultipleTree lang={lang} regionId={regionId} model={model} style={treeStyle} current={dimensionIds} onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
                     </Card>
                     <div className='v-btn'>
                         <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleGetProductQualityData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart-top-tools'>
-                    <div className='v-export-btn'>
-                        <Button >{lang.export}</Button>
-                    </div>
-                </div>
-                <div className='v-right-chart-content' ref='content'>
+                <div className='v-right-chart'>
                     <div className='v-table-td'>
-                        <ProductQualityTable data={metricSet} height={tableHeight}></ProductQualityTable>
+                        <ProductQualityTable data={metricSet} style={tableStyle}></ProductQualityTable>
                     </div>
                 </div>
             </div>
@@ -71,37 +73,7 @@ class ProductQualityPage extends Component {
         }
     }
 
-    componentDidMount(){
-        let myDiv = ReactDOM.findDOMNode(this.refs.content);
-        let treeDiv = ReactDOM.findDOMNode(this.refs.formContent);
-        let divHeight = myDiv.offsetHeight;
-        let treeHeight = treeDiv.offsetHeight;
-        this.setState({
-            tableHeight: divHeight - 50,
-            treeHeight: treeHeight - 200
-        });
-    }
-
     componentWillReceiveProps(nextProps) {
-        let myDiv = ReactDOM.findDOMNode(this.refs.content);
-        let treeDiv = ReactDOM.findDOMNode(this.refs.formContent);
-        const {tableHeight,treeHeight} = this.state;
-        if(myDiv){
-            let countFlag = 1;
-            window.addEventListener('resize', () => {
-                if(tableHeight != myDiv.offsetHeight && countFlag == 1){
-                    this.setState({
-                        tableHeight: myDiv.offsetHeight - 50
-                    });
-                }
-                if(treeHeight != treeDiv.offsetHeight  && countFlag == 1){
-                    this.setState({
-                        treeHeight: treeDiv.offsetHeight - 200
-                    });
-                }
-                ++countFlag;
-            });
-        }
         const {partId} = nextProps.params;
         const {models} = nextProps;
         if(partId && !isNaN(parseInt(partId))){

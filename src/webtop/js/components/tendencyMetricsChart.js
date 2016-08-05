@@ -16,7 +16,7 @@ class TendencyMetricChart extends Component {
             )
         }
         let containerStyle = {
-            height: 'calc(100vh - 460px)'
+            height: 'calc(100vh - 337px)'
         };
         return <div ref="container" style={containerStyle}></div>
     }
@@ -194,18 +194,14 @@ class TendencyMetricChart extends Component {
                 left: '1%',
                 right: '1%',
                 bottom: '1%',
-                containLabel: true,
-                borderWidth: 0,
+                containLabel: true
             },
             xAxis: {
                 type: 'category',
-                boundaryGap: ['2%', '2%'],
                 data: []
             },
             yAxis: {
-                type: 'value',
-                scale: 'true',
-                boundaryGap: ['2%', '2%'],
+                type: 'value'
             },
             series: [
                 {

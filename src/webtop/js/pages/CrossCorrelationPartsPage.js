@@ -104,10 +104,17 @@ class CrossCorrelationPartsPage extends Component {
             selectedRowKeys: pointSelectedRowKeys,
             onChange: this.getPointIdsList.bind(this)
         };
+        const cardTitleHtml = <div>
+                <RadioGroup value='bar'>
+                    <Radio key="bar" value='bar'>{lang.tendencyChart}</Radio>
+                    <Radio key="line" value='line'>{lang.scatter}</Radio>
+                </RadioGroup>
+            <Checkbox >{lang.showAllSamplesData}</Checkbox></div>;
+        const cardButtonHtml = <a>{lang.export}</a>;
 
         return (
-            <div className='v-chart-container'>
-                <div className='v-left-form' >
+            <div>
+                <div className='v-left-form '>
                     <Card title={lang.sampleSettingOfThisPart} extra={<span onClick={this.showSampleSettingOfThisPartModalClick.bind(this)}>{lang.changeSamplesSetting}</span>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={thisSampleData} visible={thisSampleModalVisible}
                                              onQuery={this.getSamplesSettingOfThisPartData.bind(this)} onDisplay={this.hideSampleSettingOfThisPartModalClick.bind(this)}></SamplesSettingModal>
@@ -120,26 +127,16 @@ class CrossCorrelationPartsPage extends Component {
                         </div>
                     </Card>
                     <Card title={lang.samplesSelect}>
-                        <Table rowSelection={sampleRowSelection} onRowClick={this.handleSampleTableRowClick.bind(this)} columns={sampleColumns} size='small' scroll={{x:true,y:200}}
+                        <Table rowSelection={sampleRowSelection} onRowClick={this.handleSampleTableRowClick.bind(this)} columns={sampleColumns} size='middle' scroll={{x:true,y:200}}
                                style={{margin:'-10px'}} pagination={false} dataSource={sampleDataSource}></Table>
                     </Card>
                     <Card title={lang.pointSelect}>
-                        <Table rowSelection={pointRowSelection} onRowClick={this.handlePointTableRowClick.bind(this)} columns={pointColumns} size='small' scroll={{x:true,y:200}}
+                        <Table rowSelection={pointRowSelection} onRowClick={this.handlePointTableRowClick.bind(this)} columns={pointColumns} size='middle' scroll={{x:true,y:200}}
                                style={{margin:'-10px'}} pagination={false} dataSource={[]}></Table>
                     </Card>
                 </div>
-                <div className='v-right-chart-top-tools'>
-                    <RadioGroup value='bar'>
-                        <Radio key="bar" value='bar'>{lang.tendencyChart}</Radio>
-                        <Radio key="line" value='line'>{lang.scatter}</Radio>
-                    </RadioGroup>
-                    <Checkbox >{lang.showAllSamplesData}</Checkbox>
-                    <div className='v-export-btn'>
-                        <Button >{lang.export}</Button>
-                    </div>
-                </div>
-                <div className='v-right-chart-content'>
-                    <Card></Card>
+                <div className='v-right-chart'>
+                    <Card title={cardTitleHtml} extra={cardButtonHtml}></Card>
                 </div>
             </div>
         )

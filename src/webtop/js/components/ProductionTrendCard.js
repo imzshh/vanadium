@@ -30,13 +30,13 @@ class ProductionTrendCard extends Component {
         return (
             <Card title={lang.selectProductionTrend}>
                 <Checkbox checked={isTrendSelected}
-                          onChange={this.handleTrendChanged.bind(this)}>Trend</Checkbox>
+                          onChange={this.handleTrendChanged.bind(this)}>Trend</Checkbox><br/>
                 <Checkbox checked={isSpecSelected}
-                          onChange={this.handleSpecChanged.bind(this)}>Spec</Checkbox>
+                          onChange={this.handleSpecChanged.bind(this)}>Spec</Checkbox><br/>
                 <Checkbox checked={isRejectSelected}
-                          onChange={this.handleRejectChanged.bind(this)} disabled>Reject</Checkbox>
+                          onChange={this.handleRejectChanged.bind(this)} disabled>Reject</Checkbox><br/>
                 <Checkbox checked={isOutofRejectSelected}
-                          onChange={this.handleOutofRejectChanged.bind(this)}>Out Of Reject</Checkbox>
+                          onChange={this.handleOutofRejectChanged.bind(this)}>Out Of Reject</Checkbox><br/>
                 <Checkbox checked={isUndeterminedSelected}
                           onChange={this.handleUndeterminedChanged.bind(this)}>Undetermined</Checkbox>
             </Card>

@@ -50,11 +50,9 @@ class SixSigmaChartPage extends Component {
                     <Card title={lang.timeAndShowFormatter}>
                         <TimeAndShowFormatterForm type={statisticPeriodType} data={formatter} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
-                    <Row style={{marginTop: '10px'}} type='flex' justify='center'>
-                        <Col>
-                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
-                        </Col>
-                    </Row>
+                    <div className='v-btn'>
+                        <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                    </div>
                 </div>
                 <div className='v-right-chart'>
                     <Card title={lang.sixSigmaReport}>

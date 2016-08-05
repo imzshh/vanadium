@@ -32,10 +32,10 @@ class CorrelationScatterPage extends Component {
     }
 
     render(){
-
         const {lang} = this.props;
         const {regionId,partId} = this.props.params;
         const {data,metricSet,correlations,firstDimensionIds,secondDimensionIds} = this.state;
+        const cardButtonHtml = <a>{lang.export}</a>;
         return (
             <div>
                 <div className='v-left-form' >
@@ -50,13 +50,8 @@ class CorrelationScatterPage extends Component {
                         <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleQueryCorrelationScatterData.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
-                <div className='v-right-chart-top-tools'>
-                    <div className='v-export-btn'>
-                        <Button >{lang.export}</Button>
-                    </div>
-                </div>
-                <div className='v-right-chart-content'>
-                    <Card title={lang.scatter}>
+                <div className='v-right-chart'>
+                    <Card title={lang.scatter} extra={cardButtonHtml}>
                         <CorrelationScatterChart data={metricSet} animation={false}></CorrelationScatterChart>
                     </Card>
                     <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet}></PointsCorrelationTable>
@@ -67,20 +62,11 @@ class CorrelationScatterPage extends Component {
 
     componentWillMount(){
         let data = webtop.getLocalStorageItem('sampleSetting');
-        let dimensionIds = webtop.getLocalStorageItem('correlationScatterPage');
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
                 data: data
             });
-        }
-        if(dimensionIds){
-            dimensionIds = webtop.jsonParse(dimensionIds);
-            this.setState({
-                firstDimensionIds: dimensionIds.firstDimensionIds,
-                secondDimensionIds: dimensionIds.secondDimensionIds
-            });
-            this.handleGetCorrelationScatterData(data,dimensionIds.firstDimensionIds,dimensionIds.secondDimensionIds);
         }
     }
 
@@ -135,24 +121,12 @@ class CorrelationScatterPage extends Component {
     }
 
     getFirstDimensionIds(value){
-        const {secondDimensionIds} = this.state;
-        const data = {
-            firstDimensionIds: value,
-            secondDimensionIds: secondDimensionIds
-        };
-        webtop.setLocalStorageItem('correlationScatterPage',JSON.stringify(data));
         this.setState({
             firstDimensionIds: value
         });
     }
 
     getSecondDimensionIds(value){
-        const {firstDimensionIds} = this.state;
-        const data = {
-            firstDimensionIds: firstDimensionIds,
-            secondDimensionIds: value
-        };
-        webtop.setLocalStorageItem('correlationScatterPage',JSON.stringify(data));
         this.setState({
             secondDimensionIds: value
         });

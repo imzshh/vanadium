@@ -489,6 +489,13 @@ class PointChartPage extends Component {
                     pointChartList: body.reports
                 };
             }
+            const {reportId} = this.props.params;
+            if(!reportId || isNaN(parseInt(reportId))){
+                if((body.reports)[0]){
+                    let url = this.getUrl() + `/pointChart/${(body.reports)[0].id}`;
+                    this.context.router.push(url);
+                }
+            }
             webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
             this.setState({
                 pointChartList: body.reports
