@@ -6,10 +6,8 @@ import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Icon} from 'antd';
 
-import TopMenu from '../components/TopMenu';
+import NavMenu from '../components/NavMenu';
 import LinesSwitch from '../components/LinesSwitch';
-
-import * as fixtureApi from '../apis/fixtureApi';
 
 function getNavData(url,lang){
     return [{
@@ -27,12 +25,17 @@ class FixtureNav extends Component {
 
     render() {
         const {lang,context,urlParams,routes,showFixtureCascader} = this.props;
-        let current = 'stationFixturesReport';
-        if(routes && routes[2]){
-            current = routes[2].path;
-        }
         let url = this.getFixtureUrl();
         let data = getNavData(url,lang);
+        let current = 'stationFixturesReport';
+        if(routes && routes[2]){
+            data.forEach(item => {
+                if((routes[2].path).indexOf(item.id) != -1){
+                    current = item.id;
+                }
+            });
+        }
+
         let fixturesSwitchHtml = '';
         if(!showFixtureCascader){
             fixturesSwitchHtml =  <div>
@@ -50,7 +53,7 @@ class FixtureNav extends Component {
             <div className='v-two-level-menu'>
                 {fixturesSwitchHtml}
                 <div className='v-middle-menu'>
-                    <TopMenu data={data} current={current} context={context}></TopMenu>
+                    <NavMenu data={data} current={current} context={context}></NavMenu>
                 </div>
             </div>
         )
@@ -58,20 +61,16 @@ class FixtureNav extends Component {
 
     componentWillMount(){
         let {lang,routes,context} = this.props;
-        let url = this.getFixtureUrl();
-        let data = getNavData(url,lang);
-        let path = data[0].url;
-        data.forEach(item => {
-            if(routes[2] && (routes[2].path.indexOf(item.id) != -1)){
-                path = item.url;
-            }
-        });
-        context.router.push(path);
+        if(routes && routes.length == 2){
+            let url = this.getFixtureUrl();
+            let data = getNavData(url,lang);
+            context.router.push(data[0].url);
+        }
     }
 
     getFixtureUrl(){
         const {urlParams} = this.props;
-        const {shopId,fixtureId,stationId} = urlParams;
+        const {shopId,stationId} = urlParams;
         let url = '';
         if(shopId && !isNaN(parseInt(shopId))){
             url = `/shops/${shopId}/stations`;

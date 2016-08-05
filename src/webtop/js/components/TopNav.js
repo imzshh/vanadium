@@ -3,7 +3,7 @@ import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 import ShopSwitch from '../components/ShopSwitch';
-import TopMenu from '../components/TopMenu';
+import NavMenu from '../components/NavMenu';
 
 function getNavData(shopId,lang){
     return [{
@@ -25,13 +25,19 @@ class TopNav extends Component {
     render() {
         const {lang,shopId,current,context} = this.props;
         const data = getNavData(shopId,lang);
+        let selectKey = current || data[0].id;
+        data.forEach(item => {
+            if(current.indexOf(item.id) != -1){
+                selectKey = item.id;
+            }
+        });
         let shopSwitchHtml = '',topMenuHtml = '';
         if(shopId){
             shopSwitchHtml = <div className="v-launch-shop">
                         <ShopSwitch shopId={shopId}></ShopSwitch>
                     </div>;
             topMenuHtml = <div className='v-menu v-nav-no-border-bottom'>
-                        <TopMenu data={data} current={current} context={context}></TopMenu>
+                        <NavMenu data={data} current={selectKey} context={context}></NavMenu>
                     </div>;
         }
         return (

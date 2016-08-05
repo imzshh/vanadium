@@ -92,39 +92,17 @@ class FixturesMenu extends Component {
                 }
             }else if(routes.length == 4){
                 url = url + `/${routes[3].path}`;
-            }else{
-                url = url + `/calibrations`;
             }
-        }else{
-            url = url + `/calibrations`;
         }
         context.router.push(url);
     }
 
     handleSelectFixtureId(e){
-        const {urlParams,routes,context} = this.props;
-        const {stationId,shopId,fixtureId} = urlParams;
+        const {fixtureId} = this.props.urlParams;
         let key = (e.key).split('_');
         if(fixtureId != key[1]){
-            let url = `/shops/${shopId}/stations/${stationId}/fixtures/${key[1]}`;
-            if(routes){
-                if(routes.length == 3){
-                    if(fixtureId && isNaN(parseInt(fixtureId))){
-                        url = url + `/${fixtureId}`;
-                    }else{
-                        url = url + `/calibrations`;
-                    }
-                }else if(routes.length == 4){
-                    url = url + `/${routes[3].path}`;
-                }else{
-                    url = url + `/calibrations`;
-                }
-            }else{
-                url = url + `/calibrations`;
-            }
-            context.router.push(url);
+            this.handleFixtureIdChangePush(key[1]);
         }
-
     }
 
     getFixturesList(array){

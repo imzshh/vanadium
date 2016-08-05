@@ -74,7 +74,7 @@ class DataDetailsPage extends Component {
 
     componentWillReceiveProps(nextProps){
         const {routes,lang} = nextProps;
-        if(!routes[3]){
+        if(routes && routes.length == 2){
             let url = this.getUrl();
             const data = getNavData(url,lang);
             this.context.router.push(data[0].url);

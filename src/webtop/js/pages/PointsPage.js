@@ -58,6 +58,14 @@ class PointsPage extends Component {
         )
     }
 
+    componentWillMount(){
+        const {routes,params,models} = this.props;
+        if(routes && routes.length == 2){
+            let url = this.getPointsUrl() + 'tendency';
+            this.context.router.push(url);
+        }
+    }
+
     componentWillReceiveProps(nextProps) {
         let isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextProps.params.regionId != this.props.params.regionId;
@@ -66,14 +74,17 @@ class PointsPage extends Component {
                  isUrlChange: true
              });
         }
-        const {partId} = nextProps.params;
-        const {models} = nextProps;
-        if(partId && !isNaN(parseInt(partId))){
-            const model = models.getById(partId);
-            if(model){
-                const features = model.get('features');
-                if(!features){
-                    this.props.getModelDetailRequest({modelId:partId});
+        if(nextProps.params.partId != this.props.params.partId ||
+                nextProps.models !== this.props.models) {
+            const {partId} = nextProps.params;
+            const {models} = nextProps;
+            if(partId && !isNaN(parseInt(partId))){
+                const model = models.getById(partId);
+                if(model){
+                    const features = model.get('features');
+                    if(!features){
+                        this.props.getModelDetailRequest({modelId:partId});
+                    }
                 }
             }
         }
