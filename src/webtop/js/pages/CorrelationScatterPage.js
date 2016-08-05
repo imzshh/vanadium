@@ -62,20 +62,11 @@ class CorrelationScatterPage extends Component {
 
     componentWillMount(){
         let data = webtop.getLocalStorageItem('sampleSetting');
-        let dimensionIds = webtop.getLocalStorageItem('correlationScatterPage');
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
                 data: data
             });
-        }
-        if(dimensionIds){
-            dimensionIds = webtop.jsonParse(dimensionIds);
-            this.setState({
-                firstDimensionIds: dimensionIds.firstDimensionIds,
-                secondDimensionIds: dimensionIds.secondDimensionIds
-            });
-            this.handleGetCorrelationScatterData(data,dimensionIds.firstDimensionIds,dimensionIds.secondDimensionIds);
         }
     }
 
@@ -130,24 +121,12 @@ class CorrelationScatterPage extends Component {
     }
 
     getFirstDimensionIds(value){
-        const {secondDimensionIds} = this.state;
-        const data = {
-            firstDimensionIds: value,
-            secondDimensionIds: secondDimensionIds
-        };
-        webtop.setLocalStorageItem('correlationScatterPage',JSON.stringify(data));
         this.setState({
             firstDimensionIds: value
         });
     }
 
     getSecondDimensionIds(value){
-        const {firstDimensionIds} = this.state;
-        const data = {
-            firstDimensionIds: firstDimensionIds,
-            secondDimensionIds: value
-        };
-        webtop.setLocalStorageItem('correlationScatterPage',JSON.stringify(data));
         this.setState({
             secondDimensionIds: value
         });

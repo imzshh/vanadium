@@ -72,19 +72,11 @@ class CorrelationTrendChartPage extends Component {
 
     componentWillMount(){
         let data = webtop.getLocalStorageItem('sampleSetting');
-        let dimensionIds = webtop.getLocalStorageItem('correlationTrendChartPage');
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
                 data: data
             });
-        }
-        if(dimensionIds){
-            dimensionIds = webtop.jsonParse(dimensionIds);
-            this.setState({
-                dimensionIds: dimensionIds
-            });
-            this.handleGetCorrelationTrendChartData(dimensionIds,data);
         }
     }
 
@@ -179,7 +171,6 @@ class CorrelationTrendChartPage extends Component {
     }
 
     getDimensionIds(value){
-        webtop.setLocalStorageItem('correlationTrendChartPage',JSON.stringify(value));
         this.setState({
             dimensionIds: value
         });
