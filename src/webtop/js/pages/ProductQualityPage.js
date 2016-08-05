@@ -39,8 +39,8 @@ class ProductQualityPage extends Component {
             maxHeight: 'calc(100vh - 360px)',
             overflow:'auto'
         };
-        let tableHeight = {
-            height: 'calc(100vh - 260px)',
+        let tableStyle = {
+            height: 'calc(100vh - 210px)',
             minHeight: 300
         };
         return (
@@ -56,7 +56,7 @@ class ProductQualityPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <div className='v-table-td'>
-                        <ProductQualityTable data={metricSet} height={tableHeight}></ProductQualityTable>
+                        <ProductQualityTable data={metricSet} style={tableStyle}></ProductQualityTable>
                     </div>
                 </div>
             </div>
