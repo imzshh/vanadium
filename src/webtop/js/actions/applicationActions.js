@@ -18,7 +18,7 @@ export function loadAppInitialState() {
 
         let appState = {};
         currentUserApi.getCurrentUser().then(({response, body}) => {
-            let {currentUser} = body;
+            let currentUser = body.userProfile;
             if (currentUser && currentUser.id) {
                 appState.currentUser = currentUser;
             }
