@@ -28,6 +28,7 @@ import {
     Modal
 } from 'antd';
 const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 const FormItem = Form.Item;
 
 class CorrelationOrderPage extends Component {
@@ -42,26 +43,23 @@ class CorrelationOrderPage extends Component {
                 limit: 50
             },
             correlationData: null,
-            topNChecked: true,
-            greatThanChecked: false,
+            topNOrGreatThan: 'topN',
             isPositive: false,
             topN: 3,
-            greatThan: 0.5,
-            name: null
+            greatThan: 0.5
         };
     }
 
     render() {
         const {lang} = this.props;
-        const {sampleFormData} = this.state;
-
+        const {sampleFormData,topN,greatThan,topNOrGreatThan} = this.state;
+        let disabled = false;
+        if(topNOrGreatThan == 'greatThan'){
+            disabled = true;
+        }
         const formItemLayout = {
             labelCol: { span: 4 },
             wrapperCol: { span: 19 ,offset:1}
-        };
-
-        const formItemLayout2 = {
-            wrapperCol: { span: 19 ,offset:5}
         };
 
         return <div>
@@ -69,34 +67,27 @@ class CorrelationOrderPage extends Component {
                 <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                 <Card>
                     <Form form={this.props.form} horizontal>
-                        <FormItem {...formItemLayout} label={lang.amount}>
-                            <Checkbox checked={this.state.topNChecked}
-                                      onChange={this.onTopNCheckChanged.bind(this)}>{lang.showBefore}</Checkbox>
-                            <InputNumber value={this.state.topN} disabled={!this.state.topNChecked}
-                                      onChange={this.onTopNChanged.bind(this)}/>个测点
-                        </FormItem>
-                        <FormItem {...formItemLayout2}>
-                            <Checkbox checked={this.state.greatThanChecked}
-                                      onChange={this.onGreatThanCheckChanged.bind(this)}>显示系数大于</Checkbox>
-                            <InputNumber value={this.state.greatThan} step={0.1} disabled={!this.state.greatThanChecked}
-                                      onChange={this.onGreatThanChanged.bind(this)}/>的测点
+                        <FormItem {...formItemLayout}>
+                            <RadioGroup onChange={this.handleAmountChanged.bind(this)} value={topNOrGreatThan}>
+                                <Radio key="topN" value='topN'>{lang.showBefore}<InputNumber value={topN} disabled={disabled}
+                                                                                             onChange={this.onTopNChanged.bind(this)}/>个测点</Radio>
+                                <Radio key="greatThan" value='greatThan'>显示系数大于<InputNumber value={greatThan} step={0.1} disabled={!disabled}
+                                                                                    onChange={this.onGreatThanChanged.bind(this)}/>的测点</Radio>
+                            </RadioGroup>
                         </FormItem>
                         <FormItem label={lang.correlation} {...formItemLayout}>
                             <RadioGroup onChange={this.onPositiveChanged.bind(this)} value={this.state.isPositive}>
-                                <Radio key="true" value={true}>{lang.positiveCorrelation}</Radio>
-                                <Radio key="false" value={false}>{lang.negativeCorrelation}</Radio>
+                                <RadioButton key="true" value={true}>{lang.positiveCorrelation}</RadioButton>
+                                <RadioButton key="false" value={false}>{lang.negativeCorrelation}</RadioButton>
                             </RadioGroup>
-                        </FormItem>
-                        <FormItem label={lang.pointName} {...formItemLayout}>
-                            <Input placeholder={lang.pointName} value={this.state.name}
-                                   onChange={this.handleNameChanged.bind(this)}/>
                         </FormItem>
                     </Form>
                 </Card>
                 <div className='v-btn'>
-                    <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                    <div className="v-query-btn">
+                        <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                    </div>
                 </div>
-
             </div>
             <div className='v-right-chart-top-tools'>
                 <div className='v-export-btn'>
@@ -157,27 +148,9 @@ class CorrelationOrderPage extends Component {
         }
     }
 
-    onTopNCheckChanged(e) {
-        if (e.target.checked) {
-            this.setState({
-                greatThanChecked: false,
-                topNChecked: true
-            });
-        }
-    }
-
-    onGreatThanCheckChanged(e) {
-        if (e.target.checked) {
-            this.setState({
-                topNChecked: false,
-                greatThanChecked: true
-            });
-        }
-    }
-
-    handleNameChanged(value) {
+    handleAmountChanged(e){
         this.setState({
-            name: value
+            topNOrGreatThan: e.target.value
         });
     }
 
@@ -219,15 +192,14 @@ class CorrelationOrderPage extends Component {
 
     setRequestAgrs(nowProps) {
         const {partId} = nowProps.params;
-        const {sampleFormData,topN,isPositive,greatThan,name,topNChecked,greatThanChecked} = this.state;
+        const {sampleFormData,topN,isPositive,greatThan,topNOrGreatThan} = this.state;
         if(!partId || isNaN(parseInt(partId))){
             return;
         }
         let topNum = 0,greatThanNum = 0;
-        if(topNChecked){
+        if(topNOrGreatThan == 'topN'){
             topNum = topN;
-        }
-        if(greatThanChecked){
+        }else if(topNOrGreatThan == 'greatThan'){
             greatThanNum = greatThan;
         }
         let options = {
@@ -238,8 +210,7 @@ class CorrelationOrderPage extends Component {
             measuredAtTo: sampleFormData.timeTo,
             topN: topNum,
             isPositive: isPositive,
-            greatThan: greatThanNum,
-            name: name
+            greatThan: greatThanNum
         };
         return options;
     }

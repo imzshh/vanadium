@@ -11,7 +11,7 @@ class PointsCorrelationTable extends Component {
         if(!correlations || !metricSet){
             return (
                 <div className='v-init-loading'>
-                    请稍后，数据正在加载中 <Spin />
+
                 </div>
             )
         }

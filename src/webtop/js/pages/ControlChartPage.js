@@ -81,7 +81,9 @@ class ControlChartPage extends Component {
                         <ControlChartSetBox onListeningForm={this.getChangeControlChartSetBoxValue.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
-                        <Button type="primary" onClick={this.queryFeaturesList.bind(this)}>{lang.query}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.queryFeaturesList.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-points-chart-content'>

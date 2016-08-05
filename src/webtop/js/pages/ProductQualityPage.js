@@ -51,7 +51,9 @@ class ProductQualityPage extends Component {
                         <FeaturesMultipleTree lang={lang} regionId={regionId} model={model} style={treeStyle} current={dimensionIds} onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
                     </Card>
                     <div className='v-btn'>
-                        <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleGetProductQualityData.bind(this)}>{lang.query}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleGetProductQualityData.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>

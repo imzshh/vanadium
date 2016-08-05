@@ -123,7 +123,7 @@ class SixSigmaChart extends Component {
             series.push(obj);
         });
 
-        if(showFormatter == "showPercentage"){
+        if(showFormatter == "percentage"){
             series = this.getPercentData(series);
             yMinValue = 0;
             yMaxValue = 100;

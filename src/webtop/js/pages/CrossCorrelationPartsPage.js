@@ -7,6 +7,7 @@ import * as webtop from '../utilities/webtopUtility';
 import {Button,Card,Radio,Checkbox,Table,message} from 'antd';
 
 const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 
 import PartsSwitch from '../components/PartsSwitch';
 import SamplesSettingCard from '../components/SamplesSettingCard';
@@ -51,43 +52,7 @@ class CrossCorrelationPartsPage extends Component {
             title: lang.sampleOfPartTwo,
             dataIndex: 'sampleOfPartTwo'
         }];
-        const sampleDataSource = [{
-            key: 1,
-            sampleOfPartOne: 'rrrrrr',
-            sampleOfPartTwo: 'uuuuuuu'
-        },{
-            key: 2,
-            sampleOfPartOne: '55',
-            sampleOfPartTwo: '666'
-        },{
-            key: 3,
-            sampleOfPartOne: '7777',
-            sampleOfPartTwo: '88888888'
-        },{
-            key: 12,
-            sampleOfPartOne: 'rrrrrr',
-            sampleOfPartTwo: 'uuuuuuu'
-        },{
-            key: 22,
-            sampleOfPartOne: '55',
-            sampleOfPartTwo: '666'
-        },{
-            key: 32,
-            sampleOfPartOne: '7777',
-            sampleOfPartTwo: '88888888'
-        },{
-            key: 11,
-            sampleOfPartOne: 'rrrrrr',
-            sampleOfPartTwo: 'uuuuuuu'
-        },{
-            key: 21,
-            sampleOfPartOne: '55',
-            sampleOfPartTwo: '666'
-        },{
-            key: 31,
-            sampleOfPartOne: '7777',
-            sampleOfPartTwo: '88888888'
-        }];
+        const sampleDataSource = [];
         const sampleRowSelection = {
             selectedRowKeys: sampleSelectedRowKeys,
             onChange: this.getSampleIdsList.bind(this)
@@ -106,10 +71,13 @@ class CrossCorrelationPartsPage extends Component {
         };
         const cardTitleHtml = <div>
                 <RadioGroup value='bar'>
-                    <Radio key="bar" value='bar'>{lang.tendencyChart}</Radio>
-                    <Radio key="line" value='line'>{lang.scatter}</Radio>
+                    <RadioButton key="bar" value='bar'>{lang.tendencyChart}</RadioButton>
+                    <RadioButton key="line" value='line'>{lang.scatter}</RadioButton>
                 </RadioGroup>
-            <Checkbox >{lang.showAllSamplesData}</Checkbox></div>;
+                <div style={{display:'inline-block',marginLeft:'10px'}}>
+                    <Checkbox>{lang.showAllSamplesData}</Checkbox>
+                </div>
+                </div>;
         const cardButtonHtml = <a>{lang.export}</a>;
 
         return (
@@ -134,6 +102,12 @@ class CrossCorrelationPartsPage extends Component {
                         <Table rowSelection={pointRowSelection} onRowClick={this.handlePointTableRowClick.bind(this)} columns={pointColumns} size='middle' scroll={{x:true,y:200}}
                                style={{margin:'-10px'}} pagination={false} dataSource={[]}></Table>
                     </Card>
+                    <div className='v-btn'>
+                        <div className="v-query-btn">
+                            <Button type="primary">{lang.query}</Button>
+                        </div>
+                    </div>
+
                 </div>
                 <div className='v-right-chart'>
                     <Card title={cardTitleHtml} extra={cardButtonHtml}></Card>
@@ -144,13 +118,10 @@ class CrossCorrelationPartsPage extends Component {
 
     componentWillMount(){
         let thisSampleData = webtop.getLocalStorageItem('sampleSetting');
-        //let compareSampleData = webtop.getLocalStorageItem('crossCorrelationPartsPage');
         if(thisSampleData){
             thisSampleData = webtop.jsonParse(thisSampleData);
-            //compareSampleData = webtop.jsonParse(compareSampleData);
             this.setState({
                 thisSampleData: thisSampleData
-                //compareSampleData: compareSampleData
             });
         }
     }

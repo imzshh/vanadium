@@ -5,23 +5,18 @@ import React, {Component} from 'react';
 import {Radio,Form,message} from 'antd';
 
 const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 
 class ReportTimeTypeForm extends Component {
 
     render(){
         let {lang,data} = this.props;
-        const radioStyle = {
-            display: 'block',
-            marginLeft: '10px',
-            height: '30px',
-            lineHeight: '30px',
-        };
         return(
             <RadioGroup value={data} onChange={this.handleChanged.bind(this)}>
-                <Radio style={radioStyle} key="daily" value={2}>{lang.dailyReport}</Radio>
-                <Radio style={radioStyle} key="weekly" value={4}>{lang.weeklyReport}</Radio>
-                <Radio style={radioStyle} key="monthly" value={8}>{lang.monthlyReport}</Radio>
-                <Radio style={radioStyle} key="any" value={16}>{lang.anyTime}</Radio>
+                <RadioButton key="daily" value={2}>{lang.daily}</RadioButton>
+                <RadioButton key="weekly" value={4}>{lang.weekly}</RadioButton>
+                <RadioButton key="monthly" value={8}>{lang.monthly}</RadioButton>
+                <RadioButton key="any" value={16}>{lang.anyTime}</RadioButton>
             </RadioGroup>
         )
     }

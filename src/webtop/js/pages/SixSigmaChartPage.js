@@ -8,6 +8,7 @@ import {Row,Col,Button,Select,Form,Card,DatePicker,message} from 'antd';
 import SixSigmaChart from '../components/SixSigmaChart';
 import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
 import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
+import ShowFormatterCard from '../components/ShowFormatterCard';
 
 import * as sixSigmaApi from '../apis/sixSigmaApi';
 
@@ -22,7 +23,7 @@ class SixSigmaChartPage extends Component {
             subTimeFrom: undefined,
             subTimeTo: undefined,
             showType: 1,
-            showFormatter: 'showNumber',
+            showFormatter: 'number',
             chartsData: [],
             subChartsData: []
         }
@@ -38,24 +39,28 @@ class SixSigmaChartPage extends Component {
         let formatter = {
             timeFrom: timeFrom,
             timeTo: timeTo,
-            showType: showType,
-            showFormatter: showFormatter
+            showType: showType
         };
+        const cardSwitchHtml = <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
         return (
             <div>
                 <div className='v-left-form'>
                     <Card title={lang.reportTimeTypeSelect}>
-                        <ReportTimeTypeForm lang={lang} data={statisticPeriodType} onChange={this.getReportTimeTypeForm.bind(this)}/>
+                        <div className="v-form-center">
+                            <ReportTimeTypeForm lang={lang} data={statisticPeriodType} onChange={this.getReportTimeTypeForm.bind(this)}/>
+                        </div>
                     </Card>
-                    <Card title={lang.timeAndShowFormatter}>
+                    <Card title={lang.time}>
                         <TimeAndShowFormatterForm type={statisticPeriodType} data={formatter} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
-                        <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Card title={lang.sixSigmaReport}>
+                    <Card title={cardSwitchHtml}>
                         <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={type}
                                        animation={false} statisticPeriodType={statisticPeriodType}/>
                     </Card>
@@ -94,13 +99,32 @@ class SixSigmaChartPage extends Component {
         }
     }
 
+    getShowFormatterValue(e){
+        this.setState({
+            showFormatter: e.target.value
+        });
+    }
+
     getReportTimeTypeForm(value){
-        let {timeFrom,timeTo,showType,subTimeFrom,subTimeTo,showFormatter} = this.state;
         this.setState({
             statisticPeriodType: value
         });
+    }
+
+    getTimeAndShowFormatterFormData(values){
+        this.setState({
+            timeFrom: values.timeFrom,
+            timeTo: values.timeTo,
+            showType: values.showType,
+            subTimeFrom: values.subTimeFrom,
+            subTimeTo: values.subTimeTo
+        });
+    }
+
+    handleQuery(){
+        let {timeFrom,timeTo,subTimeFrom,subTimeTo,showType,statisticPeriodType,showFormatter} = this.state;
         let data = {
-            statisticPeriodType: value,
+            statisticPeriodType: statisticPeriodType,
             timeFrom: timeFrom,
             timeTo: timeTo,
             showType: showType,
@@ -109,31 +133,6 @@ class SixSigmaChartPage extends Component {
             subTimeTo: subTimeTo
         };
         webtop.setLocalStorageItem('sixSigmaChartPage',JSON.stringify(data));
-    }
-
-    getTimeAndShowFormatterFormData(values){
-        let {statisticPeriodType} = this.state;
-        this.setState({
-            timeFrom: values.timeFrom,
-            timeTo: values.timeTo,
-            showType: values.showType,
-            showFormatter: values.showFormatter,
-            subTimeFrom: values.subTimeFrom,
-            subTimeTo: values.subTimeTo
-        });
-        let data = {
-            statisticPeriodType: statisticPeriodType,
-            timeFrom: values.timeFrom,
-            timeTo: values.timeTo,
-            showType: values.showType,
-            showFormatter: values.showFormatter,
-            subTimeFrom: values.subTimeFrom,
-            subTimeTo: values.subTimeTo
-        };
-        webtop.setLocalStorageItem('sixSigmaChartPage',JSON.stringify(data));
-    }
-
-    handleQuery(){
         this.getSixSigmasData(this.state);
     }
 

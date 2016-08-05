@@ -30,6 +30,7 @@ import {
     Modal,
 } from 'antd';
 const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 const FormItem = Form.Item;
 
 function getUserSettingValue(userSettings, settingName, defaultValue) {
@@ -81,10 +82,10 @@ class CIIPage extends Component {
                 <Card title={lang.reportType}>
                     <div className='v-form-center'>
                         <RadioGroup value={this.state.period} onChange={this.handleRadioChanged.bind(this)}>
-                            <Radio key="a" value={1}>{lang.hourly}</Radio>
-                            <Radio key="b" value={2}>{lang.daily}</Radio>
-                            <Radio key="c" value={3}>{lang.weekly}</Radio>
-                            <Radio key="d" value={4}>{lang.monthly}</Radio>
+                            <RadioButton key="a" value={1}>{lang.hourly}</RadioButton>
+                            <RadioButton key="b" value={2}>{lang.daily}</RadioButton>
+                            <RadioButton key="c" value={3}>{lang.weekly}</RadioButton>
+                            <RadioButton key="d" value={4}>{lang.monthly}</RadioButton>
                         </RadioGroup>
                     </div>
                 </Card>

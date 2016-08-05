@@ -33,6 +33,7 @@ import {
 } from 'antd';
 
 const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 
 function getUserSettingValue(userSettings, settingName, defaultValue) {
     const setting = userSettings.getById(settingName);
@@ -83,8 +84,8 @@ class ParetoPage extends Component {
             specline: getUserSettingValue(userSettings, "specline", 0),
         };
         const titleHtml = <RadioGroup value={orderByDesc} onChange={this.getSortTypeValue.bind(this)}>
-            <Radio key="asc" value={false}>{lang.asc}</Radio>
-            <Radio key="desc" value={true}>{lang.desc}</Radio>
+            <RadioButton key="asc" value={false}>{lang.asc}</RadioButton>
+            <RadioButton key="desc" value={true}>{lang.desc}</RadioButton>
         </RadioGroup>;
         const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
         return <div>

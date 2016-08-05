@@ -27,7 +27,7 @@ class TopNav extends Component {
         const data = getNavData(shopId,lang);
         let selectKey = current || data[0].id;
         data.forEach(item => {
-            if(current.indexOf(item.id) != -1){
+            if(current && current.indexOf(item.id) != -1){
                 selectKey = item.id;
             }
         });

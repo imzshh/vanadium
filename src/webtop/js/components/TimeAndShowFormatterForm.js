@@ -13,7 +13,7 @@ class ReportTimeTypeForm extends Component {
 
     render(){
         let {lang,type} = this.props;
-        let {showFormatter,timeFrom,timeTo,showType} = this.props.data;
+        let {timeFrom,timeTo,showType} = this.props.data;
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 12 ,offset:1}
@@ -44,12 +44,6 @@ class ReportTimeTypeForm extends Component {
                     <DatePicker format="yyyy-MM-dd" value={timeFrom} onChange={this.handleStartTimeChange.bind(this)}/>
                 </FormItem>
                 {optionHtml(type)}
-                <FormItem {...formItemLayout} label={lang.showFormatter}>
-                    <Select value={showFormatter} onChange={this.handleShowFormatterChange.bind(this)}>
-                        <Option key="number" value="showNumber">{lang.showNumber}</Option>
-                        <Option key="percentage" value="showPercentage">{lang.showPercentage}</Option>
-                    </Select>
-                </FormItem>
             </Form>
         )
     }
@@ -81,12 +75,6 @@ class ReportTimeTypeForm extends Component {
     handleShowTypeChange(value){
         let data = this.props.data;
         data.showType = value;
-        this.getFormValue(data,this.props);
-    }
-
-    handleShowFormatterChange(value){
-        let data = this.props.data;
-        data.showFormatter = value;
         this.getFormValue(data,this.props);
     }
 

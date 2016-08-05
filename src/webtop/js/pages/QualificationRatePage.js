@@ -66,7 +66,9 @@ class QualificationRatePage extends Component {
                     {cardHtml}
                     <ProductionTrendCard data={data} onChange={this.getProductionTrendValue.bind(this)}></ProductionTrendCard>
                     <div className='v-btn'>
-                        <Button type="primary" onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>

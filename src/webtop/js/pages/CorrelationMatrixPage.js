@@ -64,7 +64,9 @@ class CorrelationMatrixPage extends Component {
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className='v-btn'>
-                        <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>
@@ -140,6 +142,7 @@ class CorrelationMatrixPage extends Component {
             timeFrom: data.timeFrom,
             timeTo: data.timeTo,
             codes: data.codes,
+            includeMetricSet: true,
             modelId: partId
         };
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
@@ -164,6 +167,7 @@ class CorrelationMatrixPage extends Component {
             timeFrom: data.timeFrom,
             timeTo: data.timeTo,
             codes: data.codes,
+            includeMetricSet: true,
             modelId: partId,
             dimensionIds: dimensionIds
         };
