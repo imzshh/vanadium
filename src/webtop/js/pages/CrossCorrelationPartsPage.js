@@ -25,6 +25,10 @@ class CrossCorrelationPartsPage extends Component {
             sampleSelectedRowKeys: [],
             pointSelectedRowKeys: [],
             dimensionId: null,
+            firstSamples: null,
+            secondSamples: null,
+            firstDimensions: null,
+            secondDimensions: null,
             thisSampleData: {
                 timeFrom: undefined,
                 timeTo: undefined,
@@ -36,7 +40,8 @@ class CrossCorrelationPartsPage extends Component {
                 timeTo: undefined,
                 codes: '',
                 limit: 50
-            }
+            },
+            secondPartId: null
         }
     }
 
@@ -44,15 +49,19 @@ class CrossCorrelationPartsPage extends Component {
 
         const {lang} = this.props;
         const {shopId,partId,regionId} = this.props.params;
-        const {thisSampleData,thisSampleModalVisible,compareSampleModalVisible,compareSampleData,sampleSelectedRowKeys,pointSelectedRowKeys} = this.state;
+        const {thisSampleData,thisSampleModalVisible,compareSampleModalVisible,compareSampleData,sampleSelectedRowKeys,pointSelectedRowKeys,secondPartId} = this.state;
         const sampleColumns = [{
             title: lang.sampleOfPartOne,
-            dataIndex: 'sampleOfPartOne'
+            dataIndex: 'firstSampleCode',
+            render: (text,data,index) => {
+                return <span onClick={this.handleSwitchFirstSample.bind(this,data,index)}>{data.firstSampleCode}</span>;
+            }
         },{
             title: lang.sampleOfPartTwo,
-            dataIndex: 'sampleOfPartTwo'
+            dataIndex: 'secondSampleCode'
         }];
-        const sampleDataSource = [];
+        const sampleDataSource = this.trimSamplesList();
+
         const sampleRowSelection = {
             selectedRowKeys: sampleSelectedRowKeys,
             onChange: this.getSampleIdsList.bind(this)
@@ -60,11 +69,12 @@ class CrossCorrelationPartsPage extends Component {
 
         const pointColumns = [{
             title: lang.pointOfPartOne,
-            dataIndex: 'pointOfPartOne'
+            dataIndex: 'firstDimensionCode'
         },{
             title: lang.pointOfPartTwo,
-            dataIndex: 'pointOfPartTwo'
+            dataIndex: 'secondDimensionCode'
         }];
+        const pointDataSource = this.trimDimensionsList();
         const pointRowSelection = {
             selectedRowKeys: pointSelectedRowKeys,
             onChange: this.getPointIdsList.bind(this)
@@ -91,7 +101,8 @@ class CrossCorrelationPartsPage extends Component {
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={compareSampleData} visible={compareSampleModalVisible}
                                              onQuery={this.getSamplesSettingCompareData.bind(this)} onDisplay={this.hideSamplesSettingCompareModalClick.bind(this)}></SamplesSettingModal>
                         <div className='v-part-select-form'>
-                            <PartsSwitch shopId={shopId} width partId={partId} regionId={regionId} onPartIdChange={this.getPartId.bind(this)}></PartsSwitch>
+                            <PartsSwitch shopId={shopId} width partId={secondPartId} showItem='part'
+                                         onPartIdChange={this.handleGetPartId.bind(this)}></PartsSwitch>
                         </div>
                     </Card>
                     <Card title={lang.samplesSelect}>
@@ -100,7 +111,7 @@ class CrossCorrelationPartsPage extends Component {
                     </Card>
                     <Card title={lang.pointSelect}>
                         <Table rowSelection={pointRowSelection} onRowClick={this.handlePointTableRowClick.bind(this)} columns={pointColumns} size='middle' scroll={{x:true,y:200}}
-                               style={{margin:'-10px'}} pagination={false} dataSource={[]}></Table>
+                               style={{margin:'-10px'}} pagination={false} dataSource={pointDataSource}></Table>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -110,7 +121,9 @@ class CrossCorrelationPartsPage extends Component {
 
                 </div>
                 <div className='v-right-chart'>
-                    <Card title={cardTitleHtml} extra={cardButtonHtml}></Card>
+                    <Card title={cardTitleHtml} extra={cardButtonHtml}>
+
+                    </Card>
                 </div>
             </div>
         )
@@ -127,30 +140,76 @@ class CrossCorrelationPartsPage extends Component {
     }
 
     componentDidMount(){
-
+        const {thisSampleData} = this.state;
+        this.getSamplesByFirstPart(this.props.params,thisSampleData);
     }
 
-    componentWillReceiveProps(nextProps) {
+    componentWillReceiveProps(nextProps){
         const {partId} = nextProps.params;
-        const {models} = nextProps;
-        if(partId && !isNaN(parseInt(partId))){
-            const model = models.getById(partId);
-            if(model){
-                const features = model.get('features');
-                if(!features){
-                    this.props.getModelDetailRequest({modelId:partId});
+        const {groups} = nextProps;
+        if(groups){
+            if(partId && !isNaN(parseInt(partId))){
+                const {models} = nextProps;
+                const model = models.getById(partId);
+                if(model){
+                    const features = model.get('features');
+                    if(!features){
+                        this.props.getModelDetailRequest({modelId:partId});
+                    }
                 }
             }
+        }else{
+            this.props.listGroupsRequest();
         }
     }
 
     componentWillUpdate(nextProps,nextState){
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId ||
-            nextState.dimensionId != this.state.dimensionId;
+        const {partId} = nextProps.params;
+        const isUpdate = partId != this.props.params.partId;
         if(isUpdate){
-
+            const {thisSampleData} = nextState;
+            this.getSamplesByFirstPart(nextProps.params,thisSampleData);
         }
+    }
+
+    handleSwitchFirstSample(data,index){
+        console.log(data,index);
+    }
+
+    getSamplesByFirstPart(params,values){
+        const {partId} = params;
+        const options = {
+            modelId: partId,
+            measuredAtFrom: values.timeFrom,
+            measuredAtTo: values.timeTo,
+            codes: values.codes,
+            limit: values.limit
+        };
+        correlationApi.listCycles(options).then(({request,body}) => {
+            this.setState({
+                firstSamples: body.cycles
+            });
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    getSamplesBySecondPart(params,values){
+        const {secondPartId} = params;
+        const options = {
+            modelId: secondPartId,
+            measuredAtFrom: values.timeFrom,
+            measuredAtTo: values.timeTo,
+            codes: values.codes,
+            limit: values.limit
+        };
+        correlationApi.listCycles(options).then(({request,body}) => {
+            this.setState({
+                secondSamples: body.cycles
+            });
+        }).catch(err => {
+            this.props.setError(err);
+        });
     }
 
     getPoints(partId){
@@ -160,7 +219,7 @@ class CrossCorrelationPartsPage extends Component {
             let features = [];
             const model = models.getById(partId);
             if(model){
-                features = model.get('features');
+                features = model.get('features') || [];
             }
             features.forEach(feature => {
                 let dimensions = feature.get('dimensions');
@@ -178,6 +237,98 @@ class CrossCorrelationPartsPage extends Component {
             });
         }
         return points;
+    }
+
+    getDimensionsList(){
+        const {partId} = this.props.params;
+        const {secondPartId} = this.state;
+        const firstDimensions = this.getPoints(partId);
+        const secondDimensions = this.getPoints(secondPartId);
+        return {firstDimensions:firstDimensions,secondDimensions:secondDimensions};
+    }
+
+    trimSamplesList(){
+        const {firstSamples,secondSamples} = this.state;
+        let equalSamples = [],firstNoEqual = [],secondNoEqual = [],newSecondSamples = [];
+        if(secondSamples && secondSamples.length){
+            newSecondSamples = [].concat(secondSamples);
+        }
+        if(firstSamples && firstSamples.length){
+            firstSamples.forEach(firstItem => {
+                let firstIsAdd = true;
+                let objTwo = {
+                    key: `firstSample_${firstItem.id}`,
+                    firstSampleCode: firstItem.code
+                };
+                newSecondSamples.forEach((secondItem,index) => {
+                    if(firstItem.id == secondItem.id){
+                        firstIsAdd = false;
+                        newSecondSamples.splice(index,1);
+                        let objOne = {
+                            key: `firstSample_${firstItem.id}_secondSample_${secondItem.id}`,
+                            firstSampleCode: firstItem.code,
+                            secondSampleCode: secondItem.code
+                        };
+                        equalSamples.push(objOne);
+                    }
+                });
+                if(firstIsAdd){
+                    firstNoEqual.push(objTwo);
+                }
+            });
+        }
+        newSecondSamples.forEach(item => {
+            let secondObj = {
+                key: `secondSample_${item.id}`,
+                secondSampleCode: item.code
+            };
+            secondNoEqual.push(secondObj);
+        });
+        let samplesList1 = equalSamples.concat(firstNoEqual);
+        let samplesList2 = samplesList1.concat(secondNoEqual);
+        return samplesList2;
+    }
+
+    trimDimensionsList(){
+        const {firstDimensions,secondDimensions} = this.getDimensionsList();
+        let equalDimensions = [],firstNoEqual = [],secondNoEqual = [],newSecondDimensions = [];
+        if(secondDimensions && secondDimensions.length){
+            newSecondDimensions = [].concat(secondDimensions);
+        }
+        if(firstDimensions && firstDimensions.length){
+            firstDimensions.forEach(firstItem => {
+                let firstIsAdd = true;
+                let objTwo = {
+                    key: `firstDimension_${firstItem.id}`,
+                    firstDimensionCode: firstItem.name
+                };
+                newSecondDimensions.forEach((secondItem,index) => {
+                    if(firstItem.id == secondItem.id){
+                        firstIsAdd = false;
+                        newSecondDimensions.splice(index,1);
+                        let objOne = {
+                            key: `firstDimension_${firstItem.id}_secondDimension_${secondItem.id}`,
+                            firstDimensionCode: firstItem.name,
+                            secondDimensionCode: secondItem.name
+                        };
+                        equalDimensions.push(objOne);
+                    }
+                });
+                if(firstIsAdd){
+                    firstNoEqual.push(objTwo);
+                }
+            });
+        }
+        newSecondDimensions.forEach(item => {
+            let secondObj = {
+                key: `secondDimension_${item.id}`,
+                secondDimensionCode: item.name
+            };
+            secondNoEqual.push(secondObj);
+        });
+        let dimensionsList1 = equalDimensions.concat(firstNoEqual);
+        let dimensionsList2 = dimensionsList1.concat(secondNoEqual);
+        return dimensionsList2;
     }
 
     handleSampleTableRowClick(value){
@@ -206,20 +357,20 @@ class CrossCorrelationPartsPage extends Component {
         });
     }
 
-    getPartId(partId){
-        const {models} = this.props;
-        if(partId && !isNaN(parseInt(partId))){
-            const model = models.getById(partId);
-            if(model){
-                const features = model.get('features');
-                if(!features){
-                    this.props.getModelDetailRequest({modelId:partId});
-                }
-            }
+    handleGetPartId(partId){
+        const {secondPartId} = this.state;
+        if(partId == secondPartId){
+            return;
         }
+        this.setState({
+            secondPartId: partId
+        });
+        const {compareSampleData} = this.state;
+        this.getSamplesBySecondPart({secondPartId:partId},compareSampleData);
     }
 
     getSamplesSettingOfThisPartData(values){
+        this.getSamplesByFirstPart(this.props.params,values);
         this.setState({
             thisSampleData: values
         });
@@ -243,6 +394,7 @@ class CrossCorrelationPartsPage extends Component {
     }
 
     getSamplesSettingCompareData(values){
+        this.getSamplesBySecondPart(this.state,values);
         this.setState({
             compareSampleData: values
         });
@@ -274,12 +426,14 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'lang',
+        'groups',
         'regions',
         'features',
         'models'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest'
+        'getModelDetailRequest',
+        'listGroupsRequest'
     ]
 });
