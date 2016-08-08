@@ -67,7 +67,7 @@ class CpPpPage extends Component {
                             <ReportTimeTypeForm lang={lang} data={period} onChange={this.handlePeriodChanged.bind(this)}/>
                         </div>
                     </Card>
-                    <Card title={lang.timeAndShowFormatter}>
+                    <Card title={lang.time}>
                         <TimeAndShowFormatterForm type={period} data={data} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <Card title={lang.paramSelect}>

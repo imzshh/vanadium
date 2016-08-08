@@ -56,8 +56,7 @@ class CIIPage extends Component {
             period: 1,
             ciiData: null,
             paretoData: null,
-            targetLineValue: 3,
-            targetLineVisible: false,
+            targetLineValue: 3
         };
     }
 
@@ -75,8 +74,12 @@ class CIIPage extends Component {
             labelCol: { span: 6 },
             wrapperCol: { span: 15,offset: 1}
         };
+        const ciiCardTitleHtml = <div>
+            {lang.targetLine}:
+            <InputNumber min={0} max={100} value={this.state.targetLineValue}
+                         onChange={this.onTargetLineValueChanged.bind(this)}/>
+        </div>;
         const ciiCardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
-        const paretoCardButtonHtml = <a>{lang.export}</a>;
         return <div>
             <div className='v-left-form'>
                 <Card title={lang.reportType}>
@@ -104,25 +107,21 @@ class CIIPage extends Component {
                     </Form>
                 </Card>
                 <div className='v-btn'>
-                    <Button type="primary" onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
-                    <Button onClick={this.showModal.bind(this)}>{lang.targetLine}</Button>
+                    <div className="v-query-btn">
+                        <Button type="primary" onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
+                    </div>
                 </div>
             </div>
             <div className='v-right-chart'>
-                <Card title={lang.ciiReport} extra={ciiCardButtonHtml}>
+                <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
                     <CiiChart ciiData={this.state.ciiData} lang={lang} animation={false}
                               targetLineValue={this.state.targetLineValue}
                               getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
                 </Card>
-                <Card title={lang.paretoChart} extra={paretoCardButtonHtml}>
+                <Card title={lang.paretoChart}>
                     <ParetoChart paretoData={this.state.paretoData} chartType="SixSigma" paretoSetting={paretoSetting}
                                  orderByDesc="true"></ParetoChart>
                 </Card>
-                <Modal title={lang.targetLine} visible={this.state.targetLineVisible}
-                       onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                    <InputNumber min={0} max={100} defaultValue={this.state.targetLineValue}
-                                 onChange={this.onTargetLineValueChanged.bind(this)}/>
-                </Modal>
             </div>
         </div>
     }
@@ -173,24 +172,6 @@ class CIIPage extends Component {
         });
     }
 
-    showModal() {
-        this.setState({
-            targetLineVisible: true
-        });
-    }
-
-    handleOk() {
-        this.setState({
-            targetLineVisible: false
-        });
-    }
-
-    handleCancel(e) {
-        this.setState({
-            targetLineVisible: false
-        });
-    }
-
     handleExportPdf() {
         let {partId} = this.props.params;
         let options = this._handleQuery(partId);
@@ -198,39 +179,31 @@ class CIIPage extends Component {
     }
 
     handleRadioChanged(e) {
-        const {measuredAtFrom,measuredAtTo} = this.state;
-        this.setState({period: e.target.value});
-        let data = {
-            period: e.target.value,
-            measuredAtFrom: measuredAtFrom,
-            measuredAtTo: measuredAtTo
-        };
-        webtop.setLocalStorageItem('ciiPage',JSON.stringify(data));
+        this.setState({
+            period: e.target.value
+        });
     }
 
     handleTimeFromChanged(value,dateStr) {
-        const {period,measuredAtTo} = this.state;
-        this.setState({measuredAtFrom: dateStr});
-        let data = {
-            period: period,
-            measuredAtFrom: dateStr,
-            measuredAtTo: measuredAtTo
-        };
-        webtop.setLocalStorageItem('ciiPage',JSON.stringify(data));
+        this.setState({
+            measuredAtFrom: dateStr
+        });
     }
 
     handleTimeToChanged(value,dateStr) {
-        const {period,measuredAtFrom} = this.state;
-        this.setState({measuredAtTo: dateStr});
-        let data = {
-            period: period,
-            measuredAtFrom: measuredAtFrom,
+        this.setState({
             measuredAtTo: dateStr
-        };
-        webtop.setLocalStorageItem('ciiPage',JSON.stringify(data));
+        });
     }
 
     handleQueryCii() {
+        const {period,measuredAtFrom,measuredAtTo} = this.state;
+        let data = {
+            period: period,
+            measuredAtFrom: measuredAtFrom,
+            measuredAtTo: measuredAtTo
+        };
+        webtop.setLocalStorageItem('ciiPage',JSON.stringify(data));
         let {partId} = this.props.params;
         this.handleQueryCiiData(partId);
     }
@@ -257,11 +230,6 @@ class CIIPage extends Component {
             options.measuredAtTo = this.state.measuredAtTo;
         }
         return options;
-    }
-
-    componentWillReceiveProps(nextProps) {
-        let {partId} = this.props.params;
-        this.handleQueryCiiData(partId);
     }
 }
 
