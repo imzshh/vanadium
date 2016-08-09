@@ -121,7 +121,7 @@ class ImportingFeedsPage extends Component{
     }
     render(){
         let {lang,importFeedList} = this.props;
-        if(!importFeedList || !importFeedList.length){
+        if(!importFeedList){
             return null;
         }
         const loopMenu = data => data.map((item) => {
