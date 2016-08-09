@@ -3,9 +3,9 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {message,Table} from 'antd';
+import {message,Table,Modal} from 'antd';
 
-class SelectSamplesTable extends Component {
+class SelectSamplesTableModal extends Component {
 
     constructor(props){
         super(props);
@@ -15,29 +15,19 @@ class SelectSamplesTable extends Component {
     }
 
     render(){
-        const {lang,data} = this.props;
+        const {lang,data,visible} = this.props;
         const {selectedRowKeys} = this.state;
         const columns = [{
-            title:lang.monitoring,
-            dataIndex:'dimensionMappingName',
+            title:lang.sample,
+            dataIndex:'code',
             width: 160
-        },{
-            title:lang.deviation,
-            dataIndex:'averageDifference',
-            width: 80
-        },{
-            title:lang.correlationCoefficient,
-            dataIndex:'correlation',
-            width: 90
         }];
         let dataSource = [];
         if(data){
             data.forEach(item => {
                 let obj = {
-                    key: `${item.dimensionId1}_${item.dimensionId2}`,
-                    dimensionMappingName: item.dimensionMappingName,
-                    averageDifference: item.averageDifference,
-                    correlation: item.correlation
+                    key: item.id,
+                    code: item.code
                 };
                 dataSource.push(obj);
             });
@@ -46,42 +36,49 @@ class SelectSamplesTable extends Component {
             selectedRowKeys: selectedRowKeys,
             onChange: this.handleSelectedRows.bind(this)
         };
-        let tableStyle = {
-            height: 'calc(100vh - 210px)',
-            minHeight: 300
-        };
         return(
-            <Table bodyStyle={tableStyle} rowSelection={rowSelection} dataSource={dataSource} columns={columns} size='middle' scroll={{x:200,y:200}} pagination={false}/>
+            <Modal title={lang.samplesSelect} visible={visible} onOk={this.handleSelectedSamplesOk.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+                <Table bodyStyle={{height: 300}} rowSelection={rowSelection} dataSource={dataSource} columns={columns} size='middle' scroll={{x:true,y:200}}
+                       pagination={false}/>
+            </Modal>
         )
     }
 
-    handleSelectedRows(keys){
-        const {onChange} = this.props;
+    handleSelectedRows(keys,rows){
         this.setState({
-            selectedRowKeys: keys
+            selectedRowKeys: keys,
+            selectedRows: rows
         });
-        if(onChange){
-            let selectedKeys = this.trimSelectedRowsKey(keys);
-            onChange(selectedKeys);
+    }
+
+    handleSelectedSamplesOk(){
+        const {onSelect,showModal} = this.props;
+        const {selectedRows} = this.state;
+        if(onSelect){
+            let obj = null;
+            if(selectedRows[0]){
+                obj = {
+                    id: selectedRows[0].id,
+                    code: selectedRows[0].code
+                };
+            }
+            onSelect(obj);
+        }
+        if(showModal){
+            showModal(false);
         }
     }
 
-    trimSelectedRowsKey(keys){
-        let selectedRows = [];
-        keys.forEach(key => {
-            let array = key.split('_');
-            let obj = {
-                dimensionId1: array[0],
-                dimensionId2: array[1],
-            };
-            selectedRows.push(obj);
-        });
-        return selectedRows;
+    handleCancelModal(){
+        const {showModal} = this.props;
+        if(showModal){
+            showModal(false);
+        }
     }
 }
 
 export default reduxUtility.connectComponent({
-    component: SelectSamplesTable,
+    component: SelectSamplesTableModal,
     stateProps: [
         'lang'
     ],

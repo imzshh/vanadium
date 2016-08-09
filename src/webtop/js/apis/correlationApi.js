@@ -40,25 +40,6 @@ export function getCorrelationMatrixData(options) {
     return apiUtility.get(requestOptions);
 }
 
-export function getDualModelsDimensionCorrelationsData(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    correlations: null,
-                    metricSet1: null,
-                    metricSet2: null
-                }
-            });
-        });
-    }
-    var requestOptions = {
-        endPoint: `/dcas/dualModelsDimensionCorrelations`,
-        body: options
-    };
-    return apiUtility.get(requestOptions);
-}
-
 export function postDualModelsDimensionCorrelationsData(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
@@ -75,7 +56,7 @@ export function postDualModelsDimensionCorrelationsData(options) {
         endPoint: `/dcas/dualModelsDimensionCorrelations`,
         body: options
     };
-    return apiUtility.get(requestOptions);
+    return apiUtility.post(requestOptions);
 }
 
 export function listCycles(options) {
