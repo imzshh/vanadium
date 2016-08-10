@@ -7,6 +7,7 @@ import {message,Table} from 'antd';
 
 import * as correlationApi from '../apis/correlationApi';
 import SelectSamplesTableModal from '../components/SelectSamplesTableModal';
+import VTable from '../components/VTable';
 
 class SelectSamplesTable extends Component {
 
@@ -17,7 +18,9 @@ class SelectSamplesTable extends Component {
             firstSamples: null,
             secondSamples: null,
             firstIndex: null,
-            visible: false,
+            secondIndex: null,
+            firstVisible: false,
+            secondVisible: false,
             samples: null
         };
     }
@@ -29,27 +32,32 @@ class SelectSamplesTable extends Component {
         if(samples){
             sampleDataSource = samples;
         }
+        const spanStyle = {
+            width: '56px',
+            height: '14px'
+        };
         const sampleColumns = [{
+            key: 1,
             title: lang.sampleOfPartOne,
             dataIndex: 'firstSampleCode',
-            render: (text,data,index) => {
-                return <span onClick={this.handleSwitchFirstSample.bind(this,data,index)}>{data.firstSampleCode}</span>;
+            onDbClick: (data,index) => {
+                this.handleSwitchFirstSample(data,index);
             }
         },{
+            key: 2,
             title: lang.sampleOfPartTwo,
             dataIndex: 'secondSampleCode',
-            render: (text,data,index) => {
-                return <span onClick={this.handleSwitchSecondSample.bind(this,data,index)}>{data.secondSampleCode}</span>;
+            onDbClick: (data,index) => {
+                this.handleSwitchSecondSample(data,index);
             }
         }];
         const sampleRowSelection = {
-            selectedRowKeys: selectedRowKeys,
             onChange: this.getSampleIdsList.bind(this)
         };
         return(
-            <div>
-                <Table rowSelection={sampleRowSelection} columns={sampleColumns} size='middle' scroll={{x:true,y:200}}
-                       style={{margin:'-10px'}} pagination={false} dataSource={sampleDataSource}></Table>
+            <div style={{margin:'-10px'}}>
+                <VTable rowSelection={sampleRowSelection} selectedKeys={selectedRowKeys} columns={sampleColumns} dataSource={sampleDataSource}
+                         onReSetData={this.handleReSetDataSource.bind(this)}></VTable>
                 <SelectSamplesTableModal visible={firstVisible} showModal={this.handleShowOrCancelFirstModal.bind(this)} partId={firstPartId}
                             data={firstSamples} onSelect={this.handleFirstSelectedSample.bind(this)}/>
                 <SelectSamplesTableModal visible={secondVisible} showModal={this.handleShowOrCancelSecondModal.bind(this)} partId={secondPartId} 
@@ -73,11 +81,43 @@ class SelectSamplesTable extends Component {
         }
     }
 
+    handleReSetDataSource(data,keys){
+        this.setState({
+            samples: data
+        });
+    }
+
+    handleSwitchFirstSample(data,index){
+        this.setState({
+            firstIndex: index,
+            firstVisible: true
+        });
+    }
+
+    handleSwitchSecondSample(data,index){
+        this.setState({
+            secondIndex: index,
+            secondVisible: true
+        });
+    }
+
+    getSampleIdsList(keys){
+        const {onChange} = this.props;
+        this.setState({
+            selectedRowKeys: keys
+        });
+        if(onChange){
+            const cycleMappings = this.trimSampleIdsList(keys);
+            onChange(cycleMappings);
+        }
+    }
+
     handleFirstSelectedSample(obj){
-        const {samples,firstIndex} = this.state;
+        const {samples,firstIndex,selectedRowKeys} = this.state;
         if(samples && (firstIndex || firstIndex == 0)){
-            let sampleKey = samples[firstIndex].key;
-            let keys = sampleKey.split('_');
+            const data = [].concat(samples),keysData = [].concat(selectedRowKeys);
+            const sampleKey = data[firstIndex].key;
+            const keys = sampleKey.split('_');
             let key = '';
             if(keys.length == 2){
                 if(keys[0] == 'firstSample'){
@@ -88,13 +128,46 @@ class SelectSamplesTable extends Component {
             }else if(keys.length == 4){
                 key = `firstSample_${obj.id}_secondSample_${keys[3]}`;
             }
-            samples[firstIndex].key = key;
-            samples[firstIndex].firstSampleCode = obj.code;
+            const selectedKeyIndex = keysData.indexOf(data[firstIndex].key);
+            if(selectedKeyIndex != -1){
+                keysData[selectedKeyIndex] = key;
+            }
+            data[firstIndex].key = key;
+            data[firstIndex].firstSampleCode = obj.code;
+            this.setState({
+                selectedRowKeys: keysData,
+                samples: data
+            });
         }
     }
 
-    handleSecondSelectedSample(){
-        
+    handleSecondSelectedSample(obj){
+        const {samples,secondIndex,selectedRowKeys} = this.state;
+        if(samples && (secondIndex || secondIndex == 0)){
+            const data = [].concat(samples),keysData = [].concat(selectedRowKeys);
+            const sampleKey = data[secondIndex].key;
+            const keys = sampleKey.split('_');
+            let key = '';
+            if(keys.length == 2){
+                if(keys[0] == 'secondSample'){
+                    key = `secondSample_${obj.id}`;
+                }else if(keys[0] == 'firstSample'){
+                    key = `firstSample_${keys[1]}_secondSample_${obj.id}`;
+                }
+            }else if(keys.length == 4){
+                key = `firstSample_${keys[3]}_secondSample_${obj.id}`;
+            }
+            const selectedKeyIndex = keysData.indexOf(data[secondIndex].key);
+            if(selectedKeyIndex != -1){
+                keysData[selectedKeyIndex] = key;
+            }
+            data[secondIndex].key = key;
+            data[secondIndex].secondSampleCode = obj.code;
+            this.setState({
+                selectedRowKeys: keysData,
+                samples: data
+            });
+        }
     }
 
     handleShowOrCancelFirstModal(visible){
@@ -190,31 +263,6 @@ class SelectSamplesTable extends Component {
         this.setState({
             samples: samplesList2
         });
-    }
-
-    handleSwitchFirstSample(data,index){
-        this.setState({
-            firstIndex: index,
-            firstVisible: true
-        });
-    }
-
-    handleSwitchSecondSample(data,index){
-        this.setState({
-            secondIndex: index,
-            secondVisible: true
-        });
-    }
-
-    getSampleIdsList(keys){
-        const {onChange} = this.props;
-        this.setState({
-            selectedRowKeys: keys
-        });
-        if(onChange){
-            const cycleMappings = this.trimSampleIdsList(keys);
-            onChange(cycleMappings);
-        }
     }
 
     trimSampleIdsList(keys){

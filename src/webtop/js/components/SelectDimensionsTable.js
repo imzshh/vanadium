@@ -5,44 +5,61 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {message,Table} from 'antd';
 
+import VTable from '../components/VTable';
+import SelectPointsForm from '../components/SelectPointsForm';
+
 class SelectDimensionsTable extends Component {
 
     constructor(props){
         super(props);
         this.state = {
             selectedRowKeys: [],
+            firstIndex: null,
+            secondIndex: null,
+            firstVisible: false,
+            secondVisible: false,
             firstDimensions: null,
             secondDimensions: null
         };
     }
 
     render(){
-        const {lang} = this.props;
-        const {selectedRowKeys} = this.state;
+        const {lang,firstPartId,secondPartId} = this.props;
+        const {selectedRowKeys,secondVisible,firstVisible} = this.state;
         const pointColumns = [{
+            key: 1,
             title: lang.pointOfPartOne,
-            dataIndex: 'firstDimensionCode'
+            dataIndex: 'firstDimensionCode',
+            onDbClick: (data,index) => {
+                this.handleSwitchFirstDimension(data,index);
+            }
         },{
+            key: 2,
             title: lang.pointOfPartTwo,
-            dataIndex: 'secondDimensionCode'
+            dataIndex: 'secondDimensionCode',
+            onDbClick: (data,index) => {
+                this.handleSwitchSecondDimension(data,index);
+            }
         }];
         const pointDataSource = this.trimDimensionsList();
         const pointRowSelection = {
-            selectedRowKeys: selectedRowKeys,
             onChange: this.getPointIdsList.bind(this)
         };
         return(
-            <Table rowSelection={pointRowSelection} columns={pointColumns} size='middle' scroll={{x:true,y:200}}
-                   style={{margin:'-10px'}} pagination={false} dataSource={pointDataSource}></Table>
+            <div style={{margin:'-10px'}}>
+                <VTable rowSelection={pointRowSelection} columns={pointColumns} selectedKeys={selectedRowKeys}
+                         dataSource={pointDataSource}></VTable>
+                <SelectPointsForm pointsVisible={firstVisible} lang={lang} onDisplay={this.handleShowOrHideFirstModal.bind(this)} partId={firstPartId}
+                                  onSelectRow={this.handleSelectedFirstDimensions.bind(this)}></SelectPointsForm>
+                <SelectPointsForm pointsVisible={secondVisible} lang={lang} onDisplay={this.handleShowOrHideSecondModal.bind(this)} partId={secondPartId} 
+                                  onSelectRow={this.handleSelectedSecondDimensions.bind(this)}></SelectPointsForm>
+            </div>
         )
     }
 
     componentWillReceiveProps(nextProps){
         const {groups,firstPartId} = nextProps;
         if(groups){
-            if(firstPartId == this.props.firstPartId){
-                return;
-            }
             if(firstPartId && !isNaN(parseInt(firstPartId))){
                 const {models} = nextProps;
                 const model = models.getById(firstPartId);
@@ -56,6 +73,40 @@ class SelectDimensionsTable extends Component {
         }else{
             this.props.listGroupsRequest();
         }
+    }
+
+    handleSelectedFirstDimensions(){
+        
+    }
+
+    handleSelectedSecondDimensions(){
+        
+    }
+    
+    handleSwitchFirstDimension(data,index){
+        this.setState({
+            firstIndex: index,
+            firstVisible: true
+        });
+    }
+
+    handleSwitchSecondDimension(data,index){
+        this.setState({
+            secondIndex: index,
+            secondVisible: true
+        });
+    }
+
+    handleShowOrHideFirstModal(visible){
+        this.setState({
+            firstVisible: visible
+        });
+    }
+
+    handleShowOrHideSecondModal(visible){
+        this.setState({
+            secondVisible: visible
+        });
     }
 
     getPointIdsList(keys){

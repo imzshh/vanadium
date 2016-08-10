@@ -27,6 +27,7 @@ class SelectSamplesTableModal extends Component {
             data.forEach(item => {
                 let obj = {
                     key: item.id,
+                    id: item.id,
                     code: item.code
                 };
                 dataSource.push(obj);
@@ -58,7 +59,7 @@ class SelectSamplesTableModal extends Component {
             let obj = null;
             if(selectedRows[0]){
                 obj = {
-                    id: selectedRows[0].id,
+                    id: selectedRows[0].key,
                     code: selectedRows[0].code
                 };
             }

@@ -45,7 +45,7 @@ class CorrelationMatrixPage extends Component {
         if(!tableData){
             return (
                 <div className='v-init-loading'>
-                    请稍后，数据正在加载中 <Spin />
+                    请稍候，数据正在加载中 <Spin />
                 </div>
             )
         }

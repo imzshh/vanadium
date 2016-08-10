@@ -13,6 +13,7 @@ class SelectPointsForm extends Component {
     constructor(props){
         super(props);
         this.state = {
+            selectedDimensions: [],
             selectedRows:[],
             Visible:false,
             regionId:'',
@@ -54,6 +55,7 @@ class SelectPointsForm extends Component {
             selectedRowKeys: selectedRows,
             onChange:(selectedRowKeys, selectedRows) => {
                 this.setState({
+                    selectedDimensions: selectedRows,
                     selectedRows:selectedRowKeys
                 });
             }
@@ -184,12 +186,23 @@ class SelectPointsForm extends Component {
     }
 
     handlerSelectPointsOk(){
-        let selectedRows = this.state.selectedRows;
-        if(this.props.onSelectPoints){
-            this.props.onSelectPoints(selectedRows);
+        const {onSelectPoints,onDisplay,onSelectRow} = this.props;
+        const {selectedRows,selectedDimensions} = this.state;
+        if(onSelectPoints){
+            onSelectPoints(selectedRows);
         }
-        if(this.props.onDisplay){
-            this.props.onDisplay(false);
+        if(onDisplay){
+            onDisplay(false);
+        }
+        if(onSelectRow){
+            let obj = null;
+            if(selectedDimensions[0]){
+                obj = {
+                    id: selectedRows[0].key,
+                    code: selectedRows[0].code
+                };
+            }
+            onSelectRow(obj);
         }
     }
 
