@@ -59,10 +59,9 @@ class DeviceModal extends Component {
         return (
             <Modal title={lang.pointRelevantDevice} visible={this.props.deviceVisible}
                    footer={[]} onCancel={this.handleCancel.bind(this)}>
-                <div className="v-toolbar">
+                <div className="v-toolbar v-btn-list-padding v-div-border-bottom">
                     <Button type="primary" onClick={this.handleAddDeviceClick.bind(this)}>{lang.addDevice}</Button>
                     <Button onClick={this.handleDeleteDeviceClick.bind(this)}>{lang.deleteDevice}</Button>
-
                     <Modal title={lang.selectDevice} visible={visible} onCancel={this.handleSelectDeviceCancel.bind(this)} onOk={this.handleSelectDeviceOk.bind(this)}>
                         <Tree autoExpandParent={false} multiple expandedKeys={expandedKeys} onExpand={this.handleDeviceTreeExpand.bind(this)} onSelect={this.handleDeviceTreeSelect.bind(this)}>
                             {treeNodes}
