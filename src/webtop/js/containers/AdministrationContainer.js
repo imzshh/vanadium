@@ -68,10 +68,6 @@ class AdministrationContainer extends Component {
             message.error(error.message);
             this._lastError = error;
         }
-
-        if (!userSettings || !userSettings.count()) {
-            this.props.listUserSettingRequest();
-        }
     }
 }
 
