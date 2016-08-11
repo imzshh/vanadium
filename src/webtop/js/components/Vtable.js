@@ -2,19 +2,25 @@
  * Created by idas on 2016/8/10.
  */
 import React, {Component, PropTypes} from 'react';
-import { Checkbox } from 'antd';
+import { Checkbox,Icon } from 'antd';
 
 class VTable extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            allChecked: false
+            allChecked: false,
+            colName: null,
+            order: null
         };
     }
     
     render(){
-        const {columns,dataSource} = this.props;
+        const {columns,dataSource,height} = this.props;
+        let tBodyHeight = 200;
+        if(height){
+            tBodyHeight = height;
+        }
         if(!columns || !dataSource){
             return null;
         }
@@ -23,19 +29,38 @@ class VTable extends Component {
         }
         const colsHtml = this.trimColsHtml();
         const rowsHtml = this.trimRowsHtml();
-
         return (
             <div className='v-vTable-div'>
                 <table>
                     <thead>
                         {colsHtml}
                     </thead>
-                    <tbody style={{height: 200}}>
+                    <tbody style={{height: tBodyHeight}}>
                         {rowsHtml}
                     </tbody>
                 </table>
             </div>
         )
+    }
+
+    jsonArraySort(order,sortBy){
+        var ordAlpah = (order == 'asc') ? '>' : '<';
+        var sortFun = new Function('a', 'b', 'return a.' + sortBy + ordAlpah + 'b.' + sortBy + '?1:-1');
+        return sortFun;
+    }
+
+    handleNowColAscClick(col){
+        this.setState({
+            colName: col.dataIndex,
+            order: 'asc'
+        });
+    }
+
+    handleNowColDescClick(col){
+        this.setState({
+            colName: col.dataIndex,
+            order: 'desc'
+        });
     }
 
     trimColsHtml(){
@@ -48,14 +73,20 @@ class VTable extends Component {
             </th>;
             options[0] = checkboxHtml;
         }
-        columns.forEach(col => {
-            let thStyle = null;
+        columns.forEach((col,index) => {
+            let thStyle = null,sortHtml = '';
+            if(col.sorter){
+                sortHtml = <div className="v-table-sort">
+                    <span onClick={this.handleNowColAscClick.bind(this,col)}><Icon type="caret-up" className="v-table-sort-icon"></Icon></span>
+                    <span onClick={this.handleNowColDescClick.bind(this,col)}><Icon type="caret-down" className="v-table-sort-icon"></Icon></span>
+                </div>;
+            }
             if(col.width){
                 thStyle = {
                     width: col.width
                 };
             }
-            const thHtml = <th key={col.key} style={thStyle}>{col.title}</th>;
+            const thHtml = <th key={index} style={thStyle}>{col.title}{sortHtml}</th>;
             options.push(thHtml);
         });
         return <tr>{options}</tr>;
@@ -63,8 +94,12 @@ class VTable extends Component {
 
     trimRowsHtml(){
         const {columns,rowSelection,dataSource} = this.props;
-        let trOptions = [];
-        dataSource.forEach((row,rowIndex) => {
+        const {colName,order} = this.state;
+        let trOptions = [],newDataSource = [].concat(dataSource);
+        if(colName && order){
+            newDataSource = newDataSource.sort(this.jsonArraySort(order,colName));
+        }
+        newDataSource.forEach((row,rowIndex) => {
             let tdOptions = [];
             const boxChecked = this.trimSelectedTdCheckbox(row);
             if(rowSelection){
