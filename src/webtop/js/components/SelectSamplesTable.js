@@ -32,10 +32,6 @@ class SelectSamplesTable extends Component {
         if(samples){
             sampleDataSource = samples;
         }
-        const spanStyle = {
-            width: '56px',
-            height: '14px'
-        };
         const sampleColumns = [{
             key: 1,
             title: lang.sampleOfPartOne,

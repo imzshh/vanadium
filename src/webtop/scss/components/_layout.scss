@@ -255,3 +255,19 @@
 .ant-modal-body{
   padding: 0;
 }
+
+.v-table-sort {
+  display: inline-block;
+  span {
+    display: block;
+    width: 8px;
+    height: 8px;
+  }
+}
+
+.v-table-sort-icon {
+  i{
+    font-size: 2px;
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+}
