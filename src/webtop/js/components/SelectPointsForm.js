@@ -75,8 +75,8 @@ class SelectPointsForm extends Component {
                     </li>
                 </ul>
                 <div className='v-table-no-border-bottom'>
-                    <Table rowSelection={rowSelection} onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}
-                           bodyStyle={{height: 400}} columns={columns} dataSource={dataSource}/>
+                    <Table rowSelection={rowSelection} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}
+                           bodyStyle={{height: 300}} columns={columns} dataSource={dataSource} size="middle"/>
                 </div>
             </Modal>
         )
@@ -106,19 +106,6 @@ class SelectPointsForm extends Component {
         const {models} = props;
         const model = models.getById(modelId);
         return model;
-    }
-
-    handleTableRowClick(data){
-        const {selectedRows} = this.state;
-        let keys = [].concat(selectedRows);
-        if(keys.indexOf(data.key) == -1){
-            keys.push(data.key);
-        }else{
-            keys.splice(keys.indexOf(data.key),1);
-        }
-        this.setState({
-            selectedRows: keys
-        });
     }
 
     handleChangeValue(e){
@@ -198,8 +185,8 @@ class SelectPointsForm extends Component {
             let obj = null;
             if(selectedDimensions[0]){
                 obj = {
-                    id: selectedRows[0].key,
-                    code: selectedRows[0].code
+                    id: selectedDimensions[0].key,
+                    code: selectedDimensions[0].name
                 };
             }
             onSelectRow(obj);

@@ -19,17 +19,22 @@ class SelectDimensionsTable extends Component {
             firstVisible: false,
             secondVisible: false,
             firstDimensions: null,
-            secondDimensions: null
+            secondDimensions: null,
+            dimensions: null
         };
+        this.modelsRequestFlag = true;
+        this.firstFeaturesFlag = true;
+        this.secondFeaturesFlag = true;
     }
 
     render(){
         const {lang,firstPartId,secondPartId} = this.props;
-        const {selectedRowKeys,secondVisible,firstVisible} = this.state;
+        const {selectedRowKeys,secondVisible,firstVisible,dimensions} = this.state;
         const pointColumns = [{
             key: 1,
             title: lang.pointOfPartOne,
             dataIndex: 'firstDimensionCode',
+            width: 120,
             onDbClick: (data,index) => {
                 this.handleSwitchFirstDimension(data,index);
             }
@@ -37,11 +42,15 @@ class SelectDimensionsTable extends Component {
             key: 2,
             title: lang.pointOfPartTwo,
             dataIndex: 'secondDimensionCode',
+            width: 120,
             onDbClick: (data,index) => {
                 this.handleSwitchSecondDimension(data,index);
             }
         }];
-        const pointDataSource = this.trimDimensionsList();
+        let pointDataSource = [];
+        if(dimensions){
+            pointDataSource = dimensions;
+        }
         const pointRowSelection = {
             onChange: this.getPointIdsList.bind(this)
         };
@@ -65,8 +74,9 @@ class SelectDimensionsTable extends Component {
                 const model = models.getById(firstPartId);
                 if(model){
                     const features = model.get('features');
-                    if(!features){
+                    if(!features && this.modelsRequestFlag){
                         this.props.getModelDetailRequest({modelId:firstPartId});
+                        this.modelsRequestFlag = false;
                     }
                 }
             }
@@ -75,12 +85,111 @@ class SelectDimensionsTable extends Component {
         }
     }
 
-    handleSelectedFirstDimensions(){
-        
+    componentWillUpdate(nextProps){
+        const {firstPartId,secondPartId,models} = nextProps;
+        const {firstDimensions,secondDimensions} = this.props;
+        if(models){
+            let firstFeatures = null,secondFeatures = null;
+            if(firstPartId){
+                const model1 =  models.getById(firstPartId);
+                if(model1){
+                    firstFeatures = model1.get('features');
+                }
+            }
+            if(secondPartId){
+                const model2 =  models.getById(secondPartId);
+                if(model2){
+                    secondFeatures = model2.get('features');
+                }
+            }
+            if(firstPartId != this.props.firstPartId){
+                this.firstFeaturesFlag = true;
+            }
+            if(secondPartId != this.props.secondPartId){
+                this.secondFeaturesFlag = true;
+            }
+            let newFirstDimensions = [],newSecondDimensions = [];
+            if(firstDimensions){
+                newFirstDimensions = [].concat(firstDimensions);
+            }
+            if(secondDimensions){
+                newSecondDimensions = [].concat(secondDimensions);
+            }
+            if(firstFeatures && this.firstFeaturesFlag){
+                newFirstDimensions = this.getPoints(firstFeatures);
+                this.trimDimensionsList(newFirstDimensions,newSecondDimensions);
+                this.setState({
+                    firstDimensions:firstDimensions
+                });
+                this.firstFeaturesFlag = false;
+            }
+            if(secondFeatures && this.secondFeaturesFlag){
+                newSecondDimensions = this.getPoints(secondFeatures);
+                this.trimDimensionsList(newFirstDimensions,newSecondDimensions);
+                this.setState({
+                    secondDimensions:secondDimensions
+                });
+                this.secondFeaturesFlag = false;
+            }
+        }
     }
 
-    handleSelectedSecondDimensions(){
-        
+    handleSelectedFirstDimensions(obj){
+        const {dimensions,firstIndex,selectedRowKeys} = this.state;
+        if(dimensions && (firstIndex || firstIndex == 0)){
+            const data = [].concat(dimensions),keysData = [].concat(selectedRowKeys);
+            const sampleKey = data[firstIndex].key;
+            const keys = sampleKey.split('_');
+            let key = '';
+            if(keys.length == 2){
+                if(keys[0] == 'firstDimension'){
+                    key = `firstDimension_${obj.id}`;
+                }else if(keys[0] == 'secondDimension'){
+                    key = `firstDimension_${obj.id}_secondDimension_${keys[1]}`;
+                }
+            }else if(keys.length == 4){
+                key = `firstDimension_${obj.id}_secondDimension_${keys[3]}`;
+            }
+            const selectedKeyIndex = keysData.indexOf(data[firstIndex].key);
+            if(selectedKeyIndex != -1){
+                keysData[selectedKeyIndex] = key;
+            }
+            data[firstIndex].key = key;
+            data[firstIndex].firstDimensionCode = obj.code;
+            this.setState({
+                selectedRowKeys: keysData,
+                dimensions: data
+            });
+        }
+    }
+
+    handleSelectedSecondDimensions(obj){
+        const {dimensions,secondIndex,selectedRowKeys} = this.state;
+        if(dimensions && (secondIndex || secondIndex == 0)){
+            const data = [].concat(dimensions),keysData = [].concat(selectedRowKeys);
+            const sampleKey = data[secondIndex].key;
+            const keys = sampleKey.split('_');
+            let key = '';
+            if(keys.length == 2){
+                if(keys[0] == 'secondDimension'){
+                    key = `secondDimension_${obj.id}`;
+                }else if(keys[0] == 'firstDimension'){
+                    key = `firstDimension_${keys[1]}_secondDimension_${obj.id}`;
+                }
+            }else if(keys.length == 4){
+                key = `firstDimension_${keys[3]}_secondDimension_${obj.id}`;
+            }
+            const selectedKeyIndex = keysData.indexOf(data[secondIndex].key);
+            if(selectedKeyIndex != -1){
+                keysData[selectedKeyIndex] = key;
+            }
+            data[secondIndex].key = key;
+            data[secondIndex].secondDimensionCode = obj.code;
+            this.setState({
+                selectedRowKeys: keysData,
+                dimensions: data
+            });
+        }
     }
     
     handleSwitchFirstDimension(data,index){
@@ -120,15 +229,9 @@ class SelectDimensionsTable extends Component {
         }
     }
 
-    getPoints(partId){
+    getPoints(features){
         let points = [];
-        if(partId && !isNaN(parseInt(partId))){
-            const {models} = this.props;
-            let features = [];
-            const model = models.getById(partId);
-            if(model){
-                features = model.get('features') || [];
-            }
+        if(features){
             features.forEach(feature => {
                 let dimensions = feature.get('dimensions');
                 dimensions.forEach(dimension => {
@@ -147,15 +250,7 @@ class SelectDimensionsTable extends Component {
         return points;
     }
 
-    getDimensionsList(){
-        const {firstPartId,secondPartId} = this.props;
-        const firstDimensions = this.getPoints(firstPartId);
-        const secondDimensions = this.getPoints(secondPartId);
-        return {firstDimensions:firstDimensions,secondDimensions:secondDimensions};
-    }
-
-    trimDimensionsList(){
-        const {firstDimensions,secondDimensions} = this.getDimensionsList();
+    trimDimensionsList(firstDimensions,secondDimensions){
         let equalDimensions = [],firstNoEqual = [],secondNoEqual = [],newSecondDimensions = [];
         if(secondDimensions && secondDimensions.length){
             newSecondDimensions = [].concat(secondDimensions);
@@ -193,7 +288,9 @@ class SelectDimensionsTable extends Component {
         });
         let dimensionsList1 = equalDimensions.concat(firstNoEqual);
         let dimensionsList2 = dimensionsList1.concat(secondNoEqual);
-        return dimensionsList2;
+        this.setState({
+            dimensions: dimensionsList2
+        });
     }
 
     trimDimensionIdsList(keys){

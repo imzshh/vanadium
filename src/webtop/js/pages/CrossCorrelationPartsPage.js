@@ -63,17 +63,11 @@ class CrossCorrelationPartsPage extends Component {
         if(metricSet1 && metricSet2){
             chartData = [metricSet1,metricSet2];
         }
-        let disabled = false;
-        let contentHtml = <CrossCorrelationPartsChart data={chartData} chartType={chartType} isShowEmpty={checked} animation={false}
-                                                      correlationDimensions={correlationDimensions}/>;
+        let disabled = false,chartClassName = '',tableClassName = 'v-correlation-dimension-table v-hide-div';
         if(showType == 'table'){
             disabled = true;
-            contentHtml = <div className="v-correlation-dimension-table">
-                <label>{lang.part}1</label>
-                <CrossCorrelationPartsTable data={metricSet1}/>
-                <label>{lang.part}2</label>
-                <CrossCorrelationPartsTable data={metricSet2}/>
-            </div>;
+            chartClassName = 'v-hide-div';
+            tableClassName = 'v-correlation-dimension-table';
         }
         const inlineStyle = {
             display:'inline-block',
@@ -131,7 +125,16 @@ class CrossCorrelationPartsPage extends Component {
                     </div>
                     <div className="v-cross-part-correlation-chart">
                         <Card title={cardTitleHtml} extra={cardButtonHtml}>
-                            {contentHtml}
+                            <div className={chartClassName}>
+                                <CrossCorrelationPartsChart data={chartData} chartType={chartType} isShowEmpty={checked} animation={false}
+                                                            correlationDimensions={correlationDimensions}/>
+                            </div>
+                            <div className={tableClassName}>
+                                <label>{lang.part}1</label>
+                                <CrossCorrelationPartsTable data={metricSet1}/>
+                                <label>{lang.part}2</label>
+                                <CrossCorrelationPartsTable data={metricSet2}/>
+                            </div>
                         </Card>
                     </div>
                 </div>

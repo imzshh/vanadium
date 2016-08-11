@@ -51,18 +51,22 @@
 
 .v-vTable-div {
   font-size: 12px;
-  overflow: auto;
-  tr {
-    border-bottom: 1px solid #cccccc;
-    &:nth-child(1){
+  thead{
+    tr{
+      display: block;
       background-color: #f7f7f7;
     }
   }
-  th {
-    background-color: #f7f7f7;
+  tbody {
+    display: block;
+    overflow: auto;
+  }
+  tr {
+    border-bottom: 1px solid #cccccc;
   }
   th,td{
     word-break: break-all;
-    padding: 10px 8px;
+    text-align: center;
+    padding: 8px 8px;
   }
 }

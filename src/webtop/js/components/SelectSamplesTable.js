@@ -40,6 +40,7 @@ class SelectSamplesTable extends Component {
             key: 1,
             title: lang.sampleOfPartOne,
             dataIndex: 'firstSampleCode',
+            width: 120,
             onDbClick: (data,index) => {
                 this.handleSwitchFirstSample(data,index);
             }
@@ -47,6 +48,7 @@ class SelectSamplesTable extends Component {
             key: 2,
             title: lang.sampleOfPartTwo,
             dataIndex: 'secondSampleCode',
+            width: 120,
             onDbClick: (data,index) => {
                 this.handleSwitchSecondSample(data,index);
             }

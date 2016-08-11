@@ -25,10 +25,14 @@ class VTable extends Component {
         const rowsHtml = this.trimRowsHtml();
 
         return (
-            <div style={{height: 200}} className='v-vTable-div'>
+            <div className='v-vTable-div'>
                 <table>
-                    {colsHtml}
-                    {rowsHtml}
+                    <thead>
+                        {colsHtml}
+                    </thead>
+                    <tbody style={{height: 200}}>
+                        {rowsHtml}
+                    </tbody>
                 </table>
             </div>
         )
@@ -45,7 +49,13 @@ class VTable extends Component {
             options[0] = checkboxHtml;
         }
         columns.forEach(col => {
-            const thHtml = <th key={col.key}>{col.title}</th>;
+            let thStyle = null;
+            if(col.width){
+                thStyle = {
+                    width: col.width
+                };
+            }
+            const thHtml = <th key={col.key} style={thStyle}>{col.title}</th>;
             options.push(thHtml);
         });
         return <tr>{options}</tr>;
@@ -63,11 +73,17 @@ class VTable extends Component {
                 </td>;
             }
             columns.forEach((col,colIndex) => {
-                let content = '';
+                let tdStyle = null,content = '';
+                if(col.width){
+                    tdStyle = {
+                        width: col.width
+                    };
+                }
                 if(row['' + col.dataIndex]){
                     content = row['' + col.dataIndex];
                 }
-                const thHtml = <td key={`key_${rowIndex}_${colIndex}`} onDoubleClick={this.handleTdDbClick.bind(this,col,row,rowIndex)}>{content}</td>;
+                const thHtml = <td key={`key_${rowIndex}_${colIndex}`} style={tdStyle}
+                                   onDoubleClick={this.handleTdDbClick.bind(this,col,row,rowIndex)}>{content}</td>;
                 tdOptions.push(thHtml);
             });
             const bodyTr = <tr key={row.key} onClick={this.handleTBodyTrClick.bind(this,row,rowIndex)}>{tdOptions}</tr>;
