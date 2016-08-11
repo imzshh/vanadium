@@ -95,6 +95,7 @@ class PartsSwitch extends Component {
         if(!array){
             return [];
         }
+        const {showItem} = this.props;
         let list = [];
         array.forEach(item => {
             const subGroups = item.get('subGroups');
@@ -109,7 +110,7 @@ class PartsSwitch extends Component {
             if(type == 'part' && !this.partIdNodes.length){
                 this.partIdNodes.push(item.get('id'));
             }
-            if(subGroups){
+            if(subGroups && type != showItem){
                 let children = this.getShopsChildrens(subGroups);
                 if(children.length){
                     obj.children = children;

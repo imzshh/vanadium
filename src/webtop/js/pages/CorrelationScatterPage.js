@@ -47,7 +47,9 @@ class CorrelationScatterPage extends Component {
                         <PointsSelect partId={partId} width='100%' regionId={regionId} value={secondDimensionIds} onSelected={this.getSecondDimensionIds.bind(this)}></PointsSelect>
                     </Card>
                     <div className='v-btn'>
-                        <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleQueryCorrelationScatterData.bind(this)}>{lang.query}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleQueryCorrelationScatterData.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>
@@ -98,6 +100,7 @@ class CorrelationScatterPage extends Component {
             timeFrom: data.timeFrom,
             timeTo: data.timeTo,
             codes: data.codes,
+            includeMetricSet: true,
             dimensionIds: [firstDimensionIds,secondDimensionIds]
         };
         if(regionId && !isNaN(parseInt(regionId))){

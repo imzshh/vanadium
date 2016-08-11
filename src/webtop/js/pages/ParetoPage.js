@@ -6,9 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import * as typeUtility from '../utilities/typeUtility';
 import ParetoChart from '../components/ParetoChart';
-import ParetoSettingModal from '../components/ParetoSettingModal';
 import  SamplesSettingCard from  '../components/SamplesSettingCard';
-import  SortTypeSettingCard from  '../components/SortTypeSettingCard';
 import  StatisticTypeSettingCard from  '../components/StatisticTypeSettingCard';
 import ExportAction from '../actions/exportActions';
 import * as ParetoApi from '../apis/paretoApi';
@@ -33,26 +31,13 @@ import {
 } from 'antd';
 
 const RadioGroup = Radio.Group;
-
-function getUserSettingValue(userSettings, settingName, defaultValue) {
-    const setting = userSettings.getById(settingName);
-    if (!setting) {
-        return defaultValue;
-    }
-
-    const value = setting.get('value');
-    if (typeUtility.isUndefined(value)) {
-        return defaultValue;
-    }
-    return value;
-}
+const RadioButton = Radio.Button;
 
 class ParetoPage extends Component {
 
     constructor() {
         super();
         this.state = {
-            visible: false,
             sampleFormData: {
                 timeFrom: undefined,
                 timeTo: undefined,
@@ -60,40 +45,80 @@ class ParetoPage extends Component {
                 limit: 50
             },
             chartType: 'Average',
+            displayLine: 5,
+            avgLine:0.2,
+            rangeLine: 0.2,
+            sigmaLine: 0.2,
+            sixSigmaLine: 1.33,
+            cpLine: 3,
+            cpkLine: 3,
+            specline: 0,
             orderByDesc: true,
             paretoData: null
         };
     }
 
     render() {
-        const {lang, userSettings} = this.props;
-        const {sampleFormData, chartType,orderByDesc} = this.state;
+        const {lang} = this.props;
+        const {sampleFormData, chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specline} = this.state;
         let data = {
             chartType: chartType,
             orderByDesc: orderByDesc
         };
-        let paretoSetting = {
-            avgLine: getUserSettingValue(userSettings, "avgLine", 1),
-            rangeLine: getUserSettingValue(userSettings, "rangeLine", 2),
-            sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
-            sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
-            cpLine: getUserSettingValue(userSettings, "cpLine", 3),
-            cpkLine: getUserSettingValue(userSettings, "cpkLine", 3),
-            displayline: getUserSettingValue(userSettings, "displayline", 5),
-            specline: getUserSettingValue(userSettings, "specline", 0),
+        let baseLine = '';
+        if(chartType == 'Average'){
+            baseLine = avgLine;
+        }else if(chartType == 'Range'){
+            baseLine = rangeLine;
+        }else if(chartType == 'Sigma'){
+            baseLine = sigmaLine;
+        }else if(chartType == 'SixSigma'){
+            baseLine = sixSigmaLine;
+        }else if(chartType == 'CP' || chartType == 'PP'){
+            baseLine = cpLine;
+        }else if(chartType == 'CPK' || chartType == 'PPK'){
+            baseLine = cpkLine;
+        }else if(chartType == 'SPEC'){
+            baseLine = specline;
+        }
+        const layoutFormat = {
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12 ,offset: 1}
         };
+        let paretoSetting = {
+            avgLine: avgLine,
+            rangeLine: rangeLine,
+            sigmaLine: sigmaLine,
+            sixSigmaLine: sixSigmaLine,
+            cpLine: cpLine,
+            cpkLine: cpkLine,
+            specline: specline,
+            displayline: displayLine
+        };
+        let baseLineHtml = <Form.Item label={lang.baseLine} {...layoutFormat}>
+            <InputNumber value={baseLine} step={0.01} onChange={this.handleBaseLineChange.bind(this)}/>
+        </Form.Item>;
         const titleHtml = <RadioGroup value={orderByDesc} onChange={this.getSortTypeValue.bind(this)}>
-            <Radio key="asc" value={false}>{lang.asc}</Radio>
-            <Radio key="desc" value={true}>{lang.desc}</Radio>
+            <RadioButton key="asc" value={false}>{lang.asc}</RadioButton>
+            <RadioButton key="desc" value={true}>{lang.desc}</RadioButton>
         </RadioGroup>;
         const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
         return <div>
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <StatisticTypeSettingCard data={data} onChange={this.getStatisticTypeValue.bind(this)}></StatisticTypeSettingCard>
+                    <Card title={lang.baseLine}>
+                        <Form horizontal>
+                            <Form.Item label={lang.verticalLine} {...layoutFormat}>
+                                <InputNumber value={displayLine} step={0.01} onChange={this.handleDisplayLineChange.bind(this)}/>
+                            </Form.Item>
+                            {baseLineHtml}
+                        </Form>
+                    </Card>
                     <div className='v-btn'>
-                        <Button type="primary" onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
-                        <Button onClick={this.handleShowModal.bind(this)}>{lang.set}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
 
@@ -104,9 +129,6 @@ class ParetoPage extends Component {
                                      orderByDesc={data.orderByDesc}></ParetoChart>
                     </Card>
                 </div>
-                <ParetoSettingModal paretoSettingModalVisible={this.state.visible}
-                                paretoSetting={paretoSetting} lang={lang}
-                                handleShowModal={this.handleShowModal.bind(this)}></ParetoSettingModal>
         </div>
     }
 
@@ -123,7 +145,15 @@ class ParetoPage extends Component {
             data = webtop.jsonParse(data);
             this.setState({
                 chartType: data.chartType,
-                orderByDesc: data.orderByDesc
+                orderByDesc: data.orderByDesc,
+                avgLine: data.avgLine || 1,
+                rangeLine: data.rangeLine || 2,
+                sigmaLine: data.sigmaLine || 0.2,
+                sixSigmaLine: data.sixSigmaLine || 1.33,
+                cpLine: data.cpLine || 3,
+                cpkLine: data.cpkLine || 3,
+                specline: data.specline || 0,
+                displayline: data.displayLine || 5
             });
         }
     }
@@ -136,8 +166,7 @@ class ParetoPage extends Component {
     }
 
     componentWillUpdate(nextProps,nextStates) {
-        let isUpdate = nextProps.userSettings != this.props.userSettings ||
-                nextProps.params.partId != this.props.params.partId ||
+        let isUpdate = nextProps.params.partId != this.props.params.partId ||
                 nextStates.chartType != this.state.chartType ||
                 nextStates.orderByDesc != this.state.orderByDesc;
         if(isUpdate){
@@ -148,17 +177,50 @@ class ParetoPage extends Component {
         }
     }
 
+    handleDisplayLineChange(value){
+       this.setState({
+           displayLine: value
+       });
+    }
+
+    handleBaseLineChange(value){
+        const {chartType} = this.state;
+        if(chartType == 'Average'){
+            this.setState({
+                avgLine: value
+            });
+        }else if(chartType == 'Range'){
+            this.setState({
+                rangeLine: value
+            });
+        }else if(chartType == 'Sigma'){
+            this.setState({
+                sigmaLine: value
+            });
+        }else if(chartType == 'SixSigma'){
+            this.setState({
+                sixSigmaLine: value
+            });
+        }else if(chartType == 'CP' || chartType == 'PP'){
+            this.setState({
+                cpLine: value
+            });
+        }else if(chartType == 'CPK' || chartType == 'PPK'){
+            this.setState({
+                cpkLine: value
+            });
+        }else if(chartType == 'SPEC'){
+            this.setState({
+                specline: value
+            });
+        }
+    }
+
     getSamplesSettingFormData(values){
         this.setState({
             sampleFormData: values
         });
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
-    }
-
-    handleShowModal() {
-        this.setState({
-            visible: !this.state.visible
-        });
     }
 
     handleExportPdf() {
@@ -169,30 +231,32 @@ class ParetoPage extends Component {
     }
 
     getStatisticTypeValue(e) {
-        const {orderByDesc} = this.state;
         this.setState({
             chartType: e.target.value
         });
-        let data = {
-            chartType: e.target.value,
-            orderByDesc: orderByDesc
-        };
-        webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
     }
 
     getSortTypeValue(e) {
-        const {chartType} = this.state;
         this.setState({
             orderByDesc: e.target.value
         });
-        let data = {
-            chartType: chartType,
-            orderByDesc: e.target.value
-        };
-        webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
     }
 
     handleQueryParetoData() {
+        const {chartType,orderByDesc,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specline,displayLine} = this.state;
+        let data = {
+            chartType: chartType,
+            orderByDesc: orderByDesc,
+            avgLine: avgLine == undefined ? 1 : avgLine,
+            rangeLine: rangeLine == undefined ? 2 : rangeLine,
+            sigmaLine: sigmaLine == undefined ? 0.2 : sigmaLine,
+            sixSigmaLine: sixSigmaLine == undefined ? 1.33 : sixSigmaLine,
+            cpLine: cpLine == undefined ? 3 : cpLine,
+            cpkLine: cpkLine == undefined ? 3 : cpkLine,
+            specline: specline == undefined ? 0 : specline,
+            displayline: displayLine == undefined ? 5 : displayLine
+        };
+        webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
         let options = this.setRequestAgrs(this.props,this.state);
         if(options){
             this.getParetoData(options);
@@ -209,13 +273,13 @@ class ParetoPage extends Component {
 
     setRequestAgrs(nowProps,nowState) {
         const {partId} = nowProps.params;
-        const {userSettings,lang} = nowProps;
+        const {lang} = nowProps;
         if(!partId || isNaN(parseInt(partId))){
             message.error(lang.noSelectedPart);
             return;
         }
         const {sampleFormData} = this.state;
-        const {chartType,orderByDesc} = nowState;
+        const {chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specline} = nowState;
         let options = {
             measuredAtFrom: sampleFormData.timeFrom,
             measuredAtTo: sampleFormData.timeTo,
@@ -223,27 +287,16 @@ class ParetoPage extends Component {
             limit: sampleFormData.limit,
             orderByDesc: orderByDesc,
             calcModel: chartType,
-            modelId: partId
+            displayline: displayLine,
+            modelId: partId,
+            avgLine: avgLine,
+            rangeLine: rangeLine,
+            sigmaLine: sigmaLine,
+            sixSigmaLine: sixSigmaLine,
+            cpLine: cpLine,
+            cpkLine: cpkLine,
+            specline: specline
         };
-
-        let paretoSetting = {
-            avgLine: getUserSettingValue(userSettings, "avgLine", 1),
-            rangeLine: getUserSettingValue(userSettings, "rangeLine", 2),
-            sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
-            sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
-            cpLine: getUserSettingValue(userSettings, "cpLine", 3),
-            cpkLine: getUserSettingValue(userSettings, "cpkLine", 3),
-            displayline: getUserSettingValue(userSettings, "displayline", 5),
-            specline: getUserSettingValue(userSettings, "specline", 0),
-        };
-        options.avgLine = paretoSetting.avgLine;
-        options.rangeLine = paretoSetting.rangeLine;
-        options.sigmaLine = paretoSetting.sigmaLine;
-        options.sixSigmaLine = paretoSetting.sixSigmaLine;
-        options.cpLine = paretoSetting.cpLine;
-        options.cpkLine = paretoSetting.cpkLine;
-        options.displayline = paretoSetting.displayline;
-        options.specline = paretoSetting.specline;
         return options;
     }
 }
@@ -258,12 +311,10 @@ export default reduxUtility.connectComponent({
         'lang',
         'models',
         'features',
-        'regions',
-        'userSettings',
+        'regions'
     ],
     actionProps: [
         'changeAppState',
-        'clearError',
-        'listUserSettingRequest',
+        'clearError'
     ]
 });

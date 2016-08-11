@@ -38,7 +38,7 @@ class PartPage extends Component {
         return(
             <div>
                 <PartMiddleNav routes={routes} current={current} shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
-                           onRegionIdChange={this.changeRegionIdInLocationUrl.bind(this)} context={this.context.router} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
+                           onRegionIdChange={this.changeRegionIdInLocationUrl.bind(this)} context={this.context} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
                 <div className={pageStyle}>
                     {partsTreeHtml}
                     <div className={contentStyle}>
@@ -59,6 +59,49 @@ class PartPage extends Component {
         this.setState({
             isShowPartsTree: isShow
         });
+        this.initPartsPageRoute();
+    }
+
+    initPartsPageRoute(){
+        const {shopId,partId,regionId,pointId,reportId} = this.props.params;
+        const {routes} = this.props;
+        if(routes){
+            let url = `/shops/${shopId}/parts`;
+            if(partId && !isNaN(parseInt(partId))){
+                url = url + `/${partId}`;
+                if(regionId && !isNaN(parseInt(regionId))){
+                    url = url + `/regions/${regionId}`;
+                }
+            }
+            if(routes.length == 2){
+                if(partId && isNaN(parseInt(partId))){
+                    url = url + `/${partId}`;
+                }
+            }else if(routes.length == 3){
+                let threeRoutePath = routes[2].path;
+                if(threeRoutePath.indexOf('points') != -1){
+                    url = url + `/points`;
+                    if(pointId){
+                        url = url + `/${pointId}`;
+                    }
+                }else if(threeRoutePath.indexOf('pointChart') != -1){
+                    url = url + `/pointChart`;
+                    if(reportId){
+                        url = url + `/${reportId}`;
+                    }
+                }else{
+                    url = url + `/${threeRoutePath}`;
+                }
+            }else if(routes.length == 4){
+                let threeRoutePath2 = routes[2].path;
+                if(threeRoutePath2.indexOf('points') != -1){
+                    url = url + `/points/${pointId}/${routes[3].path}`;
+                }else{
+                    url = url + `/${threeRoutePath2}/${routes[3].path}`;
+                }
+            }
+            this.context.router.push(url);
+        }
     }
 
     handleIconClick(){

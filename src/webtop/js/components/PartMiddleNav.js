@@ -7,7 +7,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Icon} from 'antd';
 
 import PartsSwitch from '../components/PartsSwitch';
-import TopMenu from '../components/TopMenu';
+import NavMenu from '../components/NavMenu';
 
 function getNavData(url,lang){
     return [{
@@ -39,6 +39,12 @@ class PartMiddleNav extends Component {
         const {lang,shopId,onPartIdChange,partId,onRegionIdChange,regionId,current,context,showPartsCascader} = this.props;
         let url = this.getUrl();
         let data = getNavData(url,lang);
+        let selectKey = current || data[0].id;
+        data.forEach(item => {
+            if(current.indexOf(item.id) != -1){
+                selectKey = item.id;
+            }
+        });
         let partsSwitchHtml = '';
         if(!showPartsCascader){
             partsSwitchHtml =  <div>
@@ -56,7 +62,7 @@ class PartMiddleNav extends Component {
             <div className='v-two-level-menu'>
                 {partsSwitchHtml}
                 <div className='v-middle-menu'>
-                    <TopMenu data={data} current={current} context={context}></TopMenu>
+                    <NavMenu data={data} current={selectKey} context={context}></NavMenu>
                 </div>
             </div>
         )
@@ -64,17 +70,12 @@ class PartMiddleNav extends Component {
 
     componentWillMount(){
         let {lang,routes,context} = this.props;
-        let url = this.getUrl();
-        let data = getNavData(url,lang);
-        let path = data[0].url;
-        data.forEach(item => {
-            if(routes){
-                if(routes[2] && routes[2].path.indexOf(item.id) != -1){
-                    path = item.url;
-                }
-            }
-        });
-        context.push(path);
+        if(routes && routes.length == 2){
+            let url = this.getUrl();
+            let data = getNavData(url,lang);
+            let path = data[0].url;
+            context.router.push(path);
+        }
     }
 
     getUrl(){

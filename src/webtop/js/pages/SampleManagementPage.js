@@ -43,13 +43,14 @@ class SampleManagementPage extends Component {
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className="v-btn">
-                        <Button type="primary"  onClick={this.handleQuerySamples.bind(this)}>{lang.query}</Button>
-                        <Button onClick={this.handleDeleteSample.bind(this)}>{lang.delete}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary"  onClick={this.handleQuerySamples.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-right-chart' ref='tableContent'>
                     <SamplesTable sampleList={sampleList} pagination={pagination} onSelectRowKey={this.handleSelectSample.bind(this)}
-                                  height={tableHeight} onPageChange={this.handleChangePage.bind(this)}/>
+                                  height={tableHeight} onPageChange={this.handleChangePage.bind(this)} onDelete={this.handleDeleteSample.bind(this)}/>
                 </div>
             </div>
         )
@@ -150,15 +151,16 @@ class SampleManagementPage extends Component {
         });
     }
 
-    handleDeleteSample(){
+    handleDeleteSample(sampleId){
         let {lang} = this.props;
-        let sampleId = this.state.sampleId;
         if(sampleId){
             confirm({
                 title: lang.confirmDeleteSample,
                 onOk:()=>{
                     deleteSample(sampleId).then(({response,body}) => {
                         message.success(lang.deletedSuccessfully);
+                    }).then(() => {
+                        this.getQueryData(1,this.props);
                     }).catch(err => {
                         this.props.setError(err);
                     });

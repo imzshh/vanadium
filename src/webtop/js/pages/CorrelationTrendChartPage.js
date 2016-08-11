@@ -57,7 +57,9 @@ class CorrelationTrendChartPage extends Component {
                                               onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
                     </Card>
                     <div className='v-btn'>
-                        <Button style={{marginLeft:'10px',marginTop:'1em'}} type="primary" onClick={this.handleQueryCorrelationTrendChartData.bind(this)}>{lang.query}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleQueryCorrelationTrendChartData.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>
@@ -148,6 +150,7 @@ class CorrelationTrendChartPage extends Component {
             timeFrom: data.timeFrom,
             timeTo: data.timeTo,
             codes: data.codes,
+            includeMetricSet: true,
             dimensionIds: pointIds
         };
         if(regionId && !isNaN(parseInt(regionId))){

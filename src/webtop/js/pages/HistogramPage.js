@@ -36,7 +36,9 @@ class HistogramPage extends Component {
                 <div className='v-points-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className='v-btn'>
-                        <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-points-chart-content'>

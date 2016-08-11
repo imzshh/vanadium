@@ -1,0 +1,89 @@
+/**
+ * Created by idas on 2016/8/9.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {message,Table,Modal} from 'antd';
+
+class SelectSamplesTableModal extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            selectedRowKeys: []
+        };
+    }
+
+    render(){
+        const {lang,data,visible} = this.props;
+        const {selectedRowKeys} = this.state;
+        const columns = [{
+            title:lang.sample,
+            dataIndex:'code',
+            width: 160
+        }];
+        let dataSource = [];
+        if(data){
+            data.forEach(item => {
+                let obj = {
+                    key: item.id,
+                    id: item.id,
+                    code: item.code
+                };
+                dataSource.push(obj);
+            });
+        }
+        const rowSelection = {
+            selectedRowKeys: selectedRowKeys,
+            onChange: this.handleSelectedRows.bind(this)
+        };
+        return(
+            <Modal title={lang.samplesSelect} visible={visible} onOk={this.handleSelectedSamplesOk.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+                <Table bodyStyle={{height: 300}} rowSelection={rowSelection} dataSource={dataSource} columns={columns} size='middle' scroll={{x:true,y:200}}
+                       pagination={false}/>
+            </Modal>
+        )
+    }
+
+    handleSelectedRows(keys,rows){
+        this.setState({
+            selectedRowKeys: keys,
+            selectedRows: rows
+        });
+    }
+
+    handleSelectedSamplesOk(){
+        const {onSelect,showModal} = this.props;
+        const {selectedRows} = this.state;
+        if(onSelect){
+            let obj = null;
+            if(selectedRows[0]){
+                obj = {
+                    id: selectedRows[0].key,
+                    code: selectedRows[0].code
+                };
+            }
+            onSelect(obj);
+        }
+        if(showModal){
+            showModal(false);
+        }
+    }
+
+    handleCancelModal(){
+        const {showModal} = this.props;
+        if(showModal){
+            showModal(false);
+        }
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: SelectSamplesTableModal,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

@@ -56,11 +56,12 @@ class FixturesPage extends Component {
     }
 
     componentWillMount(){
-        const {routes,lang} = this.props;
-        if(!routes[3]){
+        const {routes,lang,params} = this.props;
+        if(routes && routes.length == 2){
             let url = this.getUrl();
             const data = getNavData(url,lang);
-            this.context.router.push(data[0].url);
+            let path = data[0].url;
+            this.context.router.push(path);
         }
     }
 

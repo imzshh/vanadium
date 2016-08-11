@@ -38,12 +38,20 @@ class SamplesTable extends Component {
             title:lang.allMonitoringCount,
             key:'expectedPointsCount',
             dataIndex:'expectedPointsCount',
-            width:'20%'
+            width:'15%'
         },{
             title:lang.actualMonitoringPointsCount,
             key:'measuredPointsCount',
             dataIndex:'measuredPointsCount',
-            width:'20%'
+            width:'15%'
+        },{
+            title: '操作',
+            render: (text,data,index) => {
+                return <span>
+                    <a onClick={this.handleDelete.bind(this,data,index)}>删除</a>
+                </span>
+            },
+            width:'10%'
         }];
         let dataType = {
             VectorAutomatic: lang.vectorAutomatic,
@@ -75,6 +83,12 @@ class SamplesTable extends Component {
             <Table dataSource={samples} pagination={pagination} onRowClick={this.props.onSelectRowKey} onChange={this.props.onPageChange} bodyStyle={{height:tableHeight}}
                    scroll={{x:true,y:200}}  size='middle' columns={columns}/>
         )
+    }
+
+    handleDelete(data){
+        if(this.props.onDelete){
+            this.props.onDelete(data.id);
+        }
     }
 }
 

@@ -24,8 +24,10 @@ import CpPpReportChart from '../components/cpPpReportChart';
 import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
 import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
 import ExportAction from '../actions/exportActions';
+import ShowFormatterCard from '../components/ShowFormatterCard';
 
 const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 const TreeNode = Tree.TreeNode;
 
 class CpPpPage extends Component {
@@ -46,34 +48,36 @@ class CpPpPage extends Component {
     render() {
         const {lang, reportChartData} = this.props;
         const {period,reportIndexes,displayType,timeFrom,timeTo,duritionType} = this.state;
-        let showFormatter = 'showNumber';
+        let showFormatter = 'number';
         if(displayType == "1"){
-            showFormatter = 'showPercentage';
+            showFormatter = 'percentage';
         }
         let data = {
             timeFrom: timeFrom,
             timeTo: timeTo,
-            showType: duritionType,
-            showFormatter: showFormatter
+            showType: duritionType
         };
+        const cardSwitchHtml = <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
         const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
         return (
             <div>
                 <div className='v-left-form'>
                     <Card title={lang.reportTimeTypeSelect}>
-                        <ReportTimeTypeForm lang={lang} data={period} onChange={this.handlePeriodChanged.bind(this)}/>
+                        <div className="v-form-center">
+                            <ReportTimeTypeForm lang={lang} data={period} onChange={this.handlePeriodChanged.bind(this)}/>
+                        </div>
                     </Card>
-                    <Card title={lang.timeAndShowFormatter}>
+                    <Card title={lang.time}>
                         <TimeAndShowFormatterForm type={period} data={data} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <Card title={lang.paramSelect}>
                         <div className='v-form-center'>
                             <RadioGroup defaultValue="0" onChange={this.handleReportIndexesChanged.bind(this)}
                                         value={reportIndexes}>
-                                <Radio key="cp" value='0'>CP</Radio>
-                                <Radio key="cpk" value='1'>CPK</Radio>
-                                <Radio key="pp" value='2'>PP</Radio>
-                                <Radio key="ppk" value='3'>PPK</Radio>
+                                <RadioButton key="cp" value='0'>CP</RadioButton>
+                                <RadioButton key="cpk" value='1'>CPK</RadioButton>
+                                <RadioButton key="pp" value='2'>PP</RadioButton>
+                                <RadioButton key="ppk" value='3'>PPK</RadioButton>
                             </RadioGroup>
                         </div>
                     </Card>
@@ -89,11 +93,13 @@ class CpPpPage extends Component {
                         </Tree>
                     </Card>
                     <div className='v-btn'>
-                        <Button type="primary" onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Card title={lang.cpCpkReport} extra={cardButtonHtml}>
+                    <Card title={cardSwitchHtml} extra={cardButtonHtml}>
                         <CpPpReportChart reportChartData={reportChartData} animation={false}
                                          reportIndexes={reportIndexes}
                                          displayType={displayType} lang={lang}></CpPpReportChart>
@@ -129,41 +135,28 @@ class CpPpPage extends Component {
         }
     }
 
-    handlePeriodChanged(value) {
-        const {timeFrom,timeTo,duritionType,period,displayType} = this.state;
-        this.setState({
-            period: value
-        });
-        let options = {
-            period: period,
-            timeFrom: timeFrom,
-            timeTo: timeTo,
-            duritionType: duritionType,
-            displayType: displayType
-        };
-        webtop.setLocalStorageItem('cpPpPage',JSON.stringify(options));
-    }
-
-    getTimeAndShowFormatterFormData(data){
-        const {period} = this.state;
+    getShowFormatterValue(e){
         let displayType = '0';
-        if(data.showFormatter == "showPercentage"){
+        if(e.target.value == "percentage"){
             displayType = '1';
         }
         this.setState({
-            timeFrom: data.timeFrom,
-            timeTo: data.timeTo,
-            duritionType: data.showType,
             displayType: displayType
         });
-        let options = {
-            period: period,
+    }
+
+    handlePeriodChanged(value) {
+        this.setState({
+            period: value
+        });
+    }
+
+    getTimeAndShowFormatterFormData(data){
+        this.setState({
             timeFrom: data.timeFrom,
             timeTo: data.timeTo,
-            duritionType: data.showType,
-            displayType: displayType
-        };
-        webtop.setLocalStorageItem('cpPpPage',JSON.stringify(options));
+            duritionType: data.showType
+        });
     }
 
     handleReportIndexesChanged(e) {
@@ -175,6 +168,15 @@ class CpPpPage extends Component {
     }
 
     handleQueryClick() {
+        const {timeFrom,timeTo,duritionType,period,displayType} = this.state;
+        let data = {
+            period: period,
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            duritionType: duritionType,
+            displayType: displayType
+        };
+        webtop.setLocalStorageItem('cpPpPage',JSON.stringify(data));
         let options = this._handleQuery(this.props,this.state);
         this.props.listCpPpReportReqeuest(options);
     }

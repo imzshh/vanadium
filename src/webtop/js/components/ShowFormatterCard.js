@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import { Card,Form,Radio,message} from 'antd';
 
 const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 const FormItem = Form.Item;
 
 class ShowFormatterCard extends Component {
@@ -20,8 +21,8 @@ class ShowFormatterCard extends Component {
             <Form inline>
                 <FormItem label={<span>{lang.showFormatter}：</span>}>
                     <RadioGroup value={value} onChange={this.handleShowTypeChanged.bind(this)}>
-                        <Radio key="number" value="number">{lang.number}</Radio>
-                        <Radio key="percentage" value="percentage">{lang.percentage}</Radio>
+                        <RadioButton key="number" value="number">{lang.number}</RadioButton>
+                        <RadioButton key="percentage" value="percentage">{lang.percentage}</RadioButton>
                     </RadioGroup>
                 </FormItem>
             </Form>

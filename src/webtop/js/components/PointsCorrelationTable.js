@@ -11,7 +11,7 @@ class PointsCorrelationTable extends Component {
         if(!correlations || !metricSet){
             return (
                 <div className='v-init-loading'>
-                    请稍后，数据正在加载中 <Spin />
+
                 </div>
             )
         }
@@ -23,7 +23,6 @@ class PointsCorrelationTable extends Component {
         }
         const data = this.integrateData();
         const columns = data.columns;
-        const tableWidth = columns.length * 120 - 20;
         const dataSource = data.dataSource;
         let pagination = false;
         if(pageSize){
@@ -40,10 +39,8 @@ class PointsCorrelationTable extends Component {
             };
         }
         return (
-            <div style={{width: tableWidth}}>
-                <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:200,y:200}}
+            <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:200,y:200}}
                        pagination={pagination} size="middle"></Table>
-            </div>
         )
     }
 

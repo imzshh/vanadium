@@ -105,7 +105,9 @@ class DataExportingPage extends Component {
                         <PointsSelect partId={partId} regionId={regionId} value={dimensionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
                     </Card>
                     <div className='v-btn'>
-                        <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                        </div>
                     </div>
                 </div>
                 <div className='v-right-chart-top-tools'>

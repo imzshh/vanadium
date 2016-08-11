@@ -53,6 +53,39 @@ class StationsPage extends Component {
         this.setState({
             isShowFixturesTree: isShow
         });
+        this.initStationsPageRoute();
+    }
+
+    initStationsPageRoute(){
+        const {shopId,stationId,fixtureId,stationReportId} = this.props.params;
+        const {routes} = this.props;
+        if(routes){
+            let url = `/shops/${shopId}/stations`;
+            if(routes.length == 2){
+                if(stationId){
+                    url = url + `/${stationId}`;
+                }
+            }else if(routes.length == 3){
+                let threeRoutePath = routes[2].path;
+                if(threeRoutePath.indexOf('stationFixturesReport') != -1){
+                    url = url + `/${stationId}/stationFixturesReport`;
+                    if(stationReportId && !isNaN(parseInt(stationReportId))){
+                        url = url + `/${stationReportId}`;
+                    }
+                }else if(threeRoutePath.indexOf('fixtures') != -1){
+                    url = url + `/${stationId}/fixtures`;
+                    if(fixtureId){
+                        url = url + `/${fixtureId}`;
+                    }
+                }
+            }else if(routes.length == 4){
+                let threeRoutePath2 = routes[2].path;
+                if(threeRoutePath2.indexOf('fixtures') != -1){
+                    url = url + `/${stationId}/fixtures/${fixtureId}/${routes[3].path}`;
+                }
+            }
+            this.context.router.push(url);
+        }
     }
 
     handleIconClick(){

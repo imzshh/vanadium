@@ -47,7 +47,7 @@ class StationFixturesReportPage extends Component {
                             width: component.width,
                             height: component.height
                         };
-                        let fixtureSummary = this.getFixtureSummary(component.componentConfig.deviceId,fixtureSummaries);
+                        let fixtureSummary = this.getFixtureSummary(component.componentConfig.fixtureId,fixtureSummaries);
                         let tableHtml = <FixtureSummariesTable key={component.id} style={tableStyle} fixtureSummary={fixtureSummary}
                                         onClick={this.handleViewFixtureMessage.bind(this)}></FixtureSummariesTable>;
                         tableOptions.push(tableHtml);
@@ -93,13 +93,12 @@ class StationFixturesReportPage extends Component {
     }
 
     componentWillMount(){
-        const {stationReportId,shopId,stationId} = this.props.params;
-        if(stationId && !isNaN(parseInt(stationId))){
-            this.getFixtureReportList(stationId);
-        }
-        if(stationReportId && !isNaN(parseInt(stationReportId))){
-            let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${stationReportId}`;
-            this.context.router.push(url);
+        const {stationId,stationReportId} = this.props.params;
+        if(!stationReportId){
+            if(stationId && !isNaN(parseInt(stationId))){
+                this.getFixtureReportList(stationId);
+            }
+        }else if(stationReportId && !isNaN(parseInt(stationReportId))){
             this.getFixtureReportData(stationReportId);
         }
     }
@@ -136,8 +135,8 @@ class StationFixturesReportPage extends Component {
         if(components){
             components.forEach(component => {
                 if(component.componentType == 'FixtureStatusInfo'){
-                    if(component.componentConfig.deviceId || component.componentConfig.deviceId == 0){
-                        fixtrueIds.push(component.componentConfig.deviceId);
+                    if(component.componentConfig.fixtureId || component.componentConfig.fixtureId == 0){
+                        fixtrueIds.push(component.componentConfig.fixtureId);
                     }
                 }
             });

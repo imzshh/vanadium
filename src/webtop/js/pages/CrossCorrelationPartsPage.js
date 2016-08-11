@@ -7,10 +7,16 @@ import * as webtop from '../utilities/webtopUtility';
 import {Button,Card,Radio,Checkbox,Table,message} from 'antd';
 
 const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 
 import PartsSwitch from '../components/PartsSwitch';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import SamplesSettingModal from '../components/SamplesSettingModal';
+import CrossCorrelationPartsChart from '../components/CrossCorrelationPartsChart';
+import CrossCorrelationPartsTable from '../components/CrossCorrelationPartsTable';
+import CorrelationDimensionsTable from '../components/CorrelationDimensionsTable';
+import SelectSamplesTable from '../components/SelectSamplesTable';
+import SelectDimensionsTable from '../components/SelectDimensionsTable';
 
 import * as correlationApi from '../apis/correlationApi';
 
@@ -21,9 +27,9 @@ class CrossCorrelationPartsPage extends Component {
         this.state = {
             thisSampleModalVisible: false,
             compareSampleModalVisible: false,
-            sampleSelectedRowKeys: [],
-            pointSelectedRowKeys: [],
             dimensionId: null,
+            cycleMappings: [],
+            dimensionMappings: [],
             thisSampleData: {
                 timeFrom: undefined,
                 timeTo: undefined,
@@ -35,7 +41,15 @@ class CrossCorrelationPartsPage extends Component {
                 timeTo: undefined,
                 codes: '',
                 limit: 50
-            }
+            },
+            chartType: 'line',
+            showType: 'chart',
+            checked: false,
+            correlationDimensions: null,
+            secondPartId: null,
+            correlations: null,
+            metricSet1: null,
+            metricSet2: null
         }
     }
 
@@ -43,73 +57,37 @@ class CrossCorrelationPartsPage extends Component {
 
         const {lang} = this.props;
         const {shopId,partId,regionId} = this.props.params;
-        const {thisSampleData,thisSampleModalVisible,compareSampleModalVisible,compareSampleData,sampleSelectedRowKeys,pointSelectedRowKeys} = this.state;
-        const sampleColumns = [{
-            title: lang.sampleOfPartOne,
-            dataIndex: 'sampleOfPartOne'
-        },{
-            title: lang.sampleOfPartTwo,
-            dataIndex: 'sampleOfPartTwo'
-        }];
-        const sampleDataSource = [{
-            key: 1,
-            sampleOfPartOne: 'rrrrrr',
-            sampleOfPartTwo: 'uuuuuuu'
-        },{
-            key: 2,
-            sampleOfPartOne: '55',
-            sampleOfPartTwo: '666'
-        },{
-            key: 3,
-            sampleOfPartOne: '7777',
-            sampleOfPartTwo: '88888888'
-        },{
-            key: 12,
-            sampleOfPartOne: 'rrrrrr',
-            sampleOfPartTwo: 'uuuuuuu'
-        },{
-            key: 22,
-            sampleOfPartOne: '55',
-            sampleOfPartTwo: '666'
-        },{
-            key: 32,
-            sampleOfPartOne: '7777',
-            sampleOfPartTwo: '88888888'
-        },{
-            key: 11,
-            sampleOfPartOne: 'rrrrrr',
-            sampleOfPartTwo: 'uuuuuuu'
-        },{
-            key: 21,
-            sampleOfPartOne: '55',
-            sampleOfPartTwo: '666'
-        },{
-            key: 31,
-            sampleOfPartOne: '7777',
-            sampleOfPartTwo: '88888888'
-        }];
-        const sampleRowSelection = {
-            selectedRowKeys: sampleSelectedRowKeys,
-            onChange: this.getSampleIdsList.bind(this)
+        const {thisSampleData,thisSampleModalVisible,compareSampleModalVisible,compareSampleData,showType,
+            secondPartId,chartType,checked,metricSet1,metricSet2,correlations,correlationDimensions} = this.state;
+        let chartData = null;
+        if(metricSet1 && metricSet2){
+            chartData = [metricSet1,metricSet2];
+        }
+        let disabled = false,chartClassName = '',tableClassName = 'v-correlation-dimension-table v-hide-div';
+        if(showType == 'table'){
+            disabled = true;
+            chartClassName = 'v-hide-div';
+            tableClassName = 'v-correlation-dimension-table';
+        }
+        const inlineStyle = {
+            display:'inline-block',
+            marginLeft:'10px'
         };
-
-        const pointColumns = [{
-            title: lang.pointOfPartOne,
-            dataIndex: 'pointOfPartOne'
-        },{
-            title: lang.pointOfPartTwo,
-            dataIndex: 'pointOfPartTwo'
-        }];
-        const pointRowSelection = {
-            selectedRowKeys: pointSelectedRowKeys,
-            onChange: this.getPointIdsList.bind(this)
-        };
-        const cardTitleHtml = <div>
-                <RadioGroup value='bar'>
-                    <Radio key="bar" value='bar'>{lang.tendencyChart}</Radio>
-                    <Radio key="line" value='line'>{lang.scatter}</Radio>
+        let cardTitleHtml = <div>
+                <RadioGroup value={showType} onChange={this.handleDataShowTypeChange.bind(this)}>
+                    <RadioButton key="chart" value='chart'>{lang.chart}</RadioButton>
+                    <RadioButton key="table" value='table'>{lang.table}</RadioButton>
                 </RadioGroup>
-            <Checkbox >{lang.showAllSamplesData}</Checkbox></div>;
+                <div style={inlineStyle}>
+                    <RadioGroup value={chartType} onChange={this.handleChartShowTypeChange.bind(this)} disabled={disabled}>
+                        <RadioButton key="line" value='line'>{lang.tendencyChart}</RadioButton>
+                        <RadioButton key="scatter" value='scatter'>{lang.scatter}</RadioButton>
+                    </RadioGroup>
+                </div>
+                <div style={inlineStyle}>
+                    <Checkbox checked={checked} onChange={this.handleShowAllSamplesData.bind(this)} disabled={disabled}>{lang.showAllSamplesData}</Checkbox>
+                </div>
+                </div>;
         const cardButtonHtml = <a>{lang.export}</a>;
 
         return (
@@ -123,20 +101,42 @@ class CrossCorrelationPartsPage extends Component {
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={compareSampleData} visible={compareSampleModalVisible}
                                              onQuery={this.getSamplesSettingCompareData.bind(this)} onDisplay={this.hideSamplesSettingCompareModalClick.bind(this)}></SamplesSettingModal>
                         <div className='v-part-select-form'>
-                            <PartsSwitch shopId={shopId} width partId={partId} regionId={regionId} onPartIdChange={this.getPartId.bind(this)}></PartsSwitch>
+                            <PartsSwitch shopId={shopId} width partId={secondPartId} showItem='part'
+                                         onPartIdChange={this.handleGetPartId.bind(this)}></PartsSwitch>
                         </div>
                     </Card>
                     <Card title={lang.samplesSelect}>
-                        <Table rowSelection={sampleRowSelection} onRowClick={this.handleSampleTableRowClick.bind(this)} columns={sampleColumns} size='middle' scroll={{x:true,y:200}}
-                               style={{margin:'-10px'}} pagination={false} dataSource={sampleDataSource}></Table>
+                        <SelectSamplesTable firstPartId={partId} firstSampleSetting={thisSampleData} secondPartId={secondPartId}
+                                            secondSampleSetting={compareSampleData} onChange={this.handleSamplesChange.bind(this)}></SelectSamplesTable>
                     </Card>
                     <Card title={lang.pointSelect}>
-                        <Table rowSelection={pointRowSelection} onRowClick={this.handlePointTableRowClick.bind(this)} columns={pointColumns} size='middle' scroll={{x:true,y:200}}
-                               style={{margin:'-10px'}} pagination={false} dataSource={[]}></Table>
+                        <SelectDimensionsTable firstPartId={partId} secondPartId={secondPartId} onChange={this.handleDimensionsChange.bind(this)}></SelectDimensionsTable>
                     </Card>
+                    <div className='v-btn'>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.getDualModelsDimensionCorrelationsData.bind(this)}>{lang.query}</Button>
+                        </div>
+                    </div>
+
                 </div>
                 <div className='v-right-chart'>
-                    <Card title={cardTitleHtml} extra={cardButtonHtml}></Card>
+                    <div className="v-select-dimension-table">
+                        <CorrelationDimensionsTable data={correlations} onChange={this.handleSelectedTableRows.bind(this)}/>
+                    </div>
+                    <div className="v-cross-part-correlation-chart">
+                        <Card title={cardTitleHtml} extra={cardButtonHtml}>
+                            <div className={chartClassName}>
+                                <CrossCorrelationPartsChart data={chartData} chartType={chartType} isShowEmpty={checked} animation={false}
+                                                            correlationDimensions={correlationDimensions}/>
+                            </div>
+                            <div className={tableClassName}>
+                                <label>{lang.part}1</label>
+                                <CrossCorrelationPartsTable data={metricSet1}/>
+                                <label>{lang.part}2</label>
+                                <CrossCorrelationPartsTable data={metricSet2}/>
+                            </div>
+                        </Card>
+                    </div>
                 </div>
             </div>
         )
@@ -144,108 +144,58 @@ class CrossCorrelationPartsPage extends Component {
 
     componentWillMount(){
         let thisSampleData = webtop.getLocalStorageItem('sampleSetting');
-        //let compareSampleData = webtop.getLocalStorageItem('crossCorrelationPartsPage');
         if(thisSampleData){
             thisSampleData = webtop.jsonParse(thisSampleData);
-            //compareSampleData = webtop.jsonParse(compareSampleData);
             this.setState({
                 thisSampleData: thisSampleData
-                //compareSampleData: compareSampleData
             });
         }
     }
 
-    componentDidMount(){
-
-    }
-
-    componentWillReceiveProps(nextProps) {
-        const {partId} = nextProps.params;
-        const {models} = nextProps;
-        if(partId && !isNaN(parseInt(partId))){
-            const model = models.getById(partId);
-            if(model){
-                const features = model.get('features');
-                if(!features){
-                    this.props.getModelDetailRequest({modelId:partId});
-                }
-            }
-        }
-    }
-
-    componentWillUpdate(nextProps,nextState){
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId ||
-            nextState.dimensionId != this.state.dimensionId;
-        if(isUpdate){
-
-        }
-    }
-
-    getPoints(partId){
-        let points = [];
-        if(partId && !isNaN(parseInt(partId))){
-            const {models} = this.props;
-            let features = [];
-            const model = models.getById(partId);
-            if(model){
-                features = model.get('features');
-            }
-            features.forEach(feature => {
-                let dimensions = feature.get('dimensions');
-                dimensions.forEach(dimension => {
-                    let featureName = feature.get('name');
-                    if(dimension.get('code')){
-                        featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                    }
-                    let obj = {
-                        name: featureName,
-                        id: dimension.get('id')
-                    };
-                    points.push(obj);
-                });
-            });
-        }
-        return points;
-    }
-
-    handleSampleTableRowClick(value){
-        const {sampleSelectedRowKeys} = this.state;
-        let keys = [].concat(sampleSelectedRowKeys);
-        if(keys.indexOf(value.key) == -1){
-            keys.push(value.key);
-        }else{
-            keys.splice(keys.indexOf(value.key),1);
-        }
+    handleSamplesChange(cycleMappings){
         this.setState({
-            sampleSelectedRowKeys: keys
+            cycleMappings: cycleMappings
         });
     }
 
-    handlePointTableRowClick(value){
-        const {pointSelectedRowKeys} = this.state;
-        let keys = [].concat(pointSelectedRowKeys);
-        if(keys.indexOf(value.key) == -1){
-            keys.push(value.key);
-        }else{
-            keys.splice(keys.indexOf(value.key),1);
-        }
+    handleDimensionsChange(dimensionMappings){
         this.setState({
-            pointSelectedRowKeys: keys
+            dimensionMappings: dimensionMappings
         });
     }
 
-    getPartId(partId){
-        const {models} = this.props;
-        if(partId && !isNaN(parseInt(partId))){
-            const model = models.getById(partId);
-            if(model){
-                const features = model.get('features');
-                if(!features){
-                    this.props.getModelDetailRequest({modelId:partId});
-                }
-            }
+    handleSelectedTableRows(keys){
+        this.setState({
+            correlationDimensions: keys
+        });
+    }
+
+    handleDataShowTypeChange(e){
+        this.setState({
+            showType: e.target.value
+        });
+    }
+
+    handleChartShowTypeChange(e){
+        this.setState({
+            chartType: e.target.value
+        });
+    }
+
+    handleShowAllSamplesData(e){
+        this.setState({
+            checked: e.target.checked
+        });
+    }
+
+    handleGetPartId(partId){
+        const {secondPartId} = this.state;
+        if(partId == secondPartId){
+            return;
         }
+        this.setState({
+            secondPartId: partId
+        });
     }
 
     getSamplesSettingOfThisPartData(values){
@@ -267,10 +217,6 @@ class CrossCorrelationPartsPage extends Component {
         });
     }
 
-    getPointIdsList(keys){
-
-    }
-
     getSamplesSettingCompareData(values){
         this.setState({
             compareSampleData: values
@@ -290,10 +236,24 @@ class CrossCorrelationPartsPage extends Component {
         });
     }
 
-    getSampleIdsList(keys){
-        console.log('keys',keys);
-        this.setState({
-            sampleSelectedRowKeys: keys
+    getDualModelsDimensionCorrelationsData(){
+        const {partId} = this.props.params;
+        const {secondPartId,cycleMappings,dimensionMappings} = this.state;
+        let options = {
+            modelId1: partId,
+            modelId2: secondPartId,
+            cycleMappings: cycleMappings,
+            dimensionMappings: dimensionMappings,
+            includeMetricSet: true
+        };
+        correlationApi.postDualModelsDimensionCorrelationsData(options).then(({request,body}) => {
+            this.setState({
+                correlations: body.correlations,
+                metricSet1: body.metricSet1,
+                metricSet2: body.metricSet2,
+            });
+        }).catch(err => {
+            this.props.setError(err);
         });
     }
 }
@@ -303,12 +263,14 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'lang',
+        'groups',
         'regions',
         'features',
         'models'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest'
+        'getModelDetailRequest',
+        'listGroupsRequest'
     ]
 });

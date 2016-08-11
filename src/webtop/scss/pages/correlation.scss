@@ -19,3 +19,54 @@
      padding: 0 10px;
   }
 }
+
+.v-select-dimension-table {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  bottom: 0;
+  width: 400px;
+  padding-right: 10px;
+  overflow: auto;
+}
+
+.v-cross-part-correlation-chart {
+  position: absolute;
+  top: 10px;
+  left: 400px;
+  bottom: 0;
+  right: 0;
+  overflow: auto;
+}
+
+.v-correlation-dimension-table {
+  margin: -8px;
+  label {
+    display: block;
+    height: 30px;
+    line-height: 30px;
+    padding-left: 10px;
+  }
+}
+
+.v-vTable-div {
+  font-size: 12px;
+  thead{
+    tr{
+      display: block;
+      background-color: #f7f7f7;
+    }
+  }
+  tbody {
+    display: block;
+    overflow: auto;
+  }
+  tr {
+    border-bottom: 1px solid #cccccc;
+  }
+  th,td{
+    word-break: break-all;
+    text-align: center;
+    padding: 8px 8px;
+  }
+}

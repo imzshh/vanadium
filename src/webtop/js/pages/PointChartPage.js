@@ -186,11 +186,7 @@ class PointChartPage extends Component {
                 pointChartList: pageParams.pointChartList || []
             });
         }
-        const {partId,reportId} = this.props.params;
-        if(reportId && !isNaN(parseInt(reportId))){
-            let url = this.getUrl() + `/pointChart/${reportId}`;
-            this.context.router.push(url);
-        }
+        const {partId} = this.props.params;
         this.getPointsChartList(partId);
         this.getSettingsAppRequest();
     }

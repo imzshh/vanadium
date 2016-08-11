@@ -13,6 +13,7 @@ class SelectPointsForm extends Component {
     constructor(props){
         super(props);
         this.state = {
+            selectedDimensions: [],
             selectedRows:[],
             Visible:false,
             regionId:'',
@@ -54,6 +55,7 @@ class SelectPointsForm extends Component {
             selectedRowKeys: selectedRows,
             onChange:(selectedRowKeys, selectedRows) => {
                 this.setState({
+                    selectedDimensions: selectedRows,
                     selectedRows:selectedRowKeys
                 });
             }
@@ -73,8 +75,8 @@ class SelectPointsForm extends Component {
                     </li>
                 </ul>
                 <div className='v-table-no-border-bottom'>
-                    <Table rowSelection={rowSelection} onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}
-                           bodyStyle={{height: 400}} columns={columns} dataSource={dataSource}/>
+                    <Table rowSelection={rowSelection} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}
+                           bodyStyle={{height: 300}} columns={columns} dataSource={dataSource} size="middle"/>
                 </div>
             </Modal>
         )
@@ -104,19 +106,6 @@ class SelectPointsForm extends Component {
         const {models} = props;
         const model = models.getById(modelId);
         return model;
-    }
-
-    handleTableRowClick(data){
-        const {selectedRows} = this.state;
-        let keys = [].concat(selectedRows);
-        if(keys.indexOf(data.key) == -1){
-            keys.push(data.key);
-        }else{
-            keys.splice(keys.indexOf(data.key),1);
-        }
-        this.setState({
-            selectedRows: keys
-        });
     }
 
     handleChangeValue(e){
@@ -184,12 +173,23 @@ class SelectPointsForm extends Component {
     }
 
     handlerSelectPointsOk(){
-        let selectedRows = this.state.selectedRows;
-        if(this.props.onSelectPoints){
-            this.props.onSelectPoints(selectedRows);
+        const {onSelectPoints,onDisplay,onSelectRow} = this.props;
+        const {selectedRows,selectedDimensions} = this.state;
+        if(onSelectPoints){
+            onSelectPoints(selectedRows);
         }
-        if(this.props.onDisplay){
-            this.props.onDisplay(false);
+        if(onDisplay){
+            onDisplay(false);
+        }
+        if(onSelectRow){
+            let obj = null;
+            if(selectedDimensions[0]){
+                obj = {
+                    id: selectedDimensions[0].key,
+                    code: selectedDimensions[0].name
+                };
+            }
+            onSelectRow(obj);
         }
     }
 
