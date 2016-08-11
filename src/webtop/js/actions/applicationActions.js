@@ -22,7 +22,12 @@ export function loadAppInitialState() {
             if (currentUser && currentUser.id) {
                 appState.currentUser = currentUser;
             }
-        }).then(() => {
+            appState.appLoaded = true;
+            dispatch({
+                type: 'changeAppState',
+                state: appState
+            });
+        }).catch(error => {
             appState.appLoaded = true;
             dispatch({
                 type: 'changeAppState',
