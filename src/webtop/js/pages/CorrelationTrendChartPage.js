@@ -58,7 +58,7 @@ class CorrelationTrendChartPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleQueryCorrelationTrendChartData.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -115,7 +115,7 @@ class CorrelationTrendChartPage extends Component {
 
     componentWillUpdate(nextProps,nextState){
         if(nextState.dimensionIds != this.state.dimensionIds){
-            this.handleQueryCorrelationTrendChartData();
+            this.handleQueryCorrelationTrendChartData(nextProps,nextState);
         }
     }
 
@@ -125,13 +125,17 @@ class CorrelationTrendChartPage extends Component {
         });
     }
 
-    handleQueryCorrelationTrendChartData(){
-        const {dimensionIds,data} = this.state;
-        this.handleGetCorrelationTrendChartData(dimensionIds,data);
+    handleQuery(){
+        this.handleQueryCorrelationTrendChartData(this.props,this.state);
     }
 
-    handleGetCorrelationTrendChartData(dimensionIds,data){
-        const {partId,regionId} = this.props.params;
+    handleQueryCorrelationTrendChartData(nowProps,nowState){
+        const {dimensionIds,data} = nowState;
+        this.handleGetCorrelationTrendChartData(dimensionIds,data,nowProps);
+    }
+
+    handleGetCorrelationTrendChartData(dimensionIds,data,nowProps){
+        const {partId,regionId} = nowProps.params;
         if(!dimensionIds || !dimensionIds.length){
             const {lang} = this.props;
             message.error(lang.noPointSelect);
