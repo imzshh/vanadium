@@ -8,11 +8,11 @@ import {Spin} from 'antd';
 
 class ParetoChart extends Component {
     render() {
-        const {paretoData,isSpin} =this.props;
+        const {paretoData,isSpin,lang} =this.props;
         if(!paretoData && isSpin){
             return (
                 <div className='v-init-loading'>
-                    请稍后，数据正在加载中 <Spin />
+                    {lang.pleaseWaitLoadingData} <Spin />
                 </div>
             )
         }

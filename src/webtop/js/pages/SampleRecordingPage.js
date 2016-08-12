@@ -106,7 +106,7 @@ class SampleRecordingPage extends Component {
         if (! features) {
             return (
                 <div style={msgStyle}>
-                    请稍后，数据正在加载中 <Spin />
+                    {lang.pleaseWaitLoadingData} <Spin />
                 </div>
             )
         }

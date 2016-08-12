@@ -7,11 +7,11 @@ import {Spin} from 'antd';
 
 class TendencyMetricChart extends Component {
     render() {
-        const {metrics} = this.props;
+        const {metrics,lang} = this.props;
         if(!metrics){
             return (
                 <div className='v-init-loading'>
-                    请稍后，数据正在加载中 <Spin />
+                    {lang.pleaseWaitLoadingData} <Spin />
                 </div>
             )
         }

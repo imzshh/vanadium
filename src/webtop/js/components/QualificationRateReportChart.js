@@ -6,11 +6,11 @@ import echarts, {line, bar} from 'echarts';
 import {Spin,message} from 'antd';
 class QualificationRateReportChart extends Component {
     render() {
-        const {qualificationRate} =this.props;
+        const {qualificationRate,lang} =this.props;
         if(!qualificationRate){
             return (
                 <div className='v-init-loading'>
-                    请稍后，数据正在加载中 <Spin />
+                    {lang.pleaseWaitLoadingData} <Spin />
                 </div>
             )
         }

@@ -73,7 +73,7 @@ class QualificationRatePage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card title={cardSwitchHtml} extra={cardButtonHtml}>
-                        <QualificationRateReportChart animation={false} qualificationRate={qualificationRate} data={data} showType={showType}></QualificationRateReportChart>
+                        <QualificationRateReportChart lang={lang} animation={false} qualificationRate={qualificationRate} data={data} showType={showType}></QualificationRateReportChart>
                     </Card>
                 </div>
             </div>
