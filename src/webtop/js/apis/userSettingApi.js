@@ -18,7 +18,7 @@ export function listUserSettings() {
         });
     }
     var requestOptions = {
-        endPoint: `/user_settings`
+        endPoint: `/userSettings`
     };
     return apiUtility.get(requestOptions);
 }
@@ -34,7 +34,7 @@ export function saveUserSettings(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/user_settings`,
+        endPoint: `/userSettings`,
         body: options,
     };
     return apiUtility.post(requestOptions);
