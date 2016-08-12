@@ -64,7 +64,7 @@ class WebtopApp extends Component {
             this._lastError = error;
         }
 
-        if (!userSettings || !userSettings.count()) {
+        if (!userSettings) {
             this.props.listUserSettingRequest();
         }
     }

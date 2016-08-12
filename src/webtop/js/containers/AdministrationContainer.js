@@ -89,6 +89,5 @@ export default reduxUtility.connectComponent({
         'clearError',
         'listGroupsRequest',
         'loadAppInitialState',
-        'listUserSettingRequest',
     ]
 });

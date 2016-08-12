@@ -61,7 +61,7 @@ class ExportReportContainer extends Component {
             message.error(error.message);
         }
 
-        if (!userSettings || !userSettings.count()) {
+        if (!userSettings) {
             this.props.listUserSettingRequest();
         }
     }
