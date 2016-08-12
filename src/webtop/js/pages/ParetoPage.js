@@ -10,6 +10,7 @@ import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import  StatisticTypeSettingCard from  '../components/StatisticTypeSettingCard';
 import ExportAction from '../actions/exportActions';
 import * as ParetoApi from '../apis/paretoApi';
+import * as userSettingApi from '../apis/userSettingApi';
 
 import {
     Row,
@@ -256,11 +257,29 @@ class ParetoPage extends Component {
             specline: specline == undefined ? 0 : specline,
             displayline: displayLine == undefined ? 5 : displayLine
         };
+        this.saveUserSettingData(data);
         webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
         let options = this.setRequestAgrs(this.props,this.state);
         if(options){
             this.getParetoData(options);
         }
+    }
+    
+    saveUserSettingData(data){
+        let options = [];
+        options.push({name: 'avgLine', value: data.avgLine});
+        options.push({name: 'rangeLine', value: data.rangeLine});
+        options.push({name: 'sigmaLine', value: data.sigmaLine});
+        options.push({name: 'sixSigmaLine', value: data.sixSigmaLine});
+        options.push({name: 'cpLine', value: data.cpLine});
+        options.push({name: 'cpkLine', value: data.cpkLine});
+        options.push({name: 'displayline', value: data.displayline});
+        options.push({name: 'specline', value: data.specline});
+        userSettingApi.saveUserSettings({userSettings: options}).then(()=> {
+            
+        }).catch(err => {
+            this.props.setError(err);
+        });
     }
 
     getParetoData(options){
