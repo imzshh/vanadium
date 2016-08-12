@@ -68,21 +68,6 @@ class PartMiddleNav extends Component {
         )
     }
 
-    componentWillMount(){
-        let {lang,routes,context} = this.props;
-        let url = this.getUrl();
-        let data = getNavData(url,lang);
-        let path = data[0].url;
-        if(routes.length == 3){
-            data.forEach(item => {
-                if(routes[2] && routes[2].path.indexOf(item.id) != -1){
-                    path = item.url;
-                }
-            });
-            context.push(path);
-        }
-    }
-
     getUrl(){
         const {shopId,partId,regionId} = this.props;
         let url = `/shops/${shopId}/parts/`;
