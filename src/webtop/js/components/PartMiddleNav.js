@@ -67,14 +67,14 @@ class PartMiddleNav extends Component {
         let url = this.getUrl();
         let data = getNavData(url,lang);
         let path = data[0].url;
-        data.forEach(item => {
-            if(routes){
+        if(routes.length == 3){
+            data.forEach(item => {
                 if(routes[2] && routes[2].path.indexOf(item.id) != -1){
                     path = item.url;
                 }
-            }
-        });
-        context.push(path);
+            });
+            context.push(path);
+        }
     }
 
     getUrl(){

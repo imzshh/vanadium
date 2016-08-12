@@ -8,13 +8,14 @@ import {Menu, message} from 'antd';
 
 import FeatureTree from '../components/FeatureTree'
 
-class PointsPage extends Component {
+class PointsDetailsPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
             isUrlChange: false
-        }
+        };
+        this.getModelRequestFlag = true;
     }
 
     render(){
@@ -26,8 +27,6 @@ class PointsPage extends Component {
         if(pointId && !isNaN(parseInt(pointId))){
             url = url + `${pointId}/`;
             current = pointId;
-        }else{
-            message.error(lang.pleaseSelectPoints);
         }
         if(routes[3]){
             selectedKey = routes[3].path;
@@ -58,13 +57,14 @@ class PointsPage extends Component {
         )
     }
 
-    componentWillReceiveProps(nextProps) {
+    componentWillUpdate(nextProps) {
         let isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
              this.setState({
                  isUrlChange: true
              });
+            this.getModelRequestFlag = true;
         }
         const {partId} = nextProps.params;
         const {models} = nextProps;
@@ -72,8 +72,9 @@ class PointsPage extends Component {
             const model = models.getById(partId);
             if(model){
                 const features = model.get('features');
-                if(!features){
+                if(!features && this.getModelRequestFlag){
                     this.props.getModelDetailRequest({modelId:partId});
+                    this.getModelRequestFlag = false;
                 }
             }
         }
@@ -101,16 +102,17 @@ class PointsPage extends Component {
         const {pointId} = this.props.params;
         let url = this.getPointsUrl();
         url = url + `${array[1]}`;
-        let path = '';
-        if(pointId && isNaN(parseInt(pointId))){
-            path = pointId;
-        }
-        if(routes[3]){
+        let path = array[1];
+        if(routes.length == 3){
+            if(pointId && isNaN(parseInt(pointId))){
+                path = pointId;
+            }else{
+                path = 'tendency';
+            }
+        }else if(routes.length == 4){
             path = routes[3].path;
         }
-        if(path){
-            url = url + `/` + path;
-        }
+        url = url + `/` + path;
         this.context.router.push(url);
     }
 
@@ -128,12 +130,12 @@ class PointsPage extends Component {
     }
 }
 
-PointsPage.contextTypes = {
+PointsDetailsPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: PointsPage,
+    component: PointsDetailsPage,
     stateProps: [
         'models',
         'features',

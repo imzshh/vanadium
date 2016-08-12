@@ -50,8 +50,7 @@ import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import PartPage from './pages/PartPage';
 import PointChartPage from './pages/PointChartPage';
-import PointsFeaturesPage from './pages/PointsFeaturesPage';
-import PointsPage from './pages/PointsPage';
+import PointsDetailsPage from './pages/PointsDetailsPage';
 import ProductQualityPage from './pages/ProductQualityPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
@@ -106,8 +105,7 @@ class Root extends Component {
                                 <Route path="qualificationRate" component={QualificationRatePage}/>
                                 <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
                             </Route>
-                            <Route path="points" component={PointsFeaturesPage}/>
-                            <Route path="points/:pointId" component={PointsPage}>
+                            <Route path="points(/:pointId)" component={PointsDetailsPage}>
                                 <Route path="controlChart" component={ControlChartPage}/>
                                 <Route path="histogram" component={HistogramPage}/>
                                 <Route path="tendency" component={TendencyPage}/>
