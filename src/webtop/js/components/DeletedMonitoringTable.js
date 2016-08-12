@@ -37,7 +37,7 @@ class DeletedMonitoringTable extends Component {
             render: this.handleClick.bind(this)
         }];
         const bodyStyle = {
-            height: 500,
+            height: 300,
             overflow:'auto'
         };
         let dataSource = this.handleFormatFeatures(features);
@@ -45,7 +45,7 @@ class DeletedMonitoringTable extends Component {
         return(
             <Modal title={lang.deletedMonitoring} visible={this.props.DeletedMonitoringVisible}
                    footer={[]} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
-                <Table bodyStyle={bodyStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:200,y:200}} pagination={false} bordered/>
+                <Table bodyStyle={bodyStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:true,y:200}} pagination={false}/>
             </Modal>
         )
     }

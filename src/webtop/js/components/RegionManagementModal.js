@@ -42,37 +42,37 @@ class RegionManagementModal extends Component {
         });
 
         return(
-            <Modal title={lang.regionManagement} visible={this.props.regionVisible} width='80em'
+            <Modal title={lang.regionManagement} visible={this.props.regionVisible} width='600px'
                    footer={[]} onCancel={this.handlerRegionManagementCancel.bind(this)}>
                 <Form form={this.props.form} horizontal>
-                    <div className="v-toolbar">
+                    <div className="v-toolbar v-btn-list-padding ">
                         <Button type="primary" onClick={this.handlerAddRegion.bind(this)}>{lang.add}</Button>
                         <Button onClick={this.handlerDeleteRegion.bind(this)}>{lang.delete}</Button>
                     </div>
-                    <Row type='flex' justify='start' style={{marginTop:'1em'}}>
-                        <Col span='8'>
+                    <Row type='flex' justify='start' style={{paddingLeft:'8px',paddingRight:'8px'}}>
+                        <Col span='7'>
                             <Collapse defaultActiveKey={['1']}  >
                                 <Panel header={lang.region} key="1">
-                                    <Menu selectedKeys={[this.state.regionsCurrent]} style={{width:500}} onClick={this.handlerRegionsListSelect.bind(this)}>
+                                    <Menu selectedKeys={[this.state.regionsCurrent]} style={{width:300}} onClick={this.handlerRegionsListSelect.bind(this)}>
                                         {loopRegionsList(regionList)}
                                     </Menu>
                                 </Panel>
                             </Collapse>
                         </Col>
-                        <Col span='16' >
+                        <Col span='17' >
                             <Row type='flex' justify='start'>
-                                <Col span='2' offset='1'>
+                                <Col span='3' offset='1'>
                                     {lang.regionName}
                                 </Col>
-                                <Col span='21'>
+                                <Col span='20'>
                                     <Input type='text' {...getFieldProps('regionName',{initialValue:regionName})}/>
                                 </Col>
                             </Row>
-                            <Row type='flex' justify='start' style={{marginTop:'1em'}}>
-                                <Col span='2' offset='1'>
+                            <Row type='flex' justify='start' style={{marginTop:'5px'}}>
+                                <Col span='3' offset='1'>
                                     {lang.monitoring}
                                 </Col>
-                                <Col span='17'>
+                                <Col span='14'>
                                     <Collapse defaultActiveKey={['1']}>
                                         <Panel header={lang.monitoringName} key="1">
                                             <div className='v-region-mgr-menu'>
@@ -82,15 +82,16 @@ class RegionManagementModal extends Component {
                                             </div>
                                         </Panel>
                                     </Collapse>
-                                    <Button style={{marginTop:'1em'}} onClick={this.handlerSubmit.bind(this)}>{lang.save}</Button>
+                                    <Button style={{marginTop:'5px'}} onClick={this.handlerSubmit.bind(this)}>{lang.save}</Button>
                                 </Col>
-                                <Col span='4'>
+                                <Col span='5' offset="1">
                                     <Row>
-                                        <Button style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
-                                        <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleDisplayModal.bind(this)} partId={partId} onSelectPoints={this.handleSelectedPoints.bind(this)}/>
+                                        <Button style={{width:'100%'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
+                                        <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleDisplayModal.bind(this)}
+                                                              partId={partId} onSelectPoints={this.handleSelectedPoints.bind(this)}/>
                                     </Row>
-                                    <Row style={{marginTop:'1em'}}>
-                                        <Button style={{width:'7.5em',marginLeft:'1em'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
+                                    <Row style={{marginTop:'5px'}}>
+                                        <Button style={{width:'100%'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
                                     </Row>
                                 </Col>
                             </Row>
