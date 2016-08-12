@@ -285,6 +285,7 @@ export default {
     permission: '权限',
     permissions: '权限',
     plant: '厂区',
+    pleaseWaitLoadingData: '请稍候，数据正在加载中',
     pleaseSelectPart:'请选择零件',
     pleaseSelectPoints:'请选择测点',
     pointMessage:'测点信息',

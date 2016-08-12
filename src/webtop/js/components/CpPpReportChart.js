@@ -8,11 +8,11 @@ import {Spin} from 'antd';
 class CpPpReportChart extends Component {
 
     render() {
-        const {reportChartData} =this.props;
+        const {reportChartData,lang} =this.props;
         if(!reportChartData){
             return (
                 <div className='v-init-loading'>
-                    请稍后，数据正在加载中 <Spin />
+                    {lang.pleaseWaitLoadingData} <Spin />
                 </div>
             )
         }

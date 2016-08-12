@@ -13,11 +13,11 @@ Number.prototype.toPercent = function(){
 class SixSigmaChart extends Component {
 
     render(){
-        const {data} = this.props;
+        const {data,lang} = this.props;
         if(!data){
             return (
                 <div className='v-init-loading'>
-                    请稍后，数据正在加载中 <Spin />
+                    {lang.pleaseWaitLoadingData} <Spin />
                 </div>
             )
         }

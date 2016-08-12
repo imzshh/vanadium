@@ -77,15 +77,19 @@ class ProductQualityPage extends Component {
 
     componentWillReceiveProps(nextProps) {
         const {partId} = nextProps.params;
-        const {models} = nextProps;
-        if(partId && !isNaN(parseInt(partId))){
-            const model = models.getById(partId);
-            if(model){
-                const features = model.get('features');
-                if(!features){
-                    this.props.getModelDetailRequest({modelId:partId});
+        const {models,groups} = nextProps;
+        if(groups){
+            if(partId && !isNaN(parseInt(partId))){
+                const model = models.getById(partId);
+                if(model){
+                    const features = model.get('features');
+                    if(!features){
+                        this.props.getModelDetailRequest({modelId:partId});
+                    }
                 }
             }
+        }else{
+            this.props.listGroupsRequest();
         }
     }
 
@@ -162,11 +166,13 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'regions',
+        'groups',
         'features',
         'models'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest'
+        'getModelDetailRequest',
+        'listGroupsRequest'
     ]
 });

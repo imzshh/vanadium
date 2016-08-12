@@ -120,7 +120,7 @@ class CIIPage extends Component {
                 </Card>
                 <Card title={lang.paretoChart}>
                     <ParetoChart paretoData={this.state.paretoData} chartType="SixSigma" paretoSetting={paretoSetting}
-                                 orderByDesc="true"></ParetoChart>
+                                 orderByDesc="true" lang={lang}></ParetoChart>
                 </Card>
             </div>
         </div>
