@@ -5,7 +5,10 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Link} from 'react-router';
-import {Menu,Button,Checkbox,message} from 'antd';
+import {Menu,Button,Checkbox,Radio,message} from 'antd';
+
+const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 
 import * as pointApi from '../apis/pointChartApi';
 
@@ -123,6 +126,10 @@ class PointChartPage extends Component {
                 }
             });
         }
+        const radioOrCheckboxStyle = {
+            display:'inline-block',
+            marginLeft:'8px'
+        };
         return (
             <div className='v-page-content'>
                 <div className='v-pointchart-left-nav'>
@@ -138,8 +145,12 @@ class PointChartPage extends Component {
                         <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
                         <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
                         <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
-                        <Button onClick={this.handleChartSwitchClick.bind(this)}>{lang.chartSwitch}</Button>
-                        <Checkbox style={{display:'inline-block',marginLeft:'8px'}} defaultChecked={isShowNullValue}
+                        <RadioGroup value={chartType} style={radioOrCheckboxStyle}
+                                    onChange={this.handleChartSwitchClick.bind(this)}>
+                            <RadioButton key="line" value='line'>{lang.line}</RadioButton>
+                            <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
+                        </RadioGroup>
+                        <Checkbox style={radioOrCheckboxStyle} defaultChecked={isShowNullValue}
                                   onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
                         <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
                                              onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}></SamplesSettingModal>
@@ -422,26 +433,10 @@ class PointChartPage extends Component {
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
-    handleChartSwitchClick(){
-        const {chartType} = this.state;
-        let type = 'bar';
-        if(chartType == 'bar'){
-            type = 'line';
-        }else if(chartType == 'line'){
-            type = 'bar';
-        }
-        let pageParams = webtop.getLocalStorageItem('pointChartPage');
-        if(pageParams){
-            pageParams = webtop.jsonParse(pageParams);
-            pageParams.chartType = type;
-        }else{
-            pageParams = {
-                chartType: type
-            };
-        }
-        webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
+    handleChartSwitchClick(e){
+        webtop.setLocalStorageItem('pointChartPage',JSON.stringify({chartType: e.target.value}));
         this.setState({
-            chartType: type
+            chartType: e.target.value
         });
     }
 
