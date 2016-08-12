@@ -8,6 +8,20 @@ import {Menu, message} from 'antd';
 
 import FeatureTree from '../components/FeatureTree'
 
+
+function getNavData(url){
+    return [{
+        id: 'tendency',
+        url: url + 'tendency'
+    },{
+        id: 'controlChart',
+        url: url + 'controlChart'
+    },{
+        id: 'histogram',
+        url:  url + 'histogram'
+    }];
+}
+
 class PointsDetailsPage extends Component {
 
     constructor(props){
@@ -57,26 +71,45 @@ class PointsDetailsPage extends Component {
         )
     }
 
+    componentWillMount(){
+        const {routes} = this.props;
+        if(routes.length == 3){
+            const {pointId} = this.props.params;
+            const url = this.getPointsUrl();
+            const data = getNavData(url);
+            let path = data[0].url;
+            if(pointId){
+                path = url + `/${pointId}`;
+            }
+            this.context.router.push(path);
+        }
+    }
+
     componentWillUpdate(nextProps) {
-        let isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId;
+        const {groups,params} = nextProps;
+        let isUpdate = params.partId != this.props.params.partId ||
+            params.regionId != this.props.params.regionId;
         if(isUpdate){
              this.setState({
                  isUrlChange: true
              });
             this.getModelRequestFlag = true;
         }
-        const {partId} = nextProps.params;
-        const {models} = nextProps;
-        if(partId && !isNaN(parseInt(partId))){
-            const model = models.getById(partId);
-            if(model){
-                const features = model.get('features');
-                if(!features && this.getModelRequestFlag){
-                    this.props.getModelDetailRequest({modelId:partId});
-                    this.getModelRequestFlag = false;
+        if(groups){
+            const {partId} = nextProps.params;
+            const {models} = nextProps;
+            if(partId && !isNaN(parseInt(partId))){
+                const model = models.getById(partId);
+                if(model){
+                    const features = model.get('features');
+                    if(!features && this.getModelRequestFlag){
+                        this.props.getModelDetailRequest({modelId:partId});
+                        this.getModelRequestFlag = false;
+                    }
                 }
             }
+        }else{
+            this.props.listGroupsRequest();
         }
     }
 
@@ -139,10 +172,12 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'models',
         'features',
+        'groups',
         'regions',
         'lang'
     ],
     actionProps: [
-        'getModelDetailRequest'
+        'getModelDetailRequest',
+        'listGroupsRequest'
     ]
 });
