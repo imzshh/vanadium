@@ -22,14 +22,14 @@ class PointDetailsChart extends Component {
                 if(dimension.id == pointId){
                     pointName = dimension.fullName;
                     const {tolerances,statistic} = dimension;
-                    average = parseFloat(statistic.average).toFixed(2);
-                    cp = parseFloat(statistic.cp).toFixed(2);
-                    cpk = parseFloat(statistic.cpk).toFixed(2);
-                    pp = parseFloat(statistic.pp).toFixed(2);
-                    ppk = parseFloat(statistic.ppk).toFixed(2);
-                    sixSigma = parseFloat(statistic.sixSigma).toFixed(2);
-                    range = parseFloat(statistic.range).toFixed(2);
-                    percentageInSpec = parseFloat(statistic.percentageInSpec).toFixed(2);
+                    average = (statistic.average || statistic.average == 0) ? parseFloat(statistic.average).toFixed(2) : '';
+                    cp = (statistic.cp || statistic.cp == 0) ? parseFloat(statistic.cp).toFixed(2) : '';
+                    cpk = (statistic.cpk || statistic.cpk == 0) ? parseFloat(statistic.cpk).toFixed(2) : '';
+                    pp = (statistic.pp || statistic.pp == 0) ? parseFloat(statistic.pp).toFixed(2) : '';
+                    ppk = (statistic.ppk || statistic.ppk == 0) ? parseFloat(statistic.ppk).toFixed(2) : '';
+                    sixSigma = (statistic.sixSigma || statistic.sixSigma == 0) ? parseFloat(statistic.sixSigma).toFixed(2) : '';
+                    range = (statistic.range || statistic.range == 0) ? parseFloat(statistic.range).toFixed(2) : '';
+                    percentageInSpec = (statistic.percentageInSpec || statistic.percentageInSpec == 0) ? parseFloat(statistic.percentageInSpec).toFixed(2) : '';
                     tolerances.forEach(tolerance => {
                         if(tolerance.code == 'SpecLower'){
                             specLower = tolerance.value;
@@ -134,10 +134,19 @@ class PointDetailsChart extends Component {
                 </Menu.Item>
             </Menu>;
         }
-
+        const chartStyle = {
+            height:117,
+            width:180
+        };
+        const noDataStyle = {
+            height:117,
+            width:180,
+            textAlign: 'center',
+            paddingTop: '45px'
+        };
         return <div style={style}>
             {topHtml}
-            <div ref="container" style={{height:117,width:180}}></div>
+            <div ref="container" style={chartStyle}><div style={noDataStyle}>{lang.noData}</div></div>
             <div className='v-pointchart-middle-div'>
                 <Dropdown overlay={menu} trigger={['click']}><a>{pointName}</a></Dropdown>
             </div>
@@ -155,8 +164,7 @@ class PointDetailsChart extends Component {
             settings != this.props.settings ||
             chartType != this.props.chartType;
         if(isUpdateChart && data){
-            const myChart = echarts.init(this.refs.container);
-            let series = [],xAxis = [],pointName = '';
+            let series = [],xAxis = [],pointName = '',isShowChart = false;
             const {dimensions,cycles,metrics} = data;
             if(!cycles.length || !metrics.length){
                 return;
@@ -234,6 +242,7 @@ class PointDetailsChart extends Component {
                                         }else if(deviation > lt){
                                             limitStyle.normal.color =  webtop.getGreenColor();
                                         }
+                                        isShowChart = true;
                                         yAxis.push({value:metric.deviation,itemStyle: limitStyle});
                                     }else{
                                         if(isShowNullValue){
@@ -309,7 +318,10 @@ class PointDetailsChart extends Component {
                 },
                 series: series
             };
-            myChart.setOption(option);
+            if(isShowChart){
+                const myChart = echarts.init(this.refs.container);
+                myChart.setOption(option);
+            }
         }
     }
 

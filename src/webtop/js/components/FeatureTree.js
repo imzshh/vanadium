@@ -98,12 +98,10 @@ class FeatureTree extends Component {
 
         let selectedKey = selectedKeys[0];
         selectedKeys.forEach(item => {
-            if(item){
-                let array = item.split('_');
-                if(array[1] == current){
-                    selectedKey = item;
-                    return false;
-                }
+            let array = item.split('_');
+            if(array[1] == current){
+                selectedKey = item;
+                return false;
             }
         });
 
@@ -133,7 +131,7 @@ class FeatureTree extends Component {
                 regions = model.get('regions');
                 features = model.get('features');
             }
-            if(isUrlChange){
+            if(isUrlChange || !pointId || isNaN(parseInt(pointId))){
                 const pointIdKeys = this.getFirstPointId(regions,features,regionId);
                 if(pointIdKeys && pointIdKeys.length){
                     this.props.onCurrentNodeChanged(pointIdKeys);

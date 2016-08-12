@@ -208,9 +208,6 @@ class PartPage extends Component {
         let {pointId} = this.props.params;
         if(path.indexOf('points') !== -1){
             path = 'points';
-            if(pointId && !isNaN(parseInt(pointId))){
-                path = `points/${pointId}`;
-            }
             if(pointId && isNaN(parseInt(pointId))){
                 path = 'points/' + pointId;
             }

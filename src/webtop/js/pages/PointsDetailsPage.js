@@ -8,13 +8,28 @@ import {Menu, message} from 'antd';
 
 import FeatureTree from '../components/FeatureTree'
 
-class PointsPage extends Component {
+
+function getNavData(url){
+    return [{
+        id: 'tendency',
+        url: url + 'tendency'
+    },{
+        id: 'controlChart',
+        url: url + 'controlChart'
+    },{
+        id: 'histogram',
+        url:  url + 'histogram'
+    }];
+}
+
+class PointsDetailsPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
             isUrlChange: false
-        }
+        };
+        this.getModelRequestFlag = true;
     }
 
     render(){
@@ -26,8 +41,6 @@ class PointsPage extends Component {
         if(pointId && !isNaN(parseInt(pointId))){
             url = url + `${pointId}/`;
             current = pointId;
-        }else{
-            message.error(lang.pleaseSelectPoints);
         }
         if(routes[3]){
             selectedKey = routes[3].path;
@@ -59,34 +72,44 @@ class PointsPage extends Component {
     }
 
     componentWillMount(){
-        const {routes,params,models} = this.props;
-        if(routes && routes.length == 2){
-            let url = this.getPointsUrl() + 'tendency';
-            this.context.router.push(url);
+        const {routes} = this.props;
+        if(routes.length == 3){
+            const {pointId} = this.props.params;
+            const url = this.getPointsUrl();
+            const data = getNavData(url);
+            let path = data[0].url;
+            if(pointId){
+                path = url + `/${pointId}`;
+            }
+            this.context.router.push(path);
         }
     }
 
-    componentWillReceiveProps(nextProps) {
-        let isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId;
+    componentWillUpdate(nextProps) {
+        const {groups,params} = nextProps;
+        let isUpdate = params.partId != this.props.params.partId ||
+            params.regionId != this.props.params.regionId;
         if(isUpdate){
              this.setState({
                  isUrlChange: true
              });
+            this.getModelRequestFlag = true;
         }
-        if(nextProps.params.partId != this.props.params.partId ||
-                nextProps.models !== this.props.models) {
+        if(groups){
             const {partId} = nextProps.params;
             const {models} = nextProps;
             if(partId && !isNaN(parseInt(partId))){
                 const model = models.getById(partId);
                 if(model){
                     const features = model.get('features');
-                    if(!features){
+                    if(!features && this.getModelRequestFlag){
                         this.props.getModelDetailRequest({modelId:partId});
+                        this.getModelRequestFlag = false;
                     }
                 }
             }
+        }else{
+            this.props.listGroupsRequest();
         }
     }
 
@@ -112,16 +135,17 @@ class PointsPage extends Component {
         const {pointId} = this.props.params;
         let url = this.getPointsUrl();
         url = url + `${array[1]}`;
-        let path = '';
-        if(pointId && isNaN(parseInt(pointId))){
-            path = pointId;
-        }
-        if(routes[3]){
+        let path = array[1];
+        if(routes.length == 3){
+            if(pointId && isNaN(parseInt(pointId))){
+                path = pointId;
+            }else{
+                path = 'tendency';
+            }
+        }else if(routes.length == 4){
             path = routes[3].path;
         }
-        if(path){
-            url = url + `/` + path;
-        }
+        url = url + `/` + path;
         this.context.router.push(url);
     }
 
@@ -139,19 +163,21 @@ class PointsPage extends Component {
     }
 }
 
-PointsPage.contextTypes = {
+PointsDetailsPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: PointsPage,
+    component: PointsDetailsPage,
     stateProps: [
         'models',
         'features',
+        'groups',
         'regions',
         'lang'
     ],
     actionProps: [
-        'getModelDetailRequest'
+        'getModelDetailRequest',
+        'listGroupsRequest'
     ]
 });
