@@ -31,16 +31,6 @@ class LaunchpadPage extends Component {
         )
     }
 
-    //componentDidUpdate(){
-    //    const {groups} = this.props;
-    //    let newList = [];
-    //    let code = {};
-    //    this.getShopList(groups,newList,code);
-    //    if(newList && newList.length == 1){
-    //        this.context.router.push(newList[0].props.children.props.to);
-    //    }
-    //}
-
     componentWillMount() {
         const {appState, groups} = this.props;
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
@@ -70,6 +60,16 @@ class LaunchpadPage extends Component {
             message.error(error.message);
             this._lastError = error;
         }
+    }
+
+    componentDidUpdate(nextProps){
+       const {groups} = nextProps;
+       let newList = [];
+       let code = {};
+       this.getShopList(groups,newList,code);
+       if(newList && newList.length == 1){
+           this.context.router.push(newList[0].props.children.props.to);
+       }
     }
 
     getShopList(groups,newList,code){
