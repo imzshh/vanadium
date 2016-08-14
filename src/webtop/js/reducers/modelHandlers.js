@@ -17,6 +17,14 @@ const handlers = {
                     models = models.concat(group.models);
                 }
 
+                if (group.subItems) {
+                    group.subItems.forEach(subItem => {
+                        if (subItem.type == "DCASModel") {
+                            models.push(subItem);
+                        }
+                    });
+                }
+
                 if (group.subGroups) {
                     enumGroups(group.subGroups);
                 }
