@@ -18,13 +18,13 @@ class FeatureTree extends Component {
     render() {
         const {model,current,regionId,lang} = this.props;
         const {searchValue,expandedKeys,expandedFlag} = this.state;
-        let regions = [],features = [],treeNodes = [], selectedKeys = [],keys = [], featureNodes = [];
+        let regions = [],dimensions = [],treeNodes = [], selectedKeys = [],keys = [], featureNodes = [];
 
         if(model){
             regions = model.get('regions');
-            features = model.get('features');
+            dimensions = model.get('dimensions');
         }
-        if (features) {
+        if (dimensions) {
             if (regions) {
                 regions.forEach(region => {
                     if (regionId && region.get('id') != regionId) {
@@ -32,24 +32,18 @@ class FeatureTree extends Component {
                     }
                     let dimensionIdsOfRegion = region.get('dimensionIds');
                     featureNodes = [];
-                    features.forEach(feature => {
-                        let dimensions = feature.get('dimensions');
-                        dimensions.forEach(dimension => {
-                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                                return;
-                            }
+                    dimensions.forEach(dimension => {
+                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                            return;
+                        }
 
-                            let featureName = feature.get('name');
-                            if(dimension.get('code')){
-                                featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                            }
-                            if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {
-                                return;
-                            }
-                            let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
-                            featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
-                            selectedKeys.push(key);
-                        });
+                        let featureName = dimension.get('code');
+                        if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {
+                            return;
+                        }
+                        let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
+                        featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
+                        selectedKeys.push(key);
                     });
 
                     let key = "region_" + region.get('id');
@@ -60,31 +54,25 @@ class FeatureTree extends Component {
 
             if (!regionId) {
                 featureNodes = [];
-                features.forEach(feature => {
-                    let dimensions = feature.get('dimensions');
-                    dimensions.forEach(dimension => {
-                        let isInAnyRegion = false;
-                        regions.forEach(region => {
-                            let dimensionIdsOfRegion = region.get('dimensionIds');
-                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
-                                isInAnyRegion = true;
-                            }
-                        });
-                        if (isInAnyRegion) {
-                            return;
+                dimensions.forEach(dimension => {
+                    let isInAnyRegion = false;
+                    regions.forEach(region => {
+                        let dimensionIdsOfRegion = region.get('dimensionIds');
+                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
+                            isInAnyRegion = true;
                         }
-
-                        let featureName = feature.get('name');
-                        if(dimension.get('code')){
-                            featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                        }
-                        if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {
-                            return;
-                        }
-                        let key = 'dimension_' + dimension.get('id') + '_no-region';
-                        featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
-                        selectedKeys.push(key);
                     });
+                    if (isInAnyRegion) {
+                        return;
+                    }
+
+                    let featureName = dimension.get('code');
+                    if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {
+                        return;
+                    }
+                    let key = 'dimension_' + dimension.get('id') + '_no-region';
+                    featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
+                    selectedKeys.push(key);
                 });
 
                 treeNodes.push(<TreeNode title={lang.pointsWithoutAnyRegion} key="no-region">{featureNodes}</TreeNode>);
@@ -121,18 +109,23 @@ class FeatureTree extends Component {
         )
     }
 
+    componentWillMount(){
+
+    }
+
     componentWillReceiveProps(nextProps){
         const {model,regionId,isUrlChange,pointId} = nextProps;
         let isUpdate = model != this.props.model ||
+                    pointId != this.props.pointId ||
                     regionId != this.props.regionId;
         if(isUpdate){
-            let regions = [],features = [];
+            let regions = [],dimensions = [];
             if(model){
                 regions = model.get('regions');
-                features = model.get('features');
+                dimensions = model.get('dimensions');
             }
             if(isUrlChange || !pointId || isNaN(parseInt(pointId))){
-                const pointIdKeys = this.getFirstPointId(regions,features,regionId);
+                const pointIdKeys = this.getFirstPointId(regions,dimensions,regionId);
                 if(pointIdKeys && pointIdKeys.length){
                     this.props.onCurrentNodeChanged(pointIdKeys);
                 }
@@ -160,49 +153,43 @@ class FeatureTree extends Component {
         });
     }
 
-    getFirstPointId(regions,features,regionId){
+    getFirstPointId(regions,dimensions,regionId){
         let pointIdKeys = [];
-        if (features) {
+        if (dimensions) {
             if (regions) {
                 regions.forEach(region => {
                     if (regionId && region.get('id') != regionId) {
                         return;
                     }
                     let dimensionIdsOfRegion = region.get('dimensionIds');
-                    features.forEach(feature => {
-                        let dimensions = feature.get('dimensions');
-                        dimensions.forEach(dimension => {
-                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                                return;
-                            }
-                            let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
-                            if(!pointIdKeys.length){
-                                pointIdKeys.push(key);
-                            }
-                        });
+                    dimensions.forEach(dimension => {
+                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                            return;
+                        }
+                        let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
+                        if(!pointIdKeys.length){
+                            pointIdKeys.push(key);
+                        }
                     });
                 });
             }
 
             if (!regionId) {
-                features.forEach(feature => {
-                    let dimensions = feature.get('dimensions');
-                    dimensions.forEach(dimension => {
-                        let isInAnyRegion = false;
-                        regions.forEach(region => {
-                            let dimensionIdsOfRegion = region.get('dimensionIds');
-                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
-                                isInAnyRegion = true;
-                            }
-                        });
-                        if (isInAnyRegion) {
-                            return;
-                        }
-                        let key = 'dimension_' + dimension.get('id') + '_no-region';
-                        if(!pointIdKeys.length){
-                            pointIdKeys.push(key);
+                dimensions.forEach(dimension => {
+                    let isInAnyRegion = false;
+                    regions.forEach(region => {
+                        let dimensionIdsOfRegion = region.get('dimensionIds');
+                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
+                            isInAnyRegion = true;
                         }
                     });
+                    if (isInAnyRegion) {
+                        return;
+                    }
+                    let key = 'dimension_' + dimension.get('id') + '_no-region';
+                    if(!pointIdKeys.length){
+                        pointIdKeys.push(key);
+                    }
                 });
             }
         }

@@ -84,7 +84,7 @@ export default reduxUtility.connectComponent({
         'groups',
         'lang',
         'models',
-        'features',
+        'dimensions',
         'regions',
     ],
     actionProps: [

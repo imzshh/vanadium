@@ -63,8 +63,8 @@ class ActivityManagementForm extends Component {
         let oldModelId = this.props.partId;
         let newModelId = nextProps.partId;
         if(oldModelId != newModelId){
-            let {features} =nextProps;
-            if(!features){
+            let {dimensions} =nextProps;
+            if(!dimensions){
                 this.props.getModelDetailRequest({modelId:newModelId});
             }
         }
@@ -134,7 +134,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'models',
         'regions',
-        'features'
+        'dimensions'
     ],
     actionProps: [
         'setError',

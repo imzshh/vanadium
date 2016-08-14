@@ -102,8 +102,8 @@ class SampleRecordingPage extends Component {
         if (! model) {
             return null;
         }
-        const features = model.get('features');
-        if (! features) {
+        const dimensions = model.get('dimensions');
+        if (! dimensions) {
             return (
                 <div style={msgStyle}>
                     {lang.pleaseWaitLoadingData} <Spin />
@@ -111,8 +111,8 @@ class SampleRecordingPage extends Component {
             )
         }
         let featuresFormItems = [];
-        features.forEach(feature => {
-            const labelName = `${feature.get('code')}[${feature.getIn(['dimensions', 0, 'code'])}]`;
+        dimensions.forEach(feature => {
+            const labelName = `${feature.get('code')}`;
             const fieldName = `dimensionId_${feature.get('id')}`;
             featuresFormItems.push(
                 <FormItem {...formItemLayout} label={labelName} key={feature.get('id')} >
@@ -148,8 +148,8 @@ class SampleRecordingPage extends Component {
         if(!model){
             return;
         }
-        const features = model.get('features');
-        if (!features) {
+        const dimensions = model.get('dimensions');
+        if (!dimensions) {
             props.getModelDetailRequest({modelId:partId});
         }
     } 

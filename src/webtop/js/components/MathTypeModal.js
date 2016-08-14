@@ -121,8 +121,8 @@ class MathTypeModal extends Component {
             let {models} = nextProps;
             const model = models.getById(modelId);
             if(model){
-                const features = model.get('features');
-                if (!features) {
+                const dimensions = model.get('dimensions');
+                if (!dimensions) {
                     this.props.getModelDetailRequest({modelId});
                 }
             }
@@ -136,7 +136,6 @@ class MathTypeModal extends Component {
 
     getModel(props) {
         let modelId = props.partId;
-        console.log('modelId',modelId);
         if(!modelId || isNaN(parseInt(modelId))){
             return null;
         }
@@ -147,12 +146,12 @@ class MathTypeModal extends Component {
 
     getParametersTableData(formula){
         let model = this.getModel(this.props);
-        let features = null;
+        let dimensions = null;
         let dataSource = [];
         if(model){
-            features = model.get('features');
+            dimensions = model.get('dimensions');
         }
-        if(features&&formula){
+        if(dimensions&&formula){
             let parameters = formula.parameters;
             if(parameters&&parameters.length){
                 parameters.forEach(parameter => {
@@ -163,20 +162,14 @@ class MathTypeModal extends Component {
                         id: ''
                     };
                     if (pointId) {
-                        features.forEach(feature => {
-                            let dimensions = feature.get('dimensions');
-                            dimensions.forEach(dimension => {
-                                let id = dimension.get("id");
-                                let featureName = feature.get("name");
-                                if (dimension.get("code")) {
-                                    featureName = feature.get("name") + "[" + dimension.get("code") + "]";
-                                }
-                                if (pointId == id) {
-                                    obj.name = parameter.name;
-                                    obj.pointName = featureName;
-                                    obj.id = id;
-                                }
-                            });
+                        dimensions.forEach(dimension => {
+                            let id = dimension.get("id");
+                            let featureName = dimension.get("code");
+                            if (pointId == id) {
+                                obj.name = parameter.name;
+                                obj.pointName = featureName;
+                                obj.id = id;
+                            }
                         });
                     }
                     dataSource.push(obj);
@@ -352,7 +345,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'regions',
-        'features',
+        'dimensions',
         'models'
     ],
     actionProps: [

@@ -15,8 +15,8 @@ class MonitoringManagementTable extends Component {
     }
 
     render(){
-        let {lang,features,regionId,regions} = this.props;
-        if(!features){
+        let {lang,dimensions,regionId,regions} = this.props;
+        if(!dimensions){
             return (
                 <div className='v-init-loading'>
                     {lang.pleaseWaitLoadingData} <Spin />
@@ -24,34 +24,28 @@ class MonitoringManagementTable extends Component {
             )
         }
         let dataSource = [];
-        if (features&&regions) {
+        if (dimensions&&regions) {
             dataSource = [];
             regions.forEach(region => {
                 if (regionId && region.get('id') != regionId) {
                     return;
                 }
                 let dimensionIdsOfRegion = region.get('dimensionIds');
-                features.forEach(feature => {
-                    let dimensions = feature.get('dimensions');
-                    dimensions.forEach(dimension => {
-                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                            return;
-                        }
-                        let obj = this.handleInteData(feature,dimension);
-                        dataSource.push(obj);
-                    });
+                dimensions.forEach(dimension => {
+                    if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                        return;
+                    }
+                    let obj = this.handleInteData(dimension);
+                    dataSource.push(obj);
                 });
             });
         }
 
-        if(!regionId&&features){
+        if(!regionId&&dimensions){
             dataSource = [];
-            features.forEach(feature => {
-                let dimensions = feature.get('dimensions');
-                dimensions.forEach(dimension => {
-                    let obj = this.handleInteData(feature,dimension);
-                    dataSource.push(obj);
-                });
+            dimensions.forEach(dimension => {
+                let obj = this.handleInteData(dimension);
+                dataSource.push(obj);
             });
         }
 
@@ -163,11 +157,8 @@ class MonitoringManagementTable extends Component {
         return className;
     }
 
-    handleInteData(feature,dimension){
-        let featureName = feature.get('name');
-        if(dimension.get('code')){
-            featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-        }
+    handleInteData(dimension){
+        let featureName = dimension.get('code');
         let formula = dimension.get('formula');
         if(formula){
             let equation = formula.get("equation");
@@ -190,7 +181,7 @@ class MonitoringManagementTable extends Component {
             name: featureName,
             key: dimension.get('id'),
             formula:formula,
-            parentCode:feature.get('code'),
+            parentCode:dimension.get('name'),
             childrenCode:dimension.get('code')
         };
         let tolerances = dimension.get('tolerances');

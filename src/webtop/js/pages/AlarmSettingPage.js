@@ -179,8 +179,8 @@ class AlarmSettingPage extends Component {
         if(partId && !isNaN(parseInt(partId))){
             const model = models.getById(partId);
             if(model){
-                const features = model.get('features');
-                if (!features) {
+                const dimensions = model.get('dimensions');
+                if (!dimensions) {
                     this.props.getModelDetailRequest({modelId:partId});
                 }
             }
@@ -194,23 +194,17 @@ class AlarmSettingPage extends Component {
         }
         const {models} = this.props;
         const model = models.getById(partId);
-        let features = [];
+        let dimensions = [];
         if(model){
-            features = model.get('features');
+            dimensions = model.get('dimensions');
         }
         let pointName = '';
-        if(features && features.length){
-            features.forEach(feature => {
-                let dimensions = feature.get('dimensions');
-                dimensions.forEach(dimension => {
-                    let featureName = feature.get('name');
-                    if(dimension.get('code')){
-                        featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                    }
-                    if(dimension.get('id') == id){
-                        pointName = featureName;
-                    }
-                });
+        if(dimensions && dimensions.length){
+            dimensions.forEach(dimension => {
+                let featureName = dimension.get('code');
+                if(dimension.get('id') == id){
+                    pointName = featureName;
+                }
             });
         }
         return pointName;
@@ -528,7 +522,7 @@ export default reduxUtility.connectComponent({
     component: AlarmSettingPage,
     stateProps: [
         'lang',
-        'features',
+        'dimensions',
         'models',
         'regions'
     ],

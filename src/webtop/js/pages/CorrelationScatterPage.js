@@ -142,7 +142,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'regions',
-        'features',
+        'dimensions',
         'models'
     ],
     actionProps: [

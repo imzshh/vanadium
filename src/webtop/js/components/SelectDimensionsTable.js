@@ -73,8 +73,8 @@ class SelectDimensionsTable extends Component {
                 const {models} = nextProps;
                 const model = models.getById(firstPartId);
                 if(model){
-                    const features = model.get('features');
-                    if(!features && this.modelsRequestFlag){
+                    const dimensions = model.get('dimensions');
+                    if(!dimensions && this.modelsRequestFlag){
                         this.props.getModelDetailRequest({modelId:firstPartId});
                         this.modelsRequestFlag = false;
                     }
@@ -93,13 +93,13 @@ class SelectDimensionsTable extends Component {
             if(firstPartId){
                 const model1 =  models.getById(firstPartId);
                 if(model1){
-                    firstFeatures = model1.get('features');
+                    firstFeatures = model1.get('dimensions');
                 }
             }
             if(secondPartId){
                 const model2 =  models.getById(secondPartId);
                 if(model2){
-                    secondFeatures = model2.get('features');
+                    secondFeatures = model2.get('dimensions');
                 }
             }
             if(firstPartId != this.props.firstPartId){
@@ -229,22 +229,16 @@ class SelectDimensionsTable extends Component {
         }
     }
 
-    getPoints(features){
+    getPoints(dimensions){
         let points = [];
-        if(features){
-            features.forEach(feature => {
-                let dimensions = feature.get('dimensions');
-                dimensions.forEach(dimension => {
-                    let featureName = feature.get('name');
-                    if(dimension.get('code')){
-                        featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                    }
-                    let obj = {
-                        name: featureName,
-                        id: dimension.get('id')
-                    };
-                    points.push(obj);
-                });
+        if(dimensions){
+            dimensions.forEach(dimension => {
+                let featureName = dimension.get('code');
+                let obj = {
+                    name: featureName,
+                    id: dimension.get('id')
+                };
+                points.push(obj);
             });
         }
         return points;

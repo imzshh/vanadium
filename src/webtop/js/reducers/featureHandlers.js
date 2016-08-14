@@ -5,7 +5,7 @@ import DataTable from '../utilities/DataTable'
 
 const handlers = {
     getModelDetailSuccess(state, action) {
-        return DataTable.upsert(state, action.model.features);
+        return DataTable.upsert(state, action.model.dimensions);
     }
 }
 export  default handlers;

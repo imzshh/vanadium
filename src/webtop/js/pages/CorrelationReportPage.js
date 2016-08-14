@@ -101,7 +101,7 @@ reduxUtility
             'groups',
             'lang',
             'models',
-            'features',
+            'dimensions',
             'regions',
         ],
         actionProps: [

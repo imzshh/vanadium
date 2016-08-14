@@ -27,7 +27,7 @@ class RegionManagementModal extends Component {
     }
 
     render(){
-        let {lang,features,regions,partId} = this.props;
+        let {lang,dimensions,regions,partId} = this.props;
         let {points,regionsCurrent,pointsVisible} = this.state;
         let {regionList,pointList,regionName} = this.handlerGetRegionsAndPoints(regionsCurrent);
         if(points){
@@ -141,11 +141,11 @@ class RegionManagementModal extends Component {
     }
 
     handlerGetRegionsAndPoints(regionId){
-        let {features,regions} = this.props;
+        let {dimensions,regions} = this.props;
         let regionList = [];
         let pointList = [];
         let regionName = '';
-        if (features&&regions) {
+        if (dimensions&&regions) {
             regions.forEach(region => {
                 let regionObj = {
                     id:region.get('id'),
@@ -155,22 +155,16 @@ class RegionManagementModal extends Component {
                 if(regionId == region.get('id')){
                     regionName = region.get('name');
                     let dimensionIdsOfRegion = region.get('dimensionIds');
-                    features.forEach(feature => {
-                        let dimensions = feature.get('dimensions');
-                        dimensions.forEach(dimension => {
-                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                                return;
-                            }
-                            let featureName = feature.get('name');
-                            if(dimension.get('code')){
-                                featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                            }
-                            let pointObj = {
-                                name: featureName,
-                                key: dimension.get('id')
-                            };
-                            pointList.push(pointObj);
-                        });
+                    dimensions.forEach(dimension => {
+                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                            return;
+                        }
+                        let featureName = dimension.get('code');
+                        let pointObj = {
+                            name: featureName,
+                            key: dimension.get('id')
+                        };
+                        pointList.push(pointObj);
                     });
                 }
             });

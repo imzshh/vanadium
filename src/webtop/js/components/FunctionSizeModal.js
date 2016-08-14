@@ -144,30 +144,24 @@ class FunctionSizeForm extends Component {
 
     getEquation(formula){
         let {model} = this.props;
-        let features = null;
+        let dimensions = null;
         let equation = '';
         if(model){
-            features = model.get('features');
+            dimensions = model.get('dimensions');
         }
-        if(features&&formula){
+        if(dimensions&&formula){
             equation = formula.equation;
             let parameters = formula.parameters;
             if(parameters&&parameters.length){
                 parameters.forEach(parameter => {
                     let pointId = parameter.pointId;
-                    features.forEach(feature => {
-                        let dimensions = feature.get('dimensions');
-                        dimensions.forEach(dimension => {
-                            let id = dimension.get("id");
-                            if(pointId == id && equation.indexOf(parameter.name) != -1){
-                                let featureName = feature.get("name");
-                                if (dimension.get("code")) {
-                                    featureName = feature.get("name") + "[" + dimension.get("code") + "]";
-                                }
-                                let reg = new RegExp(parameter.name, "g");
-                                equation = equation.replace(reg,featureName);
-                            }
-                        });
+                    dimensions.forEach(dimension => {
+                        let id = dimension.get("id");
+                        if(pointId == id && equation.indexOf(parameter.name) != -1){
+                            let featureName = dimension.get("code");
+                            let reg = new RegExp(parameter.name, "g");
+                            equation = equation.replace(reg,featureName);
+                        }
                     });
                 });
             }
@@ -368,8 +362,8 @@ class FunctionSizeModal extends Component {
             let {models} = nextProps;
             const model = models.getById(partId);
             if(model){
-                const features = model.get('features');
-                if (!features) {
+                const dimensions = model.get('dimensions');
+                if (!dimensions) {
                     this.props.getModelDetailRequest({modelId:partId});
                 }
             }
@@ -397,7 +391,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'regions',
-        'features',
+        'dimensions',
         'models'
     ],
     actionProps: [
