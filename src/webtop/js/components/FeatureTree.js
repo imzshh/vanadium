@@ -109,10 +109,6 @@ class FeatureTree extends Component {
         )
     }
 
-    componentWillMount(){
-
-    }
-
     componentWillReceiveProps(nextProps){
         const {model,regionId,isUrlChange,pointId} = nextProps;
         let isUpdate = model != this.props.model ||
