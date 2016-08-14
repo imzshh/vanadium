@@ -18,7 +18,7 @@ class ActivityTargetsFormControl extends Component {
     }
 
     render() {
-        let {lang,targets,features,modelId} = this.props;
+        let {lang,targets,dimensions,modelId} = this.props;
         let {pointsVisible} = this.state;
         let disabled = true;
         let level = "Part";
@@ -29,7 +29,7 @@ class ActivityTargetsFormControl extends Component {
         let columns = [{
             dataIndex: "name"
         }];
-        let points = this.handleGetPointsList(targets,features);
+        let points = this.handleGetPointsList(targets,dimensions);
         return (
             <div>
                 <Row type="flex">
@@ -57,8 +57,8 @@ class ActivityTargetsFormControl extends Component {
         let oldModelId = this.props.modelId;
         let newModelId = nextProps.modelId;
         if(oldModelId != newModelId){
-            let {features} =nextProps;
-            if(!features){
+            let {dimensions} =nextProps;
+            if(!dimensions){
                 this.props.getModelDetailRequest({modelId:newModelId});
             }
         }
@@ -68,27 +68,21 @@ class ActivityTargetsFormControl extends Component {
         }
     }
 
-    handleGetPointsList(targets,features){
+    handleGetPointsList(targets,dimensions){
         let dataSource = [];
-        if(targets&&features){
+        if(targets&&dimensions){
             targets.forEach(item => {
                 if(item.type == "Point"){
-                    features.forEach(feature => {
-                        let dimensions = feature.get('dimensions');
-                        dimensions.forEach(dimension => {
-                            let id = dimension.get('id');
-                            if(item.id == id){
-                                let featureName = feature.get('name');
-                                if (dimension.get('code')) {
-                                    featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                                }
-                                let obj = {
-                                    name: featureName,
-                                    key: dimension.get('id')
-                                };
-                                dataSource.push(obj);
-                            }
-                        });
+                    dimensions.forEach(dimension => {
+                        let id = dimension.get('id');
+                        if(item.id == id){
+                            let featureName = dimension.get('code');
+                            let obj = {
+                                name: featureName,
+                                key: dimension.get('id')
+                            };
+                            dataSource.push(obj);
+                        }
                     });
                 }
             });
@@ -188,7 +182,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'models',
         'regions',
-        'features'
+        'dimensions'
     ],
     actionProps: [
         'setError',

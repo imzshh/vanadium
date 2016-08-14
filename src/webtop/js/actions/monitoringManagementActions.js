@@ -16,7 +16,7 @@ export function monitoringManagementsListRequest(options){
                 }
                 dispatch({
                     type: 'monitoringManagementsListReqSuccess',
-                    monitoringsList: body.features
+                    monitoringsList: body.dimensions
                 });
             }
         );

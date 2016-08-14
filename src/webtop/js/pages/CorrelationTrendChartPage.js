@@ -95,8 +95,8 @@ class CorrelationTrendChartPage extends Component {
         if(partId && !isNaN(parseInt(partId))){
             const model = models.getById(partId);
             if(model){
-                const features = model.get('features');
-                if(!features){
+                const dimensions = model.get('dimensions');
+                if(!dimensions){
                     this.props.getModelDetailRequest({modelId:partId});
                 }
             }
@@ -190,7 +190,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'regions',
-        'features',
+        'dimensions',
         'models'
     ],
     actionProps: [

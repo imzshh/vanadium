@@ -3,7 +3,6 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import ReactDOM from 'react-dom';
 import * as webtop from '../utilities/webtopUtility';
 import {Button,Row,Col,message,Modal,Table,Card,Pagination } from 'antd';
 import {listSamples,deleteSample} from '../apis/sampleManagementApi';
@@ -26,18 +25,18 @@ class SampleManagementPage extends Component {
             pageNum:1,
             pageSize:50,
             totalCount:0,
-            sampleList:[],
-            tableHeight: null
+            sampleList:null
         }
     }
 
     render(){
         let {lang} = this.props;
-        let {sampleList,pageSize,totalCount,sampleFormData,tableHeight} = this.state;
+        let {sampleList,pageSize,totalCount,sampleFormData} = this.state;
         const pagination = {
             pageSize: pageSize,
             total: totalCount
         };
+        const tableHeight = 'calc(100vh - 250px)';
         return (
             <div>
                 <div className='v-left-form'>
@@ -48,7 +47,7 @@ class SampleManagementPage extends Component {
                         </div>
                     </div>
                 </div>
-                <div className='v-right-chart' ref='tableContent'>
+                <div className='v-right-chart'>
                     <SamplesTable sampleList={sampleList} pagination={pagination} onSelectRowKey={this.handleSelectSample.bind(this)}
                                   height={tableHeight} onPageChange={this.handleChangePage.bind(this)} onDelete={this.handleDeleteSample.bind(this)}/>
                 </div>
@@ -67,25 +66,7 @@ class SampleManagementPage extends Component {
     }
 
     componentDidMount(){
-        let myDiv = ReactDOM.findDOMNode(this.refs.tableContent);
-        this.setState({
-            tableHeight: myDiv.offsetHeight - 100
-        });
         this.getQueryData(1,this.props);
-    }
-
-    componentWillReceiveProps(nextProps){
-        let myDiv = ReactDOM.findDOMNode(this.refs.tableContent);
-        const {tableHeight} = this.state;
-        if(myDiv){
-            window.addEventListener('resize',() => {
-                if(tableHeight != myDiv.offsetHeight){
-                    this.setState({
-                        tableHeight: myDiv.offsetHeight - 100
-                    });
-                }
-            });
-        }
     }
 
     componentWillUpdate(nextProps) {

@@ -101,8 +101,8 @@ class PointsDetailsPage extends Component {
             if(partId && !isNaN(parseInt(partId))){
                 const model = models.getById(partId);
                 if(model){
-                    const features = model.get('features');
-                    if(!features && this.getModelRequestFlag){
+                    const dimensions = model.get('dimensions');
+                    if(!dimensions && this.getModelRequestFlag){
                         this.props.getModelDetailRequest({modelId:partId});
                         this.getModelRequestFlag = false;
                     }
@@ -135,7 +135,7 @@ class PointsDetailsPage extends Component {
         const {pointId} = this.props.params;
         let url = this.getPointsUrl();
         url = url + `${array[1]}`;
-        let path = array[1];
+        let path = '';
         if(routes.length == 3){
             if(pointId && isNaN(parseInt(pointId))){
                 path = pointId;
@@ -171,7 +171,7 @@ export default reduxUtility.connectComponent({
     component: PointsDetailsPage,
     stateProps: [
         'models',
-        'features',
+        'dimensions',
         'groups',
         'regions',
         'lang'

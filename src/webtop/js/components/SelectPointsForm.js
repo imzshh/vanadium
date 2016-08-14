@@ -24,14 +24,14 @@ class SelectPointsForm extends Component {
     render() {
         let {lang,pointsVisible} = this.props;
         let {featureValue,selectedRows,regionId} = this.state;
-        let dataSource = [],pageSize = 15,features = [],regions = [];
+        let dataSource = [],pageSize = 15,dimensions = [],regions = [];
         let model = this.getModel(this.props);
         if(model){
-            features = model.get('features');
+            dimensions = model.get('dimensions');
             regions = model.get('regions');
         }
-        if(features){
-            dataSource = this.handlerGetPoint(features,regions,regionId);
+        if(dimensions){
+            dataSource = this.handlerGetPoint(dimensions,regions,regionId);
         }
         if(featureValue){
             let data = [];
@@ -90,8 +90,8 @@ class SelectPointsForm extends Component {
         if(partId && !isNaN(parseInt(partId))){
             const model = models.getById(partId);
             if(model){
-                const features = model.get('features');
-                if (!features) {
+                const dimensions = model.get('dimensions');
+                if (!dimensions) {
                     this.props.getModelDetailRequest({modelId:partId});
                 }
             }
@@ -126,47 +126,35 @@ class SelectPointsForm extends Component {
         });
     }
 
-    handlerGetPoint(features,regions,regionId){
+    handlerGetPoint(dimensions,regions,regionId){
         let dataSource = [];
         if(regionId){
             if (regions) {
                 regions.forEach(region => {
                     if(regionId == region.get('id')){
                         let dimensionIdsOfRegion = region.get('dimensionIds');
-                        features.forEach(feature => {
-                            let dimensions = feature.get('dimensions');
-                            dimensions.forEach(dimension => {
-                                if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                                    return;
-                                }
-                                let featureName = feature.get('name');
-                                if(dimension.get('code')){
-                                    featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                                }
-                                let obj = {
-                                    name: featureName,
-                                    key: dimension.get('id')
-                                };
-                                dataSource.push(obj);
-                            });
+                        dimensions.forEach(dimension => {
+                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                                return;
+                            }
+                            let featureName = dimension.get('code');
+                            let obj = {
+                                name: featureName,
+                                key: dimension.get('id')
+                            };
+                            dataSource.push(obj);
                         });
                     }
                 });
             }
         }else{
-            features.forEach(feature => {
-                let dimensions = feature.get('dimensions');
-                dimensions.forEach(dimension => {
-                    let featureName = feature.get('name');
-                    if(dimension.get('code')){
-                        featureName = feature.get('name') + '[' + dimension.get('code') + ']';
-                    }
-                    let obj = {
-                        name: featureName,
-                        key: dimension.get('id')
-                    };
-                    dataSource.push(obj);
-                });
+            dimensions.forEach(dimension => {
+                let featureName = dimension.get('code');
+                let obj = {
+                    name: featureName,
+                    key: dimension.get('id')
+                };
+                dataSource.push(obj);
             });
         }
         return dataSource;
@@ -204,7 +192,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'features',
+        'dimensions',
         'models',
         'groups',
         'regions'

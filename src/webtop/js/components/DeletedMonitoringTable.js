@@ -11,8 +11,8 @@ const confirm = Modal.confirm;
 class DeletedMonitoringTable extends Component {
 
     render(){
-        let {lang,features} = this.props;
-        if(!features){
+        let {lang,dimensions} = this.props;
+        if(!dimensions){
             return (
                 <div className='v-init-loading'>
                     {lang.pleaseWaitLoadingData} <Spin />
@@ -40,7 +40,7 @@ class DeletedMonitoringTable extends Component {
             height: 300,
             overflow:'auto'
         };
-        let dataSource = this.handleFormatFeatures(features);
+        let dataSource = this.handleFormatFeatures(dimensions);
 
         return(
             <Modal title={lang.deletedMonitoring} visible={this.props.DeletedMonitoringVisible}
@@ -71,28 +71,22 @@ class DeletedMonitoringTable extends Component {
         return false;
     }
 
-    handleFormatFeatures(features){
+    handleFormatFeatures(dimensions){
         let dataSource = [];
-        if(features){
-            features.forEach(feature => {
-                let dimensions = feature.dimensions;
-                dimensions.forEach(dimension => {
-                    let obj ={};
-                    let delDate = dimension.deletedAt;
-                    if(delDate){
-                        let date = delDate.split('T');
-                        let time = date[1].split('.');
-                        delDate = date[0] + ' ' + time[0];
-                    }
-                    obj.name = feature.name;
-                    if(dimension.name){
-                        obj.name = feature.name + '[' + dimension.name + ']';
-                    }
-                    obj.key = dimension.id;
-                    obj.description = dimension.description;
-                    obj.deletedAt = delDate;
-                    dataSource.push(obj);
-                });
+        if(dimensions){
+            dimensions.forEach(dimension => {
+                let obj ={};
+                let delDate = dimension.deletedAt;
+                if(delDate){
+                    let date = delDate.split('T');
+                    let time = date[1].split('.');
+                    delDate = date[0] + ' ' + time[0];
+                }
+                obj.name = dimension.name;
+                obj.key = dimension.id;
+                obj.description = dimension.description;
+                obj.deletedAt = delDate;
+                dataSource.push(obj);
             });
         }
         return dataSource;

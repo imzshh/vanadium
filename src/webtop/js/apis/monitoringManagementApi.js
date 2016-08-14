@@ -12,13 +12,13 @@ export function listMonitorings(options) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    features: []
+                    dimensions: []
                 }
             });
         });
     }
     var requestOptions = {
-        endPoint: `/features`,
+        endPoint: `/dcas/dimensions`,
         body:options
     };
     return apiUtility.get(requestOptions);
@@ -29,13 +29,13 @@ export function editMonitoring(options) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    feature: []
+                    dimension: []
                 }
             });
         });
     }
     var requestOptions = {
-        endPoint: `/features/${options.featureId}`,
+        endPoint: `/dcas/dimensions/${options.featureId}`,
         body:options
     };
     return apiUtility.post(requestOptions);
@@ -46,13 +46,13 @@ export function addMonitoring(options) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    feature : []
+                    dimension : []
                 }
             });
         });
     }
     var requestOptions = {
-        endPoint: `/features`,
+        endPoint: `/dcas/dimensions`,
         body:options
     };
     return apiUtility.post(requestOptions);
@@ -67,7 +67,7 @@ export function deleteMonitoring(featureId) {
         });
     }
     var requestOptions = {
-        endPoint: `/features/${featureId}`
+        endPoint: `/dcas/dimensions/${featureId}`
     };
     return apiUtility.del(requestOptions);
 }

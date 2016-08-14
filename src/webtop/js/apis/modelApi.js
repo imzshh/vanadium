@@ -25,13 +25,13 @@ export function listDeletedFeatures(modelId) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    features: []
+                    dimensions: []
                 }
             });
         });
     }
     var requestOptions = {
-        endPoint: `/models/${modelId}/features/deleted`
+        endPoint: `/dcas/models/${modelId}/dimensions/delete`
     };
     return apiUtility.get(requestOptions);
 }
@@ -45,7 +45,7 @@ export function recoverFeature(featureId) {
         });
     }
     var requestOptions = {
-        endPoint: `/features/deleted/${featureId}`
+        endPoint: `/dcas/dimensions/deleted/${featureId}`
     };
     return apiUtility.del(requestOptions);
 }

@@ -104,7 +104,7 @@ class ProductQualityTable extends Component {
             let reject = 0,spec = 0;
             let {tolerances,statistic} = dimension;
             let dataSourceItem = {
-                key: dimension.id,
+                key: dimension.id + '_' + index,
                 fullName: dimension.fullName,
                 description: '',
                 maximal: parseFloat(statistic.maximal).toFixed(2),
@@ -135,7 +135,7 @@ class ProductQualityTable extends Component {
                     let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
                     let columnsItem = {
                         title: cycle.code + ' / ' + date,
-                        dataIndex: 'deviation_' + cycle.code,
+                        dataIndex: `deviation_${cycle.id}`,
                         render: (text,record,index) => {
                             let spanStyle = {
                                 display: 'inline-block',
@@ -165,7 +165,7 @@ class ProductQualityTable extends Component {
                 }
                 metrics.forEach(metric => {
                     if(cycle.id == metric.cycleId && metric.dimensionId == dimension.id){
-                        dataSourceItem['deviation_' + cycle.code] = metric.deviation;
+                        dataSourceItem[`deviation_${cycle.id}`] = metric.deviation;
                         if(metric.deviation){
                             let deviationValue = Math.abs(parseFloat(metric.deviation));
                             if(deviationValue > us){

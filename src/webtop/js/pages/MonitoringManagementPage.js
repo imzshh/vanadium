@@ -44,10 +44,10 @@ class MonitoringManagementPage extends Component {
             rId = partId;
         }
         let model = this.getModel(this.props);
-        let features = [];
+        let dimensions = [];
         let regions = [];
         if(model){
-            features = model.get('features');
+            dimensions = model.get('dimensions');
             regions = model.get('regions');
         }
         return (
@@ -65,13 +65,13 @@ class MonitoringManagementPage extends Component {
                         <Input type="text" placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)}/>
                     </div>
                     <FunctionSizeModal partId={pId} functionSizeVisible={functionSizeVisible} feature={feature} onDisplay={this.handleDisplayFeatureModal.bind(this)}/>
-                    <RegionManagementModal partId={pId} regionVisible={regionVisible} features={features} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
-                    <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} features={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
+                    <RegionManagementModal partId={pId} regionVisible={regionVisible} dimensions={dimensions} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
+                    <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
                     <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onDisplay={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
                 </div>
                 <div className='v-padding-left-right-ten'>
                     <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId}
-                                               features={features} regions={regions}/>
+                                               dimensions={dimensions} regions={regions}/>
                 </div>
             </div>
         )
@@ -81,8 +81,8 @@ class MonitoringManagementPage extends Component {
         const {partId} = this.props.params;
         const model = this.getModel(this.props);
         if(model){
-            const features = model.get('features');
-            if (!features) {
+            const dimensions = model.get('dimensions');
+            if (!dimensions) {
                 this.props.getModelDetailRequest({modelId:partId});
             }
         }
@@ -95,8 +95,8 @@ class MonitoringManagementPage extends Component {
             const {partId} = nextProps.params;
             const model = this.getModel(nextProps);
             if(model){
-                const features = model.get('features');
-                if (!features) {
+                const dimensions = model.get('dimensions');
+                if (!dimensions) {
                     nextProps.getModelDetailRequest({modelId:partId});
                 }
             }
@@ -194,7 +194,7 @@ class MonitoringManagementPage extends Component {
         if(partId && !isNaN(parseInt(partId))){
             listDeletedFeatures(partId).then(({response,body}) => {
                 this.setState({
-                    deletedFeatures:body.features,
+                    deletedFeatures:body.dimensions,
                     DeletedMonitoringVisible:true
                 });
             }).catch(err => {
@@ -245,7 +245,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'regions',
-        'features',
+        'dimensions',
         'models'
     ],
     actionProps: [
