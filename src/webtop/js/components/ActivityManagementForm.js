@@ -60,12 +60,16 @@ class ActivityManagementForm extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        let oldModelId = this.props.partId;
-        let newModelId = nextProps.partId;
+        const oldModelId = this.props.partId;
+        const newModelId = nextProps.partId;
         if(oldModelId != newModelId){
-            let {dimensions} =nextProps;
-            if(!dimensions){
-                this.props.getModelDetailRequest({modelId:newModelId});
+            const {models} = nextProps;
+            const model = models.getById(newModelId);
+            if(model){
+                const dimensions = model.get('dimensions');
+                if (!dimensions) {
+                    this.props.getModelDetailRequest({modelId:newModelId});
+                }
             }
         }
     }

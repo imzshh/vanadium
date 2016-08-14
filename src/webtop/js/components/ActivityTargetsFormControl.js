@@ -57,9 +57,13 @@ class ActivityTargetsFormControl extends Component {
         let oldModelId = this.props.modelId;
         let newModelId = nextProps.modelId;
         if(oldModelId != newModelId){
-            let {dimensions} =nextProps;
-            if(!dimensions){
-                this.props.getModelDetailRequest({modelId:newModelId});
+            const {models} = nextProps;
+            const model = models.getById(newModelId);
+            if(model){
+                const dimensions = model.get('dimensions');
+                if (!dimensions) {
+                    this.props.getModelDetailRequest({modelId:newModelId});
+                }
             }
         }
 
