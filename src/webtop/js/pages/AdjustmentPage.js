@@ -21,18 +21,17 @@ class AdjustmentPage extends Component {
             modalVisible: false,
             formModalType: 'add',
             modalData: null,
-            tableHeight: null,
             AdjustmentFormModal: create()(AdjustmentFormModal)
         }
     }
 
     render(){
         const {lang} = this.props;
-        const {dataSource,modalVisible,formModalType,modalData,AdjustmentFormModal,tableHeight} = this.state;
-        let height = 300;
-        if(tableHeight){
-            height = tableHeight;
-        }
+        const {dataSource,modalVisible,formModalType,modalData,AdjustmentFormModal} = this.state;
+        const tableStyle = {
+            minHeight: 300,
+            height: 'calc(100vh - 240px)'
+        };
         if(!dataSource){
             return (
                 <div className='v-init-loading'>
@@ -94,7 +93,7 @@ class AdjustmentPage extends Component {
                 <div className='v-fixture-content-right' ref="tableContent">
                     <div className="v-fixture-table">
                         <div style={{width: 1140}}>
-                            <Table bodyStyle={{height: height}} columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
+                            <Table bodyStyle={tableStyle} columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
                                    rowClassName={this.settingRowStyle.bind(this)} scroll={{x:200,y:200}}></Table>
                         </div>
                     </div>
@@ -108,26 +107,6 @@ class AdjustmentPage extends Component {
     componentDidMount(){
         const {fixtureId} = this.props.params;
         this.getAdjustmentDetailsOfFixture(fixtureId);
-        let myDiv = ReactDOM.findDOMNode(this.refs.tableContent);
-        this.setState({
-            tableHeight: myDiv.offsetHeight - 60
-        });
-    }
-
-    componentWillReceiveProps(nextProps) {
-        let myDiv = ReactDOM.findDOMNode(this.refs.tableContent);
-        const {tableHeight} = this.state;
-        if(myDiv){
-            let countFlag = 1;
-            window.addEventListener('resize', () => {
-                if(tableHeight != myDiv.offsetHeight && countFlag == 1){
-                    this.setState({
-                        tableHeight: myDiv.offsetHeight - 60
-                    });
-                    countFlag++;
-                }
-            });
-        }
     }
 
     handleShowAddAdjustmentModal(){

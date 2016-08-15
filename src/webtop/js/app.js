@@ -39,6 +39,7 @@ import DataExportingPage from './pages/DataExportingPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
+import FixturesIndexPage from './pages/FixturesIndexPage';
 import FixturesPage from './pages/FixturesPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
@@ -131,7 +132,8 @@ class Root extends Component {
                         <Route path='stations' component={StationsIndexPage}/>
                         <Route path='stations/:stationId' component={StationsPage}>
                             <Route path="stationFixturesReport(/:stationReportId)" component={StationFixturesReportPage}/>
-                            <Route path="fixtures(/:fixtureId)" component={FixturesPage}>
+                            <Route path="fixtures" component={FixturesIndexPage}/>
+                            <Route path="fixtures/:fixtureId" component={FixturesPage}>
                                 <Route path="calibrations" component={CalibrationPage}/>
                                 <Route path="adjustments" component={AdjustmentPage}/>
                                 <Route path="relatedDimensions" component={RelatedDimensionPage}/>
