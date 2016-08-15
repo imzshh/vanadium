@@ -29,8 +29,9 @@ class ControlChart extends Component {
                 bottomTitle = lang.movingRangeControlChart;
                 }
         }
-        let heightDiv = {
-            height: 300
+        const heightDiv = {
+            height: 'calc((100vh - 310px)/2)',
+            minHeight: 300
         };
         const topHtml = <a>{lang.export}</a>;
         const bottomHtml = <a>{lang.export}</a>;

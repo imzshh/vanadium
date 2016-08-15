@@ -16,7 +16,11 @@ class HistogramChart extends Component {
                 </div>
             )
         }
-        return <div ref="container" style={{height:400}}></div>
+        const heightDiv = {
+            height: 'calc(100vh - 240px)',
+            minHeight: 300
+        };
+        return <div ref="container" style={heightDiv}></div>
     }
 
     shouldComponentUpdate(nextProps, nextState) {
