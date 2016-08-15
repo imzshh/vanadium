@@ -112,7 +112,6 @@ class FeatureTree extends Component {
     componentWillReceiveProps(nextProps){
         const {model,regionId,isUrlChange,pointId} = nextProps;
         let isUpdate = model != this.props.model ||
-                    pointId != this.props.pointId ||
                     regionId != this.props.regionId;
         if(isUpdate){
             let regions = [],dimensions = [];
@@ -120,13 +119,13 @@ class FeatureTree extends Component {
                 regions = model.get('regions');
                 dimensions = model.get('dimensions');
             }
-            if(isUrlChange || !pointId || isNaN(parseInt(pointId))){
+            if(isUrlChange){
                 const pointIdKeys = this.getFirstPointId(regions,dimensions,regionId);
                 if(pointIdKeys && pointIdKeys.length){
                     this.props.onCurrentNodeChanged(pointIdKeys);
                 }
             }else{
-                if(pointId && !isNaN(parseInt(pointId))){
+                if(pointId){
                     let key = 'dimension_' + pointId;
                     this.props.onCurrentNodeChanged([key]);
                 }

@@ -69,11 +69,11 @@ class FixturesPage extends Component {
         const {shopId,stationId,fixtureId} = this.props.params;
         const {routes} = this.props;
         let url = `/shops/${shopId}/stations/`;
-        if(stationId && !isNaN(parseInt(stationId))){
-            url = `/shops/${shopId}/stations/${stationId}/fixtures/`;
-        }
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
-            url = `/shops/${shopId}/stations/${stationId}/fixtures/${fixtureId}/`;
+        if(stationId){
+            url = url + `${stationId}/fixtures/`;
+            if(fixtureId){
+                url = url +  `${fixtureId}/`;
+            }
         }
         return url;
     }

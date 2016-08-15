@@ -88,7 +88,7 @@ class MonitoringManagementPage extends Component {
         }
     }
 
-    componentWillUpdate(nextProps){
+    componentWillReceiveProps(nextProps){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
@@ -105,7 +105,7 @@ class MonitoringManagementPage extends Component {
 
     getModel(props) {
         const {partId} = props.params;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             const {models} = props;
             const model = models.getById(partId);
             return model;
@@ -139,7 +139,7 @@ class MonitoringManagementPage extends Component {
                         message.success(lang.deletedSuccessfully);
                     }).then(() => {
                         const {partId} = this.props.params;
-                        if(partId && !isNaN(parseInt(partId))){
+                        if(partId){
                             this.props.getModelDetailRequest({modelId:partId});
                         }
                     }).catch(err => {
@@ -191,7 +191,7 @@ class MonitoringManagementPage extends Component {
 
     handleDeletedMonitoringClick(){
         let {partId} = this.props.params;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             listDeletedFeatures(partId).then(({response,body}) => {
                 this.setState({
                     deletedFeatures:body.dimensions,

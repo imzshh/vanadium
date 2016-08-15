@@ -67,16 +67,14 @@ class PartPage extends Component {
         const {routes} = this.props;
         if(routes){
             let url = `/shops/${shopId}/parts`;
-            if(partId && !isNaN(parseInt(partId))){
+            if(partId){
                 url = url + `/${partId}`;
-                if(regionId && !isNaN(parseInt(regionId))){
+                if(regionId){
                     url = url + `/regions/${regionId}`;
                 }
             }
             if(routes.length == 2){
-                if(partId && isNaN(parseInt(partId))){
-                    url = url + `/${partId}`;
-                }
+                url = url + `/pointChart`;
             }else if(routes.length == 3){
                 let threeRoutePath = routes[2].path;
                 if(threeRoutePath.indexOf('points') != -1){
@@ -130,45 +128,19 @@ class PartPage extends Component {
                 const region = regions.getById(nodes[1]);
                 const modelId = region.get('modelId');
                 if(modelId){
-                    this.changePartIdAndRegionIdInLocationUrl(modelId,nodes[1]);
+                    this.changeRegionIdInLocationUrl(modelId,nodes[1]);
                 }
             }
         }
-    }
-
-    changePartIdAndRegionIdInLocationUrl(newPartId,regionId){
-        let {shopId,partId} = this.props.params;
-        let {routes} = this.props;
-        let url = `/shops/${shopId}/parts/${newPartId}/regions/${regionId}`;
-        if(routes){
-            if(routes.length == 2){
-                if(partId && isNaN(parseInt(partId))){
-                    url = url + '/' + partId;
-                }else{
-                    url = url + '/pointChart';
-                }
-            }else if(routes.length == 3){
-                let path = this.getThirdStageRoutes(routes[2].path);
-                url = url + '/' + path;
-            }else if(routes.length == 4){
-                let path2 = this.getThirdStageRoutes(routes[2].path);
-                url = url + '/' + path2 + '/' + routes[3].path;
-            }
-        }
-        this.context.router.push(url);
     }
 
     changePartIdInLocationUrl(id){
-        let {shopId,partId} = this.props.params;
+        let {shopId} = this.props.params;
         let {routes} = this.props;
         let url = `/shops/${shopId}/parts/${id}`;
         if(routes){
             if(routes.length == 2){
-                if(partId && isNaN(parseInt(partId))){
-                    url = url + '/' + partId;
-                }else{
-                    url = url + '/pointChart';
-                }
+                url = url + `/pointChart`;
             }else if(routes.length == 3){
                 let path = this.getThirdStageRoutes(routes[2].path);
                 url = url + '/' + path;
@@ -182,16 +154,12 @@ class PartPage extends Component {
 
     changeRegionIdInLocationUrl(newPartId,regionId){
         if(regionId){
-            let {shopId,partId} = this.props.params;
+            let {shopId} = this.props.params;
             let {routes} = this.props;
             let url = `/shops/${shopId}/parts/${newPartId}/regions/${regionId}`;
             if(routes){
                 if(routes.length == 2){
-                    if(partId && isNaN(parseInt(partId))){
-                        url = url + `/${partId}`;
-                    }else{
-                        url = url + '/pointChart';
-                    }
+                    url = url + `/pointChart`;
                 }else if(routes.length == 3){
                     let path = this.getThirdStageRoutes(routes[2].path);
                     url = url + '/' + path;
@@ -208,7 +176,7 @@ class PartPage extends Component {
         let {pointId} = this.props.params;
         if(path.indexOf('points') !== -1){
             path = 'points';
-            if(pointId && isNaN(parseInt(pointId))){
+            if(pointId){
                 path = 'points/' + pointId;
             }
         }else if(path.indexOf('pointChart') !== -1){

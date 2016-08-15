@@ -69,7 +69,7 @@ class StationsPage extends Component {
                 let threeRoutePath = routes[2].path;
                 if(threeRoutePath.indexOf('stationFixturesReport') != -1){
                     url = url + `/${stationId}/stationFixturesReport`;
-                    if(stationReportId && !isNaN(parseInt(stationReportId))){
+                    if(stationReportId){
                         url = url + `/${stationReportId}`;
                     }
                 }else if(threeRoutePath.indexOf('fixtures') != -1){
@@ -122,14 +122,10 @@ class StationsPage extends Component {
         let url = `/shops/${shopId}/stations/${id}`;
         if(routes){
             if(routes.length == 2){
-                if(stationId && isNaN(parseInt(stationId))){
-                    url = url + `/${stationId}`;
-                }else{
-                    url = url + `/stationFixturesReport`;
-                }
+                url = url + `/stationFixturesReport`;
             }else if(routes.length == 3){
                 if(routes[2].path.indexOf('fixtures') != -1){
-                    if(fixtureId && isNaN(parseInt(fixtureId))){
+                    if(fixtureId){
                         url = url + `/fixtures/${fixtureId}`;
                     }else{
                         url = url + `/fixtures/calibrations`;

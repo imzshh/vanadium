@@ -71,51 +71,34 @@ class PointsDetailsPage extends Component {
         )
     }
 
-    componentWillMount(){
-        const {routes} = this.props;
-        if(routes.length == 3){
-            const {pointId} = this.props.params;
-            const url = this.getPointsUrl();
-            const data = getNavData(url);
-            let path = data[0].url;
-            if(pointId){
-                path = url + `/${pointId}`;
-            }
-            this.context.router.push(path);
-        }
-    }
-
-    componentWillUpdate(nextProps) {
-        const {groups,params} = nextProps;
+    componentWillReceiveProps(nextProps) {
+        const {params,models} = nextProps;
         let isUpdate = params.partId != this.props.params.partId ||
             params.regionId != this.props.params.regionId;
         if(isUpdate){
              this.setState({
                  isUrlChange: true
              });
+        }
+        if(params.partId != this.props.params.partId){
             this.getModelRequestFlag = true;
         }
-        if(groups){
-            const {partId} = nextProps.params;
-            const {models} = nextProps;
-            if(partId && !isNaN(parseInt(partId))){
-                const model = models.getById(partId);
-                if(model){
-                    const dimensions = model.get('dimensions');
-                    if(!dimensions && this.getModelRequestFlag){
-                        this.props.getModelDetailRequest({modelId:partId});
-                        this.getModelRequestFlag = false;
-                    }
+        const {partId} = params;
+        if(partId){
+            const model = models.getById(partId);
+            if(model){
+                const dimensions = model.get('dimensions');
+                if(!dimensions && this.getModelRequestFlag){
+                    this.props.getModelDetailRequest({modelId:partId});
+                    this.getModelRequestFlag = false;
                 }
             }
-        }else{
-            this.props.listGroupsRequest();
         }
     }
 
     getModel(){
         const {partId} = this.props.params;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             const {models} = this.props;
             const model = models.getById(partId);
             return model;
@@ -132,20 +115,12 @@ class PointsDetailsPage extends Component {
             return;
         }
         const {routes} = this.props;
-        const {pointId} = this.props.params;
-        let url = this.getPointsUrl();
-        url = url + `${array[1]}`;
-        let path = '';
+        let url = this.getPointsUrl() + `${array[1]}`;
         if(routes.length == 3){
-            if(pointId && isNaN(parseInt(pointId))){
-                path = pointId;
-            }else{
-                path = 'tendency';
-            }
+            url = url +  '/tendency';
         }else if(routes.length == 4){
-            path = routes[3].path;
+            url = url + `/${routes[3].path}`;
         }
-        url = url + `/` + path;
         this.context.router.push(url);
     }
 
@@ -172,12 +147,9 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'models',
         'dimensions',
-        'groups',
-        'regions',
         'lang'
     ],
     actionProps: [
-        'getModelDetailRequest',
-        'listGroupsRequest'
+        'getModelDetailRequest'
     ]
 });
