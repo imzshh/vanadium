@@ -164,7 +164,7 @@ class DataExportingPage extends Component {
     getDataExportingData(nowProps){
         const {sampleFormData} = this.state;
         const {partId} = nowProps.params;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             let options = {
                 measuredAtFrom: sampleFormData.timeFrom,
                 measuredAtTo: sampleFormData.timeTo,

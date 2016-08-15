@@ -23,7 +23,7 @@ class PartPage extends Component {
         const {shopId,partId,regionId} = this.props.params;
         const {isShowPartsTree} = this.state;
         let current = '';
-        if(routes[2] || (partId && isNaN(parseInt(partId)))){
+        if(routes[2] || partId){
             current = routes[2] ? routes[2].path : partId;
         }
         let partsTreeHtml = '',pageStyle = 'v-parts-page',contentStyle = '';
@@ -79,7 +79,7 @@ class PartPage extends Component {
                 let threeRoutePath = routes[2].path;
                 if(threeRoutePath.indexOf('points') != -1){
                     url = url + `/points`;
-                    if(pointId){
+                    if(pointId ){
                         url = url + `/${pointId}`;
                     }
                 }else if(threeRoutePath.indexOf('pointChart') != -1){

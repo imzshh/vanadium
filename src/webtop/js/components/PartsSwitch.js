@@ -50,7 +50,7 @@ class PartsSwitch extends Component {
 
     componentDidUpdate(nextProps){
         const {partId} = nextProps;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             if(this.partIdNodes.length){
                 if(nextProps.onPartIdChange){
                     nextProps.onPartIdChange(this.partIdNodes[0]);

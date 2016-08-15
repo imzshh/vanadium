@@ -35,7 +35,7 @@ class FixturesPage extends Component {
         let url = this.getUrl();
         const data = getNavData(url,lang);
         let fixtureHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             fixtureHtml = <div>
                 {this.props.children}
             </div>;

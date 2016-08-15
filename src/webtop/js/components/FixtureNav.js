@@ -72,9 +72,9 @@ class FixtureNav extends Component {
         const {urlParams} = this.props;
         const {shopId,stationId} = urlParams;
         let url = '';
-        if(shopId && !isNaN(parseInt(shopId))){
+        if(shopId){
             url = `/shops/${shopId}/stations`;
-            if(stationId && !isNaN(parseInt(stationId))){
+            if(stationId){
                 url = url + `/${stationId}`;
             }
         }

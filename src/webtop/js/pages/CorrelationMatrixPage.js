@@ -134,7 +134,7 @@ class CorrelationMatrixPage extends Component {
 
     initTableData(data){
         const {partId} = this.props.params;
-        if(!data || !partId || isNaN(parseInt(partId))){
+        if(!data || !partId){
             return;
         }
         let options = {
@@ -159,7 +159,7 @@ class CorrelationMatrixPage extends Component {
 
     handleGetCorrelationMatrixData(data,dimensionIds){
         const {partId} = this.props.params;
-        if(!data || !partId || isNaN(parseInt(partId))){
+        if(!data || !partId){
             return;
         }
         let options = {

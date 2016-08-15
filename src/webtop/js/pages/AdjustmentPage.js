@@ -181,7 +181,7 @@ class AdjustmentPage extends Component {
             });
         }).then(() => {
             const {fixtureId} = this.props.params;
-            if(fixtureId && !isNaN(parseInt(fixtureId))){
+            if(fixtureId){
                 this.getAdjustmentDetailsOfFixture(fixtureId);
             }
         }).catch(err => {
@@ -216,7 +216,7 @@ class AdjustmentPage extends Component {
     handleAddAdjustment(data){
         const {lang} = this.props;
         const {fixtureId} = this.props.params;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             let options = {
                 fixtureId: fixtureId,
                 operatorName: data.operatorName,
@@ -245,7 +245,7 @@ class AdjustmentPage extends Component {
     handleEditAdjustment(data){
         const {lang} = this.props;
         const {fixtureId} = this.props.params;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             const {modalData} = this.state;
             let options = {
                 fixtureAdjustmentId: modalData.id,

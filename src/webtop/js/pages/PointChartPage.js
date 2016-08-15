@@ -203,7 +203,7 @@ class PointChartPage extends Component {
     componentDidMount(){
         const {autoTurnPage,turnPageTimeInterval,autoRefresh,refreshTimeInterval} = this.state;
         const {reportId} = this.props.params;
-        if(reportId && !isNaN(parseInt(reportId))){
+        if(reportId){
             this.getPointsChartDataRequest(reportId);
             if(autoTurnPage){
                 this.turnPageByAuto(autoTurnPage,turnPageTimeInterval);
@@ -218,7 +218,7 @@ class PointChartPage extends Component {
         const {reportId,partId} = nextProps.params;
         const {autoTurnPage,turnPageTimeInterval} = nextState;
         if(reportId != this.props.params.reportId){
-            if(reportId && !isNaN(parseInt(reportId))){
+            if(reportId){
                 this.getPointsChartDataRequest(reportId);
                 if(autoTurnPage){
                     this.turnPageByAuto(autoTurnPage,turnPageTimeInterval);
@@ -246,13 +246,13 @@ class PointChartPage extends Component {
     getUrl(){
         const {shopId,partId,regionId} = this.props.params;
         let url = '';
-        if(shopId && !isNaN(parseInt(shopId))){
+        if(shopId){
             url = `/shops/${shopId}`;
         }
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             url = `/shops/${shopId}/parts/${partId}`;
         }
-        if(regionId && !isNaN(parseInt(regionId))){
+        if(regionId){
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
         }
         return url;
@@ -439,7 +439,7 @@ class PointChartPage extends Component {
     }
 
     getPointsChartList(partId){
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             const {lang} = this.props;
             message.error(lang.noSelectedPart);
             return;
@@ -469,7 +469,7 @@ class PointChartPage extends Component {
     getPointsChartListRequest(options){
         pointApi.listPointsChart(options).then(({request,body}) => {
             const {reportId} = this.props.params;
-            if(!reportId || isNaN(parseInt(reportId))){
+            if(!reportId){
                 if((body.reports)[0]){
                     let url = this.getUrl() + `/pointChart/${(body.reports)[0].id}`;
                     this.context.router.push(url);

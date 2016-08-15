@@ -37,10 +37,10 @@ class MonitoringManagementPage extends Component {
         let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue} = this.state;
         const {partId,regionId} = this.props.params;
         let pId = '',rId = '';
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             pId = partId;
         }
-        if(regionId && !isNaN(parseInt(regionId))){
+        if(regionId){
             rId = partId;
         }
         let model = this.getModel(this.props);

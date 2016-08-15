@@ -87,7 +87,7 @@ class SelectPointsForm extends Component {
             return;
         }
         const {partId,models} = nextProps;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             const model = models.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
@@ -100,7 +100,7 @@ class SelectPointsForm extends Component {
 
     getModel(props) {
         let modelId = props.partId;
-        if(!modelId || isNaN(parseInt(modelId))){
+        if(!modelId){
             return null;
         }
         const {models} = props;

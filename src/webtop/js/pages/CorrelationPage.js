@@ -60,10 +60,10 @@ class CorrelationPage extends Component {
         const {shopId,partId,regionId} = this.props.params;
         const {routes} = this.props;
         let part_id = '',region_id = '';
-        if(!isNaN(parseInt(partId))){
+        if(partId){
             part_id = partId;
         }
-        if(!isNaN(parseInt(regionId))){
+        if(regionId){
             region_id = regionId;
         }
         let url = `/shops/${shopId}/parts/`;

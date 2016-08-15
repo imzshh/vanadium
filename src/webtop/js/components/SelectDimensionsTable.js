@@ -69,7 +69,7 @@ class SelectDimensionsTable extends Component {
     componentWillReceiveProps(nextProps){
         const {groups,firstPartId} = nextProps;
         if(groups){
-            if(firstPartId && !isNaN(parseInt(firstPartId))){
+            if(firstPartId){
                 const {models} = nextProps;
                 const model = models.getById(firstPartId);
                 if(model){

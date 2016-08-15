@@ -15,7 +15,7 @@ class WebtopApp extends Component {
             return <div>{lang.loading}</div>;
         }
         let current = '';
-        if(routes[1] || (shopId && isNaN(parseInt(shopId)))){
+        if(routes[1] || shopId){
             current = routes[1] ? routes[1].path : shopId;
         }
         return (

@@ -117,7 +117,7 @@ class MathTypeModal extends Component {
 
     componentWillReceiveProps(nextProps) {
         let modelId = nextProps.partId;
-        if(modelId && !isNaN(parseInt(modelId))){
+        if(modelId){
             let {models} = nextProps;
             const model = models.getById(modelId);
             if(model){
@@ -136,7 +136,7 @@ class MathTypeModal extends Component {
 
     getModel(props) {
         let modelId = props.partId;
-        if(!modelId || isNaN(parseInt(modelId))){
+        if(!modelId){
             return null;
         }
         let {models} = props;

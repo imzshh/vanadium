@@ -93,7 +93,7 @@ class SampleManagementPage extends Component {
     getQueryData(pageNum,nowProps){
         const {partId} = nowProps.params;
         const {sampleFormData} = this.state;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             const {lang} = this.props;
             message.error(lang.noSelectedPart);
             return;

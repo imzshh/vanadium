@@ -79,7 +79,7 @@ class ProductQualityPage extends Component {
         const {partId} = nextProps.params;
         const {models,groups} = nextProps;
         if(groups){
-            if(partId && !isNaN(parseInt(partId))){
+            if(partId){
                 const model = models.getById(partId);
                 if(model){
                     const dimensions = model.get('dimensions');
@@ -105,7 +105,7 @@ class ProductQualityPage extends Component {
 
     getModel(){
         const {partId} = this.props.params;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             const {models} = this.props;
             const model = models.getById(partId);
             return model;

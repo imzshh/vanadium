@@ -157,7 +157,7 @@ class CalibrationPage extends Component {
             });
         }).then(() => {
             const {fixtureId} = this.props.params;
-            if(fixtureId && !isNaN(parseInt(fixtureId))){
+            if(fixtureId){
                 this.getCalibrationDetailsOfFixture(fixtureId);
             }
         }).catch(err => {
@@ -192,7 +192,7 @@ class CalibrationPage extends Component {
     handleAddCalibration(data){
         const {lang} = this.props;
         const {fixtureId} = this.props.params;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             let options = {
                 fixtureId: fixtureId,
                 operatorName: data.operatorName,
@@ -216,7 +216,7 @@ class CalibrationPage extends Component {
     handleEditCalibration(data){
         const {lang} = this.props;
         const {fixtureId} = this.props.params;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             const {modalData} = this.state;
             let options = {
                 fixtureCalibrationId: modalData.id,

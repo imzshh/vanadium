@@ -358,7 +358,7 @@ class FunctionSizeModal extends Component {
             });
         }
         let partId = nextProps.partId;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             let {models} = nextProps;
             const model = models.getById(partId);
             if(model){
@@ -372,7 +372,7 @@ class FunctionSizeModal extends Component {
 
     getModel(props) {
         let modelId = props.partId;
-        if(modelId && !isNaN(parseInt(modelId))){
+        if(modelId){
             let {models} = props;
             const model = models.getById(modelId);
             return model;

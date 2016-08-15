@@ -59,7 +59,7 @@ class RelatedDimensionPage extends Component {
         const {relatedDimensionId,partId} = this.state;
         if(relatedDimensionId && partId){
             let {shopId} = this.props.params;
-            if(shopId && !isNaN(parseInt(shopId))){
+            if(shopId){
                 let url = `/shops/${shopId}/parts/${partId}/points/${relatedDimensionId}/tendency`;
                 this.context.router.push(url);
             }
@@ -128,7 +128,7 @@ class RelatedDimensionPage extends Component {
     putRelatedDimension(dimensionId){
         const {fixtureId} = this.props.params;
         const {lang} = this.props;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             relatedApi.putRelatedDimension({fixtureId,dimensionId}).then(({request,body}) => {
                 message.success(lang.addSuccessfully);
             }).then(() => {
@@ -144,7 +144,7 @@ class RelatedDimensionPage extends Component {
     deleteRelatedDimension(dimensionId){
         const {fixtureId} = this.props.params;
         const {lang} = this.props;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             relatedApi.deleteRelatedDimension({fixtureId,dimensionId}).then(({request,body}) => {
                 message.success(lang.deletedSuccessfully);
             }).then(() => {
@@ -159,7 +159,7 @@ class RelatedDimensionPage extends Component {
 
     getRelatedData(){
         const {fixtureId} = this.props.params;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             relatedApi.getRelatedData(fixtureId).then(({request,body}) => {
                 this.setState({
                     relatedData: body

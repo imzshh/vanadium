@@ -95,7 +95,7 @@ class SampleRecordingPage extends Component {
             labelCol: {span: 6},
             wrapperCol: {span: 15, offset:1}
         };
-        if(! params.partId || isNaN(parseInt(params.partId))){
+        if(!params.partId){
             return null;
         }
         const model = models.getById(params.partId);
@@ -140,7 +140,7 @@ class SampleRecordingPage extends Component {
 
     checkAndGetFeatures (props) {
         const {partId} = props.params;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             return;
         }
         const {models} = props;
@@ -157,7 +157,7 @@ class SampleRecordingPage extends Component {
     handleFormSubmit (values, callback) {
         const {partId} = this.props.params;
         const {models} = this.props;
-        if(! partId || isNaN(parseInt(partId))){
+        if(!partId){
             return;
         }
         let metrics = []

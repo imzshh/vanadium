@@ -77,7 +77,7 @@ class ActivityManagementForm extends Component {
     handleSave(values){
         let {activity} = this.props;
         let modelId = this.props.partId;
-        if(!modelId || isNaN(parseInt(modelId))){
+        if(!modelId){
             return null;
         }
         let targets = values.targets;

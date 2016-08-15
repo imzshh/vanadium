@@ -193,7 +193,7 @@ class CorrelationOrderPage extends Component {
     setRequestAgrs(nowProps) {
         const {partId} = nowProps.params;
         const {sampleFormData,topN,isPositive,greatThan,topNOrGreatThan} = this.state;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             return;
         }
         let topNum = 0,greatThanNum = 0;

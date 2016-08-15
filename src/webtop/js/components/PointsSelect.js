@@ -36,7 +36,7 @@ class PointsSelect extends Component {
 
     componentWillReceiveProps(nextProps){
         const {partId} = nextProps;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             const {models} = nextProps;
             let model = models.getById(partId);
             if(model){
@@ -50,7 +50,7 @@ class PointsSelect extends Component {
 
     getModel(nowProps){
         const {partId} = nowProps;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             const {models} = nowProps;
             let model = models.getById(partId);
             return model;
@@ -75,7 +75,7 @@ class PointsSelect extends Component {
         if(!dimensions){
             return;
         }
-        if(regionId && !isNaN(parseInt(regionId))){
+        if(regionId){
             if (regions) {
                 regions.forEach(region => {
                     if(regionId == region.get('id')){

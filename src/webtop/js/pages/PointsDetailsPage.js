@@ -8,20 +8,6 @@ import {Menu, message} from 'antd';
 
 import FeatureTree from '../components/FeatureTree'
 
-
-function getNavData(url){
-    return [{
-        id: 'tendency',
-        url: url + 'tendency'
-    },{
-        id: 'controlChart',
-        url: url + 'controlChart'
-    },{
-        id: 'histogram',
-        url:  url + 'histogram'
-    }];
-}
-
 class PointsDetailsPage extends Component {
 
     constructor(props){
@@ -38,11 +24,13 @@ class PointsDetailsPage extends Component {
         const {regionId,pointId,partId} = this.props.params;
         let selectedKey = 'tendency',current = '';
         let url = this.getPointsUrl();
-        if(pointId && !isNaN(parseInt(pointId))){
+        if(pointId){
             url = url + `${pointId}/`;
             current = pointId;
         }
-        if(routes[3]){
+        if(routes.length == 3){
+            selectedKey = '';
+        }else if(routes.length == 4){
             selectedKey = routes[3].path;
         }
         let model = this.getModel();

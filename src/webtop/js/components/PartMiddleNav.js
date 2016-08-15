@@ -71,10 +71,10 @@ class PartMiddleNav extends Component {
     getUrl(){
         const {shopId,partId,regionId} = this.props;
         let url = `/shops/${shopId}/parts/`;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             url = `/shops/${shopId}/parts/${partId}/`;
         }
-        if(regionId && !isNaN(parseInt(regionId))){
+        if(regionId){
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
         }
         return url;

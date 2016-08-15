@@ -92,7 +92,7 @@ class CorrelationTrendChartPage extends Component {
                 dimensionIds: null
             });
         }
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             const model = models.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
@@ -105,7 +105,7 @@ class CorrelationTrendChartPage extends Component {
 
     getModel(){
         const {partId} = this.props.params;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             const {models} = this.props;
             const model = models.getById(partId);
             return model;
@@ -157,9 +157,9 @@ class CorrelationTrendChartPage extends Component {
             includeMetricSet: true,
             dimensionIds: pointIds
         };
-        if(regionId && !isNaN(parseInt(regionId))){
+        if(regionId){
             options.regionId = regionId;
-        }else if(partId && !isNaN(parseInt(partId)) && !regionId){
+        }else if(partId && !regionId){
             options.modelId = partId;
         }
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {

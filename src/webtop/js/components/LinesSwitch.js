@@ -49,7 +49,7 @@ class LinesSwitch extends Component {
 
     componentDidUpdate(nextProps){
         const {stationId} = nextProps.urlParams;
-        if(!stationId || isNaN(parseInt(stationId))){
+        if(!stationId){
             if(this.stationIdNodes){
                 this.handleStationIdChangePush(this.stationIdNodes);
             }
