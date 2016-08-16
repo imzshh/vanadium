@@ -242,9 +242,9 @@ class ComparisonOfActivityModal extends Component {
             backtracking: samples,
             activityId: activity.id
         };
-        if(regionId && !isNaN(parseInt(regionId))){
+        if(regionId){
             options.regionId = regionId;
-        }else if(!regionId && partId && !isNaN(parseInt(partId))){
+        }else if(!regionId && partId){
             options.modelId = partId;
         }else{
             message.error(lang.noSelectedPart);

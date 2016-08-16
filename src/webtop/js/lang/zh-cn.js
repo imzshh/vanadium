@@ -251,6 +251,7 @@ export default {
     newPassword: '新密码',
     newFunctionSize: '新功能尺寸',
     noData: '暂无数据',
+    noFixturesData: '暂无基准数据',
     normal: '正常',
     noPointSelect:'未选择测点',
     noSelectedActivity: '未选取事件日志',

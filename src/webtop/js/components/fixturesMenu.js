@@ -17,7 +17,7 @@ class FixturesMenu extends Component {
         const {fixtures,urlParams,lang} = this.props;
         const {stationId,fixtureId} = urlParams;
         let selectedKey = '';
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             selectedKey = 'fixture_' + fixtureId;
         }
         let fixturesList = [];
@@ -68,7 +68,7 @@ class FixturesMenu extends Component {
     componentDidUpdate(nextProps){
         const {stationId,fixtureId} = nextProps.urlParams;
         let isPush = stationId != this.props.urlParams.stationId ||
-            (!fixtureId || isNaN(parseInt(fixtureId)));
+            (!fixtureId);
         if(isPush){
             if(this.fixtureIdNodes){
                 this.handleFixtureIdChangePush(this.fixtureIdNodes);
@@ -80,16 +80,10 @@ class FixturesMenu extends Component {
         const {urlParams,routes,context} = this.props;
         const {stationId,shopId,fixtureId} = urlParams;
         let url = `/shops/${shopId}/stations/${stationId}/fixtures`;
-        if(nextFixtureId && !isNaN(parseInt(nextFixtureId))){
+        if(nextFixtureId){
             url = url +  `/${nextFixtureId}`;
-        }
-        if(routes){
             if(routes.length == 3){
-                if(fixtureId && isNaN(parseInt(fixtureId))){
-                    url = url + `/${fixtureId}`;
-                }else{
-                    url = url + `/calibrations`;
-                }
+                url = url + `/calibrations`;
             }else if(routes.length == 4){
                 url = url + `/${routes[3].path}`;
             }

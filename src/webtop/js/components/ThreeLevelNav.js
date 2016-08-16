@@ -16,7 +16,7 @@ class ThreeLevelNav extends Component {
         data.forEach(item => {
             if(routes){
                 if(routes.length == 3){
-                    if(params && isNaN(parseInt(params))){
+                    if(params){
                         selectedKey = params;
                     }
                 }else if(routes.length == 4){

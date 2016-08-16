@@ -39,6 +39,7 @@ import DataExportingPage from './pages/DataExportingPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
+import FixturesIndexPage from './pages/FixturesIndexPage';
 import FixturesPage from './pages/FixturesPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
@@ -48,9 +49,11 @@ import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
+import PartIndexPage from './pages/PartIndexPage';
 import PartPage from './pages/PartPage';
 import PointChartPage from './pages/PointChartPage';
 import PointsDetailsPage from './pages/PointsDetailsPage';
+import PointsIndexPage from './pages/PointsIndexPage';
 import ProductQualityPage from './pages/ProductQualityPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
@@ -64,6 +67,7 @@ import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 import SixSigmaChartPage from './pages/SixSigmaChartPage';
 import StationFixturesReportPage from './pages/StationFixturesReportPage';
+import StationsIndexPage from './pages/StationsIndexPage';
 import StationsPage from './pages/StationsPage';
 import StatisticalSettingsPage from './pages/StatisticalSettingsPage';
 import SummaryChartsPage from './pages/SummaryChartsPage';
@@ -91,7 +95,8 @@ class Root extends Component {
                             <Route path=":reportId/edit" component={EditSummaryChartPage}/>
                         </Route>
                         <Route path="editPassword" component={EditPasswordPage}/>
-                        <Route path="parts(/:partId)(/regions/:regionId)" component={PartPage}>
+                        <Route path="parts" component={PartIndexPage}/>
+                        <Route path="parts/:partId(/regions/:regionId)" component={PartPage}>
                             <Route path="details" component={DataDetailsPage}>
                                 <Route path="activityManagement" component={ActivityManagementPage}/>
                                 <Route path="alarmEvents" component={AlarmEventsPage}/>
@@ -105,7 +110,8 @@ class Root extends Component {
                                 <Route path="qualificationRate" component={QualificationRatePage}/>
                                 <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
                             </Route>
-                            <Route path="points(/:pointId)" component={PointsDetailsPage}>
+                            <Route path="points" component={PointsIndexPage}/>
+                            <Route path="points/:pointId" component={PointsDetailsPage}>
                                 <Route path="controlChart" component={ControlChartPage}/>
                                 <Route path="histogram" component={HistogramPage}/>
                                 <Route path="tendency" component={TendencyPage}/>
@@ -123,9 +129,11 @@ class Root extends Component {
                             </Route>
                             <Route path="pointChart(/:reportId)" component={PointChartPage} />
                         </Route>
-                        <Route path='stations(/:stationId)' component={StationsPage}>
+                        <Route path='stations' component={StationsIndexPage}/>
+                        <Route path='stations/:stationId' component={StationsPage}>
                             <Route path="stationFixturesReport(/:stationReportId)" component={StationFixturesReportPage}/>
-                            <Route path="fixtures(/:fixtureId)" component={FixturesPage}>
+                            <Route path="fixtures" component={FixturesIndexPage}/>
+                            <Route path="fixtures/:fixtureId" component={FixturesPage}>
                                 <Route path="calibrations" component={CalibrationPage}/>
                                 <Route path="adjustments" component={AdjustmentPage}/>
                                 <Route path="relatedDimensions" component={RelatedDimensionPage}/>

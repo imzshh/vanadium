@@ -15,8 +15,9 @@ class TendencyMetricChart extends Component {
                 </div>
             )
         }
-        let containerStyle = {
-            height: 'calc(100vh - 337px)'
+        const containerStyle = {
+            height: 'calc(100vh - 337px)',
+            minHeight: 300
         };
         return <div ref="container" style={containerStyle}></div>
     }

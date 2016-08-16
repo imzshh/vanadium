@@ -138,7 +138,7 @@ class SixSigmaChartPage extends Component {
 
     getSixSigmasData(nowState){
         let {partId}  = this.props.params;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             return;
         }
         let {showType,statisticPeriodType,timeFrom,timeTo} = nowState;

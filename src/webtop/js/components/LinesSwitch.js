@@ -11,6 +11,7 @@ class LinesSwitch extends Component {
     constructor(props){
         super(props);
         this.stationIdNodes = null;
+        this.fixtureNodeId = null;
     }
 
     render(){
@@ -35,8 +36,8 @@ class LinesSwitch extends Component {
 
         let defaultValue = this.settingDefalutValue(nodes,stationId);
         return(
-            <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} 
-                      allowClear={false}></Cascader >
+            <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)}
+                      allowClear={false}></Cascader>
         )
     }
 
@@ -48,10 +49,13 @@ class LinesSwitch extends Component {
     }
 
     componentDidUpdate(nextProps){
+        const {onChange} = nextProps;
         const {stationId} = nextProps.urlParams;
-        if(!stationId || isNaN(parseInt(stationId))){
+        if(!stationId){
             if(this.stationIdNodes){
-                this.handleStationIdChangePush(this.stationIdNodes);
+                if(onChange){
+                    onChange(this.stationIdNodes);
+                }
             }
         }
     }
@@ -102,49 +106,16 @@ class LinesSwitch extends Component {
     }
 
     handleChange(value){
+        const {onChange} = this.props;
         if(value){
             value.forEach(item => {
                 let values = item.split('-');
                 if(values[0] == 'productStation'){
-                    this.handleStationIdChangePush(values[1]);
-                }
-            });
-        }
-    }
-
-    handleStationIdChangePush(nextStationsId){
-        const {urlParams,routes,context} = this.props;
-        const {stationId,shopId,fixtureId} = urlParams;
-        if(stationId != nextStationsId){
-            if(shopId && !isNaN(parseInt(shopId))){
-                let url = `/shops/${shopId}/stations/${nextStationsId}`;
-                if(routes){
-                    if(routes.length == 2){
-                        if(stationId && isNaN(parseInt(stationId))){
-                            url = url + `/${stationId}`;
-                        }else{
-                            url = url + `/stationFixturesReport`;
-                        }
-                    }else if(routes.length == 3){
-                        if(routes[2].path.indexOf('fixtures') != -1){
-                            if(fixtureId && isNaN(parseInt(fixtureId))){
-                                url = url + `/fixtures/${fixtureId}`;
-                            }else{
-                                url = url + `/fixtures/calibrations`;
-                            }
-                        }else if(routes[2].path.indexOf('stationFixturesReport') != -1){
-                            url = url + `/stationFixturesReport`;
-                        }else{
-                            url = url + `/${routes[2].path}`;
-                        }
-                    }else if(routes.length == 4){
-                        if(routes[2].path.indexOf('fixtures') != -1){
-                            url = url + `/fixtures/${routes[3].path}`;
-                        }
+                    if(onChange){
+                        onChange(values[1]);
                     }
                 }
-                context.router.push(url);
-            }
+            });
         }
     }
 }

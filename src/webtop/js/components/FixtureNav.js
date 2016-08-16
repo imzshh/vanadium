@@ -24,7 +24,7 @@ function getNavData(url,lang){
 class FixtureNav extends Component {
 
     render() {
-        const {lang,context,urlParams,routes,showFixtureCascader} = this.props;
+        const {lang,context,urlParams,routes,showFixtureCascader,onGetStationId} = this.props;
         let url = this.getFixtureUrl();
         let data = getNavData(url,lang);
         let current = 'stationFixturesReport';
@@ -45,7 +45,7 @@ class FixtureNav extends Component {
                     </a>
                 </div>
                 <div className='v-middle-part'>
-                    <LinesSwitch urlParams={urlParams} context={context} routes={routes}></LinesSwitch>
+                    <LinesSwitch urlParams={urlParams} context={context} routes={routes} onChange={onGetStationId}></LinesSwitch>
                 </div>
             </div>;
         }
@@ -72,9 +72,9 @@ class FixtureNav extends Component {
         const {urlParams} = this.props;
         const {shopId,stationId} = urlParams;
         let url = '';
-        if(shopId && !isNaN(parseInt(shopId))){
+        if(shopId){
             url = `/shops/${shopId}/stations`;
-            if(stationId && !isNaN(parseInt(stationId))){
+            if(stationId){
                 url = url + `/${stationId}`;
             }
         }

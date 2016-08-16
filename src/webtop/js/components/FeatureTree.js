@@ -109,31 +109,35 @@ class FeatureTree extends Component {
         )
     }
 
-    componentWillMount(){
-
+    componentDidMount(){
+       this.getDimensionIdPushUrl(this.props);
     }
 
     componentWillReceiveProps(nextProps){
         const {model,regionId,isUrlChange,pointId} = nextProps;
         let isUpdate = model != this.props.model ||
-                    pointId != this.props.pointId ||
                     regionId != this.props.regionId;
         if(isUpdate){
-            let regions = [],dimensions = [];
-            if(model){
-                regions = model.get('regions');
-                dimensions = model.get('dimensions');
+            this.getDimensionIdPushUrl(nextProps);
+        }
+    }
+
+    getDimensionIdPushUrl(nowProps){
+        const {model,regionId,isUrlChange,pointId} = nowProps;
+        let regions = [],dimensions = [];
+        if(model){
+            regions = model.get('regions');
+            dimensions = model.get('dimensions');
+        }
+        if(isUrlChange){
+            const pointIdKeys = this.getFirstPointId(regions,dimensions,regionId);
+            if(pointIdKeys && pointIdKeys.length){
+                this.props.onCurrentNodeChanged(pointIdKeys);
             }
-            if(isUrlChange || !pointId || isNaN(parseInt(pointId))){
-                const pointIdKeys = this.getFirstPointId(regions,dimensions,regionId);
-                if(pointIdKeys && pointIdKeys.length){
-                    this.props.onCurrentNodeChanged(pointIdKeys);
-                }
-            }else{
-                if(pointId && !isNaN(parseInt(pointId))){
-                    let key = 'dimension_' + pointId;
-                    this.props.onCurrentNodeChanged([key]);
-                }
+        }else{
+            if(pointId){
+                let key = 'dimension_' + pointId;
+                this.props.onCurrentNodeChanged([key]);
             }
         }
     }

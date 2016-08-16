@@ -11,7 +11,7 @@ class FixtureTree extends Component {
     render(){
         const {fixtures,shopId,stationId} = this.props;
         let selectedKey = '';
-        if(stationId && !isNaN(parseInt(stationId))){
+        if(stationId){
             selectedKey = 'productStation_' + stationId;
         }
         let nodes = [];

@@ -11,10 +11,10 @@ class RelatedPartAndDimensionTree extends Component {
     render(){
         const {groups,shopId,partId,dimensionId} = this.props;
         let selectedKey = '';
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             selectedKey = 'part_' + partId;
         }
-        if(dimensionId && !isNaN(parseInt(dimensionId))){
+        if(dimensionId){
             selectedKey = `dimension_${dimensionId}_part_${partId}`;
         }
         let nodes = [];

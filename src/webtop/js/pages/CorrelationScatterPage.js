@@ -103,9 +103,9 @@ class CorrelationScatterPage extends Component {
             includeMetricSet: true,
             dimensionIds: [firstDimensionIds,secondDimensionIds]
         };
-        if(regionId && !isNaN(parseInt(regionId))){
+        if(regionId){
             options.regionId = regionId;
-        }else if(partId && !isNaN(parseInt(partId)) && !regionId){
+        }else if(partId && !regionId){
             options.modelId = partId;
         }
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {

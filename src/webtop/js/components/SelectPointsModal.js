@@ -115,7 +115,7 @@ class SelectPointsModal extends Component {
 
     getModel() {
         let modelId = this.state.partId;
-        if(!modelId || isNaN(parseInt(modelId))){
+        if(!modelId){
             return null;
         }
         const {models} = this.props;;

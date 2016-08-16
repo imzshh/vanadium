@@ -138,7 +138,7 @@ class TendencyPage extends Component {
 
     setRequestArgs(nowProps){
         const {pointId} = nowProps.params;
-        if(pointId && !isNaN(parseInt(pointId))){
+        if(pointId){
             const {sampleFormData} = this.state;
             let options = sampleFormData;
             options.dimensionId = pointId;

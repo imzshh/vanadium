@@ -23,6 +23,8 @@ class SelectSamplesTable extends Component {
             secondVisible: false,
             samples: null
         };
+        this.firstSamplesRequestFlag = true;
+        this.secondSamplesRequestFlag = true;
     }
 
     render(){
@@ -65,17 +67,29 @@ class SelectSamplesTable extends Component {
     }
 
     componentDidMount(){
-        this.getSamplesByFirstPart(this.props);
-        this.getSamplesBySecondPart(this.props);
+        if(this.firstSamplesRequestFlag){
+            this.firstSamplesRequestFlag = false;
+            this.getSamplesByFirstPart(this.props);
+        }
+        if(this.secondSamplesRequestFlag){
+            this.secondSamplesRequestFlag = false;
+            this.getSamplesBySecondPart(this.props);
+        }
     }
 
-    componentWillUpdate(nextProps,nextState){
+    componentWillReceiveProps(nextProps){
         const {firstPartId,secondPartId} = nextProps;
         if(firstPartId != this.props.firstPartId){
-            this.getSamplesByFirstPart(nextProps);
+            if(this.firstSamplesRequestFlag){
+                this.firstSamplesRequestFlag = false;
+                this.getSamplesByFirstPart(nextProps);
+            }
         } 
         if(secondPartId != this.props.secondPartId){
-            this.getSamplesBySecondPart(nextProps);
+            if(this.secondSamplesRequestFlag){
+                this.secondSamplesRequestFlag = false;
+                this.getSamplesBySecondPart(nextProps);
+            }
         }
     }
 
@@ -136,6 +150,11 @@ class SelectSamplesTable extends Component {
                 selectedRowKeys: keysData,
                 samples: data
             });
+            const {onChange} = this.props;
+            if(onChange){
+                const cycleMappings = this.trimSampleIdsList(keysData);
+                onChange(cycleMappings);
+            }
         }
     }
 
@@ -165,6 +184,11 @@ class SelectSamplesTable extends Component {
                 selectedRowKeys: keysData,
                 samples: data
             });
+            const {onChange} = this.props;
+            if(onChange){
+                const cycleMappings = this.trimSampleIdsList(keysData);
+                onChange(cycleMappings);
+            }
         }
     }
 
@@ -182,42 +206,54 @@ class SelectSamplesTable extends Component {
 
     getSamplesByFirstPart(nowProps){
         const {firstPartId,firstSampleSetting} = nowProps;
-        const options = {
-            modelId: firstPartId,
-            measuredAtFrom: firstSampleSetting.timeFrom,
-            measuredAtTo: firstSampleSetting.timeTo,
-            codes: firstSampleSetting.codes,
-            limit: firstSampleSetting.limit
-        };
-        correlationApi.listCycles(options).then(({request,body}) => {
-            const {secondSamples} = this.state;
-            this.trimSamplesList(body.cycles,secondSamples);
-            this.setState({
-                firstSamples: body.cycles
+        if(firstPartId){
+            const options = {
+                modelId: firstPartId,
+                measuredAtFrom: firstSampleSetting.timeFrom,
+                measuredAtTo: firstSampleSetting.timeTo,
+                codes: firstSampleSetting.codes,
+                limit: firstSampleSetting.limit
+            };
+            correlationApi.listCycles(options).then(({request,body}) => {
+                const {secondSamples} = this.state;
+                this.trimSamplesList(body.cycles,secondSamples);
+                this.setState({
+                    firstSamples: body.cycles
+                });
+                this.firstSamplesRequestFlag = true;
+            }).catch(err => {
+                this.props.setError(err);
+                this.firstSamplesRequestFlag = true;
             });
-        }).catch(err => {
-            this.props.setError(err);
-        });
+        }else{
+            this.firstSamplesRequestFlag = true;
+        }
     }
 
     getSamplesBySecondPart(nowProps){
         const {secondPartId,secondSampleSetting} = nowProps;
-        const options = {
-            modelId: secondPartId,
-            measuredAtFrom: secondSampleSetting.timeFrom,
-            measuredAtTo: secondSampleSetting.timeTo,
-            codes: secondSampleSetting.codes,
-            limit: secondSampleSetting.limit
-        };
-        correlationApi.listCycles(options).then(({request,body}) => {
-            const {firstSamples} = this.state;
-            this.trimSamplesList(firstSamples,body.cycles);
-            this.setState({
-                secondSamples: body.cycles
+        if(secondPartId){
+            const options = {
+                modelId: secondPartId,
+                measuredAtFrom: secondSampleSetting.timeFrom,
+                measuredAtTo: secondSampleSetting.timeTo,
+                codes: secondSampleSetting.codes,
+                limit: secondSampleSetting.limit
+            };
+            correlationApi.listCycles(options).then(({request,body}) => {
+                const {firstSamples} = this.state;
+                this.trimSamplesList(firstSamples,body.cycles);
+                this.setState({
+                    secondSamples: body.cycles
+                });
+                this.secondSamplesRequestFlag = true;
+            }).catch(err => {
+                this.props.setError(err);
+                this.secondSamplesRequestFlag = true;
             });
-        }).catch(err => {
-            this.props.setError(err);
-        });
+        }else{
+            this.secondSamplesRequestFlag = true;
+        }
     }
 
     trimSamplesList(firstSamples,secondSamples){

@@ -293,7 +293,7 @@ class ParetoPage extends Component {
     setRequestAgrs(nowProps,nowState) {
         const {partId} = nowProps.params;
         const {lang} = nowProps;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             message.error(lang.noSelectedPart);
             return;
         }

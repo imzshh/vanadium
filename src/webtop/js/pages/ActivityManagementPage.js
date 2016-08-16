@@ -98,8 +98,15 @@ class ActivityManagementPage extends Component {
         let oldModelId = this.props.params.partId;
         let newModelId = nextProps.params.partId;
         if(oldModelId != newModelId){
+            const {models} = nextProps;
+            const model = models.getById(newModelId);
+            if(model){
+                const dimensions = model.get('dimensions');
+                if (!dimensions) {
+                    this.props.getModelDetailRequest({modelId:newModelId});
+                }
+            }
             this.handleListActivities(newModelId);
-            this.props.getModelDetailRequest({modelId:newModelId});
         }
     }
 

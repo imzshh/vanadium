@@ -63,31 +63,27 @@ class CrossCorrelationPartsPage extends Component {
         if(metricSet1 && metricSet2){
             chartData = [metricSet1,metricSet2];
         }
-        let disabled = false,chartClassName = '',tableClassName = 'v-correlation-dimension-table v-hide-div';
-        if(showType == 'table'){
-            disabled = true;
-            chartClassName = 'v-hide-div';
-            tableClassName = 'v-correlation-dimension-table';
-        }
         const inlineStyle = {
             display:'inline-block',
             marginLeft:'10px'
         };
-        let cardTitleHtml = <div>
-                <RadioGroup value={showType} onChange={this.handleDataShowTypeChange.bind(this)}>
-                    <RadioButton key="chart" value='chart'>{lang.chart}</RadioButton>
-                    <RadioButton key="table" value='table'>{lang.table}</RadioButton>
-                </RadioGroup>
+        let cardTitleHtml = '',chartClassName = '',tableClassName = 'v-correlation-dimension-table v-hide-div';
+        if(showType == 'table'){
+            chartClassName = 'v-hide-div';
+            tableClassName = 'v-correlation-dimension-table';
+        }else{
+            cardTitleHtml = <div>
                 <div style={inlineStyle}>
-                    <RadioGroup value={chartType} onChange={this.handleChartShowTypeChange.bind(this)} disabled={disabled}>
+                    <RadioGroup value={chartType} onChange={this.handleChartShowTypeChange.bind(this)}>
                         <RadioButton key="line" value='line'>{lang.tendencyChart}</RadioButton>
                         <RadioButton key="scatter" value='scatter'>{lang.scatter}</RadioButton>
                     </RadioGroup>
                 </div>
                 <div style={inlineStyle}>
-                    <Checkbox checked={checked} onChange={this.handleShowAllSamplesData.bind(this)} disabled={disabled}>{lang.showAllSamplesData}</Checkbox>
+                    <Checkbox checked={checked} onChange={this.handleShowAllSamplesData.bind(this)}>{lang.showAllSamplesData}</Checkbox>
                 </div>
-                </div>;
+            </div>;
+        }
         const cardButtonHtml = <a>{lang.export}</a>;
 
         return (
@@ -101,7 +97,7 @@ class CrossCorrelationPartsPage extends Component {
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={compareSampleData} visible={compareSampleModalVisible}
                                              onQuery={this.getSamplesSettingCompareData.bind(this)} onDisplay={this.hideSamplesSettingCompareModalClick.bind(this)}></SamplesSettingModal>
                         <div className='v-part-select-form'>
-                            <PartsSwitch shopId={shopId} width partId={secondPartId} showItem='part'
+                            <PartsSwitch shopId={shopId} width partId={secondPartId} showItem='part' isInit={false}
                                          onPartIdChange={this.handleGetPartId.bind(this)}></PartsSwitch>
                         </div>
                     </Card>
@@ -124,18 +120,26 @@ class CrossCorrelationPartsPage extends Component {
                         <CorrelationDimensionsTable data={correlations} onChange={this.handleSelectedTableRows.bind(this)}/>
                     </div>
                     <div className="v-cross-part-correlation-chart">
-                        <Card title={cardTitleHtml} extra={cardButtonHtml}>
-                            <div className={chartClassName}>
-                                <CrossCorrelationPartsChart data={chartData} chartType={chartType} isShowEmpty={checked} animation={false}
-                                                            correlationDimensions={correlationDimensions}/>
-                            </div>
-                            <div className={tableClassName}>
-                                <label>{lang.part}1</label>
-                                <CrossCorrelationPartsTable data={metricSet1}/>
-                                <label>{lang.part}2</label>
-                                <CrossCorrelationPartsTable data={metricSet2}/>
-                            </div>
-                        </Card>
+                        <div className="v-chart-switch-radio">
+                            <RadioGroup value={showType} onChange={this.handleDataShowTypeChange.bind(this)}>
+                                <RadioButton key="chart" value='chart'>{lang.chart}</RadioButton>
+                                <RadioButton key="table" value='table'>{lang.table}</RadioButton>
+                            </RadioGroup>
+                        </div>
+                        <div className="v-data-show-div">
+                            <Card title={cardTitleHtml} extra={cardButtonHtml}>
+                                <div className={chartClassName}>
+                                    <CrossCorrelationPartsChart data={chartData} chartType={chartType} isShowEmpty={checked} animation={false}
+                                                                correlationDimensions={correlationDimensions}/>
+                                </div>
+                                <div className={tableClassName}>
+                                    <label>{lang.part}1</label>
+                                    <CrossCorrelationPartsTable data={metricSet1}/>
+                                    <label>{lang.part}2</label>
+                                    <CrossCorrelationPartsTable data={metricSet2}/>
+                                </div>
+                            </Card>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -189,10 +193,6 @@ class CrossCorrelationPartsPage extends Component {
     }
 
     handleGetPartId(partId){
-        const {secondPartId} = this.state;
-        if(partId == secondPartId){
-            return;
-        }
         this.setState({
             secondPartId: partId
         });
@@ -246,6 +246,8 @@ class CrossCorrelationPartsPage extends Component {
             dimensionMappings: dimensionMappings,
             includeMetricSet: true
         };
+        console.log(11111,cycleMappings);
+        console.log(22222,dimensionMappings);
         correlationApi.postDualModelsDimensionCorrelationsData(options).then(({request,body}) => {
             this.setState({
                 correlations: body.correlations,

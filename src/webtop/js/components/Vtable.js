@@ -118,7 +118,7 @@ class VTable extends Component {
                     content = row['' + col.dataIndex];
                 }
                 const thHtml = <td key={`key_${rowIndex}_${colIndex}`} style={tdStyle}
-                                   onDoubleClick={this.handleTdDbClick.bind(this,col,row,rowIndex)}>{content}</td>;
+                                   onDoubleClick={this.handleTdDbClick.bind(this,col,row,rowIndex)}><a>{content}</a></td>;
                 tdOptions.push(thHtml);
             });
             const bodyTr = <tr key={row.key} onClick={this.handleTBodyTrClick.bind(this,row,rowIndex)}>{tdOptions}</tr>;

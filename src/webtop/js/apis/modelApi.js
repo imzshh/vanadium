@@ -31,7 +31,7 @@ export function listDeletedFeatures(modelId) {
         });
     }
     var requestOptions = {
-        endPoint: `/dcas/models/${modelId}/dimensions/delete`
+        endPoint: `/dcas/models/${modelId}/dimensions/deleted`
     };
     return apiUtility.get(requestOptions);
 }

@@ -188,7 +188,7 @@ class CpPpPage extends Component {
 
     _handleQuery(nowProps,nowState) {
         const {partId,regionId} = nowProps.params;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             const {lang} = this.props;
             message.error(lang.noSelectedPart);
             return;

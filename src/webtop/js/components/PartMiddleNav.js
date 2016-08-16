@@ -54,7 +54,7 @@ class PartMiddleNav extends Component {
                     </a>
                 </div>
                 <div className='v-middle-part'>
-                    <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
+                    <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} isInit={true} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
                 </div>
             </div>;
         }
@@ -71,10 +71,10 @@ class PartMiddleNav extends Component {
     getUrl(){
         const {shopId,partId,regionId} = this.props;
         let url = `/shops/${shopId}/parts/`;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             url = `/shops/${shopId}/parts/${partId}/`;
         }
-        if(regionId && !isNaN(parseInt(regionId))){
+        if(regionId){
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
         }
         return url;

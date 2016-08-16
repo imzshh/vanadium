@@ -176,7 +176,7 @@ class AlarmSettingPage extends Component {
     componentWillReceiveProps(nextProps) {
         const {partId} = nextProps.params;
         const {models} = nextProps;
-        if(partId && !isNaN(parseInt(partId))){
+        if(partId){
             const model = models.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
@@ -189,7 +189,7 @@ class AlarmSettingPage extends Component {
 
     getPointName(id){
         const {partId} = this.props.params;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             return null;
         }
         const {models} = this.props;
@@ -314,7 +314,7 @@ class AlarmSettingPage extends Component {
     getAlarmRules(){
         const {lang} = this.props;
         const {partId} = this.props.params;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             message.error(lang.noSelectedPart);
             return;
         }
@@ -488,7 +488,7 @@ class AlarmSettingPage extends Component {
     handleSaveAlarmSetting(){
         const {lang} = this.props;
         const {partId} = this.props.params;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             message.error(lang.noSelectedPart);
             return;
         }

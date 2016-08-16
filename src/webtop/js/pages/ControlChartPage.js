@@ -164,7 +164,7 @@ class ControlChartPage extends Component {
     setRequestAgrs(nowProps,nowState){
         let {sampleSettings,controlChartModes,subGroupCapacity} = nowState;
         const {pointId} = nowProps.params;
-        if(pointId && !isNaN(parseInt(pointId))){
+        if(pointId){
             let options = {
                 limit: sampleSettings.limit,
                 measuredAtFrom: sampleSettings.timeFrom,

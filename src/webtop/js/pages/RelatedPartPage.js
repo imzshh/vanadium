@@ -56,7 +56,7 @@ class RelatedPartPage extends Component {
         const {relatedPartId} = this.state;
         if(relatedPartId){
             let {shopId} = this.props.params;
-            if(shopId && !isNaN(parseInt(shopId))){
+            if(shopId){
                 let url = `/shops/${shopId}/parts/${relatedPartId}/points`;
                 this.context.router.push(url);
             }
@@ -117,7 +117,7 @@ class RelatedPartPage extends Component {
     putRelatedPart(partId){
         const {fixtureId} = this.props.params;
         const {lang} = this.props;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             relatedApi.putRelatedPart({fixtureId,partId}).then(({request,body}) => {
                 message.success(lang.addSuccessfully);
             }).then(() => {
@@ -133,7 +133,7 @@ class RelatedPartPage extends Component {
     deleteRelatedPart(partId){
         const {fixtureId} = this.props.params;
         const {lang} = this.props;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             relatedApi.deleteRelatedPart({fixtureId,partId}).then(({request,body}) => {
                 message.success(lang.deletedSuccessfully);
             }).then(() => {
@@ -148,7 +148,7 @@ class RelatedPartPage extends Component {
 
     getRelatedData(){
         const {fixtureId} = this.props.params;
-        if(fixtureId && !isNaN(parseInt(fixtureId))){
+        if(fixtureId){
             relatedApi.getRelatedData(fixtureId).then(({request,body}) => {
                 this.setState({
                     relatedData: body

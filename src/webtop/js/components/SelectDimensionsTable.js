@@ -8,6 +8,8 @@ import {message,Table} from 'antd';
 import VTable from '../components/VTable';
 import SelectPointsForm from '../components/SelectPointsForm';
 
+import * as modelApi from '../apis/modelApi';
+
 class SelectDimensionsTable extends Component {
 
     constructor(props){
@@ -22,9 +24,8 @@ class SelectDimensionsTable extends Component {
             secondDimensions: null,
             dimensions: null
         };
-        this.modelsRequestFlag = true;
-        this.firstFeaturesFlag = true;
-        this.secondFeaturesFlag = true;
+        this.firstDimensionsFlag = true;
+        this.secondDimensionsFlag = true;
     }
 
     render(){
@@ -66,71 +67,68 @@ class SelectDimensionsTable extends Component {
         )
     }
 
-    componentWillReceiveProps(nextProps){
-        const {groups,firstPartId} = nextProps;
-        if(groups){
-            if(firstPartId && !isNaN(parseInt(firstPartId))){
-                const {models} = nextProps;
-                const model = models.getById(firstPartId);
-                if(model){
-                    const dimensions = model.get('dimensions');
-                    if(!dimensions && this.modelsRequestFlag){
-                        this.props.getModelDetailRequest({modelId:firstPartId});
-                        this.modelsRequestFlag = false;
-                    }
-                }
-            }
-        }else{
-            this.props.listGroupsRequest();
+    componentDidMount(){
+        if(this.firstDimensionsFlag){
+            this.firstDimensionsFlag = false;
+            this.getFirstDimensions(this.props);
+        }
+        if(this.secondDimensionsFlag){
+            this.secondDimensionsFlag = false;
+            this.getSecondDimensions(this.props);
         }
     }
 
-    componentWillUpdate(nextProps){
-        const {firstPartId,secondPartId,models} = nextProps;
-        const {firstDimensions,secondDimensions} = this.props;
-        if(models){
-            let firstFeatures = null,secondFeatures = null;
-            if(firstPartId){
-                const model1 =  models.getById(firstPartId);
-                if(model1){
-                    firstFeatures = model1.get('dimensions');
-                }
+    componentWillReceiveProps(nextProps){
+        const {firstPartId,secondPartId} = nextProps;
+        if(firstPartId != this.props.firstPartId){
+            if(this.firstDimensionsFlag){
+                this.firstDimensionsFlag = false;
+                this.getFirstDimensions(nextProps);
             }
-            if(secondPartId){
-                const model2 =  models.getById(secondPartId);
-                if(model2){
-                    secondFeatures = model2.get('dimensions');
-                }
+        }
+        if(secondPartId != this.props.secondPartId){
+            if(this.secondDimensionsFlag){
+                this.secondDimensionsFlag = false;
+                this.getSecondDimensions(nextProps);
             }
-            if(firstPartId != this.props.firstPartId){
-                this.firstFeaturesFlag = true;
-            }
-            if(secondPartId != this.props.secondPartId){
-                this.secondFeaturesFlag = true;
-            }
-            let newFirstDimensions = [],newSecondDimensions = [];
-            if(firstDimensions){
-                newFirstDimensions = [].concat(firstDimensions);
-            }
-            if(secondDimensions){
-                newSecondDimensions = [].concat(secondDimensions);
-            }
-            if(firstFeatures && this.firstFeaturesFlag){
-                newFirstDimensions = this.getPoints(firstFeatures);
-                this.trimDimensionsList(newFirstDimensions,newSecondDimensions);
+        }
+    }
+
+    getFirstDimensions(nowProps){
+        const {firstPartId} = nowProps;
+        if(firstPartId){
+            modelApi.getModelDetail({modelId: firstPartId}).then(({request,body}) => {
+                const {secondDimensions} = this.state;
+                this.trimDimensionsList(body.model.dimensions,secondDimensions);
                 this.setState({
-                    firstDimensions:firstDimensions
+                    firstDimensions: body.model.dimensions
                 });
-                this.firstFeaturesFlag = false;
-            }
-            if(secondFeatures && this.secondFeaturesFlag){
-                newSecondDimensions = this.getPoints(secondFeatures);
-                this.trimDimensionsList(newFirstDimensions,newSecondDimensions);
+                this.firstDimensionsFlag = true;
+            }).catch(err => {
+                this.props.setError(err);
+                this.firstDimensionsFlag = true;
+            });
+        }else{
+            this.firstDimensionsFlag = true;
+        }
+    }
+
+    getSecondDimensions(nowProps){
+        const {secondPartId} = nowProps;
+        if(secondPartId){
+            modelApi.getModelDetail({modelId: secondPartId}).then(({request,body}) => {
+                const {firstDimensions} = this.state;
+                this.trimDimensionsList(firstDimensions,body.model.dimensions);
                 this.setState({
-                    secondDimensions:secondDimensions
+                    secondDimensions: body.model.dimensions
                 });
-                this.secondFeaturesFlag = false;
-            }
+                this.secondDimensionsFlag = true;
+            }).catch(err => {
+                this.props.setError(err);
+                this.secondDimensionsFlag = true;
+            });
+        }else{
+            this.secondDimensionsFlag = true;
         }
     }
 
@@ -160,6 +158,11 @@ class SelectDimensionsTable extends Component {
                 selectedRowKeys: keysData,
                 dimensions: data
             });
+            const {onChange} = this.props;
+            if(onChange){
+                const dimensionMappings = this.trimDimensionIdsList(keysData);
+                onChange(dimensionMappings);
+            }
         }
     }
 
@@ -189,6 +192,11 @@ class SelectDimensionsTable extends Component {
                 selectedRowKeys: keysData,
                 dimensions: data
             });
+            const {onChange} = this.props;
+            if(onChange){
+                const dimensionMappings = this.trimDimensionIdsList(keysData);
+                onChange(dimensionMappings);
+            }
         }
     }
     
@@ -293,11 +301,11 @@ class SelectDimensionsTable extends Component {
             keys.forEach(dimension => {
                 let keys = dimension.split('_');
                 if(keys.length == 4){
-                    let dimensionIdObj = {
+                    let dimensionIdObj3 = {
                         dimensionId1: keys[1],
                         dimensionId2: keys[3]
                     };
-                    dimensionMappings.push(dimensionIdObj);
+                    dimensionMappings.push(dimensionIdObj3);
                 }
             });
         }

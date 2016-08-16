@@ -60,12 +60,16 @@ class ActivityManagementForm extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        let oldModelId = this.props.partId;
-        let newModelId = nextProps.partId;
+        const oldModelId = this.props.partId;
+        const newModelId = nextProps.partId;
         if(oldModelId != newModelId){
-            let {dimensions} =nextProps;
-            if(!dimensions){
-                this.props.getModelDetailRequest({modelId:newModelId});
+            const {models} = nextProps;
+            const model = models.getById(newModelId);
+            if(model){
+                const dimensions = model.get('dimensions');
+                if (!dimensions) {
+                    this.props.getModelDetailRequest({modelId:newModelId});
+                }
             }
         }
     }
@@ -73,7 +77,7 @@ class ActivityManagementForm extends Component {
     handleSave(values){
         let {activity} = this.props;
         let modelId = this.props.partId;
-        if(!modelId || isNaN(parseInt(modelId))){
+        if(!modelId){
             return null;
         }
         let targets = values.targets;

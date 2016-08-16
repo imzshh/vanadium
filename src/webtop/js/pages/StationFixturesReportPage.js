@@ -95,10 +95,10 @@ class StationFixturesReportPage extends Component {
     componentWillMount(){
         const {stationId,stationReportId} = this.props.params;
         if(!stationReportId){
-            if(stationId && !isNaN(parseInt(stationId))){
+            if(stationId){
                 this.getFixtureReportList(stationId);
             }
-        }else if(stationReportId && !isNaN(parseInt(stationReportId))){
+        }else if(stationReportId){
             this.getFixtureReportData(stationReportId);
         }
     }

@@ -198,7 +198,7 @@ class QualificationRatePage extends Component {
         const {partId,regionId} = nowProps.params;
         const {sampleFormData,data} = this.state;
         const {queryType} = nowState;
-        if(!partId || isNaN(parseInt(partId))){
+        if(!partId){
             message.error('请选择相关设备!');
             return;
         }
