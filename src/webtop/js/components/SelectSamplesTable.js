@@ -86,7 +86,6 @@ class SelectSamplesTable extends Component {
             }
         } 
         if(secondPartId != this.props.secondPartId){
-            console.log(9999,this.secondSamplesRequestFlag);
             if(this.secondSamplesRequestFlag){
                 this.secondSamplesRequestFlag = false;
                 this.getSamplesBySecondPart(nextProps);
@@ -153,7 +152,7 @@ class SelectSamplesTable extends Component {
             });
             const {onChange} = this.props;
             if(onChange){
-                const cycleMappings = this.trimSampleIdsList(keys);
+                const cycleMappings = this.trimSampleIdsList(keysData);
                 onChange(cycleMappings);
             }
         }
@@ -187,7 +186,7 @@ class SelectSamplesTable extends Component {
             });
             const {onChange} = this.props;
             if(onChange){
-                const cycleMappings = this.trimSampleIdsList(keys);
+                const cycleMappings = this.trimSampleIdsList(keysData);
                 onChange(cycleMappings);
             }
         }
