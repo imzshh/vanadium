@@ -11,6 +11,7 @@ class LinesSwitch extends Component {
     constructor(props){
         super(props);
         this.stationIdNodes = null;
+        this.fixtureNodeId = null;
     }
 
     render(){
@@ -35,7 +36,7 @@ class LinesSwitch extends Component {
 
         let defaultValue = this.settingDefalutValue(nodes,stationId);
         return(
-            <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} 
+            <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)}
                       allowClear={false}></Cascader>
         )
     }
@@ -48,9 +49,11 @@ class LinesSwitch extends Component {
     }
 
     componentDidUpdate(nextProps){
+        const {fixtures} = nextProps;
         const {stationId} = nextProps.urlParams;
         if(!stationId){
             if(this.stationIdNodes){
+                this.loopShops(nextProps.urlParams,fixtures);
                 this.handleStationIdChangePush(this.stationIdNodes);
             }
         }
@@ -101,11 +104,53 @@ class LinesSwitch extends Component {
         return list;
     }
 
+    loopShops(params,fixtures){
+        const {shopId,stationId} = params;
+        if (!fixtures || !fixtures.count()) {
+            return null;
+        }
+        fixtures.map(fixture => {
+            const subGroups = fixture.get('subGroups');
+            let type = fixture.get('type');
+            if(type == 'shop' && fixture.get('id') == shopId){
+                this.getFixtureIds(subGroups,stationId);
+            }
+            this.loopShops(params,subGroups);
+        });
+    };
+
+    getFixtureIds(array,stationId){
+        if(!array){
+            return [];
+        }
+        array.forEach(item => {
+            const subGroups = item.get('subGroups');
+            let type = item.get('type');
+            if(type == 'productStation' && item.get('id') != stationId){
+                return;
+            }
+            if(type == 'fixture' && !this.fixtureNodeId){
+                this.fixtureNodeId = item.get('id');
+            }
+            if(subGroups && type != 'fixture'){
+                this.getFixtureIds(subGroups,stationId);
+            }
+        });
+    }
+
     handleChange(value){
+        const {fixtures} = this.props;
+        const {shopId} = this.props.urlParams;
         if(value){
             value.forEach(item => {
                 let values = item.split('-');
                 if(values[0] == 'productStation'){
+                    this.fixtureNodeId = null;
+                    const newParams = {
+                        shopId: shopId,
+                        stationId: values[1]
+                    };
+                    this.loopShops(newParams,fixtures);
                     this.handleStationIdChangePush(values[1]);
                 }
             });
@@ -114,33 +159,33 @@ class LinesSwitch extends Component {
 
     handleStationIdChangePush(nextStationsId){
         const {urlParams,routes,context} = this.props;
-        const {stationId,shopId,fixtureId} = urlParams;
+        const {stationId,shopId} = urlParams;
         if(stationId != nextStationsId){
-            if(shopId){
-                let url = `/shops/${shopId}/stations/${nextStationsId}`;
-                if(routes){
-                    if(routes.length == 2){
-                        url = url + `/stationFixturesReport`;
-                    }else if(routes.length == 3){
-                        if(routes[2].path.indexOf('fixtures') != -1){
-                            if(fixtureId){
-                                url = url + `/fixtures/${fixtureId}`;
-                            }else{
-                                url = url + `/fixtures/calibrations`;
-                            }
-                        }else if(routes[2].path.indexOf('stationFixturesReport') != -1){
-                            url = url + `/stationFixturesReport`;
-                        }else{
-                            url = url + `/${routes[2].path}`;
-                        }
-                    }else if(routes.length == 4){
-                        if(routes[2].path.indexOf('fixtures') != -1){
-                            url = url + `/fixtures/${routes[3].path}`;
-                        }
+            let url = `/shops/${shopId}/stations/${nextStationsId}`;
+            if(routes.length == 2){
+                url = url + `/stationFixturesReport`;
+            }else if(routes.length == 3){
+                if(routes[2].path.indexOf('fixtures') != -1){
+                    if(this.fixtureNodeId){
+                        url = url + `/fixtures/${this.fixtureNodeId}`;
+                    }else{
+                        url = url + `/fixtures`;
+                    }
+                }else if(routes[2].path.indexOf('stationFixturesReport') != -1){
+                    url = url + `/stationFixturesReport`;
+                }else{
+                    url = url + `/${routes[2].path}`;
+                }
+            }else if(routes.length == 4){
+                if(routes[2].path.indexOf('fixtures') != -1){
+                    if(this.fixtureNodeId){
+                        url = url + `/fixtures/${this.fixtureNodeId}/${routes[3].path}`;
+                    }else{
+                        url = url + `/fixtures`;
                     }
                 }
-                context.router.push(url);
             }
+            context.router.push(url);
         }
     }
 }

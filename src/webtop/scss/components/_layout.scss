@@ -271,3 +271,14 @@
     background-color: rgba(0, 0, 0, 0.1);
   }
 }
+
+.v-no-fixture-prompt {
+  position: absolute;
+  top: 150px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  vertical-align: middle;
+  text-align: center;
+  color: #858585;
+}

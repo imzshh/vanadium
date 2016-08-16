@@ -13,9 +13,10 @@ class FixturesIndexPage extends Component {
     }
 
     render(){
+        const {lang} = this.props;
         return(
-            <div>
-
+            <div className="v-no-fixture-prompt">
+                {lang.noFixturesData}
             </div>
         )
     }
@@ -27,7 +28,7 @@ class FixturesIndexPage extends Component {
             this.fixturesRequestFlag = false;
         }else{
             const {shopId,stationId} = this.props.params;
-            this.loop(fixtures,shopId);
+            this.loop(this.props,fixtures);
             if(this.fixtureNodeId){
                 const url = `/shops/${shopId}/stations/${stationId}/fixtures/${this.fixtureNodeId}`;
                 this.context.router.push(url);
@@ -42,7 +43,7 @@ class FixturesIndexPage extends Component {
             this.fixturesRequestFlag = false;
         }else{
             const {shopId,stationId} = nextProps.params;
-            this.loop(fixtures,shopId);
+            this.loop(nextProps,fixtures);
             if(this.fixtureNodeId){
                 const url = `/shops/${shopId}/stations/${stationId}/fixtures/${this.fixtureNodeId}`;
                 this.context.router.push(url);
@@ -50,7 +51,8 @@ class FixturesIndexPage extends Component {
         }
     }
 
-    loop(fixtures,shopId){
+    loop(nowProps,fixtures){
+        const {shopId,stationId} = nowProps.params;
         if (!fixtures || !fixtures.count()) {
             return null;
         }
@@ -58,24 +60,27 @@ class FixturesIndexPage extends Component {
             const subGroups = fixture.get('subGroups');
             let type = fixture.get('type');
             if(type == 'shop' && fixture.get('id') == shopId){
-                this.getShopsChildrens(subGroups);
+                this.getShopsChildrens(subGroups,stationId);
             }
-            this.loop(subGroups,shopId);
+            this.loop(nowProps,subGroups);
         });
     };
 
-    getShopsChildrens(array){
+    getShopsChildrens(array,stationId){
         if(!array){
             return [];
         }
         array.forEach(item => {
             const subGroups = item.get('subGroups');
             let type = item.get('type');
+            if(type == 'productStation' && item.get('id') != stationId){
+                return;
+            }
             if(type == 'fixture' && !this.fixtureNodeId){
                 this.fixtureNodeId = item.get('id');
             }
             if(subGroups && type != 'fixture'){
-                this.getShopsChildrens(subGroups);
+                this.getShopsChildrens(subGroups,stationId);
             }
         });
     }

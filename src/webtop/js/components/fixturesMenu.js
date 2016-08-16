@@ -82,14 +82,8 @@ class FixturesMenu extends Component {
         let url = `/shops/${shopId}/stations/${stationId}/fixtures`;
         if(nextFixtureId){
             url = url +  `/${nextFixtureId}`;
-        }
-        if(routes){
             if(routes.length == 3){
-                if(fixtureId){
-                    url = url + `/${fixtureId}`;
-                }else{
-                    url = url + `/calibrations`;
-                }
+                url = url + `/calibrations`;
             }else if(routes.length == 4){
                 url = url + `/${routes[3].path}`;
             }
