@@ -73,11 +73,26 @@ class ProductQualityPage extends Component {
                 data: data
             });
         }
+        this.requestModelDetail(this.props);
     }
 
     componentWillReceiveProps(nextProps) {
-        const {partId} = nextProps.params;
-        const {models,groups} = nextProps;
+        this.requestModelDetail(nextProps);
+    }
+
+    componentWillUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId;
+        if(isUpdate){
+            this.setState({
+                dimensionIds: []
+            });
+        }
+    }
+
+    requestModelDetail(nowProps){
+        const {partId} = nowProps.params;
+        const {models,groups} = nowProps;
         if(groups){
             if(partId){
                 const model = models.getById(partId);
@@ -90,16 +105,6 @@ class ProductQualityPage extends Component {
             }
         }else{
             this.props.listGroupsRequest();
-        }
-    }
-
-    componentWillUpdate(nextProps,nextState){
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId;
-        if(isUpdate){
-            this.setState({
-                dimensionIds: []
-            });
         }
     }
 
