@@ -9,6 +9,11 @@ import TopNav from '../components/TopNav';
 
 class LaunchpadPage extends Component {
 
+    constructor(props){
+        super(props);
+        this.firstShopId = null;
+    }
+
     render(){
         const {groups} = this.props;
         let newList = [],code = {};
@@ -41,7 +46,18 @@ class LaunchpadPage extends Component {
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, error} = newProps;
+        const {appState, error,groups} = newProps;
+
+        if(groups.count()){
+            let newList = [];
+            let code = {};
+            this.getShopList(groups,newList,code);
+            if(this.firstShopId && newList.length == 1){
+                const url = `/shops/${this.firstShopId}/parts`;
+                this.context.router.push(url);
+            }
+        }
+
         if (!appState.appLoaded) {
             return;
         }
@@ -57,16 +73,7 @@ class LaunchpadPage extends Component {
             message.error(error.message);
             this._lastError = error;
         }
-    }
 
-    componentDidUpdate(nextProps){
-       const {groups} = nextProps;
-       let newList = [];
-       let code = {};
-       this.getShopList(groups,newList,code);
-       if(newList && newList.length == 1){
-           this.context.router.push(newList[0].props.children.props.to);
-       }
     }
 
     getShopList(groups,newList,code){
@@ -84,6 +91,9 @@ class LaunchpadPage extends Component {
             if (type == 'shop') {
                 let shopCode = code.company + '-' + code.plant + '-' + group.get('code');
                 let url = `/shops/${group.get('id')}/parts`;
+                if(!this.firstShopId){
+                    this.firstShopId = group.get('id');
+                }
                 code.url = url;
                 let liOption = <li key={group.get('id')}>
                     <Link to={url}>
