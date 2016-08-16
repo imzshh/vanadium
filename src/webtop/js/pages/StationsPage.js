@@ -15,7 +15,8 @@ class StationsPage extends Component {
         super(props);
         this.state = {
             isShowFixturesTree: false
-        }
+        };
+        this.fixtureNodeId = null;
     }
 
     render(){
@@ -34,7 +35,7 @@ class StationsPage extends Component {
         return (
             <div>
                 <FixtureNav urlParams={params} context={this.context} routes={routes} showFixtureCascader={isShowFixturesTree}
-                            onShowFixturesTree={this.handleShowFixturesTree.bind(this)}/>
+                            onShowFixturesTree={this.handleShowFixturesTree.bind(this)} onGetStationId={this.handleStationIdChange.bind(this)}/>
                 <div className={subPageClass}>
                     {fixtureTreeHtml}
                     {this.props.children}
@@ -53,6 +54,10 @@ class StationsPage extends Component {
         this.setState({
             isShowFixturesTree: isShow
         });
+        const {fixtures, listFixturesRequest} = this.props;
+        if (!fixtures || !fixtures.count()) {
+            listFixturesRequest();
+        }
         this.initStationsPageRoute();
     }
 
@@ -105,38 +110,96 @@ class StationsPage extends Component {
     }
 
     getFixturesTreeNode(key){
+        const {fixtures} = this.props;
+        const {shopId} = this.props.params;
         if(key[0]){
             let nodes = key[0].split('_');
             if(nodes[0] == 'productStation'){
+                this.fixtureNodeId = null;
+                const newParams = {
+                    shopId: shopId,
+                    stationId: nodes[1]
+                };
+                this.loopShops(newParams,fixtures);
                 this.changeStationIdInLocationUrl(nodes[1]);
             }
         }
     }
 
+    handleStationIdChange(stationId){
+        const {fixtures} = this.props;
+        const {shopId} = this.props.params;
+        if(stationId){
+            this.fixtureNodeId = null;
+            const newParams = {
+                shopId: shopId,
+                stationId: stationId
+            };
+            this.loopShops(newParams,fixtures);
+            this.changeStationIdInLocationUrl(stationId);
+        }
+    }
+
+    loopShops(params,fixtures){
+        const {shopId,stationId} = params;
+        if (!fixtures || !fixtures.count()) {
+            return null;
+        }
+        fixtures.map(fixture => {
+            const subGroups = fixture.get('subGroups');
+            let type = fixture.get('type');
+            if(type == 'shop' && fixture.get('id') == shopId){
+                this.getFixtureIds(subGroups,stationId);
+            }
+            this.loopShops(params,subGroups);
+        });
+    };
+
+    getFixtureIds(array,stationId){
+        if(!array){
+            return [];
+        }
+        array.forEach(item => {
+            const subGroups = item.get('subGroups');
+            let type = item.get('type');
+            if(type == 'productStation' && item.get('id') != stationId){
+                return;
+            }
+            if(type == 'fixture' && !this.fixtureNodeId){
+                this.fixtureNodeId = item.get('id');
+            }
+            if(subGroups && type != 'fixture'){
+                this.getFixtureIds(subGroups,stationId);
+            }
+        });
+    }
+
     changeStationIdInLocationUrl(id){
-        let {shopId,stationId,fixtureId} = this.props.params;
+        let {shopId,stationId} = this.props.params;
         if(stationId == id){
             return;
         }
         let {routes} = this.props;
         let url = `/shops/${shopId}/stations/${id}`;
-        if(routes){
-            if(routes.length == 2){
-                url = url + `/stationFixturesReport`;
-            }else if(routes.length == 3){
-                if(routes[2].path.indexOf('fixtures') != -1){
-                    if(fixtureId){
-                        url = url + `/fixtures/${fixtureId}`;
-                    }else{
-                        url = url + `/fixtures/calibrations`;
-                    }
-                }else if(routes[2].path.indexOf('stationFixturesReport') != -1){
-                    url = url + `/stationFixturesReport`;
+        if(routes.length == 2){
+            url = url + `/stationFixturesReport`;
+        }else if(routes.length == 3){
+            if(routes[2].path.indexOf('fixtures') != -1){
+                if(this.fixtureNodeId){
+                    url = url + `/fixtures/${this.fixtureNodeId}`;
                 }else{
-                    url = url + `/${routes[2].path}`;
+                    url = url + `/fixtures`;
                 }
-            }else if(routes.length == 4){
-                url = url + `/fixtures/${routes[3].path}`;
+            }else if(routes[2].path.indexOf('stationFixturesReport') != -1){
+                url = url + `/stationFixturesReport`;
+            }else{
+                url = url + `/${routes[2].path}`;
+            }
+        }else if(routes.length == 4){
+            if(this.fixtureNodeId){
+                url = url + `/fixtures/${this.fixtureNodeId}/${routes[3].path}`;
+            }else{
+                url = url + `/fixtures`;
             }
         }
         this.context.router.push(url);
@@ -151,7 +214,10 @@ StationsPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: StationsPage,
     stateProps: [
-        'lang'
+        'lang',
+        'fixtures'
     ],
-    actionProps: []
+    actionProps: [
+        'listFixturesRequest'
+    ]
 });
