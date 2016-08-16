@@ -41,7 +41,17 @@ class LaunchpadPage extends Component {
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, error} = newProps;
+        const {appState, error,groups} = newProps;
+
+        if(groups.count()){
+            let newList = [];
+            let code = {};
+            this.getShopList(groups,newList,code);
+            if(newList && newList.length == 1){
+                this.context.router.push(newList[0].props.children.props.to);
+            }
+        }
+
         if (!appState.appLoaded) {
             return;
         }
@@ -57,16 +67,7 @@ class LaunchpadPage extends Component {
             message.error(error.message);
             this._lastError = error;
         }
-    }
 
-    componentDidUpdate(nextProps){
-       const {groups} = nextProps;
-       let newList = [];
-       let code = {};
-       this.getShopList(groups,newList,code);
-       if(newList && newList.length == 1){
-           this.context.router.push(newList[0].props.children.props.to);
-       }
     }
 
     getShopList(groups,newList,code){
