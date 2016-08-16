@@ -49,8 +49,8 @@ class PartsSwitch extends Component {
     }
 
     componentDidUpdate(nextProps){
-        const {partId} = nextProps;
-        if(!partId){
+        const {partId,isInit} = nextProps;
+        if(!partId && isInit){
             if(this.partIdNodes.length){
                 if(nextProps.onPartIdChange){
                     nextProps.onPartIdChange(this.partIdNodes[0]);

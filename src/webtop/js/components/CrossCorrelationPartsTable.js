@@ -11,7 +11,7 @@ class CrossCorrelationPartsTable extends Component {
         const {columns,dataSource} = this.trimData();
 
         let tableStyle = {
-            height: 'calc((100vh - 350px)/2)',
+            height: 'calc((100vh - 390px)/2)',
             minHeight: 150
         };
         return(

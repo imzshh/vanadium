@@ -20,7 +20,7 @@ class CorrelationDimensionsTable extends Component {
         const columns = [{
             title:lang.monitoring,
             dataIndex:'dimensionMappingName',
-            width: 160
+            width: 210
         },{
             title:lang.deviation,
             dataIndex:'averageDifference',

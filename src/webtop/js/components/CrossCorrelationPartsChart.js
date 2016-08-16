@@ -8,7 +8,7 @@ class CrossCorrelationPartsChart extends Component {
 
     render() {
         let divStyle = {
-            height: 'calc(100vh - 310px)',
+            height: 'calc(100vh - 280px)',
             minHeight: 300
         };
         return <div ref="container" style={divStyle}></div>

@@ -54,7 +54,7 @@ class PartMiddleNav extends Component {
                     </a>
                 </div>
                 <div className='v-middle-part'>
-                    <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
+                    <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} isInit={true} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
                 </div>
             </div>;
         }

@@ -13,9 +13,6 @@ class LaunchpadPage extends Component {
         const {groups} = this.props;
         let newList = [],code = {};
         this.getShopList(groups,newList,code);
-        if(newList && newList.length == 1){
-            this.context.router.push(newList[0].props.children.props.to);
-        }
         return (
         <div className="v-app-wrap">
             <TopNav/>
@@ -31,7 +28,7 @@ class LaunchpadPage extends Component {
         )
     }
 
-    componentWillMount() {
+    componentDidMount() {
         const {appState, groups} = this.props;
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {
