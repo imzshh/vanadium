@@ -35,10 +35,9 @@ class TendencyPage extends Component {
     render() {
         const {tendencyMetrics, lang} = this.props;
         const {sampleFormData} = this.state;
-        let metrics = [], statistics = [];
-        if (tendencyMetrics && tendencyMetrics.length) {
-            metrics = tendencyMetrics[0];
-            statistics = tendencyMetrics[1];
+        let statistics = [];
+        if(tendencyMetrics.dimensions){
+            statistics = this.trimStatisticsData(tendencyMetrics.dimensions[0]);
         }
         const switchHtml = <Form inline>
             <FormItem label={<span>{lang.chartType}：</span>}>
@@ -64,25 +63,25 @@ class TendencyPage extends Component {
         const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
         return (
             <div>
-                    <div className='v-points-form'>
-                        <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
-                        <div className='v-btn'>
-                            <div className="v-query-btn">
-                                <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
-                            </div>
+                <div className='v-points-form'>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <div className='v-btn'>
+                        <div className="v-query-btn">
+                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
-                    <div className='v-points-chart-content'>
-                        <Card title={switchHtml} extra={cardButtonHtml}>
-                            <TendencyMetricChart
-                                metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
-                                lang={lang} animation={false}
-                                isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
-                        </Card>
-                        <TendencyMetricGrid
-                            statistics={statistics} valueType={this.state.valueType}
-                            lang={lang}></TendencyMetricGrid>
-                    </div>
+                </div>
+                <div className='v-points-chart-content'>
+                    <Card title={switchHtml} extra={cardButtonHtml}>
+                        <TendencyMetricChart
+                            metricSet={tendencyMetrics} chartType={this.state.chartType} valueType={this.state.valueType}
+                            lang={lang} animation={false}
+                            isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
+                    </Card>
+                    <TendencyMetricGrid
+                        statistics={statistics} valueType={this.state.valueType}
+                        lang={lang}></TendencyMetricGrid>
+                </div>
             </div>
         )
     }
@@ -106,14 +105,32 @@ class TendencyPage extends Component {
 
     componentWillUpdate(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
-                nextProps.params.regionId != this.props.params.regionId ||
-                nextProps.params.pointId != this.props.params.pointId;
+            nextProps.params.regionId != this.props.params.regionId ||
+            nextProps.params.pointId != this.props.params.pointId;
         if(isUpdate){
             let options = this.setRequestArgs(nextProps);
             if(options){
                 nextProps.listTendencyMetricsReqeuest(options);
             }
         }
+    }
+
+    trimStatisticsData(dimensions){
+        let statistics = [];
+        if(dimensions){
+            let nameObj = {
+                name: dimensions.fullName
+            };
+            statistics.push(nameObj);
+            let statistic = dimensions.statistic,key;
+            for(key in statistic){
+                let obj = {
+                    [''+ key]:(statistic[''+ key]).toFixed(2)
+                };
+                statistics.push(obj);
+            }
+        }
+        return statistics;
     }
 
     handleExportPdf() {
@@ -138,13 +155,19 @@ class TendencyPage extends Component {
 
     setRequestArgs(nowProps){
         const {pointId} = nowProps.params;
+        let options = null;
         if(pointId){
             const {sampleFormData} = this.state;
-            let options = sampleFormData;
-            options.dimensionId = pointId;
-            return options;
+            options = {
+                timeFrom: sampleFormData.timeFrom,
+                timeTo: sampleFormData.timeTo,
+                codes: sampleFormData.codes,
+                limit: sampleFormData.limit,
+                dimensionIds: [pointId],
+                includeDimensionStatistic: true
+            };
         }
-        return null;
+        return options;
     }
 
     getSamplesSettingFormData(values){
