@@ -124,8 +124,12 @@ class TendencyPage extends Component {
             statistics.push(nameObj);
             let statistic = dimensions.statistic,key;
             for(key in statistic){
+                let value = (statistic[''+ key]).toFixed(2);
+                if(key == 'percentageInSpec'){
+                    value = value + '%';
+                }
                 let obj = {
-                    [''+ key]:(statistic[''+ key]).toFixed(2)
+                    [''+ key]:value
                 };
                 statistics.push(obj);
             }
