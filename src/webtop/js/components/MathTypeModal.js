@@ -47,10 +47,10 @@ class MathTypeModal extends Component {
             width:60
         };
         const operationBtn = {
-            width:100
+            width:90
         };
         const operationBtn2 = {
-            width:75
+            width:95
         };
         const rowMarginTop = {
             marginTop:5
@@ -67,50 +67,54 @@ class MathTypeModal extends Component {
         const operaations2 = ["POWER","COS","ACOS","SIN","ASIN","TAN","ATAN"];
         const operaations3 = ["ABS","MIN","MAX","SQR","SQRT","DEGTORAD","RADTODEG"];
         let operaationsArray = (data,num) => data.map((item) => {
-            let title = item;
+            let title = item,btnStyle = operationBtn;
             if(num == 3){
                 title = item + "()";
+            }else if(num == 4){
+                btnStyle = operationBtn2;
             }
-            return <Col span={num} key={item}>
-                <Button style={operationBtn} key={item} onClick={this.handleClickOperations.bind(this,title)}>{item}</Button>
+            return <Col span={3} key={item}>
+                <Button style={btnStyle} key={item} onClick={this.handleClickOperations.bind(this,title)}>{item}</Button>
             </Col>;
         });
 
         return (
             <Modal title={lang.mathType} visible={mathTypeVisible} width={700}
                    onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                <div className="v-form-group">
-                    <div className="v-form-group-title">{formulaTitle}</div>
+                <div className="v-modal-body-padding">
+                    <div className="v-form-group">
+                        <div className="v-form-group-title">{formulaTitle}</div>
+                    </div>
+                    <Row>
+                        <Input type="textarea" value={equation} onChange={this.handleInputChange.bind(this)}/>
+                    </Row>
+                    <div className="v-form-group">
+                        <div className="v-form-group-title">{lang.arguments}</div>
+                    </div>
+                    <Row type="flex" justify="space-around" align="middle">
+                        {argsArray(args1)}
+                    </Row>
+                    <Row type="flex" justify="space-around" align="middle" style={rowMarginTop}>
+                        {argsArray(args2)}
+                    </Row>
+                    <div className="v-form-group">
+                        <div className="v-form-group-title">{lang.operation}</div>
+                    </div>
+                    <Row type="flex" justify="space-around" align="middle">
+                        {operaationsArray(operaations1,4)}
+                    </Row>
+                    <Row type="flex" justify="space-around" align="middle" style={rowMarginTop}>
+                        {operaationsArray(operaations2,3)}
+                    </Row>
+                    <Row type="flex" justify="space-around" align="middle" style={rowMarginTop}>
+                        {operaationsArray(operaations3,3)}
+                    </Row>
+                    <div className="v-form-group">
+                        <div className="v-form-group-title">{lang.argumentsBinding}</div>
+                    </div>
+                    <Table columns={columns} size="middle" onRowClick={this.handleGetRowData.bind(this)} dataSource={data} pagination={false} scroll={{ y: 200 }}/>
+                    <SelectPointsForm partId={this.props.partId} pointsVisible={pointsVisible} onDisplay={this.handleDisplayPointsModal.bind(this)} onSelectPoints={this.handleGetPoint.bind(this)}/>
                 </div>
-                <Row>
-                    <Input type="textarea" value={equation} onChange={this.handleInputChange.bind(this)}/>
-                </Row>
-                <div className="v-form-group">
-                    <div className="v-form-group-title">{lang.arguments}</div>
-                </div>
-                <Row  type="flex" justify="space-between" align="middle">
-                    {argsArray(args1)}
-                </Row>
-                <Row type="flex" justify="space-around" align="middle" style={rowMarginTop}>
-                    {argsArray(args2)}
-                </Row>
-                <div className="v-form-group">
-                    <div className="v-form-group-title">{lang.operation}</div>
-                </div>
-                <Row type="flex" justify="space-between" align="middle">
-                    {operaationsArray(operaations1,4)}
-                </Row>
-                <Row type="flex" justify="space-around" align="middle" style={rowMarginTop}>
-                    {operaationsArray(operaations2,3)}
-                </Row>
-                <Row type="flex" justify="space-between" align="middle" style={rowMarginTop}>
-                    {operaationsArray(operaations3,3)}
-                </Row>
-                <div className="v-form-group">
-                    <div className="v-form-group-title">{lang.argumentsBinding}</div>
-                </div>
-                <Table columns={columns} onRowClick={this.handleGetRowData.bind(this)} dataSource={data} pagination={false} scroll={{ y: 200 }} locale={{ emptyText: ''}} bordered/>
-                <SelectPointsForm partId={this.props.partId} pointsVisible={pointsVisible} onDisplay={this.handleDisplayPointsModal.bind(this)} onSelectPoints={this.handleGetPoint.bind(this)}/>
             </Modal>
         )
     }
