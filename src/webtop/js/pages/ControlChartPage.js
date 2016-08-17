@@ -90,18 +90,20 @@ class ControlChartPage extends Component {
                     <ControlChart lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
                 </div>
                 <Modal footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
-                    <Row style={{marginBottom:"1em"}}>
-                        <Col span="8">
-                            {lang.value}:{value}
-                        </Col>
-                        <Col span="8">
-                            {lang.subGroupCode}:{subGroupCode}
-                        </Col>
-                        <Col span="8">
-                            {lang.samplesCount}:{sampleCount}
-                        </Col>
-                    </Row>
-                    <Table columns={columns} dataSource={dataSource} pagination={false} bordered></Table>
+                    <div className="v-modal-body-padding">
+                        <Row style={{marginBottom:"1em"}}>
+                            <Col span="8">
+                                {lang.value}:{value}
+                            </Col>
+                            <Col span="8">
+                                {lang.subGroupCode}:{subGroupCode}
+                            </Col>
+                            <Col span="8">
+                                {lang.samplesCount}:{sampleCount}
+                            </Col>
+                        </Row>
+                        <Table columns={columns} dataSource={dataSource} pagination={false} bordered size="middle"></Table>
+                    </div>
                 </Modal>
             </div>
         )
