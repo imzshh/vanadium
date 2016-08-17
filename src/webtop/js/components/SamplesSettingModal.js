@@ -38,7 +38,7 @@ class SamplesSettingModal extends Component {
                                 <DatePicker showTime {...getFieldProps('timeTo',{initialValue: data.timeTo || undefined})} format="yyyy-MM-dd HH:mm:ss"/>
                             </FormItem>
                             <FormItem {...formItemLayout} label={lang.carBodyCode}>
-                                <Input type="text" {...getFieldProps('codes',{initialValue: data.codes})}/>
+                                <Input type="text" {...getFieldProps('codes',{initialValue: data.codes})} style={{width: '180px'}}/>
                             </FormItem>
                             <FormItem  {...formItemLayout} label={lang.samplesCount}>
                                 {lang.nearest}
