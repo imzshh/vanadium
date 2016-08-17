@@ -5,7 +5,9 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Link} from 'react-router';
-import {Menu,Button,Checkbox,Radio,message} from 'antd';
+import {Menu,Button,Checkbox,Input,Radio,message} from 'antd';
+
+import NewAddPointChartBox from '../components/NewAddPointChartBox';
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -29,6 +31,7 @@ class PointChartPage extends Component {
             statisticParamsVisible: false,
             turnPageSetModalVisible: false,
             refreshSetModalVisible: false,
+            isAddDimensionChart: false,
             components: [],
             statisticParams: [],
             pointIds: null,
@@ -39,6 +42,7 @@ class PointChartPage extends Component {
             refreshTimeInterval: 15,
             settings: null,
             metricSet: null,
+            searchValue: null,
             isShowNullValue: true,
             sampleSetData: {
                 timeFrom: undefined,
@@ -51,10 +55,22 @@ class PointChartPage extends Component {
 
     render(){
         const {lang,setError} = this.props;
-        const {reportId} = this.props.params;
+        const {reportId,partId} = this.props.params;
         let url = this.getUrl();
-        const {pointChartList,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,statisticParams,
+        const {pointChartList,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,statisticParams,searchValue,isAddDimensionChart,
             statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
+        let list = [].concat(pointChartList),showList = [];
+        list.forEach(item => {
+            if(searchValue){
+                let name = (item.name).toUpperCase();
+                let valueUp = searchValue.toUpperCase();
+                if(name.indexOf(valueUp) != -1 || reportId == item.id){
+                    showList.push(item);
+                }
+            }else{
+                showList.push(item);
+            }
+        });
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
@@ -101,7 +117,7 @@ class PointChartPage extends Component {
                         statistic = statisticParams;
                     }
                     let chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
-                                                        url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}></PointDetailsChart>;
+                                                        url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}/>;
                     chartOptions.push(chartHtml);
                 }else if(component.componentType == 'PartPicture'){
                     let imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
@@ -121,10 +137,15 @@ class PointChartPage extends Component {
                         width: component.width,
                         height: component.height
                     };
-                    let lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}></CanvasGlineChart>;
+                    let lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}/>;
                     lineOptions.push(lineHtml);
                 }
             });
+        }
+        let addDimensionChartStyle = 'v-hide-div', existDimensionChartStyle = '';
+        if(isAddDimensionChart){
+            addDimensionChartStyle = '';
+            existDimensionChartStyle = 'v-hide-div';
         }
         const radioOrCheckboxStyle = {
             display:'inline-block',
@@ -133,39 +154,53 @@ class PointChartPage extends Component {
         return (
             <div className='v-page-content'>
                 <div className='v-pointchart-left-nav'>
-                    <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
-                        {loopMenu(pointChartList)}
-                    </Menu>
-                </div>
-                <div className='v-pointchart-content-top-tool'>
-                    <div className='v-toolbar'>
-                        <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
-                        <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
-                        <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
-                        <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
-                        <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
-                        <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
-                        <RadioGroup value={chartType} style={radioOrCheckboxStyle}
-                                    onChange={this.handleChartSwitchClick.bind(this)}>
-                            <RadioButton key="line" value='line'>{lang.line}</RadioButton>
-                            <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
-                        </RadioGroup>
-                        <Checkbox style={radioOrCheckboxStyle} defaultChecked={isShowNullValue}
-                                  onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
-                                             onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}></SamplesSettingModal>
-                        <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
-                                            data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}></StatisticParamsModal>
-                        <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
-                                          onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}></TurnPageSetModal>
-                        <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
-                                          onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}></RefreshSetModal>
+                    <div className="v-pointChart-add-btn">
+                        <Button onClick={this.handleNewAddDimensionChartClick.bind(this)}>{lang.newAdd}</Button>
+                    </div>
+                    <div className="v-pointChart-add-input">
+                        <Input id="largeInput" size="large" placeholder="搜索" value={searchValue}
+                               onChange={this.handleSearchChanged.bind(this)}/>
+                    </div>
+                    <div className="v-pointChart-point-list">
+                        <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
+                            {loopMenu(showList)}
+                        </Menu>
                     </div>
                 </div>
-                <div className="v-pointchart-content-chart">
-                    {chartOptions}
-                    {imgHtml}
-                    {lineOptions}
+                <div className={addDimensionChartStyle}>
+                    <NewAddPointChartBox partId={partId}/>
+                </div>
+                <div className={existDimensionChartStyle}>
+                    <div className='v-pointchart-content-top-tool'>
+                        <div className='v-toolbar'>
+                            <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
+                            <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
+                            <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
+                            <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
+                            <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
+                            <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
+                            <RadioGroup value={chartType} style={radioOrCheckboxStyle}
+                                        onChange={this.handleChartSwitchClick.bind(this)}>
+                                <RadioButton key="line" value='line'>{lang.line}</RadioButton>
+                                <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
+                            </RadioGroup>
+                            <Checkbox style={radioOrCheckboxStyle} defaultChecked={isShowNullValue}
+                                      onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
+                            <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
+                                                 onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}/>
+                            <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
+                                                  data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}/>
+                            <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
+                                              onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}/>
+                            <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
+                                             onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}/>
+                        </div>
+                    </div>
+                    <div className="v-pointchart-content-chart">
+                        {chartOptions}
+                        {imgHtml}
+                        {lineOptions}
+                    </div>
                 </div>
             </div>
         )
@@ -241,6 +276,20 @@ class PointChartPage extends Component {
         if(this.autoTurnPageFlag){
             clearInterval(this.autoTurnPageFlag);
         }
+    }
+
+    handleNewAddDimensionChartClick(){
+        this.setState({
+            isAddDimensionChart: true
+        });
+        let url = this.getUrl() + `/pointChart`;
+        this.context.router.push(url);
+    }
+
+    handleSearchChanged(e){
+        this.setState({
+            searchValue: e.target.value
+        });
     }
 
     getUrl(){
@@ -434,6 +483,9 @@ class PointChartPage extends Component {
     }
 
     handleSelectMenuItem(e){
+        this.setState({
+            isAddDimensionChart: false
+        });
         let url = this.getUrl() + `/pointChart/${e.key}`;
         this.context.router.push(url);
     }

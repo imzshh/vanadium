@@ -6,7 +6,45 @@
   width: 221px;
   box-sizing: border-box;
   border-right: 1px solid #cccccc;
-  overflow: auto;
+
+  .v-pointChart-add-btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    box-sizing: border-box;
+    .ant-btn{
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-size: 14px;
+      border-radius: 0;
+    }
+  }
+
+  .v-pointChart-add-input {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: 0;
+    height: 32px;
+    border-bottom: 1px solid #cccccc;
+    box-sizing: border-box;
+    .ant-input{
+      border-radius: 0;
+    }
+  }
+
+  .v-pointChart-point-list {
+    position: absolute;
+    top: 72px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    overflow: auto;
+  }
 }
 
 .v-pointchart-content-top-tool {
