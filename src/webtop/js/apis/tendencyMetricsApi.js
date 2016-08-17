@@ -12,14 +12,13 @@ export function listTendencyMetrics(options) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    metrics: [],
-                    statistics: []
+                    metricSet: {},
                 }
             });
         });
     }
     var requestOptions = {
-        endPoint: `/dcas/metrics`,
+        endPoint: `/dcas/metricSet`,
         body: options,
     };
     return apiUtility.get(requestOptions);

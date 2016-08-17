@@ -8,7 +8,7 @@ export function listTendencyMetricsReqeuest(options) {
         tendencyApi.listTendencyMetrics(options).then(({response, body}) => {
             dispatch({
                 type: 'listTendencyMetricsSuccess',
-                tendencyMetrics: [body.metrics, body.statistics]
+                tendencyMetrics: body.metricSet
             });
         }).catch(error => {
             dispatch({

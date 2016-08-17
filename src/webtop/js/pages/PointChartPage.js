@@ -31,7 +31,7 @@ class PointChartPage extends Component {
             refreshSetModalVisible: false,
             components: [],
             statisticParams: [],
-            pointIds: null,
+            pointIds: [],
             chartType: 'bar',
             autoTurnPage: false,
             turnPageTimeInterval: 15,
@@ -101,7 +101,7 @@ class PointChartPage extends Component {
                         statistic = statisticParams;
                     }
                     let chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
-                                                        url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}></PointDetailsChart>;
+                                                       url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}></PointDetailsChart>;
                     chartOptions.push(chartHtml);
                 }else if(component.componentType == 'PartPicture'){
                     let imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
@@ -155,11 +155,11 @@ class PointChartPage extends Component {
                         <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
                                              onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}></SamplesSettingModal>
                         <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
-                                            data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}></StatisticParamsModal>
+                                              data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}></StatisticParamsModal>
                         <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
                                           onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}></TurnPageSetModal>
                         <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
-                                          onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}></RefreshSetModal>
+                                         onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}></RefreshSetModal>
                     </div>
                 </div>
                 <div className="v-pointchart-content-chart">
@@ -229,7 +229,7 @@ class PointChartPage extends Component {
             this.getPointsChartList(partId);
             this.setState({
                 components: [],
-                pointIds: null
+                pointIds: []
             });
         }
     }
@@ -484,7 +484,7 @@ class PointChartPage extends Component {
     }
 
     getPointsChartDataRequest(reportId){
-        let pointIds = null;
+        let pointIds = [];
         pointApi.getReport(reportId).then(({request,body}) => {
             if(body.report.detail){
                 let components = body.report.detail.components;
@@ -495,10 +495,8 @@ class PointChartPage extends Component {
                 });
             }
         }).then(() => {
-            if(pointIds){
-                const {sampleSetData} = this.state;
-                this.getMetricSetDataRequest(sampleSetData,pointIds);
-            }
+            const {sampleSetData} = this.state;
+            this.getMetricSetDataRequest(sampleSetData,pointIds);
         }).catch(err => {
             this.props.setError(err);
         });
