@@ -27,10 +27,9 @@ const Option = Select.Option;
 class TendencyReportPage extends Component {
     render() {
         const {currentUser, tendencyMetrics, lang} = this.props;
-        let children = [], metrics = [], statistics = [];
-        if (tendencyMetrics && tendencyMetrics.length) {
-            metrics = tendencyMetrics[0];
-            statistics = tendencyMetrics[1];
+        let children = [], statistics = [];
+        if(tendencyMetrics.dimensions){
+            statistics = this.trimStatisticsData(tendencyMetrics.dimensions[0]);
         }
         return (
             <div >
@@ -66,7 +65,7 @@ class TendencyReportPage extends Component {
                         <Row>
                             <Col>
                                 <TendencyMetricChart
-                                    metrics={metrics} chartType={this.state.chartType} valueType={this.state.valueType}
+                                    metricSet={tendencyMetrics} chartType={this.state.chartType} valueType={this.state.valueType}
                                     lang={lang}
                                     isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
                             </Col>
@@ -82,6 +81,24 @@ class TendencyReportPage extends Component {
                 </Row>
             </div>
         )
+    }
+
+    trimStatisticsData(dimensions){
+        let statistics = [];
+        if(dimensions){
+            let nameObj = {
+                name: dimensions.fullName
+            };
+            statistics.push(nameObj);
+            let statistic = dimensions.statistic,key;
+            for(key in statistic){
+                let obj = {
+                    [''+ key]:(statistic[''+ key]).toFixed(2)
+                };
+                statistics.push(obj);
+            }
+        }
+        return statistics;
     }
 
     handleChartTypeChanged(e) {
