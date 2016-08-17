@@ -29,22 +29,24 @@ class SamplesSettingModal extends Component {
             <div>
                 {sampleContent}
                 <Modal visible={visible} title={title} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                    <Form form={this.props.form} horizontal>
-                        <FormItem {...formItemLayout} label={lang.startTime}>
-                            <DatePicker showTime {...getFieldProps('timeFrom',{initialValue: data.timeFrom || undefined})} format="yyyy-MM-dd HH:mm:ss"/>
-                        </FormItem>
-                        <FormItem {...formItemLayout} label={lang.endTime}>
-                            <DatePicker showTime {...getFieldProps('timeTo',{initialValue: data.timeTo || undefined})} format="yyyy-MM-dd HH:mm:ss"/>
-                        </FormItem>
-                        <FormItem {...formItemLayout} label={lang.carBodyCode}>
-                            <Input type="text" {...getFieldProps('codes',{initialValue: data.codes})}/>
-                        </FormItem>
-                        <FormItem  {...formItemLayout} label={lang.samplesCount}>
-                            {lang.nearest}
-                            <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} {...getFieldProps('limit',{initialValue: data.limit})}/>
-                            {lang.samplesEnd}
-                        </FormItem>
-                    </Form>
+                    <div className="v-modal-body-padding">
+                        <Form form={this.props.form} horizontal>
+                            <FormItem {...formItemLayout} label={lang.startTime}>
+                                <DatePicker showTime {...getFieldProps('timeFrom',{initialValue: data.timeFrom || undefined})} format="yyyy-MM-dd HH:mm:ss"/>
+                            </FormItem>
+                            <FormItem {...formItemLayout} label={lang.endTime}>
+                                <DatePicker showTime {...getFieldProps('timeTo',{initialValue: data.timeTo || undefined})} format="yyyy-MM-dd HH:mm:ss"/>
+                            </FormItem>
+                            <FormItem {...formItemLayout} label={lang.carBodyCode}>
+                                <Input type="text" {...getFieldProps('codes',{initialValue: data.codes})}/>
+                            </FormItem>
+                            <FormItem  {...formItemLayout} label={lang.samplesCount}>
+                                {lang.nearest}
+                                <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} {...getFieldProps('limit',{initialValue: data.limit})}/>
+                                {lang.samplesEnd}
+                            </FormItem>
+                        </Form>
+                    </div>
                 </Modal>
             </div>
         )

@@ -286,3 +286,11 @@
 .v-modal-body-padding {
   padding: 8px;
 }
+
+body > div:nth-child(2n + 5) > div > div.ant-modal-mask {
+  z-index: 1010;
+}
+
+body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
+  z-index: 1020;
+}

@@ -26,27 +26,29 @@ class ActivityModal extends Component {
         }
         return (
             <Modal title={lang.viewActivity} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
-                <Form horizontal form={this.props.form}>
-                    <FormItem {...formItemLayout} label={lang.title}>
-                        <Input disabled={true} {...getFieldProps('title', { initialValue: data.title })}/>
-                    </FormItem>
-                    <FormItem {...formItemLayout} label={lang.time}>
-                        <Input disabled={true} {...getFieldProps('createdAt', { initialValue: createdAt })}/>
-                    </FormItem>
-                    <FormItem {...formItemLayout} label={lang.nextSampleCode}>
-                        <Input disabled={true} {...getFieldProps('title', { initialValue: data.nextSampleCode })}/>
-                    </FormItem>
-                    <FormItem {...formItemLayout} label={lang.level}>
-                        <RadioGroup value='part'>
-                            <Radio disabled={true} key='part' value='part'>{lang.part}</Radio>
-                            <Radio disabled={true} key='point' value='point'>{lang.monitoring}</Radio>
-                        </RadioGroup>
-                        <Input type="textarea" disabled={true}/>
-                    </FormItem>
-                    <FormItem {...formItemLayout} label={lang.content}>
-                        <Input type="textarea" disabled={true} {...getFieldProps('content', { initialValue: data.content })}/>
-                    </FormItem>
-                </Form>
+                <div className="v-modal-body-padding">
+                    <Form horizontal form={this.props.form}>
+                        <FormItem {...formItemLayout} label={lang.title}>
+                            <Input disabled={true} {...getFieldProps('title', { initialValue: data.title })}/>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.time}>
+                            <Input disabled={true} {...getFieldProps('createdAt', { initialValue: createdAt })}/>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.nextSampleCode}>
+                            <Input disabled={true} {...getFieldProps('title', { initialValue: data.nextSampleCode })}/>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.level}>
+                            <RadioGroup value='part'>
+                                <Radio disabled={true} key='part' value='part'>{lang.part}</Radio>
+                                <Radio disabled={true} key='point' value='point'>{lang.monitoring}</Radio>
+                            </RadioGroup>
+                            <Input type="textarea" disabled={true}/>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.content}>
+                            <Input type="textarea" disabled={true} {...getFieldProps('content', { initialValue: data.content })}/>
+                        </FormItem>
+                    </Form>
+                </div>
             </Modal>
         )
     }

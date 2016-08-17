@@ -55,7 +55,9 @@ class ActivityManagementForm extends Component {
         ];
 
         return (
-            <VForm items={items} actions={actions} data={activity} onSubmitData={this.handleSave.bind(this)}></VForm>
+            <div className="v-modal-body-padding">
+                <VForm items={items} actions={actions} data={activity} onSubmitData={this.handleSave.bind(this)}></VForm>
+            </div>
         )
     }
 

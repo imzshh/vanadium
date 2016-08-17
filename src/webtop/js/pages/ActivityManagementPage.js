@@ -120,6 +120,10 @@ class ActivityManagementPage extends Component {
     }
 
     handleContrastClick(){
+        const {activity} = this.state;
+        if(!activity || !activity.key){
+            return;
+        }
         this.setState({
             comparisonVisible: true
         });

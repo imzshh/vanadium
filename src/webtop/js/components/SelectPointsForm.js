@@ -82,6 +82,19 @@ class SelectPointsForm extends Component {
         )
     }
 
+    componentDidMount(){
+        const {partId,models} = this.props;
+        if(partId){
+            const model = models.getById(partId);
+            if(model){
+                const dimensions = model.get('dimensions');
+                if (!dimensions) {
+                    this.props.getModelDetailRequest({modelId:partId});
+                }
+            }
+        }
+    }
+
     componentWillReceiveProps(nextProps) {
         if(nextProps.partId == this.props.partId){
             return;
@@ -161,10 +174,13 @@ class SelectPointsForm extends Component {
     }
 
     handlerSelectPointsOk(){
-        const {onSelectPoints,onDisplay,onSelectRow} = this.props;
+        const {onSelectPoints,onDisplay,onSelectRow,onSelect} = this.props;
         const {selectedRows,selectedDimensions} = this.state;
         if(onSelectPoints){
             onSelectPoints(selectedRows);
+        }
+        if(onSelect){
+            onSelect(selectedDimensions);
         }
         if(onDisplay){
             onDisplay(false);

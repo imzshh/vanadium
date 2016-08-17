@@ -19,7 +19,7 @@ class ComparisonOfActivityModal extends Component {
             activity: null,
             activityVisible: false,
             comparisons: null,
-            chartsData: null
+            chartsData: []
         }
     }
 
@@ -189,11 +189,11 @@ class ComparisonOfActivityModal extends Component {
                     <li><Button type='primary' onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button></li>
                 </ul>
                 <Card>
-                    <ComparisonOfActivityChart data={chartsData} animation={false} chartType='bar' onClick={this.handleChartClick.bind(this)}></ComparisonOfActivityChart>
-                    <ActivityModal visible={activityVisible} data={activity} onIsShowModal={this.handleIsShowActivityModal.bind(this)}></ActivityModal>
+                    <ComparisonOfActivityChart data={chartsData} animation={false} chartType='bar' onClick={this.handleChartClick.bind(this)}/>
+                    <ActivityModal visible={activityVisible} data={activity} onIsShowModal={this.handleIsShowActivityModal.bind(this)}/>
                 </Card>
                 <Table columns={columns} dataSource={dataSource} scroll={{x: 200,y: 200}} bodyStyle={{height:400}} pagination={pagination}
-                       onRowClick={this.handleGetTableRowData.bind(this)} rowClassName={this.settingRowStyle.bind(this)}></Table>
+                       onRowClick={this.handleGetTableRowData.bind(this)} rowClassName={this.settingRowStyle.bind(this)}/>
             </Modal>
         )
     }

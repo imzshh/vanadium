@@ -10,14 +10,6 @@ import {Spin} from 'antd';
 class ComparisonOfActivityChart extends Component {
 
     render(){
-        const {data,lang} =this.props;
-        if(!data){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
-        }
         return <div ref="container" style={{height:300}}></div>
     }
 
@@ -41,7 +33,7 @@ class ComparisonOfActivityChart extends Component {
         });
         const {animation,data,chartType} = nowProps;
         let series = [],xAxis = [],isActivity = false,activityAddFlag = false;
-        if (data) {
+        if (data && data.length) {
             const {activity,metricSet} = data;
             const {dimensions,cycles,metrics} = metricSet;
             if(!cycles.length || !metrics.length){
