@@ -6,19 +6,32 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Button,message} from 'antd';
 
 import SelectPointsForm from '../components/SelectPointsForm';
+import NewAddImgBox from '../components/NewAddImgBox';
+import NewAddChartBox from '../components/NewAddChartBox';
 
 class NewAddPointChartBox extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            pointsVisible: false
+            pointsVisible: false,
+            addImgCount: false,
+            points: []
         }
     }
 
     render(){
         const {lang,partId} = this.props;
-        const {pointsVisible} = this.state;
+        const {pointsVisible,addImgCount,points} = this.state;
+        let addImgHtml = '',addChartHtml = [];
+        if(addImgCount){
+            addImgHtml = <NewAddImgBox />;
+        }
+        if(points && points.length){
+            points.forEach(point => {
+                addChartHtml.push(<NewAddChartBox key={point.key} />);
+            });
+        }
         return (
             <div>
                 <div className='v-pointchart-content-top-tool'>
@@ -29,20 +42,25 @@ class NewAddPointChartBox extends Component {
                         <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
                     </div>
                     <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
-                                      onSelectRow={this.handleSelectedDimensions.bind(this)}></SelectPointsForm>
+                                      onSelect={this.handleSelectedDimensions.bind(this)}></SelectPointsForm>
                 </div>
-                <div className="v-pointchart-content-chart" onMouseMove={this.handleMouseOver.bind(this)}>
-
+                <div className="v-pointchart-content-chart" onDrop={this.handleDrop.bind(this)} onDragOver={this.handleDragover.bind(this)}>
+                    {addImgHtml}
+                    {addChartHtml}
                 </div>
             </div>
         )
     }
 
-    handleMouseOver(e){
+    handleDrop(e){
         e = e || window.event;
-        if(e.pageX || e.pageY){
-            console.log({x:e.pageX, y:e.pageY});
-        }
+        console.log(6666,this);
+    }
+
+    handleDragover(e){
+        e = e || window.event;
+        e.preventDefault();
+        return true;
     }
 
     handleAddDimensionClick(){
@@ -52,7 +70,9 @@ class NewAddPointChartBox extends Component {
     }
 
     handleAddImgClick(){
-
+        this.setState({
+            addImgCount: true
+        });
     }
 
     handleAddLineClick(){
@@ -63,8 +83,10 @@ class NewAddPointChartBox extends Component {
 
     }
 
-    handleSelectedDimensions(){
-
+    handleSelectedDimensions(keys){
+        this.setState({
+            points: keys
+        });
     }
 
     handleShowOrHideDimensionModal(visible){
