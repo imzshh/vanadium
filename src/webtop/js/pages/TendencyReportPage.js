@@ -29,7 +29,7 @@ class TendencyReportPage extends Component {
         const {currentUser, tendencyMetrics, lang} = this.props;
         let children = [], statistics = [];
         if(tendencyMetrics.dimensions){
-            statistics = this.trimStatisticsData(tendencyMetrics.dimensions[0]);
+            statistics = this.trimStatisticsData(tendencyMetrics.dimensions);
         }
         return (
             <div >
@@ -86,21 +86,21 @@ class TendencyReportPage extends Component {
     trimStatisticsData(dimensions){
         let statistics = [];
         if(dimensions){
-            let nameObj = {
-                name: dimensions.fullName
-            };
-            statistics.push(nameObj);
-            let statistic = dimensions.statistic,key;
-            for(key in statistic){
-                let value = (statistic[''+ key]).toFixed(2);
-                if(key == 'percentageInSpec'){
-                    value = value + '%';
-                }
+            dimensions.forEach(dimension => {
+                let statistic = dimension.statistic,key;
                 let obj = {
-                    [''+ key]:value
+                    key: dimension.id,
+                    name: dimension.name
                 };
+                for(key in statistic){
+                    let value = (statistic[''+ key]).toFixed(2);
+                    if(key == 'percentageInSpec'){
+                        value = value + '%';
+                    }
+                    obj[''+ key] = value;
+                }
                 statistics.push(obj);
-            }
+            });
         }
         return statistics;
     }

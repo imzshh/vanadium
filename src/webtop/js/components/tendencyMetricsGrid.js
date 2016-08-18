@@ -7,15 +7,13 @@ import {Table, Icon} from 'antd';
 class TendencyMetricGrid extends Component {
     render() {
         const {statistics, valueType, lang} = this.props;
-        let rowData = {key: 1};
-        Object.assign(rowData, ...statistics);
         var columns = [];
         if (valueType == 'measured') {
             columns = this.getMeasuredColumns(lang);
         } else {
             columns = this.getDeviationColumns(lang);
         }
-        return <Table bodyStyle={{height: 57}} columns={columns} dataSource={[rowData]} pagination={false} scroll={{x:200,y:200}} size="middle"></Table>
+        return <Table bodyStyle={{height: 57}} columns={columns} dataSource={statistics} pagination={false} scroll={{x:200,y:200}} size="middle"></Table>
     }
 
     getMeasuredColumns(lang) {
