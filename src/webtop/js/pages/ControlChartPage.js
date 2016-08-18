@@ -89,19 +89,21 @@ class ControlChartPage extends Component {
                 <div className='v-points-chart-content'>
                     <ControlChart lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
                 </div>
-                <Modal footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
-                    <Row style={{marginBottom:"1em"}}>
-                        <Col span="8">
-                            {lang.value}:{value}
-                        </Col>
-                        <Col span="8">
-                            {lang.subGroupCode}:{subGroupCode}
-                        </Col>
-                        <Col span="8">
-                            {lang.samplesCount}:{sampleCount}
-                        </Col>
-                    </Row>
-                    <Table columns={columns} dataSource={dataSource} pagination={false} bordered></Table>
+                <Modal title={<div style={{height: 12}}></div>} footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
+                    <div className="v-control-chart-modal">
+                        <ul>
+                            <li>
+                                {lang.value}:{value}
+                            </li>
+                            <li>
+                                {lang.subGroupCode}:{subGroupCode}
+                            </li>
+                            <li>
+                                {lang.samplesCount}:{sampleCount}
+                            </li>
+                        </ul>
+                    </div>
+                    <Table columns={columns} dataSource={dataSource} pagination={false} bordered size="middle"></Table>
                 </Modal>
             </div>
         )
