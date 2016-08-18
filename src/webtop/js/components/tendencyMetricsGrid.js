@@ -26,8 +26,8 @@ class TendencyMetricGrid extends Component {
             width: 120
         }, {
             title: lang.samplesCount,
-            dataIndex: 'samplesCount',
-            key: 'samplesCount',
+            dataIndex: 'amount',
+            key: 'amount',
             width: 80
         }, {
             title: lang.average,
@@ -81,8 +81,8 @@ class TendencyMetricGrid extends Component {
             width: 80
         }, {
             title: lang.percentageOfPass,
-            dataIndex: 'measuredPercentageOfPass',
-            key: 'measuredPercentageOfPass',
+            dataIndex: 'percentageInSpec',
+            key: 'percentageInSpec',
             width: 80
         }];
     }
@@ -95,8 +95,8 @@ class TendencyMetricGrid extends Component {
             width: 120
         }, {
             title: lang.samplesCount,
-            dataIndex: 'samplesCount',
-            key: 'samplesCount',
+            dataIndex: 'amount',
+            key: 'amount',
             width: 80
         }, {
             title: lang.average,
@@ -150,8 +150,8 @@ class TendencyMetricGrid extends Component {
             width: 80
         }, {
             title: lang.percentageOfPass,
-            dataIndex: 'percentageOfPass',
-            key: 'percentageOfPass',
+            dataIndex: 'percentageInSpec',
+            key: 'percentageInSpec',
             width: 80
         }];
     }

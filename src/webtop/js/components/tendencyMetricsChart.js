@@ -39,156 +39,169 @@ class TendencyMetricChart extends Component {
         let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
         let title = '';
         if(metricSet){
-            const metrics = metricSet.metrics;
-            if(metrics){
-                metrics.forEach(metric=> {
-                    let isTrendSet = Boolean(metric.trendUpper && metric.trendLower),
-                        isSpecSet = Boolean(metric.specUpper && metric.specLower),
-                        isRejectSet = Boolean(metric.rejectUpper && metric.rejectLower);
+            const {metrics,dimensions,cycles} = metricSet;
+            if(metrics && dimensions){
+                dimensions.forEach(dimension => {
+                    const {statistic,tolerances} = dimension;
+                    let tolerance =  {};
+                    if(tolerances){
+                        tolerances.forEach(item => {
+                            tolerance[item.code] = item.value;
+                        });
+                    }
+                    cycles.forEach(cycle => {
+                        let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                        xAxis.push(cycle.code + "/" + date);
+                        metrics.forEach(metric=> {
+                            let isTrendSet = Boolean(tolerance.TrendUpper && tolerance.TrendLower),
+                                isSpecSet = Boolean(tolerance.SpecUpper && tolerance.SpecLower),
+                                isRejectSet = Boolean(tolerance.RejectUpper && tolerance.RejectLower);
 
-                    var barColor = 'red', value = metric.deviation;
-                    if (isTrendSet && !isSpecSet && !isRejectSet) {
-                        if (metric.trendLower <= value && value <= metric.trendUpper) {
-                            barColor = '#00B550';
-                        }
-                    }
-                    if (!isTrendSet && isSpecSet && !isRejectSet) {
-                        if (metric.specLower <= value && value <= metric.specUpper) {
-                            barColor = '#00B550';
-                        }
-                    }
-                    if (!isTrendSet && !isSpecSet && isRejectSet) {
-                        if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                            barColor = '#00B550';
-                        }
-                        else {
-                            barColor = 'fuchsia';
-                        }
-                    }
-                    if (isTrendSet && isSpecSet && !isRejectSet) {
-                        if (metric.specLower < metric.trendLower && metric.specUpper > metric.trendUpper) {
-                            if (metric.trendLower <= value && value <= metric.trendUpper) {
-                                barColor = '#00B550';
-                            }
-                            else if (metric.specLower <= value && value <= metric.specUpper) {
-                                barColor = '#FAC200';
-                            }
-                        }
-                        else {
-                            if (metric.specLower <= value && value <= metric.specUpper) {
-                                barColor = '#00B550';
-                            }
-                            else if (metric.trendLower <= value && value <= metric.trendUpper) {
-                                barColor = '#FAC200';
-                            }
-                        }
-                    }
-                    if (isTrendSet && !isSpecSet && isRejectSet) {
-                        if (metric.trendLower <= value && value <= metric.trendUpper) {
-                            barColor = '#00B550';
-                        }
-                        else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                            barColor = 'red';
-                        }
-                        else {
-                            barColor = 'fuchsia';
-                        }
-                    }
-                    if (!isTrendSet && isSpecSet && isRejectSet) {
-                        if (metric.specLower <= value && value <= metric.specUpper) {
-                            barColor = '#00B550';
-                        }
-                        else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                            barColor = 'red';
-                        }
-                        else {
-                            barColor = 'fuchsia';
-                        }
-                    }
-                    if (isTrendSet && isSpecSet && isRejectSet) {
-                        if (metric.specLower < metric.trendLower && metric.specUpper > metric.trendUpper) {
-                            if (metric.trendLower <= value && value <= metric.trendUpper) {
-                                barColor = '#00B550';
-                            }
-                            else if (metric.specLower <= value && value <= metric.specUpper) {
-                                barColor = '#FAC200';
-                            }
-                            else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                                barColor = 'red';
-                            }
-                            else {
-                                barColor = 'fuchsia';
-                            }
-                        }
-                        else {
-                            if (metric.specLower <= value && value <= metric.specUpper) {
-                                barColor = '#00B550';
-                            }
-                            else if (metric.trendLower <= value && value <= metric.trendUpper) {
-                                barColor = '#FAC200';
-                            }
-                            else if (metric.rejectLower <= value && value <= metric.rejectUpper) {
-                                barColor = 'red';
-                            }
-                            else {
-                                barColor = 'fuchsia';
-                            }
-                        }
-                    }
-                    if (metric.flag == "Abandoned") {
-                        barColor = "gray";
-                    }
-                    xAxis.push(metric.code + "/" + metric.time);
-
-                    if (valueType == 'measured' && ((metric && metric.value) || isShowNullValue)) {
-                        yAxis.push({
-                            value: metric.value, itemStyle: {
-                                normal: {
-                                    color: barColor,
+                            var barColor = 'red', value = metric.deviation;
+                            if (isTrendSet && !isSpecSet && !isRejectSet) {
+                                if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
+                                    barColor = '#00B550';
                                 }
-                            },
-                            metric: metric,
-                        });
-                        utAxis.push({
-                            value: metric.trendUpper + metric.theoreticalValue,
-                            itemStyle: {normal: {color: '#00B550'}},
-                        });
-                        ltAxis.push({
-                            value: metric.trendLower + metric.theoreticalValue,
-                            itemStyle: {normal: {color: '#00B550'}},
-                        });
-                        usAxis.push({
-                            value: metric.specUpper + metric.theoreticalValue,
-                            itemStyle: {normal: {color: '#FAC200'}}
-                        });
-                        lsAxis.push({
-                            value: metric.specLower + metric.theoreticalValue,
-                            itemStyle: {normal: {color: '#FAC200'}}
-                        });
-                        urAxis.push({value: metric.rejectUpper + metric.theoreticalValue, itemStyle: {normal: {color: 'red'}}});
-                        lrAxis.push({value: metric.rejectLower + metric.theoreticalValue, itemStyle: {normal: {color: 'red'}}});
-                        title = lang.measured;
-                    }
-                    else if (valueType == 'deviation' && ((metric && metric.deviation) || isShowNullValue)) {
-                        yAxis.push({
-                            value: metric.deviation,
-                            itemStyle: {
-                                normal: {
-                                    color: barColor,
+                            }
+                            if (!isTrendSet && isSpecSet && !isRejectSet) {
+                                if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
+                                    barColor = '#00B550';
                                 }
-                            },
-                            metric: metric,
+                            }
+                            if (!isTrendSet && !isSpecSet && isRejectSet) {
+                                if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
+                                    barColor = '#00B550';
+                                }
+                                else {
+                                    barColor = 'fuchsia';
+                                }
+                            }
+                            if (isTrendSet && isSpecSet && !isRejectSet) {
+                                if (tolerance.SpecLower < tolerance.TrendLower && tolerance.SpecUpper > tolerance.TrendUpper) {
+                                    if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
+                                        barColor = '#00B550';
+                                    }
+                                    else if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
+                                        barColor = '#FAC200';
+                                    }
+                                }
+                                else {
+                                    if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
+                                        barColor = '#00B550';
+                                    }
+                                    else if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
+                                        barColor = '#FAC200';
+                                    }
+                                }
+                            }
+                            if (isTrendSet && !isSpecSet && isRejectSet) {
+                                if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
+                                    barColor = '#00B550';
+                                }
+                                else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
+                                    barColor = 'red';
+                                }
+                                else {
+                                    barColor = 'fuchsia';
+                                }
+                            }
+                            if (!isTrendSet && isSpecSet && isRejectSet) {
+                                if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
+                                    barColor = '#00B550';
+                                }
+                                else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
+                                    barColor = 'red';
+                                }
+                                else {
+                                    barColor = 'fuchsia';
+                                }
+                            }
+                            if (isTrendSet && isSpecSet && isRejectSet) {
+                                if (tolerance.SpecLower < tolerance.TrendLower && tolerance.SpecUpper > tolerance.TrendUpper) {
+                                    if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
+                                        barColor = '#00B550';
+                                    }
+                                    else if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
+                                        barColor = '#FAC200';
+                                    }
+                                    else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
+                                        barColor = 'red';
+                                    }
+                                    else {
+                                        barColor = 'fuchsia';
+                                    }
+                                }
+                                else {
+                                    if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
+                                        barColor = '#00B550';
+                                    }
+                                    else if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
+                                        barColor = '#FAC200';
+                                    }
+                                    else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
+                                        barColor = 'red';
+                                    }
+                                    else {
+                                        barColor = 'fuchsia';
+                                    }
+                                }
+                            }
+                            if (tolerance.flag == "Abandoned") {
+                                barColor = "gray";
+                            }
+                            if(metric.cycleId == cycle.id && dimension.id == metric.dimensionId){
+                                if (valueType == 'measured' && ((metric && metric.value) || isShowNullValue)) {
+                                    yAxis.push({
+                                        value: metric.value, itemStyle: {
+                                            normal: {
+                                                color: barColor,
+                                            }
+                                        },
+                                        metric: metric,
+                                    });
+                                    utAxis.push({
+                                        value: tolerance.TrendUpper + metric.Nominal,
+                                        itemStyle: {normal: {color: '#00B550'}},
+                                    });
+                                    ltAxis.push({
+                                        value: tolerance.TrendLower + metric.Nominal,
+                                        itemStyle: {normal: {color: '#00B550'}},
+                                    });
+                                    usAxis.push({
+                                        value: tolerance.SpecUpper + metric.Nominal,
+                                        itemStyle: {normal: {color: '#FAC200'}}
+                                    });
+                                    lsAxis.push({
+                                        value: tolerance.SpecLower + metric.Nominal,
+                                        itemStyle: {normal: {color: '#FAC200'}}
+                                    });
+                                    urAxis.push({value: tolerance.RejectUpper + metric.Nominal, itemStyle: {normal: {color: 'red'}}});
+                                    lrAxis.push({value: tolerance.RejectLower + metric.Nominal, itemStyle: {normal: {color: 'red'}}});
+                                    title = lang.measured;
+                                }
+                                else if (valueType == 'deviation' && ((metric && metric.deviation) || isShowNullValue)) {
+                                    yAxis.push({
+                                        value: metric.deviation,
+                                        itemStyle: {
+                                            normal: {
+                                                color: barColor,
+                                            }
+                                        },
+                                        metric: metric,
+                                    });
+                                    utAxis.push({value: tolerance.TrendUpper, itemStyle: {normal: {color: '#00B550'}}});
+                                    ltAxis.push({value: tolerance.TrendLower, itemStyle: {normal: {color: '#00B550'}}});
+                                    usAxis.push({value: tolerance.SpecUpper, itemStyle: {normal: {color: '#FAC200'}}});
+                                    lsAxis.push({value: tolerance.SpecLower, itemStyle: {normal: {color: '#FAC200'}}});
+                                    urAxis.push({value: tolerance.RejectUpper, itemStyle: {normal: {color: 'red'}}});
+                                    lrAxis.push({value: tolerance.RejectLower, itemStyle: {normal: {color: 'red'}}});
+                                    title = lang.deviation;
+                                } else {
+                                    //yAxis.push({});
+                                }
+                            }
                         });
-                        utAxis.push({value: metric.trendUpper, itemStyle: {normal: {color: '#00B550'}}});
-                        ltAxis.push({value: metric.trendLower, itemStyle: {normal: {color: '#00B550'}}});
-                        usAxis.push({value: metric.specUpper, itemStyle: {normal: {color: '#FAC200'}}});
-                        lsAxis.push({value: metric.specLower, itemStyle: {normal: {color: '#FAC200'}}});
-                        urAxis.push({value: metric.rejectUpper, itemStyle: {normal: {color: 'red'}}});
-                        lrAxis.push({value: metric.rejectLower, itemStyle: {normal: {color: 'red'}}});
-                        title = lang.deviation;
-                    } else {
-                        //yAxis.push({});
-                    }
+                    });
                 });
             }
         }
