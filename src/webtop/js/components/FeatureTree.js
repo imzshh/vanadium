@@ -84,7 +84,7 @@ class FeatureTree extends Component {
             keys = expandedKeys;
         }
 
-        let selectedKey = selectedKeys[0];
+        let selectedKey = '';
         selectedKeys.forEach(item => {
             let array = item.split('_');
             if(array[1] == current){
