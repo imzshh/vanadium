@@ -10,61 +10,72 @@ class NewAddImgBox extends Component {
     constructor(props){
         super(props);
         this.state = {
-            style: {
-                position: 'relative',
-                width: '200px',
-                height: '200px',
-                backgroundColor: 'red'
+            imgStyle: {
+                top: 165,
+                left: 220
+            },
+            initImgStyle: {
+                x: 0,
+                y: 0
             }
         }
     }
 
     render(){
         const {lang} = this.props;
-        const {style} = this.state;
-        const subStyle = {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '10px',
-            height: '10px',
-            backgroundColor: 'yellow'
-        };
+        const {imgStyle} = this.state;
+        let newStyle = this.trimDragDivStyle(imgStyle);
         return (
-            <div style={style}>
-                <div draggable="true" style={subStyle} onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}>
+            <div draggable="true" style={newStyle} onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}>
 
-                </div>
             </div>
         )
     }
 
     handleImgDragStart(e){
         e = e || window.event;
+        const {imgStyle} = this.state;
+        let oldPageX = imgStyle.left || 0;
+        let oldPageY = imgStyle.top || 0;
         this.setState({
-            style: {
-                position: 'fixed',
-                top: e.pageY + 'px',
-                left: e.pageX + 'px',
-                width: '200px',
-                height: '200px',
-                backgroundColor: 'blue'
+            initImgStyle: {
+                y: e.pageY - oldPageY,
+                x: e.pageX - oldPageX
             }
         });
+        return false;
     }
 
     handleImgDragEnd(e){
         e = e || window.event;
+        const {initImgStyle,imgStyle} = this.state;
+        const moveToY = e.pageY - initImgStyle.y + 8 > 165 ? e.pageY - initImgStyle.y + 8 : imgStyle.top;
+        const moveToX = e.pageX - initImgStyle.x > 220 ? e.pageX - initImgStyle.x : imgStyle.left;
         this.setState({
-            style: {
-                position: 'fixed',
-                top: e.pageY + 'px',
-                left: e.pageX + 'px',
-                width: '200px',
-                height: '200px',
-                backgroundColor: 'red'
+            imgStyle: {
+                top: moveToY,
+                left: moveToX
             }
         });
+    }
+
+    trimDragDivStyle(style){
+        let newStyle = {
+            position: 'fixed',
+            resize: 'both',
+            overflow: 'auto',
+            width: '200px',
+            height: '200px',
+            backgroundColor: 'rgba(222,0,65,0.1)'
+        };
+        for(let key in style){
+            if(key == 'left'){
+                newStyle.left = style[''+ key] + 'px';
+            }else if(key == 'top'){
+                newStyle.top = style['' + key] + 'px';
+            }
+        }
+        return newStyle;
     }
 }
 

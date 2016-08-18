@@ -32,6 +32,10 @@ class NewAddPointChartBox extends Component {
                 addChartHtml.push(<NewAddChartBox key={point.key} />);
             });
         }
+        const canvasStyle = {
+            width: 'calc(100vw - 220px)',
+            height: 'calc(100vh - 165px)'
+        };
         return (
             <div>
                 <div className='v-pointchart-content-top-tool'>
@@ -44,7 +48,7 @@ class NewAddPointChartBox extends Component {
                     <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
                                       onSelect={this.handleSelectedDimensions.bind(this)}></SelectPointsForm>
                 </div>
-                <div className="v-pointchart-content-chart" onDrop={this.handleDrop.bind(this)} onDragOver={this.handleDragover.bind(this)}>
+                <div className="v-pointchart-content-chart" onDrop={this.handleDrop.bind(this)} onDragOver={this.handleDragOver.bind(this)}>
                     {addImgHtml}
                     {addChartHtml}
                 </div>
@@ -57,7 +61,7 @@ class NewAddPointChartBox extends Component {
         console.log(6666,this);
     }
 
-    handleDragover(e){
+    handleDragOver(e){
         e = e || window.event;
         e.preventDefault();
         return true;

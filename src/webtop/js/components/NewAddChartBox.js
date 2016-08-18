@@ -11,13 +11,12 @@ class NewAddChartBox extends Component {
         super(props);
         this.state = {
             chartStyle: {
-                position: 'absolute',
-                zIndex: 10,
-                top: 0,
-                left: 0,
-                width: '180px',
-                height: '200px',
-                backgroundColor: 'rgba(0,0,0,0.1)'
+                top: 165,
+                left: 220,
+            },
+            initPointStyle: {
+                x: 0,
+                y: 0
             }
         }
     }
@@ -25,19 +24,11 @@ class NewAddChartBox extends Component {
     render(){
         const {lang} = this.props;
         const {chartStyle} = this.state;
-        const subStyle = {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '10px',
-            height: '10px',
-            backgroundColor: 'yellow'
-        };
+        let newStyle = this.trimDragDivStyle(chartStyle);
         return (
-            <div style={chartStyle} onDragOver={this.handleChartDragOver.bind(this)} onDrop={this.handleChartDrop.bind(this)}>
-                <div draggable="true" style={subStyle} onDragStart={this.handleChartDragStart.bind(this)} onDragEnd={this.handleChartDragEnd.bind(this)}>
+            <div draggable="true" style={newStyle} onDragOver={this.handleChartDragOver.bind(this)} onDrop={this.handleChartDrop.bind(this)}
+                 onDragStart={this.handleChartDragStart.bind(this)} onDragEnd={this.handleChartDragEnd.bind(this)}>
 
-                </div>
             </div>
         )
     }
@@ -55,32 +46,46 @@ class NewAddChartBox extends Component {
 
     handleChartDragStart(e){
         e = e || window.event;
+        const {chartStyle} = this.state;
+        let oldPageX = chartStyle.left || 0;
+        let oldPageY = chartStyle.top || 0;
         this.setState({
-            chartStyle: {
-                position: 'fixed',
-                zIndex: 10,
-                top: e.pageY + 'px',
-                left: e.pageX + 'px',
-                width: '180px',
-                height: '200px',
-                backgroundColor: 'green'
+            initPointStyle: {
+                y: e.pageY - oldPageY,
+                x: e.pageX - oldPageX,
             }
         });
+        return false;
     }
 
     handleChartDragEnd(e){
         e = e || window.event;
+        const {initPointStyle,chartStyle} = this.state;
+        const moveToY = e.pageY - initPointStyle.y + 8 > 165 ? e.pageY - initPointStyle.y + 8 : chartStyle.top;
+        const moveToX = e.pageX - initPointStyle.x > 220 ? e.pageX - initPointStyle.x : chartStyle.left;
         this.setState({
             chartStyle: {
-                position: 'fixed',
-                zIndex: 10,
-                top: e.pageY + 'px',
-                left: e.pageX + 'px',
-                width: '180px',
-                height: '200px',
-                backgroundColor: 'rgba(0,0,0,0.1)'
+                top: moveToY,
+                left: moveToX
             }
         });
+    }
+
+    trimDragDivStyle(style){
+        let newStyle = {
+            position: 'fixed',
+            width: '180px',
+            height: '200px',
+            backgroundColor: 'rgba(0,0,0,0.3)'
+        };
+        for(let key in style){
+            if(key == 'left'){
+                newStyle.left = style[''+ key] + 'px';
+            }else if(key == 'top'){
+                newStyle.top = style['' + key] + 'px';
+            }
+        }
+        return newStyle;
     }
 }
 
