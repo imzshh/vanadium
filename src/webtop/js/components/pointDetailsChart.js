@@ -20,7 +20,7 @@ class PointDetailsChart extends Component {
             const {dimensions} = data;
             dimensions.forEach(dimension => {
                 if(dimension.id == pointId){
-                    pointName = dimension.fullName;
+                    pointName = dimension.name;
                     const {tolerances,statistic} = dimension;
                     average = (statistic.average || statistic.average == 0) ? parseFloat(statistic.average).toFixed(2) : '';
                     cp = (statistic.cp || statistic.cp == 0) ? parseFloat(statistic.cp).toFixed(2) : '';
@@ -171,7 +171,7 @@ class PointDetailsChart extends Component {
             }
             dimensions.forEach(dimension => {
                 if(dimension.id == pointId){
-                    pointName = dimension.fullName;
+                    pointName = dimension.name;
                     let lines = [];
                     const {tolerances,statistic} = dimension;
                     let ur = '',lr = '',ut = '',lt = '',us = '',ls = '';

@@ -31,13 +31,13 @@ class CrossCorrelationPartsTable extends Component {
                 if(dimensionIndex == 0){
                     columns[0] = {
                         title: lang.monitoring,
-                        dataIndex: 'fullName',
+                        dataIndex: 'name',
                         width: 120
                     };
                 }
                 let dataSourceObj = {
                     key: dimension.id,
-                    fullName: dimension.fullName
+                    name: dimension.name
                 };
                 cycles.forEach(cycle => {
                     if(dimensionIndex == 0){

@@ -41,8 +41,8 @@ class ProductQualityTable extends Component {
             width: 120
         },{
             title: lang.monitoringName,
-            dataIndex: 'fullName',
-            sorter: (a, b) => a.fullName - b.fullName,
+            dataIndex: 'name',
+            sorter: (a, b) => a.name - b.name,
             width: 120
         },{
             title: lang.spec,
@@ -105,7 +105,7 @@ class ProductQualityTable extends Component {
             let {tolerances,statistic} = dimension;
             let dataSourceItem = {
                 key: dimension.id + '_' + index,
-                fullName: dimension.fullName,
+                name: dimension.name,
                 description: '',
                 maximal: parseFloat(statistic.maximal).toFixed(2),
                 minimal: parseFloat(statistic.minimal).toFixed(2),
