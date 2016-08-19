@@ -51,7 +51,7 @@ class CrossCorrelationPartsChart extends Component {
                     }
 
                     let yAxis = [];
-                    legendData.push(dimension.fullName);
+                    legendData.push(dimension.name);
                     cycles.forEach(cycle => {
                         xAxis.push(cycle.code);
                         let flag = true;
@@ -73,7 +73,7 @@ class CrossCorrelationPartsChart extends Component {
                         });
                     });
                     let obj = {
-                        name: dimension.fullName,
+                        name: dimension.name,
                         type: chartType,
                         symbol: 'circle',
                         symbolSize: 6,

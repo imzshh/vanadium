@@ -299,7 +299,7 @@ class ComparisonOfActivityModal extends Component {
                 let comparison = item.comparison;
                 let obj = {
                     key: dimension.id,
-                    pointName: dimension.fullName
+                    pointName: dimension.name
                 };
                 list.forEach(val => {
                     if(val == 'amount'){

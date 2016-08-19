@@ -56,14 +56,14 @@ class PointsCorrelationTable extends Component {
         let dataSource = [],columns = [{title: lang.pointName,dataIndex: 'name',width:100}];
         dimensions.forEach(dimension => {
             let column = {
-                title: dimension.fullName,
+                title: dimension.name,
                 dataIndex: 'dimension_' + dimension.id,
                 sorter: (a, b) => a['dimension_' + dimension.id] - b['dimension_' + dimension.id],
                 width: 120
             };
             let obj = {
                 key: dimension.id,
-                name: dimension.fullName
+                name: dimension.name
             };
             columns.push(column);
             correlations.forEach(correlation => {

@@ -112,7 +112,7 @@ class ControlChart extends Component {
                 trigger: 'axis'
             },
             grid: {
-                top: '0.5%',
+                top: '1%',
                 left: '0.5%',
                 right: '0.5%',
                 bottom: '0.5%',
@@ -163,7 +163,7 @@ class ControlChart extends Component {
                 trigger: 'axis'
             },
             grid:{
-                top: '0.5%',
+                top: '1%',
                 left: '0.5%',
                 right: '0.5%',
                 bottom: '0.5%',
@@ -208,7 +208,7 @@ class ControlChart extends Component {
             ]
         };
         topChart.setOption(topOption);
-        topChart.on("dblclick",function(value){
+        topChart.on("click",function(value){
             let arrayIndex = value.dataIndex;
             topSubGroups.forEach((group,index) => {
                 if(arrayIndex == index){
@@ -221,7 +221,7 @@ class ControlChart extends Component {
             });
         });
         bottomChart.setOption(BottomOption);
-        bottomChart.on("dblclick",function(value){
+        bottomChart.on("click",function(value){
             let arrayIndex = value.dataIndex;
             bottomSubGroups.forEach((group,index) => {
                 if(arrayIndex == index){

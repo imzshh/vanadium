@@ -128,6 +128,8 @@ class TendencyPage extends Component {
                     let value = (statistic[''+ key]).toFixed(2);
                     if(key == 'percentageInSpec'){
                         value = value + '%';
+                    }else if(key == 'amount'){
+                        value = statistic[''+ key];
                     }
                     obj[''+ key] = value;
                 }

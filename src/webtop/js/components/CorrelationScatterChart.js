@@ -58,7 +58,7 @@ class CorrelationScatterChart extends Component {
                     yAxis.push(deviations);
                 }
             });
-            legendData.push(dimensions[0].fullName + ':' + dimensions[1].fullName);
+            legendData.push(dimensions[0].name + ':' + dimensions[1].name);
         }
         const option = {
             animation: animation,

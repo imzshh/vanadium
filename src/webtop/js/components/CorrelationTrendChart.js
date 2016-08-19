@@ -33,7 +33,7 @@ class CorrelationTrendChart extends Component {
             }
             dimensions.forEach(dimension => {
                 let yAxis = [];
-                legendData.push(dimension.fullName);
+                legendData.push(dimension.name);
                 cycles.forEach(cycle => {
                     let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
                     xAxis.push(cycle.code + ' / ' + date);
@@ -56,7 +56,7 @@ class CorrelationTrendChart extends Component {
                     });
                 });
                 let obj = {
-                    name: dimension.fullName,
+                    name: dimension.name,
                     type: 'line',
                     symbol: 'circle',
                     symbolSize: 6,
