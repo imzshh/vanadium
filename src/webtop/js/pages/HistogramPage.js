@@ -102,7 +102,7 @@ class HistogramPage extends Component {
     getHistogramData(options){
         histogramApi.getHistogramData(options).then(({response, body}) => {
             this.setState({
-                histogramData: body.values
+                histogramData: body.histogram
             });
         }).catch(err => {
             this.props.setError(err);

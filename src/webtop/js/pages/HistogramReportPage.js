@@ -42,8 +42,8 @@ class HistogramPage extends Component {
     constructor() {
         super();
         this.state = {
-            measuredAtFrom: null,
-            measuredAtTo: null,
+            timeFrom: null,
+            timeTo: null,
             limit: 50,
             codes: '',
             histogramData: null,
@@ -58,14 +58,14 @@ class HistogramPage extends Component {
             codes: location.query.codes
         };
         if (this.state.measuredAtFrom) {
-            options.measuredAtFrom = location.query.measuredAtFrom;
+            options.timeFrom = location.query.timeFrom;
         }
 
-        if (this.state.measuredAtTo) {
-            options.measuredAtTo = location.query.measuredAtTo;
+        if (this.state.timeTo) {
+            options.timeTo = location.query.timeTo;
         }
         let histogramData = histogramApi.getHistogramData(options).then(({response, body}) => {
-            this.setState({histogramData: body.values});
+            this.setState({histogramData: body.histogram});
         });
     }
 

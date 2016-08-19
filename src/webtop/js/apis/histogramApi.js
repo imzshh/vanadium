@@ -16,7 +16,7 @@ export function getHistogramData(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/histogramData`,
+        endPoint: `/dcas/histogram`,
         body: options,
     };
     return apiUtility.get(requestOptions);
