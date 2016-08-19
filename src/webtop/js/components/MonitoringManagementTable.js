@@ -59,7 +59,10 @@ class MonitoringManagementTable extends Component {
         let columns = [{
             title:lang.monitoringName,
             dataIndex:'name',
-            width:150
+            width:150,
+            render: (text,data,index) => {
+                return <a onClick={this.handleViewDimensionChartClick.bind(this,data)}>{data.name}</a>;
+            }
         },{
             title:lang.description,
             dataIndex:'description',
@@ -129,6 +132,19 @@ class MonitoringManagementTable extends Component {
             <Table style={{marginTop:"1em"}} dataSource={dataSource} rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handlerRowClick.bind(this)} scroll={{x:200,y:200}}
                    bodyStyle={tableStyle} columns={columns} size='middle' pagination={pagination} />
         )
+    }
+
+    handleViewDimensionChartClick(data){
+        const {context} = this.props;
+        const {shopId,partId,regionId} = this.props.params;
+        if(data){
+            let url = `/shops/${shopId}/parts/${partId}`;
+            if(regionId){
+                url = url + `/regions/${regionId}`;
+            }
+            url = url + `/points/${data.key}/tendency`;
+            context.router.push(url);
+        }
     }
 
     getQueryFeatures(data){
