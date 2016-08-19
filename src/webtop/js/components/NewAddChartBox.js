@@ -22,20 +22,15 @@ class NewAddChartBox extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,isDrag} = this.props;
         const {chartStyle} = this.state;
         let newStyle = this.trimDragDivStyle(chartStyle);
         return (
-            <div draggable="true" style={newStyle} onDragOver={this.handleChartDragOver.bind(this)} onDrop={this.handleChartDrop.bind(this)}
+            <div draggable={isDrag} style={newStyle} onDragOver={this.handleChartDragOver.bind(this)}
                  onDragStart={this.handleChartDragStart.bind(this)} onDragEnd={this.handleChartDragEnd.bind(this)}>
 
             </div>
         )
-    }
-
-    handleChartDrop(e){
-        e = e || window.event;
-        console.log(75757);
     }
 
     handleChartDragOver(e){
@@ -73,16 +68,18 @@ class NewAddChartBox extends Component {
 
     trimDragDivStyle(style){
         let newStyle = {
-            position: 'fixed',
+            position: 'absolute',
             width: '180px',
             height: '200px',
             backgroundColor: 'rgba(0,0,0,0.3)'
         };
         for(let key in style){
             if(key == 'left'){
-                newStyle.left = style[''+ key] + 'px';
+                const leftValue = style[''+ key] - 220;
+                newStyle.left = leftValue + 'px';
             }else if(key == 'top'){
-                newStyle.top = style['' + key] + 'px';
+                const topValue = style[''+ key] - 165;
+                newStyle.top = topValue + 'px';
             }
         }
         return newStyle;

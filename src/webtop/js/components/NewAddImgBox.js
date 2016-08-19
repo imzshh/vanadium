@@ -22,11 +22,11 @@ class NewAddImgBox extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,isDrag} = this.props;
         const {imgStyle} = this.state;
         let newStyle = this.trimDragDivStyle(imgStyle);
         return (
-            <div draggable="true" style={newStyle} onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}>
+            <div draggable={isDrag} style={newStyle} onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}>
 
             </div>
         )
@@ -61,7 +61,7 @@ class NewAddImgBox extends Component {
 
     trimDragDivStyle(style){
         let newStyle = {
-            position: 'fixed',
+            position: 'absolute',
             resize: 'both',
             overflow: 'auto',
             width: '200px',
@@ -70,9 +70,11 @@ class NewAddImgBox extends Component {
         };
         for(let key in style){
             if(key == 'left'){
-                newStyle.left = style[''+ key] + 'px';
+                const leftValue = style[''+ key] - 220;
+                newStyle.left = leftValue + 'px';
             }else if(key == 'top'){
-                newStyle.top = style['' + key] + 'px';
+                const topValue = style[''+ key] - 165;
+                newStyle.top = topValue + 'px';
             }
         }
         return newStyle;
