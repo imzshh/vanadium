@@ -39,7 +39,7 @@ class NewAddPointChartBox extends Component {
         }
         if(lineCoordinate && lineCoordinate.length){
             lineCoordinate.forEach((item,index) => {
-                if(item.endX && item.endY){
+                if(item.endX || item.endY){
                     let lineHtml = <line key={index} x1={item.beginX} y1={item.beginY} x2={item.endX} y2={item.endY} style={{stroke:'rgb(0,0,0)',strokeWidth:3,position: 'relative',zIndex: lineZIndex}}
                                         onClick={this.handleLineClick.bind(this,index)}/>;
                     addLineHtml.push(lineHtml);
@@ -95,7 +95,7 @@ class NewAddPointChartBox extends Component {
             this.drawLineFlag = true;
             let lineFrom = {
                 beginX: e.pageX - 220,
-                beginY: e.pageY - 165,
+                beginY: e.pageY - 165
             };
             newLineCoordinate.push(lineFrom);
             this.setState({
@@ -114,7 +114,7 @@ class NewAddPointChartBox extends Component {
             newLineCoordinate[len-1].endX = e.pageX - 220;
             newLineCoordinate[len-1].endY = e.pageY - 165;
             this.setState({
-                lineCoordinate: newLineCoordinate,
+                lineCoordinate: newLineCoordinate
             });
         }
     }
