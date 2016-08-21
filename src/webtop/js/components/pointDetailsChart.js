@@ -215,7 +215,7 @@ class PointDetailsChart extends Component {
                     cycles.forEach(cycle => {
                         let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
                         xAxis.push(cycle.code + ' / ' + date);
-                        let flag = true;
+                        let addDeviationFlag = true;
                         metrics.forEach(metric => {
                             let limitStyle = {
                                 normal: {
@@ -223,11 +223,11 @@ class PointDetailsChart extends Component {
                                 }
                             };
                             if (metric.cycleId == cycle.id) {
-                                if(metric.deviation === undefined){
-                                    flag = false;
+                                if(metric.flag == 0 || metric.flag == 2){
+                                    addDeviationFlag = false;
                                 }
                                 if (dimension.id == metric.dimensionId) {
-                                    if(flag){
+                                    if(addDeviationFlag){
                                         let deviation = parseFloat(metric.deviation);
                                         if(deviation > ut && us > deviation){
                                             limitStyle.normal.color =  webtop.getYellowColor();
@@ -241,6 +241,9 @@ class PointDetailsChart extends Component {
                                             limitStyle.normal.color =  webtop.getGreenColor();
                                         }else if(deviation > lt){
                                             limitStyle.normal.color =  webtop.getGreenColor();
+                                        }
+                                        if(metric.flag == 4 || metric.flag == 8){
+                                            limitStyle.normal.color =  webtop.getGrayColor();
                                         }
                                         isShowChart = true;
                                         yAxis.push({value:metric.deviation,itemStyle: limitStyle});
@@ -356,15 +359,15 @@ class PointDetailsChart extends Component {
                         }
                     });
                     cycles.forEach(cycle => {
-                        let flag = true;
+                        let addDeviationFlag = true;
                         metrics.forEach(metric => {
                             let colorStyle = webtop.getGreenColor();
                             if (metric.cycleId == cycle.id) {
-                                if(metric.deviation === undefined){
-                                    flag = false;
+                                if(metric.flag == 0 || metric.flag == 2){
+                                    addDeviationFlag = false;
                                 }
                                 if (dimension.id == metric.dimensionId) {
-                                    if(flag){
+                                    if(addDeviationFlag){
                                         let deviation = parseFloat(metric.deviation);
                                         if(deviation > ut && us > deviation){
                                             colorStyle =  webtop.getYellowColor();
@@ -378,6 +381,9 @@ class PointDetailsChart extends Component {
                                             colorStyle =  webtop.getGreenColor();
                                         }else if(deviation > lt){
                                             colorStyle =  webtop.getGreenColor();
+                                        }
+                                        if(metric.flag == 4 || metric.flag == 8){
+                                            colorStyle.normal.color =  webtop.getGrayColor();
                                         }
                                         dimensionObj = {value:metric.deviation,itemStyle: colorStyle};
                                     }
