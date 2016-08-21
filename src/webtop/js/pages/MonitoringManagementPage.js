@@ -97,7 +97,7 @@ class MonitoringManagementPage extends Component {
             if(model){
                 const dimensions = model.get('dimensions');
                 if (!dimensions) {
-                    nextProps.getModelDetailRequest({modelId:partId});
+                    this.props.getModelDetailRequest({modelId:partId});
                 }
             }
         }

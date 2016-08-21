@@ -90,8 +90,14 @@ class ActivityManagementPage extends Component {
     componentWillMount(){
         let modelId = this.props.params.partId;
         this.handleListActivities(modelId);
-        this.props.getModelDetailRequest({modelId});
-
+        if(modelId){
+            const {models} = this.props;
+            const model = models.getById(modelId);
+            const dimensions = model.get('dimensions');
+            if (!dimensions) {
+                this.props.getModelDetailRequest({modelId});
+            }
+        }
     }
 
     componentWillReceiveProps(nextProps){

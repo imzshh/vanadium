@@ -93,7 +93,7 @@ class ProductQualityPage extends Component {
     requestModelDetail(nowProps){
         const {partId} = nowProps.params;
         const {models,groups} = nowProps;
-        if(groups){
+        if(groups.count()){
             if(partId){
                 const model = models.getById(partId);
                 if(model){
