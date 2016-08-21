@@ -294,3 +294,45 @@ body > div:nth-child(2n + 5) > div > div.ant-modal-mask {
 body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
   z-index: 1020;
 }
+
+.v-move-edit-div-style {
+  li {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    cursor: move;
+    background-color: red;
+    &:nth-child(1){
+      left: 0;
+      top: 0;
+    }
+    &:nth-child(2){
+      left: 50%;
+      top: 0;
+    }
+    &:nth-child(3){
+      right: 0;
+      top: 0;
+    }
+    &:nth-child(4){
+      left: 0;
+      top: 50%;
+    }
+    &:nth-child(5){
+      right: 0;
+      top: 50%;
+    }
+    &:nth-child(6){
+      left: 0;
+      bottom: 0;
+    }
+    &:nth-child(7){
+      left: 50%;
+      bottom: 0;
+    }
+    &:nth-child(8){
+      right: 0;
+      bottom: 0;
+    }
+  }
+}
