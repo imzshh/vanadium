@@ -27,7 +27,9 @@ class NewAddPointChartBox extends Component {
             lineEditDivIndex: undefined,
             svgWidth: null,
             imgEditCoordinate: null,
+            imgLayouts: [],
             noteEditCoordinate: null,
+            noteLayouts: [],
             svgHeight: null,
             points: []
         }
@@ -45,7 +47,7 @@ class NewAddPointChartBox extends Component {
                     imgCoordinate = imgEditCoordinate;
                 }
                 let imgHtml = <NewAddImgBox key={i} isDrag={!addLineCount} editCoordinate={imgCoordinate} onClick={this.handleImgShowMovePoint.bind(this)}
-                                            onEditImg={this.handleEditImgCoordinateByMovePoint.bind(this,i)}/>;
+                                            onEditImg={this.handleEditImgCoordinateByMovePoint.bind(this,i)} onChange={this.handleImgLayoutChange.bind(this)}/>;
                 addImgHtml.push(imgHtml);
             }
         }
@@ -56,13 +58,13 @@ class NewAddPointChartBox extends Component {
                     noteCoordinate = noteEditCoordinate;
                 }
                 let noteHtml = <NewAddNoteBox key={n} isDrag={!addLineCount} editCoordinate={noteCoordinate} onClick={this.handleNoteShowMovePoint.bind(this)}
-                                            onEditNote={this.handleEditNoteCoordinateByMovePoint.bind(this,n)}/>;
+                                            onEditNote={this.handleEditNoteCoordinateByMovePoint.bind(this,n)} onChange={this.handleNoteLayoutChange(this)}/>;
                 addNoteHtml.push(noteHtml);
             }
         }
         if(points && points.length){
-            points.forEach(point => {
-                addChartHtml.push(<NewAddChartBox key={point.key} isDrag={!addLineCount}/>);
+            points.forEach((point,index) => {
+                addChartHtml.push(<NewAddChartBox key={point.key} index={index} isDrag={!addLineCount} onChange={this.handleChartLayoutChange.bind(this)}/>);
             });
         }
         if(lineCoordinate && lineCoordinate.length){
@@ -112,10 +114,28 @@ class NewAddPointChartBox extends Component {
         });
     }
 
+    handleImgLayoutChange(layout,index){
+        const {imgLayouts} = this.state;
+        let newList = [].concat(imgLayouts);
+        newList[index] = layout;
+        this.setState({
+            imgLayouts: newList
+        });
+    }
+
     handleEditImgCoordinateByMovePoint(index){
         this.editImgFlag = true;
         this.setState({
             imgIndex: index
+        });
+    }
+
+    handleNoteLayoutChange(layout,index){
+        const {noteLayouts} = this.state;
+        let newList = [].concat(noteLayouts);
+        newList[index] = layout;
+        this.setState({
+            noteLayouts: newList
         });
     }
 
@@ -136,6 +156,15 @@ class NewAddPointChartBox extends Component {
         if(!isShowNoteMovePoint){
             this.editNoteFlag = false;
         }
+    }
+
+    handleChartLayoutChange(layout,index){
+        const {chartLayouts} = this.state;
+        let newList = [].concat(chartLayouts);
+        newList[index] = layout;
+        this.setState({
+            chartLayouts: newList
+        });
     }
 
     handleLineEditMouseDown(lineIndex,pointIndex,e){

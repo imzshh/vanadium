@@ -13,6 +13,8 @@ class NewAddChartBox extends Component {
             chartStyle: {
                 top: 165,
                 left: 220,
+                width: 180,
+                height: 200
             },
             initPointStyle: {
                 x: 0,
@@ -31,6 +33,14 @@ class NewAddChartBox extends Component {
 
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {onChange,index} = this.props;
+        const {chartStyle} = this.state;
+        if(onChange){
+            onChange(chartStyle,index);
+        }
     }
 
     handleChartDragOver(e){
@@ -61,28 +71,34 @@ class NewAddChartBox extends Component {
         this.setState({
             chartStyle: {
                 top: moveToY,
-                left: moveToX
+                left: moveToX,
+                width: chartStyle.width,
+                height: chartStyle.height
             }
         });
+        const {onChange,index} = this.props;
+        if(onChange){
+            let layoutObj = {
+                top: moveToY,
+                left: moveToX,
+                width: chartStyle.width,
+                height: chartStyle.height
+            };
+            onChange(layoutObj,index);
+        }
     }
 
     trimDragDivStyle(style){
-        let newStyle = {
+        const leftValue = style.left - 220;
+        const topValue = style.top - 165;
+        return {
             position: 'absolute',
-            width: '180px',
-            height: '200px',
+            top: topValue + 'px',
+            left: leftValue + 'px',
+            width: style.width + 'px',
+            height: style.height + 'px',
             backgroundColor: 'rgba(0,0,0,0.3)'
         };
-        for(let key in style){
-            if(key == 'left'){
-                const leftValue = style[''+ key] - 220;
-                newStyle.left = leftValue + 'px';
-            }else if(key == 'top'){
-                const topValue = style[''+ key] - 165;
-                newStyle.top = topValue + 'px';
-            }
-        }
-        return newStyle;
     }
 }
 

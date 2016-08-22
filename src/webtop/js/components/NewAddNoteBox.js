@@ -62,6 +62,14 @@ class NewAddNoteBox extends Component {
         )
     }
 
+    componentWillMount(){
+        const {onChange,key} = this.props;
+        if(onChange){
+            const {noteStyle} = this.state;
+            onChange(noteStyle,key);
+        }
+    }
+
     componentWillReceiveProps(nextProps){
         if(nextProps.editCoordinate != this.props.editCoordinate && this.isEditNoteDivFlag){
             this.trimEditImgLiCoordinate(nextProps);
@@ -121,7 +129,7 @@ class NewAddNoteBox extends Component {
     }
 
     trimEditImgLiCoordinate(nowProps){
-        const {editCoordinate} = nowProps;
+        const {editCoordinate,onChange,key} = nowProps;
         const {movePointIndex,noteStyle} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -189,6 +197,9 @@ class NewAddNoteBox extends Component {
             this.setState({
                 noteStyle: movePointStyle
             });
+            if(onChange){
+                onChange(movePointStyle,key);
+            }
         }
     }
 

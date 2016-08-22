@@ -61,6 +61,14 @@ class NewAddImgBox extends Component {
         )
     }
 
+    componentWillMount(){
+        const {onChange,key} = this.props;
+        if(onChange){
+            const {imgStyle} = this.state;
+            onChange(imgStyle,key);
+        }
+    }
+
     componentWillReceiveProps(nextProps){
         if(nextProps.editCoordinate != this.props.editCoordinate && this.isEditImgDivFlag){
             this.trimEditImgLiCoordinate(nextProps);
@@ -120,7 +128,7 @@ class NewAddImgBox extends Component {
     }
 
     trimEditImgLiCoordinate(nowProps){
-        const {editCoordinate} = nowProps;
+        const {editCoordinate,onChange,key} = nowProps;
         const {movePointIndex,imgStyle} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -188,6 +196,9 @@ class NewAddImgBox extends Component {
             this.setState({
                 imgStyle: movePointStyle
             });
+            if(onChange){
+                onChange(movePointStyle,key);
+            }
         }
     }
 
