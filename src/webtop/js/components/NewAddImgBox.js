@@ -22,7 +22,8 @@ class NewAddImgBox extends Component {
             },
             isShowImgMovePoint: false,
             movePointIndex: null
-        }
+        };
+        this.isEditImgDivFlag = false;
     }
 
     render(){
@@ -31,16 +32,21 @@ class NewAddImgBox extends Component {
         let newStyle = this.trimDragDivStyle(imgStyle);
         let movePointsStyle = 'v-hide-div';
         if(isShowImgMovePoint){
-            const newImgStyle = this.trimEditImgLiCoordinate();
-            if(newImgStyle){
-                newStyle = this.trimDragDivStyle(newImgStyle);
-            }
             movePointsStyle = 'v-move-edit-div-style';
         }
-
+        const subDivStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(222,0,65,0.1)'
+        };
         return (
-            <div draggable={isDrag} style={newStyle} onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}
-                 onClick={this.handleImgShowMovePoint.bind(this)}>
+            <div style={newStyle} onClick={this.handleImgShowMovePoint.bind(this)}>
+                <div draggable={isDrag} style={subDivStyle} onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}>
+
+                </div>
                 <ul className={movePointsStyle}>
                     <li onMouseDown={this.handleEditImgByLiMove.bind(this,1)}></li>
                     <li onMouseDown={this.handleEditImgByLiMove.bind(this,2)}></li>
@@ -55,6 +61,12 @@ class NewAddImgBox extends Component {
         )
     }
 
+    componentWillReceiveProps(nextProps){
+        if(nextProps.editCoordinate != this.props.editCoordinate && this.isEditImgDivFlag){
+            this.trimEditImgLiCoordinate(nextProps);
+        }
+    }
+
     handleImgShowMovePoint(){
         const {isShowImgMovePoint} = this.state;
         this.setState({
@@ -65,7 +77,10 @@ class NewAddImgBox extends Component {
         }
     }
 
-    handleEditImgByLiMove(index){
+    handleEditImgByLiMove(index,e){
+        e = e || window.event;
+        e.stopPropagation();
+        this.isEditImgDivFlag = true;
         if(this.props.onEditImg){
             this.props.onEditImg();
         }
@@ -75,6 +90,7 @@ class NewAddImgBox extends Component {
     }
 
     handleImgDragStart(e){
+        this.isEditImgDivFlag = false;
         e = e || window.event;
         const {imgStyle} = this.state;
         let oldPageX = imgStyle.left || 0;
@@ -96,13 +112,15 @@ class NewAddImgBox extends Component {
         this.setState({
             imgStyle: {
                 top: moveToY,
-                left: moveToX
+                left: moveToX,
+                width: imgStyle.width,
+                height: imgStyle.height
             }
         });
     }
 
-    trimEditImgLiCoordinate(){
-        const {editCoordinate} = this.props;
+    trimEditImgLiCoordinate(nowProps){
+        const {editCoordinate} = nowProps;
         const {movePointIndex,imgStyle} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -115,30 +133,62 @@ class NewAddImgBox extends Component {
                     width: imgStyle.width - divWidth,
                     height: imgStyle.height - divHeight
                 }
-            }else if(movePointIndex == 2 || movePointIndex == 7){
+            }else if(movePointIndex == 2){
                 movePointStyle = {
                     top: editCoordinate.y,
                     left: imgStyle.left,
                     width: imgStyle.width,
                     height: imgStyle.height - divHeight
                 }
-            }else if(movePointIndex == 3 || movePointIndex == 6 || movePointIndex == 8){
+            }else if(movePointIndex == 3){
                 movePointStyle = {
-                    top: imgStyle.top,
+                    top: editCoordinate.y,
                     left: imgStyle.left,
-                    width: imgStyle.width - divWidth,
+                    width: divWidth,
                     height: imgStyle.height - divHeight
                 }
-            }else if(movePointIndex == 4 || movePointIndex == 5){
+            }else if(movePointIndex == 4){
                 movePointStyle = {
                     top: imgStyle.top,
                     left: editCoordinate.x,
                     width: imgStyle.width - divWidth,
                     height: imgStyle.height
                 }
+            }else if(movePointIndex == 5){
+                movePointStyle = {
+                    top: imgStyle.top,
+                    left: imgStyle.left,
+                    width: divWidth,
+                    height: imgStyle.height
+                }
+            }else if(movePointIndex == 6){
+                movePointStyle = {
+                    top: imgStyle.top,
+                    left: editCoordinate.x,
+                    width: imgStyle.width - divWidth,
+                    height: divHeight
+                }
+            }else if(movePointIndex == 7){
+                movePointStyle = {
+                    top: imgStyle.top,
+                    left: imgStyle.left,
+                    width: imgStyle.width,
+                    height: divHeight
+                }
+            }else if(movePointIndex == 8){
+                movePointStyle = {
+                    top: imgStyle.top,
+                    left: imgStyle.left,
+                    width: divWidth,
+                    height: divHeight
+                }
             }
         }
-        return movePointStyle;
+        if(movePointStyle){
+            this.setState({
+                imgStyle: movePointStyle
+            });
+        }
     }
 
     trimDragDivStyle(style){
@@ -151,8 +201,7 @@ class NewAddImgBox extends Component {
             top: topValue + 'px',
             left: leftValue + 'px',
             width: widthValue + 'px',
-            height: heightValue + 'px',
-            backgroundColor: 'rgba(222,0,65,0.1)'
+            height: heightValue + 'px'
         };
     }
 }

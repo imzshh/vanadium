@@ -8,6 +8,7 @@ import {Menu,Button,message} from 'antd';
 import SelectPointsForm from '../components/SelectPointsForm';
 import NewAddImgBox from '../components/NewAddImgBox';
 import NewAddChartBox from '../components/NewAddChartBox';
+import NewAddNoteBox from '../components/NewAddNoteBox';
 
 class NewAddPointChartBox extends Component {
 
@@ -15,7 +16,8 @@ class NewAddPointChartBox extends Component {
         super(props);
         this.state = {
             pointsVisible: false,
-            addImgCount: false,
+            addImgCount: 0,
+            addNoteCount: 0,
             addLineCount: false,
             lineCoordinate: [],
             lineZIndex: -1,
@@ -23,6 +25,7 @@ class NewAddPointChartBox extends Component {
             lineEditDivIndex: undefined,
             svgWidth: null,
             imgEditCoordinate: null,
+            noteEditCoordinate: null,
             svgHeight: null,
             points: []
         }
@@ -31,11 +34,21 @@ class NewAddPointChartBox extends Component {
     render(){
         const {lang,partId} = this.props;
         const {pointsVisible,addImgCount,addLineCount,points,lineCoordinate,svgWidth,svgHeight,lineZIndex,lineIndex,
-            imgEditCoordinate} = this.state;
-        let addImgHtml = '',addChartHtml = [],addLineHtml = [],lineEditDragHtml = [];
+                addNoteCount,noteEditCoordinate,imgEditCoordinate} = this.state;
+        let addImgHtml = [],addChartHtml = [],addLineHtml = [],addNoteHtml = [],lineEditDragHtml = [];
         if(addImgCount){
-            addImgHtml = <NewAddImgBox isDrag={!addLineCount} editCoordinate={imgEditCoordinate} onClick={this.handleImgShowMovePoint.bind(this)}
-                                        onEditImg={this.handleEditImgCoordinateByMovePoint.bind(this)}/>;
+            for(let i = 0;i < addImgCount; i++){
+                let imgHtml = <NewAddImgBox key={i} isDrag={!addLineCount} editCoordinate={imgEditCoordinate} onClick={this.handleImgShowMovePoint.bind(this)}
+                                            onEditImg={this.handleEditImgCoordinateByMovePoint.bind(this)}/>;
+                addImgHtml.push(imgHtml);
+            }
+        }
+        if(addNoteCount){
+            for(let n = 0;n < addNoteCount; n++){
+                let noteHtml = <NewAddNoteBox key={n} isDrag={!addLineCount} editCoordinate={noteEditCoordinate} onClick={this.handleNoteShowMovePoint.bind(this)}
+                                            onEditNote={this.handleEditNoteCoordinateByMovePoint.bind(this)}/>;
+                addNoteHtml.push(noteHtml);
+            }
         }
         if(points && points.length){
             points.forEach(point => {
@@ -54,10 +67,6 @@ class NewAddPointChartBox extends Component {
                 }
             });
         }
-        const canvasStyle = {
-            width: 'calc(100vw - 220px)',
-            height: 'calc(100vh - 165px)'
-        };
         return (
             <div>
                 <div className='v-pointchart-content-top-tool'>
@@ -73,6 +82,7 @@ class NewAddPointChartBox extends Component {
                 <div className="v-pointchart-content-chart" onDragOver={this.handleDragOver.bind(this)} onMouseDown={this.handleSvgMouseDownClick.bind(this)}
                      onMouseMove={this.handleSvgMouseMoveClick.bind(this)} onMouseUp={this.handleSvgMouseUpClick.bind(this)}>
                     {addImgHtml}
+                    {addNoteHtml}
                     {addChartHtml}
                     {lineEditDragHtml}
                     <svg width={svgWidth} height={svgHeight}>
@@ -96,9 +106,19 @@ class NewAddPointChartBox extends Component {
         this.editImgFlag = true;
     }
 
+    handleEditNoteCoordinateByMovePoint(){
+        this.editNoteFlag = true;
+    }
+
     handleImgShowMovePoint(isShowImgMovePoint){
         if(!isShowImgMovePoint){
             this.editImgFlag = false;
+        }
+    }
+
+    handleNoteShowMovePoint(isShowNoteMovePoint){
+        if(!isShowNoteMovePoint){
+            this.editNoteFlag = false;
         }
     }
 
@@ -164,6 +184,14 @@ class NewAddPointChartBox extends Component {
 
     handleSvgMouseMoveClick(e){
         e = e || window.event;
+        if(this.editNoteFlag){
+            this.setState({
+                noteEditCoordinate: {
+                    x: e.pageX,
+                    y: e.pageY
+                }
+            });
+        }
         if(this.editImgFlag){
             this.setState({
                 imgEditCoordinate: {
@@ -243,6 +271,7 @@ class NewAddPointChartBox extends Component {
     handleSvgMouseUpClick(e){
         this.drawLineFlag = false;
         this.editImgFlag = false;
+        this.editNoteFlag = false;
         this.editLineFlag = false;
         this.setState({
             addLineCount: false,
@@ -263,8 +292,9 @@ class NewAddPointChartBox extends Component {
     }
 
     handleAddImgClick(){
+        const {addImgCount} = this.state;
         this.setState({
-            addImgCount: true
+            addImgCount: addImgCount + 1
         });
     }
 
@@ -277,7 +307,10 @@ class NewAddPointChartBox extends Component {
     }
 
     handleAddNoteClick(){
-
+        const {addNoteCount} = this.state;
+        this.setState({
+            addNoteCount: addNoteCount + 1,
+        });
     }
 
     handleSelectedDimensions(keys){
