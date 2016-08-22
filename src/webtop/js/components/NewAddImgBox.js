@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Button,message} from 'antd';
+import {Menu,Button,Upload,Icon,message} from 'antd';
 
 class NewAddImgBox extends Component {
 

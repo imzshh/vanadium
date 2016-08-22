@@ -22,6 +22,8 @@ class NewAddPointChartBox extends Component {
             lineCoordinate: [],
             lineZIndex: -1,
             lineIndex: undefined,
+            imgIndex: undefined,
+            noteIndex: undefined,
             lineEditDivIndex: undefined,
             svgWidth: null,
             imgEditCoordinate: null,
@@ -34,19 +36,27 @@ class NewAddPointChartBox extends Component {
     render(){
         const {lang,partId} = this.props;
         const {pointsVisible,addImgCount,addLineCount,points,lineCoordinate,svgWidth,svgHeight,lineZIndex,lineIndex,
-                addNoteCount,noteEditCoordinate,imgEditCoordinate} = this.state;
+                addNoteCount,noteEditCoordinate,imgEditCoordinate,imgIndex,noteIndex} = this.state;
         let addImgHtml = [],addChartHtml = [],addLineHtml = [],addNoteHtml = [],lineEditDragHtml = [];
         if(addImgCount){
             for(let i = 0;i < addImgCount; i++){
-                let imgHtml = <NewAddImgBox key={i} isDrag={!addLineCount} editCoordinate={imgEditCoordinate} onClick={this.handleImgShowMovePoint.bind(this)}
-                                            onEditImg={this.handleEditImgCoordinateByMovePoint.bind(this)}/>;
+                let imgCoordinate = null;
+                if(imgIndex == i){
+                    imgCoordinate = imgEditCoordinate;
+                }
+                let imgHtml = <NewAddImgBox key={i} isDrag={!addLineCount} editCoordinate={imgCoordinate} onClick={this.handleImgShowMovePoint.bind(this)}
+                                            onEditImg={this.handleEditImgCoordinateByMovePoint.bind(this,i)}/>;
                 addImgHtml.push(imgHtml);
             }
         }
         if(addNoteCount){
             for(let n = 0;n < addNoteCount; n++){
-                let noteHtml = <NewAddNoteBox key={n} isDrag={!addLineCount} editCoordinate={noteEditCoordinate} onClick={this.handleNoteShowMovePoint.bind(this)}
-                                            onEditNote={this.handleEditNoteCoordinateByMovePoint.bind(this)}/>;
+                let noteCoordinate = null;
+                if(noteIndex == i){
+                    noteCoordinate = noteEditCoordinate;
+                }
+                let noteHtml = <NewAddNoteBox key={n} isDrag={!addLineCount} editCoordinate={noteCoordinate} onClick={this.handleNoteShowMovePoint.bind(this)}
+                                            onEditNote={this.handleEditNoteCoordinateByMovePoint.bind(this,n)}/>;
                 addNoteHtml.push(noteHtml);
             }
         }
@@ -102,12 +112,18 @@ class NewAddPointChartBox extends Component {
         });
     }
 
-    handleEditImgCoordinateByMovePoint(){
+    handleEditImgCoordinateByMovePoint(index){
         this.editImgFlag = true;
+        this.setState({
+            imgIndex: index
+        });
     }
 
-    handleEditNoteCoordinateByMovePoint(){
+    handleEditNoteCoordinateByMovePoint(index){
         this.editNoteFlag = true;
+        this.setState({
+            noteIndex: index
+        });
     }
 
     handleImgShowMovePoint(isShowImgMovePoint){
@@ -230,16 +246,8 @@ class NewAddPointChartBox extends Component {
                 backgroundColor: 'red',
                 border: '1px solid #666666'
             };
-            if(line.beginX < line.endX){
-                firstDivStyle.left = line.beginX - 5;
-            }else{
-                firstDivStyle.left = line.beginX;
-            }
-            if(line.beginY < line.endY){
-                firstDivStyle.top = line.beginY - 5;
-            }else{
-                firstDivStyle.top = line.beginY;
-            }
+            firstDivStyle.left = line.beginX - 3;
+            firstDivStyle.top = line.beginY - 3;
             let lineEditDragDiv = <div draggable='true' key={1} style={firstDivStyle} onMouseDown={this.handleLineEditMouseDown.bind(this,index,1)}></div>;
             lineEditPoints.push(lineEditDragDiv);
         }
@@ -252,16 +260,8 @@ class NewAddPointChartBox extends Component {
                 backgroundColor: 'red',
                 border: '1px solid #666666'
             };
-            if(line.beginX < line.endX){
-                secondDivStyle.left = line.endX;
-            }else{
-                secondDivStyle.left = line.endX - 5;
-            }
-            if(line.beginY < line.endY){
-                secondDivStyle.top = line.endY;
-            }else{
-                secondDivStyle.top = line.endY - 5;
-            }
+            secondDivStyle.left = line.endX - 3;
+            secondDivStyle.top = line.endY - 3;
             let lineEditDragDiv = <div draggable='true' key={2} style={secondDivStyle} onMouseDown={this.handleLineEditMouseDown.bind(this,index,2)}></div>;
             lineEditPoints.push(lineEditDragDiv);
         }
