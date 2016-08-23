@@ -221,7 +221,7 @@ class AlarmSettingPage extends Component {
         const {lang} = this.props;
         if(point){
             if(point.category == 'sixSigma'){
-                description = `${lang.alarmType}:${lang.sixSigmaAlarm};6sigma${lang.settingValue}:${point.detail.limit};${lang.samplesCount}:${point.detail.amountOfCycles}`;
+                description = `${lang.alarmType}：${lang.sixSigmaAlarm}；6sigma${lang.settingValue}：${point.detail.limit}；${lang.samplesCount}：${point.detail.amountOfCycles}`;
             }else if(point.category == 'deviation'){
                 let upperLimit = point.detail.upperLimitCode;
                 let lowerLimit = point.detail.lowerLimitCode;
@@ -239,9 +239,9 @@ class AlarmSettingPage extends Component {
                         repetition = `${lang.continuous}${point.detail.backtracking}${lang.frequency}${lang.in}，${lang.trigger}${point.detail.recurrence}${lang.frequency}${lang.immediate}${lang.warn}`;
                     }
                 }
-                description = `${lang.alarmType}:${lang.deviationAlarm};${lang.upperLimit}:${upperLimit};${lang.lowerLimit}:${lowerLimit};${repetition}`;
+                description = `${lang.alarmType}：${lang.deviationAlarm}；${lang.upperLimit}：${upperLimit}；${lang.lowerLimit}：${lowerLimit}；${repetition}`;
             }else if(point.category == "distribution"){
-                description = `${lang.alarmType}:${lang.percentageAlarm};${lang.percentage}${lang.settingValue}:${point.detail.limit};${lang.samplesCount}:${point.detail.amountOfCycles}`;
+                description = `${lang.alarmType}：${lang.percentageAlarm}；${lang.percentage}${lang.settingValue}：${point.detail.limit}；${lang.samplesCount}：${point.detail.amountOfCycles}`;
             }else if(point.category == "average"){
                 let centerLine = ``;
                 if(point.detail.groupBy == 'amount'){
@@ -251,14 +251,14 @@ class AlarmSettingPage extends Component {
                     }else if(point.detail.groupMethod == 'segmented'){
                         groupMethod = lang.sectionalizedCalculate;
                     }
-                    centerLine = `${lang.centreLine}${lang.statisticType}:${groupMethod};${lang.samplesCount}:${point.detail.capacityOfGroup}`;
+                    centerLine = `${lang.centreLine}${lang.statisticType}：${groupMethod}；${lang.samplesCount}：${point.detail.capacityOfGroup}`;
                 }else if(point.detail.groupBy == 'period'){
-                    centerLine = `${lang.centreLine}${lang.statisticPeriod}:${point.detail.periodType}`;
+                    centerLine = `${lang.centreLine}${lang.statisticPeriod}：${point.detail.periodType}`;
                 }
-                description = `${lang.alarmType}:${lang.centreLineAlarm};${centerLine};${lang.alarmValue}:${point.detail.limit}`;
+                description = `${lang.alarmType}：${lang.centreLineAlarm}；${centerLine}；${lang.alarmValue}：${point.detail.limit}`;
             }
         }else if(point.category == "processControl"){
-            description = `${lang.alarmType}:${lang.centreLineAlarm};${lang.processControlAlarm}`;
+            description = `${lang.alarmType}：${lang.centreLineAlarm}；${lang.processControlAlarm}`;
         }
         return description;
     }
