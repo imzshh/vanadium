@@ -218,13 +218,14 @@ class AlarmSettingPage extends Component {
 
     alarmConditionDescription(point){
         let description = '';
+        const {lang} = this.props;
         if(point){
             if(point.category == 'sixSigma'){
-                description = `6sigma设置值为：${point.detail.limit},样本数为：${point.detail.amountOfCycles}`;
+                description = `${lang.alarmType}:${lang.sixSigmaAlarm};6sigma${lang.settingValue}:${point.detail.limit};${lang.samplesCount}:${point.detail.amountOfCycles}`;
             }else if(point.category == 'deviation'){
                 let upperLimit = point.detail.upperLimitCode;
                 let lowerLimit = point.detail.lowerLimitCode;
-                let repetition = '单次触发即提醒';
+                let repetition = `${lang.once}${lang.trigger}${lang.immediate}${lang.warn}`;
                 if(!upperLimit){
                     upperLimit = point.detail.upperLimit;
                 }
@@ -233,31 +234,31 @@ class AlarmSettingPage extends Component {
                 }
                 if(point.detail.recurrence == point.detail.backtracking){
                     if(point.detail.backtracking != 1){
-                        repetition = `连续触发${point.detail.backtracking}次即提醒`;
+                        repetition = `${lang.continuous}${lang.trigger}${point.detail.backtracking}${lang.frequency}${lang.immediate}${lang.warn}`;
                     }else{
-                        repetition = `连续${point.detail.backtracking}次中，触发${point.detail.recurrence}即提醒`;
+                        repetition = `${lang.continuous}${point.detail.backtracking}${lang.frequency}${lang.in}，${lang.trigger}${point.detail.recurrence}${lang.frequency}${lang.immediate}${lang.warn}`;
                     }
                 }
-                description = `上限为：${upperLimit},下限为：${lowerLimit},${repetition}`;
+                description = `${lang.alarmType}:${lang.deviationAlarm};${lang.upperLimit}:${upperLimit};${lang.lowerLimit}:${lowerLimit};${repetition}`;
             }else if(point.category == "distribution"){
-                description = `百分比设置值为：${point.detail.limit},样本数为：${point.detail.amountOfCycles}`;
+                description = `${lang.alarmType}:${lang.percentageAlarm};${lang.percentage}${lang.settingValue}:${point.detail.limit};${lang.samplesCount}:${point.detail.amountOfCycles}`;
             }else if(point.category == "average"){
                 let centerLine = ``;
                 if(point.detail.groupBy == 'amount'){
                     let groupMethod = '';
                     if(point.detail.groupMethod == 'moving'){
-                        groupMethod = '移动计算';
+                        groupMethod = lang.calculateOfMove;
                     }else if(point.detail.groupMethod == 'segmented'){
-                        groupMethod = '分段计算';
+                        groupMethod = lang.sectionalizedCalculate;
                     }
-                    centerLine = `中心线统计类型为：${groupMethod},样本数为：${point.detail.capacityOfGroup}`;
+                    centerLine = `${lang.centreLine}${lang.statisticType}:${groupMethod};${lang.samplesCount}:${point.detail.capacityOfGroup}`;
                 }else if(point.detail.groupBy == 'period'){
-                    centerLine = `中心线统计周期为：${point.detail.periodType}`;
+                    centerLine = `${lang.centreLine}${lang.statisticPeriod}:${point.detail.periodType}`;
                 }
-                description = `${centerLine},报警值为：${point.detail.limit}`;
+                description = `${lang.alarmType}:${lang.centreLineAlarm};${centerLine};${lang.alarmValue}:${point.detail.limit}`;
             }
         }else if(point.category == "processControl"){
-            description = '过程控制报警';
+            description = `${lang.alarmType}:${lang.centreLineAlarm};${lang.processControlAlarm}`;
         }
         return description;
     }
