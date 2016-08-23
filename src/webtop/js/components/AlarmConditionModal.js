@@ -43,18 +43,20 @@ class AlarmConditionModal extends Component {
         }
         return (
             <Modal title={lang.alarmSetting} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)} visible={visible} width={800}>
-                <RadioGroup value={alarmItemValue} onChange={this.handleAlarmItemChange.bind(this)}>
-                    <Radio style={radioNavStyle} key='deviation' value='deviation'>{lang.deviationAlarm}</Radio>
-                    <Radio style={radioNavStyle} key='distribution' value='distribution'>{lang.percentageAlarm}</Radio>
-                    <Radio style={radioNavStyle} key='sixSigma' value='sixSigma'>{lang.sixSigmaAlarm}</Radio>
-                    <Radio style={radioNavStyle} key='average' value='average'>{lang.centreLineAlarm}</Radio>
-                    <Radio style={radioNavStyle} key='processControl' value='processControl'>{lang.processControlAlarm}</Radio>
-                </RadioGroup>
-                <Card>
-                    <Form form={this.props.form}>
-                        {settingFormHtml}
-                    </Form>
-                </Card>
+                <div className="v-modal-body-padding">
+                    <RadioGroup value={alarmItemValue} onChange={this.handleAlarmItemChange.bind(this)}>
+                        <Radio style={radioNavStyle} key='deviation' value='deviation'>{lang.deviationAlarm}</Radio>
+                        <Radio style={radioNavStyle} key='distribution' value='distribution'>{lang.percentageAlarm}</Radio>
+                        <Radio style={radioNavStyle} key='sixSigma' value='sixSigma'>{lang.sixSigmaAlarm}</Radio>
+                        <Radio style={radioNavStyle} key='average' value='average'>{lang.centreLineAlarm}</Radio>
+                        <Radio style={radioNavStyle} key='processControl' value='processControl'>{lang.processControlAlarm}</Radio>
+                    </RadioGroup>
+                    <Card>
+                        <Form form={this.props.form}>
+                            {settingFormHtml}
+                        </Form>
+                    </Card>
+                </div>
             </Modal>
         )
     }

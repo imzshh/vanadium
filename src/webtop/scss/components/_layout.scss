@@ -286,3 +286,12 @@
 .v-modal-body-padding {
   padding: 8px;
 }
+
+.v-text-overflow {
+  display:block;
+  width:100%;
+  word-break:keep-all;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}

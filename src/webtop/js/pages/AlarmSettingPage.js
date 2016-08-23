@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Modal,Button,Input,InputNumber,Card,Table,Checkbox,Row,Col,message} from 'antd';
+import {Menu,Modal,Button,Tooltip,Input,InputNumber,Card,Table,Checkbox,Row,Col,message} from 'antd';
 
 const confirm = Modal.confirm;
 
@@ -47,10 +47,10 @@ class AlarmSettingPage extends Component {
             });
         }
         const usersColumns = [{
-            title: '用户',
+            title: lang.users,
             dataIndex: 'memberName'
         },{
-            title: '短信通知',
+            title: lang.smsNotification,
             render: (text,data,index) => {
                 let checked = false;
                 if(data.channels.indexOf('sms') != -1){
@@ -59,7 +59,7 @@ class AlarmSettingPage extends Component {
                 return <Checkbox value='sms' checked={checked} onChange={this.handleSMSCheckBoxChange.bind(this,data)}></Checkbox>
             }
         },{
-            title: '邮箱通知',
+            title: lang.emailNotification,
             render: (text,data,index) => {
                 let checked = false;
                 if(data.channels.indexOf('email') != -1){
@@ -82,18 +82,23 @@ class AlarmSettingPage extends Component {
         }
 
         const pointsColumns = [{
-            title: '测点',
+            title: lang.monitoring,
             dataIndex: 'pointName'
         },{
-            title: '报警条件',
-            dataIndex: 'alarmRule'
+            title: lang.alarmCondition,
+            dataIndex: 'alarmRule',
+            render: (text,data,index)=> {
+                return <Tooltip title={data.alarmRule}>
+                    <span className="v-text-overflow">{data.alarmRule}</span>
+                </Tooltip>;
+            }
         },{
-            title: '操作',
+            title: lang.operation,
             render: (text,data,index) => {
                 return <span>
-                    <a onClick={this.handleSettingPoint.bind(this,data,index)}>设置</a>
+                    <a onClick={this.handleSettingPoint.bind(this,data,index)}>{lang.setting}</a>
                     <span className="ant-divider"></span>
-                    <a onClick={this.handleDeletePoint.bind(this,data,index)}>删除</a>
+                    <a onClick={this.handleDeletePoint.bind(this,data,index)}>{lang.delete}</a>
                 </span>
             }
         }];
@@ -101,11 +106,12 @@ class AlarmSettingPage extends Component {
         let pointsDataSource = [];
         if(conditions){
             conditions.forEach(point => {
+                let alarmRule = this.alarmConditionDescription(point);
                 let pointName = this.getPointName(point.targetId);
                 let obj = {
                     key: point.targetId,
                     point: point,
-                    alarmRule: 'hshshshshsh',
+                    alarmRule: alarmRule,
                     pointName: pointName
                 };
                 pointsDataSource.push(obj);
@@ -158,7 +164,7 @@ class AlarmSettingPage extends Component {
                         <br/>
                         <li className='v-alarm-form-item-title'></li>
                         <li>
-                            以上测点中触发<InputNumber style={{margin:'5px 5px'}} value={minAbnormalTargetsCount} onChange={this.minAbnormalTargetsCountChange.bind(this)}/>个即报警
+                            {lang.inThePointsOfAbove}{lang.trigger}<InputNumber style={{margin:'5px 5px'}} value={minAbnormalTargetsCount} onChange={this.minAbnormalTargetsCountChange.bind(this)}/>{lang.pcs}{lang.immediate}{lang.alarm}
                         </li><br/>
                         <li>
                             <Button style={{marginLeft: '260px'}} type="primary" onClick={this.handleSaveAlarmSetting.bind(this)}>{lang.save}</Button>
@@ -208,6 +214,52 @@ class AlarmSettingPage extends Component {
             });
         }
         return pointName;
+    }
+
+    alarmConditionDescription(point){
+        let description = '';
+        if(point){
+            if(point.category == 'sixSigma'){
+                description = `6sigma设置值为：${point.detail.limit},样本数为：${point.detail.amountOfCycles}`;
+            }else if(point.category == 'deviation'){
+                let upperLimit = point.detail.upperLimitCode;
+                let lowerLimit = point.detail.lowerLimitCode;
+                let repetition = '单次触发即提醒';
+                if(!upperLimit){
+                    upperLimit = point.detail.upperLimit;
+                }
+                if(!lowerLimit){
+                    lowerLimit = point.detail.lowerLimit;
+                }
+                if(point.detail.recurrence == point.detail.backtracking){
+                    if(point.detail.backtracking != 1){
+                        repetition = `连续触发${point.detail.backtracking}次即提醒`;
+                    }else{
+                        repetition = `连续${point.detail.backtracking}次中，触发${point.detail.recurrence}即提醒`;
+                    }
+                }
+                description = `上限为：${upperLimit},下限为：${lowerLimit},${repetition}`;
+            }else if(point.category == "distribution"){
+                description = `百分比设置值为：${point.detail.limit},样本数为：${point.detail.amountOfCycles}`;
+            }else if(point.category == "average"){
+                let centerLine = ``;
+                if(point.detail.groupBy == 'amount'){
+                    let groupMethod = '';
+                    if(point.detail.groupMethod == 'moving'){
+                        groupMethod = '移动计算';
+                    }else if(point.detail.groupMethod == 'segmented'){
+                        groupMethod = '分段计算';
+                    }
+                    centerLine = `中心线统计类型为：${groupMethod},样本数为：${point.detail.capacityOfGroup}`;
+                }else if(point.detail.groupBy == 'period'){
+                    centerLine = `中心线统计周期为：${point.detail.periodType}`;
+                }
+                description = `${centerLine},报警值为：${point.detail.limit}`;
+            }
+        }else if(point.category == "processControl"){
+            description = '过程控制报警';
+        }
+        return description;
     }
 
     handleAddAlarm(){
@@ -447,6 +499,9 @@ class AlarmSettingPage extends Component {
         if(pointIndex !== null){
             list.forEach((item,index) => {
                 if(item.targetId == pointIds[0] && index == pointIndex){
+                    if(item.category != data.category){
+                        item.category = data.category;
+                    }
                     if(item.detail != data.data){
                         item.detail = data.data;
                     }

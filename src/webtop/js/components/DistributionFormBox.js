@@ -18,10 +18,10 @@ class DistributionFormBox extends Component {
         return (
             <ul className='v-show-ul'>
                 <li>{lang.percentage}:</li>
-                <li><InputNumber min={0} max={100} {...getFieldProps('limit',{initialValue: limit})}/></li>
+                <li><InputNumber min={0} max={100} {...getFieldProps('limit',{initialValue: limit || null})}/></li>
                 <li>%</li><br/>
                 <li>{lang.samplesCount}:</li>
-                <li><InputNumber min={0} {...getFieldProps('amountOfCycles',{initialValue: amountOfCycles})}/></li>
+                <li><InputNumber min={0} {...getFieldProps('amountOfCycles',{initialValue: amountOfCycles || null})}/></li>
             </ul>
         )
     }

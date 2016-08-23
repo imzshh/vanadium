@@ -23,19 +23,33 @@ class DeviationFormBox extends Component {
         };
         let upperLimit = null,upperLimitCode = 'UT',lowerLimitCode = 'LT',lowerLimit = null,repetition = 'once',connection = null,consecutive = null,subConsecutive = null;
         if(data && data.category == 'deviation'){
-            upperLimit = data.upperLimit;
-            lowerLimit = data.lowerLimit;
-            upperLimitCode = data.upperLimitCode;
-            lowerLimitCode = data.lowerLimitCode;
+            if(data.upperLimit){
+                upperLimit = data.upperLimit;
+            }
+            if(data.lowerLimit){
+                lowerLimit = data.lowerLimit;
+            }
+            if(data.upperLimitCode){
+                upperLimitCode = data.upperLimitCode;
+            }
+            if(data.lowerLimitCode){
+                lowerLimitCode = data.lowerLimitCode;
+            }
             if(data.recurrence == data.backtracking && data.backtracking == 1){
                 repetition = 'once';
             }else if(data.recurrence == data.backtracking && data.backtracking > 1){
                 repetition = 'connection';
-                connection = data.backtracking
+                if(data.backtracking){
+                    connection = data.backtracking
+                }
             }else if(data.recurrence < data.backtracking && data.backtracking > 1){
                 repetition = 'consecutive';
-                consecutive = data.backtracking;
-                subConsecutive = data.recurrence;
+                if(data.backtracking){
+                    consecutive = data.backtracking;
+                }
+                if(data.recurrence){
+                    subConsecutive = data.recurrence;
+                }
             }
         }
 
@@ -77,7 +91,7 @@ class DeviationFormBox extends Component {
                         <Option key='UT' value='UT'>UT</Option>
                         <Option key='US' value='US'>US</Option>
                         <Option key='UR' value='UR'>UR</Option>
-                        <Option key={null} value={null}>自定义</Option>
+                        <Option key={null} value={null}>{lang.userDefined}</Option>
                     </Select>
                 </li>
                 <li><InputNumber step={0.1} {...getFieldProps('upperLimit',{initialValue: upperLimit})} disabled={upperLimitDisabled}/></li><br/>
@@ -87,19 +101,19 @@ class DeviationFormBox extends Component {
                         <Option key='LT' value='LT'>LT</Option>
                         <Option key='LS' value='LS'>LS</Option>
                         <Option key='LR' value='LR'>LR</Option>
-                        <Option key={null} value={null}>自定义</Option>
+                        <Option key={null} value={null}>{lang.userDefined}</Option>
                     </Select>
                 </li>
                 <li><InputNumber step={0.1} {...getFieldProps('lowerLimit',{initialValue: lowerLimit})} disabled={lowerLimitDisabled}/></li><br/>
                 <li className='v-font-ver-top'>{lang.repetition}:</li>
                 <li>
                     <RadioGroup {...getFieldProps('repetition',{initialValue: repetition})}>
-                        <Radio style={radioStyle} key='once' value='once'>单次触发即提醒</Radio><br/>
-                        <Radio style={radioStyle} key='connection' value='connection'>连续触发</Radio><InputNumber min={0} style={inputStyle}
-                        disabled={connectionDisabled} {...getFieldProps('connection',{initialValue: connection})}/>次即提醒<br/>
-                        <Radio style={radioStyle} key='consecutive' value='consecutive'>连续</Radio><InputNumber min={0} style={inputStyle}
-                        disabled={consecutiveDisabled} {...getFieldProps('consecutive',{initialValue: consecutive})}/>次中，触发
-                        <InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} {...getFieldProps('subConsecutive',{initialValue: subConsecutive})}/>次即提醒
+                        <Radio style={radioStyle} key='once' value='once'>{lang.once}{lang.trigger}{lang.immediate}{lang.warn}</Radio><br/>
+                        <Radio style={radioStyle} key='connection' value='connection'>{lang.continuous}{lang.trigger}</Radio><InputNumber min={0} style={inputStyle}
+                        disabled={connectionDisabled} {...getFieldProps('connection',{initialValue: connection})}/>{lang.frequency}{lang.immediate}{lang.warn}<br/>
+                        <Radio style={radioStyle} key='consecutive' value='consecutive'>{lang.continuous}</Radio><InputNumber min={0} style={inputStyle}
+                        disabled={consecutiveDisabled} {...getFieldProps('consecutive',{initialValue: consecutive})}/>{lang.frequency}{lang.in}，{lang.trigger}
+                        <InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} {...getFieldProps('subConsecutive',{initialValue: subConsecutive})}/>{lang.frequency}{lang.immediate}{lang.warn}
                     </RadioGroup>
                 </li>
             </ul>
