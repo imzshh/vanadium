@@ -30,48 +30,62 @@ class NewAddImgBox extends Component {
         const {lang,isDrag} = this.props;
         const {imgStyle,isShowImgMovePoint} = this.state;
         let newStyle = this.trimDragDivStyle(imgStyle);
-        let movePointsStyle = 'v-hide-div';
+        let movePointsStyle = 'v-hide-div',deleteDivStyle = 'v-hide-div';
         if(isShowImgMovePoint){
             movePointsStyle = 'v-move-edit-div-style';
+            deleteDivStyle = "v-delete-btn";
         }
         const subDivStyle = {
             position: 'absolute',
+            cursor: 'move',
             top: 0,
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(222,0,65,0.1)'
+            border: '1px solid #666666'
         };
         return (
             <div style={newStyle} onClick={this.handleImgShowMovePoint.bind(this)}>
                 <div draggable={isDrag} style={subDivStyle} onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}>
 
                 </div>
+                <div className={deleteDivStyle} onClick={this.handleDeleteNowImgModel.bind(this)}>
+                    {lang.delete}
+                </div>
                 <ul className={movePointsStyle}>
-                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,1)}></li>
-                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,2)}></li>
-                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,3)}></li>
-                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,4)}></li>
-                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,5)}></li>
-                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,6)}></li>
-                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,7)}></li>
-                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,8)}></li>
+                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,1)} style={{cursor: 'nw-resize'}}></li>
+                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,2)} style={{cursor: 'n-resize'}}></li>
+                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,3)} style={{cursor: 'ne-resize'}}></li>
+                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,4)} style={{cursor: 'w-resize'}}></li>
+                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,5)} style={{cursor: 'e-resize'}}></li>
+                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,6)} style={{cursor: 'sw-resize'}}></li>
+                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,7)} style={{cursor: 's-resize'}}></li>
+                    <li onMouseDown={this.handleEditImgByLiMove.bind(this,8)} style={{cursor: 'se-resize'}}></li>
                 </ul>
             </div>
         )
     }
 
     componentWillMount(){
-        const {onChange,key} = this.props;
+        const {onChange,index} = this.props;
         if(onChange){
             const {imgStyle} = this.state;
-            onChange(imgStyle,key);
+            onChange(imgStyle,index);
         }
     }
 
     componentWillReceiveProps(nextProps){
         if(nextProps.editCoordinate != this.props.editCoordinate && this.isEditImgDivFlag){
             this.trimEditImgLiCoordinate(nextProps);
+        }
+    }
+
+    handleDeleteNowImgModel(e){
+        e = e || window.event;
+        const {index,onDelete} = this.props;
+        e.stopPropagation();
+        if(onDelete){
+            onDelete(index);
         }
     }
 
@@ -128,7 +142,7 @@ class NewAddImgBox extends Component {
     }
 
     trimEditImgLiCoordinate(nowProps){
-        const {editCoordinate,onChange,key} = nowProps;
+        const {editCoordinate,onChange,index} = nowProps;
         const {movePointIndex,imgStyle} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -197,7 +211,7 @@ class NewAddImgBox extends Component {
                 imgStyle: movePointStyle
             });
             if(onChange){
-                onChange(movePointStyle,key);
+                onChange(movePointStyle,index);
             }
         }
     }

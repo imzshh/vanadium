@@ -19,28 +19,62 @@ class NewAddChartBox extends Component {
             initPointStyle: {
                 x: 0,
                 y: 0
-            }
+            },
+            isShowEditDiv: false
         }
     }
 
     render(){
         const {lang,isDrag} = this.props;
-        const {chartStyle} = this.state;
+        const {chartStyle,isShowEditDiv} = this.state;
         let newStyle = this.trimDragDivStyle(chartStyle);
+        let deleteDivStyle = 'v-hide-div';
+        if(isShowEditDiv){
+            deleteDivStyle = 'v-delete-btn';
+        }
         return (
-            <div draggable={isDrag} style={newStyle} onDragOver={this.handleChartDragOver.bind(this)}
+            <div draggable={isDrag} style={newStyle} onDragOver={this.handleChartDragOver.bind(this)} onClick={this.handleEditChartClick.bind(this)}
                  onDragStart={this.handleChartDragStart.bind(this)} onDragEnd={this.handleChartDragEnd.bind(this)}>
-
+                <div className={deleteDivStyle} onClick={this.handleDeleteNowModel.bind(this)}>
+                    {lang.delete}
+                </div>
             </div>
         )
     }
 
     componentWillMount(){
-        const {onChange,index} = this.props;
+        const {onChange,index,pointId} = this.props;
         const {chartStyle} = this.state;
         if(onChange){
-            onChange(chartStyle,index);
+            let chartObj = {
+                pointId: pointId,
+                top: chartStyle.top,
+                left: chartStyle.left,
+                width: chartStyle.width,
+                height: chartStyle.height
+            };
+            onChange(chartObj,index);
         }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {partId} = nextProps
+    }
+
+    handleDeleteNowModel(e){
+        e = e || window.event;
+        const {index,onDelete} = this.props;
+        e.stopPropagation();
+        if(onDelete){
+            onDelete(index);
+        }
+    }
+
+    handleEditChartClick(){
+        const {isShowEditDiv} = this.state;
+        this.setState({
+            isShowEditDiv: !isShowEditDiv
+        });
     }
 
     handleChartDragOver(e){
@@ -76,9 +110,10 @@ class NewAddChartBox extends Component {
                 height: chartStyle.height
             }
         });
-        const {onChange,index} = this.props;
+        const {onChange,index,pointId} = this.props;
         if(onChange){
             let layoutObj = {
+                pointId: pointId,
                 top: moveToY,
                 left: moveToX,
                 width: chartStyle.width,
@@ -93,6 +128,7 @@ class NewAddChartBox extends Component {
         const topValue = style.top - 165;
         return {
             position: 'absolute',
+            cursor: 'move',
             top: topValue + 'px',
             left: leftValue + 'px',
             width: style.width + 'px',

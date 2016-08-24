@@ -17,6 +17,7 @@ import * as pointApi from '../apis/pointChartApi';
 import PointDetailsChart from '../components/PointDetailsChart';
 import SamplesSettingModal from '../components/SamplesSettingModal';
 import CanvasGlineChart from '../components/CanvasGlineChart';
+import PointNoteBox from '../components/PointNoteBox';
 import StatisticParamsModal from '../components/StatisticParamsModal';
 import TurnPageSetModal from '../components/TurnPageSetModal';
 import RefreshSetModal from '../components/RefreshSetModal';
@@ -74,7 +75,7 @@ class PointChartPage extends Component {
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
-        let chartOptions = [],imgHtml = '',lineOptions = [];
+        let chartOptions = [],imgOptions = [],lineOptions = [],noteOptions = [];
         if(components){
             let referStyle = null;
             components.forEach(component => {
@@ -111,34 +112,54 @@ class PointChartPage extends Component {
                             }
                         }
                     }
-                    let pointId = component.componentConfig.pointId;
+                    const pointId = component.componentConfig.pointId;
                     let statistic = component.componentConfig.statisticsParams;
                     if(statisticParams && statisticParams.length){
                         statistic = statisticParams;
                     }
-                    let chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
+                    const chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
                                                         url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}/>;
                     chartOptions.push(chartHtml);
                 }else if(component.componentType == 'PartPicture'){
-                    let imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
-                    let imgStyle = {
+                    const imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
+                    const imgStyle = {
                         position: 'absolute',
                         left: component.left,
                         top: component.top,
                         width: component.width,
                         height: component.height
                     };
-                    imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
+                    const imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
+                    imgOptions.push(imgHtml);
                 }else if(component.componentType == 'Line'){
-                    let lineStyle = {
+                    const lineStyle = {
                         position: 'absolute',
                         left: component.left,
                         top: component.top,
                         width: component.width,
                         height: component.height
                     };
-                    let lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}/>;
+                    const lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}/>;
                     lineOptions.push(lineHtml);
+                }else if(component.componentType == 'Note'){
+                    const config = component.componentConfig;
+                    const noteStyle = {
+                        position: 'absolute',
+                        left: component.left,
+                        top: component.top,
+                        width: component.width,
+                        height: component.height,
+                        color: `rgba(${config.r},${config.g},${config.b},${config.a})`
+                    };
+                    if(config.fontSize){
+                        noteStyle.fontSize = config.fontSize;
+                    }
+                    if(config.fontStyle){
+                        noteStyle.fontStyle = config.fontStyle
+                    }
+                    const text = config.text;
+                    const noteHtml = <PointNoteBox key={component.id} style={noteStyle} text={text}/>;
+                    noteOptions.push(noteHtml);
                 }
             });
         }
@@ -198,8 +219,9 @@ class PointChartPage extends Component {
                     </div>
                     <div className="v-pointchart-content-chart">
                         {chartOptions}
-                        {imgHtml}
+                        {imgOptions}
                         {lineOptions}
+                        {noteOptions}
                     </div>
                 </div>
             </div>

@@ -128,3 +128,33 @@
     }
   }
 }
+
+.v-delete-btn {
+  position: absolute;
+  cursor: hand;
+  text-align: center;
+  border: 1px solid #cccccc;
+  border-left: none;
+  border-radius: 0 5px 5px 0;
+  top: 10px;
+  right: -60px;
+  width: 60px;
+  height: 20px;
+  line-height: 20px;
+  &:hover{
+    border-color: #2db7f5;
+  }
+}
+
+.v-delete-line-btn {
+  cursor: hand;
+  text-align: center;
+  border: 1px solid #cccccc;
+  border-radius: 5px;
+  width: 60px;
+  height: 20px;
+  line-height: 20px;
+  &:hover{
+    border-color: #2db7f5;
+  }
+}

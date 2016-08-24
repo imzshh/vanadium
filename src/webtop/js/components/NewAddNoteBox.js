@@ -30,49 +30,79 @@ class NewAddNoteBox extends Component {
         const {lang,isDrag} = this.props;
         const {noteStyle,isShowNoteMovePoint} = this.state;
         let newStyle = this.trimDragDivStyle(noteStyle);
-        let movePointsStyle = 'v-hide-div';
+        let movePointsStyle = 'v-hide-div',deleteDivStyle = 'v-hide-div';
         if(isShowNoteMovePoint){
             movePointsStyle = 'v-move-edit-div-style';
+            deleteDivStyle = "v-delete-btn";
         }
         const subDivStyle = {
             position: 'absolute',
+            cursor: 'move',
             top: 0,
             left: 0,
             right: 0,
             bottom: 0,
-            resize: 'none',
-            backgroundColor: 'rgba(222,0,65,0.1)'
+            resize: 'none'
         };
         return (
             <div style={newStyle} onClick={this.handleNoteShowMovePoint.bind(this)}>
-                <div draggable={isDrag} style={subDivStyle} onDragStart={this.handleNoteDragStart.bind(this)} onDragEnd={this.handleNoteDragEnd.bind(this)}>
-                    <Input style={subDivStyle} type="textarea"/>
+                <Input draggable={isDrag} style={subDivStyle} type="textarea" value={noteStyle.text} onDragStart={this.handleNoteDragStart.bind(this)} onDragEnd={this.handleNoteDragEnd.bind(this)}
+                           onChange={this.handleTextareaInputValueChange.bind(this)}/>
+                <div className={deleteDivStyle} onClick={this.handleDeleteNowNoteModel.bind(this)}>
+                    {lang.delete}
                 </div>
                 <ul className={movePointsStyle}>
-                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,1)}></li>
-                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,2)}></li>
-                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,3)}></li>
-                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,4)}></li>
-                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,5)}></li>
-                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,6)}></li>
-                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,7)}></li>
-                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,8)}></li>
+                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,1)} style={{cursor: 'nw-resize'}}></li>
+                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,2)} style={{cursor: 'n-resize'}}></li>
+                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,3)} style={{cursor: 'ne-resize'}}></li>
+                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,4)} style={{cursor: 'w-resize'}}></li>
+                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,5)} style={{cursor: 'e-resize'}}></li>
+                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,6)} style={{cursor: 'sw-resize'}}></li>
+                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,7)} style={{cursor: 's-resize'}}></li>
+                    <li onMouseDown={this.handleEditNoteByLiMove.bind(this,8)} style={{cursor: 'se-resize'}}></li>
                 </ul>
             </div>
         )
     }
 
     componentWillMount(){
-        const {onChange,key} = this.props;
+        const {onChange,index} = this.props;
+        const {noteStyle} = this.state;
         if(onChange){
-            const {noteStyle} = this.state;
-            onChange(noteStyle,key);
+            onChange(noteStyle,index);
         }
     }
 
     componentWillReceiveProps(nextProps){
         if(nextProps.editCoordinate != this.props.editCoordinate && this.isEditNoteDivFlag){
             this.trimEditImgLiCoordinate(nextProps);
+        }
+    }
+
+    handleDeleteNowNoteModel(e){
+        e = e || window.event;
+        const {index,onDelete} = this.props;
+        e.stopPropagation();
+        if(onDelete){
+            onDelete(index);
+        }
+    }
+
+    handleTextareaInputValueChange(e){
+        const {onChange,index} = this.props;
+        const {noteStyle} = this.state;
+        const movePointStyle = {
+            text: e.target.value,
+            top: noteStyle.top,
+            left: noteStyle.left,
+            width: noteStyle.width,
+            height: noteStyle.height
+        };
+        this.setState({
+            noteStyle: movePointStyle
+        });
+        if(onChange){
+            onChange(movePointStyle,index);
         }
     }
 
@@ -129,7 +159,7 @@ class NewAddNoteBox extends Component {
     }
 
     trimEditImgLiCoordinate(nowProps){
-        const {editCoordinate,onChange,key} = nowProps;
+        const {editCoordinate,onChange,index} = nowProps;
         const {movePointIndex,noteStyle} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -197,8 +227,9 @@ class NewAddNoteBox extends Component {
             this.setState({
                 noteStyle: movePointStyle
             });
+            movePointStyle.text = noteStyle.text;
             if(onChange){
-                onChange(movePointStyle,key);
+                onChange(movePointStyle,index);
             }
         }
     }
