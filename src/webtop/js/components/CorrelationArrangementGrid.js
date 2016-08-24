@@ -5,13 +5,13 @@ import React, {Component, PropTypes} from 'react';
 import {Table} from 'antd';
 import * as webtop from '../utilities/webtopUtility';
 
-class CorrelationGrid extends Component {
+class CorrelationArrangementGrid extends Component {
     render() {
-        const {correlationData} =this.props;
+        const {correlationArrangements} =this.props;
         let columns = [], data = [];
-        if (correlationData) {
+        if (correlationArrangements) {
             let j = 0;
-            correlationData.forEach(row=> {
+            correlationArrangements.forEach(row=> {
                 let i = 0, rowdata = {};
                 row.forEach(clomun=> {
                     if (i == 0) {
@@ -55,7 +55,7 @@ class CorrelationGrid extends Component {
     }
 
     shouldComponentUpdate(nextProps, nextState) {
-        return (nextProps.correlationData != this.props.correlationData && nextProps.correlationData != undefined);
+        return (nextProps.correlationArrangements != this.props.correlationArrangements && nextProps.correlationArrangements != undefined);
     }
 }
-module.exports = CorrelationGrid;
+module.exports = CorrelationArrangementGrid;

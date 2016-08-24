@@ -10,13 +10,13 @@ export function getCorrelationData(options) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    correlationData: null,
+                    correlationArrangements: null,
                 }
             });
         });
     }
     var requestOptions = {
-        endPoint: `/correlationData`,
+        endPoint: `/dcas/correlationArrangements`,
         body: options
     };
     return apiUtility.get(requestOptions);

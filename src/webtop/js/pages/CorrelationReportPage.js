@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import CorrelationGrid from '../components/CorrelationGrid';
+import CorrelationArrangementGrid from '../components/CorrelationArrangementGrid';
 import * as correlationApi from '../apis/correlationApi';
 import {
     Row,
@@ -30,7 +30,7 @@ class CorrelationPage extends Component {
         return <div>
             <Row>
                 <Col span="24">
-                    <CorrelationGrid correlationData={this.state.correlationData}></CorrelationGrid>
+                    <CorrelationArrangementGrid correlationArrangements={this.state.correlationArrangements}></CorrelationArrangementGrid>
                 </Col>
             </Row>
         </div>
@@ -39,7 +39,7 @@ class CorrelationPage extends Component {
     componentWillMount() {
         let options = this._handleQuery();
         let correlationData = correlationApi.getCorrelationData(options).then(({response, body}) => {
-            this.setState({correlationData: body.correlationData});
+            this.setState({correlationArrangements: body.correlationArrangements});
         });
     }
 

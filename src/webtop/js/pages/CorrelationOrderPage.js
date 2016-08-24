@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import CorrelationGrid from '../components/CorrelationGrid';
+import CorrelationArrangementGrid from '../components/CorrelationArrangementGrid';
 import * as correlationApi from '../apis/correlationApi';
 import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import * as typeUtility from '../utilities/typeUtility';
@@ -95,7 +95,7 @@ class CorrelationOrderPage extends Component {
                 </div>
             </div>
             <div className='v-right-chart-content'>
-                <CorrelationGrid correlationData={this.state.correlationData}></CorrelationGrid>
+                <CorrelationArrangementGrid correlationArrangements={this.state.correlationArrangements}></CorrelationArrangementGrid>
             </div>
         </div>
     }
@@ -175,7 +175,7 @@ class CorrelationOrderPage extends Component {
     getCorrelationData(options){
         correlationApi.getCorrelationData(options).then(({response, body}) => {
             this.setState({
-                correlationData: body.correlationData
+                correlationArrangements: body.correlationArrangements
             });
         });
     }
