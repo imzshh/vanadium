@@ -37,14 +37,14 @@ class CorrelationTrendChart extends Component {
                 cycles.forEach(cycle => {
                     let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
                     xAxis.push(cycle.code + ' / ' + date);
-                    let flag = true;
+                    let deviationFlag = true;
                     metrics.forEach(metric => {
                         if (metric.cycleId == cycle.id) {
-                            if(metric.deviation === undefined){
-                                flag = false;
+                            if(metric.flag == 0 || metric.flag == 2){
+                                deviationFlag = false;
                             }
                             if (dimension.id == metric.dimensionId) {
-                                if(flag){
+                                if(deviationFlag){
                                     yAxis.push(metric.deviation);
                                 }else{
                                     if(isShowEmpty){

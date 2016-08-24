@@ -121,7 +121,7 @@ class ComparisonOfActivityChart extends Component {
                             }
                         };
                         if (metric.cycleId == cycle.id) {
-                            if(metric.deviation === undefined){
+                            if(metric.flag == 0 || metric.flag == 2){
                                 deviationFlag = false;
                             }
                             if (dimension.id == metric.dimensionId) {
@@ -138,6 +138,9 @@ class ComparisonOfActivityChart extends Component {
                                         limitStyle.normal.color =  webtop.getGreenColor();
                                     }else if(metric.deviation > lt){
                                         limitStyle.normal.color =  webtop.getGreenColor();
+                                    }
+                                    if(metric.flag == 4 || metric.flag == 8){
+                                        limitStyle.normal.color =  webtop.getGrayColor();
                                     }
                                     dimensionSeries.push({value:metric.deviation,itemStyle: limitStyle});
                                 }else{

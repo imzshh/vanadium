@@ -34,28 +34,39 @@ class CorrelationScatterChart extends Component {
             }
             cycles.forEach(cycle => {
                 let deviations = [];
-                let flag = true;
+                let deviationFlag = true;
+                let limitStyle = {
+                    normal: {
+                        color: webtop.getGreenColor()
+                    }
+                };
                 metrics.forEach(metric => {
                     if (metric.cycleId == cycle.id) {
-                        if(metric.deviation === undefined){
-                            flag = false;
+                        if(metric.flag == 0 || metric.flag == 2){
+                            deviationFlag = false;
                         }
-                        if(flag){
+                        if(deviationFlag){
                             minValue = metric.deviation > minValue ? minValue : metric.deviation;
                             maxValue = metric.deviation > maxValue ? metric.deviation : maxValue;
                         }
                         if (dimensions[0].id == metric.dimensionId) {
-                            if(flag){
+                            if(deviationFlag){
                                 xAxis.push(metric.deviation);
                             }
                             deviations[0] = metric.deviation;
+                            if(metric.flag == 4 || metric.flag == 8){
+                                limitStyle.normal.color =  webtop.getGrayColor();
+                            }
                         } else if (dimensions[1].id == metric.dimensionId) {
                             deviations[1] = metric.deviation;
+                            if(metric.flag == 4 || metric.flag == 8){
+                                limitStyle.normal.color =  webtop.getGrayColor();
+                            }
                         }
                     }
                 });
-                if(flag){
-                    yAxis.push(deviations);
+                if(deviationFlag){
+                    yAxis.push({value:deviations,itemStyle: limitStyle});
                 }
             });
             legendData.push(dimensions[0].name + ':' + dimensions[1].name);
@@ -96,8 +107,7 @@ class CorrelationScatterChart extends Component {
             series: [
                 {   name: legendData[0],
                     type: 'scatter',
-                    data: yAxis,
-                    itemStyle: {normal: {color: webtop.getGreenColor()}}
+                    data: yAxis
                 }
             ]
         };

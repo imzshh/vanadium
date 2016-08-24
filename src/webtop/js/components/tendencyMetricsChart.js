@@ -149,6 +149,9 @@ class TendencyMetricChart extends Component {
                             if (tolerance.flag == "Abandoned") {
                                 barColor = "gray";
                             }
+                            if(metric.flag == 4 || metric.flag == 8){
+                                barColor = "gray";
+                            }
                             if(metric.cycleId == cycle.id && dimension.id == metric.dimensionId){
                                 if (valueType == 'measured' && ((metric && metric.value) || isShowNullValue)) {
                                     yAxis.push({
