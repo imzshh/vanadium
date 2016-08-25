@@ -99,13 +99,13 @@ class SampleManagementPage extends Component {
             return;
         }
         let options = {
-            measuredAtFrom: sampleFormData.timeFrom,
-            measuredAtTo: sampleFormData.timeTo,
-            partId: partId,
+            modelId: partId,
+            timeFrom: sampleFormData.timeFrom,
+            timeTo: sampleFormData.timeTo,
             codes: sampleFormData.codes,
-            pageNum: pageNum,
+            limit: sampleFormData.limit,
             pageSize: 50,
-            limit: sampleFormData.limit
+            pageNum: pageNum,
         };
         this.handleGetSamples(options);
     }
@@ -120,7 +120,7 @@ class SampleManagementPage extends Component {
 
     handleGetSamples(options){
         listSamples(options).then(({response,body}) => {
-            let obj = body.samples;
+            let obj = body.cycles;
             this.setState({
                 pageNum:obj.pageNum,
                 pageSize:obj.pageSize,

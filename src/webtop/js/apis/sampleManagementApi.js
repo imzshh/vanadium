@@ -21,7 +21,7 @@ export function listSamples(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/samples`,
+        endPoint: `/dcas/cycles`,
         body:options
     };
     return apiUtility.get(requestOptions);
@@ -36,7 +36,7 @@ export function deleteSample(sampleId) {
         });
     }
     var requestOptions = {
-        endPoint: `/samples/${sampleId}`
+        endPoint: `/dcas/cycles/${sampleId}`
     };
     return apiUtility.del(requestOptions);
 }

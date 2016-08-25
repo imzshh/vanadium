@@ -64,7 +64,8 @@ class SamplesTable extends Component {
         };
         let samples = [];
         sampleList.forEach((item) => {
-            let arry = item.measuredAt.split('T');
+            let extraAttributes = item.detail && item.detail.extraAttributes || {};
+            let arry = (item.measuredAt || item.startedAt).split('T');
             let timeArray = arry[1].split('.');
             let time = timeArray[0];
             let sampleItem = {
@@ -72,9 +73,9 @@ class SamplesTable extends Component {
                 id: item.id,
                 measuringTime: arry[0] + ' ' + time,
                 code: item.code,
-                dataType: dataType[item.dataType],
-                expectedPointsCount: item.expectedPointsCount,
-                measuredPointsCount: item.measuredPointsCount
+                dataType: dataType[item.dataType || extraAttributes.DataFormat],
+                expectedPointsCount: item.expectedPointsCount || extraAttributes.ExpectedDimensionsCount,
+                measuredPointsCount: item.measuredPointsCount || extraAttributes.MeasuredDimensionsCount
             };
             samples.push(sampleItem);
         });
