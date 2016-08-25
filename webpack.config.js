@@ -66,7 +66,6 @@ var plugins = [
 if (__DEV__) {
     //plugins.push(new webpack.HotModuleReplacementPlugin());
 } else {
-    /*
     plugins.push(new webpack.optimize.UglifyJsPlugin({
         compress: {
             warnings: false
@@ -75,7 +74,6 @@ if (__DEV__) {
             except: []
         }
     }));
-    */
 }
 
 
