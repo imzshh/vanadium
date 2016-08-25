@@ -19,6 +19,9 @@ System.config({
         antd: {
             format: 'cjs',
         },
+        'babel-polyfill': {
+            format: 'cjs',
+        },
     }
 });
 

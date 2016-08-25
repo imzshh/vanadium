@@ -19,8 +19,8 @@ var definePlugin = new webpack.DefinePlugin({
 var entry;
 if (__DEV__) {
     entry = [
-        'webpack-dev-server/client?http://localhost:8080',
-        'webpack/hot/only-dev-server',
+        //'webpack-dev-server/client?http://localhost:8080',
+        //'webpack/hot/only-dev-server',
         'babel-polyfill',
         'matchmedia-polyfill',
         'app.js'
@@ -47,6 +47,7 @@ var externals = {};
 if (__DEV__) {
     externals = {
         antd: 'antd',
+        'babel-polyfill': 'babel-polyfill',
         echarts: 'echarts',
         history: 'history',
         immutable: 'immutable',
@@ -63,7 +64,7 @@ var plugins = [
     definePlugin
 ];
 if (__DEV__) {
-    plugins.push(new webpack.HotModuleReplacementPlugin());
+    //plugins.push(new webpack.HotModuleReplacementPlugin());
 } else {
     /*
     plugins.push(new webpack.optimize.UglifyJsPlugin({
@@ -80,7 +81,8 @@ if (__DEV__) {
 
 var jsxLoaders = [];
 if (__DEV__) {
-    jsxLoaders = ['react-hot', 'babel'];
+    //jsxLoaders = ['react-hot', 'babel'];
+    jsxLoaders = ['babel'];
 } else {
     jsxLoaders = ['babel'];
 }

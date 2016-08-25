@@ -7,7 +7,8 @@ var vanadiumVersion = require('./package.json').version;
 // lib versions
 var versions = {
     vanadium: vanadiumVersion,
-    antd: require("antd/package.json").version
+    antd: require("antd/package.json").version,
+    babelPolyfill: require("babel-polyfill/package.json").version
 };
 
 var nodeRoot = "./node_modules";
@@ -55,8 +56,13 @@ gulp.task("vendors-antd", function () {
         .pipe(gulp.dest(destinationRoot + '/lib/antd-' + versions.antd));
 });
 
+gulp.task("vendors-babel-polyfill", function () {
+    return gulp.src(nodeRoot + '/babel-polyfill/dist/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/babel-polyfill-' + versions.babelPolyfill));
+});
 
-gulp.task("vendors", ["vendors-antd"], function () {
+
+gulp.task("vendors", ["vendors-antd", "vendors-babel-polyfill"], function () {
 
 });
 

@@ -182,6 +182,7 @@ function run() {
     let rootInstance = ReactDOM.render(<Root store={store}/>, document.getElementById('app_container'));
 
     if (__DEV__) {
+        /*
         if (module.hot) {
             require('react-hot-loader/Injection').RootInstanceProvider.injectProvider({
                 getRootInstances: function () {
@@ -190,6 +191,7 @@ function run() {
                 }
             });
         }
+        */
 
         console.log("vanadium app started.")
     }
