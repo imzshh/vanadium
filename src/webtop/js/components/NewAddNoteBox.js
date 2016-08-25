@@ -3,7 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Button,message,Input} from 'antd';
+import {Menu,Button,message,Icon,Input} from 'antd';
+
+import ColorPickerModal from '../components/ColorPickerModal';
+import FontTypeModal from '../components/FontTypeModal';
 
 class NewAddNoteBox extends Component {
 
@@ -21,6 +24,10 @@ class NewAddNoteBox extends Component {
                 y: 0
             },
             isShowNoteMovePoint: false,
+            colorPickerModalVisible: false,
+            fontTypeModalVisible: false,
+            textColor: null,
+            fontType: null,
             movePointIndex: null
         };
         this.isEditNoteDivFlag = false;
@@ -28,12 +35,12 @@ class NewAddNoteBox extends Component {
 
     render(){
         const {lang,isDrag} = this.props;
-        const {noteStyle,isShowNoteMovePoint} = this.state;
+        const {noteStyle,isShowNoteMovePoint,textColor,colorPickerModalVisible,fontTypeModalVisible,fontType} = this.state;
         let newStyle = this.trimDragDivStyle(noteStyle);
-        let movePointsStyle = 'v-hide-div',deleteDivStyle = 'v-hide-div';
+        let movePointsStyle = 'v-hide-div',liStyle = 'v-hide-div';
         if(isShowNoteMovePoint){
             movePointsStyle = 'v-move-edit-div-style';
-            deleteDivStyle = "v-delete-btn";
+            liStyle = "v-edit-btn";
         }
         const subDivStyle = {
             position: 'absolute',
@@ -44,13 +51,33 @@ class NewAddNoteBox extends Component {
             bottom: 0,
             resize: 'none'
         };
+        if(textColor){
+            subDivStyle.color = textColor;
+        }
+        if(fontType){
+            for(let key in fontType){
+                if(fontType[key]){
+                    subDivStyle[key] = fontType[key];
+                }
+            }
+        }
         return (
             <div style={newStyle} onClick={this.handleNoteShowMovePoint.bind(this)}>
                 <Input draggable={isDrag} style={subDivStyle} type="textarea" value={noteStyle.text} onDragStart={this.handleNoteDragStart.bind(this)} onDragEnd={this.handleNoteDragEnd.bind(this)}
                            onChange={this.handleTextareaInputValueChange.bind(this)}/>
-                <div className={deleteDivStyle} onClick={this.handleDeleteNowNoteModel.bind(this)}>
-                    {lang.delete}
-                </div>
+                <ul className={liStyle}>
+                    <li onClick={this.handleDeleteNowNoteModel.bind(this)}>
+                        <Icon type="cross"></Icon>
+                    </li>
+                    <li onClick={this.handleEditNoteFontColor.bind(this)}>
+                        {lang.fontColor}
+                    </li>
+                    <li onClick={this.handleEditNoteFontFontType.bind(this)}>
+                        {lang.fontType}
+                    </li>
+                </ul>
+                <ColorPickerModal visible={colorPickerModalVisible} onShowModal={this.handleShowOrHideColorModal.bind(this)} onChange={this.handleColorChange.bind(this)}/>
+                <FontTypeModal visible={fontTypeModalVisible} onShowModal={this.handleShowOrHideFontTypeModal.bind(this)} onChange={this.handleFontTypeChange.bind(this)}/>
                 <ul className={movePointsStyle}>
                     <li onMouseDown={this.handleEditNoteByLiMove.bind(this,1)} style={{cursor: 'nw-resize'}}></li>
                     <li onMouseDown={this.handleEditNoteByLiMove.bind(this,2)} style={{cursor: 'n-resize'}}></li>
@@ -77,6 +104,43 @@ class NewAddNoteBox extends Component {
         if(nextProps.editCoordinate != this.props.editCoordinate && this.isEditNoteDivFlag){
             this.trimEditImgLiCoordinate(nextProps);
         }
+    }
+
+    handleShowOrHideColorModal(visible){
+        this.setState({
+            colorPickerModalVisible: visible
+        });
+    }
+
+    handleShowOrHideFontTypeModal(visible){
+        this.setState({
+            fontTypeModalVisible: visible
+        });
+    }
+
+    handleColorChange(obj){
+        const {noteStyle} = this.state;
+        this.setState({
+            textColor: `rgba(${obj.r},${obj.g},${obj.b},${obj.a})`
+        });
+    }
+
+    handleFontTypeChange(obj){
+        this.setState({
+            fontType: obj
+        });
+    }
+
+    handleEditNoteFontColor(){
+        this.setState({
+            colorPickerModalVisible: true
+        });
+    }
+
+    handleEditNoteFontFontType(){
+        this.setState({
+            fontTypeModalVisible: true
+        });
     }
 
     handleDeleteNowNoteModel(e){

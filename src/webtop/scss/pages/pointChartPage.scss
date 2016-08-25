@@ -129,20 +129,30 @@
   }
 }
 
-.v-delete-btn {
-  position: absolute;
-  cursor: hand;
-  text-align: center;
-  border: 1px solid #cccccc;
-  border-left: none;
-  border-radius: 0 5px 5px 0;
-  top: 10px;
-  right: -60px;
-  width: 60px;
-  height: 20px;
-  line-height: 20px;
-  &:hover{
-    border-color: #2db7f5;
+.v-edit-btn {
+  li{
+    position: absolute;
+    cursor: hand;
+    text-align: center;
+    border: 1px solid #cccccc;
+    border-left: none;
+    border-radius: 0 5px 5px 0;
+    right: -60px;
+    width: 60px;
+    height: 20px;
+    line-height: 20px;
+    &:hover{
+      border-color: #2db7f5;
+    }
+    &:nth-child(1){
+      top: 10px;
+    }
+    &:nth-child(2){
+      top: 35px;
+    }
+    &:nth-child(3){
+      top: 60px;
+    }
   }
 }
 

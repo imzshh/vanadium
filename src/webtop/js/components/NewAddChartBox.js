@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Button,message} from 'antd';
+import {Menu,Button,Icon,message} from 'antd';
 
 class NewAddChartBox extends Component {
 
@@ -30,14 +30,16 @@ class NewAddChartBox extends Component {
         let newStyle = this.trimDragDivStyle(chartStyle);
         let deleteDivStyle = 'v-hide-div';
         if(isShowEditDiv){
-            deleteDivStyle = 'v-delete-btn';
+            deleteDivStyle = 'v-edit-btn';
         }
         return (
             <div draggable={isDrag} style={newStyle} onDragOver={this.handleChartDragOver.bind(this)} onClick={this.handleEditChartClick.bind(this)}
                  onDragStart={this.handleChartDragStart.bind(this)} onDragEnd={this.handleChartDragEnd.bind(this)}>
-                <div className={deleteDivStyle} onClick={this.handleDeleteNowModel.bind(this)}>
-                    {lang.delete}
-                </div>
+                <ul className={deleteDivStyle}>
+                    <li onClick={this.handleDeleteNowModel.bind(this)}>
+                        <Icon type="cross"></Icon>
+                    </li>
+                </ul>
             </div>
         )
     }

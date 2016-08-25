@@ -33,7 +33,7 @@ class NewAddImgBox extends Component {
         let movePointsStyle = 'v-hide-div',deleteDivStyle = 'v-hide-div';
         if(isShowImgMovePoint){
             movePointsStyle = 'v-move-edit-div-style';
-            deleteDivStyle = "v-delete-btn";
+            deleteDivStyle = "v-edit-btn";
         }
         const subDivStyle = {
             position: 'absolute',
@@ -49,9 +49,11 @@ class NewAddImgBox extends Component {
                 <div draggable={isDrag} style={subDivStyle} onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}>
 
                 </div>
-                <div className={deleteDivStyle} onClick={this.handleDeleteNowImgModel.bind(this)}>
-                    {lang.delete}
-                </div>
+                <ul className={deleteDivStyle}>
+                    <li onClick={this.handleDeleteNowImgModel.bind(this)}>
+                        <Icon type="cross"></Icon>
+                    </li>
+                </ul>
                 <ul className={movePointsStyle}>
                     <li onMouseDown={this.handleEditImgByLiMove.bind(this,1)} style={{cursor: 'nw-resize'}}></li>
                     <li onMouseDown={this.handleEditImgByLiMove.bind(this,2)} style={{cursor: 'n-resize'}}></li>

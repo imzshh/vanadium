@@ -10,8 +10,8 @@ class PointNoteBox extends Component {
         const {style,text} = this.props;
 
         return (
-            <div>
-                <Input type="textarea" style={style} defaultValue={text} disabled={true}/>
+            <div style={style}>
+                {text}
             </div>
         )
     }

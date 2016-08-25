@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Button,message} from 'antd';
+import {Menu,Button,Icon,message} from 'antd';
 
 import SelectPointsForm from '../components/SelectPointsForm';
 import NewAddImgBox from '../components/NewAddImgBox';
@@ -467,7 +467,7 @@ class NewAddPointChartBox extends Component {
             top: line.endY > line.beginY ? line.endY - yDiff : line.beginY - yDiff,
             left: line.endX > line.beginX ? line.beginX + xDiff : line.endX + xDiff
         };
-        let deleteLineBtn = <div key={3} className="v-delete-line-btn" style={deleteLineBtnStyle} onClick={this.handleDeleteNowLineModel.bind(this,index)}>{lang.delete}</div>;
+        let deleteLineBtn = <div key={3} className="v-delete-line-btn" style={deleteLineBtnStyle} onClick={this.handleDeleteNowLineModel.bind(this,index)}><Icon type="cross"></Icon></div>;
         lineEditPoints.push(deleteLineBtn);
         return lineEditPoints;
     }
