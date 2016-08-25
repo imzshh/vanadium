@@ -8,10 +8,10 @@ import TopNav from '../components/TopNav';
 class WebtopApp extends Component {
 
     render() {
-        const {appState,lang,routes} = this.props;
+        const {appState,lang,routes,groups} = this.props;
         const {shopId} = this.props.params;
 
-        if (!appState.appLoaded) {
+        if (!appState.appLoaded || !groups.count()) {
             return <div>{lang.loading}</div>;
         }
         let current = '';
@@ -27,8 +27,12 @@ class WebtopApp extends Component {
     }
 
     componentWillMount() {
-        const {appState, children,routes} = this.props;
+        const {appState,groups,children,routes} = this.props;
         const {router} = this.context;
+        if(!groups.count()){
+            this.props.listGroupsRequest();
+        }
+
         if(!routes[1]){
             const {shopId} = this.props.params;
             router.push(`/shops/${shopId}/index`);
@@ -43,13 +47,17 @@ class WebtopApp extends Component {
             router.push('/dashboard');
             return;
         }
-
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, error, userSettings} = newProps;
+        const {appState,groups,error, userSettings} = newProps;
+
         if (!appState.appLoaded) {
             return;
+        }
+
+        if(!groups.count()){
+            this.props.listGroupsRequest();
         }
 
         const {router} = this.context;

@@ -38,25 +38,25 @@ class CentreLineFormBox extends Component {
         return (
             <ul className='v-show-ul'>
                 <li>
-                    <RadioGroup {...getFieldProps('groupBy',{initialValue: groupBy})}>
+                    <RadioGroup {...getFieldProps('groupBy',{initialValue: groupBy || 'amount'})}>
                         <Radio style={radioNavStyle} key='amount' value='amount'>{lang.bySample}</Radio>
                         <Radio style={radioNavStyle} key='period' value='period'>{lang.byTime}</Radio>
                     </RadioGroup>
                 </li><br/>
                 <li>{lang.alarmValue}:</li>
-                <li><InputNumber min={0} {...getFieldProps('limit',{initialValue: limit})}/></li><br/>
+                <li><InputNumber min={0} {...getFieldProps('limit',{initialValue: limit || null})}/></li><br/>
                 <li className={amountShow}>{lang.samplesCount}:</li>
-                <li className={amountShow}><InputNumber min={0} {...getFieldProps('capacityOfGroup',{initialValue: capacityOfGroup})}/></li><br className={amountShow}/>
+                <li className={amountShow}><InputNumber min={0} {...getFieldProps('capacityOfGroup',{initialValue: capacityOfGroup || null})}/></li><br className={amountShow}/>
                 <li className={amountShow}>{lang.calculateType}:</li>
                 <li className={amountShow}>
-                    <RadioGroup {...getFieldProps('groupMethod',{initialValue: groupMethod})}>
+                    <RadioGroup {...getFieldProps('groupMethod',{initialValue: groupMethod || ''})}>
                         <Radio style={radioNavStyle} key='moving' value='moving'>{lang.calculateOfMove}</Radio>
                         <Radio style={radioNavStyle} key='segmented' value='segmented'>{lang.sectionalizedCalculate}</Radio>
                     </RadioGroup>
                 </li><br className={amountShow}/>
                 <li className={periodShow}>{lang.cycleOfStatistic}:</li>
                 <li className={periodShow}>
-                    <RadioGroup {...getFieldProps('periodType',{initialValue: periodType})}>
+                    <RadioGroup {...getFieldProps('periodType',{initialValue: periodType || ''})}>
                         <Radio style={radioNavStyle} key='hour' value='hour'>{lang.hourly}</Radio>
                         <Radio style={radioNavStyle} key='day' value='day'>{lang.daily}</Radio>
                         <Radio style={radioNavStyle} key='week' value='week'>{lang.weekly}</Radio>

@@ -18,10 +18,10 @@ class SixSigmaFormBox extends Component {
         return (
             <ul className='v-show-ul'>
                 <li style={{marginLeft:'22px'}}>{lang.sixSigma}:</li>
-                <li><InputNumber min={0} max={100} {...getFieldProps('limit',{initialValue: limit})}/>{lang.times}sigma</li>
+                <li><InputNumber min={0} max={100} {...getFieldProps('limit',{initialValue: limit || null})}/>{lang.times}sigma</li>
                 <br/>
                 <li>{lang.samplesCount}:</li>
-                <li><InputNumber min={0} {...getFieldProps('amountOfCycles',{initialValue: amountOfCycles})}/></li>
+                <li><InputNumber min={0} {...getFieldProps('amountOfCycles',{initialValue: amountOfCycles || null})}/></li>
             </ul>
         )
     }

@@ -69,50 +69,50 @@ class ProcessControlFormBox extends Component {
         }
         return (
             <ul className='v-process-ul'>
-                <li>分组数量:<InputNumber style={inputStyle} {...getFieldProps('amountOfGroups',{initialValue: amountOfGroups})}/></li>
-                <li>子组样本容量:<InputNumber style={inputStyle} {...getFieldProps('capacityOfGroup',{initialValue: capacityOfGroup})}/></li><br/>
-                <li>控制模式:</li>
+                <li>{lang.groupsCount}:<InputNumber style={inputStyle} {...getFieldProps('amountOfGroups',{initialValue: amountOfGroups || null})}/></li>
+                <li>{lang.subGroupCapacity}:<InputNumber style={inputStyle} {...getFieldProps('capacityOfGroup',{initialValue: capacityOfGroup || null})}/></li><br/>
+                <li>{lang.controlModel}:</li>
                 <li>
-                    <Select style={{width: 200}} {...getFieldProps('controlMode',{initialValue: controlMode})}>
-                        <Option value='X-R'>平均值-极差</Option>
-                        <Option value='X-S'>平均值-标准差</Option>
-                        <Option value='X-MR'>单值-移动极差</Option>
+                    <Select style={{width: 200}} {...getFieldProps('controlMode',{initialValue: controlMode || 'X-R'})}>
+                        <Option value='X-R'>{lang.averageAndRange}</Option>
+                        <Option value='X-S'>{lang.averageAndStandardDeviation}</Option>
+                        <Option value='X-MR'>{lang.individualMovingRange}</Option>
                     </Select>
                 </li><br/>
-                <li>上下限设置:</li>
+                <li>{lang.upperLimitAndLowerLimitSet}:</li>
                 <li>
-                    <Select style={{width: 200}} {...getFieldProps('limitType',{initialValue: limitType})}>
-                        <Option key='auto' value='auto'>自动计算</Option>
-                        <Option key='specified' value='specified'>指定上下限</Option>
+                    <Select style={{width: 200}} {...getFieldProps('limitType',{initialValue: limitType || 'auto'})}>
+                        <Option key='auto' value='auto'>{lang.autoCalculate}</Option>
+                        <Option key='specified' value='specified'>{lang.appointUpperLimitAndLowerLimit}</Option>
                     </Select>
                 </li><br/>
-                <li>上限:<InputNumber style={inputStyle} disabled={upperOrLowerDisabled} {...getFieldProps('upperLimit',{initialValue: upperLimit})}/></li>
-                <li>下限:<InputNumber style={inputStyle} disabled={upperOrLowerDisabled} {...getFieldProps('lowerLimit',{initialValue: lowerLimit})}/></li><br/>
-                <li><Checkbox style={radioStyle} {...getFieldProps('outOfStd')}>单点远离中心线超过</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('limit',{initialValue: outOfStdLimit})}/>个标准差</li><br/>
-                <li><Checkbox style={radioStyle} {...getFieldProps('oneSide')}>连续</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('oneSideBacktracking',{initialValue: oneSideBacktracking})}/>点位于中心线一侧</li><br/>
-                <li><Checkbox style={radioStyle} {...getFieldProps('monotonic')}>连续</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('monotonicBacktracking',{initialValue: monotonicBacktracking})}/>点上升或下降</li><br/>
-                <li><Checkbox style={radioStyle} {...getFieldProps('alternate')}>连续</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('alternateBacktracking',{initialValue: alternateBacktracking})}/>点交替上下变化</li><br/>
+                <li>{lang.upperLimit}:<InputNumber style={inputStyle} disabled={upperOrLowerDisabled} {...getFieldProps('upperLimit',{initialValue: upperLimit || null})}/></li>
+                <li>{lang.lowerLimit}:<InputNumber style={inputStyle} disabled={upperOrLowerDisabled} {...getFieldProps('lowerLimit',{initialValue: lowerLimit || null})}/></li><br/>
+                <li><Checkbox style={radioStyle} {...getFieldProps('outOfStd')}>{lang.singlePointAwayFromTheCenterLine}{lang.exceed}</Checkbox>
+                    <InputNumber style={inputStyle} {...getFieldProps('limit',{initialValue: outOfStdLimit || null})}/>{lang.pcs}{lang.standardDeviation}</li><br/>
+                <li><Checkbox style={radioStyle} {...getFieldProps('oneSide')}>{lang.continuous}</Checkbox>
+                    <InputNumber style={inputStyle} {...getFieldProps('oneSideBacktracking',{initialValue: oneSideBacktracking || null})}/>{lang.pointAtTheCenterLineOnOneSide}</li><br/>
+                <li><Checkbox style={radioStyle} {...getFieldProps('monotonic')}>{lang.continuous}</Checkbox>
+                    <InputNumber style={inputStyle} {...getFieldProps('monotonicBacktracking',{initialValue: monotonicBacktracking || null})}/>{lang.pointRiseOrDecline}</li><br/>
+                <li><Checkbox style={radioStyle} {...getFieldProps('alternate')}>{lang.continuous}</Checkbox>
+                    <InputNumber style={inputStyle} {...getFieldProps('alternateBacktracking',{initialValue: alternateBacktracking || null})}/>{lang.pointUpAndDownAlternately}</li><br/>
                 <li>
-                    <Checkbox style={radioStyle} {...getFieldProps('oneSideAndOutOfTwoStd')}>连续</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfTwoStdBacktracking',{initialValue: oneSideAndOutOfTwoStdBacktracking})}/>个点中的
-                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfTwoStdRecurrence',{initialValue: oneSideAndOutOfTwoStdRecurrence})}/>个点距中心线的距离超过2个标准差（同一侧）
+                    <Checkbox style={radioStyle} {...getFieldProps('oneSideAndOutOfTwoStd')}>{lang.continuous}</Checkbox>
+                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfTwoStdBacktracking',{initialValue: oneSideAndOutOfTwoStdBacktracking || null})}/>{lang.pcs}{lang.inThePoints}
+                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfTwoStdRecurrence',{initialValue: oneSideAndOutOfTwoStdRecurrence || null})}/>{lang.pcs}{lang.distanceOfPointsAndCenterLine}{lang.exceed}2{lang.pcs}{lang.standardDeviation}（{lang.sameSide}）
                 </li><br/>
                 <li>
-                    <Checkbox style={radioStyle} {...getFieldProps('oneSideAndOutOfOneStd')}>连续</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfOneStdBacktracking',{initialValue: oneSideAndOutOfOneStdBacktracking})}/>个点中的
-                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfOneStdRecurrence',{initialValue: oneSideAndOutOfOneStdRecurrence})}/>个点距中心线的距离超过1个标准差（同一侧）
+                    <Checkbox style={radioStyle} {...getFieldProps('oneSideAndOutOfOneStd')}>{lang.continuous}</Checkbox>
+                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfOneStdBacktracking',{initialValue: oneSideAndOutOfOneStdBacktracking || null})}/>{lang.pcs}{lang.inThePoints}
+                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfOneStdRecurrence',{initialValue: oneSideAndOutOfOneStdRecurrence || null})}/>{lang.pcs}{lang.distanceOfPointsAndCenterLine}{lang.exceed}1{lang.pcs}{lang.standardDeviation}（{lang.sameSide}）
                 </li><br/>
                 <li>
-                    <Checkbox style={radioStyle} {...getFieldProps('inOneStd')}>连续</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('inOneStdRecurrence',{initialValue: inOneStdRecurrence})}/>个点排列在中心线1个标准差范围内（任一侧）
+                    <Checkbox style={radioStyle} {...getFieldProps('inOneStd')}>{lang.continuous}</Checkbox>
+                    <InputNumber style={inputStyle} {...getFieldProps('inOneStdRecurrence',{initialValue: inOneStdRecurrence || null})}/>{lang.pcs}{lang.pointsAreArrangedInTheCenterLine}1{lang.pcs}{lang.standardDeviation}{lang.confineTo}（{lang.eitherSide}）
                 </li><br/>
                 <li>
-                    <Checkbox style={radioStyle} {...getFieldProps('outOfOneStd')}>连续</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('outOfOneStdRecurrence',{initialValue: outOfOneStdRecurrence})}/>个点距中心线的距离大于1个标准差（任一侧）
+                    <Checkbox style={radioStyle} {...getFieldProps('outOfOneStd')}>{lang.continuous}</Checkbox>
+                    <InputNumber style={inputStyle} {...getFieldProps('outOfOneStdRecurrence',{initialValue: outOfOneStdRecurrence || null})}/>{lang.pcs}{lang.distanceOfPointsAndCenterLine}{lang.greaterThan}1{lang.pcs}{lang.standardDeviation}（{lang.eitherSide}）
                 </li>
             </ul>
         )

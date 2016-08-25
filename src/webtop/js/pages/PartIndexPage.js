@@ -24,7 +24,7 @@ class PartIndexPage extends Component {
 
     componentWillMount(){
         const {groups, listGroupsRequest} = this.props;
-        if ((!groups || !groups.count()) && this.groupsRequestFlag) {
+        if (!groups.count() && this.groupsRequestFlag) {
             listGroupsRequest();
             this.groupsRequestFlag = false;
         }else{
@@ -39,7 +39,7 @@ class PartIndexPage extends Component {
 
     componentWillReceiveProps(nextProps){
         const {groups} = nextProps;
-        if ((!groups || !groups.count()) && this.groupsRequestFlag) {
+        if (!groups.count() && this.groupsRequestFlag) {
             this.props.listGroupsRequest();
             this.groupsRequestFlag = false;
         }else{

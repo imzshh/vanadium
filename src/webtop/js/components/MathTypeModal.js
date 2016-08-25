@@ -112,8 +112,8 @@ class MathTypeModal extends Component {
                     <div className="v-form-group">
                         <div className="v-form-group-title">{lang.argumentsBinding}</div>
                     </div>
-                    <Table columns={columns} size="middle" onRowClick={this.handleGetRowData.bind(this)} dataSource={data} pagination={false} scroll={{ y: 200 }}/>
-                    <SelectPointsForm partId={this.props.partId} pointsVisible={pointsVisible} onDisplay={this.handleDisplayPointsModal.bind(this)} onSelectPoints={this.handleGetPoint.bind(this)}/>
+                    <Table columns={columns} size="middle" onRowClick={this.handleGetRowData.bind(this)} bordered={true} dataSource={data} pagination={false} scroll={{ y: 200 }}/>
+                    <SelectPointsForm partId={this.props.partId} pointsVisible={pointsVisible} onDisplay={this.handleDisplayPointsModal.bind(this)} onSelect={this.handleGetPoint.bind(this)}/>
                 </div>
             </Modal>
         )

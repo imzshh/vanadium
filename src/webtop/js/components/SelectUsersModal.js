@@ -50,7 +50,7 @@ class SelectUsersModal extends Component {
         };
         return (
             <Modal onOk={this.handleSelectUsersOk.bind(this)} onCancel={this.handleCancelModal.bind(this)} visible={visible}>
-                <Table rowSelection={rowSelection} onRowClick={this.handleRowClick.bind(this)} pagination={pagination} scroll={{ y: 200 }}
+                <Table rowSelection={rowSelection} pagination={pagination} scroll={{ y: 200 }} size='middle'
                        bodyStyle={{height: 400}} columns={columns} dataSource={dataSource}>
                 </Table>
             </Modal>
@@ -64,19 +64,6 @@ class SelectUsersModal extends Component {
             });
         }).catch(err => {
             this.props.setError(err);
-        });
-    }
-
-    handleRowClick(data){
-        const {keys} = this.state;
-        let list = [].concat(keys);
-        if(list.indexOf(data.key) == -1){
-            list.push(data.key);
-        }else{
-            list.splice(list.indexOf(data.key),1);
-        }
-        this.setState({
-            keys: list
         });
     }
 
