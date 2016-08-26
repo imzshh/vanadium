@@ -70,6 +70,17 @@ class CorrelationScatterPage extends Component {
                 data: data
             });
         }
+        const {partId} = this.props.params;
+        if(partId){
+            this.getModels(this.props,partId);
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {partId} = nextProps.params;
+        if(partId != this.props.params.partId){
+            this.getModels(nextProps,partId);
+        }
     }
 
     componentWillUpdate(nextProps,nextState){
@@ -80,6 +91,17 @@ class CorrelationScatterPage extends Component {
                 firstDimensionIds: '',
                 secondDimensionIds: ''
             });
+        }
+    }
+
+    getModels(nowProps,partId){
+        const {models} = nowProps;
+        let model = models.getById(partId);
+        if(model){
+            let dimensions = model.get('dimensions');
+            if(!dimensions){
+                this.props.getModelDetailRequest({modelId:partId});
+            }
         }
     }
 

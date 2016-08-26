@@ -34,20 +34,6 @@ class PointsSelect extends Component {
         )
     }
 
-    componentWillReceiveProps(nextProps){
-        const {partId} = nextProps;
-        if(partId){
-            const {models} = nextProps;
-            let model = models.getById(partId);
-            if(model){
-                let dimensions = model.get('dimensions');
-                if(!dimensions){
-                    this.props.getModelDetailRequest({modelId:partId});
-                }
-            }
-        }
-    }
-
     getModel(nowProps){
         const {partId} = nowProps;
         if(partId){

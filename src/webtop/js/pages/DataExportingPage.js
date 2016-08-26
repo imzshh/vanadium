@@ -134,6 +134,17 @@ class DataExportingPage extends Component {
 
     componentDidMount(){
         this.getDataExportingData(this.props);
+        const {partId} = this.props.params;
+        if(partId){
+            this.getModels(this.props,partId);
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {partId} = nextProps.params;
+        if(partId != this.props.params.partId){
+            this.getModels(nextProps,partId);
+        }
     }
 
     componentWillUpdate(nextProps,nextState){
@@ -141,6 +152,17 @@ class DataExportingPage extends Component {
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
             this.getDataExportingData(nextProps);
+        }
+    }
+
+    getModels(nowProps,partId){
+        const {models} = nowProps;
+        let model = models.getById(partId);
+        if(model){
+            let dimensions = model.get('dimensions');
+            if(!dimensions){
+                this.props.getModelDetailRequest({modelId:partId});
+            }
         }
     }
 
@@ -195,9 +217,11 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'models',
+        'dimensions',
         'regions'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'getModelDetailRequest'
     ]
 });

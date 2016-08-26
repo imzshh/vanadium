@@ -127,6 +127,17 @@ class AlarmEventsPage extends Component {
 
     componentDidMount(){
         this.getAlarmEventsList(1,this.props,this.state);
+        const {partId} = this.props.params;
+        if(partId){
+            this.getModels(this.props,partId);
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {partId} = nextProps.params;
+        if(partId != this.props.params.partId){
+            this.getModels(nextProps,partId);
+        }
     }
 
     componentWillUpdate(nextProps,nextState){
@@ -135,6 +146,17 @@ class AlarmEventsPage extends Component {
             nextState.dimensionId != this.state.dimensionId;
         if(isUpdate){
             this.getAlarmEventsList(1,nextProps,nextState);
+        }
+    }
+
+    getModels(nowProps,partId){
+        const {models} = nowProps;
+        let model = models.getById(partId);
+        if(model){
+            let dimensions = model.get('dimensions');
+            if(!dimensions){
+                this.props.getModelDetailRequest({modelId:partId});
+            }
         }
     }
 
