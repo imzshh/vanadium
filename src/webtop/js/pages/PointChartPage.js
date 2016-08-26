@@ -33,6 +33,7 @@ class PointChartPage extends Component {
             turnPageSetModalVisible: false,
             refreshSetModalVisible: false,
             isAddDimensionChart: false,
+            editDimensionChart: false,
             components: [],
             statisticParams: [],
             pointIds: null,
@@ -59,7 +60,7 @@ class PointChartPage extends Component {
         const {reportId,partId} = this.props.params;
         let url = this.getUrl();
         const {pointChartList,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,statisticParams,searchValue,isAddDimensionChart,
-            statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
+            statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval,editDimensionChart} = this.state;
         let list = [].concat(pointChartList),showList = [];
         list.forEach(item => {
             if(searchValue){
@@ -149,6 +150,7 @@ class PointChartPage extends Component {
                         top: component.top,
                         width: component.width,
                         height: component.height,
+                        border: '1px solid #cccccc',
                         color: `rgba(${config.r},${config.g},${config.b},${config.a})`
                     };
                     if(config.fontSize){
@@ -164,7 +166,7 @@ class PointChartPage extends Component {
             });
         }
         let addDimensionChartStyle = 'v-hide-div', existDimensionChartStyle = '';
-        if(isAddDimensionChart){
+        if(isAddDimensionChart || editDimensionChart){
             addDimensionChartStyle = '';
             existDimensionChartStyle = 'v-hide-div';
         }
@@ -189,7 +191,7 @@ class PointChartPage extends Component {
                     </div>
                 </div>
                 <div className={addDimensionChartStyle}>
-                    <NewAddPointChartBox partId={partId}/>
+                    <NewAddPointChartBox partId={partId} data={components} isEdit={editDimensionChart}/>
                 </div>
                 <div className={existDimensionChartStyle}>
                     <div className='v-pointchart-content-top-tool'>
@@ -200,6 +202,7 @@ class PointChartPage extends Component {
                             <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
                             <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
                             <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
+                            <Button onClick={this.handleEditCurrentPointChart.bind(this)}>{lang.edit}</Button>
                             <RadioGroup value={chartType} style={radioOrCheckboxStyle}
                                         onChange={this.handleChartSwitchClick.bind(this)}>
                                 <RadioButton key="line" value='line'>{lang.line}</RadioButton>
@@ -300,9 +303,17 @@ class PointChartPage extends Component {
         }
     }
 
+    handleEditCurrentPointChart(){
+        this.setState({
+            editDimensionChart: true,
+            isAddDimensionChart: false
+        });
+    }
+
     handleNewAddDimensionChartClick(){
         this.setState({
-            isAddDimensionChart: true
+            isAddDimensionChart: true,
+            editDimensionChart: false
         });
         let url = this.getUrl() + `/pointChart`;
         this.context.router.push(url);

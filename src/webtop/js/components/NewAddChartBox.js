@@ -45,6 +45,29 @@ class NewAddChartBox extends Component {
     }
 
     componentWillMount(){
+        const {data,index} = this.props;
+        let chartIndex = 0;
+        if(data){
+            data.forEach(item => {
+                if(item.componentType == 'PointStatusInfo'){
+                    chartIndex++;
+                    if((chartIndex - 1) == index){
+                        const chartStyle = {
+                            left: item.left + 220,
+                            top: item.top + 165,
+                            width: item.width,
+                            height: item.height,
+                        };
+                        this.setState({
+                            chartStyle: chartStyle
+                        });
+                    }
+                }
+            });
+        }
+    }
+
+    componentDidMount(){
         const {onChange,index,pointId} = this.props;
         const {chartStyle} = this.state;
         if(onChange){

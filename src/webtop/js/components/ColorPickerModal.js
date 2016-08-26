@@ -79,25 +79,25 @@ class ColorPickerModal extends Component {
                         <ul>
                             <li>R:</li>
                             <li>
-                                <Slider included={false} value={rValue} min={1} max={255} onChange={this.handleRValueChange.bind(this)}/>
+                                <Slider included={false} value={rValue} min={0} max={255} onChange={this.handleRValueChange.bind(this)}/>
                             </li>
                         </ul>
                         <ul>
                             <li>G:</li>
                             <li>
-                                <Slider included={false} value={gValue} min={1} max={255} onChange={this.handleGValueChange.bind(this)}/>
+                                <Slider included={false} value={gValue} min={0} max={255} onChange={this.handleGValueChange.bind(this)}/>
                             </li>
                         </ul>
                         <ul>
                             <li>B:</li>
                             <li>
-                                <Slider included={false} value={bValue} min={1} max={255} onChange={this.handleBValueChange.bind(this)}/>
+                                <Slider included={false} value={bValue} min={0} max={255} onChange={this.handleBValueChange.bind(this)}/>
                             </li>
                         </ul>
                         <ul>
                             <li>A:</li>
                             <li>
-                                <Slider included={false} value={aValue} min={1} max={100} onChange={this.handleAValueChange.bind(this)}/>
+                                <Slider included={false} value={aValue} min={0} max={100} onChange={this.handleAValueChange.bind(this)}/>
                             </li>
                         </ul>
                     </div>

@@ -28,6 +28,7 @@ class NewAddNoteBox extends Component {
             fontTypeModalVisible: false,
             textColor: null,
             fontType: null,
+            text: null,
             movePointIndex: null
         };
         this.isEditNoteDivFlag = false;
@@ -35,7 +36,7 @@ class NewAddNoteBox extends Component {
 
     render(){
         const {lang,isDrag} = this.props;
-        const {noteStyle,isShowNoteMovePoint,textColor,colorPickerModalVisible,fontTypeModalVisible,fontType} = this.state;
+        const {noteStyle,isShowNoteMovePoint,textColor,colorPickerModalVisible,fontTypeModalVisible,fontType,text} = this.state;
         let newStyle = this.trimDragDivStyle(noteStyle);
         let movePointsStyle = 'v-hide-div',liStyle = 'v-hide-div';
         if(isShowNoteMovePoint){
@@ -52,7 +53,7 @@ class NewAddNoteBox extends Component {
             resize: 'none'
         };
         if(textColor){
-            subDivStyle.color = textColor;
+            subDivStyle.color = `rgba(${textColor.r},${textColor.g},${textColor.b},${textColor.a})`;
         }
         if(fontType){
             for(let key in fontType){
@@ -63,7 +64,7 @@ class NewAddNoteBox extends Component {
         }
         return (
             <div style={newStyle} onClick={this.handleNoteShowMovePoint.bind(this)}>
-                <Input draggable={isDrag} style={subDivStyle} type="textarea" value={noteStyle.text} onDragStart={this.handleNoteDragStart.bind(this)} onDragEnd={this.handleNoteDragEnd.bind(this)}
+                <Input draggable={isDrag} style={subDivStyle} type="textarea" value={text} onDragStart={this.handleNoteDragStart.bind(this)} onDragEnd={this.handleNoteDragEnd.bind(this)}
                            onChange={this.handleTextareaInputValueChange.bind(this)}/>
                 <ul className={liStyle}>
                     <li onClick={this.handleDeleteNowNoteModel.bind(this)}>
@@ -93,11 +94,47 @@ class NewAddNoteBox extends Component {
     }
 
     componentWillMount(){
-        const {onChange,index} = this.props;
-        const {noteStyle} = this.state;
-        if(onChange){
-            onChange(noteStyle,index);
+        const {data,index} = this.props;
+        let noteIndex = 0;
+        console.log(55,data);
+        if(data){
+            data.forEach(item => {
+                if(item.componentType == 'Note'){
+                    noteIndex++;
+                    if((noteIndex - 1) == index){
+                        const config = item.componentConfig;
+                        const noteStyle = {
+                            left: item.left + 220,
+                            top: item.top + 165,
+                            width: item.width,
+                            height: item.height,
+                        };
+                        const colorObj = {
+                            r: config.r,
+                            g: config.g,
+                            b: config.b,
+                            a: config.a
+                        };
+                        const fontType = {
+                            fontName: config.fontName || null,
+                            fontSize: config.fontSize || null,
+                            fontStyle: config.fontStyle || null
+                        };
+                        this.setState({
+                            noteStyle: noteStyle,
+                            fontType: fontType,
+                            text: config.text,
+                            textColor: colorObj
+                        });
+                    }
+                }
+            });
         }
+    }
+
+    componentDidMount(){
+        const {noteStyle,textColor,fontType,text} = this.state;
+        this.trimNoteStyleData(noteStyle,textColor,fontType,text);
     }
 
     componentWillReceiveProps(nextProps){
@@ -119,15 +156,18 @@ class NewAddNoteBox extends Component {
     }
 
     handleColorChange(obj){
-        const {noteStyle} = this.state;
+        const {noteStyle,fontType,text} = this.state;
+        this.trimNoteStyleData(noteStyle,obj,fontType,text);
         this.setState({
-            textColor: `rgba(${obj.r},${obj.g},${obj.b},${obj.a})`
+            textColor: obj
         });
     }
 
     handleFontTypeChange(obj){
+        const {noteStyle,textColor,text} = this.state;
+        this.trimNoteStyleData(noteStyle,textColor,obj,text);
         this.setState({
-            fontType: obj
+            fontType: obj,
         });
     }
 
@@ -153,20 +193,40 @@ class NewAddNoteBox extends Component {
     }
 
     handleTextareaInputValueChange(e){
+        const {noteStyle,textColor,fontType} = this.state;
+        this.trimNoteStyleData(noteStyle,textColor,fontType,e.target.value);
+        this.setState({
+            text: e.target.value
+        });
+
+    }
+
+    trimNoteStyleData(noteStyle,textColor,fontType,text){
         const {onChange,index} = this.props;
-        const {noteStyle} = this.state;
-        const movePointStyle = {
-            text: e.target.value,
+        const pointStyle = {
             top: noteStyle.top,
             left: noteStyle.left,
             width: noteStyle.width,
             height: noteStyle.height
         };
-        this.setState({
-            noteStyle: movePointStyle
-        });
+        if(text){
+            pointStyle.text = text;
+        }
+        if(textColor){
+            pointStyle.r = textColor.r;
+            pointStyle.g = textColor.g;
+            pointStyle.b = textColor.b;
+            pointStyle.a = textColor.a;
+        }
+        if(fontType){
+            for(let key in fontType){
+                if(fontType[key]){
+                    pointStyle[key] = fontType[key];
+                }
+            }
+        }
         if(onChange){
-            onChange(movePointStyle,index);
+            onChange(pointStyle,index);
         }
     }
 
@@ -223,7 +283,7 @@ class NewAddNoteBox extends Component {
     }
 
     trimEditImgLiCoordinate(nowProps){
-        const {editCoordinate,onChange,index} = nowProps;
+        const {editCoordinate} = nowProps;
         const {movePointIndex,noteStyle} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -291,10 +351,8 @@ class NewAddNoteBox extends Component {
             this.setState({
                 noteStyle: movePointStyle
             });
-            movePointStyle.text = noteStyle.text;
-            if(onChange){
-                onChange(movePointStyle,index);
-            }
+            const {textColor,fontType,text} = this.state;
+            this.trimNoteStyleData(movePointStyle,textColor,fontType,text);
         }
     }
 

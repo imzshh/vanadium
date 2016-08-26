@@ -21,14 +21,15 @@ class NewAddImgBox extends Component {
                 y: 0
             },
             isShowImgMovePoint: false,
-            movePointIndex: null
+            movePointIndex: null,
+            imgData: ''
         };
         this.isEditImgDivFlag = false;
     }
 
     render(){
         const {lang,isDrag} = this.props;
-        const {imgStyle,isShowImgMovePoint} = this.state;
+        const {imgStyle,isShowImgMovePoint,imgData} = this.state;
         let newStyle = this.trimDragDivStyle(imgStyle);
         let movePointsStyle = 'v-hide-div',deleteDivStyle = 'v-hide-div';
         if(isShowImgMovePoint){
@@ -46,9 +47,8 @@ class NewAddImgBox extends Component {
         };
         return (
             <div style={newStyle} onClick={this.handleImgShowMovePoint.bind(this)}>
-                <div draggable={isDrag} style={subDivStyle} onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}>
-
-                </div>
+                <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
+                         onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}/>
                 <ul className={deleteDivStyle}>
                     <li onClick={this.handleDeleteNowImgModel.bind(this)}>
                         <Icon type="cross"></Icon>
@@ -69,6 +69,31 @@ class NewAddImgBox extends Component {
     }
 
     componentWillMount(){
+        const {data,index} = this.props;
+        let imgIndex = 0;
+        if(data){
+            data.forEach(item => {
+                if(item.componentType == 'PartPicture'){
+                    imgIndex++;
+                    if((imgIndex - 1) == index){
+                        const config = item.componentConfig;
+                        const imgStyle = {
+                            left: item.left + 220,
+                            top: item.top + 165,
+                            width: item.width,
+                            height: item.height,
+                        };
+                        this.setState({
+                            imgStyle: imgStyle,
+                            imgData: config.imageData
+                        });
+                    }
+                }
+            });
+        }
+    }
+
+    componentDidMount(){
         const {onChange,index} = this.props;
         if(onChange){
             const {imgStyle} = this.state;

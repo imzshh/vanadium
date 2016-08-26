@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Button,Icon,message} from 'antd';
+import base64 from 'base64-js';
 
 import SelectPointsForm from '../components/SelectPointsForm';
 import NewAddImgBox from '../components/NewAddImgBox';
@@ -37,10 +38,13 @@ class NewAddPointChartBox extends Component {
     }
 
     render(){
-        const {lang,partId} = this.props;
+        const {lang,partId,data,isEdit} = this.props;
         const {pointsVisible,addImgCount,addLineCount,points,lineCoordinate,svgWidth,svgHeight,lineZIndex,lineIndex,
                 addNoteCount,noteEditCoordinate,imgEditCoordinate,imgIndex,noteIndex} = this.state;
-        let addImgHtml = [],addChartHtml = [],addLineHtml = [],addNoteHtml = [],lineEditDragHtml = [];
+        let addImgHtml = [],addChartHtml = [],addLineHtml = [],addNoteHtml = [],lineEditDragHtml = [],components = null;
+        if(isEdit){
+            components = data;
+        }
         if(addImgCount){
             for(let i = 0;i < addImgCount; i++){
                 let imgCoordinate = null;
@@ -48,7 +52,7 @@ class NewAddPointChartBox extends Component {
                     imgCoordinate = imgEditCoordinate;
                 }
                 let imgHtml = <NewAddImgBox key={i} index={i} isDrag={!addLineCount} editCoordinate={imgCoordinate} onClick={this.handleImgShowMovePoint.bind(this)}
-                                            onEditImg={this.handleEditImgCoordinateByMovePoint.bind(this,i)} onChange={this.handleImgLayoutChange.bind(this)}
+                                            data={components} onEditImg={this.handleEditImgCoordinateByMovePoint.bind(this,i)} onChange={this.handleImgLayoutChange.bind(this)}
                                             onDelete={this.handleDeleteNowImgModel.bind(this)}/>;
                 addImgHtml.push(imgHtml);
             }
@@ -60,15 +64,15 @@ class NewAddPointChartBox extends Component {
                     noteCoordinate = noteEditCoordinate;
                 }
                 let noteHtml = <NewAddNoteBox key={n} index={n} isDrag={!addLineCount} editCoordinate={noteCoordinate} onClick={this.handleNoteShowMovePoint.bind(this)}
-                                            onEditNote={this.handleEditNoteCoordinateByMovePoint.bind(this,n)} onChange={this.handleNoteLayoutChange.bind(this)}
-                                            onDelete={this.handleDeleteNowNoteModel.bind(this)}/>;
+                                              data={components} onEditNote={this.handleEditNoteCoordinateByMovePoint.bind(this,n)} onChange={this.handleNoteLayoutChange.bind(this)}
+                                              onDelete={this.handleDeleteNowNoteModel.bind(this)}/>;
                 addNoteHtml.push(noteHtml);
             }
         }
         if(points && points.length){
             points.forEach((point,index) => {
-                let chartHtml = <NewAddChartBox key={point.key} index={index} pointId={point.key} isDrag={!addLineCount} onChange={this.handleChartLayoutChange.bind(this)}
-                                                    onDelete={this.handleDeleteNowChartModel.bind(this)}/>;
+                let chartHtml = <NewAddChartBox key={point} index={index} pointId={point} isDrag={!addLineCount} onChange={this.handleChartLayoutChange.bind(this)}
+                                                data={components} onDelete={this.handleDeleteNowChartModel.bind(this)}/>;
                 addChartHtml.push(chartHtml);
             });
         }
@@ -102,7 +106,7 @@ class NewAddPointChartBox extends Component {
                         <Button onClick={this.handleSavePointChartSettingClick.bind(this)}>{lang.save}</Button>
                     </div>
                     <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
-                                      onSelect={this.handleSelectedDimensions.bind(this)} />
+                                      onSelectPoints={this.handleSelectedDimensions.bind(this)} />
                 </div>
                 <div className="v-pointchart-content-chart" onDragOver={this.handleDragOver.bind(this)} onMouseDown={this.handleSvgMouseDownClick.bind(this)}
                      onMouseMove={this.handleSvgMouseMoveClick.bind(this)} onMouseUp={this.handleSvgMouseUpClick.bind(this)}>
@@ -118,6 +122,11 @@ class NewAddPointChartBox extends Component {
         )
     }
 
+    componentWillMount(){
+        console.log(222,base64);
+        this.initEditOrAddPointChartBox(this.props);
+    }
+
     componentDidMount(){
         const width = document.body.clientWidth - 222;
         const height = document.body.clientHeight - 170;
@@ -125,6 +134,83 @@ class NewAddPointChartBox extends Component {
             svgWidth: width + 'px',
             svgHeight: height + 'px'
         });
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.data != this.props.data){
+            this.initEditOrAddPointChartBox(nextProps);
+        }
+    }
+
+    initEditOrAddPointChartBox(nowProps){
+        const {data,isEdit} = nowProps;
+        let addImgCount = 0, addNoteCount = 0,lineCoordinate = [], imgLayouts= [], noteLayouts = [], chartLayouts =[], points =[];
+        if(data && isEdit){
+            console.log(333,data);
+            data.forEach(item => {
+                if(item.componentType == 'PointStatusInfo'){
+                    let styleObj = {
+                        left: item.left,
+                        top: item.top,
+                        width: item.width,
+                        height: item.height,
+                        pointId: item.componentConfig.pointId,
+                        statisticsParams: item.componentConfig.statisticsParams
+                    };
+                    points.push(styleObj.pointId);
+                    chartLayouts.push(styleObj);
+                }else if(item.componentType == 'PartPicture'){
+                    const imgStyle = {
+                        img: item.componentConfig.imageData,
+                        left: item.left,
+                        top: item.top,
+                        width: item.width,
+                        height: item.height
+                    };
+                    addImgCount++;
+                    imgLayouts.push(imgStyle);
+                }else if(item.componentType == 'Line'){
+                    let lineData = item.componentConfig;
+                    const lineStyle = {
+                        beginX: lineData.beginX,
+                        beginY: lineData.beginY,
+                        endX: lineData.endX,
+                        endY: lineData.endY,
+                    };
+                    lineCoordinate.push(lineStyle);
+                }else if(item.componentType == 'Note'){
+                    const config = item.componentConfig;
+                    const noteStyle = {
+                        text: config.text,
+                        fontSize: config.fontSize || 0,
+                        fontStyle: config.fontStyle || 0,
+                        left: item.left,
+                        top: item.top,
+                        width: item.width,
+                        height: item.height,
+                        r: config.r,
+                        g: config.g,
+                        b: config.b,
+                        a: config.a
+                    };
+                    if(config.fontName){
+                        noteStyle.fontName = config.fontName;
+                    }
+                    addNoteCount++;
+                    noteLayouts.push(noteStyle);
+                }
+            });
+            this.setState({
+                points: points,
+                // chartLayouts: chartLayouts,
+                // imgLayouts: imgLayouts,
+                lineZIndex: 1,
+                addImgCount: addImgCount,
+                lineCoordinate: lineCoordinate,
+                addNoteCount: addNoteCount,
+                // noteLayouts: noteLayouts,
+            });
+        }
     }
 
     handleSavePointChartSettingClick(){
@@ -213,12 +299,12 @@ class NewAddPointChartBox extends Component {
             noteLayouts.forEach((note,noteIndex) => {
                 let noteObj = {
                     componentConfig: {
-                        a:1,
-                        b:0,
-                        fontSize:0,
-                        fontStyle:0,
-                        g:128,
-                        r:255,
+                        a: note.a || 1,
+                        b: note.b || 0,
+                        fontSize: note.fontSize || 0,
+                        fontStyle: note.fontStyle || 0,
+                        g: note.g || 0,
+                        r: note.r || 0,
                         text:note.text
                     },
                     componentType: "Note",

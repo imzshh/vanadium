@@ -9,7 +9,8 @@ const fontFamilyList = [{value:'SimSun',name: '宋体'},{value:'SimHei',name: '�
     {value:'NSimSun',name:'新宋体'},{value:'DFKai-SB',name:'标楷体'},{value:'FangSong',name:'仿宋'},{value:'KaiTi',name:'楷体'},
     {value:'FangSong_GB2312',name: '仿宋_GB2312'},{value:'KaiTi_GB2312',name: '楷体_GB2312'}];
 const fontSizeList = [10,11,12,13,14,15,16,17,18,19,20,21,22];
-const fontWeightList = [200,300,400,500,600,700,800,900,'lighter','bolder','bold'];
+const fontStyleList = [{value:{fontStyle: 'normal'},name:'常规'},{value:{fontStyle: 'italic'},name:'斜体'},{value:{fontWeight: 'bold'},name:'粗体'},
+                        {value:{fontWeight: 'bold',fontStyle: 'oblique'},name:'粗偏斜体'}];
 
 class FontTypeModal extends Component {
 
@@ -20,15 +21,16 @@ class FontTypeModal extends Component {
             underLineChecked: false,
             fontFamily: '',
             fontSize: '',
-            fontWeight: '',
+            fontStyle: '',
+            fontStyleName: '',
             familyName: ''
         }
     }
 
     render(){
         const {lang,visible} = this.props;
-        const {deleteLineChecked,underLineChecked,fontFamily,fontSize,fontWeight,familyName} = this.state;
-        let familyMenu = [],fontSizeMenu = [],fontWeightMenu = [];
+        const {deleteLineChecked,underLineChecked,fontFamily,fontSize,fontStyle,familyName,fontStyleName} = this.state;
+        let familyMenu = [],fontSizeMenu = [],fontStyleMenu = [];
         fontFamilyList.forEach((family,index) => {
             let familyStyle = {
                 fontFamily: family.value
@@ -43,17 +45,16 @@ class FontTypeModal extends Component {
             let fontSizeItem = <Menu.Item key={size}><span style={fontSizeStyle}>{size}</span></Menu.Item>;
             fontSizeMenu.push(fontSizeItem);
         });
-        fontWeightList.forEach((weight,index) => {
-            let fontWeightStyle = {
-                fontWeight: weight
-            };
-            let fontWeightItem = <Menu.Item key={weight}><span style={fontWeightStyle}>{weight}</span></Menu.Item>;
-            fontWeightMenu.push(fontWeightItem);
+        fontStyleList.forEach((style,index) => {
+            let fontStyle = style.value;
+            let fontStyleItem = <Menu.Item key={index}><span style={fontStyle}>{style.name}</span></Menu.Item>;
+            fontStyleMenu.push(fontStyleItem);
         });
         let fontType = {
             fontFamily: fontFamily,
-            fontSize: fontSize,
-            fontWeight: fontWeight,
+            fontSize: fontSize ? parseInt(fontSize) : 'inherit',
+            fontStyle: fontStyleList[fontStyle].fontStyle || 'normal',
+            fontWeight: fontStyleList[fontStyle].fontWeight || 'normal',
         };
         if(deleteLineChecked){
             fontType.textDecoration = 'line-through';
@@ -82,10 +83,10 @@ class FontTypeModal extends Component {
                             </div>
                         </li>
                         <li className="v-li">
-                            <Input value={fontWeight} onChange={this.handleFontWeightInputChange.bind(this)}/>
+                            <Input value={fontStyleName} onChange={this.handleFontStyleInputChange.bind(this)}/>
                             <div className="v-font-setting-menu">
-                                <Menu selectedKeys={[fontWeight]} onSelect={this.handleSelectFontWeightClick.bind(this)}>
-                                    {fontWeightMenu}
+                                <Menu selectedKeys={[fontStyle]} onSelect={this.handleSelectFontStyleClick.bind(this)}>
+                                    {fontStyleMenu}
                                 </Menu>
                             </div>
                         </li>
@@ -121,9 +122,16 @@ class FontTypeModal extends Component {
         });
     }
 
-    handleFontWeightInputChange(e){
+    handleFontStyleInputChange(e){
         this.setState({
-            fontWeight: e.target.value
+            fontStyleName: e.target.value
+        });
+        fontStyleList.forEach((style,index) => {
+            if(style.name == e.target.value){
+                this.setState({
+                    fontStyle: index
+                });
+            }
         });
     }
 
@@ -146,19 +154,25 @@ class FontTypeModal extends Component {
         });
     }
 
-    handleSelectFontWeightClick(item){
+    handleSelectFontStyleClick(item){
         this.setState({
-            fontWeight: item.key
+            fontStyle: item.key,
+            fontStyleName: fontStyleList[item.key].name
         });
     }
 
     handleDeleteLineChange(e){
+        const {underLineChecked} = this.state;
         this.setState({
             deleteLineChecked: e.target.checked
         });
     }
 
     handleUnderLineChange(e){
+        const {deleteLineChecked} = this.state;
+        if(deleteLineChecked && e.target.checked){
+
+        }
         this.setState({
             underLineChecked: e.target.checked
         });
@@ -166,18 +180,18 @@ class FontTypeModal extends Component {
 
     handleOk(){
         const {onChange,onShowModal} = this.props;
-        const {fontFamily,fontSize,fontWeight,deleteLineChecked,underLineChecked} = this.props;
+        const {fontName,fontSize,fontStyle,deleteLineChecked,underLineChecked} = this.state;
         if(onChange){
             let fontType = {
-                fontFamily: fontFamily,
-                fontSize: fontSize,
-                fontWeight: fontWeight,
+                fontName: fontName,
+                fontSize: fontSize ? parseInt(fontSize) : 'inherit',
+                fontStyle: fontStyle,
             };
             if(deleteLineChecked){
-                fontType.textDecoration = 'line-through';
+                fontType.textDecoration = '';
             }
-            if(underLineChecked){
-                fontType.textDecoration = 'underline';
+            if(underLineChecked && deleteLineChecked){
+                fontType.textDecoration = 'underline line-through';
             }
             onChange(fontType);
         }
