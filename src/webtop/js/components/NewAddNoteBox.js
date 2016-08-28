@@ -56,9 +56,10 @@ class NewAddNoteBox extends Component {
             subDivStyle.color = `rgba(${textColor.r},${textColor.g},${textColor.b},${textColor.a})`;
         }
         if(fontType){
-            for(let key in fontType){
-                if(fontType[key]){
-                    subDivStyle[key] = fontType[key];
+            let newFontType = this.trimFontStyle();
+            for(let key in newFontType){
+                if(newFontType[key]){
+                    subDivStyle[key] = newFontType[key];
                 }
             }
         }
@@ -96,7 +97,6 @@ class NewAddNoteBox extends Component {
     componentWillMount(){
         const {data,index} = this.props;
         let noteIndex = 0;
-        console.log(55,data);
         if(data){
             data.forEach(item => {
                 if(item.componentType == 'Note'){
@@ -107,7 +107,7 @@ class NewAddNoteBox extends Component {
                             left: item.left + 220,
                             top: item.top + 165,
                             width: item.width,
-                            height: item.height,
+                            height: item.height
                         };
                         const colorObj = {
                             r: config.r,
@@ -117,8 +117,8 @@ class NewAddNoteBox extends Component {
                         };
                         const fontType = {
                             fontName: config.fontName || null,
-                            fontSize: config.fontSize || null,
-                            fontStyle: config.fontStyle || null
+                            fontSize: config.fontSize || 0,
+                            fontStyle: config.fontStyle || 0
                         };
                         this.setState({
                             noteStyle: noteStyle,
@@ -142,6 +142,33 @@ class NewAddNoteBox extends Component {
             this.trimEditImgLiCoordinate(nextProps);
         }
     }
+
+    trimFontStyle(){
+        const {fontType} = this.state;
+        let newStyle = {
+            fontStyle: 'normal',
+            fontFamily: fontType.fontFamily,
+            fontSize: fontType.fontSize ? parseInt(fontType.fontSize) : 'inherit'
+        };
+        if((fontType.fontStyle & 1) == 1){
+            newStyle.fontWeight = 'bold';
+        }
+        if((fontType.fontStyle & 2) == 2){
+            newStyle.fontStyle = 'italic';
+        }
+        if((fontType.fontStyle & 3) == 3){
+            newStyle.fontWeight = 'bold';
+            newStyle.fontStyle = 'oblique';
+        }
+        if((fontType.fontStyle & 4) == 4){
+            newStyle.textDecoration = 'underline';
+        }
+        if((fontType.fontStyle & 8) == 8){
+            newStyle.textDecoration = 'line-through';
+        }
+        return newStyle;
+    }
+
 
     handleShowOrHideColorModal(visible){
         this.setState({
@@ -167,7 +194,7 @@ class NewAddNoteBox extends Component {
         const {noteStyle,textColor,text} = this.state;
         this.trimNoteStyleData(noteStyle,textColor,obj,text);
         this.setState({
-            fontType: obj,
+            fontType: obj
         });
     }
 

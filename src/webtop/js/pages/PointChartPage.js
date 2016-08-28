@@ -165,9 +165,15 @@ class PointChartPage extends Component {
                 }
             });
         }
-        let addDimensionChartStyle = 'v-hide-div', existDimensionChartStyle = '';
-        if(isAddDimensionChart || editDimensionChart){
+        let addDimensionChartStyle = 'v-hide-div', existDimensionChartStyle = '',editDimensionChartStyle = 'v-hide-div';
+        if(isAddDimensionChart){
             addDimensionChartStyle = '';
+            editDimensionChartStyle = 'v-hide-div';
+            existDimensionChartStyle = 'v-hide-div';
+        }
+        if(editDimensionChart){
+            editDimensionChartStyle = '';
+            addDimensionChartStyle = 'v-hide-div';
             existDimensionChartStyle = 'v-hide-div';
         }
         const radioOrCheckboxStyle = {
@@ -191,6 +197,9 @@ class PointChartPage extends Component {
                     </div>
                 </div>
                 <div className={addDimensionChartStyle}>
+                    <NewAddPointChartBox partId={partId}/>
+                </div>
+                <div className={editDimensionChartStyle}>
                     <NewAddPointChartBox partId={partId} data={components} isEdit={editDimensionChart}/>
                 </div>
                 <div className={existDimensionChartStyle}>

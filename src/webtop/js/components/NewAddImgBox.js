@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import base64 from 'base-64';
 import {Menu,Button,Upload,Icon,message} from 'antd';
 
 class NewAddImgBox extends Component {
@@ -45,10 +46,26 @@ class NewAddImgBox extends Component {
             bottom: 0,
             border: '1px solid #666666'
         };
+        const upLoadStyle = {
+            position: 'absolute',
+            zIndex: 10,
+            top: '45%',
+            left: '45%'
+        };
+        const upload = {
+            action: '',
+            onChange: this.handleUploadImageClick.bind(this)
+        };
         return (
-            <div style={newStyle} onClick={this.handleImgShowMovePoint.bind(this)}>
+            <div style={newStyle}>
+                <Upload>
+                    <Button type="ghost" style={upLoadStyle}>
+                        {lang.uploadImg}
+                    </Button>
+                </Upload>
                 <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
-                         onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}/>
+                            onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}
+                            onClick={this.handleImgShowMovePoint.bind(this)}/>
                 <ul className={deleteDivStyle}>
                     <li onClick={this.handleDeleteNowImgModel.bind(this)}>
                         <Icon type="cross"></Icon>
@@ -81,7 +98,7 @@ class NewAddImgBox extends Component {
                             left: item.left + 220,
                             top: item.top + 165,
                             width: item.width,
-                            height: item.height,
+                            height: item.height
                         };
                         this.setState({
                             imgStyle: imgStyle,
@@ -105,6 +122,13 @@ class NewAddImgBox extends Component {
         if(nextProps.editCoordinate != this.props.editCoordinate && this.isEditImgDivFlag){
             this.trimEditImgLiCoordinate(nextProps);
         }
+    }
+
+    handleUploadImageClick(info,e){
+        e = e || window.event;
+        e.stopPropagation();
+        let hh = base64.encode(info.file.name);
+        console.log(65656,hh);
     }
 
     handleDeleteNowImgModel(e){

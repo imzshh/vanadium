@@ -9,8 +9,7 @@ const fontFamilyList = [{value:'SimSun',name: '宋体'},{value:'SimHei',name: '�
     {value:'NSimSun',name:'新宋体'},{value:'DFKai-SB',name:'标楷体'},{value:'FangSong',name:'仿宋'},{value:'KaiTi',name:'楷体'},
     {value:'FangSong_GB2312',name: '仿宋_GB2312'},{value:'KaiTi_GB2312',name: '楷体_GB2312'}];
 const fontSizeList = [10,11,12,13,14,15,16,17,18,19,20,21,22];
-const fontStyleList = [{value:{fontStyle: 'normal'},name:'常规'},{value:{fontStyle: 'italic'},name:'斜体'},{value:{fontWeight: 'bold'},name:'粗体'},
-                        {value:{fontWeight: 'bold',fontStyle: 'oblique'},name:'粗偏斜体'}];
+const fontStyleList = [{name:'常规',value:0},{name:'粗体',value:1},{name:'斜体',value:2},{name:'粗偏斜体',value: 3}];
 
 class FontTypeModal extends Component {
 
@@ -21,7 +20,7 @@ class FontTypeModal extends Component {
             underLineChecked: false,
             fontFamily: '',
             fontSize: '',
-            fontStyle: '',
+            fontStyle: 0,
             fontStyleName: '',
             familyName: ''
         }
@@ -46,21 +45,18 @@ class FontTypeModal extends Component {
             fontSizeMenu.push(fontSizeItem);
         });
         fontStyleList.forEach((style,index) => {
-            let fontStyle = style.value;
-            let fontStyleItem = <Menu.Item key={index}><span style={fontStyle}>{style.name}</span></Menu.Item>;
+            let newFontStyle = this.trimFontStyle(style.value);
+            let fontStyleItem = <Menu.Item key={style.value}><span style={newFontStyle}>{style.name}</span></Menu.Item>;
             fontStyleMenu.push(fontStyleItem);
         });
-        let fontType = {
-            fontFamily: fontFamily,
-            fontSize: fontSize ? parseInt(fontSize) : 'inherit',
-            fontStyle: fontStyleList[fontStyle].fontStyle || 'normal',
-            fontWeight: fontStyleList[fontStyle].fontWeight || 'normal',
-        };
-        if(deleteLineChecked){
-            fontType.textDecoration = 'line-through';
-        }
-        if(underLineChecked){
-            fontType.textDecoration = 'underline';
+        let fontType = this.trimFontStyle(fontStyle);
+        let fontStyleValue = 0;
+        if(fontStyle & 1){
+            fontStyleValue = 1;
+        }else if(fontStyle & 2){
+            fontStyleValue = 2;
+        }else if(fontStyle & 3){
+            fontStyleValue = 3;
         }
         return(
             <Modal title={lang.fontType} visible={visible} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
@@ -85,7 +81,7 @@ class FontTypeModal extends Component {
                         <li className="v-li">
                             <Input value={fontStyleName} onChange={this.handleFontStyleInputChange.bind(this)}/>
                             <div className="v-font-setting-menu">
-                                <Menu selectedKeys={[fontStyle]} onSelect={this.handleSelectFontStyleClick.bind(this)}>
+                                <Menu selectedKeys={[fontStyleValue]} onSelect={this.handleSelectFontStyleClick.bind(this)}>
                                     {fontStyleMenu}
                                 </Menu>
                             </div>
@@ -101,6 +97,45 @@ class FontTypeModal extends Component {
                 </div>
             </Modal>
         )
+    }
+
+    settingFontStyle(style){
+        const {fontStyle} = this.state;
+        let newFontStyle = 0;
+        if(style & fontStyle){
+            newFontStyle = style ^ fontStyle;
+        }else{
+            newFontStyle = style | fontStyle;
+        }
+        this.setState({
+            fontStyle: newFontStyle
+        });
+    }
+
+        trimFontStyle(style){
+        const {fontFamily,fontSize} = this.state;
+        let newStyle = {
+            fontStyle: 'normal',
+            fontFamily: fontFamily,
+            fontSize: fontSize ? parseInt(fontSize) : 'inherit'
+        };
+        if((style & 1) == 1){
+            newStyle.fontWeight = 'bold';
+        }
+        if((style & 2) == 2){
+            newStyle.fontStyle = 'italic';
+        }
+        if((style & 3) == 3){
+            newStyle.fontWeight = 'bold';
+            newStyle.fontStyle = 'oblique';
+        }
+        if((style & 4) == 4){
+            newStyle.textDecoration = 'underline';
+        }
+        if((style & 8) == 8){
+            newStyle.textDecoration = 'line-through';
+        }
+        return newStyle;
     }
 
     handleFontFamilyInputChange(e){
@@ -123,13 +158,14 @@ class FontTypeModal extends Component {
     }
 
     handleFontStyleInputChange(e){
+        const {fontStyle} = this.state;
         this.setState({
             fontStyleName: e.target.value
         });
         fontStyleList.forEach((style,index) => {
             if(style.name == e.target.value){
                 this.setState({
-                    fontStyle: index
+                    fontStyle: parseInt(style.value) | fontStyle
                 });
             }
         });
@@ -155,24 +191,27 @@ class FontTypeModal extends Component {
     }
 
     handleSelectFontStyleClick(item){
+        let fontStyleName = '';
+        fontStyleList.forEach(list => {
+            if(list.value == item.key){
+                fontStyleName = list.name;
+            }
+        });
+        this.settingFontStyle(parseInt(item.key));
         this.setState({
-            fontStyle: item.key,
-            fontStyleName: fontStyleList[item.key].name
+            fontStyleName: fontStyleName
         });
     }
 
     handleDeleteLineChange(e){
-        const {underLineChecked} = this.state;
+        this.settingFontStyle(8);
         this.setState({
             deleteLineChecked: e.target.checked
         });
     }
 
     handleUnderLineChange(e){
-        const {deleteLineChecked} = this.state;
-        if(deleteLineChecked && e.target.checked){
-
-        }
+        this.settingFontStyle(4);
         this.setState({
             underLineChecked: e.target.checked
         });
@@ -180,19 +219,13 @@ class FontTypeModal extends Component {
 
     handleOk(){
         const {onChange,onShowModal} = this.props;
-        const {fontName,fontSize,fontStyle,deleteLineChecked,underLineChecked} = this.state;
+        const {fontName,fontSize,fontStyle} = this.state;
         if(onChange){
             let fontType = {
                 fontName: fontName,
                 fontSize: fontSize ? parseInt(fontSize) : 'inherit',
-                fontStyle: fontStyle,
+                fontStyle: parseInt(fontStyle)
             };
-            if(deleteLineChecked){
-                fontType.textDecoration = '';
-            }
-            if(underLineChecked && deleteLineChecked){
-                fontType.textDecoration = 'underline line-through';
-            }
             onChange(fontType);
         }
         if(onShowModal){

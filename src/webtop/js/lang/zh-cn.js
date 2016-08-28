@@ -471,6 +471,7 @@ export default {
     turnPageTimeInterval: '翻页间隔',
     underline: '下划线',
     uploadFile: '上传文件',
+    uploadImg: '上传图片',
     upperControlLimit:'上控制限',
     userEmail: '用户邮箱',
     userManagement: '用户管理',

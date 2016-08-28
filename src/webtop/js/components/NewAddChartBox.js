@@ -56,7 +56,7 @@ class NewAddChartBox extends Component {
                             left: item.left + 220,
                             top: item.top + 165,
                             width: item.width,
-                            height: item.height,
+                            height: item.height
                         };
                         this.setState({
                             chartStyle: chartStyle
@@ -83,7 +83,7 @@ class NewAddChartBox extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const {partId} = nextProps
+        const {partId} = nextProps;
     }
 
     handleDeleteNowModel(e){
@@ -116,7 +116,7 @@ class NewAddChartBox extends Component {
         this.setState({
             initPointStyle: {
                 y: e.pageY - oldPageY,
-                x: e.pageX - oldPageX,
+                x: e.pageX - oldPageX
             }
         });
         return false;

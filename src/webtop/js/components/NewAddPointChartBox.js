@@ -4,12 +4,12 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Button,Icon,message} from 'antd';
-import base64 from 'base64-js';
 
 import SelectPointsForm from '../components/SelectPointsForm';
 import NewAddImgBox from '../components/NewAddImgBox';
 import NewAddChartBox from '../components/NewAddChartBox';
 import NewAddNoteBox from '../components/NewAddNoteBox';
+import * as pointChartApi from '../apis/pointChartApi';
 
 class NewAddPointChartBox extends Component {
 
@@ -86,8 +86,23 @@ class NewAddPointChartBox extends Component {
             };
             lineCoordinate.forEach((item,index) => {
                 if(item.endX || item.endY){
-                    let lineHtml = <line key={index} x1={item.beginX} y1={item.beginY} x2={item.endX} y2={item.endY} style={lineStyle}
-                                        onClick={this.handleLineClick.bind(this,index)}/>;
+                    let itemWidth = Math.abs(item.endX - item.beginX);
+                    let itemHeight = Math.abs(item.endY - item.beginY);
+                    let svgTop = item.endY > item.beginY ? item.beginY : item.endY;
+                    let svgLeft = item.endX > item.beginX ? item.beginX : item.endX;
+                    let svgStyle = {
+                        position: 'absolute',
+                        top: svgTop,
+                        left: svgLeft
+                    };
+                    let x1 = item.beginX - svgLeft;
+                    let x2 = item.endX - svgLeft;
+                    let y1 = item.beginY - svgTop;
+                    let y2 = item.endY - svgTop;
+                    let lineHtml = <svg key={index} width={itemWidth + 'px'} height={itemHeight + 'px'} style={svgStyle}>
+                                        <line x1={x1} y1={y1} x2={x2} y2={y2} style={lineStyle}
+                                            onClick={this.handleLineClick.bind(this,index)}/>
+                                    </svg>;
                     addLineHtml.push(lineHtml);
                 }
                 if(lineIndex == index){
@@ -114,16 +129,13 @@ class NewAddPointChartBox extends Component {
                     {addNoteHtml}
                     {addChartHtml}
                     {lineEditDragHtml}
-                    <svg width={svgWidth} height={svgHeight}>
-                        {addLineHtml}
-                    </svg>
+                    {addLineHtml}
                 </div>
             </div>
         )
     }
 
     componentWillMount(){
-        console.log(222,base64);
         this.initEditOrAddPointChartBox(this.props);
     }
 
@@ -137,7 +149,9 @@ class NewAddPointChartBox extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        if(nextProps.data != this.props.data){
+        let isUpdate = nextProps.data != this.props.data ||
+            (nextProps.isEdit != this.props.isEdit && nextProps.isEdit);
+        if(isUpdate){
             this.initEditOrAddPointChartBox(nextProps);
         }
     }
@@ -146,7 +160,6 @@ class NewAddPointChartBox extends Component {
         const {data,isEdit} = nowProps;
         let addImgCount = 0, addNoteCount = 0,lineCoordinate = [], imgLayouts= [], noteLayouts = [], chartLayouts =[], points =[];
         if(data && isEdit){
-            console.log(333,data);
             data.forEach(item => {
                 if(item.componentType == 'PointStatusInfo'){
                     let styleObj = {
@@ -175,7 +188,7 @@ class NewAddPointChartBox extends Component {
                         beginX: lineData.beginX,
                         beginY: lineData.beginY,
                         endX: lineData.endX,
-                        endY: lineData.endY,
+                        endY: lineData.endY
                     };
                     lineCoordinate.push(lineStyle);
                 }else if(item.componentType == 'Note'){
@@ -220,10 +233,15 @@ class NewAddPointChartBox extends Component {
             let options = {
                 category: "ProductStatusReport",
                 detail: {components},
-                name: "02_AS21_FE_L_G1_ROB1",
+                name: "00_AS21_FE_L_G1_ROB1",
                 targetId: partId,
                 targetType: "part"
             };
+            pointChartApi.addReports({report:options}).then(({request,body}) => {
+
+            }).catch(err => {
+                this.props.setError(err);
+            });
             console.log({report: options});
         }
     }
@@ -308,7 +326,7 @@ class NewAddPointChartBox extends Component {
                         text:note.text
                     },
                     componentType: "Note",
-                    id: imgLength + chartLength + lineCoordinate + noteIndex,
+                    id: imgLength + chartLength + lineLength + noteIndex,
                     left: note.left,
                     top: note.top,
                     height: note.height,
@@ -348,7 +366,6 @@ class NewAddPointChartBox extends Component {
         });
     }
 
-
     handleDeleteNowNoteModel(index){
         const {noteLayouts,addNoteCount} = this.state;
         let newList = [].concat(noteLayouts);
@@ -379,7 +396,7 @@ class NewAddPointChartBox extends Component {
         newList.splice(index,1);
         this.setState({
             lineIndex: undefined,
-            lineCoordinate: newList,
+            lineCoordinate: newList
         });
     }
 
