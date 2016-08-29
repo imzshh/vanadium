@@ -231,8 +231,8 @@ class NewAddNoteBox extends Component {
     trimNoteStyleData(noteStyle,textColor,fontType,text){
         const {onChange,index} = this.props;
         const pointStyle = {
-            top: noteStyle.top,
-            left: noteStyle.left,
+            top: noteStyle.top - 165,
+            left: noteStyle.left - 220,
             width: noteStyle.width,
             height: noteStyle.height
         };

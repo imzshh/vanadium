@@ -168,3 +168,20 @@
     border-color: #2db7f5;
   }
 }
+
+.v-report-name-ul {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  line-height: 60px;
+  li{
+    display: inline-block;
+    &:nth-child(1){
+      width: 50px;
+    }
+    &:nth-child(2){
+      width: 200px;
+    }
+  }
+}

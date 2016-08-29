@@ -61,8 +61,11 @@ class PointChartPage extends Component {
         let url = this.getUrl();
         const {pointChartList,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,statisticParams,searchValue,isAddDimensionChart,
             statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval,editDimensionChart} = this.state;
-        let list = [].concat(pointChartList),showList = [];
+        let list = [].concat(pointChartList),showList = [],reportObj = null;
         list.forEach(item => {
+            if(reportId == item.id){
+                reportObj = item;
+            }
             if(searchValue){
                 let name = (item.name).toUpperCase();
                 let valueUp = searchValue.toUpperCase();
@@ -165,7 +168,7 @@ class PointChartPage extends Component {
                 }
             });
         }
-        let addDimensionChartStyle = 'v-hide-div', existDimensionChartStyle = '',editDimensionChartStyle = 'v-hide-div';
+        let addDimensionChartStyle = 'v-hide-div', existDimensionChartStyle = '',editDimensionChartStyle = 'v-hide-div',dimensions = null;
         if(isAddDimensionChart){
             addDimensionChartStyle = '';
             editDimensionChartStyle = 'v-hide-div';
@@ -180,6 +183,10 @@ class PointChartPage extends Component {
             display:'inline-block',
             marginLeft:'8px'
         };
+        let model = this.getModel(this.props);
+        if(model){
+            dimensions = model.get('dimensions');
+        }
         return (
             <div className='v-page-content'>
                 <div className='v-pointchart-left-nav'>
@@ -197,10 +204,10 @@ class PointChartPage extends Component {
                     </div>
                 </div>
                 <div className={addDimensionChartStyle}>
-                    <NewAddPointChartBox partId={partId}/>
+                    <NewAddPointChartBox partId={partId} dimensions={dimensions} onChange={this.handleAddOrEditReportSuccess.bind(this)}/>
                 </div>
                 <div className={editDimensionChartStyle}>
-                    <NewAddPointChartBox partId={partId} data={components} isEdit={editDimensionChart}/>
+                    <NewAddPointChartBox partId={partId} report={reportObj} dimensions={dimensions} data={components} isEdit={editDimensionChart} onChange={this.handleAddOrEditReportSuccess.bind(this)}/>
                 </div>
                 <div className={existDimensionChartStyle}>
                     <div className='v-pointchart-content-top-tool'>
@@ -281,6 +288,11 @@ class PointChartPage extends Component {
         if(autoRefresh){
             this.refreshPageByAuto(autoRefresh,refreshTimeInterval);
         }
+        this.initDimensionsList(this.props);
+    }
+
+    componentWillReceiveProps(nextProps){
+        this.initDimensionsList(nextProps);
     }
 
     componentWillUpdate(nextProps,nextState){
@@ -310,6 +322,39 @@ class PointChartPage extends Component {
         if(this.autoTurnPageFlag){
             clearInterval(this.autoTurnPageFlag);
         }
+    }
+
+    handleAddOrEditReportSuccess(){
+        const {partId} = this.props.params;
+        this.getPointsChartList(partId);
+    }
+
+    initDimensionsList(nowProps){
+        const {groups,models} = nowProps;
+        const {partId} = nowProps.params;
+        if(groups.count()){
+            if(partId){
+                const model = models.getById(partId);
+                if(model){
+                    const dimensions = model.get('dimensions');
+                    if (!dimensions) {
+                        this.props.getModelDetailRequest({modelId:partId});
+                    }
+                }
+            }
+        }else{
+            this.props.listGroupsRequest();
+        }
+    }
+
+    getModel(props) {
+        let modelId = props.params.partId;
+        if(!modelId){
+            return null;
+        }
+        const {models} = props;
+        const model = models.getById(modelId);
+        return model;
     }
 
     handleEditCurrentPointChart(){
@@ -639,9 +684,14 @@ PointChartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: PointChartPage,
     stateProps: [
-        'lang'
+        'lang',
+        'models',
+        'groups',
+        'dimensions'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'getModelDetailRequest',
+        'listGroupsRequest'
     ]
 });

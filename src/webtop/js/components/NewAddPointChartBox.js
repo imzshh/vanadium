@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Button,Icon,message} from 'antd';
+import {Menu,Button,Icon,Input,message} from 'antd';
 
 import SelectPointsForm from '../components/SelectPointsForm';
 import NewAddImgBox from '../components/NewAddImgBox';
@@ -32,6 +32,7 @@ class NewAddPointChartBox extends Component {
             noteEditCoordinate: null,
             noteLayouts: [],
             svgHeight: null,
+            reportName: '',
             chartLayouts: [],
             points: []
         }
@@ -40,7 +41,7 @@ class NewAddPointChartBox extends Component {
     render(){
         const {lang,partId,data,isEdit} = this.props;
         const {pointsVisible,addImgCount,addLineCount,points,lineCoordinate,svgWidth,svgHeight,lineZIndex,lineIndex,
-                addNoteCount,noteEditCoordinate,imgEditCoordinate,imgIndex,noteIndex} = this.state;
+                addNoteCount,noteEditCoordinate,imgEditCoordinate,imgIndex,noteIndex,reportName} = this.state;
         let addImgHtml = [],addChartHtml = [],addLineHtml = [],addNoteHtml = [],lineEditDragHtml = [],components = null;
         if(isEdit){
             components = data;
@@ -71,8 +72,9 @@ class NewAddPointChartBox extends Component {
         }
         if(points && points.length){
             points.forEach((point,index) => {
+                const name = this.getDimensionObj(point);
                 let chartHtml = <NewAddChartBox key={point} index={index} pointId={point} isDrag={!addLineCount} onChange={this.handleChartLayoutChange.bind(this)}
-                                                data={components} onDelete={this.handleDeleteNowChartModel.bind(this)}/>;
+                                                name={name} data={components} onDelete={this.handleDeleteNowChartModel.bind(this)}/>;
                 addChartHtml.push(chartHtml);
             });
         }
@@ -120,6 +122,10 @@ class NewAddPointChartBox extends Component {
                         <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
                         <Button onClick={this.handleSavePointChartSettingClick.bind(this)}>{lang.save}</Button>
                     </div>
+                    <ul className="v-report-name-ul">
+                        <li>{lang.name}</li>
+                        <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
+                    </ul>
                     <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
                                       onSelectPoints={this.handleSelectedDimensions.bind(this)} />
                 </div>
@@ -156,8 +162,27 @@ class NewAddPointChartBox extends Component {
         }
     }
 
+    handleReportNameChange(e){
+        this.setState({
+            reportName: e.target.value
+        });
+    }
+
+    getDimensionObj(id){
+        const {dimensions} = this.props;
+        let dimensionName = '';
+        if(dimensions){
+            dimensions.forEach(dimension => {
+                if(dimension.get('id') == id){
+                    dimensionName = dimension.get('code');
+                }
+            });
+        }
+        return dimensionName;
+    }
+
     initEditOrAddPointChartBox(nowProps){
-        const {data,isEdit} = nowProps;
+        const {data,isEdit,report} = nowProps;
         let addImgCount = 0, addNoteCount = 0,lineCoordinate = [], imgLayouts= [], noteLayouts = [], chartLayouts =[], points =[];
         if(data && isEdit){
             data.forEach(item => {
@@ -174,7 +199,7 @@ class NewAddPointChartBox extends Component {
                     chartLayouts.push(styleObj);
                 }else if(item.componentType == 'PartPicture'){
                     const imgStyle = {
-                        img: item.componentConfig.imageData,
+                        imageData: item.componentConfig.imageData,
                         left: item.left,
                         top: item.top,
                         width: item.width,
@@ -215,34 +240,54 @@ class NewAddPointChartBox extends Component {
             });
             this.setState({
                 points: points,
-                // chartLayouts: chartLayouts,
-                // imgLayouts: imgLayouts,
+                reportName: report.name,
                 lineZIndex: 1,
                 addImgCount: addImgCount,
                 lineCoordinate: lineCoordinate,
                 addNoteCount: addNoteCount,
-                // noteLayouts: noteLayouts,
+                noteLayouts: noteLayouts,
+                imgLayouts: imgLayouts,
+                chartLayouts: chartLayouts,
+                lineIndex: undefined,
+                imgIndex: undefined,
+                noteIndex: undefined
             });
         }
     }
 
     handleSavePointChartSettingClick(){
-        const {partId} = this.props;
+        const {partId,isEdit,onChange,report} = this.props;
+        const {reportName} = this.state;
         if(partId){
             let components = this.trimWillSavePointChartData();
             let options = {
                 category: "ProductStatusReport",
                 detail: {components},
-                name: "00_AS21_FE_L_G1_ROB1",
+                name: reportName,
                 targetId: partId,
                 targetType: "part"
             };
-            pointChartApi.addReports({report:options}).then(({request,body}) => {
-
-            }).catch(err => {
-                this.props.setError(err);
-            });
             console.log({report: options});
+            if(!isEdit){
+                pointChartApi.addReports({report:options}).then(({request,body}) => {
+                    if(onChange){
+                        onChange();
+                    }
+                }).catch(err => {
+                    this.props.setError(err);
+                });
+            }else{
+                if(report){
+                    options.id = report.id;
+                    pointChartApi.editReports({report:options}).then(({request,body}) => {
+                        if(onChange){
+                            onChange();
+                        }
+                    }).catch(err => {
+                        this.props.setError(err);
+                    });
+                }
+            }
         }
     }
 
@@ -253,7 +298,7 @@ class NewAddPointChartBox extends Component {
             imgLayouts.forEach((img,imgIndex) => {
                 let imgObj = {
                     componentConfig: {
-                        imageData: ''
+                        imageData: img.imageData
                     },
                     componentType: "PartPicture",
                     id: imgIndex,
@@ -270,7 +315,8 @@ class NewAddPointChartBox extends Component {
             chartLayouts.forEach((chart,chartIndex) => {
                 let chartObj = {
                     componentConfig: {
-                        pointId: chart.pointId
+                        pointId: chart.pointId,
+                        statisticsParams: chart.statisticsParams || []
                     },
                     componentType: "PointStatusInfo",
                     id: imgLength + chartIndex,
@@ -319,6 +365,7 @@ class NewAddPointChartBox extends Component {
                     componentConfig: {
                         a: note.a || 1,
                         b: note.b || 0,
+                        fontFamily: note.fontFamily || 'normal',
                         fontSize: note.fontSize || 0,
                         fontStyle: note.fontStyle || 0,
                         g: note.g || 0,
@@ -340,12 +387,14 @@ class NewAddPointChartBox extends Component {
     }
 
     handleImgLayoutChange(layout,index){
-        const {imgLayouts} = this.state;
-        let newList = [].concat(imgLayouts);
-        newList[index] = layout;
-        this.setState({
-            imgLayouts: newList
-        });
+        if(index || index === 0){
+            const {imgLayouts} = this.state;
+            let newList = [].concat(imgLayouts);
+            newList[index] = layout;
+            this.setState({
+                imgLayouts: newList
+            });
+        }
     }
 
     handleEditImgCoordinateByMovePoint(index){
@@ -401,12 +450,14 @@ class NewAddPointChartBox extends Component {
     }
 
     handleNoteLayoutChange(layout,index){
-        const {noteLayouts} = this.state;
-        let newList = [].concat(noteLayouts);
-        newList[index] = layout;
-        this.setState({
-            noteLayouts: newList
-        });
+        if(index || index === 0){
+            const {noteLayouts} = this.state;
+            let newList = [].concat(noteLayouts);
+            newList[index] = layout;
+            this.setState({
+                noteLayouts: newList
+            });
+        }
     }
 
     handleEditNoteCoordinateByMovePoint(index){
@@ -429,12 +480,14 @@ class NewAddPointChartBox extends Component {
     }
 
     handleChartLayoutChange(layout,index){
-        const {chartLayouts} = this.state;
-        let newList = [].concat(chartLayouts);
-        newList[index] = layout;
-        this.setState({
-            chartLayouts: newList
-        });
+        if(index || index === 0){
+            const {chartLayouts} = this.state;
+            let newList = [].concat(chartLayouts);
+            newList[index] = layout;
+            this.setState({
+                chartLayouts: newList
+            });
+        }
     }
 
     handleLineEditMouseDown(lineIndex,pointIndex,e){

@@ -47,22 +47,24 @@ class NewAddImgBox extends Component {
             border: '1px solid #666666'
         };
         const upLoadStyle = {
-            position: 'absolute',
-            zIndex: 10,
-            top: '45%',
-            left: '45%'
+            position: 'relative',
+            display: 'inline-block',
+            zIndex: 10
         };
-        const upload = {
-            action: '',
-            onChange: this.handleUploadImageClick.bind(this)
+        const inputStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '80px',
+            bottom: 0,
+            opacity: 0
         };
         return (
             <div style={newStyle}>
-                <Upload>
-                    <Button type="ghost" style={upLoadStyle}>
-                        {lang.uploadImg}
-                    </Button>
-                </Upload>
+                <Button style={upLoadStyle}>
+                    {lang.uploadImg}
+                    <input type="file" style={inputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
+                </Button>
                 <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
                             onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}
                             onClick={this.handleImgShowMovePoint.bind(this)}/>
@@ -86,7 +88,25 @@ class NewAddImgBox extends Component {
     }
 
     componentWillMount(){
-        const {data,index} = this.props;
+        this.initAddImgComponent(this.props);
+    }
+
+    componentDidMount(){
+        const {imgData} = this.state;
+        this.upLoadImg(this.props,this.state,imgData);
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.editCoordinate != this.props.editCoordinate && this.isEditImgDivFlag){
+            this.trimEditImgLiCoordinate(nextProps);
+        }
+        if(nextProps.data != this.props.data){
+            this.initAddImgComponent(nextProps);
+        }
+    }
+
+    initAddImgComponent(nowProps){
+        const {data,index} = nowProps;
         let imgIndex = 0;
         if(data){
             data.forEach(item => {
@@ -110,25 +130,38 @@ class NewAddImgBox extends Component {
         }
     }
 
-    componentDidMount(){
-        const {onChange,index} = this.props;
+    upLoadImg(nowProps,nowState,imgData){
+        const {onChange,index} = nowProps;
         if(onChange){
-            const {imgStyle} = this.state;
-            onChange(imgStyle,index);
+            const {imgStyle} = nowState;
+            const newData = {
+                left: imgStyle.left - 220,
+                top: imgStyle.top - 165,
+                width: imgStyle.width,
+                height: imgStyle.height,
+                imageData: imgData
+            };
+            onChange(newData,index);
         }
     }
 
-    componentWillReceiveProps(nextProps){
-        if(nextProps.editCoordinate != this.props.editCoordinate && this.isEditImgDivFlag){
-            this.trimEditImgLiCoordinate(nextProps);
+    handleUploadImageClick(e){
+        let f = e.target.files[0];
+        let reader = new FileReader();
+        let self = this,ireg = /image\/.*/i;
+        if(f.type.match(ireg)){
+            reader.onload = (function(file) {
+                return function(e) {
+                    let result = this.result;
+                    let data = result.substring(result.indexOf('base64,') + 7);
+                    self.upLoadImg(self.props,self.state,data);
+                    self.setState({
+                        imgData: data
+                    });
+                };
+            })(f);
+            reader.readAsDataURL(f);
         }
-    }
-
-    handleUploadImageClick(info,e){
-        e = e || window.event;
-        e.stopPropagation();
-        let hh = base64.encode(info.file.name);
-        console.log(65656,hh);
     }
 
     handleDeleteNowImgModel(e){
@@ -194,7 +227,7 @@ class NewAddImgBox extends Component {
 
     trimEditImgLiCoordinate(nowProps){
         const {editCoordinate,onChange,index} = nowProps;
-        const {movePointIndex,imgStyle} = this.state;
+        const {movePointIndex,imgStyle,imgData} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
             let divWidth = editCoordinate.x - imgStyle.left;
@@ -262,6 +295,9 @@ class NewAddImgBox extends Component {
                 imgStyle: movePointStyle
             });
             if(onChange){
+                movePointStyle.imageData = imgData;
+                movePointStyle.left = movePointStyle.left - 220;
+                movePointStyle.top = movePointStyle.top - 165;
                 onChange(movePointStyle,index);
             }
         }
@@ -274,6 +310,8 @@ class NewAddImgBox extends Component {
         const heightValue = style.height;
         return {
             position: 'absolute',
+            textAlign: 'center',
+            lineHeight:heightValue + 'px',
             top: topValue + 'px',
             left: leftValue + 'px',
             width: widthValue + 'px',

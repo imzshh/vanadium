@@ -50,13 +50,13 @@ class FontTypeModal extends Component {
             fontStyleMenu.push(fontStyleItem);
         });
         let fontType = this.trimFontStyle(fontStyle);
-        let fontStyleValue = 0;
-        if(fontStyle & 1){
-            fontStyleValue = 1;
-        }else if(fontStyle & 2){
-            fontStyleValue = 2;
-        }else if(fontStyle & 3){
-            fontStyleValue = 3;
+        let fontStyleValue = '0';
+        if((fontStyle & 1) == 1){
+            fontStyleValue = '1';
+        }else if((fontStyle & 2) == 2){
+            fontStyleValue = '2';
+        }else if((fontStyle & 3) == 3){
+            fontStyleValue = '3';
         }
         return(
             <Modal title={lang.fontType} visible={visible} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
@@ -197,7 +197,13 @@ class FontTypeModal extends Component {
                 fontStyleName = list.name;
             }
         });
-        this.settingFontStyle(parseInt(item.key));
+        if(parseInt(item.key) > 3){
+            this.settingFontStyle(parseInt(item.key));
+        }else{
+            this.setState({
+                fontStyle: parseInt(item.key)
+            });
+        }
         this.setState({
             fontStyleName: fontStyleName
         });

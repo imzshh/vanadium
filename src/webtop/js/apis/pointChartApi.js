@@ -31,7 +31,8 @@ export function addReports(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/reports`
+        endPoint: `/reports`,
+        body: options
     };
     return apiUtility.post(requestOptions);
 }
@@ -45,7 +46,8 @@ export function editReports(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/reports/${options.id}`
+        endPoint: `/reports/${options.report.id}`,
+        body: options
     };
     return apiUtility.post(requestOptions);
 }

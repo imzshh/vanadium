@@ -25,7 +25,7 @@ class NewAddChartBox extends Component {
     }
 
     render(){
-        const {lang,isDrag} = this.props;
+        const {lang,isDrag,name} = this.props;
         const {chartStyle,isShowEditDiv} = this.state;
         let newStyle = this.trimDragDivStyle(chartStyle);
         let deleteDivStyle = 'v-hide-div';
@@ -35,6 +35,18 @@ class NewAddChartBox extends Component {
         return (
             <div draggable={isDrag} style={newStyle} onDragOver={this.handleChartDragOver.bind(this)} onClick={this.handleEditChartClick.bind(this)}
                  onDragStart={this.handleChartDragStart.bind(this)} onDragEnd={this.handleChartDragEnd.bind(this)}>
+                <ul className='v-pointchart-top-ul'>
+                    <li>1.5</li>
+                    <li>AV:-</li>
+                    <li>1.5</li>
+                </ul>
+                <div style={{width: '180px',height: '117px'}}></div>
+                <div className='v-pointchart-middle-div'>
+                    {name}
+                </div>
+                <ul className='v-pointchart-bottom-ul'>
+
+                </ul>
                 <ul className={deleteDivStyle}>
                     <li onClick={this.handleDeleteNowModel.bind(this)}>
                         <Icon type="cross"></Icon>
@@ -73,17 +85,13 @@ class NewAddChartBox extends Component {
         if(onChange){
             let chartObj = {
                 pointId: pointId,
-                top: chartStyle.top,
-                left: chartStyle.left,
+                top: chartStyle.top - 165,
+                left: chartStyle.left - 220,
                 width: chartStyle.width,
                 height: chartStyle.height
             };
             onChange(chartObj,index);
         }
-    }
-
-    componentWillReceiveProps(nextProps){
-        const {partId} = nextProps;
     }
 
     handleDeleteNowModel(e){
@@ -139,8 +147,8 @@ class NewAddChartBox extends Component {
         if(onChange){
             let layoutObj = {
                 pointId: pointId,
-                top: moveToY,
-                left: moveToX,
+                top: moveToY - 165,
+                left: moveToX - 220,
                 width: chartStyle.width,
                 height: chartStyle.height
             };
@@ -153,12 +161,13 @@ class NewAddChartBox extends Component {
         const topValue = style.top - 165;
         return {
             position: 'absolute',
+            backgroundColor: '#ffffff',
             cursor: 'move',
             top: topValue + 'px',
             left: leftValue + 'px',
             width: style.width + 'px',
             height: style.height + 'px',
-            backgroundColor: 'rgba(0,0,0,0.3)'
+            border: '1px solid #cccccc'
         };
     }
 }
