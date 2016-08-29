@@ -225,7 +225,6 @@ class NewAddNoteBox extends Component {
         this.setState({
             text: e.target.value
         });
-
     }
 
     trimNoteStyleData(noteStyle,textColor,fontType,text){
@@ -299,14 +298,17 @@ class NewAddNoteBox extends Component {
         const {initNoteStyle,noteStyle} = this.state;
         const moveToY = e.pageY - initNoteStyle.y + 8 > 165 ? e.pageY - initNoteStyle.y + 8 : noteStyle.top;
         const moveToX = e.pageX - initNoteStyle.x > 220 ? e.pageX - initNoteStyle.x : noteStyle.left;
+        const newStyle = {
+            top: moveToY,
+            left: moveToX,
+            width: noteStyle.width,
+            height: noteStyle.height
+        };
         this.setState({
-            noteStyle: {
-                top: moveToY,
-                left: moveToX,
-                width: noteStyle.width,
-                height: noteStyle.height
-            }
+            noteStyle: newStyle
         });
+        const {textColor,fontType,text} = this.state;
+        this.trimNoteStyleData(newStyle,textColor,fontType,text);
     }
 
     trimEditImgLiCoordinate(nowProps){

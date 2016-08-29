@@ -52,7 +52,7 @@ class PointChartPage extends Component {
                 codes: '',
                 limit: 50
             }
-        }
+        };
     }
 
     render(){
@@ -80,7 +80,7 @@ class PointChartPage extends Component {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
         let chartOptions = [],imgOptions = [],lineOptions = [],noteOptions = [];
-        if(components){
+        if(components && !editDimensionChart){
             let referStyle = null;
             components.forEach(component => {
                 if(component.componentType == 'PartPicture'){
@@ -271,6 +271,7 @@ class PointChartPage extends Component {
                 refreshTimeInterval: pageParams.refreshTimeInterval || 15
             });
         }
+        this.initDimensionsList(this.props);
         const {partId} = this.props.params;
         this.getPointsChartList(partId);
         this.getSettingsAppRequest();
@@ -288,11 +289,12 @@ class PointChartPage extends Component {
         if(autoRefresh){
             this.refreshPageByAuto(autoRefresh,refreshTimeInterval);
         }
-        this.initDimensionsList(this.props);
     }
 
     componentWillReceiveProps(nextProps){
-        this.initDimensionsList(nextProps);
+        if(nextProps.params.partId != this.props.params.partId){
+            this.initDimensionsList(nextProps);
+        }
     }
 
     componentWillUpdate(nextProps,nextState){
@@ -571,7 +573,8 @@ class PointChartPage extends Component {
 
     handleSelectMenuItem(e){
         this.setState({
-            isAddDimensionChart: false
+            isAddDimensionChart: false,
+            editDimensionChart: false
         });
         let url = this.getUrl() + `/pointChart/${e.key}`;
         this.context.router.push(url);

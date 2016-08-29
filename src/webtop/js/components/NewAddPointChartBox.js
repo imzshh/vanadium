@@ -26,12 +26,10 @@ class NewAddPointChartBox extends Component {
             imgIndex: undefined,
             noteIndex: undefined,
             lineEditDivIndex: undefined,
-            svgWidth: null,
             imgEditCoordinate: null,
             imgLayouts: [],
             noteEditCoordinate: null,
             noteLayouts: [],
-            svgHeight: null,
             reportName: '',
             chartLayouts: [],
             points: []
@@ -40,7 +38,7 @@ class NewAddPointChartBox extends Component {
 
     render(){
         const {lang,partId,data,isEdit} = this.props;
-        const {pointsVisible,addImgCount,addLineCount,points,lineCoordinate,svgWidth,svgHeight,lineZIndex,lineIndex,
+        const {pointsVisible,addImgCount,addLineCount,points,lineCoordinate,lineZIndex,lineIndex,
                 addNoteCount,noteEditCoordinate,imgEditCoordinate,imgIndex,noteIndex,reportName} = this.state;
         let addImgHtml = [],addChartHtml = [],addLineHtml = [],addNoteHtml = [],lineEditDragHtml = [],components = null;
         if(isEdit){
@@ -143,15 +141,6 @@ class NewAddPointChartBox extends Component {
 
     componentWillMount(){
         this.initEditOrAddPointChartBox(this.props);
-    }
-
-    componentDidMount(){
-        const width = document.body.clientWidth - 222;
-        const height = document.body.clientHeight - 170;
-        this.setState({
-            svgWidth: width + 'px',
-            svgHeight: height + 'px'
-        });
     }
 
     componentWillReceiveProps(nextProps){

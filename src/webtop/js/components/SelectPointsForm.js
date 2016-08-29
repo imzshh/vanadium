@@ -87,7 +87,9 @@ class SelectPointsForm extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
-        this.initDimensionsList(nextProps);
+        if(nextProps.partId != this.props.partId){
+            this.initDimensionsList(nextProps);
+        }
     }
 
     initDimensionsList(nowProps){

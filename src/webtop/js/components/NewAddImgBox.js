@@ -212,7 +212,7 @@ class NewAddImgBox extends Component {
 
     handleImgDragEnd(e){
         e = e || window.event;
-        const {initImgStyle,imgStyle} = this.state;
+        const {initImgStyle,imgStyle,imgData} = this.state;
         const moveToY = e.pageY - initImgStyle.y + 8 > 165 ? e.pageY - initImgStyle.y + 8 : imgStyle.top;
         const moveToX = e.pageX - initImgStyle.x > 220 ? e.pageX - initImgStyle.x : imgStyle.left;
         this.setState({
@@ -223,6 +223,7 @@ class NewAddImgBox extends Component {
                 height: imgStyle.height
             }
         });
+        this.upLoadImg(this.props,this.state,imgData);
     }
 
     trimEditImgLiCoordinate(nowProps){
@@ -295,10 +296,14 @@ class NewAddImgBox extends Component {
                 imgStyle: movePointStyle
             });
             if(onChange){
-                movePointStyle.imageData = imgData;
-                movePointStyle.left = movePointStyle.left - 220;
-                movePointStyle.top = movePointStyle.top - 165;
-                onChange(movePointStyle,index);
+                const newStyle = {
+                    top: movePointStyle.top - 165,
+                    left: movePointStyle.left - 220,
+                    width: movePointStyle.width,
+                    height: movePointStyle.height,
+                    imageData: imgData
+                };
+                onChange(newStyle,index);
             }
         }
     }

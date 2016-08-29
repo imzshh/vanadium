@@ -53,10 +53,11 @@ class FontTypeModal extends Component {
         let fontStyleValue = '0';
         if((fontStyle & 1) == 1){
             fontStyleValue = '1';
+            if((fontStyle & 2) == 2){
+                fontStyleValue = '3';
+            }
         }else if((fontStyle & 2) == 2){
             fontStyleValue = '2';
-        }else if((fontStyle & 3) == 3){
-            fontStyleValue = '3';
         }
         return(
             <Modal title={lang.fontType} visible={visible} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>

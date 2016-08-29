@@ -36,7 +36,7 @@ class NewAddChartBox extends Component {
             <div draggable={isDrag} style={newStyle} onDragOver={this.handleChartDragOver.bind(this)} onClick={this.handleEditChartClick.bind(this)}
                  onDragStart={this.handleChartDragStart.bind(this)} onDragEnd={this.handleChartDragEnd.bind(this)}>
                 <ul className='v-pointchart-top-ul'>
-                    <li>1.5</li>
+                    <li>-1.5</li>
                     <li>AV:-</li>
                     <li>1.5</li>
                 </ul>
