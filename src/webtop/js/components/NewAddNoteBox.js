@@ -68,7 +68,7 @@ class NewAddNoteBox extends Component {
         return (
             <div style={newStyle} onClick={this.handleNoteShowMovePoint.bind(this)}>
                 <Input draggable={isDrag} style={subDivStyle} type="textarea" value={text} onDragStart={this.handleNoteDragStart.bind(this)} onDragEnd={this.handleNoteDragEnd.bind(this)}
-                           onChange={this.handleTextareaInputValueChange.bind(this)}/>
+                       onChange={this.handleTextareaInputValueChange.bind(this)}/>
                 <ul className={liStyle}>
                     <li onClick={this.handleDeleteNowNoteModel.bind(this)}>
                         <Icon type="cross"></Icon>
