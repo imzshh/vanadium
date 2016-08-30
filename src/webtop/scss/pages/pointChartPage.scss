@@ -172,13 +172,13 @@
 .v-report-name-ul {
   position: absolute;
   top: 0;
-  right: 0;
+  right: 10px;
   bottom: 0;
   line-height: 60px;
   li{
     display: inline-block;
     &:nth-child(1){
-      width: 50px;
+      width: 30px;
     }
     &:nth-child(2){
       width: 200px;

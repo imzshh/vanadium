@@ -153,30 +153,24 @@ class PointChartPage extends Component {
                         top: component.top,
                         width: component.width,
                         height: component.height,
+                        fontSize: config.fontSize || 'inherit',
+                        fontStyle: config.fontStyle || 0,
                         border: '1px solid #cccccc',
                         color: `rgba(${config.r},${config.g},${config.b},${config.a})`
                     };
-                    if(config.fontSize){
-                        noteStyle.fontSize = config.fontSize;
-                    }
-                    if(config.fontStyle){
-                        noteStyle.fontStyle = config.fontStyle
-                    }
                     const text = config.text;
-                    const noteHtml = <PointNoteBox key={component.id} style={noteStyle} text={text}/>;
+                    const noteHtml = <PointNoteBox key={component.id} style={noteStyle} text={text} fontName={config.fontName}/>;
                     noteOptions.push(noteHtml);
                 }
             });
         }
-        let addDimensionChartStyle = 'v-hide-div', existDimensionChartStyle = '',editDimensionChartStyle = 'v-hide-div',dimensions = null;
+        let addOrEditHtml = '', existDimensionChartStyle = '',dimensions = null;
         if(isAddDimensionChart){
-            addDimensionChartStyle = '';
-            editDimensionChartStyle = 'v-hide-div';
+            addOrEditHtml = <NewAddPointChartBox partId={partId} dimensions={dimensions} onChange={this.handleAddOrEditReportSuccess.bind(this)}/>;
             existDimensionChartStyle = 'v-hide-div';
         }
         if(editDimensionChart){
-            editDimensionChartStyle = '';
-            addDimensionChartStyle = 'v-hide-div';
+            addOrEditHtml = <NewAddPointChartBox partId={partId} report={reportObj} dimensions={dimensions} data={components} isEdit={editDimensionChart} onChange={this.handleAddOrEditReportSuccess.bind(this)}/>;
             existDimensionChartStyle = 'v-hide-div';
         }
         const radioOrCheckboxStyle = {
@@ -203,12 +197,7 @@ class PointChartPage extends Component {
                         </Menu>
                     </div>
                 </div>
-                <div className={addDimensionChartStyle}>
-                    <NewAddPointChartBox partId={partId} dimensions={dimensions} onChange={this.handleAddOrEditReportSuccess.bind(this)}/>
-                </div>
-                <div className={editDimensionChartStyle}>
-                    <NewAddPointChartBox partId={partId} report={reportObj} dimensions={dimensions} data={components} isEdit={editDimensionChart} onChange={this.handleAddOrEditReportSuccess.bind(this)}/>
-                </div>
+                {addOrEditHtml}
                 <div className={existDimensionChartStyle}>
                     <div className='v-pointchart-content-top-tool'>
                         <div className='v-toolbar'>

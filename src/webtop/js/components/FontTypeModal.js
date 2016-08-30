@@ -113,7 +113,7 @@ class FontTypeModal extends Component {
         });
     }
 
-        trimFontStyle(style){
+    trimFontStyle(style){
         const {fontFamily,fontSize} = this.state;
         let newStyle = {
             fontStyle: 'normal',

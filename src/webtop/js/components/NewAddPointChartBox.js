@@ -144,8 +144,7 @@ class NewAddPointChartBox extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        let isUpdate = nextProps.data != this.props.data ||
-            (nextProps.isEdit != this.props.isEdit && nextProps.isEdit);
+        let isUpdate = nextProps.isEdit != this.props.isEdit && nextProps.isEdit;
         if(isUpdate){
             this.initEditOrAddPointChartBox(nextProps);
         }
@@ -231,21 +230,23 @@ class NewAddPointChartBox extends Component {
                 points: points,
                 reportName: report.name,
                 lineZIndex: 1,
-                addImgCount: addImgCount,
-                lineCoordinate: lineCoordinate,
-                addNoteCount: addNoteCount,
                 noteLayouts: noteLayouts,
                 imgLayouts: imgLayouts,
                 chartLayouts: chartLayouts,
+                addImgCount: addImgCount,
+                lineCoordinate: lineCoordinate,
+                addNoteCount: addNoteCount,
                 lineIndex: undefined,
                 imgIndex: undefined,
-                noteIndex: undefined
+                noteIndex: undefined,
+                lineEditDivIndex: undefined,
+                addLineCount: false
             });
         }
     }
 
     handleSavePointChartSettingClick(){
-        const {partId,isEdit,onChange,report} = this.props;
+        const {partId,isEdit,onChange,report,lang} = this.props;
         const {reportName} = this.state;
         if(partId){
             let components = this.trimWillSavePointChartData();
@@ -256,12 +257,12 @@ class NewAddPointChartBox extends Component {
                 targetId: partId,
                 targetType: "part"
             };
-            console.log({report: options});
             if(!isEdit){
                 pointChartApi.addReports({report:options}).then(({request,body}) => {
                     if(onChange){
                         onChange();
                     }
+                    message.success(lang.addSuccessfully);
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -272,6 +273,7 @@ class NewAddPointChartBox extends Component {
                         if(onChange){
                             onChange();
                         }
+                        message.success(lang.editSuccessfully);
                     }).catch(err => {
                         this.props.setError(err);
                     });
@@ -663,8 +665,15 @@ class NewAddPointChartBox extends Component {
     }
 
     handleSelectedDimensions(keys){
+        const {points} = this.state;
+        const newPoints = [].concat(points);
+        keys.forEach(key => {
+            if(newPoints.indexOf(key) == -1){
+                newPoints.push(key);
+            }
+        });
         this.setState({
-            points: keys
+            points: newPoints
         });
     }
 

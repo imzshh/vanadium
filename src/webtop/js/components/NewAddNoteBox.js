@@ -7,7 +7,9 @@ import {Menu,Button,message,Icon,Input} from 'antd';
 
 import ColorPickerModal from '../components/ColorPickerModal';
 import FontTypeModal from '../components/FontTypeModal';
-
+const fontFamilyList = [{value:'SimSun',name: '宋体'},{value:'SimHei',name: '黑体'},{value:'Microsoft YaHei',name:'微软雅黑'},{value:'Microsoft JhengHei',name:'微软正黑体'},
+    {value:'NSimSun',name:'新宋体'},{value:'DFKai-SB',name:'标楷体'},{value:'FangSong',name:'仿宋'},{value:'KaiTi',name:'楷体'},
+    {value:'FangSong_GB2312',name: '仿宋_GB2312'},{value:'KaiTi_GB2312',name: '楷体_GB2312'}];
 class NewAddNoteBox extends Component {
 
     constructor(props){
@@ -145,9 +147,15 @@ class NewAddNoteBox extends Component {
 
     trimFontStyle(){
         const {fontType} = this.state;
+        let fontFamily = 'normal';
+        fontFamilyList.forEach(list => {
+            if(fontType.fontName == list.name){
+                fontFamily = list.value;
+            }
+        });
         let newStyle = {
             fontStyle: 'normal',
-            fontFamily: fontType.fontFamily,
+            fontFamily: fontFamily,
             fontSize: fontType.fontSize ? parseInt(fontType.fontSize) : 'inherit'
         };
         if((fontType.fontStyle & 1) == 1){
