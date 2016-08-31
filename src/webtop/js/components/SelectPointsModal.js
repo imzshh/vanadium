@@ -74,7 +74,7 @@ class SelectPointsModal extends Component {
                         <PartsTree shopId={shopId} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
                     </div>
                     <div className='v-right-point-table'>
-                        <Table onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}}
+                        <Table onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}} size="middle"
                                rowClassName={this.settingRowStyle.bind(this)} scroll={{ y: 240 }} bodyStyle={{height: 350}} columns={columns} dataSource={dataSource}/>
                     </div>
                 </div>
