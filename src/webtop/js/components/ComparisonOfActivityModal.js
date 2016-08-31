@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Table,Card,InputNumber,Modal,message} from 'antd';
+import {Button,Table,Card,InputNumber,Modal,Spin,message} from 'antd';
 import {listComparisonOfActivities,listDimensionMetricSet} from '../apis/activityManagementApi';
 
 import ComparisonOfActivityChart from '../components/ComparisonOfActivityChart';
@@ -201,7 +201,7 @@ class ComparisonOfActivityModal extends Component {
     componentWillUpdate(nextProps,nextState){
         let isUpdateTable = (nextProps.visible == true && nextProps.visible != this.props.visible) ||
             nextState.samples != this.state.samples;
-        if(isUpdateTable ){
+        if(isUpdateTable){
             this.getPointsData(nextProps);
         }
         if(nextState.dimensionId != this.state.dimensionId || isUpdateTable){

@@ -9,26 +9,39 @@ import {Spin} from 'antd';
 class ParetoChart extends Component {
     render() {
         const {paretoData,isSpin,lang} =this.props;
+        let containerStyle = {
+            height: 'calc(100vh - 265px)',
+            minHeight: 300
+        };
         if(!paretoData && isSpin){
             return (
-                <div className='v-init-loading'>
+                <div className='v-init-loading' style={containerStyle}>
                     {lang.pleaseWaitLoadingData} <Spin />
                 </div>
             )
         }
-        let containerStyle = {
-            height: 'calc(100vh - 260px)',
-            minHeight: 300
-        };
         return <div ref="container" style={containerStyle}></div>
     }
 
-    componentDidUpdate() {
-        const myChart = echarts.init(this.refs.container);
+    componentDidMount(){
+        this.setChartData();
+    }
+
+    componentDidUpdate(nextProps) {
+        if (this.props.paretoData != nextProps.paretoData) {
+            this.setChartData();
+        }
+    }
+
+    setChartData(nowProps){
+        const {paretoData, paretoSetting, chartType,animation} =this.props;
+        if(!paretoData){
+            return;
+        }
+        let myChart = echarts.init(this.refs.container);
         window.addEventListener('resize', function () {
             myChart.resize();
         });
-        const {paretoData, paretoSetting, chartType, lang,animation} =this.props;
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
         if (paretoData) {
             let dataPointList = paretoData.paretoChartData.dataPointList;
@@ -159,14 +172,6 @@ class ParetoChart extends Component {
         };
 
         myChart.setOption(option);
-    }
-
-    shouldComponentUpdate(nextProps) {
-        if (this.props.paretoData == nextProps.paretoData) {
-            return false;
-        }
-
-        return true;
     }
 }
 module.exports = ParetoChart;

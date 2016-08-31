@@ -97,12 +97,8 @@ class ParetoPage extends Component {
             displayline: displayLine
         };
         let baseLineHtml = <Form.Item label={lang.baseLine} {...layoutFormat}>
-            <InputNumber value={baseLine} step={0.01} onChange={this.handleBaseLineChange.bind(this)}/>
-        </Form.Item>;
-        const titleHtml = <RadioGroup value={orderByDesc} onChange={this.getSortTypeValue.bind(this)}>
-            <RadioButton key="asc" value={false}>{lang.asc}</RadioButton>
-            <RadioButton key="desc" value={true}>{lang.desc}</RadioButton>
-        </RadioGroup>;
+                                <InputNumber value={baseLine} step={0.01} onChange={this.handleBaseLineChange.bind(this)}/>
+                            </Form.Item>;
         const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
         return <div>
                 <div className='v-left-form'>
@@ -116,6 +112,14 @@ class ParetoPage extends Component {
                             {baseLineHtml}
                         </Form>
                     </Card>
+                    <Card>
+                        <div className="v-form-center">
+                            <RadioGroup value={orderByDesc} onChange={this.getSortTypeValue.bind(this)}>
+                                <RadioButton key="asc" value={false}>{lang.asc}</RadioButton>
+                                <RadioButton key="desc" value={true}>{lang.desc}</RadioButton>
+                            </RadioGroup>;
+                        </div>
+                    </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
                             <Button type="primary" onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
@@ -124,7 +128,7 @@ class ParetoPage extends Component {
                 </div>
 
                 <div className='v-right-chart'>
-                    <Card title={titleHtml} extra={cardButtonHtml}>
+                    <Card title={<div></div>} extra={cardButtonHtml}>
                         <ParetoChart paretoData={this.state.paretoData} chartType={data.chartType} isSpin={true}
                                      paretoSetting={paretoSetting} lang={lang} animation={false}
                                      orderByDesc={data.orderByDesc}></ParetoChart>
@@ -163,18 +167,6 @@ class ParetoPage extends Component {
         let options = this.setRequestAgrs(this.props,this.state);
         if(options){
             this.getParetoData(options);
-        }
-    }
-
-    componentWillUpdate(nextProps,nextStates) {
-        let isUpdate = nextProps.params.partId != this.props.params.partId ||
-                nextStates.chartType != this.state.chartType ||
-                nextStates.orderByDesc != this.state.orderByDesc;
-        if(isUpdate){
-            let options = this.setRequestAgrs(nextProps,nextStates);
-            if(options){
-                this.getParetoData(options);
-            }
         }
     }
 
@@ -287,6 +279,8 @@ class ParetoPage extends Component {
             this.setState({
                 paretoData: body
             });
+        }).catch(err => {
+            this.props.setError(err);
         });
     }
 
