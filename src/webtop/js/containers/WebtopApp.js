@@ -27,11 +27,8 @@ class WebtopApp extends Component {
     }
 
     componentWillMount() {
-        const {appState,groups,children,routes} = this.props;
+        const {appState,children,routes} = this.props;
         const {router} = this.context;
-        if(!groups.count()){
-            this.props.listGroupsRequest();
-        }
 
         if(!routes[1]){
             const {shopId} = this.props.params;
@@ -49,15 +46,21 @@ class WebtopApp extends Component {
         }
     }
 
+    componentDidMount(){
+        const {groups,userSettings} = this.props;
+        if(!groups.count()){
+            this.props.listGroupsRequest();
+        }
+        if (!userSettings) {
+            this.props.listUserSettingRequest();
+        }
+    }
+
     componentWillReceiveProps(newProps) {
-        const {appState,groups,error, userSettings} = newProps;
+        const {appState,error} = newProps;
 
         if (!appState.appLoaded) {
             return;
-        }
-
-        if(!groups.count()){
-            this.props.listGroupsRequest();
         }
 
         const {router} = this.context;
@@ -70,10 +73,6 @@ class WebtopApp extends Component {
         if (error && error !== this._lastError) {
             message.error(error.message);
             this._lastError = error;
-        }
-
-        if (!userSettings) {
-            this.props.listUserSettingRequest();
         }
     }
 
