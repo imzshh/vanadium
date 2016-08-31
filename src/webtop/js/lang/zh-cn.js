@@ -388,6 +388,7 @@ export default {
     selectDeleteMonitoringLevel:'请选取要删除的测点级别?',
     selectDevice:'选择设备',
     selectFeatureFirst: '请先选择测点',
+    selectFile: '选择文件',
     selectLeftNode: '请先选择左侧节点',
     selectProductionTrend: '选择产品公差',
     selectQueryType: '选择查询方式',
