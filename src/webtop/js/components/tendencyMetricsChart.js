@@ -2,6 +2,7 @@
  * Created by jianglei on 2016/3/31.
  */
 import React, {Component, PropTypes} from 'react';
+import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
 import {Spin} from 'antd';
 
@@ -51,111 +52,112 @@ class TendencyMetricChart extends Component {
                     }
                     cycles.forEach(cycle => {
                         let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
-                        xAxis.push(cycle.code + "/" + date);
+                        xAxis.push(`${lang.sampleCode}:${cycle.code}`+ " / " + `${lang.measuringTime}:${date}`);
                         metrics.forEach(metric=> {
                             let isTrendSet = Boolean(tolerance.TrendUpper && tolerance.TrendLower),
                                 isSpecSet = Boolean(tolerance.SpecUpper && tolerance.SpecLower),
                                 isRejectSet = Boolean(tolerance.RejectUpper && tolerance.RejectLower);
 
-                            var barColor = 'red', value = metric.deviation;
+                            var barColor = webtop.getRedColor(), value = metric.deviation;
                             if (isTrendSet && !isSpecSet && !isRejectSet) {
                                 if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                                    barColor = '#00B550';
+                                    barColor = webtop.getGreenColor();
                                 }
                             }
                             if (!isTrendSet && isSpecSet && !isRejectSet) {
                                 if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                                    barColor = '#00B550';
+                                    barColor = webtop.getGreenColor();
                                 }
                             }
                             if (!isTrendSet && !isSpecSet && isRejectSet) {
                                 if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
-                                    barColor = '#00B550';
+                                    barColor = webtop.getGreenColor();
                                 }
                                 else {
-                                    barColor = 'fuchsia';
+                                    barColor = webtop.getFuchsiaColor();
                                 }
                             }
                             if (isTrendSet && isSpecSet && !isRejectSet) {
                                 if (tolerance.SpecLower < tolerance.TrendLower && tolerance.SpecUpper > tolerance.TrendUpper) {
                                     if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                                        barColor = '#00B550';
+                                        barColor = webtop.getGreenColor();
                                     }
                                     else if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                                        barColor = '#FAC200';
+                                        barColor = webtop.getYellowColor();
                                     }
                                 }
                                 else {
                                     if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                                        barColor = '#00B550';
+                                        barColor = webtop.getGreenColor();
                                     }
                                     else if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                                        barColor = '#FAC200';
+                                        barColor = webtop.getYellowColor();
                                     }
                                 }
                             }
                             if (isTrendSet && !isSpecSet && isRejectSet) {
                                 if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                                    barColor = '#00B550';
+                                    barColor = webtop.getGreenColor();
                                 }
                                 else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
-                                    barColor = 'red';
+                                    barColor = webtop.getRedColor();
                                 }
                                 else {
-                                    barColor = 'fuchsia';
+                                    barColor = webtop.getFuchsiaColor();
                                 }
                             }
                             if (!isTrendSet && isSpecSet && isRejectSet) {
                                 if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                                    barColor = '#00B550';
+                                    barColor = webtop.getGreenColor();
                                 }
                                 else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
-                                    barColor = 'red';
+                                    barColor = webtop.getRedColor();
                                 }
                                 else {
-                                    barColor = 'fuchsia';
+                                    barColor = webtop.getFuchsiaColor();
                                 }
                             }
                             if (isTrendSet && isSpecSet && isRejectSet) {
                                 if (tolerance.SpecLower < tolerance.TrendLower && tolerance.SpecUpper > tolerance.TrendUpper) {
                                     if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                                        barColor = '#00B550';
+                                        barColor = webtop.getGreenColor();
                                     }
                                     else if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                                        barColor = '#FAC200';
+                                        barColor = webtop.getYellowColor();
                                     }
                                     else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
-                                        barColor = 'red';
+                                        barColor = webtop.getRedColor();
                                     }
                                     else {
-                                        barColor = 'fuchsia';
+                                        barColor = webtop.getFuchsiaColor();
                                     }
                                 }
                                 else {
                                     if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                                        barColor = '#00B550';
+                                        barColor = webtop.getGreenColor();
                                     }
                                     else if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                                        barColor = '#FAC200';
+                                        barColor = webtop.getYellowColor();
                                     }
                                     else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
-                                        barColor = 'red';
+                                        barColor = webtop.getRedColor();
                                     }
                                     else {
-                                        barColor = 'fuchsia';
+                                        barColor = webtop.getFuchsiaColor();
                                     }
                                 }
                             }
-                            if (tolerance.flag == "Abandoned") {
-                                barColor = "gray";
-                            }
-                            if(metric.flag == 4 || metric.flag == 8){
-                                barColor = "gray";
+                            if (tolerance.flag == "Abandoned" || metric.flag == 4 || metric.flag == 8) {
+                                barColor = webtop.getGrayColor();
                             }
                             if(metric.cycleId == cycle.id && dimension.id == metric.dimensionId){
                                 if (valueType == 'measured' && ((metric && metric.value) || isShowNullValue)) {
+                                    let value = '';
+                                    if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
+                                        value = metric.value;
+                                    }
                                     yAxis.push({
-                                        value: metric.value, itemStyle: {
+                                        value: value, itemStyle: {
                                             normal: {
                                                 color: barColor,
                                             }
@@ -164,27 +166,31 @@ class TendencyMetricChart extends Component {
                                     });
                                     utAxis.push({
                                         value: tolerance.TrendUpper + metric.Nominal,
-                                        itemStyle: {normal: {color: '#00B550'}},
+                                        itemStyle: {normal: {color: webtop.getGreenColor()}},
                                     });
                                     ltAxis.push({
                                         value: tolerance.TrendLower + metric.Nominal,
-                                        itemStyle: {normal: {color: '#00B550'}},
+                                        itemStyle: {normal: {color: webtop.getGreenColor()}},
                                     });
                                     usAxis.push({
                                         value: tolerance.SpecUpper + metric.Nominal,
-                                        itemStyle: {normal: {color: '#FAC200'}}
+                                        itemStyle: {normal: {color: webtop.getYellowColor()}}
                                     });
                                     lsAxis.push({
                                         value: tolerance.SpecLower + metric.Nominal,
-                                        itemStyle: {normal: {color: '#FAC200'}}
+                                        itemStyle: {normal: {color: webtop.getYellowColor()}}
                                     });
-                                    urAxis.push({value: tolerance.RejectUpper + metric.Nominal, itemStyle: {normal: {color: 'red'}}});
-                                    lrAxis.push({value: tolerance.RejectLower + metric.Nominal, itemStyle: {normal: {color: 'red'}}});
+                                    urAxis.push({value: tolerance.RejectUpper + metric.Nominal, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                                    lrAxis.push({value: tolerance.RejectLower + metric.Nominal, itemStyle: {normal: {color: webtop.getRedColor()}}});
                                     title = lang.measured;
                                 }
                                 else if (valueType == 'deviation' && ((metric && metric.deviation) || isShowNullValue)) {
+                                    let deviation = '';
+                                    if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
+                                        deviation = metric.deviation;
+                                    }
                                     yAxis.push({
-                                        value: metric.deviation,
+                                        value: deviation,
                                         itemStyle: {
                                             normal: {
                                                 color: barColor,
@@ -192,12 +198,12 @@ class TendencyMetricChart extends Component {
                                         },
                                         metric: metric,
                                     });
-                                    utAxis.push({value: tolerance.TrendUpper, itemStyle: {normal: {color: '#00B550'}}});
-                                    ltAxis.push({value: tolerance.TrendLower, itemStyle: {normal: {color: '#00B550'}}});
-                                    usAxis.push({value: tolerance.SpecUpper, itemStyle: {normal: {color: '#FAC200'}}});
-                                    lsAxis.push({value: tolerance.SpecLower, itemStyle: {normal: {color: '#FAC200'}}});
-                                    urAxis.push({value: tolerance.RejectUpper, itemStyle: {normal: {color: 'red'}}});
-                                    lrAxis.push({value: tolerance.RejectLower, itemStyle: {normal: {color: 'red'}}});
+                                    utAxis.push({value: tolerance.TrendUpper, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                                    ltAxis.push({value: tolerance.TrendLower, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                                    usAxis.push({value: tolerance.SpecUpper, itemStyle: {normal: {color: webtop.getYellowColor()}}});
+                                    lsAxis.push({value: tolerance.SpecLower, itemStyle: {normal: {color: webtop.getYellowColor()}}});
+                                    urAxis.push({value: tolerance.RejectUpper, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                                    lrAxis.push({value: tolerance.RejectLower, itemStyle: {normal: {color: webtop.getRedColor()}}});
                                     title = lang.deviation;
                                 } else {
                                     //yAxis.push({});
@@ -223,7 +229,8 @@ class TendencyMetricChart extends Component {
             },
             xAxis: {
                 type: 'category',
-                data: []
+                show: false,
+                data: xAxis
             },
             yAxis: {
                 type: 'value'
@@ -236,49 +243,49 @@ class TendencyMetricChart extends Component {
                     symbol: 'circle',
                     showAllSymbol: true,
                     symbolSize: 6,
-                    lineStyle: {normal: {color: '#000', width: 1}}
+                    lineStyle: {normal: {width: 1}}
                 },
                 {
                     name: 'ut',
                     type: 'line',
                     data: utAxis,
                     symbolSize: 0,
-                    lineStyle: {normal: {color: '#00B550', width: 1}}
+                    lineStyle: {normal: {color: webtop.getGreenColor(), width: 1}}
                 },
                 {
                     name: 'lt',
                     type: 'line',
                     data: ltAxis,
                     symbolSize: 0,
-                    lineStyle: {normal: {color: '#00B550', width: 1}}
+                    lineStyle: {normal: {color: webtop.getGreenColor(), width: 1}}
                 },
                 {
                     name: 'us',
                     type: 'line',
                     data: usAxis,
                     symbolSize: 0,
-                    lineStyle: {normal: {color: '#FAC200', width: 1}}
+                    lineStyle: {normal: {color: webtop.getYellowColor(), width: 1}}
                 },
                 {
                     name: 'ls',
                     type: 'line',
                     data: lsAxis,
                     symbolSize: 0,
-                    lineStyle: {normal: {color: '#FAC200', width: 1}}
+                    lineStyle: {normal: {color: webtop.getYellowColor(), width: 1}}
                 },
                 {
                     name: 'ur',
                     type: 'line',
                     data: urAxis,
                     symbolSize: 0,
-                    lineStyle: {normal: {color: 'red', width: 1}}
+                    lineStyle: {normal: {color: webtop.getRedColor(), width: 1}}
                 },
                 {
                     name: 'lr',
                     type: 'line',
                     data: lrAxis,
                     symbolSize: 0,
-                    lineStyle: {normal: {color: 'red', width: 1}}
+                    lineStyle: {normal: {color: webtop.getRedColor(), width: 1}}
                 }
             ]
         };
