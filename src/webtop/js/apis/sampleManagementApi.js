@@ -27,6 +27,23 @@ export function listSamples(options) {
     return apiUtility.get(requestOptions);
 }
 
+export function listPagedSamples(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    cycles: [],
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/pagedCycles`,
+        body:options
+    };
+    return apiUtility.get(requestOptions);
+}
+
 export function deleteSample(sampleId) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {

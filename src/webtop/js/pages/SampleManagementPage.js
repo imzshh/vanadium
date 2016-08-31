@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Button,Row,Col,message,Modal,Table,Card,Pagination } from 'antd';
-import {listSamples,deleteSample} from '../apis/sampleManagementApi';
+import {listPagedSamples,deleteSample} from '../apis/sampleManagementApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import SamplesTable from '../components/SamplesTable';
 
@@ -119,7 +119,7 @@ class SampleManagementPage extends Component {
     }
 
     handleGetSamples(options){
-        listSamples(options).then(({response,body}) => {
+        listPagedSamples(options).then(({response,body}) => {
             let obj = body.cycles;
             this.setState({
                 pageNum:obj.pageNum,
