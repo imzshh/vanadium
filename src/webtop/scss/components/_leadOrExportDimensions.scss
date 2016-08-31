@@ -1,0 +1,23 @@
+.v-select-lead-file {
+  width: 600px;
+  height: 40px;
+  li {
+    padding: 8px 0;
+    line-height: 40px;
+    display: inline-block;
+    &:nth-child(1){
+      width: 90px;
+    }
+    &:nth-child(2){
+      width: 510px;
+      input {
+        line-height: 20px;
+      }
+    }
+  }
+}
+
+.v-lead-dimension-list {
+  width: 520px;
+  height: 500px;
+}
