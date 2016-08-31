@@ -5,7 +5,9 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Link} from 'react-router';
-import {Menu,Button,Checkbox,Radio,message} from 'antd';
+import {Menu,Button,Checkbox,Input,Radio,message} from 'antd';
+
+import NewAddPointChartBox from '../components/NewAddPointChartBox';
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -15,6 +17,7 @@ import * as pointApi from '../apis/pointChartApi';
 import PointDetailsChart from '../components/PointDetailsChart';
 import SamplesSettingModal from '../components/SamplesSettingModal';
 import CanvasGlineChart from '../components/CanvasGlineChart';
+import PointNoteBox from '../components/PointNoteBox';
 import StatisticParamsModal from '../components/StatisticParamsModal';
 import TurnPageSetModal from '../components/TurnPageSetModal';
 import RefreshSetModal from '../components/RefreshSetModal';
@@ -29,6 +32,8 @@ class PointChartPage extends Component {
             statisticParamsVisible: false,
             turnPageSetModalVisible: false,
             refreshSetModalVisible: false,
+            isAddDimensionChart: false,
+            editDimensionChart: false,
             components: [],
             statisticParams: [],
             pointIds: [],
@@ -39,6 +44,7 @@ class PointChartPage extends Component {
             refreshTimeInterval: 15,
             settings: null,
             metricSet: null,
+            searchValue: null,
             isShowNullValue: true,
             sampleSetData: {
                 timeFrom: undefined,
@@ -46,20 +52,35 @@ class PointChartPage extends Component {
                 codes: '',
                 limit: 50
             }
-        }
+        };
     }
 
     render(){
         const {lang,setError} = this.props;
-        const {reportId} = this.props.params;
+        const {reportId,partId} = this.props.params;
         let url = this.getUrl();
-        const {pointChartList,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,statisticParams,
-            statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
+        const {pointChartList,components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,statisticParams,searchValue,isAddDimensionChart,
+            statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval,editDimensionChart} = this.state;
+        let list = [].concat(pointChartList),showList = [],reportObj = null;
+        list.forEach(item => {
+            if(reportId == item.id){
+                reportObj = item;
+            }
+            if(searchValue){
+                let name = (item.name).toUpperCase();
+                let valueUp = searchValue.toUpperCase();
+                if(name.indexOf(valueUp) != -1 || reportId == item.id){
+                    showList.push(item);
+                }
+            }else{
+                showList.push(item);
+            }
+        });
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
-        let chartOptions = [],imgHtml = '',lineOptions = [];
-        if(components){
+        let chartOptions = [],imgOptions = [],lineOptions = [],noteOptions = [];
+        if(components && !editDimensionChart){
             let referStyle = null;
             components.forEach(component => {
                 if(component.componentType == 'PartPicture'){
@@ -95,77 +116,121 @@ class PointChartPage extends Component {
                             }
                         }
                     }
-                    let pointId = component.componentConfig.pointId;
+                    const pointId = component.componentConfig.pointId;
                     let statistic = component.componentConfig.statisticsParams;
                     if(statisticParams && statisticParams.length){
                         statistic = statisticParams;
                     }
-                    let chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
-                                                       url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}></PointDetailsChart>;
+                    const chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
+                                                        url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}/>;
                     chartOptions.push(chartHtml);
                 }else if(component.componentType == 'PartPicture'){
-                    let imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
-                    let imgStyle = {
+                    const imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
+                    const imgStyle = {
                         position: 'absolute',
                         left: component.left,
                         top: component.top,
                         width: component.width,
                         height: component.height
                     };
-                    imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
+                    const imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
+                    imgOptions.push(imgHtml);
                 }else if(component.componentType == 'Line'){
-                    let lineStyle = {
+                    const lineStyle = {
                         position: 'absolute',
                         left: component.left,
                         top: component.top,
                         width: component.width,
                         height: component.height
                     };
-                    let lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}></CanvasGlineChart>;
+                    const lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}/>;
                     lineOptions.push(lineHtml);
+                }else if(component.componentType == 'Note'){
+                    const config = component.componentConfig;
+                    const noteStyle = {
+                        position: 'absolute',
+                        left: component.left,
+                        top: component.top,
+                        width: component.width,
+                        height: component.height,
+                        fontSize: config.fontSize || 'inherit',
+                        fontStyle: config.fontStyle || 0,
+                        border: '1px solid #cccccc',
+                        color: `rgba(${config.r},${config.g},${config.b},${config.a})`
+                    };
+                    const text = config.text;
+                    const noteHtml = <PointNoteBox key={component.id} style={noteStyle} text={text} fontName={config.fontName}/>;
+                    noteOptions.push(noteHtml);
                 }
             });
+        }
+        let addOrEditHtml = '', existDimensionChartStyle = '',dimensions = null;
+        if(isAddDimensionChart){
+            addOrEditHtml = <NewAddPointChartBox partId={partId} dimensions={dimensions} onChange={this.handleAddOrEditReportSuccess.bind(this)}/>;
+            existDimensionChartStyle = 'v-hide-div';
+        }
+        if(editDimensionChart){
+            addOrEditHtml = <NewAddPointChartBox partId={partId} report={reportObj} dimensions={dimensions} data={components} isEdit={editDimensionChart} onChange={this.handleAddOrEditReportSuccess.bind(this)}/>;
+            existDimensionChartStyle = 'v-hide-div';
         }
         const radioOrCheckboxStyle = {
             display:'inline-block',
             marginLeft:'8px'
         };
+        let model = this.getModel(this.props);
+        if(model){
+            dimensions = model.get('dimensions');
+        }
         return (
             <div className='v-page-content'>
                 <div className='v-pointchart-left-nav'>
-                    <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
-                        {loopMenu(pointChartList)}
-                    </Menu>
-                </div>
-                <div className='v-pointchart-content-top-tool'>
-                    <div className='v-toolbar'>
-                        <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
-                        <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
-                        <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
-                        <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
-                        <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
-                        <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
-                        <RadioGroup value={chartType} style={radioOrCheckboxStyle}
-                                    onChange={this.handleChartSwitchClick.bind(this)}>
-                            <RadioButton key="line" value='line'>{lang.line}</RadioButton>
-                            <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
-                        </RadioGroup>
-                        <Checkbox style={radioOrCheckboxStyle} defaultChecked={isShowNullValue}
-                                  onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
-                                             onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}></SamplesSettingModal>
-                        <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
-                                              data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}></StatisticParamsModal>
-                        <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
-                                          onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}></TurnPageSetModal>
-                        <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
-                                         onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}></RefreshSetModal>
+                    <div className="v-pointChart-add-btn">
+                        <Button onClick={this.handleNewAddDimensionChartClick.bind(this)}>{lang.newAdd}</Button>
+                    </div>
+                    <div className="v-pointChart-add-input">
+                        <Input id="largeInput" size="large" placeholder="搜索" value={searchValue}
+                               onChange={this.handleSearchChanged.bind(this)}/>
+                    </div>
+                    <div className="v-pointChart-point-list">
+                        <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
+                            {loopMenu(showList)}
+                        </Menu>
                     </div>
                 </div>
-                <div className="v-pointchart-content-chart">
-                    {chartOptions}
-                    {imgHtml}
-                    {lineOptions}
+                {addOrEditHtml}
+                <div className={existDimensionChartStyle}>
+                    <div className='v-pointchart-content-top-tool'>
+                        <div className='v-toolbar'>
+                            <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
+                            <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
+                            <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
+                            <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
+                            <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
+                            <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
+                            <Button onClick={this.handleEditCurrentPointChart.bind(this)}>{lang.edit}</Button>
+                            <RadioGroup value={chartType} style={radioOrCheckboxStyle}
+                                        onChange={this.handleChartSwitchClick.bind(this)}>
+                                <RadioButton key="line" value='line'>{lang.line}</RadioButton>
+                                <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
+                            </RadioGroup>
+                            <Checkbox style={radioOrCheckboxStyle} defaultChecked={isShowNullValue}
+                                      onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
+                            <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
+                                                 onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}/>
+                            <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
+                                                  data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}/>
+                            <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
+                                              onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}/>
+                            <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
+                                             onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}/>
+                        </div>
+                    </div>
+                    <div className="v-pointchart-content-chart">
+                        {chartOptions}
+                        {imgOptions}
+                        {lineOptions}
+                        {noteOptions}
+                    </div>
                 </div>
             </div>
         )
@@ -195,6 +260,7 @@ class PointChartPage extends Component {
                 refreshTimeInterval: pageParams.refreshTimeInterval || 15
             });
         }
+        this.initDimensionsList(this.props);
         const {partId} = this.props.params;
         this.getPointsChartList(partId);
         this.getSettingsAppRequest();
@@ -211,6 +277,12 @@ class PointChartPage extends Component {
         }
         if(autoRefresh){
             this.refreshPageByAuto(autoRefresh,refreshTimeInterval);
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.params.partId != this.props.params.partId){
+            this.initDimensionsList(nextProps);
         }
     }
 
@@ -241,6 +313,61 @@ class PointChartPage extends Component {
         if(this.autoTurnPageFlag){
             clearInterval(this.autoTurnPageFlag);
         }
+    }
+
+    handleAddOrEditReportSuccess(){
+        const {partId} = this.props.params;
+        this.getPointsChartList(partId);
+    }
+
+    initDimensionsList(nowProps){
+        const {groups,models} = nowProps;
+        const {partId} = nowProps.params;
+        if(groups.count()){
+            if(partId){
+                const model = models.getById(partId);
+                if(model){
+                    const dimensions = model.get('dimensions');
+                    if (!dimensions) {
+                        this.props.getModelDetailRequest({modelId:partId});
+                    }
+                }
+            }
+        }else{
+            this.props.listGroupsRequest();
+        }
+    }
+
+    getModel(props) {
+        let modelId = props.params.partId;
+        if(!modelId){
+            return null;
+        }
+        const {models} = props;
+        const model = models.getById(modelId);
+        return model;
+    }
+
+    handleEditCurrentPointChart(){
+        this.setState({
+            editDimensionChart: true,
+            isAddDimensionChart: false
+        });
+    }
+
+    handleNewAddDimensionChartClick(){
+        this.setState({
+            isAddDimensionChart: true,
+            editDimensionChart: false
+        });
+        let url = this.getUrl() + `/pointChart`;
+        this.context.router.push(url);
+    }
+
+    handleSearchChanged(e){
+        this.setState({
+            searchValue: e.target.value
+        });
     }
 
     getUrl(){
@@ -434,6 +561,10 @@ class PointChartPage extends Component {
     }
 
     handleSelectMenuItem(e){
+        this.setState({
+            isAddDimensionChart: false,
+            editDimensionChart: false
+        });
         let url = this.getUrl() + `/pointChart/${e.key}`;
         this.context.router.push(url);
     }
@@ -543,9 +674,14 @@ PointChartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: PointChartPage,
     stateProps: [
-        'lang'
+        'lang',
+        'models',
+        'groups',
+        'dimensions'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'getModelDetailRequest',
+        'listGroupsRequest'
     ]
 });

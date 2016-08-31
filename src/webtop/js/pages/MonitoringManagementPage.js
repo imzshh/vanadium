@@ -33,7 +33,7 @@ class MonitoringManagementPage extends Component {
         }
     }
     render(){
-        let {lang} = this.props;
+        let {lang,params} = this.props;
         let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue} = this.state;
         const {partId,regionId} = this.props.params;
         let pId = '',rId = '';
@@ -70,8 +70,8 @@ class MonitoringManagementPage extends Component {
                     <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onDisplay={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
                 </div>
                 <div className='v-padding-left-right-ten'>
-                    <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId}
-                                               dimensions={dimensions} regions={regions}/>
+                    <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId} context={this.context}
+                                               params={params} dimensions={dimensions} regions={regions}/>
                 </div>
             </div>
         )
@@ -238,6 +238,10 @@ class MonitoringManagementPage extends Component {
         });
     }
 }
+
+MonitoringManagementPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: MonitoringManagementPage,

@@ -22,6 +22,36 @@ export function listPointsChart(options) {
     return apiUtility.get(requestOptions);
 }
 
+export function addReports(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/reports`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+
+export function editReports(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/reports/${options.report.id}`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+
 export function getReport(reportId) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {

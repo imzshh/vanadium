@@ -83,31 +83,29 @@ class SelectPointsForm extends Component {
     }
 
     componentDidMount(){
-        const {partId,models} = this.props;
-        if(partId){
-            const model = models.getById(partId);
-            if(model){
-                const dimensions = model.get('dimensions');
-                if (!dimensions) {
-                    this.props.getModelDetailRequest({modelId:partId});
-                }
-            }
-        }
+        this.initDimensionsList(this.props);
     }
 
     componentWillReceiveProps(nextProps) {
-        if(nextProps.partId == this.props.partId){
-            return;
+        if(nextProps.partId != this.props.partId){
+            this.initDimensionsList(nextProps);
         }
-        const {partId,models} = nextProps;
-        if(partId){
-            const model = models.getById(partId);
-            if(model){
-                const dimensions = model.get('dimensions');
-                if (!dimensions) {
-                    this.props.getModelDetailRequest({modelId:partId});
+    }
+
+    initDimensionsList(nowProps){
+        const {groups,partId,models} = nowProps;
+        if(groups.count()){
+            if(partId){
+                const model = models.getById(partId);
+                if(model){
+                    const dimensions = model.get('dimensions');
+                    if (!dimensions) {
+                        this.props.getModelDetailRequest({modelId:partId});
+                    }
                 }
             }
+        }else{
+            this.props.listGroupsRequest();
         }
     }
 
