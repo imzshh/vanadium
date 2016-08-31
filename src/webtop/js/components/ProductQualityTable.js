@@ -107,15 +107,15 @@ class ProductQualityTable extends Component {
                 key: dimension.id + '_' + index,
                 name: dimension.name,
                 description: '',
-                maximal: parseFloat(statistic.maximal).toFixed(2),
-                minimal: parseFloat(statistic.minimal).toFixed(2),
-                range: parseFloat(statistic.range).toFixed(2),
-                average: parseFloat(statistic.average).toFixed(2),
-                sixSigma: parseFloat(statistic.sixSigma).toFixed(2),
-                cp: parseFloat(statistic.cp).toFixed(2),
-                cpk: parseFloat(statistic.cpk).toFixed(2),
-                pp: parseFloat(statistic.pp).toFixed(2),
-                ppk: parseFloat(statistic.ppk).toFixed(2)
+                maximal: statistic.maximal ? parseFloat(statistic.maximal).toFixed(2) : statistic.maximal,
+                minimal: statistic.minimal ? parseFloat(statistic.minimal).toFixed(2) : statistic.minimal,
+                range: statistic.range ? parseFloat(statistic.range).toFixed(2) : statistic.range,
+                average: statistic.average ? parseFloat(statistic.average).toFixed(2) : statistic.average,
+                sixSigma: statistic.sixSigma ? parseFloat(statistic.sixSigma).toFixed(2) : statistic.sixSigma,
+                cp: statistic.cp ? parseFloat(statistic.cp).toFixed(2) : statistic.cp,
+                cpk: statistic.cpk ? parseFloat(statistic.cpk).toFixed(2) : statistic.cpk,
+                pp: statistic.pp ? parseFloat(statistic.pp).toFixed(2) : statistic.pp,
+                ppk: statistic.ppk ? parseFloat(statistic.ppk).toFixed(2) : statistic.ppk
             };
             let us = null,ls = null,ur = null,lr = null;
             tolerances.forEach(tolerance => {
