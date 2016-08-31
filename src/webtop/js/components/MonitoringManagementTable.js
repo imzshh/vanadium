@@ -204,7 +204,9 @@ class MonitoringManagementTable extends Component {
         this.setState({
             selectedKey: keys.key
         });
-        this.props.onClickRow(keys);
+        if(this.props.onClickRow){
+            this.props.onClickRow(keys);
+        }
     }
 }
 module.exports = MonitoringManagementTable;

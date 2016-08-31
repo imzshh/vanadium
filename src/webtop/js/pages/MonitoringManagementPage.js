@@ -5,11 +5,12 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message,Input,Modal} from 'antd';
-import {deleteMonitoring} from '../apis/monitoringManagementApi';
+import {deleteMonitoring,exportXlsxOfDimensions} from '../apis/monitoringManagementApi';
 import {listDevices} from '../apis/devicesApi';
 import {listDeletedFeatures} from '../apis/modelApi';
 
 import MonitoringManagementTable from '../components/MonitoringManagementTable';
+import LeadDimensionsMessageModal from '../components/LeadDimensionsMessageModal';
 import DeletedMonitoringTable from '../components/DeletedMonitoringTable';
 import RegionManagementModal from '../components/RegionManagementModal';
 import FunctionSizeModal from '../components/FunctionSizeModal';
@@ -25,6 +26,7 @@ class MonitoringManagementPage extends Component {
             deletedFeatures:[],
             queryValue: '',
             functionSizeVisible:false,
+            leadDimensionsModalVisible: false,
             regionVisible:false,
             deviceVisible:false,
             DeletedMonitoringVisible:false,
@@ -34,7 +36,7 @@ class MonitoringManagementPage extends Component {
     }
     render(){
         let {lang} = this.props;
-        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue} = this.state;
+        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue,leadDimensionsModalVisible} = this.state;
         const {partId,regionId} = this.props.params;
         let pId = '',rId = '';
         if(partId){
@@ -50,6 +52,7 @@ class MonitoringManagementPage extends Component {
             dimensions = model.get('dimensions');
             regions = model.get('regions');
         }
+        const exportDimensionsUrl = `/export/dimensions?modelId=${partId}`;
         return (
             <div ref='container'>
                 <div className="v-toolbar v-btn-list-padding">
@@ -58,12 +61,13 @@ class MonitoringManagementPage extends Component {
                     <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
                     <Button onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
                     <Button onClick={this.handleDeletedMonitoringClick.bind(this)}>{lang.deletedMonitoring}</Button>
-                    <Button>{lang.leadMonitoringMessage}</Button>
-                    <Button onClick={this.handlerExportMonitoringMessageClick.bind(this)}>{lang.exportMonitoringMessage}</Button>
+                    <Button onClick={this.handleLeadMonitoringMessageClick.bind(this)}>{lang.leadMonitoringMessage}</Button>
+                    <Button><a href={exportDimensionsUrl}>{lang.exportMonitoringMessage}</a></Button>
                     <Button onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
                     <div className='v-points-query-input'>
                         <Input type="text" placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)}/>
                     </div>
+                    <LeadDimensionsMessageModal visible={leadDimensionsModalVisible} onShowModal={this.handleShowOrHideLeadDimensionsModal.bind(this)}/>
                     <FunctionSizeModal partId={pId} functionSizeVisible={functionSizeVisible} feature={feature} onDisplay={this.handleDisplayFeatureModal.bind(this)}/>
                     <RegionManagementModal partId={pId} regionVisible={regionVisible} dimensions={dimensions} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
                     <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
@@ -101,6 +105,12 @@ class MonitoringManagementPage extends Component {
                 }
             }
         }
+    }
+
+    handleShowOrHideLeadDimensionsModal(visible){
+        this.setState({
+            leadDimensionsModalVisible: visible
+        });
     }
 
     getModel(props) {
@@ -151,8 +161,10 @@ class MonitoringManagementPage extends Component {
         }
     }
 
-    handlerExportMonitoringMessageClick(){
-
+    handleLeadMonitoringMessageClick(){
+        this.setState({
+            leadDimensionsModalVisible: true
+        });
     }
 
     handlerNewFunctionSizeClick(){
