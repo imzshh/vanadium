@@ -1,0 +1,176 @@
+/**
+ * Created by benyue.liu on 2016/9/1.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Menu,Button,Icon,Input,message} from 'antd';
+import SettingFixtureNameModal from '../components/SettingFixtureNameModal';
+
+class AddFixtureBox extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            fixtureStyle: {
+                top: 0,
+                left: 0,
+                width: 240,
+                height: 105
+            },
+            stationCode: null,
+            fixtureCode: null,
+            settingModalVisible: false,
+            editFlag: false
+        };
+    }
+
+    render(){
+        const {lang,stationId} = this.props;
+        const {fixtureStyle,stationCode,fixtureCode,editFlag,settingModalVisible} = this.state;
+        const newStyle = this.trimDragDivStyle(fixtureStyle);
+        let editLiStyle = 'v-hide-div';
+        if(editFlag){
+            editLiStyle = 'v-edit-btn';
+        }
+        return (
+            <div draggable="true" className="v-fixture-summary-component" style={newStyle} onClick={this.handleEditFixtureBoxClick.bind(this)}
+                 onDragStart={this.handleFixtureBoxDragStart.bind(this)} onDragEnd={this.handleFixtureBoxDragEnd.bind(this)}>
+                <div className="v-top">
+                    <span>{lang.station}:{stationCode}</span>
+                    <span>{lang.benchmarkCode}:{fixtureCode}</span>
+                </div>
+                <ul className="v-ul">
+                    <li>{lang.arguments}</li>
+                    <li>X</li>
+                    <li>Y</li>
+                    <li>Z</li>
+                </ul>
+                <ul className={editLiStyle}>
+                    <li onClick={this.handleDeleteFixtureComponentClick.bind(this)}>
+                        <Icon type="cross"></Icon>
+                    </li>
+                    <li onClick={this.handleSettingFixtureComponentClick.bind(this)}>
+                        <Icon type="color"></Icon>
+                    </li>
+                </ul>
+                <SettingFixtureNameModal stationId={stationId} visible={settingModalVisible} onShowModal={this.handleShowOrHideModal.bind(this)}
+                            onChange={this.handleGetFixtureSettingValue.bind(this)}/>
+            </div>
+        )
+    }
+
+    componentWillMount(){
+        const {data} = this.props;
+        if(data){
+            this.setState({
+                fixtureStyle: {
+                    top: data.top,
+                    left: data.left,
+                    width: data.width,
+                    height: data.height
+                },
+                fixtureCode: data.fixtureCode,
+                stationCode: data.stationCode
+            });
+        }
+    }
+
+    handleDeleteFixtureComponentClick(){
+        const {index,onDelete} = this.props;
+        if(onDelete){
+            onDelete(index);
+        }
+    }
+
+    handleGetFixtureSettingValue(obj){
+        this.setState({
+            fixtureCode: obj.fixtureCode,
+            stationCode: obj.stationCode
+        });
+    }
+
+    handleSettingFixtureComponentClick(){
+        this.setState({
+            settingModalVisible: true
+        });
+    }
+
+    handleShowOrHideModal(visible){
+        this.setState({
+            settingModalVisible: visible
+        });
+    }
+
+    handleFixtureBoxDragStart(e){
+        e = e || window.event;
+        const {fixtureStyle} = this.state;
+        let oldPageX = fixtureStyle.left || 0;
+        let oldPageY = fixtureStyle.top || 0;
+        this.setState({
+            initStyle: {
+                y: e.pageY - oldPageY,
+                x: e.pageX - oldPageX
+            }
+        });
+        return false;
+    }
+
+    handleFixtureBoxDragEnd(e){
+        e = e || window.event;
+        const {initStyle,fixtureStyle,stationCode,fixtureCode} = this.state;
+        const moveToY = e.pageY - initStyle.y + 8 > 0 ? e.pageY - initStyle.y + 8 : fixtureStyle.top;
+        const moveToX = e.pageX - initStyle.x > 0 ? e.pageX - initStyle.x : fixtureStyle.left;
+        this.setState({
+            fixtureStyle: {
+                top: moveToY,
+                left: moveToX,
+                width: fixtureStyle.width,
+                height: fixtureStyle.height
+            }
+        });
+        const {onChange,index} = this.props;
+        if(onChange){
+            let layoutObj = {
+                top: moveToY,
+                left: moveToX,
+                width: fixtureStyle.width,
+                height: fixtureStyle.height,
+                stationCode: stationCode,
+                fixtureCode: fixtureCode
+            };
+            onChange(layoutObj,index);
+        }
+    }
+
+    handleEditFixtureBoxClick(){
+        const {editFlag} = this.state;
+        this.setState({
+            editFlag: !editFlag
+        });
+    }
+
+    trimDragDivStyle(style){
+        const topValue = style.top;
+        const leftValue = style.left;
+        const widthValue = style.width;
+        const heightValue = style.height;
+        return {
+            position: 'absolute',
+            backgroundColor: '#ffffff',
+            top: topValue + 'px',
+            left: leftValue + 'px',
+            width: widthValue + 'px',
+            height: heightValue + 'px'
+        };
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: AddFixtureBox,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

@@ -3,11 +3,12 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu} from 'antd';
+import {Menu,Button,Input} from 'antd';
 
 import * as api from '../apis/fixtureChartApi';
 import CanvasGlineChart from '../components/CanvasGlineChart';
 import FixtureSummariesTable from '../components/FixtureSummariesTable';
+import NewAddStationChartBox from '../components/NewAddStationChartBox';
 
 class StationFixturesReportPage extends Component {
 
@@ -16,14 +17,34 @@ class StationFixturesReportPage extends Component {
         this.state = {
             reportList: null,
             reportData: null,
-            fixtureSummaries: null
+            addStationReport: false,
+            fixtureSummaries: null,
+            searchValue: null
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {reportList,reportData,fixtureSummaries} = this.state;
-        const {stationReportId} = this.props.params;
+        const {reportList,reportData,fixtureSummaries,searchValue,addStationReport} = this.state;
+        const {stationReportId,stationId} = this.props.params;
+        let showList = [],reportObj = null;
+        if(reportList){
+            let list = [].concat(reportList);
+            list.forEach(item => {
+                if(stationReportId == item.id){
+                    reportObj = item;
+                }
+                if(searchValue){
+                    let name = (item.name).toUpperCase();
+                    let valueUp = searchValue.toUpperCase();
+                    if(name.indexOf(valueUp) != -1 || stationReportId == item.id){
+                        showList.push(item);
+                    }
+                }else{
+                    showList.push(item);
+                }
+            });
+        }
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
@@ -31,59 +52,73 @@ class StationFixturesReportPage extends Component {
         let leftNavHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
         if(reportList && reportList.length != 0){
             leftNavHtml = <Menu selectedKeys={[stationReportId + '']} onClick={this.handleSelectReportId.bind(this)}>
-                {loopMenu(reportList)}
+                {loopMenu(showList)}
             </Menu>
         }
         let chartHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
-        if(reportData && fixtureSummaries){
-            let components = reportData.detail.components;
-            if(components){
-                components.forEach(component => {
-                    if(component.componentType == 'FixtureStatusInfo'){
-                        let tableStyle = {
-                            position: 'absolute',
-                            top: component.top,
-                            left: component.left,
-                            width: component.width,
-                            height: component.height
-                        };
-                        let fixtureSummary = this.getFixtureSummary(component.componentConfig.fixtureId,fixtureSummaries);
-                        let tableHtml = <FixtureSummariesTable key={component.id} style={tableStyle} fixtureSummary={fixtureSummary}
-                                        onClick={this.handleViewFixtureMessage.bind(this)}></FixtureSummariesTable>;
-                        tableOptions.push(tableHtml);
-                    }else if(component.componentType == 'PartPicture'){
-                        let imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
-                        let imgStyle = {
-                            position: 'absolute',
-                            left: component.left,
-                            top: component.top,
-                            width: component.width,
-                            height: component.height
-                        };
-                        imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
-                    }else if(component.componentType == 'Line'){
-                        let lineStyle = {
-                            position: 'absolute',
-                            top: component.top,
-                            left: component.left,
-                            width: component.width,
-                            height: component.height
-                        };
-                        let lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}></CanvasGlineChart>;
-                        lineOptions.push(lineHtml);
-                    }
-                });
-                chartHtml = <div>
-                    {tableOptions}
-                    {imgHtml}
-                    {lineOptions}
-                </div>;
+        if(addStationReport){
+            chartHtml = <NewAddStationChartBox stationId={stationId}/>;
+        }else{
+            if(reportData && fixtureSummaries){
+                let components = reportData.detail.components;
+                if(components){
+                    components.forEach(component => {
+                        if(component.componentType == 'FixtureStatusInfo'){
+                            let tableStyle = {
+                                position: 'absolute',
+                                top: component.top,
+                                left: component.left,
+                                width: component.width,
+                                height: component.height
+                            };
+                            let fixtureSummary = this.getFixtureSummary(component.componentConfig.fixtureId,fixtureSummaries);
+                            let tableHtml = <FixtureSummariesTable key={component.id} style={tableStyle} fixtureSummary={fixtureSummary}
+                                                                   onClick={this.handleViewFixtureMessage.bind(this)}/>;
+                            tableOptions.push(tableHtml);
+                        }else if(component.componentType == 'PartPicture'){
+                            let imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
+                            let imgStyle = {
+                                position: 'absolute',
+                                left: component.left,
+                                top: component.top,
+                                width: component.width,
+                                height: component.height
+                            };
+                            imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
+                        }else if(component.componentType == 'Line'){
+                            let lineStyle = {
+                                position: 'absolute',
+                                top: component.top,
+                                left: component.left,
+                                width: component.width,
+                                height: component.height
+                            };
+                            let lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}/>;
+                            lineOptions.push(lineHtml);
+                        }
+                    });
+                    chartHtml = <div>
+                        {tableOptions}
+                        {imgHtml}
+                        {lineOptions}
+                    </div>;
+                }
             }
         }
+
         return(
             <div>
                 <div className='v-fixture-chart-left-nav'>
-                    {leftNavHtml}
+                    <div className="v-station-chart-add-btn">
+                        <Button onClick={this.handleNewAddStationsChartClick.bind(this)}>{lang.newAdd}</Button>
+                    </div>
+                    <div className="v-station-chart-search-input">
+                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
+                               onChange={this.handleSearchChanged.bind(this)}/>
+                    </div>
+                    <div className="v-station-chart-report-list">
+                        {leftNavHtml}
+                    </div>
                 </div>
                 <div className='v-fixture-chart-content'>
                     {chartHtml}
@@ -108,6 +143,18 @@ class StationFixturesReportPage extends Component {
         if(stationId != this.props.params.stationId){
             this.getFixtureReportList(stationId);
         }
+    }
+
+    handleNewAddStationsChartClick(){
+        this.setState({
+            addStationReport: true
+        });
+    }
+
+    handleSearchChanged(e){
+        this.setState({
+            searchValue: e.target.value
+        });
     }
 
     handleViewFixtureMessage(fixtureId){
@@ -146,6 +193,9 @@ class StationFixturesReportPage extends Component {
 
     handleSelectReportId(e){
         this.handleReportIdChange(e.key);
+        this.setState({
+            addStationReport: false
+        });
     }
 
     handleReportIdChange(reportId){

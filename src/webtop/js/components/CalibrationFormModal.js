@@ -27,23 +27,25 @@ class CalibrationFormModal extends Component {
         };
         return (
             <Modal title={modalTitle} visible={visible} onOk={this.handleSubmitFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
-                <Form form={this.props.form} horizontal>
-                    <Form.Item {...formItemLayout} label={lang.operatorName}>
-                        <Input {...getFieldProps('operatorName', { initialValue: operatorName })}></Input>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.calibratedX}>
-                        <InputNumber {...getFieldProps('calibratedX', { initialValue: calibratedX })}></InputNumber>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.calibratedY}>
-                        <InputNumber {...getFieldProps('calibratedY', { initialValue: calibratedY })}></InputNumber>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.calibratedZ}>
-                        <InputNumber {...getFieldProps('calibratedZ', { initialValue: calibratedZ })}></InputNumber>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.calibrationTime}>
-                        <DatePicker showTime {...getFieldProps('operatedAt', { initialValue: operatedAt })} format="yyyy-MM-dd HH:mm:ss"/>
-                    </Form.Item>
-                </Form>
+                <div className="v-modal-body-padding">
+                    <Form form={this.props.form} horizontal>
+                        <Form.Item {...formItemLayout} label={lang.operatorName}>
+                            <Input {...getFieldProps('operatorName', { initialValue: operatorName })}></Input>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.calibratedX}>
+                            <InputNumber {...getFieldProps('calibratedX', { initialValue: calibratedX })}></InputNumber>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.calibratedY}>
+                            <InputNumber {...getFieldProps('calibratedY', { initialValue: calibratedY })}></InputNumber>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.calibratedZ}>
+                            <InputNumber {...getFieldProps('calibratedZ', { initialValue: calibratedZ })}></InputNumber>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.calibrationTime}>
+                            <DatePicker showTime {...getFieldProps('operatedAt', { initialValue: operatedAt })} format="yyyy-MM-dd HH:mm:ss"/>
+                        </Form.Item>
+                    </Form>
+                </div>
             </Modal>
         )
     }

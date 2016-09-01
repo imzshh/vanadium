@@ -21,6 +21,7 @@ export default {
     addRelated: '添加关联',
     addRelatedPart: '添加关联零件',
     addRelatedPoint: '添加关联测点',
+    addStation: '添加工装',
     addSuccessfully:'添加成功',
     addUsers: '添加用户',
     adjustmentRecord: '调整记录',

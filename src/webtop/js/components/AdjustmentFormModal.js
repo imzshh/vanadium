@@ -33,38 +33,40 @@ class AdjustmentFormModal extends Component {
         };
         return (
             <Modal title={modalTitle} visible={visible} onOk={this.handleSubmitFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
-                <Form form={this.props.form} horizontal>
-                    <Form.Item {...formItemLayout} label={lang.operatorName}>
-                        <Input {...getFieldProps('operatorName', { initialValue: operatorName })}></Input>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.shimAdjustedX}>
-                        <InputNumber {...getFieldProps('shimAdjustedX', { initialValue: shimAdjustedX })}></InputNumber>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.shimAdjustedY}>
-                        <InputNumber {...getFieldProps('shimAdjustedY', { initialValue: shimAdjustedY })}></InputNumber>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.shimAdjustedZ}>
-                        <InputNumber {...getFieldProps('shimAdjustedZ', { initialValue: shimAdjustedZ })}></InputNumber>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.shimTotalX}>
-                        <InputNumber {...getFieldProps('shimTotalX', { initialValue: shimTotalX })}></InputNumber>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.shimTotalY}>
-                        <InputNumber {...getFieldProps('shimTotalY', { initialValue: shimTotalY })}></InputNumber>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.shimTotalZ}>
-                        <InputNumber {...getFieldProps('shimTotalZ', { initialValue: shimTotalZ })}></InputNumber>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.adjustmentReason}>
-                        <Input type='textarea' {...getFieldProps('reason', { initialValue: reason })}></Input>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.code}>
-                        <Input {...getFieldProps('nextCycleCode', { initialValue: nextCycleCode })}></Input>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.calibrationTime}>
-                        <DatePicker showTime {...getFieldProps('operatedAt', { initialValue: operatedAt })} format="yyyy-MM-dd HH:mm:ss"/>
-                    </Form.Item>
-                </Form>
+                <div className="v-modal-body-padding">
+                    <Form form={this.props.form} horizontal>
+                        <Form.Item {...formItemLayout} label={lang.operatorName}>
+                            <Input {...getFieldProps('operatorName', { initialValue: operatorName })}></Input>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.shimAdjustedX}>
+                            <InputNumber {...getFieldProps('shimAdjustedX', { initialValue: shimAdjustedX })}></InputNumber>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.shimAdjustedY}>
+                            <InputNumber {...getFieldProps('shimAdjustedY', { initialValue: shimAdjustedY })}></InputNumber>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.shimAdjustedZ}>
+                            <InputNumber {...getFieldProps('shimAdjustedZ', { initialValue: shimAdjustedZ })}></InputNumber>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.shimTotalX}>
+                            <InputNumber {...getFieldProps('shimTotalX', { initialValue: shimTotalX })}></InputNumber>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.shimTotalY}>
+                            <InputNumber {...getFieldProps('shimTotalY', { initialValue: shimTotalY })}></InputNumber>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.shimTotalZ}>
+                            <InputNumber {...getFieldProps('shimTotalZ', { initialValue: shimTotalZ })}></InputNumber>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.adjustmentReason}>
+                            <Input type='textarea' {...getFieldProps('reason', { initialValue: reason })}></Input>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.code}>
+                            <Input {...getFieldProps('nextCycleCode', { initialValue: nextCycleCode })}></Input>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.calibrationTime}>
+                            <DatePicker showTime {...getFieldProps('operatedAt', { initialValue: operatedAt })} format="yyyy-MM-dd HH:mm:ss"/>
+                        </Form.Item>
+                    </Form>
+                </div>
             </Modal>
         )
     }
