@@ -60,7 +60,17 @@ class AddFixtureBox extends Component {
     }
 
     componentWillMount(){
-        const {data} = this.props;
+        this.initFixtureComponent(this.props);
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.data != this.props.data){
+            this.initFixtureComponent(nextProps);
+        }
+    }
+
+    initFixtureComponent(nowProps){
+        const {data} = nowProps;
         if(data){
             this.setState({
                 fixtureStyle: {
@@ -120,14 +130,6 @@ class AddFixtureBox extends Component {
         const {initStyle,fixtureStyle,stationCode,fixtureCode} = this.state;
         const moveToY = e.pageY - initStyle.y + 8 > 0 ? e.pageY - initStyle.y + 8 : fixtureStyle.top;
         const moveToX = e.pageX - initStyle.x > 0 ? e.pageX - initStyle.x : fixtureStyle.left;
-        this.setState({
-            fixtureStyle: {
-                top: moveToY,
-                left: moveToX,
-                width: fixtureStyle.width,
-                height: fixtureStyle.height
-            }
-        });
         const {onChange,index} = this.props;
         if(onChange){
             let layoutObj = {

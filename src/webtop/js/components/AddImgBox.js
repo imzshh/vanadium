@@ -90,11 +90,6 @@ class AddImgBox extends Component {
         this.initAddImgComponent(this.props);
     }
 
-    componentDidMount(){
-        const {imgData} = this.state;
-        this.upLoadImg(this.props,this.state,imgData);
-    }
-
     componentWillReceiveProps(nextProps){
         if(nextProps.editCoordinate != this.props.editCoordinate && this.isEditImgDivFlag){
             this.trimEditImgLiCoordinate(nextProps);
@@ -105,11 +100,11 @@ class AddImgBox extends Component {
     }
 
     initAddImgComponent(nowProps){
-        const {data} = nowProps;
+        const {data,init} = nowProps;
         if(data){
             const imgStyle = {
-                left: data.left,
-                top: data.top,
+                left: data.left + init.x,
+                top: data.top + init.y,
                 width: data.width,
                 height: data.height
             };
@@ -121,12 +116,12 @@ class AddImgBox extends Component {
     }
 
     upLoadImg(nowProps,nowState,imgData){
-        const {onChange,index} = nowProps;
+        const {onChange,index,init} = nowProps;
         if(onChange){
             const {imgStyle} = nowState;
             const newData = {
-                left: imgStyle.left,
-                top: imgStyle.top,
+                left: imgStyle.left - init.x,
+                top: imgStyle.top - init.y,
                 width: imgStyle.width,
                 height: imgStyle.height,
                 imageData: imgData
@@ -168,21 +163,22 @@ class AddImgBox extends Component {
         this.setState({
             isShowImgMovePoint: !isShowImgMovePoint
         });
-        if(this.props.onClick){
-            this.props.onClick(!isShowImgMovePoint);
+        const {onEditImg,index} = this.props;
+        if(onEditImg){
+            onEditImg(index,false);
         }
     }
 
-    handleEditImgByMouseDown(index,e){
+    handleEditImgByMouseDown(pointIndex,e){
         e = e || window.event;
         e.stopPropagation();
         this.isEditImgDivFlag = true;
-        const {onEditImg} = this.props;
+        const {onEditImg,index} = this.props;
         if(onEditImg){
-            onEditImg();
+            onEditImg(index,true);
         }
         this.setState({
-            movePointIndex: index
+            movePointIndex: pointIndex
         });
     }
 
@@ -203,22 +199,24 @@ class AddImgBox extends Component {
 
     handleImgDragEnd(e){
         e = e || window.event;
+        const {init,onChange,index} = this.props;
         const {initImgStyle,imgStyle,imgData} = this.state;
-        const moveToY = e.pageY - initImgStyle.y + 8 > 0 ? e.pageY - initImgStyle.y + 8 : imgStyle.top;
-        const moveToX = e.pageX - initImgStyle.x > 0 ? e.pageX - initImgStyle.x : imgStyle.left;
-        this.setState({
-            imgStyle: {
-                top: moveToY,
-                left: moveToX,
+        const moveToY = e.pageY - initImgStyle.y + 8 > init.y ? e.pageY - initImgStyle.y + 8 : imgStyle.top;
+        const moveToX = e.pageX - initImgStyle.x > init.x ? e.pageX - initImgStyle.x : imgStyle.left;
+        if(onChange){
+            const newData = {
+                left: moveToX - init.x,
+                top: moveToY - init.y,
                 width: imgStyle.width,
-                height: imgStyle.height
-            }
-        });
-        this.upLoadImg(this.props,this.state,imgData);
+                height: imgStyle.height,
+                imageData: imgData
+            };
+            onChange(newData,index);
+        }
     }
 
     trimEditImgLiCoordinate(nowProps){
-        const {editCoordinate,onChange,index} = nowProps;
+        const {editCoordinate,onChange,index,init} = nowProps;
         const {movePointIndex,imgStyle,imgData} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -283,13 +281,10 @@ class AddImgBox extends Component {
             }
         }
         if(movePointStyle){
-            this.setState({
-                imgStyle: movePointStyle
-            });
             if(onChange){
                 const newStyle = {
-                    top: movePointStyle.top,
-                    left: movePointStyle.left,
+                    top: movePointStyle.top - init.y,
+                    left: movePointStyle.left - init.x,
                     width: movePointStyle.width,
                     height: movePointStyle.height,
                     imageData: imgData
@@ -300,8 +295,9 @@ class AddImgBox extends Component {
     }
 
     trimDragDivStyle(style){
-        const topValue = style.top;
-        const leftValue = style.left;
+        const {init} = this.props;
+        const topValue = style.top - init.y;
+        const leftValue = style.left - init.x;
         const widthValue = style.width;
         const heightValue = style.height;
         return {

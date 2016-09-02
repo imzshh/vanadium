@@ -6,8 +6,9 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Button,Icon,Input,message} from 'antd';
 
 import AddImgBox from '../components/AddImgBox';
-import NewAddNoteBox from '../components/NewAddNoteBox';
-import AddFixtureBox from './AddFixtureBox';
+import AddNoteBox from '../components/AddNoteBox';
+import AddLineBox from '../components/AddLineBox';
+import AddFixtureBox from '../components/AddFixtureBox';
 import SettingFixtureNameModal from '../components/SettingFixtureNameModal';
 
 class NewAddStationChartBox extends Component {
@@ -17,32 +18,64 @@ class NewAddStationChartBox extends Component {
         this.state = {
             settingFixtureModalVisible: false,
             reportName: '',
-            editLineFlag: false,
+            editLine: false,
             fixtureList: [],
             imgList: [],
-            lineCoordinate: [],
-            imgEditCoordinate: null
+            imgIndex: null,
+            noteList: [],
+            noteIndex: null,
+            lineList: [],
+            lineIndex: null,
+            lineEditDivIndex: null,
+            imgEditCoordinate: null,
+            noteEditCoordinate: null,
+            lineEditCoordinate: null
         };
     }
 
     render(){
         const {lang,stationId} = this.props;
-        const {reportName,editLineFlag,settingFixtureModalVisible,imgList,imgIndex,imgEditCoordinate,fixtureList} = this.state;
-        let addImgHtml = [],addNoteHtml = '',addFixtureHtml = [],lineEditDragHtml = '',addLineHtml = '';
+        const {reportName,editLine,settingFixtureModalVisible,imgList,imgIndex,imgEditCoordinate,fixtureList,noteList,noteIndex,noteEditCoordinate,
+                lineList,lineIndex,lineEditCoordinate} = this.state;
+        let addImgHtml = [],addNoteHtml = [],addFixtureHtml = [],lineEditDragHtml = '',addLineHtml = [];
         if(imgList && imgList.length){
             imgList.forEach((img,index) => {
                 let imgCoordinate = null;
                 if(imgIndex == index){
                     imgCoordinate = imgEditCoordinate;
                 }
-                const imgHtml = <AddImgBox data={img} key={index} index={index} isDrag={!editLineFlag} editCoordinate={imgCoordinate}/>;
+                const imgHtml = <AddImgBox data={img} key={index} index={index} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={imgCoordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
+                                        onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
                 addImgHtml.push(imgHtml);
             });
         }
         if(fixtureList && fixtureList.length){
             fixtureList.forEach((fixture,index) => {
-                const fixtureHtml = <AddFixtureBox stationId={stationId} data={fixture} key={index} index={index} isDrag={!editLineFlag}/>;
+                const fixtureHtml = <AddFixtureBox stationId={stationId} data={fixture} key={index} index={index} isDrag={!editLine}
+                                                   onChange={this.handleGetEditedFixtureStyleData.bind(this)} onDelete={this.handleDeleteCurrentFixtureComponent.bind(this)}/>;
                 addFixtureHtml.push(fixtureHtml);
+            });
+        }
+        if(noteList && noteList.length){
+            noteList.forEach((note,index) => {
+                let noteCoordinate = null;
+                if(noteIndex == index){
+                    noteCoordinate = noteEditCoordinate;
+                }
+                const noteHtml = <AddNoteBox data={note} key={index} index={index} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={noteCoordinate} onChange={this.handleGetEditedNoteStyleData.bind(this)}
+                                           onEditNote={this.handleEditCurrentNoteStyle.bind(this)} onDelete={this.handleDeleteCurrentNoteComponent.bind(this)}/>;
+                addNoteHtml.push(noteHtml);
+            });
+        }
+        if(lineList && lineList.length){
+            lineList.forEach((line,index) => {
+                let lineCoordinate = null;
+                if(lineIndex == index){
+                    lineCoordinate = lineEditCoordinate;
+                }
+                const lineHtml = <AddLineBox data={line} key={index} index={index} editCoordinate={lineCoordinate} onDelete={this.handleDeleteCurrentLineComponent.bind(this)}
+                                           onEditLine={this.handleEditCurrentLineStyle.bind(this)} onChange={this.handleGetEditLineStyleData.bind(this)}/>;
+                addLineHtml.push(lineHtml);
             });
         }
         const fileStyle = {
@@ -94,7 +127,6 @@ class NewAddStationChartBox extends Component {
                     {addImgHtml}
                     {addNoteHtml}
                     {addFixtureHtml}
-                    {lineEditDragHtml}
                     {addLineHtml}
                 </div>
             </div>
@@ -104,6 +136,26 @@ class NewAddStationChartBox extends Component {
     handleAddFixtureClick(){
         this.setState({
             settingFixtureModalVisible: true
+        });
+    }
+
+    handleGetEditedFixtureStyleData(style,index){
+        if(index || index === 0){
+            const {fixtureList} = this.state;
+            const newList = [].concat(fixtureList);
+            newList[index] = style;
+            this.setState({
+                fixtureList: newList
+            });
+        }
+    }
+
+    handleDeleteCurrentFixtureComponent(index){
+        const {fixtureList} = this.state;
+        let newList = [].concat(fixtureList);
+        newList.splice(index,1);
+        this.setState({
+            fixtureList: newList
         });
     }
 
@@ -120,6 +172,34 @@ class NewAddStationChartBox extends Component {
                 };
             })(f);
             reader.readAsDataURL(f);
+        }
+    }
+
+    handleEditCurrentImgStyle(index,isEdit){
+        this.editImgFlag = isEdit;
+        this.setState({
+            imgIndex: index
+        });
+    }
+
+    handleDeleteCurrentImgComponent(index){
+        const {imgList} = this.state;
+        let newList = [].concat(imgList);
+        newList.splice(index,1);
+        this.setState({
+            imgIndex: undefined,
+            imgList: newList
+        });
+    }
+
+    handleGetEditedImgStyleData(style,index){
+        if(index || index === 0){
+            const {imgList} = this.state;
+            const newList = [].concat(imgList);
+            newList[index] = style;
+            this.setState({
+                imgList: newList
+            });
         }
     }
 
@@ -140,11 +220,88 @@ class NewAddStationChartBox extends Component {
     }
 
     handleAddLineClick(){
+        this.setState({
+            editLine: true
+        });
+    }
 
+    handleDeleteCurrentLineComponent(index){
+        const {lineList} = this.state;
+        let newList = [].concat(lineList);
+        newList.splice(index,1);
+        this.setState({
+            lineIndex: undefined,
+            lineList: newList
+        });
+    }
+
+    handleGetEditLineStyleData(style,index){
+        if(index || index === 0){
+            const {lineList} = this.state;
+            const newList = [].concat(lineList);
+            newList[index] = style;
+            this.setState({
+                lineList: newList
+            });
+        }
+    }
+
+    handleEditCurrentLineStyle(index,isEdit,movePointIndex){
+        this.editLineFlag = isEdit;
+        this.setState({
+            lineIndex: index,
+            lineEditDivIndex: movePointIndex
+        });
     }
 
     handleAddNoteClick(){
+        const {noteList} = this.state;
+        const list = [].concat(noteList);
+        const newData = {
+            left: 0,
+            top: 0,
+            width: 180,
+            height: 200,
+            text: '',
+            fontSize: 0,
+            fontStyle: 0,
+            r: 0,
+            g: 0,
+            b: 0,
+            a: 1
+        };
+        list.push(newData);
+        this.setState({
+            noteList: list
+        });
+    }
 
+    handleEditCurrentNoteStyle(index,isEdit){
+        this.editNoteFlag = isEdit;
+        this.setState({
+            noteIndex: index
+        });
+    }
+
+    handleDeleteCurrentNoteComponent(index){
+        const {noteList} = this.state;
+        let newList = [].concat(noteList);
+        newList.splice(index,1);
+        this.setState({
+            noteIndex: undefined,
+            noteList: newList
+        });
+    }
+
+    handleGetEditedNoteStyleData(style,index){
+        if(index || index === 0){
+            const {noteList} = this.state;
+            const newList = [].concat(noteList);
+            newList[index] = style;
+            this.setState({
+                noteList: newList
+            });
+        }
     }
 
     handleSaveStationChartSettingClick(){
@@ -190,40 +347,43 @@ class NewAddStationChartBox extends Component {
 
     handleSvgMouseDownClick(e){
         e = e || window.event;
-        const {addLineCount,lineCoordinate} = this.state;
-        let newLineCoordinate = [].concat(lineCoordinate);
-        if(addLineCount) {
+        const {editLine,lineList} = this.state;
+        let newLineCoordinate = [].concat(lineList);
+        if(editLine) {
             this.drawLineFlag = true;
-            let lineFrom = {
-                beginX: e.pageX - 220,
-                beginY: e.pageY - 165
+            const lineFrom = {
+                beginX: e.pageX - 200,
+                beginY: e.pageY - 153
             };
             newLineCoordinate.push(lineFrom);
             this.setState({
-                lineCoordinate: newLineCoordinate,
+                lineList: newLineCoordinate,
                 lineZIndex: 1
             });
         }
     }
 
     editDrawLine(point){
-        const {lineCoordinate,lineIndex,lineEditDivIndex} = this.state;
-        let lineList = [].concat(lineCoordinate);
-        if(lineList && lineList.length){
-            lineList.forEach((item,index) => {
-                if(lineIndex == index){
-                    if(lineEditDivIndex == 1){
-                        item.beginX = point.left;
-                        item.beginY = point.top;
-                    }else if(lineEditDivIndex == 2){
-                        item.endX = point.left;
-                        item.endY = point.top;
-                    }
-                }
-            });
+        const {lineList,lineIndex,lineEditDivIndex} = this.state;
+        let list = [].concat(lineList);
+        if(list && list.length){
+            let lineObj = {
+                beginX: list[lineIndex].beginX,
+                beginY: list[lineIndex].beginY,
+                endX: list[lineIndex].endX,
+                endY: list[lineIndex].endY
+            };
+            if(lineEditDivIndex == 1){
+                lineObj.beginX = point.left;
+                lineObj.beginY = point.top;
+            }else if(lineEditDivIndex == 2){
+                lineObj.endX = point.left;
+                lineObj.endY = point.top;
+            }
+            list[lineIndex] = lineObj;
         }
         this.setState({
-            lineCoordinate: lineList
+            lineList: list
         });
     }
 
@@ -247,19 +407,24 @@ class NewAddStationChartBox extends Component {
         }
         if(this.editLineFlag){
             let linePoint ={
-                top: e.pageY - 165,
-                left: e.pageX - 220
+                top: e.pageY - 153,
+                left: e.pageX - 200
             };
             this.editDrawLine(linePoint);
         }
         if(this.drawLineFlag){
-            const {lineCoordinate} = this.state;
-            let newLineCoordinate = [].concat(lineCoordinate);
+            const {lineList} = this.state;
+            let newLineCoordinate = [].concat(lineList);
             let len = newLineCoordinate.length;
-            newLineCoordinate[len-1].endX = e.pageX - 220;
-            newLineCoordinate[len-1].endY = e.pageY - 165;
+            const lineObj = {
+                beginX: newLineCoordinate[len-1].beginX,
+                beginY: newLineCoordinate[len-1].beginY,
+                endX: e.pageX - 200,
+                endY: e.pageY - 153
+            };
+            newLineCoordinate[len-1] = lineObj;
             this.setState({
-                lineCoordinate: newLineCoordinate
+                lineList: newLineCoordinate
             });
         }
     }
@@ -270,7 +435,8 @@ class NewAddStationChartBox extends Component {
         this.editNoteFlag = false;
         this.editLineFlag = false;
         this.setState({
-            addLineCount: false,
+            editLine: false,
+            lineEditDivIndex: null,
             lineZIndex: 1
         });
     }
