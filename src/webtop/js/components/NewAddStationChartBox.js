@@ -37,7 +37,7 @@ class NewAddStationChartBox extends Component {
         const {lang,stationId} = this.props;
         const {reportName,editLine,settingFixtureModalVisible,imgList,imgIndex,imgEditCoordinate,fixtureList,noteList,noteIndex,noteEditCoordinate,
                 lineList,lineIndex,lineEditCoordinate} = this.state;
-        let addImgHtml = [],addNoteHtml = [],addFixtureHtml = [],lineEditDragHtml = '',addLineHtml = [];
+        let addImgHtml = [],addNoteHtml = [],addFixtureHtml = [],addLineHtml = [];
         if(imgList && imgList.length){
             imgList.forEach((img,index) => {
                 let imgCoordinate = null;
@@ -131,6 +131,85 @@ class NewAddStationChartBox extends Component {
                 </div>
             </div>
         )
+    }
+
+    componentWillMount(){
+        this.initEditStationChartBox(this.props);
+    }
+
+    componentWillReceiveProps(nextProps){
+        let isUpdate = nextProps.data != this.props.data && nextProps.data;
+        if(isUpdate){
+            this.initEditStationChartBox(nextProps);
+        }
+    }
+
+    initEditStationChartBox(nowProps){
+        const {data} = nowProps;
+        let lineList = [], imgList= [], noteList = [], fixtureList =[];
+        if(data){
+            let components = data.detail.components;
+            components.forEach(item => {
+                if(item.componentType == 'FixtureStatusInfo'){
+                    let fixtureObj = item.componentConfig;
+                    let styleObj = {
+                        left: item.left,
+                        top: item.top,
+                        width: item.width,
+                        height: item.height,
+                        fixtureCode: fixtureObj.fixtureCode,
+                        fixtureId: fixtureObj.fixtureId,
+                        stationId: fixtureObj.stationId
+                    };
+                    fixtureList.push(styleObj);
+                }else if(item.componentType == 'PartPicture'){
+                    const imgStyle = {
+                        imageData: item.componentConfig.imageData,
+                        left: item.left,
+                        top: item.top,
+                        width: item.width,
+                        height: item.height
+                    };
+                    imgList.push(imgStyle);
+                }else if(item.componentType == 'Line'){
+                    let lineData = item.componentConfig;
+                    const lineStyle = {
+                        beginX: lineData.beginX,
+                        beginY: lineData.beginY,
+                        endX: lineData.endX,
+                        endY: lineData.endY
+                    };
+                    lineList.push(lineStyle);
+                }else if(item.componentType == 'Note'){
+                    const config = item.componentConfig;
+                    const noteStyle = {
+                        text: config.text,
+                        fontSize: config.fontSize || 0,
+                        fontStyle: config.fontStyle || 0,
+                        left: item.left,
+                        top: item.top,
+                        width: item.width,
+                        height: item.height,
+                        r: config.r,
+                        g: config.g,
+                        b: config.b,
+                        a: config.a
+                    };
+                    if(config.fontName){
+                        noteStyle.fontName = config.fontName;
+                    }
+                    noteList.push(noteStyle);
+                }
+            });
+            this.setState({
+                reportName: data.name,
+                lineZIndex: 1,
+                noteList: noteList,
+                imgList: imgList,
+                fixtureList: fixtureList,
+                lineList: lineList
+            });
+        }
     }
 
     handleAddFixtureClick(){
@@ -305,7 +384,114 @@ class NewAddStationChartBox extends Component {
     }
 
     handleSaveStationChartSettingClick(){
+        const {stationId,onChange,lang} = this.props;
+        const {reportName} = this.state;
+        if(stationId){
+            let components = this.trimWillSaveStationChartData();
+            let options = {
+                category: "StationFixturesReport",
+                detail: {components},
+                name: reportName,
+                targetId: stationId,
+                targetType: "station"
+            };
+        }
+    }
 
+    trimWillSaveStationChartData(){
+        const {lineList,imgList,noteList,fixtureList} = this.state;
+        let lineLength = lineList.length,imgLength = imgList.length,noteLength = noteList.length,fixtureLength = fixtureList.length,components = [];
+        if(imgList && imgLength){
+            imgList.forEach((img,imgIndex) => {
+                let imgObj = {
+                    componentConfig: {
+                        imageData: img.imageData
+                    },
+                    componentType: "PartPicture",
+                    id: imgIndex,
+                    left: img.left,
+                    top: img.top,
+                    height: img.height,
+                    width: img.width,
+                    zIndex:0
+                };
+                components.push(imgObj);
+            });
+        }
+        if(fixtureList && fixtureLength){
+            fixtureList.forEach((fixture,fixtureIndex) => {
+                let chartObj = {
+                    componentConfig: {
+                        fixtureCode: '',
+                        fixtureId: '',
+                        stationId: ''
+                    },
+                    componentType: "FixtureStatusInfo",
+                    id: imgLength + fixtureIndex,
+                    left: fixture.left,
+                    top: fixture.top,
+                    height: fixture.height,
+                    width: fixture.width,
+                    zIndex:0
+                };
+                components.push(chartObj);
+            });
+        }
+        if(lineList && lineLength){
+            lineList.forEach((line,lineIndex) => {
+                const lineLeft = line.endX > line.beginX ? line.beginX - 10 : line.endX - 10;
+                const lineTop = line.endY > line.beginY ? line.beginY - 10 : line.endY - 10;
+                const lineWidth = Math.abs(line.endX - line.beginX) + 20;
+                const lineHeight = Math.abs(line.endY - line.beginY) + 20;
+                let lineObj = {
+                    componentConfig: {
+                        beginX: line.beginX,
+                        beginY: line.beginY,
+                        endX: line.endX,
+                        endY: line.endY,
+                        a: 1,
+                        b: 0,
+                        g: 0,
+                        r: 0,
+                        width: 2,
+                        dashStyle: 0
+                    },
+                    componentType: "Line",
+                    id: imgLength + fixtureLength + lineIndex,
+                    left: lineLeft,
+                    top: lineTop,
+                    height: lineHeight,
+                    width: lineWidth,
+                    zIndex:0
+                };
+                components.push(lineObj);
+            });
+        }
+        if(noteList && noteLength){
+            noteList.forEach((note,noteIndex) => {
+                let noteObj = {
+                    componentConfig: {
+                        a: note.a || 1,
+                        b: note.b || 0,
+                        fontFamily: note.fontFamily || 'normal',
+                        fontSize: note.fontSize || 0,
+                        fontStyle: note.fontStyle || 0,
+                        g: note.g || 0,
+                        r: note.r || 0,
+                        text:note.text
+                    },
+                    componentType: "Note",
+                    id: imgLength + fixtureLength + lineLength + noteIndex,
+                    left: note.left,
+                    top: note.top,
+                    height: note.height,
+                    width: note.width,
+                    zIndex:0
+                };
+                components.push(noteObj);
+            });
+        }
+        return components;
     }
 
     handleReportNameChange(e){

@@ -18,6 +18,7 @@ class StationFixturesReportPage extends Component {
             reportList: null,
             reportData: null,
             addStationReport: false,
+            editStationReport: false,
             fixtureSummaries: null,
             searchValue: null
         };
@@ -25,7 +26,7 @@ class StationFixturesReportPage extends Component {
 
     render(){
         const {lang} = this.props;
-        const {reportList,reportData,fixtureSummaries,searchValue,addStationReport} = this.state;
+        const {reportList,reportData,fixtureSummaries,searchValue,addStationReport,editStationReport} = this.state;
         const {stationReportId,stationId} = this.props.params;
         let showList = [],reportObj = null;
         if(reportList){
@@ -49,16 +50,20 @@ class StationFixturesReportPage extends Component {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
         let lineOptions = [],tableOptions = [],imgHtml = '';
-        let leftNavHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
+        let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt';
+        console.log(456,reportList);
         if(reportList && reportList.length != 0){
-            leftNavHtml = <Menu selectedKeys={[stationReportId + '']} onClick={this.handleSelectReportId.bind(this)}>
-                {loopMenu(showList)}
-            </Menu>
+            leftNavStyle = '';
+            leftNavNoData = 'v-hide-div';
         }
         let chartHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
         if(addStationReport){
-            chartHtml = <NewAddStationChartBox stationId={stationId}/>;
-        }else{
+            chartHtml = <NewAddStationChartBox key={1} stationId={stationId}/>;
+        }else if(editStationReport){
+            if(reportData){
+                chartHtml = <NewAddStationChartBox key={2} stationId={stationId} data={reportData} />;
+            }
+        }else if(!addStationReport && !editStationReport){
             if(reportData && fixtureSummaries){
                 let components = reportData.detail.components;
                 if(components){
@@ -111,13 +116,19 @@ class StationFixturesReportPage extends Component {
                 <div className='v-fixture-chart-left-nav'>
                     <div className="v-station-chart-add-btn">
                         <Button onClick={this.handleNewAddStationsChartClick.bind(this)}>{lang.newAdd}</Button>
+                        <Button onClick={this.handleEditStationsChartClick.bind(this)}>{lang.edit}</Button>
                     </div>
                     <div className="v-station-chart-search-input">
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
                                onChange={this.handleSearchChanged.bind(this)}/>
                     </div>
                     <div className="v-station-chart-report-list">
-                        {leftNavHtml}
+                        <div className={leftNavNoData}>{lang.noData}</div>
+                        <div className={leftNavStyle}>
+                            <Menu selectedKeys={[stationReportId + '']} onClick={this.handleSelectReportId.bind(this)}>
+                                {loopMenu(showList)}
+                            </Menu>
+                        </div>
                     </div>
                 </div>
                 <div className='v-fixture-chart-content'>
@@ -147,7 +158,15 @@ class StationFixturesReportPage extends Component {
 
     handleNewAddStationsChartClick(){
         this.setState({
-            addStationReport: true
+            addStationReport: true,
+            editStationReport: false
+        });
+    }
+
+    handleEditStationsChartClick(){
+        this.setState({
+            addStationReport: false,
+            editStationReport: true
         });
     }
 
@@ -194,7 +213,8 @@ class StationFixturesReportPage extends Component {
     handleSelectReportId(e){
         this.handleReportIdChange(e.key);
         this.setState({
-            addStationReport: false
+            addStationReport: false,
+            editStationReport: false
         });
     }
 
