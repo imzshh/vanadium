@@ -72,5 +72,20 @@ export function deleteMonitoring(featureId) {
     return apiUtility.del(requestOptions);
 }
 
+export function importDimensions(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/dimensions/import`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+
 
 

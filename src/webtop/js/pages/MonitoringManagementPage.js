@@ -67,7 +67,7 @@ class MonitoringManagementPage extends Component {
                     <div className='v-points-query-input'>
                         <Input type="text" placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)}/>
                     </div>
-                    <LeadDimensionsMessageModal visible={leadDimensionsModalVisible} onShowModal={this.handleShowOrHideLeadDimensionsModal.bind(this)}/>
+                    <LeadDimensionsMessageModal partId={partId} visible={leadDimensionsModalVisible} onShowModal={this.handleShowOrHideLeadDimensionsModal.bind(this)}/>
                     <FunctionSizeModal partId={pId} functionSizeVisible={functionSizeVisible} feature={feature} onDisplay={this.handleDisplayFeatureModal.bind(this)}/>
                     <RegionManagementModal partId={pId} regionVisible={regionVisible} dimensions={dimensions} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
                     <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
