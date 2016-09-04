@@ -76,6 +76,12 @@ app.use('/exportReport', function (req, res) {
 app.use('/upload', function (req, res) {
     proxy.web(req, res, {target: config.apiEndPoint + '/upload'});
 });
+app.use('/export', function (req, res) {
+    proxy.web(req, res, {target: config.apiEndPoint + '/export'});
+});
+app.use('/import', function (req, res) {
+    proxy.web(req, res, {target: config.apiEndPoint + '/import'});
+});
 
 app.get('/app/index.js', function (req, res) {
     res.sendFile(path.join(__dirname, '../src/webtop/index.js'));

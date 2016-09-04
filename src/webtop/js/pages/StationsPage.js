@@ -20,7 +20,10 @@ class StationsPage extends Component {
     }
 
     render(){
-        const {params,routes} = this.props;
+        const {params,routes,fixtures} = this.props;
+        if (!fixtures || !fixtures.count()) {
+            return null;
+        }
         const {shopId,stationId} = params;
         const {isShowFixturesTree} = this.state;
         let fixtureTreeHtml = '';

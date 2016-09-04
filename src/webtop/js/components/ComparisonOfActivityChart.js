@@ -20,10 +20,9 @@ class ComparisonOfActivityChart extends Component {
     componentWillUpdate(nextProps,nextState){
         let isUpdateChart = nextProps.data != this.props.data ||
             nextProps.chartType == this.props.chartType;
-        if(!isUpdateChart){
-            return;
+        if(isUpdateChart){
+            this.setChartOption(nextProps);
         }
-        this.setChartOption(nextProps);
     }
 
     setChartOption(nowProps){
@@ -33,10 +32,13 @@ class ComparisonOfActivityChart extends Component {
         });
         const {animation,data,chartType} = nowProps;
         let series = [],xAxis = [],isActivity = false,activityAddFlag = false;
-        if (data && data.length) {
+        if (data) {
             const {activity,metricSet} = data;
+            if(!metricSet){
+                return;
+            }
             const {dimensions,cycles,metrics} = metricSet;
-            if(!cycles.length || !metrics.length){
+            if(!dimensions.length || !cycles.length || !metrics.length){
                 return;
             }
             let metricsLength = metrics.length + 1;
@@ -186,6 +188,7 @@ class ComparisonOfActivityChart extends Component {
                     series.push(activityObj);
                 }
             });
+
         }
         const option = {
             animation: animation,

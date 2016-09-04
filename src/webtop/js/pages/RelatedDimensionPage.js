@@ -47,7 +47,7 @@ class RelatedDimensionPage extends Component {
         )
     }
 
-    componentDidMount(){
+    componentWillMount(){
         this.getRelatedData();
         const {groups, listGroupsRequest} = this.props;
         if (!groups.count()) {

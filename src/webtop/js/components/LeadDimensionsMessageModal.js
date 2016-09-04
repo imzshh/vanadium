@@ -1,0 +1,194 @@
+/**
+ * Created by benyue.liu on 2016/8/30.
+ */
+import React, {Component, PropTypes} from 'react';
+import ReactDOM from 'react-dom';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Button,message,Input,Modal,Table} from 'antd';
+
+import MonitoringManagementTable from '../components/MonitoringManagementTable';
+import {importDimensions} from '../apis/monitoringManagementApi';
+
+class LeadDimensionsMessage extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            dimensions: [],
+            dataSource: [],
+            fileName: ''
+        };
+    }
+
+    render(){
+        const {lang,visible,partId} = this.props;
+        const {fileName,dataSource} = this.state;
+        const actionUrl = `/Import/DimensionsPreview?modelId=${partId}&callback=parent.__callback`;
+        const columns = [{
+            title: lang.monitoringName,
+            dataIndex: 'name',
+            width: 120
+        },{
+            title: 'UT',
+            dataIndex: 'TrendUpper',
+            width: 80
+        },{
+            title: 'LT',
+            dataIndex: 'TrendLower',
+            width: 80
+        },{
+            title: 'US',
+            dataIndex: 'SpecUpper',
+            width: 80
+        },{
+            title: 'LS',
+            dataIndex: 'SpecLower',
+            width: 80
+        },{
+            title: 'UR',
+            dataIndex: 'RejectUpper',
+            width: 80
+        },{
+            title: 'LR',
+            dataIndex: 'RejectLower',
+            width: 80
+        },{
+            title: lang.cpUpperLimit,
+            dataIndex: 'CpUpper',
+            width: 80
+        },{
+            title: lang.cpLowerLimit,
+            dataIndex: 'CpLower',
+            width: 80
+        },{
+            title: lang.cpkUpperLimit,
+            dataIndex: 'CpkUpper',
+            width: 80
+        },{
+            title: lang.cpkLowerLimit,
+            dataIndex: 'CpkLower',
+            width: 80
+        },{
+            title: lang.sixUpperLimit,
+            dataIndex: 'SixSigmaUpper',
+            width: 80
+        },{
+            title: lang.sixLowerLimit,
+            dataIndex: 'SixSigmaLower',
+            width: 80
+        },{
+            title: lang.dimensionLevel,
+            dataIndex: 'Level',
+            width: 80
+        },{
+            title: lang.monitoringDescription,
+            dataIndex: 'description',
+            width: 200
+        }];
+        const pagination = {
+            total: dataSource.length,
+            pageSize: 50
+        };
+        return (
+            <Modal title={lang.leadMonitoringMessage} visible={visible} onOk={this.handleLeadDimensionsMessageOk.bind(this)}
+                    onCancel={this.handleLeadDimensionsMessageCancel.bind(this)}>
+                <div className="v-lead-dimension-modal">
+                    <ul className="v-select-lead-file">
+                        <li>1.{lang.chooseLeadFile}</li>
+                        <li>
+                            <form method="post" encType="multipart/form-data" target="dimensionsImportTarget"
+                                  onSubmit={this.handleSubmitDimensionsFile.bind(this)} action={actionUrl}>
+                                <input type="file" name='file' onChange={this.handleSeleteFileChange.bind(this)}/>
+                                <input type="submit"/>
+                                <input className="ant-input" disabled='true' placeholder={lang.selectFile} value={fileName}/>
+                                <Button className="v-upload-file-btn">{lang.uploadFile}</Button>
+                            </form>
+                            <iframe name="dimensionsImportTarget" style={{display: 'none'}}></iframe>
+                        </li>
+                    </ul>
+                    <div className="v-lead-dimension-title">2.{lang.leadMessagePreview}</div>
+                    <div className="v-lead-dimension-list">
+                        <Table bodyStyle={{height: 410}} size='middle' columns={columns} dataSource={dataSource} scroll={{x:200,y:200}} pagination={pagination}/>
+                    </div>
+                </div>
+            </Modal>
+        )
+    }
+
+    handleSubmitDimensionsFile(){
+        window.__callback = (data) => {
+            if(data){
+               this.trimDimensionsData(data.dimensions);
+            }
+        }
+    }
+
+    handleSeleteFileChange(e){
+        if(e){
+            this.setState({
+                fileName: e.target.files[0].name
+            });
+        }
+    }
+
+    trimDimensionsData(dimensions){
+        let dataSource = [];
+        if(dimensions){
+            dimensions.forEach((dimension,index) => {
+                let dimensionObj = {
+                    key: index,
+                    name: dimension.name,
+                    description: dimension.description
+                };
+                let tolerances = dimension.tolerances;
+                if(tolerances){
+                    tolerances.forEach(tolerance => {
+                        dimensionObj[tolerance.code] = tolerance.value;
+                    });
+                }
+                dataSource.push(dimensionObj);
+            });
+        }
+        this.setState({
+            dimensions: dimensions,
+            dataSource: dataSource
+        });
+    }
+
+    handleLeadDimensionsMessageOk(){
+        const {lang,partId} = this.props;
+        const {dimensions} = this.state;
+        if(dimensions && dimensions.length){
+            const options = {
+                dimensions: dimensions,
+                modelId: partId
+            };
+            importDimensions(options).then(({request,body}) => {
+                message.success(lang.importSuccessfully);
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
+        }
+    }
+
+    handleLeadDimensionsMessageCancel(){
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
+        }
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: LeadDimensionsMessage,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

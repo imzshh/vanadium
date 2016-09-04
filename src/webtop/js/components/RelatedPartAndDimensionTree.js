@@ -31,7 +31,6 @@ class RelatedPartAndDimensionTree extends Component {
                 loop(subGroups);
             });
         };
-
         loop(groups);
         if(!nodes.length){
             return null;
@@ -82,33 +81,41 @@ class RelatedPartAndDimensionTree extends Component {
                     option = <TreeNode key={key} title={item.get('code')}>{treeHtmlList}</TreeNode>;
                 }
             }else{
-                option = <TreeNode key={key} title={item.get('code')} ></TreeNode>;
-            }
-            if(showDimension && dimensions && type == 'part'){
-                let dimensionsTree = [];
-                dimensions.forEach(dimension => {
-                    if(dimension.modelId == item.get('id')){
-                        let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
-                        let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}></TreeNode>;
-                        dimensionsTree.push(dimensionNode);
+                if(showDimension && dimensions){
+                    let dimensionsTree = [];
+                    dimensions.forEach(dimension => {
+                        if(dimension.modelId == item.get('id')){
+                            let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
+                            let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}></TreeNode>;
+                            dimensionsTree.push(dimensionNode);
+                        }
+                    });
+                    if(dimensionsTree.length){
+                        option = <TreeNode key={key} title={item.get('code')}>{dimensionsTree}</TreeNode>;
+                    }else{
+                        option = null;
                     }
-                });
-                if(dimensionsTree.length){
-                    option = <TreeNode key={key} title={item.get('code')}>{dimensionsTree}</TreeNode>;
                 }else{
-                    option = null;
+                    option = <TreeNode key={key} title={item.get('code')} ></TreeNode>;
                 }
             }
-            if(isAddPartTreeNode && option){
-                list.push(option);
+            if(showDimension){
+                if(option){
+                    list.push(option);
+                }
+            }else{
+                if(isAddPartTreeNode && option){
+                    list.push(option);
+                }
             }
         });
         return list;
     }
 
     handleSelectedTreeNode(key){
-        if(this.props.onSelect){
-            this.props.onSelect(key);
+        const {onSelect} = this.props;
+        if(onSelect){
+            onSelect(key);
         }
     }
 }

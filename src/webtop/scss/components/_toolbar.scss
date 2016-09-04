@@ -5,6 +5,14 @@
     .ant-btn-group + .ant-btn-group {
         margin-left: 8px;
     }
+    a {
+        color: #666666;
+        width: 96px;
+        height: 28px;
+        &:hover{
+            color: #2db7f5;
+        }
+    }
 }
 
 .v-toolbar-left-top {
