@@ -12,7 +12,7 @@ import TendencyMetricChart from '../components/TendencyMetricsChart';
 import TendencyMetricGrid from '../components/TendencyMetricsGrid';
 import SamplesSettingCard from  '../components/SamplesSettingCard';
 import ExportAction from '../actions/exportActions';
-
+import * as tendencyApi from '../apis/tendencyMetricsApi';
 class TendencyPage extends Component {
 
     constructor() {
@@ -28,13 +28,15 @@ class TendencyPage extends Component {
                 timeTo: undefined,
                 codes: '',
                 limit: 50
-            }
+            },
+            tendencyMetrics: {},
+            isLoading : false
         };
     }
 
     render() {
-        const {tendencyMetrics, lang} = this.props;
-        const {sampleFormData} = this.state;
+        const {lang} = this.props;
+        const {sampleFormData,tendencyMetrics} = this.state;
         let statistics = [];
         if(tendencyMetrics.dimensions){
             statistics = this.trimStatisticsData(tendencyMetrics.dimensions);
@@ -67,7 +69,7 @@ class TendencyPage extends Component {
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -99,7 +101,7 @@ class TendencyPage extends Component {
     componentDidMount(){
         let options = this.setRequestArgs(this.props);
         if(options){
-            this.props.listTendencyMetricsReqeuest(options);
+            this.reqeuestListTendencyMetrics(options);
         }
     }
 
@@ -110,7 +112,7 @@ class TendencyPage extends Component {
         if(isUpdate){
             let options = this.setRequestArgs(nextProps);
             if(options){
-                nextProps.listTendencyMetricsReqeuest(options);
+                this.reqeuestListTendencyMetrics(options);
             }
         }
     }
@@ -151,12 +153,23 @@ class TendencyPage extends Component {
 
     handleQuery() {
         let options = this.setRequestArgs(this.props);
-        if(options){
-            this.props.listTendencyMetricsReqeuest(options);
-        }else{
+        this.reqeuestListTendencyMetrics(options);
+    }
+    reqeuestListTendencyMetrics(options){
+        if(!options){
             const {lang} = this.props;
             message.error(lang.noPointSelect);
         }
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
+        tendencyApi.listTendencyMetrics(options).then(({request,body}) => {
+            this.setState({
+                tendencyMetrics: body.metricSet,
+                isLoading : false
+            });
+        }).catch(err => {
+            this.setState({isLoading : false});
+        });
     }
 
     setRequestArgs(nowProps){
@@ -200,9 +213,6 @@ export default reduxUtility.connectComponent({
     component: TendencyPage,
     stateProps: [
         'lang',
-        'tendencyMetrics'
-    ],
-    actionProps: [
-        'listTendencyMetricsReqeuest'
-    ]
+     ],
+    actionProps: []
 });

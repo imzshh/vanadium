@@ -25,7 +25,8 @@ class SixSigmaChartPage extends Component {
             showType: 1,
             showFormatter: 'number',
             chartsData: [],
-            subChartsData: []
+            subChartsData: [],
+            isLoading : false
         }
     }
 
@@ -55,7 +56,7 @@ class SixSigmaChartPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -173,6 +174,8 @@ class SixSigmaChartPage extends Component {
     }
 
     getSubSixSigmasData(modelId,nowState){
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
         let {subTimeFrom,subTimeTo} = this.state;
         let {statisticPeriodType} = nowState;
         let subType = 2;
@@ -187,9 +190,11 @@ class SixSigmaChartPage extends Component {
         };
         sixSigmaApi.getSixSigmasData(subOptions).then(({response,body}) => {
             this.setState({
-                subChartsData: body.series
+                subChartsData: body.series,
+                isLoading : false
             });
         }).catch(err => {
+            this.setState({isLoading : false});
             this.props.setError(err);
         });
     }

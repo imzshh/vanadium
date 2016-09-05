@@ -22,7 +22,8 @@ class HistogramPage extends Component {
                 timeFrom: undefined,
                 timeTo: undefined,
                 codes: '',
-                limit: 50
+                limit: 50,
+                isLoading : false
             }
         };
     }
@@ -37,7 +38,7 @@ class HistogramPage extends Component {
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                            <Button type="primary"  loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -100,11 +101,15 @@ class HistogramPage extends Component {
     }
 
     getHistogramData(options){
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
         histogramApi.getHistogramData(options).then(({response, body}) => {
             this.setState({
-                histogramData: body.histogram
+                histogramData: body.histogram,
+                isLoading : false
             });
         }).catch(err => {
+            this.setState({isLoading : false});
             this.props.setError(err);
         });
     }

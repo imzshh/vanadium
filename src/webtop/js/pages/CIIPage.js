@@ -56,7 +56,8 @@ class CIIPage extends Component {
             period: 1,
             ciiData: null,
             paretoData: null,
-            targetLineValue: 3
+            targetLineValue: 3,
+            isLoading : false
         };
     }
 
@@ -108,7 +109,7 @@ class CIIPage extends Component {
                 </Card>
                 <div className='v-btn'>
                     <div className="v-query-btn">
-                        <Button type="primary" onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
+                        <Button type="primary" loading={this.state.isLoading} onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
             </div>
@@ -209,6 +210,8 @@ class CIIPage extends Component {
     }
 
     handleQueryCiiData(modelId) {
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
         const {lang}=this.props;
         if (!this.state.measuredAtFrom || !this.state.measuredAtTo) {
             message.error(lang.inputTimeFirst);
@@ -216,7 +219,7 @@ class CIIPage extends Component {
         }
         let options = this._handleQuery(modelId);
         ciiApi.getCiiData(options).then(({response, body}) => {
-            this.setState({ciiData: body.ciiStatistics});
+            this.setState({ciiData: body.ciiStatistics,isLoading : false});
         });
     }
 

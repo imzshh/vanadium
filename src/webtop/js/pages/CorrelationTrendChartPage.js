@@ -27,7 +27,8 @@ class CorrelationTrendChartPage extends Component {
             },
             metricSet: null,
             isShowEmpty: true,
-            correlations: null
+            correlations: null,
+            isLoading : false
         }
     }
 
@@ -58,7 +59,7 @@ class CorrelationTrendChartPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -135,12 +136,14 @@ class CorrelationTrendChartPage extends Component {
     }
 
     handleGetCorrelationTrendChartData(dimensionIds,data,nowProps){
+        if (this.state.isLoading) {return false;}
         const {partId,regionId} = nowProps.params;
         if(!dimensionIds || !dimensionIds.length){
             const {lang} = this.props;
             message.error(lang.noPointSelect);
             return null;
         }
+        this.setState({isLoading : true});
         let pointIds = [];
         dimensionIds.forEach(dimensionId => {
             let id = (dimensionId.split('_'))[1];
@@ -165,7 +168,8 @@ class CorrelationTrendChartPage extends Component {
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
             this.setState({
                 correlations: body.correlations,
-                metricSet: body.metricSet
+                metricSet: body.metricSet,
+                isLoading : false
             });
         });
     }

@@ -61,7 +61,7 @@ class DateCondtionSettingCard extends Component {
     handleDateDataSelectChanged(e) {
         let value = {
             key: 'period',
-            value: e.target.checked
+            value: e.target.value
         };
         if(this.props.onChange){
             this.props.onChange(value);

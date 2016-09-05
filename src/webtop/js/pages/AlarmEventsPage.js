@@ -26,7 +26,8 @@ class AlarmEventsPage extends Component {
                 codes: '',
                 limit: 50
             },
-            alarmEventsList:null
+            alarmEventsList:null,
+            isLoading : false
         }
     }
 
@@ -104,7 +105,7 @@ class AlarmEventsPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleSubmitClick.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleSubmitClick.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -182,11 +183,13 @@ class AlarmEventsPage extends Component {
     }
 
     getAlarmEventsList(pageNum,nowProps,nowState){
+        if (this.state.isLoading) {return false;}
         let {dimensionId,data} = nowState;
         let modelId = nowProps.params.partId;
         if(!modelId){
             return;
         }
+        this.setState({isLoading : true});
         let option = {
             modelId: modelId,
             dimensionId: dimensionId,
@@ -198,9 +201,11 @@ class AlarmEventsPage extends Component {
         };
         alarmEventsApi.listAlarmEvents(option).then(({reponse,body}) => {
             this.setState({
-                alarmEventsList: body
+                alarmEventsList: body,
+                isLoading : false
             });
-        }).catch(err => {
+        }).catch(err => { 
+            this.setState({isLoading : false});
             this.props.setError(err);
         });
     }

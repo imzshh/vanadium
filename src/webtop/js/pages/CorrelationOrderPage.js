@@ -40,7 +40,8 @@ class CorrelationOrderPage extends Component {
                 timeFrom: undefined,
                 timeTo: undefined,
                 codes: '',
-                limit: 50
+                limit: 50,
+                isLoading : false
             },
             correlationData: null,
             topNOrGreatThan: 'topN',
@@ -85,7 +86,7 @@ class CorrelationOrderPage extends Component {
                 </Card>
                 <div className='v-btn'>
                     <div className="v-query-btn">
-                        <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                        <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
             </div>
@@ -173,9 +174,12 @@ class CorrelationOrderPage extends Component {
     }
 
     getCorrelationData(options){
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
         correlationApi.getCorrelationData(options).then(({response, body}) => {
             this.setState({
-                correlationArrangements: body.correlationArrangements
+                correlationArrangements: body.correlationArrangements,
+                isLoading : false
             });
         });
     }
