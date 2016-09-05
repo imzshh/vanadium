@@ -25,6 +25,7 @@ class CrossCorrelationPartsPage extends Component {
     constructor(props){
         super(props);
         this.state = {
+            isLoading : false,
             thisSampleModalVisible: false,
             compareSampleModalVisible: false,
             dimensionId: null,
@@ -110,7 +111,7 @@ class CrossCorrelationPartsPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.getDualModelsDimensionCorrelationsData.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.getDualModelsDimensionCorrelationsData.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
 
@@ -237,6 +238,8 @@ class CrossCorrelationPartsPage extends Component {
     }
 
     getDualModelsDimensionCorrelationsData(){
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
         const {partId} = this.props.params;
         const {secondPartId,cycleMappings,dimensionMappings} = this.state;
         let options = {
@@ -253,8 +256,10 @@ class CrossCorrelationPartsPage extends Component {
                 correlations: body.correlations,
                 metricSet1: body.metricSet1,
                 metricSet2: body.metricSet2,
+                isLoading : false
             });
         }).catch(err => {
+            this.setState({isLoading : false});
             this.props.setError(err);
         });
     }

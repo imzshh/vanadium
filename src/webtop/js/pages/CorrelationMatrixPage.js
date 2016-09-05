@@ -30,7 +30,8 @@ class CorrelationMatrixPage extends Component {
             isShowEmpty: true,
             chartType: 'line',
             metricSet: null,
-            tableData: null
+            tableData: null,
+            isLoading : false
         }
     }
 
@@ -65,7 +66,7 @@ class CorrelationMatrixPage extends Component {
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
+                            <Button type="primary"  loading={this.state.isLoading} onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -158,10 +159,12 @@ class CorrelationMatrixPage extends Component {
     }
 
     handleGetCorrelationMatrixData(data,dimensionIds){
+        if (this.state.isLoading) {return false;}
         const {partId} = this.props.params;
         if(!data || !partId){
             return;
         }
+        this.setState({isLoading : true});
         let options = {
             limit: data.limit,
             timeFrom: data.timeFrom,
@@ -173,7 +176,8 @@ class CorrelationMatrixPage extends Component {
         };
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
             this.setState({
-                metricSet: body.metricSet
+                metricSet: body.metricSet,
+                isLoading : false
             });
         });
     }

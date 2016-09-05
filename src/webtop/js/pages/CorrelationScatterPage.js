@@ -27,7 +27,8 @@ class CorrelationScatterPage extends Component {
                 limit: 50
             },
             metricSet: null,
-            correlations: null
+            correlations: null,
+            isLoading : false
         }
     }
 
@@ -48,7 +49,7 @@ class CorrelationScatterPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleQueryCorrelationScatterData.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleQueryCorrelationScatterData.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -111,12 +112,14 @@ class CorrelationScatterPage extends Component {
     }
 
     handleGetCorrelationScatterData(data,firstDimensionIds,secondDimensionIds){
+        if (this.state.isLoading) {return false;}
         const {partId,regionId} = this.props.params;
         if(!firstDimensionIds || !secondDimensionIds){
             const {lang} = this.props;
             message.error(lang.noPointSelect);
             return null;
         }
+        this.setState({isLoading : true});
         let options = {
             limit: data.limit,
             timeFrom: data.timeFrom,
@@ -133,7 +136,8 @@ class CorrelationScatterPage extends Component {
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
             this.setState({
                 metricSet: body.metricSet,
-                correlations: body.correlations
+                correlations: body.correlations,
+                isLoading : false
             });
         });
     }

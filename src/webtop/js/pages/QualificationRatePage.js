@@ -14,11 +14,13 @@ import SamplesSettingCard from '../components/SamplesSettingCard';
 import ShowFormatterCard from '../components/ShowFormatterCard';
 
 import ExportAction from '../actions/exportActions';
+import * as qualificationApi from '../apis/qualificationRateApi';
 
 class QualificationRatePage extends Component {
     constructor() {
         super();
         this.state = {
+            isLoading : false,
             queryType: 'sample',
             data: {
                 isTrendSelected: true,
@@ -36,13 +38,14 @@ class QualificationRatePage extends Component {
                 timeTo: undefined,
                 codes: '',
                 limit: 50
-            }
+            },
+            qualificationRate : []
         };
     }
 
     render() {
-        const {lang, regionFeatures, qualificationRate} = this.props;
-        const {sampleFormData,queryType,data,showType,regionDisabled} = this.state;
+        const {lang, regionFeatures} = this.props;
+        const {sampleFormData,queryType,data,showType,regionDisabled, qualificationRate} = this.state;
         let queryTypeData = {
             queryType: queryType,
             regionDisabled: regionDisabled
@@ -67,7 +70,7 @@ class QualificationRatePage extends Component {
                     <ProductionTrendCard data={data} onChange={this.getProductionTrendValue.bind(this)}></ProductionTrendCard>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleDataQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -104,7 +107,7 @@ class QualificationRatePage extends Component {
 
     componentDidMount(){
         let options = this._handleQuery(this.props,this.state);
-        this.props.getQualificationRateRequest(options);
+        this.requestQualificationRate(options);
     }
 
     componentWillUpdate(nextProps,nextState){
@@ -112,7 +115,7 @@ class QualificationRatePage extends Component {
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
             let options = this._handleQuery(nextProps,nextState);
-            nextProps.getQualificationRateRequest(options);
+            this.requestQualificationRate(options);
         }
     }
 
@@ -204,7 +207,7 @@ class QualificationRatePage extends Component {
         }
         let periodDate = data.periodDate;
         if(periodDate){
-            periodDate = new Date(periodDate).toDateString()
+            periodDate = new Date(periodDate)
         }
         var options = {
             queryType: queryType,
@@ -227,7 +230,22 @@ class QualificationRatePage extends Component {
 
     handleDataQuery() {
         let options = this._handleQuery(this.props,this.state);
-        this.props.getQualificationRateRequest(options);
+        this.requestQualificationRate(options);
+    }
+
+    requestQualificationRate(options) {
+        if (this.state.isLoading) {
+            return;
+        }
+        this.setState({isLoading : true});
+        qualificationApi.getQualificationRate(options).then(({request,body}) => {
+            this.setState({
+                qualificationRate: [body.qualificationRateReportBySample, body.qualificationRateReportByRegion, body.qualificationRateReportByPeriod, body.attachedStatisticsReport, body.errorMessage],
+                isLoading : false
+            });
+        }).catch(err => {
+            this.setState({isLoading : false});
+        })
     }
 
     getSamplesSettingFormData(values){
@@ -246,12 +264,11 @@ export default reduxUtility.connectComponent({
         'regionFeatures',
         'error',
         'lang',
-        'qualificationRate'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
         'listRegionFeaturesRequest',
-        'getQualificationRateRequest'
     ]
 });
+

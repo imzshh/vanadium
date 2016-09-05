@@ -25,7 +25,8 @@ class ProductQualityPage extends Component {
                 codes: '',
                 limit: 50
             },
-            metricSet: null
+            metricSet: null,
+            isLoading : false
         }
     }
 
@@ -52,7 +53,7 @@ class ProductQualityPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleGetProductQualityData.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleGetProductQualityData.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -142,11 +143,15 @@ class ProductQualityPage extends Component {
     }
 
     getProductQualityDataRequest(options){
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
         productApi.listProductQuality(options).then(({request,body}) => {
             this.setState({
-                metricSet: body.metricSet
+                metricSet: body.metricSet,
+                isLoading : false
             });
         }).catch(err => {
+            this.setState({isLoading : false});
             this.props.setError(err);
         });
     }

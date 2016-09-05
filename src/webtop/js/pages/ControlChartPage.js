@@ -28,7 +28,8 @@ class ControlChartPage extends Component {
             subGroupCapacity: 5,
             controlCharts: [],
             visible: false,
-            subGroup: null
+            subGroup: null,
+            isLoading : false
         };
     }
 
@@ -82,7 +83,7 @@ class ControlChartPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.queryFeaturesList.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.queryFeaturesList.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -183,11 +184,15 @@ class ControlChartPage extends Component {
     }
 
     getControlChartsData(options){
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
         controlChartApi.getControlChartsData(options).then(({response,body}) => {
             this.setState({
-                controlCharts: body.controlCharts
+                controlCharts: body.controlCharts,
+                isLoading : false
             });
         }).catch(err => {
+            this.setState({isLoading : false});
             this.props.setError(err);
         });
     }

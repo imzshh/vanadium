@@ -43,7 +43,8 @@ class ParetoPage extends Component {
                 timeFrom: undefined,
                 timeTo: undefined,
                 codes: '',
-                limit: 50
+                limit: 50,
+                isLoading : false
             },
             chartType: 'Average',
             displayLine: 5,
@@ -122,7 +123,7 @@ class ParetoPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleQueryParetoData.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -255,6 +256,8 @@ class ParetoPage extends Component {
         if(options){
             this.getParetoData(options);
         }
+        
+        
     }
     
     saveUserSettingData(data){
@@ -268,16 +271,19 @@ class ParetoPage extends Component {
         options.push({name: 'displayline', value: data.displayline});
         options.push({name: 'specline', value: data.specline});
         userSettingApi.saveUserSettings({userSettings: options}).then(()=> {
-            
+        
         }).catch(err => {
             this.props.setError(err);
         });
     }
 
     getParetoData(options){
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
         ParetoApi.getParetoData(options).then(({response, body}) => {
             this.setState({
-                paretoData: body
+                paretoData: body,
+                isLoading : false
             });
         }).catch(err => {
             this.props.setError(err);

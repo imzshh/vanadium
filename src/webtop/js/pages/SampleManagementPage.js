@@ -25,7 +25,8 @@ class SampleManagementPage extends Component {
             pageNum:1,
             pageSize:50,
             totalCount:0,
-            sampleList:null
+            sampleList:null,
+            isLoading : false
         }
     }
 
@@ -43,7 +44,7 @@ class SampleManagementPage extends Component {
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <div className="v-btn">
                         <div className="v-query-btn">
-                            <Button type="primary"  onClick={this.handleQuerySamples.bind(this)}>{lang.query}</Button>
+                            <Button type="primary"  loading={this.state.isLoading} onClick={this.handleQuerySamples.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -119,15 +120,20 @@ class SampleManagementPage extends Component {
     }
 
     handleGetSamples(options){
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
+
         listPagedSamples(options).then(({response,body}) => {
             let obj = body.cycles;
             this.setState({
                 pageNum:obj.pageNum,
                 pageSize:obj.pageSize,
                 totalCount:obj.totalCount,
-                sampleList:obj.list
+                sampleList:obj.list,
+                isLoading : false
             });
         }).catch(err => {
+            this.setState({isLoading : false});
             this.props.setError(err);
         });
     }

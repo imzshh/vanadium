@@ -25,7 +25,7 @@ import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
 import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
 import ExportAction from '../actions/exportActions';
 import ShowFormatterCard from '../components/ShowFormatterCard';
-
+import * as CpPpApi from '../apis/cpPpReportApi';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const TreeNode = Tree.TreeNode;
@@ -35,19 +35,21 @@ class CpPpPage extends Component {
     constructor() {
         super();
         this.state = {
+            isLoading: false,
             timeFrom: new Date(),
             timeTo: undefined,
             duritionType: '1',
             displayType: '0',
             period: 2,
             reportIndexes: '0',
-            directionSelected: ['x-y-z']
+            directionSelected: ['x-y-z'],
+            reportChartData : null
         };
     }
 
     render() {
-        const {lang, reportChartData} = this.props;
-        const {period,reportIndexes,displayType,timeFrom,timeTo,duritionType} = this.state;
+        const {lang} = this.props;
+        const {period,reportIndexes,displayType,timeFrom,timeTo,duritionType,reportChartData} = this.state;
         let showFormatter = 'number';
         if(displayType == "1"){
             showFormatter = 'percentage';
@@ -94,7 +96,7 @@ class CpPpPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -124,14 +126,14 @@ class CpPpPage extends Component {
     }
 
     componentDidMount(){
-        this.handleQueryClick();
+            this.handleQueryClick();
     }
 
     componentWillUpdate(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId;
         if(isUpdate){
             let options = this._handleQuery(nextProps,nextState);
-            nextProps.listCpPpReportReqeuest(options);
+            this.reqeuestListCpPpReport(options);
         }
     }
 
@@ -178,7 +180,20 @@ class CpPpPage extends Component {
         };
         webtop.setLocalStorageItem('cpPpPage',JSON.stringify(data));
         let options = this._handleQuery(this.props,this.state);
-        this.props.listCpPpReportReqeuest(options);
+        this.reqeuestListCpPpReport(options);
+    }
+    reqeuestListCpPpReport(options)
+    {
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
+        CpPpApi.listcPPpReport(options).then(({request,body}) => {
+            this.setState({
+                isLoading : false,
+                reportChartData: body.commonChartDataList
+            });
+        }).catch(err => {
+            this.setState({isLoading : false});
+        });
     }
 
     handleExportPdf() {
@@ -199,7 +214,8 @@ class CpPpPage extends Component {
         if(timeFrom){
             if(timeFrom.constructor === Date){
                 timeTo = `${timeFrom.getFullYear()}-${timeFrom.getMonth() + 1}-${timeFrom.getDate()}`;
-            }else{
+            }
+            else{
                 let date = timeFrom.split('-');
                 timeTo = (parseInt(date[0]) + 1) + '-' + date[1] + '-' + date[2];
             }
@@ -233,11 +249,9 @@ export default reduxUtility.connectComponent({
         'currentUser',
         'error',
         'lang',
-        'reportChartData'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
-        'listCpPpReportReqeuest'
     ]
 });

@@ -26,7 +26,8 @@ class DataExportingPage extends Component {
             points: null,
             dimensionId: '',
             sampleVisible: false,
-            measuredValues: []
+            measuredValues: [],
+            isLoading : false
         }
     }
 
@@ -106,7 +107,7 @@ class DataExportingPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={this.state.isLoading}  onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -184,6 +185,8 @@ class DataExportingPage extends Component {
     }
 
     getDataExportingData(nowProps){
+        if (this.state.isLoading) {return false;}
+        this.setState({isLoading : true});
         const {sampleFormData} = this.state;
         const {partId} = nowProps.params;
         if(partId){
@@ -199,12 +202,15 @@ class DataExportingPage extends Component {
                 this.setState({
                     samples: result.samples,
                     points: result.points,
-                    measuredValues: result.measuredValues
+                    measuredValues: result.measuredValues ,
+                    isLoading : false
                 });
-            }).catch(err => {
+            }).catch(err     => {
+                this.setState({isLoading : false});
                 nowProps.setError(err);
             });
         }else{
+            this.setState({isLoading : false});
             const {lang} = this.props;
             message.error(lang.noSelectedPart);
         }
