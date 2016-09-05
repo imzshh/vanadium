@@ -55,7 +55,6 @@ class SummaryChartsPage extends Component {
             targetId: this.props.params.shopId,
             category: 'SummaryChart'
         }).then(({response, body}) => {
-            console.log(body)
             this.setState({
                 summaryCharts: body.reports
             });

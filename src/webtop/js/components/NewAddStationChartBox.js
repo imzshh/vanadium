@@ -105,7 +105,11 @@ class NewAddStationChartBox extends Component {
         return (
             <div>
                 <div className='v-fixture-chart-content-top-tool'>
-                    <div className='v-toolbar'>
+                    <ul className="v-station-report-name-ul">
+                        <li>{lang.name}</li>
+                        <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
+                    </ul>
+                    <div className='v-toolbar' style={{marginLeft: '240px'}}>
                         <Button onClick={this.handleAddFixtureClick.bind(this)}>{lang.addStation}</Button>
                         <Button style={addImgBtn}>
                             <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
@@ -115,10 +119,6 @@ class NewAddStationChartBox extends Component {
                         <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
                         <Button onClick={this.handleSaveStationChartSettingClick.bind(this)}>{lang.save}</Button>
                     </div>
-                    <ul className="v-station-report-name-ul">
-                        <li>{lang.name}</li>
-                        <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
-                    </ul>
                     <SettingFixtureNameModal stationId={stationId} visible={settingFixtureModalVisible} onShowModal={this.handleShowOrHideFixtureModal.bind(this)}
                                       onChange={this.handleGetFixture.bind(this)} />
                 </div>

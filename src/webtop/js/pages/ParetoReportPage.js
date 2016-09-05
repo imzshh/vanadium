@@ -43,7 +43,6 @@ class ParetoPage extends Component {
             specline: location.query.specline,
         };
 
-        console.log(this.state.paretoData);
         return <div>
             <Row>
                 <Col span="24">
