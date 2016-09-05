@@ -29,12 +29,69 @@
   li{
     text-align: center;
   }
+
+  .v-station-chart-add-btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    box-sizing: border-box;
+    .ant-btn{
+      padding: 0;
+      width: 50%;
+      height: 100%;
+      font-size: 14px;
+      border-radius: 0;
+    }
+  }
+
+  .v-station-chart-search-input {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: 0;
+    height: 32px;
+    border-bottom: 1px solid #cccccc;
+    box-sizing: border-box;
+    .ant-input {
+      border-radius: 0;
+    }
+  }
+
+  .v-station-chart-report-list {
+    position: absolute;
+    top: 72px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    overflow: auto;
+  }
 }
 
 .v-fixture-chart-content {
   position: absolute;
   top: 105px;
   left: 200px;
+  right: 0;
+  bottom: 0;
+  overflow: auto;
+}
+
+.v-fixture-chart-content-top-tool {
+  position: absolute;
+  padding: 10px;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 48px;
+}
+
+.v-fixture-chart-content-middle {
+  position: absolute;
+  top: 48px;
+  left: 0;
   right: 0;
   bottom: 0;
   overflow: auto;
@@ -167,6 +224,67 @@
     }
     li:nth-child(4){
       width: 50px;
+    }
+  }
+}
+
+.v-fixture-summary-component {
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  .v-top {
+    width: 240px;
+    height: 21px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    span{
+      display: inline-block;
+      height: 21px;
+      line-height: 21px;
+      &:nth-child(1){
+        width: 150px;
+      }
+      &:nth-child(2){
+        width: 90px;
+      }
+    }
+  }
+  .v-ul{
+    height: 21px;
+    width: 240px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    li{
+      display: inline-block;
+      line-height: 20px;
+    }
+    li:nth-child(1){
+      width: 87px;
+      border-right: 1px solid rgba(0, 0, 0, 0.2);
+    }
+    li:nth-child(2){
+      width: 50px;
+      border-right: 1px solid rgba(0, 0, 0, 0.2);
+    }
+    li:nth-child(3){
+      width: 50px;
+      border-right: 1px solid rgba(0, 0, 0, 0.2);
+    }
+    li:nth-child(4){
+      width: 50px;
+    }
+  }
+}
+
+.v-station-report-name-ul {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  bottom: 0;
+  line-height: 48px;
+  li{
+    display: inline-block;
+    &:nth-child(1){
+      width: 30px;
+    }
+    &:nth-child(2){
+      width: 200px;
     }
   }
 }

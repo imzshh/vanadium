@@ -424,7 +424,6 @@ class NewAddPointChartBox extends Component {
         newPointsList.splice(index,1);
         newChartList.splice(index,1);
         this.setState({
-            noteIndex: undefined,
             points: newPointsList,
             chartLayouts: newChartList
         });
