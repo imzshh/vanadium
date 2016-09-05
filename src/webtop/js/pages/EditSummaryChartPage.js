@@ -6,72 +6,106 @@ import * as reportApi from '../apis/reportApi';
 import {
     Button,
     Modal,
+    Form,
+    Input,
     message,
 } from 'antd';
+const createForm = Form.create;
 
-import PartSummaryControl from '../components/PartSummaryControl.js';
-import PartsTree from '../components/PartsTree.js';
+import SettingSummaryNodeModal from '../components/SettingSummaryNodeModal';
+import AddImgBox from '../components/AddImgBox';
+import AddNodeBox from '../components/AddNodeBox';
 
 class EditSummaryChartPage extends Component {
     constructor(props) {
         super(props);
-
         this.state = {
             reportTitle: '',
-            summaryItems: this.getDefaultSummaryItems(),
-            selectPartModalVisible: false,
+            settingNodeModalVisible: false,
+            imgList: [],
+            imgIndex: undefined,
+            imgEditCoordinate: null,
+            nodeList: [],
+            nodeIndex: undefined,
+            nodeEditCoordinate: null,
+            SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal)
         }
     }
 
     render() {
         const {lang} = this.props;
-        var {summaryItems} = this.state;
-        if (!summaryItems || summaryItems.length != 10) {
-            summaryItems = this.getDefaultSummaryItems();
+        var {shopId} = this.props.params;
+        var {reportTitle,settingNodeModalVisible,SettingSummaryNodeModal,imgList,imgIndex,imgEditCoordinate,nodeList,nodeIndex,nodeEditCoordinate} = this.state;
+        const fileStyle = {
+            position: 'absolute',
+            top: 0,
+            zIndex: 10,
+            left: 0,
+            height: '28px',
+            width: '80px',
+            opacity: 0
+        };
+        const addImgDiv = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '28px',
+            lineHeight: '28px'
+        };
+        const addImgBtn = {
+            position: 'relative',
+            top: 0,
+            left: 0,
+            width: '80px',
+            height: '28px'
+        };
+        let addImgHtml = [],addNodeHtml = [];
+        if(imgList && imgList.length){
+            imgList.forEach((img,index) => {
+                let imgCoordinate = null;
+                if(imgIndex == index){
+                    imgCoordinate = imgEditCoordinate;
+                }
+                const imgHtml = <AddImgBox data={img} key={index} index={index} init={{x:200,y:103}} isDrag={true} editCoordinate={imgCoordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
+                                           onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
+                addImgHtml.push(imgHtml);
+            });
         }
-
+        if(nodeList && nodeList.length){
+            nodeList.forEach((node,index) => {
+                let nodeCoordinate = null;
+                if(nodeIndex == index){
+                    nodeCoordinate = nodeEditCoordinate;
+                }
+                const nodeHtml = <AddNodeBox data={node} key={index} index={index} init={{x:200,y:103}} isDrag={true} editCoordinate={nodeCoordinate} onChange={this.handleGetEditedNodeStyleData.bind(this)}
+                                           onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}/>;
+                addNodeHtml.push(nodeHtml);
+            });
+        }
         return (
-            <div className="v-edit-summary-chart-page">
-                <div className="v-toolbar">
-                    <span style={{display:'inline-block', width: 200}}>
-                    <input
-                        className="ant-input"
-                        value={this.state.reportTitle}
-                        ref="reportTitle"
-                        onChange={() => this.setState({reportTitle: this.refs.reportTitle.value})} />
-                    </span>
-                    <Button onClick={this.handleBtnSaveChartClick.bind(this)}>{lang.save}</Button>
-                </div>
-                <div className="v-summary-chart">
-                    <div className="v-summary-chart-center-bg"></div>
-                    <div className="v-summary-chart-items">
-                        {
-                            summaryItems && summaryItems.map(summaryItem => {
-                                return (
-                                    <div
-                                        key={summaryItem.index}
-                                        className={"v-summary-chart-item v-summary-chart-item-" + (summaryItem.index + 1)}>
-                                        <PartSummaryControl
-                                            editMode={true}
-                                            config={summaryItem.config}
-                                            onSelectPartClick={this.handlePartSummaryControlSelectPartClick.bind(this, summaryItem.index)}
-                                            onConfigChange={this.handlePartSummaryControlConfigChange.bind(this, summaryItem.index)} />
-                                    </div>
-                                )
-                            })
-                        }
+            <div>
+                <div className="v-summary-chart-tools">
+                    <ul className="v-station-report-name-ul">
+                        <li>{lang.name}</li>
+                        <li><Input value={reportTitle} onChange={this.handleReportNameChange.bind(this)}/></li>
+                    </ul>
+                    <div className='v-toolbar' style={{marginLeft: '250px'}}>
+                        <Button onClick={this.handleAddNodeClick.bind(this)}>{lang.addNode}</Button>
+                        <Button style={addImgBtn}>
+                            <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
+                            <div style={addImgDiv}>{lang.addImg}</div>
+                        </Button>
+                        <Button onClick={this.handleBtnSaveChartClick.bind(this)}>{lang.save}</Button>
                     </div>
                 </div>
-                <Modal
-                    visible={this.state.selectPartModalVisible}
-                    title={lang.pleaseSelectPart}
-                    onOk={this.handleSelectPartModalCloseOk.bind(this)}
-                    onCancel={this.handleSelectPartModalCloseCancel.bind(this)}>
-                    <PartsTree
-                        shopId={this.props.params.shopId}
-                        partId={this.state.currentSelectedPartId}
-                        onSelect={this.handlePartTreeNodeSelect.bind(this)} />
-                </Modal>
+                <div className="v-summary-chart-content" onDragOver={this.handleDragOver.bind(this)}
+                     onMouseMove={this.handleSvgMouseMoveClick.bind(this)} onMouseUp={this.handleSvgMouseUpClick.bind(this)}>
+                    {addImgHtml}
+                    {addNodeHtml}
+                </div>
+                <SettingSummaryNodeModal shopId={shopId} visible={settingNodeModalVisible} data={{}} onChange={this.handleSettingSummaryNodeChange.bind(this)}
+                            onShowModal={this.handleShowOrHideSettingNodeModal.bind(this)}/>
             </div>
         )
     }
@@ -87,6 +121,167 @@ class EditSummaryChartPage extends Component {
         if (originalReportId != reportId) {
             this.loadReportById(reportId);
         }
+    }
+
+    handleDragOver(e){
+        e = e || window.event;
+        e.preventDefault();
+        return true;
+    }
+
+    handleSvgMouseMoveClick(e){
+        e = e || window.event;
+        e.stopPropagation();
+        if(this.editImgFlag){
+            this.setState({
+                imgEditCoordinate: {
+                    x: e.pageX,
+                    y: e.pageY
+                }
+            });
+        }
+        if(this.editNodeFlag){
+            this.setState({
+                nodeEditCoordinate: {
+                    x: e.pageX,
+                    y: e.pageY
+                }
+            });
+        }
+    }
+
+    handleSvgMouseUpClick(e){
+        e = e || window.event;
+        e.stopPropagation();
+        this.editImgFlag = false;
+        this.editNodeFlag = false;
+    }
+
+    handleAddImgClick(e){
+        let f = e.target.files[0];
+        let reader = new FileReader();
+        let self = this,ireg = /image\/.*/i;
+        if(f.type.match(ireg)){
+            reader.onload = (function(file) {
+                return function(e) {
+                    let result = this.result;
+                    let data = result.substring(result.indexOf('base64,') + 7);
+                    self.settingImgArgument(data);
+                };
+            })(f);
+            reader.readAsDataURL(f);
+        }
+    }
+
+    handleEditCurrentImgStyle(index,isEdit){
+        this.editImgFlag = isEdit;
+        this.setState({
+            imgIndex: index
+        });
+    }
+
+    handleDeleteCurrentImgComponent(index){
+        const {imgList} = this.state;
+        let newList = [].concat(imgList);
+        newList.splice(index,1);
+        this.setState({
+            imgIndex: undefined,
+            imgList: newList
+        });
+    }
+
+    handleGetEditedImgStyleData(style,index){
+        if(index || index === 0){
+            const {imgList} = this.state;
+            const newList = [].concat(imgList);
+            newList[index] = style;
+            this.setState({
+                imgList: newList
+            });
+        }
+    }
+
+    handleEditCurrentNodeStyle(index,isEdit){
+        this.editNodeFlag = isEdit;
+        this.setState({
+            nodeIndex: index
+        });
+    }
+
+    handleDeleteCurrentNodeComponent(index){
+        const {nodeList} = this.state;
+        let newList = [].concat(nodeList);
+        newList.splice(index,1);
+        this.setState({
+            nodeIndex: undefined,
+            nodeList: newList
+        });
+    }
+
+    handleGetEditedNodeStyleData(style,index){
+        if(index || index === 0){
+            const {nodeList} = this.state;
+            const newList = [].concat(nodeList);
+            newList[index] = style;
+            this.setState({
+                nodeList: newList
+            });
+        }
+    }
+
+    settingImgArgument(imgData){
+        const {imgList} = this.state;
+        const list = [].concat(imgList);
+        const newData = {
+            left: 0,
+            top: 0,
+            width: 200,
+            height: 200,
+            imageData: imgData
+        };
+        list.push(newData);
+        this.setState({
+            imgList: list
+        });
+    }
+
+    handleSettingSummaryNodeChange(values){
+        if(values) {
+            const {nodeList} = this.state;
+            const list = [].concat(nodeList);
+            const newData = {
+                left: 0,
+                top: 0,
+                width: 180,
+                height: 200,
+                imageData: '',
+                title: values.title,
+                values: values
+            };
+            list.push(newData);
+            this.setState({
+                nodeList: list
+            });
+        }
+    }
+
+    handleShowOrHideSettingNodeModal(visible){
+        this.setState({
+            settingNodeModalVisible: visible
+        });
+    }
+
+    handleAddNodeClick(){
+        this.setState({
+            settingNodeModalVisible: true,
+            SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal)
+        });
+    }
+
+    handleReportNameChange(e){
+        this.setState({
+            reportTitle: this.target.value
+        })
     }
 
     loadReportById(reportId) {
@@ -143,14 +338,6 @@ class EditSummaryChartPage extends Component {
 
     }
 
-    handlePartSummaryControlSelectPartClick(index) {
-        var config = this.state.summaryItems[index].config;
-        this.setState({
-            selectPartModalVisible: true,
-            currentEditItemIndex: index,
-            currentSelectedPartId: config.partId || 0
-        })
-    }
 
     handlePartTreeNodeSelect(keys) {
         if (!keys.length) {
@@ -183,14 +370,6 @@ class EditSummaryChartPage extends Component {
         this.setState({
             selectPartModalVisible: false,
             currentSelectedPartId: 0
-        });
-    }
-
-    handlePartSummaryControlConfigChange(index, config) {
-        var summaryItems = this.state.summaryItems;
-        summaryItems[index].config = config;
-        this.setState({
-            summaryItems: [].concat(summaryItems)
         });
     }
 }
