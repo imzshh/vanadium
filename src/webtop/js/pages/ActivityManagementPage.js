@@ -184,7 +184,7 @@ class ActivityManagementPage extends Component {
                             activity: {}
                         });
                     }).then(() => {
-                        let modelId = reduxUtility.getModelId(this.props);
+                        let modelId = this.props.params.partId;
                         this.handleListActivities(modelId);
                     }).catch(err => {
                         setError(err);
