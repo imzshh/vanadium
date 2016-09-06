@@ -57,10 +57,10 @@ class StationFixturesReportPage extends Component {
         }
         let chartHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
         if(addStationReport){
-            chartHtml = <NewAddStationChartBox key={1} stationId={stationId}/>;
+            chartHtml = <NewAddStationChartBox key={1} stationId={stationId} onChange={this.handleNewAddOrEditStationChartChange.bind(this)}/>;
         }else if(editStationReport){
             if(reportData){
-                chartHtml = <NewAddStationChartBox key={2} stationId={stationId} data={reportData} />;
+                chartHtml = <NewAddStationChartBox key={2} stationId={stationId} data={reportData} onChange={this.handleNewAddOrEditStationChartChange.bind(this)}/>;
             }
         }else if(!addStationReport && !editStationReport){
             if(reportData && fixtureSummaries){
@@ -149,11 +149,18 @@ class StationFixturesReportPage extends Component {
 
     componentWillReceiveProps(nextProps){
         const {stationId,stationReportId} = nextProps.params;
-        if(stationId != this.props.params.stationId){
+        if(stationId != this.props.params.stationId && stationId){
             this.getFixtureReportList(stationId);
         }
-        if(stationReportId != this.props.params.stationReportId){
+        if(stationReportId != this.props.params.stationReportId && stationReportId){
             this.getFixtureReportData(stationReportId);
+        }
+    }
+
+    handleNewAddOrEditStationChartChange(){
+        const {stationId} = this.props.params;
+        if(stationId) {
+            this.getFixtureReportList(stationId);
         }
     }
 

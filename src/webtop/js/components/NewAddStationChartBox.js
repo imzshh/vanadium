@@ -10,6 +10,7 @@ import AddNoteBox from '../components/AddNoteBox';
 import AddLineBox from '../components/AddLineBox';
 import AddFixtureBox from '../components/AddFixtureBox';
 import SettingFixtureNameModal from '../components/SettingFixtureNameModal';
+import {addReports,editReports} from '../apis/pointChartApi';
 
 class NewAddStationChartBox extends Component {
 
@@ -384,21 +385,43 @@ class NewAddStationChartBox extends Component {
     }
 
     handleSaveStationChartSettingClick(){
-        const {stationId,onChange,lang} = this.props;
+        const {stationId,onChange,lang,data} = this.props;
         const {reportName} = this.state;
         if(stationId){
-            let components = this.trimWillSaveStationChartData();
-            let options = {
+            const components = this.trimWillSaveStationChartData();
+            const options = {
                 category: "StationFixturesReport",
                 detail: {components},
                 name: reportName,
                 targetId: stationId,
                 targetType: "station"
             };
+            console.log(11111,options);
+            if(!data){
+                addReports({report:options}).then(({request,body}) => {
+                    if(onChange){
+                        onChange();
+                    }
+                    message.success(lang.addSuccessfully);
+                }).catch(err => {
+                    this.props.setError(err);
+                });
+            }else{
+                options.id = data.id;
+                editReports({report:options}).then(({request,body}) => {
+                    if(onChange){
+                        onChange();
+                    }
+                    message.success(lang.editSuccessfully);
+                }).catch(err => {
+                    this.props.setError(err);
+                });
+            }
         }
     }
 
     trimWillSaveStationChartData(){
+        const {stationId} = this.props;
         const {lineList,imgList,noteList,fixtureList} = this.state;
         let lineLength = lineList.length,imgLength = imgList.length,noteLength = noteList.length,fixtureLength = fixtureList.length,components = [];
         if(imgList && imgLength){
@@ -422,9 +445,9 @@ class NewAddStationChartBox extends Component {
             fixtureList.forEach((fixture,fixtureIndex) => {
                 let chartObj = {
                     componentConfig: {
-                        fixtureCode: '',
+                        fixtureCode: fixture.fixtureCode,
                         fixtureId: '',
-                        stationId: ''
+                        stationId: stationId
                     },
                     componentType: "FixtureStatusInfo",
                     id: imgLength + fixtureIndex,
