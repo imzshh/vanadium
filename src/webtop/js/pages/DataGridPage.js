@@ -12,7 +12,7 @@ import PointsSelect from '../components/PointsSelect';
 
 const FormItem = Form.Item;
 
-class DataGridPage extends Component {
+class DataExportingPage extends Component {
     constructor(props){
         super(props);
         this.state = {
@@ -89,10 +89,10 @@ class DataGridPage extends Component {
             pageSize: 50,
             total: dataSource.length
         };
-        let dataGridTableHtml = <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
+        let dataExportingTableHtml = <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
                         columns={columns} bordered/>;
         if(!points){
-            dataGridTableHtml = <div className='v-init-loading'>
+            dataExportingTableHtml = <div className='v-init-loading'>
                 {lang.pleaseWaitLoadingData} <Spin />
             </div>;
         }
@@ -117,7 +117,7 @@ class DataGridPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart-content'>
-                    {dataGridTableHtml}
+                    {dataExportingTableHtml}
                 </div>
             </div>
         )
@@ -218,7 +218,7 @@ class DataGridPage extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: DataGridPage,
+    component: DataExportingPage,
     stateProps: [
         'lang',
         'appState',
