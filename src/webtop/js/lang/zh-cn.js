@@ -304,6 +304,7 @@ export default {
     others: '其他',
     otherSetting: '其他配置',
     overview:'概览',
+    orderMode :'排列',
     pandect:'总览',
     paramSelect: '参数选择',
     paretoChart:'排列图',

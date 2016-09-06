@@ -113,12 +113,12 @@ class ParetoPage extends Component {
                             {baseLineHtml}
                         </Form>
                     </Card>
-                    <Card>
+                    <Card title={lang.orderMode}>
                         <div className="v-form-center">
                             <RadioGroup value={orderByDesc} onChange={this.getSortTypeValue.bind(this)}>
                                 <RadioButton key="asc" value={false}>{lang.asc}</RadioButton>
                                 <RadioButton key="desc" value={true}>{lang.desc}</RadioButton>
-                            </RadioGroup>;
+                            </RadioGroup>
                         </div>
                     </Card>
                     <div className='v-btn'>
