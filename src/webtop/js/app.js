@@ -35,7 +35,7 @@ import CpPpReportPage from './pages/CpPpReportPage';
 import CrossCorrelationPartsPage from './pages/CrossCorrelationPartsPage';
 import DashboardPage from './pages/DashboardPage';
 import DataDetailsPage from './pages/DataDetailsPage';
-import DataExportingPage from './pages/DataExportingPage';
+import DataGridPage from './pages/DataGridPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';
 import EditPasswordPage from './pages/EditPasswordPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
@@ -103,7 +103,7 @@ class Root extends Component {
                                 <Route path="alarmSetting" component={AlarmSettingPage}/>
                                 <Route path="cii" component={CiiPage}/>
                                 <Route path="cpPp" component={CpPpPage}/>
-                                <Route path="dataExporting" component={DataExportingPage}/>
+                                <Route path="dataGrid" component={DataGridPage}/>
                                 <Route path="monitoringManagement" component={MonitoringManagementPage}/>
                                 <Route path="pareto" component={ParetoPage}/>
                                 <Route path="productQuality" component={ProductQualityPage}/>

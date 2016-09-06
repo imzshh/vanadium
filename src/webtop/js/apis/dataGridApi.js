@@ -22,7 +22,7 @@ export function listQueryMeasuredValuesResult(options){
         });
     }
     var requestOptions = {
-        endPoint: `/dataExporting`,
+        endPoint: `/dataGird`,
         body:options
     };
     return apiUtility.get(requestOptions);
