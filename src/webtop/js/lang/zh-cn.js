@@ -414,6 +414,7 @@ export default {
     setPassword: '设置密码',
     setting: '设置',
     settingLine: '设置直线',
+    settingSubNode: '设置子节点',
     settingValue: '设置值',
     shift: '班次',
     shiftCount:'班次数量',

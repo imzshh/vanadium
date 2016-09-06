@@ -52,14 +52,14 @@ class AddLineBox extends Component {
         if(lineType && lineType.type == 'dashed'){
             newLineStyle.strokeDasharray = "5,5";
         }
-        const itemWidth = Math.abs(lineStyle.endX - lineStyle.beginX);
-        const itemHeight = Math.abs(lineStyle.endY - lineStyle.beginY);
-        const svgTop = lineStyle.endY > lineStyle.beginY ? lineStyle.beginY : lineStyle.endY;
-        const svgLeft = lineStyle.endX > lineStyle.beginX ? lineStyle.beginX : lineStyle.endX;
+        const itemWidth = Math.abs(lineStyle.endX - lineStyle.beginX) + 8;
+        const itemHeight = Math.abs(lineStyle.endY - lineStyle.beginY) + 8;
+        const svgTop = lineStyle.endY > lineStyle.beginY ? lineStyle.beginY - 4 : lineStyle.endY - 4;
+        const svgLeft = lineStyle.endX > lineStyle.beginX ? lineStyle.beginX - 4 : lineStyle.endX - 4;
         let svgStyle = {
             position: 'absolute',
-            top: svgTop,
-            left: svgLeft
+            top: `${svgTop}px`,
+            left: `${svgLeft}px`
         };
         const x1 = lineStyle.beginX - svgLeft;
         const x2 = lineStyle.endX - svgLeft;
@@ -77,8 +77,8 @@ class AddLineBox extends Component {
             svgStyle.border = '1px dashed #cccccc';
         }
         return (
-            <div style={{ position: 'relative',backgroundColor:'red'}}>
-                <svg width={itemWidth + 'px'} height={itemHeight + 'px'} style={svgStyle}>
+            <div style={{ position: 'relative'}}>
+                <svg width={`${itemWidth}px`} height={`${itemHeight}px`} style={svgStyle}>
                     <line x1={x1} y1={y1} x2={x2} y2={y2} style={newLineStyle}
                           onClick={this.handleLineClick.bind(this)}/>
                 </svg>
@@ -177,6 +177,7 @@ class AddLineBox extends Component {
 
     handleLineEditMouseDown(pointIndex,e){
         e = e || window.event;
+        e.preventDefault();
         e.stopPropagation();
         this.editLineFlag = true;
         const {onEditLine,index} = this.props;

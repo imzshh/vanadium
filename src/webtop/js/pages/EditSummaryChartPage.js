@@ -255,8 +255,7 @@ class EditSummaryChartPage extends Component {
                 width: 180,
                 height: 200,
                 imageData: '',
-                title: values.title,
-                values: values
+                config: values
             };
             list.push(newData);
             this.setState({
@@ -301,16 +300,47 @@ class EditSummaryChartPage extends Component {
         }
     }
 
-    getDefaultSummaryItems() {
-        const summaryItems = [];
-        for(let i=0; i<10; i++)
-        {
-            summaryItems.push({
-                index: i,
-                config: {}
-            })
+    trimWillSaveStationChartData() {
+        const {stationId} = this.props;
+        const {imgList, nodeList} = this.state;
+        let imgLength = imgList.length, nodeLength = nodeList.length, components = [];
+        if (imgList && imgLength) {
+            imgList.forEach((img, imgIndex) => {
+                let imgObj = {
+                    componentConfig: {
+                        imageData: img.imageData
+                    },
+                    componentType: "PartPicture",
+                    id: imgIndex,
+                    left: img.left,
+                    top: img.top,
+                    height: img.height,
+                    width: img.width,
+                    zIndex: 0
+                };
+                components.push(imgObj);
+            });
         }
-        return summaryItems;
+        if (nodeList && nodeLength) {
+            nodeList.forEach((node, nodeIndex) => {
+                let configObj = {imageData: node.imageData};
+                if(node.config){
+                    configObj = Object.assign({},node.config,configObj);
+                }
+                let nodeObj = {
+                    componentConfig: configObj,
+                    componentType: "FixtureStatusInfo",
+                    id: imgLength + nodeIndex,
+                    left: node.left,
+                    top: node.top,
+                    height: node.height,
+                    width: node.width,
+                    zIndex: 0
+                };
+                components.push(nodeObj);
+            });
+        }
+        return components;
     }
 
     handleBtnSaveChartClick() {
@@ -322,7 +352,7 @@ class EditSummaryChartPage extends Component {
             category: 'SummaryChart',
             name: this.state.reportTitle,
             detail: {
-                summaryItems: this.state.summaryItems
+                components: this.trimWillSaveStationChartData()
             }
         };
         if (!reportId) {
@@ -335,42 +365,6 @@ class EditSummaryChartPage extends Component {
                 message.info(lang.saveSuccess);
             });
         }
-
-    }
-
-
-    handlePartTreeNodeSelect(keys) {
-        if (!keys.length) {
-            return;
-        }
-
-        var key = keys[0];
-        if (key.indexOf("part_") == 0) {
-            this.setState({
-                currentSelectedPartId: parseInt(key.substr(5), 10)
-            });
-        }
-    }
-
-    handleSelectPartModalCloseOk() {
-        var index = this.state.currentEditItemIndex;
-        var summaryItems = this.state.summaryItems;
-        var config = summaryItems[index].config || {}
-        config.partId = this.state.currentSelectedPartId;
-        summaryItems[index].config = config;
-
-        this.setState({
-            summaryItems: [].concat(summaryItems),
-            selectPartModalVisible: false,
-            currentSelectedPartId: 0
-        });
-    }
-
-    handleSelectPartModalCloseCancel() {
-        this.setState({
-            selectPartModalVisible: false,
-            currentSelectedPartId: 0
-        });
     }
 }
 

@@ -4,7 +4,29 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Modal,Radio,Slider,message} from 'antd';
+import ColorPicker from 'react-color-picker';
+
 const RadioGroup = Radio.Group;
+const reg = /^#([0-9a-fA-f]{3}|[0-9a-fA-f]{6})$/;
+String.prototype.colorRgb = function(){
+    var sColor = this.toLowerCase();
+    if(sColor && reg.test(sColor)){
+        if(sColor.length === 4){
+            var sColorNew = "#";
+            for(var i=1; i<4; i+=1){
+                sColorNew += sColor.slice(i,i+1).concat(sColor.slice(i,i+1));
+            }
+            sColor = sColorNew;
+        }
+        var sColorChange = [];
+        for(var i=1; i<7; i+=2){
+            sColorChange.push(parseInt(sColor.slice(i,i+2),16));
+        }
+        return sColorChange;
+    }else{
+        return sColor;
+    }
+};
 
 class ColorPickerModal extends Component {
 
@@ -15,13 +37,14 @@ class ColorPickerModal extends Component {
             gValue: 0,
             bValue: 0,
             colorType: 'r',
+            colorValue: 'red',
             aValue: 100
         };
     }
 
     render(){
         const {lang,visible} = this.props;
-        const {rValue,gValue,bValue,aValue,colorType} = this.state;
+        const {rValue,gValue,bValue,aValue,colorType,colorValue} = this.state;
         const divStyle = {
             backgroundColor: `rgba(${rValue},${gValue},${bValue},${aValue/100})`
         };
@@ -66,44 +89,15 @@ class ColorPickerModal extends Component {
         return (
             <Modal title={lang.selectColor} visible={visible} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                 <div className="v-color-picker">
-                    <ul className="v-color-ul">
-                        {ulHtml}
-                    </ul>
-                    <div className="v-color-show-div">
-                        <ul>
-                            <li>{lang.current}{lang.selectColor}:</li>
-                            <li style={divStyle}></li>
-                        </ul>
-                    </div>
-                    <div className="v-rgb-range">
-                        <ul>
-                            <li>R:</li>
-                            <li>
-                                <Slider included={false} value={rValue} min={0} max={255} onChange={this.handleRValueChange.bind(this)}/>
-                            </li>
-                        </ul>
-                        <ul>
-                            <li>G:</li>
-                            <li>
-                                <Slider included={false} value={gValue} min={0} max={255} onChange={this.handleGValueChange.bind(this)}/>
-                            </li>
-                        </ul>
-                        <ul>
-                            <li>B:</li>
-                            <li>
-                                <Slider included={false} value={bValue} min={0} max={255} onChange={this.handleBValueChange.bind(this)}/>
-                            </li>
-                        </ul>
-                        <ul>
-                            <li>A:</li>
-                            <li>
-                                <Slider included={false} value={aValue} min={0} max={100} onChange={this.handleAValueChange.bind(this)}/>
-                            </li>
-                        </ul>
-                    </div>
+                    <ColorPicker value={colorValue} onDrag={this.handleDrag.bind(this)}></ColorPicker>
                 </div>
             </Modal>
         )
+    }
+
+    handleDrag(color,value){
+        console.log(111,color.colorRgb());
+        console.log(222,value);
     }
 
     handleOk(){

@@ -13,14 +13,16 @@ class SettingSummaryNodeModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            selectPartOrRegionModalVisible: false
+            selectPartOrRegionModalVisible: false,
+            partId: null,
+            regionId: null
         };
     }
 
     render(){
         const {lang,visible,data,shopId} = this.props;
         const { getFieldProps } = this.props.form;
-        const {selectPartOrRegionModalVisible} = this.state;
+        const {selectPartOrRegionModalVisible,partId,regionId} = this.state;
         let statisticTypes = [],querySamplesOption = {},qualifiedChecked = false,cpChecked = false,cpkChecked = false,alarmCountChecked = false;
         if(data){
             statisticTypes = data.statisticTypes || [];
@@ -46,9 +48,14 @@ class SettingSummaryNodeModal extends Component {
             display: 'block'
         };
         const type = this.props.form.getFieldValue('targetType') || 'node';
-        let btnDisabled = false;
+        let btnDisabled = false,current = '';
         if(type == 'node'){
             btnDisabled = true;
+        }
+        if(type == 'part' && partId){
+            current = `part_${partId}`;
+        }else if(type == 'region' && regionId){
+            current = `regionId_${regionId}`;
         }
         return (
             <Modal title={lang.summarySetting} visible={visible} onOk={this.handleSummarySettingOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
@@ -64,7 +71,7 @@ class SettingSummaryNodeModal extends Component {
                         <Form.Item {...formItemLayout} label={<div></div>}>
                             <Button style={{width: '210px'}} onClick={this.handleSelectPartOrRegionClick.bind(this)} disabled={btnDisabled}>{lang.selectPartOrRegion}</Button>
                             <SelectPartOrRegionModal visible={selectPartOrRegionModalVisible} shopId={shopId} onSelected={this.handleGetPartOrRegionData.bind(this)}
-                                                     onShowModal={this.handleShowOrHideSelectPartOrRegionModal.bind(this)}/>
+                                                     current={current} onShowModal={this.handleShowOrHideSelectPartOrRegionModal.bind(this)}/>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.title}>
                             <Input {...getFieldProps('title',{initialValue: data.title || ''})}/>
@@ -86,13 +93,38 @@ class SettingSummaryNodeModal extends Component {
                         </Form.Item>
                         <Form.Item  {...formItemLayout} label={lang.samplesCount}>
                             {lang.nearest}
-                            <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} {...getFieldProps('limit',{initialValue: querySamplesOption.limit})}/>
+                            <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} {...getFieldProps('limit',{initialValue: querySamplesOption.limit || null})}/>
                             {lang.samplesEnd}
                         </Form.Item>
                     </Form>
                 </div>
             </Modal>
         )
+    }
+
+    componentWillMount(){
+        this.initTargetId(this.props);
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.data != this.props.data){
+            this.initTargetId(nextProps);
+        }
+    }
+
+    initTargetId(nowProps){
+        const {data} = nowProps;
+        if(data){
+            if(data.targetType == 'part'){
+                this.setState({
+                    partId: data.targetId
+                });
+            }else if(data.targetType == 'region'){
+                this.setState({
+                    regionId: data.targetId
+                });
+            }
+        }
     }
 
     handleSelectPartOrRegionClick(){
@@ -108,11 +140,20 @@ class SettingSummaryNodeModal extends Component {
     }
 
     handleGetPartOrRegionData(key){
-        console.log(555,key);
+        const targetType = this.props.form.getFieldValue('targetType');
         if(key){
-            this.setState({
-                targetId: key
-            });
+            const data = key.split('_');
+            if(targetType == data[0] && targetType == 'part'){
+                this.setState({
+                    partId: data[1],
+                    regionId: null
+                });
+            }else if(targetType == data[0] && targetType == 'region'){
+                this.setState({
+                    partId: null,
+                    regionId: data[1]
+                });
+            }
         }
     }
 
@@ -138,8 +179,16 @@ class SettingSummaryNodeModal extends Component {
 
     trimSummaryFormValues(values){
         const statisticTypes = [];
+        const {partId,regionId} = this.state;
+        let targetId = '';
+        if(values.targetType == 'part'){
+            targetId = partId;
+        }else if(values.targetType == 'region'){
+            targetId = regionId;
+        }
         const options = {
             title: values.title,
+            targetId: targetId,
             targetType: values.targetType,
             querySamplesOption: {
                 timeFrom: values.timeFrom,

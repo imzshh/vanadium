@@ -11,7 +11,7 @@ class SelectPartOrRegionModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            selectedKey: null
+            selectedKey: ''
         }
     }
 
@@ -47,9 +47,23 @@ class SelectPartOrRegionModal extends Component {
     }
 
     componentWillMount(){
-        const {groups, listGroupsRequest} = this.props;
+        const {groups, listGroupsRequest,current} = this.props;
         if (!groups.count()) {
             listGroupsRequest();
+        }
+        if(current){
+            this.setState({
+                selectedKey: current
+            });
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {current} = nextProps;
+        if(current && current != this.props.current){
+            this.setState({
+                selectedKey: current
+            });
         }
     }
 
@@ -76,7 +90,7 @@ class SelectPartOrRegionModal extends Component {
 
     handleSelectedTreeNode(key){
         this.setState({
-            selectedKey: key
+            selectedKey: key[0]
         });
     }
 
