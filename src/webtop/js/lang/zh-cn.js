@@ -140,7 +140,7 @@ export default {
     dailyReport: '日报表',
     dashboard: '首页',
     dataFormat: '数据格式',
-    dataExporting:'数据列表',
+    dataGrid:'数据列表',
     date: '日期',
     dateSelect: '选择日期',
     delete: '删除',

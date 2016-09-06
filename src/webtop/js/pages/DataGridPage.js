@@ -6,25 +6,25 @@ import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Button,Row,Col,Spin,Card,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
-import {listQueryMeasuredValuesResult} from '../apis/dataExportingApi';
+import {listQueryMeasuredValuesResult} from '../apis/dataGridApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import PointsSelect from '../components/PointsSelect';
 
 const FormItem = Form.Item;
 
-class DataExportingPage extends Component {
+class DataGridPage extends Component {
     constructor(props){
         super(props);
         this.state = {
             sampleFormData:{
-                timeFrom: undefined,
-                timeTo: undefined,
+                timeFrom: null,
+                timeTo: null,
                 codes: '',
                 limit: 50
             },
             samples: [],
             points: null,
-            dimensionId: '',
+            dimensionId: 0,
             sampleVisible: false,
             measuredValues: [],
             isLoading : false
@@ -89,14 +89,14 @@ class DataExportingPage extends Component {
             pageSize: 50,
             total: dataSource.length
         };
-        let dataExportingTableHtml = <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
-                        columns={columns}/>;
+        let dataGridTableHtml = <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
+                        columns={columns} bordered/>;
         if(!points){
-            dataExportingTableHtml = <div className='v-init-loading'>
+            dataGridTableHtml = <div className='v-init-loading'>
                 {lang.pleaseWaitLoadingData} <Spin />
             </div>;
         }
-
+        const exportUrl = `/export/MetricSet?partId=${partId}&DimensionIds=${dimensionId}&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&Limit=${sampleFormData.limit}&Codes=${sampleFormData.codes}`;
         return (
             <div>
                 <div className='v-left-form'>
@@ -113,11 +113,11 @@ class DataExportingPage extends Component {
                 </div>
                 <div className='v-right-chart-top-tools'>
                     <div className='v-export-btn'>
-                        <Button>{lang.export}</Button>
+                    <Button><a href={exportUrl}>{lang.export}</a></Button>
                     </div>
                 </div>
                 <div className='v-right-chart-content'>
-                    {dataExportingTableHtml}
+                    {dataGridTableHtml}
                 </div>
             </div>
         )
@@ -134,7 +134,7 @@ class DataExportingPage extends Component {
     }
 
     componentDidMount(){
-        this.getDataExportingData(this.props);
+        this.getGridData(this.props);
         const {partId} = this.props.params;
         if(partId){
             this.getModels(this.props,partId);
@@ -152,7 +152,7 @@ class DataExportingPage extends Component {
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
-            this.getDataExportingData(nextProps);
+            this.getGridData(nextProps);
         }
     }
 
@@ -181,10 +181,10 @@ class DataExportingPage extends Component {
     }
 
     handleQuery(){
-        this.getDataExportingData(this.props);
+        this.getGridData(this.props);
     }
 
-    getDataExportingData(nowProps){
+    getGridData(nowProps){
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
         const {sampleFormData} = this.state;
@@ -218,7 +218,7 @@ class DataExportingPage extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: DataExportingPage,
+    component: DataGridPage,
     stateProps: [
         'lang',
         'appState',

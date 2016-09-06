@@ -44,9 +44,9 @@ function getNavData(url,lang){
         label: lang.alarmMessages,
         name: 'alarmEvents'
     },{
-        url: url + 'dataExporting',
-        label: lang.dataExporting,
-        name: 'dataExporting'
+        url: url + 'dataGrid',
+        label: lang.dataGrid,
+        name: 'dataGrid'
     },{
         url: url + 'monitoringManagement',
         label: lang.monitoringManagement,
