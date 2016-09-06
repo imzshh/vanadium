@@ -33,7 +33,7 @@ class CIIChart extends Component {
             xAxis.push(date);
             let ciiValue =  value.ciiValue.toFixed(2);
             let colorVal = webtop.getGreenColor();
-            if(ciiValue>3){
+            if(ciiValue>targetLineValue){
                 colorVal = webtop.getRedColor();
             }
             yAxis.push({value: ciiValue, itemStyle: {normal: {color: colorVal}}});

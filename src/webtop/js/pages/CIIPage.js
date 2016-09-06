@@ -78,7 +78,7 @@ class CIIPage extends Component {
         const ciiCardTitleHtml = <div>
             {lang.targetLine}:
             <InputNumber min={0} max={100} value={this.state.targetLineValue}
-                         onChange={this.onTargetLineValueChanged.bind(this)}/>
+                         onChange={this.onTargetLineValueChanged.bind(this)} step={0.01}/>
         </div>;
         const ciiCardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
         return <div>
