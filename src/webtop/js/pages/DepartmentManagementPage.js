@@ -49,7 +49,7 @@ class DepartmentManagementPage extends Component{
     render(){
         let {lang,departments} = this.props;
         const loopMenu = data => data.map((item) => {
-            return <MenuItem key={item.code} id={item.id}>{item.name}</MenuItem>;
+            return <MenuItem key={item.id} id={item.id}>{item.name}</MenuItem>;
         });
 
         return (
@@ -89,7 +89,7 @@ class DepartmentManagementPage extends Component{
     handlerSelect(e){
         let {departments} = this.props;
         departments.forEach((item) => {
-            if(e.key === item.code){
+            if(e.key == item.id){
                 this.setState({
                     department:item,
                     current:e.key
@@ -133,7 +133,7 @@ class DepartmentManagementPage extends Component{
     handlerSaveDepartmentForm(formData){
         let {lang} = this.props;
         let departmentId = this.state.department.id;
-        let parentId = 0;
+        let parentId = this.state.department.parentId;
         let children = [];
         let department = {
             id:departmentId,

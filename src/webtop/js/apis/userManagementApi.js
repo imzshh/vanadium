@@ -51,7 +51,7 @@ export function addOneUser(options){
         endPoint: `/users`,
         body:options
     };
-    return apiUtility.put(requestOptions);
+    return apiUtility.post(requestOptions);
 }
 
 export function delUser(id){
@@ -68,7 +68,7 @@ export function delUser(id){
     return apiUtility.del(requestOptions);
 }
 
-export function editUserPwd(){
+export function editUserPwd(options){
     if(__MOCK_API__){
         return new Promise((resolve) => {
             resolve({
@@ -77,9 +77,10 @@ export function editUserPwd(){
         });
     }
     var requestOptions = {
-        endPoint: `/resetPassword`
+        endPoint: `/users/${options.userId}/resetPassword`,
+        body: options
     };
-    return apiUtility.get(requestOptions);
+    return apiUtility.post(requestOptions);
 }
 
 export function getUserSystemPermissions(userId) {

@@ -18,7 +18,7 @@ export function getAppointUserPermissions(userId){
         });
     }
     var requestOptions = {
-        endPoint: `/permissions/user/${userId}`
+        endPoint: `/users/${userId}/systemPermissions`
     };
     return apiUtility.get(requestOptions);
 }
@@ -32,7 +32,7 @@ export function editAppointUserPermissionsSubmit(options){
         });
     }
     var requestOptions = {
-        endPoint: `/permissions/user`,
+        endPoint: `/users/${options.userId}/systemPermissions`,
         body:options
     };
     return apiUtility.post(requestOptions);

@@ -24,11 +24,11 @@ class UserForm extends Component {
 
         let items = [
             {
-                id: 'login',
+                id: 'account',
                 label: lang.loginName,
                 required: true,
                 rules: [
-                    { required: true, message: '登陆名称不能为空' }
+                    { required: true, message: '登录名不能为空' }
                 ],
                 controlPropsMapper: (controlProps, data) => {
                     controlProps.disabled = !!objectUtility.getValue(data, 'id');
@@ -49,7 +49,7 @@ class UserForm extends Component {
                 label: lang.userName,
                 required: true,
                 rules: [
-                    { required: true, message: '用户名称不能为空' }
+                    { required: true, message: '用户姓名不能为空' }
                 ],
             },
             {
@@ -192,8 +192,8 @@ class UserManagementPage extends Component {
     handleUserFormSubmitData(formData, originData) {
         let userId = this.state.userId;
         let flag = this.state.inputDisable;
-        let formOptions = {
-            login: formData.login,
+        let user = {
+            account: formData.account,
             password: formData.password,
             name: formData.name,
             email: formData.email,
@@ -202,7 +202,7 @@ class UserManagementPage extends Component {
         };
 
         if(flag){
-            editUser(userId,formOptions).then(({response, body}) => {
+            editUser(userId, {user}).then(({response, body}) => {
                 message.success('修改成功');
             }).then(() => {
                 this.saveSystemPermissionsOfUser(userId, formData.permittedFunctionCodes);
@@ -212,8 +212,8 @@ class UserManagementPage extends Component {
                 message.error('修改失败');
             });
         }else{
-            addOneUser(formOptions).then(({response, body}) => {
-                userId = body.userId;
+            addOneUser({user}).then(({response, body}) => {
+                userId = body.user.id;
                 message.success('添加成功');
             }).then(() => {
                 this.saveSystemPermissionsOfUser(userId, formData.permittedFunctionCodes);
@@ -337,7 +337,7 @@ class UserManagementPage extends Component {
             });
             return null;
         }
-        editUserPwd(userId,rePwd).then(({response, body}) => {
+        editUserPwd({userId, newPassword:rePwd}).then(({response, body}) => {
             this.setState({
                 setPwdVisible:false
             });
