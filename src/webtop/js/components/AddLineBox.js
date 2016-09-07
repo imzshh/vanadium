@@ -19,18 +19,14 @@ class AddLineBox extends Component {
                 endX: 0,
                 endY: 0
             },
-            lineColor: {
-                r: 0,
-                g: 0,
-                b: 0,
-                a: 1
-            },
             lineType: {
                 width: 3,
-                type: 'solid'
+                type: 'solid',
+                r: 0,
+                g: 0,
+                b: 0
             },
             isEditLine: false,
-            colorModalVisible: false,
             lineStyleModalVisible: false,
             lineEditDivIndex: null
         };
@@ -38,16 +34,15 @@ class AddLineBox extends Component {
 
     render(){
         const {zIndex,lang} = this.props;
-        const {lineStyle,isEditLine,colorModalVisible,lineColor,lineStyleModalVisible,lineType} = this.state;
+        const {lineStyle,isEditLine,lineStyleModalVisible,lineType} = this.state;
         if(!lineStyle.endX || !lineStyle.endY){
             return null;
         }
         const newLineStyle = {
             position: 'relative',
-            zIndex: zIndex,
             cursor: 'hand',
-            stroke:`rgba(${lineColor.r},${lineColor.g},${lineColor.b},${lineColor.a})`,
-            strokeWidth: lineType.width || 1
+            stroke:`rgb(${lineType.r},${lineType.g},${lineType.b})`,
+            strokeWidth: lineType.width || 2
         };
         if(lineType && lineType.type == 'dashed'){
             newLineStyle.strokeDasharray = "5,5";
@@ -86,15 +81,11 @@ class AddLineBox extends Component {
                     <li onClick={this.handleDeleteNowLineModel.bind(this)}>
                         <Icon type="cross" />
                     </li>
-                    <li onClick={this.handleSelectLineColor.bind(this)}>
-                        {lang.color}
-                    </li>
                     <li onClick={this.handleSettingLineStyle.bind(this)}>
-                        {lang.lineType}
+                        <Icon type="setting" />
                     </li>
                 </ul>
                 {lineEditDragHtml}
-                <ColorPickerModal visible={colorModalVisible} onShowModal={this.handleShowOrHideColorModal.bind(this)} onChange={this.handleColorChange.bind(this)}/>
                 <LineStyleModal visible={lineStyleModalVisible} onShowModal={this.handleShowOrHideLineStyleModal.bind(this)} onChange={this.handleSettingLineStyleChange.bind(this)}/>
             </div>
         )
@@ -131,24 +122,6 @@ class AddLineBox extends Component {
         });
     }
 
-    handleColorChange(obj){
-        this.setState({
-            lineColor: obj
-        });
-    }
-
-    handleSelectLineColor(){
-        this.setState({
-            colorModalVisible: true
-        });
-    }
-
-    handleShowOrHideColorModal(visible){
-        this.setState({
-            colorModalVisible: visible
-        });
-    }
-
     initLineComponent(nowProps){
         const {data} = nowProps;
         if(data){
@@ -158,8 +131,16 @@ class AddLineBox extends Component {
                 endX: data.endX,
                 endY: data.endY
             };
+            const lineType = {
+                width: data.width || 2,
+                type: data.dashStyle == 0 ? 'solid' : 'dashed',
+                r: data.r || 0,
+                g: data.g || 0,
+                b: data.b || 0
+            };
             this.setState({
-                lineStyle: lineStyle
+                lineStyle: lineStyle,
+                lineType: lineType
             });
         }
     }
@@ -198,8 +179,14 @@ class AddLineBox extends Component {
 
     trimEditImgLiCoordinate(nowProps){
         const {editCoordinate,onChange,index} = nowProps;
-        const {lineEditDivIndex,lineStyle} = this.state;
-        let movePointStyle = null;
+        const {lineEditDivIndex,lineStyle,lineType} = this.state;
+        let movePointStyle = {
+            width: lineType.width || 2,
+            r: lineType.r || 0,
+            g: lineType.g || 0,
+            b: lineType.b || 0,
+            dashStyle: lineType.type == 'solid' ? 0 : 4
+        };
         if(editCoordinate){
             if(lineEditDivIndex == 1){
                 movePointStyle = {

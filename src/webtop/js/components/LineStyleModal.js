@@ -4,7 +4,6 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Form,Select,InputNumber,Modal,Input,message} from 'antd';
-import ColorPicker from 'react-color-picker';
 const Option = Select.Option;
 
 const reg = /^#([0-9a-fA-f]{3}|[0-9a-fA-f]{6})$/;
@@ -68,33 +67,53 @@ class LineStyleModal extends Component {
         this.state = {
             width: 2,
             type: 'solid',
-            colorValue: 'rgb(0,0,0)'
+            colorValue: [0,0,0]
         };
     }
 
     render(){
         const {lang,visible} = this.props;
         const {width,type,colorValue} = this.state;
-        const lineColor = colorValue.colorHex();
+        let color = `rgb(${colorValue[0]},${colorValue[1]},${colorValue[2]})`;
+        const lineColor = color.colorHex();
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 12,offset: 1}
         };
+        const svgStyle = {
+            position: 'relative',
+            display: 'inline-block',
+            top: 0,
+            left: 0
+        };
+        const lineStyle = {
+            position: 'absolute',
+            stroke:lineColor,
+            strokeWidth: width || 1
+        };
+        if(type == 'dashed'){
+            lineStyle.strokeDasharray = "5,5";
+        }
         return (
             <Modal title={lang.settingLine} visible={visible} onOk={this.handleSettingLineOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <div style={{display: ''}}>
-                        <ColorPicker value={lineColor} onDrag={this.handleDrag.bind(this)} saturationWidth={300}/>
-                    </div>
                     <Form form={this.props.form} horizontal>
+                        <Form.Item {...formItemLayout} label={lang.lineWidth}>
+                            <input className="ant-input" type="color" style={{width: '78px'}} onChange={this.handleLineColorChange.bind(this)} />
+                        </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.lineWidth}>
                             <InputNumber value={width} onChange={this.handleLineWidthChange.bind(this)} />
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.lineType}>
-                            <Select value={type} onChange={this.handleLineTypeChange.bind(this)}>
+                            <Select value={type} onChange={this.handleLineTypeChange.bind(this)} style={{width: '78px'}}>
                                 <Option value="solid">{lang.solidLine}</Option>
                                 <Option value="dashed">{lang.dashedLine}</Option>
                             </Select>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.example}>
+                            <svg width="252px" height="20px" style={svgStyle}>
+                                <line x1="0" y1="16px" x2="78px" y2="16px" style={lineStyle}></line>
+                            </svg>
                         </Form.Item>
                     </Form>
                 </div>
@@ -102,8 +121,13 @@ class LineStyleModal extends Component {
         )
     }
 
-    handleDrag(color){
-        console.log(111,color.colorRgb());
+    handleLineColorChange(e){
+        const value = e.target.value;
+        if(value){
+            this.setState({
+                colorValue: value.colorRgb()
+            });
+        }
     }
 
     handleLineWidthChange(value){
@@ -121,10 +145,13 @@ class LineStyleModal extends Component {
     handleSettingLineOk(){
         const {onShowModal,onChange} = this.props;
         if(onChange){
-            const {width,type} = this.state;
+            const {width,type,colorValue} = this.state;
             const lineObj = {
                 width: width,
-                type: type
+                type: type,
+                r: colorValue[0],
+                g: colorValue[1],
+                b: colorValue[2]
             };
             onChange(lineObj);
         }

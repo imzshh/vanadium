@@ -178,7 +178,13 @@ class NewAddStationChartBox extends Component {
                         beginX: lineData.beginX,
                         beginY: lineData.beginY,
                         endX: lineData.endX,
-                        endY: lineData.endY
+                        endY: lineData.endY,
+                        width: lineData.width,
+                        r: lineData.r,
+                        g: lineData.g,
+                        b: lineData.b,
+                        a: lineData.a,
+                        dashStyle: lineData.dashStyle || 0
                     };
                     lineList.push(lineStyle);
                 }else if(item.componentType == 'Note'){
@@ -473,11 +479,11 @@ class NewAddStationChartBox extends Component {
                         endX: line.endX,
                         endY: line.endY,
                         a: 1,
-                        b: 0,
-                        g: 0,
-                        r: 0,
-                        width: 2,
-                        dashStyle: 0
+                        b: line.b,
+                        g: line.g,
+                        r: line.r,
+                        width: line.width,
+                        dashStyle: line.dashStyle || 0
                     },
                     componentType: "Line",
                     id: imgLength + fixtureLength + lineIndex,
@@ -562,7 +568,12 @@ class NewAddStationChartBox extends Component {
             this.drawLineFlag = true;
             const lineFrom = {
                 beginX: e.pageX - 200,
-                beginY: e.pageY - 153
+                beginY: e.pageY - 153,
+                width: 2,
+                r: 0,
+                g: 0,
+                b: 0,
+                dashStyle: 0,
             };
             newLineCoordinate.push(lineFrom);
             this.setState({
@@ -580,7 +591,12 @@ class NewAddStationChartBox extends Component {
                 beginX: list[lineIndex].beginX,
                 beginY: list[lineIndex].beginY,
                 endX: list[lineIndex].endX,
-                endY: list[lineIndex].endY
+                endY: list[lineIndex].endY,
+                width: list[lineIndex].width,
+                r: list[lineIndex].r,
+                g: list[lineIndex].g,
+                b: list[lineIndex].b,
+                dashStyle: list[lineIndex].dashStyle,
             };
             if(lineEditDivIndex == 1){
                 lineObj.beginX = point.left;
@@ -628,6 +644,11 @@ class NewAddStationChartBox extends Component {
             const lineObj = {
                 beginX: newLineCoordinate[len-1].beginX,
                 beginY: newLineCoordinate[len-1].beginY,
+                width: newLineCoordinate[len-1].width,
+                r: newLineCoordinate[len-1].r,
+                g: newLineCoordinate[len-1].g,
+                b: newLineCoordinate[len-1].b,
+                dashStyle: newLineCoordinate[len-1].dashStyle,
                 endX: e.pageX - 200,
                 endY: e.pageY - 153
             };

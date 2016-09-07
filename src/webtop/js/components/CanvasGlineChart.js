@@ -27,6 +27,7 @@ class CanvasGlineChart extends Component {
             let fromY = (data.beginY - style.top);
             let toX = (data.endX - style.left);
             let toY = (data.endY - style.top);
+            context.setLineDash([5,5]);
             context.strokeStyle =  `rgba(${data.r},${data.g},${data.b},${data.a})`;
             context.lineWidth = data.width;
             context.beginPath();
