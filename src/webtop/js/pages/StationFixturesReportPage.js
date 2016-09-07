@@ -16,17 +16,13 @@ class StationFixturesReportPage extends Component {
         super(props);
         this.state = {
             reportList: null,
-            reportData: null,
-            addStationReport: false,
-            editStationReport: false,
-            fixtureSummaries: null,
             searchValue: null
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {reportList,reportData,fixtureSummaries,searchValue,addStationReport,editStationReport} = this.state;
+        const {reportList,searchValue} = this.state;
         const {stationReportId,stationId} = this.props.params;
         let showList = [],reportObj = null;
         if(reportList){
@@ -49,65 +45,10 @@ class StationFixturesReportPage extends Component {
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
-        let lineOptions = [],tableOptions = [],imgHtml = '';
         let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt';
         if(reportList && reportList.length != 0){
             leftNavStyle = '';
             leftNavNoData = 'v-hide-div';
-        }
-        let chartHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
-        if(addStationReport){
-            chartHtml = <NewAddStationChartBox key={1} stationId={stationId} onChange={this.handleNewAddOrEditStationChartChange.bind(this)}/>;
-        }else if(editStationReport){
-            if(reportData){
-                chartHtml = <NewAddStationChartBox key={2} stationId={stationId} data={reportData} onChange={this.handleNewAddOrEditStationChartChange.bind(this)}/>;
-            }
-        }else if(!addStationReport && !editStationReport){
-            if(reportData && fixtureSummaries){
-                let components = reportData.detail.components;
-                if(components){
-                    components.forEach(component => {
-                        if(component.componentType == 'FixtureStatusInfo'){
-                            let tableStyle = {
-                                position: 'absolute',
-                                top: component.top,
-                                left: component.left,
-                                width: component.width,
-                                height: component.height
-                            };
-                            let fixtureSummary = this.getFixtureSummary(component.componentConfig.fixtureId,fixtureSummaries);
-                            let tableHtml = <FixtureSummariesTable key={component.id} style={tableStyle} fixtureSummary={fixtureSummary}
-                                                                   onClick={this.handleViewFixtureMessage.bind(this)}/>;
-                            tableOptions.push(tableHtml);
-                        }else if(component.componentType == 'PartPicture'){
-                            let imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
-                            let imgStyle = {
-                                position: 'absolute',
-                                left: component.left,
-                                top: component.top,
-                                width: component.width,
-                                height: component.height
-                            };
-                            imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
-                        }else if(component.componentType == 'Line'){
-                            let lineStyle = {
-                                position: 'absolute',
-                                top: component.top,
-                                left: component.left,
-                                width: component.width,
-                                height: component.height
-                            };
-                            let lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}/>;
-                            lineOptions.push(lineHtml);
-                        }
-                    });
-                    chartHtml = <div>
-                        {tableOptions}
-                        {imgHtml}
-                        {lineOptions}
-                    </div>;
-                }
-            }
         }
 
         return(
@@ -131,91 +72,44 @@ class StationFixturesReportPage extends Component {
                     </div>
                 </div>
                 <div className='v-fixture-chart-content'>
-                    {chartHtml}
+                    {this.props.children}
                 </div>
             </div>
         )
     }
 
     componentDidMount(){
-        const {stationId,stationReportId} = this.props.params;
-        if(stationId) {
-            this.getFixtureReportList(stationId);
-        }
-        if(stationReportId){
-            this.getFixtureReportData(stationReportId);
-        }
-    }
-
-    componentWillReceiveProps(nextProps){
-        const {stationId,stationReportId} = nextProps.params;
-        if(stationId != this.props.params.stationId && stationId){
-            this.getFixtureReportList(stationId);
-        }
-        if(stationReportId != this.props.params.stationReportId && stationReportId){
-            this.getFixtureReportData(stationReportId);
-        }
-    }
-
-    handleNewAddOrEditStationChartChange(){
         const {stationId} = this.props.params;
         if(stationId) {
             this.getFixtureReportList(stationId);
         }
     }
 
+    componentWillReceiveProps(nextProps){
+        const {stationId} = nextProps.params;
+        if(stationId != this.props.params.stationId && stationId){
+            this.getFixtureReportList(stationId);
+        }
+    }
+
     handleNewAddStationsChartClick(){
-        this.setState({
-            addStationReport: true,
-            editStationReport: false
-        });
+        const {shopId,stationId} = this.props.params;
+        let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/new`;
+        this.context.router.push(url);
     }
 
     handleEditStationsChartClick(){
-        this.setState({
-            addStationReport: false,
-            editStationReport: true
-        });
+        const {shopId,stationId,stationReportId} = this.props.params;
+        if(stationReportId){
+            let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${stationReportId}/edit`;
+            this.context.router.push(url);
+        }
     }
 
     handleSearchChanged(e){
         this.setState({
             searchValue: e.target.value
         });
-    }
-
-    handleViewFixtureMessage(fixtureId){
-        if(fixtureId){
-            const {shopId,stationId} = this.props.params;
-            let url = `/shops/${shopId}/stations/${stationId}/fixtures/${fixtureId}/calibrations`;
-            this.context.router.push(url);
-        }
-    }
-
-    getFixtureSummary(fixtureId,fixtureSummaries){
-        let fixtureSummary = null;
-        if(fixtureSummaries){
-            fixtureSummaries.forEach(item => {
-                if(fixtureId == item.id){
-                    fixtureSummary = item;
-                }
-            });
-        }
-        return fixtureSummary;
-    }
-
-    getFixtrueIds(components){
-        let fixtrueIds = [];
-        if(components){
-            components.forEach(component => {
-                if(component.componentType == 'FixtureStatusInfo'){
-                    if(component.componentConfig.fixtureId || component.componentConfig.fixtureId == 0){
-                        fixtrueIds.push(component.componentConfig.fixtureId);
-                    }
-                }
-            });
-        }
-        return fixtrueIds;
     }
 
     handleSelectReportId(e){
@@ -252,38 +146,6 @@ class StationFixturesReportPage extends Component {
             }
             this.setState({
                 reportList: body.reports
-            });
-        }).catch(err => {
-            this.props.setError(err);
-        });
-    }
-    
-    getFixtureReportData(id){
-        let fixtureIds = null;
-        api.getReport(id).then(({request,body}) => {
-            let reportData = body.report;
-            if(reportData.detail){
-                fixtureIds = this.getFixtrueIds(reportData.detail.components);
-            }
-            this.setState({
-                reportData: body.report
-            });
-        }).then(() => {
-            if(fixtureIds){
-                this.getFixtureSummaries(fixtureIds);
-            }
-        }).catch(err => {
-            this.props.setError(err);
-        });
-    }
-
-    getFixtureSummaries(fixtureIds){
-        let options = {
-            fixtureIds: fixtureIds
-        };
-        api.getFixtureSummaries(options).then(({request,body}) => {
-            this.setState({
-                fixtureSummaries: body.fixtureSummaries
             });
         }).catch(err => {
             this.props.setError(err);

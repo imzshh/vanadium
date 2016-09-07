@@ -26,9 +26,7 @@ class NewAddNoteBox extends Component {
                 y: 0
             },
             isShowNoteMovePoint: false,
-            colorPickerModalVisible: false,
             fontTypeModalVisible: false,
-            textColor: null,
             fontType: null,
             text: null,
             movePointIndex: null
@@ -38,7 +36,7 @@ class NewAddNoteBox extends Component {
 
     render(){
         const {lang,isDrag} = this.props;
-        const {noteStyle,isShowNoteMovePoint,textColor,colorPickerModalVisible,fontTypeModalVisible,fontType,text} = this.state;
+        const {noteStyle,isShowNoteMovePoint,fontTypeModalVisible,fontType,text} = this.state;
         let newStyle = this.trimDragDivStyle(noteStyle);
         let movePointsStyle = 'v-hide-div',liStyle = 'v-hide-div';
         if(isShowNoteMovePoint){
@@ -54,33 +52,32 @@ class NewAddNoteBox extends Component {
             bottom: 0,
             resize: 'none'
         };
-        if(textColor){
-            subDivStyle.color = `rgba(${textColor.r},${textColor.g},${textColor.b},${textColor.a})`;
+        if(fontType){
+            subDivStyle.color = `rgb(${fontType.r},${fontType.g},${fontType.b})`;
         }
         if(fontType){
             let newFontType = this.trimFontStyle();
             for(let key in newFontType){
+                if(key == 'r' || key == 'g' || key == 'b'){
+                    continue;
+                }
                 if(newFontType[key]){
                     subDivStyle[key] = newFontType[key];
                 }
             }
         }
         return (
-            <div style={newStyle} onClick={this.handleNoteShowMovePoint.bind(this)}>
+            <div style={newStyle} tabIndex="0" onBlur={this.handleCancelEditNote.bind(this)}>
                 <Input draggable={isDrag} style={subDivStyle} type="textarea" value={text} onDragStart={this.handleNoteDragStart.bind(this)} onDragEnd={this.handleNoteDragEnd.bind(this)}
-                       onChange={this.handleTextareaInputValueChange.bind(this)}/>
+                           onChange={this.handleTextareaInputValueChange.bind(this)} onClick={this.handleNoteShowMovePoint.bind(this)}/>
                 <ul className={liStyle}>
                     <li onClick={this.handleDeleteNowNoteModel.bind(this)}>
                         <Icon type="cross"></Icon>
                     </li>
-                    <li onClick={this.handleEditNoteFontColor.bind(this)}>
-                        {lang.fontColor}
-                    </li>
                     <li onClick={this.handleEditNoteFontFontType.bind(this)}>
-                        {lang.fontType}
+                        <Icon type="setting"></Icon>
                     </li>
                 </ul>
-                <ColorPickerModal visible={colorPickerModalVisible} onShowModal={this.handleShowOrHideColorModal.bind(this)} onChange={this.handleColorChange.bind(this)}/>
                 <FontTypeModal visible={fontTypeModalVisible} onShowModal={this.handleShowOrHideFontTypeModal.bind(this)} onChange={this.handleFontTypeChange.bind(this)}/>
                 <ul className={movePointsStyle}>
                     <li onMouseDown={this.handleEditNoteByLiMove.bind(this,1)} style={{cursor: 'nw-resize'}}></li>
@@ -110,8 +107,7 @@ class NewAddNoteBox extends Component {
     }
 
     initNoteComponent(nowProps){
-        const {data,index,init} = nowProps;
-        let noteIndex = 0;
+        const {data,init} = nowProps;
         if(data){
             const noteStyle = {
                 left: data.left + init.x,
@@ -119,24 +115,29 @@ class NewAddNoteBox extends Component {
                 width: data.width,
                 height: data.height
             };
-            const colorObj = {
-                r: data.r || 0,
-                g: data.g || 0,
-                b: data.b || 0,
-                a: data.a || 1
-            };
             const fontType = {
                 fontName: data.fontName || null,
                 fontSize: data.fontSize || 0,
-                fontStyle: data.fontStyle || 0
+                fontStyle: data.fontStyle || 0,
+                r: data.r || 0,
+                g: data.g || 0,
+                b: data.b || 0
             };
             this.setState({
                 noteStyle: noteStyle,
                 fontType: fontType,
-                text: data.text,
-                textColor: colorObj
+                text: data.text
             });
         }
+    }
+
+    handleCancelEditNote(){
+        // const {fontTypeModalVisible} = this.state;
+        // if(!fontTypeModalVisible){
+        //     this.setState({
+        //         isShowNoteMovePoint: false
+        //     });
+        // }
     }
 
     trimFontStyle(){
@@ -171,36 +172,21 @@ class NewAddNoteBox extends Component {
         return newStyle;
     }
 
-
-    handleShowOrHideColorModal(visible){
-        this.setState({
-            colorPickerModalVisible: visible
-        });
-    }
-
     handleShowOrHideFontTypeModal(visible){
         this.setState({
             fontTypeModalVisible: visible
         });
     }
 
-    handleColorChange(obj){
-        const {noteStyle,fontType,text} = this.state;
-        this.trimNoteStyleData(noteStyle,obj,fontType,text);
-    }
-
     handleFontTypeChange(obj){
-        const {noteStyle,textColor,text} = this.state;
-        this.trimNoteStyleData(noteStyle,textColor,obj,text);
+        const {noteStyle,text} = this.state;
+        this.trimNoteStyleData(noteStyle,obj,text);
     }
 
-    handleEditNoteFontColor(){
-        this.setState({
-            colorPickerModalVisible: true
-        });
-    }
-
-    handleEditNoteFontFontType(){
+    handleEditNoteFontFontType(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
         this.setState({
             fontTypeModalVisible: true
         });
@@ -208,19 +194,20 @@ class NewAddNoteBox extends Component {
 
     handleDeleteNowNoteModel(e){
         e = e || window.event;
-        const {index,onDelete} = this.props;
+        e.preventDefault();
         e.stopPropagation();
+        const {index,onDelete} = this.props;
         if(onDelete){
             onDelete(index);
         }
     }
 
     handleTextareaInputValueChange(e){
-        const {noteStyle,textColor,fontType} = this.state;
-        this.trimNoteStyleData(noteStyle,textColor,fontType,e.target.value);
+        const {noteStyle,fontType} = this.state;
+        this.trimNoteStyleData(noteStyle,fontType,e.target.value);
     }
 
-    trimNoteStyleData(noteStyle,textColor,fontType,text){
+    trimNoteStyleData(noteStyle,fontType,text){
         const {onChange,index,init} = this.props;
         const pointStyle = {
             top: noteStyle.top - init.y,
@@ -230,12 +217,6 @@ class NewAddNoteBox extends Component {
         };
         if(text){
             pointStyle.text = text;
-        }
-        if(textColor){
-            pointStyle.r = textColor.r;
-            pointStyle.g = textColor.g;
-            pointStyle.b = textColor.b;
-            pointStyle.a = textColor.a;
         }
         if(fontType){
             for(let key in fontType){
@@ -301,8 +282,8 @@ class NewAddNoteBox extends Component {
             width: noteStyle.width,
             height: noteStyle.height
         };
-        const {textColor,fontType,text} = this.state;
-        this.trimNoteStyleData(newStyle,textColor,fontType,text);
+        const {fontType,text} = this.state;
+        this.trimNoteStyleData(newStyle,fontType,text);
     }
 
     trimEditImgLiCoordinate(nowProps){
@@ -371,8 +352,8 @@ class NewAddNoteBox extends Component {
             }
         }
         if(movePointStyle){
-            const {textColor,fontType,text} = this.state;
-            this.trimNoteStyleData(movePointStyle,textColor,fontType,text);
+            const {fontType,text} = this.state;
+            this.trimNoteStyleData(movePointStyle,fontType,text);
         }
     }
 
@@ -384,6 +365,7 @@ class NewAddNoteBox extends Component {
         const heightValue = style.height;
         return {
             position: 'absolute',
+            outline: 'none',
             top: topValue + 'px',
             left: leftValue + 'px',
             width: widthValue + 'px',

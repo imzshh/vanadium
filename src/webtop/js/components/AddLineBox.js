@@ -72,7 +72,7 @@ class AddLineBox extends Component {
             svgStyle.border = '1px dashed #cccccc';
         }
         return (
-            <div style={{ position: 'relative'}}>
+            <div style={{ position: 'relative',outline: 'none'}} tabIndex="1" onBlur={this.handleCancelEditLine.bind(this)}>
                 <svg width={`${itemWidth}px`} height={`${itemHeight}px`} style={svgStyle}>
                     <line x1={x1} y1={y1} x2={x2} y2={y2} style={newLineStyle}
                           onClick={this.handleLineClick.bind(this)}/>
@@ -104,7 +104,19 @@ class AddLineBox extends Component {
         }
     }
 
-    handleSettingLineStyle(){
+    handleCancelEditLine(){
+        const {lineStyleModalVisible} = this.state;
+        if(!lineStyleModalVisible){
+            this.setState({
+                isEditLine: false
+            });
+        }
+    }
+
+    handleSettingLineStyle(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
         this.setState({
             lineStyleModalVisible: true
         });
@@ -117,6 +129,12 @@ class AddLineBox extends Component {
     }
 
     handleSettingLineStyleChange(obj){
+        const {onChange,index} = this.props;
+        if(onChange){
+            const {lineStyle} = this.state;
+            const newStyle = Object.assign({},lineStyle,obj);
+            onChange(newStyle,index);
+        }
         this.setState({
             lineType: obj
         });
@@ -170,7 +188,10 @@ class AddLineBox extends Component {
         })
     }
 
-    handleDeleteNowLineModel(){
+    handleDeleteNowLineModel(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
         const {index,onDelete} = this.props;
         if(onDelete){
             onDelete(index);
@@ -189,19 +210,15 @@ class AddLineBox extends Component {
         };
         if(editCoordinate){
             if(lineEditDivIndex == 1){
-                movePointStyle = {
-                    beginX: editCoordinate.x,
-                    beginY: editCoordinate.y,
-                    endX: lineStyle.endX,
-                    endY: lineStyle.endY
-                }
+                movePointStyle.beginX = editCoordinate.x;
+                movePointStyle.beginY = editCoordinate.y;
+                movePointStyle.endX = lineStyle.endX;
+                movePointStyle.endY = lineStyle.endY;
             }else if(lineEditDivIndex == 2){
-                movePointStyle = {
-                    beginX: lineStyle.beginX,
-                    beginY: lineStyle.beginY,
-                    endX: editCoordinate.x,
-                    endY: editCoordinate.y
-                }
+                movePointStyle.beginX = lineStyle.beginX;
+                movePointStyle.beginY = lineStyle.beginY;
+                movePointStyle.endX = editCoordinate.x;
+                movePointStyle.endY = editCoordinate.y;
             }
         }
         if(movePointStyle){

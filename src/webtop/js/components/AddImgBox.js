@@ -59,14 +59,16 @@ class AddImgBox extends Component {
             opacity: 0
         };
         return (
-            <div style={newStyle}>
-                <Button style={upLoadStyle}>
-                    {lang.uploadImg}
-                    <input type="file" style={inputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
-                </Button>
-                <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
-                     onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}
-                     onClick={this.handleImgShowMovePoint.bind(this)}/>
+            <div style={newStyle} tabIndex="1" onBlur={this.handleCancelEditImg.bind(this)}>
+                <div className="v-component-overflow-hidden">
+                    <Button style={upLoadStyle}>
+                        {lang.uploadImg}
+                        <input type="file" style={inputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
+                    </Button>
+                    <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
+                         onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}
+                         onClick={this.handleImgShowMovePoint.bind(this)}/>
+                </div>
                 <ul className={deleteDivStyle}>
                     <li onClick={this.handleDeleteNowImgModel.bind(this)}>
                         <Icon type="cross"></Icon>
@@ -115,6 +117,12 @@ class AddImgBox extends Component {
         }
     }
 
+    handleCancelEditImg(){
+        this.setState({
+            isShowImgMovePoint: false
+        });
+    }
+
     upLoadImg(nowProps,nowState,imgData){
         const {onChange,index,init} = nowProps;
         if(onChange){
@@ -151,8 +159,9 @@ class AddImgBox extends Component {
 
     handleDeleteNowImgModel(e){
         e = e || window.event;
-        const {index,onDelete} = this.props;
+        e.preventDefault();
         e.stopPropagation();
+        const {index,onDelete} = this.props;
         if(onDelete){
             onDelete(index);
         }
@@ -304,6 +313,7 @@ class AddImgBox extends Component {
         return {
             position: 'absolute',
             textAlign: 'center',
+            outline: 'none',
             lineHeight:heightValue + 'px',
             top: topValue + 'px',
             left: leftValue + 'px',

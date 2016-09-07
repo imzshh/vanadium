@@ -402,7 +402,6 @@ class NewAddStationChartBox extends Component {
                 targetId: stationId,
                 targetType: "station"
             };
-            console.log(11111,options);
             if(!data){
                 addReports({report:options}).then(({request,body}) => {
                     if(onChange){
@@ -500,7 +499,7 @@ class NewAddStationChartBox extends Component {
             noteList.forEach((note,noteIndex) => {
                 let noteObj = {
                     componentConfig: {
-                        a: note.a || 1,
+                        a: 1,
                         b: note.b || 0,
                         fontFamily: note.fontFamily || 'normal',
                         fontSize: note.fontSize || 0,
@@ -562,7 +561,7 @@ class NewAddStationChartBox extends Component {
 
     handleSvgMouseDownClick(e){
         e = e || window.event;
-        const {editLine,lineList} = this.state;
+        const {editLine,lineList,lineIndex} = this.state;
         let newLineCoordinate = [].concat(lineList);
         if(editLine) {
             this.drawLineFlag = true;
@@ -573,7 +572,7 @@ class NewAddStationChartBox extends Component {
                 r: 0,
                 g: 0,
                 b: 0,
-                dashStyle: 0,
+                dashStyle: 0
             };
             newLineCoordinate.push(lineFrom);
             this.setState({
