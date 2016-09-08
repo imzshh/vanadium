@@ -45,7 +45,7 @@ class PointChartPage extends Component {
                         <Button onClick={this.handleEditCurrentPointChart.bind(this)}>{lang.edit}</Button>
                     </div>
                     <div className="v-pointChart-add-input">
-                        <Input id="largeInput" size="large" placeholder="搜索" value={searchValue}
+                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
                                onChange={this.handleSearchChanged.bind(this)}/>
                     </div>
                     <div className="v-pointChart-point-list">
