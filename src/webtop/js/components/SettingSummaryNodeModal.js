@@ -8,6 +8,25 @@ const Option = Select.Option;
 
 import SelectPartOrRegionModal from '../components/SelectPartOrRegionModal';
 
+function getPartName(groups, partId) {
+    var partName = '';
+    var parentGroup;
+    function enumGroups(groups, parentGroup) {
+        groups.forEach(group => {
+            if (group.get('type') == 'part' && group.get('id') == partId) {
+                partName = parentGroup.get('code') + '-' + group.get('code');
+                return;
+            }
+
+            if (group.get('subGroups')) {
+                enumGroups(group.get('subGroups'), group);
+            }
+        });
+    }
+    enumGroups(groups);
+    return partName;
+}
+
 class SettingSummaryNodeModal extends Component {
 
     constructor(props){
@@ -15,14 +34,15 @@ class SettingSummaryNodeModal extends Component {
         this.state = {
             selectPartOrRegionModalVisible: false,
             partId: null,
-            regionId: null
+            regionId: null,
+            groups: null
         };
     }
 
     render(){
         const {lang,visible,data,shopId} = this.props;
         const { getFieldProps } = this.props.form;
-        const {selectPartOrRegionModalVisible,partId,regionId} = this.state;
+        const {selectPartOrRegionModalVisible,partId,regionId,groups} = this.state;
         let statisticTypes = [],querySamplesOption = {},qualifiedChecked = false,cpChecked = false,cpkChecked = false,alarmCountChecked = false;
         if(data){
             statisticTypes = data.statisticTypes || [];
@@ -69,7 +89,7 @@ class SettingSummaryNodeModal extends Component {
                             </Select>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={<div></div>}>
-                            <Button style={{width: '210px'}} onClick={this.handleSelectPartOrRegionClick.bind(this)} disabled={btnDisabled}>{lang.selectPartOrRegion}</Button>
+                            <Button style={{width: '210px'}} onClick={this.handleSelectPartOrRegionClick.bind(this)} disabled={btnDisabled}>{partId && groups ? getPartName(groups,partId) : lang.selectPartOrRegion}</Button>
                             <SelectPartOrRegionModal visible={selectPartOrRegionModalVisible} shopId={shopId} onSelected={this.handleGetPartOrRegionData.bind(this)}
                                                      current={current} onShowModal={this.handleShowOrHideSelectPartOrRegionModal.bind(this)}/>
                         </Form.Item>
@@ -139,10 +159,10 @@ class SettingSummaryNodeModal extends Component {
         });
     }
 
-    handleGetPartOrRegionData(key){
+    handleGetPartOrRegionData(keys){
         const targetType = this.props.form.getFieldValue('targetType');
-        if(key){
-            const data = key.split('_');
+        if(keys.key){
+            const data = keys.key.split('_');
             if(targetType == data[0] && targetType == 'part'){
                 this.setState({
                     partId: data[1],
@@ -154,6 +174,11 @@ class SettingSummaryNodeModal extends Component {
                     regionId: data[1]
                 });
             }
+        }
+        if(keys.groups){
+            this.setState({
+                groups: keys.groups
+            });
         }
     }
 

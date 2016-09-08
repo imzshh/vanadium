@@ -55,7 +55,6 @@ $chart-item-gap: 10px;
 .v-node-component-title {
     position: absolute;
     z-index: 5;
-    text-decoration: underline;
     top: 0;
     left: 0;
     right: 0;
@@ -64,6 +63,7 @@ $chart-item-gap: 10px;
     text-align: center;
     span {
         display: inline-block;
+        text-decoration: underline;
         cursor: hand;
     }
 }

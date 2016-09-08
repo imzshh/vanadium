@@ -5,7 +5,6 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Button,Icon,Input,message} from 'antd';
 
-import ColorPickerModal from '../components/ColorPickerModal';
 import LineStyleModal from '../components/LineStyleModal';
 
 class AddLineBox extends Component {
