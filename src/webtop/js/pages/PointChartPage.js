@@ -126,19 +126,33 @@ class PointChartPage extends Component {
 
     getPointsChartListRequest(options){
         pointApi.listPointsChart(options).then(({request,body}) => {
-            const {reportId} = this.props.params;
-            if(!reportId){
-                if((body.reports)[0]){
-                    let url = this.getUrl() + `/pointChart/${(body.reports)[0].id}`;
-                    this.context.router.push(url);
-                }
-            }
+            const id = (body.reports)[0].id;
+            this.routePush(id);
             this.setState({
                 pointChartList: body.reports
             });
         }).catch(err => {
             this.props.setError(err);
         });
+    }
+
+    routePush(id){
+        const {routes} = this.props;
+        const {reportId} = this.props.params;
+        if(!reportId){
+            let url = this.getUrl() + `/pointChart`;
+            if(routes.length == 3){
+                url = url + `/${id}`;
+            }else if(routes.length == 4){
+                let fourRoute = routes[3].path;
+                if(fourRoute == 'new'){
+                    url = url + '/new';
+                }else{
+                    url = url + `/${id}`;
+                }
+            }
+            this.context.router.push(url);
+        }
     }
 }
 

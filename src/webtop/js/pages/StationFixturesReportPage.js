@@ -135,11 +135,7 @@ class StationFixturesReportPage extends Component {
             let reportList = body.reports;
             if(reportList && reportList.length){
                 let id = reportList[0].id;
-                const {stationReportId,shopId,stationId} = this.props.params;
-                if(!stationReportId){
-                    let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${id}`;
-                    this.context.router.push(url);
-                }
+                this.routePush(id);
             }
             this.setState({
                 reportList: body.reports
@@ -147,6 +143,25 @@ class StationFixturesReportPage extends Component {
         }).catch(err => {
             this.props.setError(err);
         });
+    }
+
+    routePush(reportId){
+        const {routes} = this.props;
+        const {stationReportId,shopId,stationId} = this.props.params;
+        if(!stationReportId){
+            let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport`;
+            if(routes.length == 3){
+                url = url + `/${reportId}`;
+            }else if(routes.length == 4){
+                let fourRoute = routes[3].path;
+                if(fourRoute == 'new'){
+                    url = url + '/new';
+                }else{
+                    url = url + `/${reportId}`;
+                }
+            }
+            this.context.router.push(url);
+        }
     }
 }
 
