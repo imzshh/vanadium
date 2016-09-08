@@ -71,6 +71,7 @@ class PointDetailsChart extends Component {
                     }
                     if(statisticParams){
                         statisticParams.forEach((param,index) => {
+                            let name = param;
                             let itemBackgroundColor = '';
                             let itemValue = '';
                             if(param == 'CP'){
@@ -90,6 +91,7 @@ class PointDetailsChart extends Component {
                                 itemBackgroundColor = this.getBackgroundColor(ppkValue,ppkLower,ppkUpper,'bigger');
                                 itemValue = ppk;
                             }else if(param == 'sixSigma'){
+                                name = '6δ';
                                 let sixSigmaValue = parseFloat(statistic.sixSigma);
                                 itemBackgroundColor = this.getBackgroundColor(sixSigmaValue,sixSigmaLower,sixSigmaUpper);
                                 itemValue = sixSigma;
@@ -104,7 +106,7 @@ class PointDetailsChart extends Component {
                             }else if(param == 'ACC'){
                                 itemValue = percentageInSpec;
                             }
-                            let liItem = <li key={param} style={{backgroundColor: itemBackgroundColor}}>{param}</li>;
+                            let liItem = <li key={param} style={{backgroundColor: itemBackgroundColor}}>{name}</li>;
                             let liItemValue = <li key={index}>{itemValue}</li>;
                             ulChildren.push(liItem);
                             ulChildrenValue.push(liItemValue);
@@ -150,10 +152,14 @@ class PointDetailsChart extends Component {
             <div className='v-pointchart-middle-div'>
                 <Dropdown overlay={menu} trigger={['click']}><a>{pointName}</a></Dropdown>
             </div>
-            <ul className='v-pointchart-bottom-ul'>
-                {ulChildren}
-                {ulChildrenValue}
-            </ul>
+            <div className='v-pointchart-bottom-ul'>
+                <ul>
+                    {ulChildren}
+                </ul>
+                <ul>
+                    {ulChildrenValue}
+                </ul>
+            </div>
         </div>
     }
 

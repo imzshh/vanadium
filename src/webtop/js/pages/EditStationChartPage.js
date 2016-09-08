@@ -414,7 +414,8 @@ class EditStationChartPage extends Component {
     }
 
     handleSaveStationChartSettingClick(){
-        const {stationId,onChange,lang,data} = this.props;
+        const {onChange,lang,data} = this.props;
+        const {stationId} = this.props.params;
         const {reportName} = this.state;
         if(stationId){
             const components = this.trimWillSaveStationChartData();

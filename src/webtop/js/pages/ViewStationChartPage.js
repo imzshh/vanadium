@@ -8,6 +8,7 @@ import {Menu,Button,Input} from 'antd';
 import * as api from '../apis/fixtureChartApi';
 import CanvasGlineChart from '../components/CanvasGlineChart';
 import FixtureSummariesTable from '../components/FixtureSummariesTable';
+import PointNoteBox from '../components/PointNoteBox';
 
 class ViewStationChartPage extends Component {
 
@@ -22,7 +23,7 @@ class ViewStationChartPage extends Component {
     render(){
         const {lang} = this.props;
         const {reportData,fixtureSummaries} = this.state;
-        let lineOptions = [],tableOptions = [],imgOptions = [];
+        let lineOptions = [],tableOptions = [],imgOptions = [],noteOptions = [];
         let chartHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
         if(reportData && fixtureSummaries){
             let components = reportData.detail.components;
@@ -61,12 +62,29 @@ class ViewStationChartPage extends Component {
                         };
                         let lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}/>;
                         lineOptions.push(lineHtml);
+                    }else if(component.componentType == 'Note'){
+                        const config = component.componentConfig;
+                        const noteStyle = {
+                            position: 'absolute',
+                            left: component.left,
+                            top: component.top,
+                            width: component.width,
+                            height: component.height,
+                            fontSize: config.fontSize || 'inherit',
+                            fontStyle: config.fontStyle || 0,
+                            border: '1px solid #cccccc',
+                            color: `rgba(${config.r},${config.g},${config.b},${config.a})`
+                        };
+                        const text = config.text;
+                        const noteHtml = <PointNoteBox key={component.id} style={noteStyle} text={text} fontName={config.fontName}/>;
+                        noteOptions.push(noteHtml);
                     }
                 });
                 chartHtml = <div>
                     {tableOptions}
                     {imgOptions}
                     {lineOptions}
+                    {noteOptions}
                 </div>;
             }
         }

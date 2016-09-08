@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Input,message} from 'antd';
-const fontFamilyList = [{value:'SimSun',name: '宋体'},{value:'SimHei',name: '黑体'},{value:'Microsoft YaHei',name:'微软雅黑'},{value:'Microsoft JhengHei',name:'微软正黑体'},
+const fontFamilyList = [{value: 'normal',name: '默认'},{value:'SimSun',name: '宋体'},{value:'SimHei',name: '黑体'},{value:'Microsoft YaHei',name:'微软雅黑'},{value:'Microsoft JhengHei',name:'微软正黑体'},
     {value:'NSimSun',name:'新宋体'},{value:'DFKai-SB',name:'标楷体'},{value:'FangSong',name:'仿宋'},{value:'KaiTi',name:'楷体'},
     {value:'FangSong_GB2312',name: '仿宋_GB2312'},{value:'KaiTi_GB2312',name: '楷体_GB2312'}];
 class PointNoteBox extends Component {
@@ -44,6 +44,9 @@ class PointNoteBox extends Component {
         }
         if((fontStyle & 8) == 8){
             newStyle.textDecoration = 'line-through';
+        }
+        if((fontStyle & 4) == 4 && (fontStyle & 8) == 8){
+            newStyle.textDecoration = 'line-through underline';
         }
         return newStyle;
     }

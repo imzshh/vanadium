@@ -6,9 +6,6 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Button,Input} from 'antd';
 
 import * as api from '../apis/fixtureChartApi';
-import CanvasGlineChart from '../components/CanvasGlineChart';
-import FixtureSummariesTable from '../components/FixtureSummariesTable';
-import NewAddStationChartBox from '../components/NewAddStationChartBox';
 
 class StationFixturesReportPage extends Component {
 

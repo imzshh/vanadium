@@ -17,6 +17,10 @@ class AddFixtureBox extends Component {
                 width: 240,
                 height: 105
             },
+            initStyle: {
+                x: 0,
+                y: 0
+            },
             stationCode: null,
             fixtureCode: null,
             settingModalVisible: false,

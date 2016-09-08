@@ -10,7 +10,7 @@ import FontTypeModal from '../components/FontTypeModal';
 const fontFamilyList = [{value:'SimSun',name: '宋体'},{value:'SimHei',name: '黑体'},{value:'Microsoft YaHei',name:'微软雅黑'},{value:'Microsoft JhengHei',name:'微软正黑体'},
     {value:'NSimSun',name:'新宋体'},{value:'DFKai-SB',name:'标楷体'},{value:'FangSong',name:'仿宋'},{value:'KaiTi',name:'楷体'},
     {value:'FangSong_GB2312',name: '仿宋_GB2312'},{value:'KaiTi_GB2312',name: '楷体_GB2312'}];
-class NewAddNoteBox extends Component {
+class AddNoteBox extends Component {
 
     constructor(props){
         super(props);
@@ -168,6 +168,9 @@ class NewAddNoteBox extends Component {
         }
         if((fontType.fontStyle & 8) == 8){
             newStyle.textDecoration = 'line-through';
+        }
+        if((fontType.fontStyle & 4) == 4 && (fontType.fontStyle & 8) == 8){
+            newStyle.textDecoration = 'line-through underline';
         }
         return newStyle;
     }
@@ -375,7 +378,7 @@ class NewAddNoteBox extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: NewAddNoteBox,
+    component: AddNoteBox,
     stateProps: [
         'lang'
     ],

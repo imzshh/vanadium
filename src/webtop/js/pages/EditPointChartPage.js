@@ -1,5 +1,5 @@
 /**
- * Created by benyue.liu on 2016/9/1.
+ * Created by benyue.liu on 2016/9/8.
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
@@ -8,19 +8,21 @@ import {Menu,Button,Icon,Input,message} from 'antd';
 import AddImgBox from '../components/AddImgBox';
 import AddNoteBox from '../components/AddNoteBox';
 import AddLineBox from '../components/AddLineBox';
-import AddFixtureBox from '../components/AddFixtureBox';
-import SettingFixtureNameModal from '../components/SettingFixtureNameModal';
-import {addReports,editReports} from '../apis/pointChartApi';
+import AddPointsBox from '../components/AddPointsBox';
+import SelectPointsForm from '../components/SelectPointsForm';
+import {addReports,editReports,getReport} from '../apis/pointChartApi';
 
-class NewAddStationChartBox extends Component {
+class EditStationChartPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            settingFixtureModalVisible: false,
+            pointsModalVisible: false,
+            dimensions: null,
             reportName: '',
+            reportData: null,
             editLine: false,
-            fixtureList: [],
+            pointList: [],
             imgList: [],
             imgIndex: null,
             noteList: [],
@@ -35,10 +37,11 @@ class NewAddStationChartBox extends Component {
     }
 
     render(){
-        const {lang,stationId} = this.props;
-        const {reportName,editLine,settingFixtureModalVisible,imgList,imgIndex,imgEditCoordinate,fixtureList,noteList,noteIndex,noteEditCoordinate,
-                lineList,lineIndex,lineEditCoordinate} = this.state;
-        let addImgHtml = [],addNoteHtml = [],addFixtureHtml = [],addLineHtml = [];
+        const {lang} = this.props;
+        const {partId} = this.props.params;
+        const {reportName,editLine,pointsModalVisible,imgList,imgIndex,imgEditCoordinate,pointList,noteList,noteIndex,noteEditCoordinate,
+            lineList,lineIndex,lineEditCoordinate} = this.state;
+        let addImgHtml = [],addNoteHtml = [],addPointsHtml = [],addLineHtml = [];
         if(imgList && imgList.length){
             imgList.forEach((img,index) => {
                 let imgCoordinate = null;
@@ -46,15 +49,16 @@ class NewAddStationChartBox extends Component {
                     imgCoordinate = imgEditCoordinate;
                 }
                 const imgHtml = <AddImgBox data={img} key={index} index={index} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={imgCoordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
-                                        onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
+                                           onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
                 addImgHtml.push(imgHtml);
             });
         }
-        if(fixtureList && fixtureList.length){
-            fixtureList.forEach((fixture,index) => {
-                const fixtureHtml = <AddFixtureBox stationId={stationId} data={fixture} key={index} index={index} isDrag={!editLine}
-                                                   onChange={this.handleGetEditedFixtureStyleData.bind(this)} onDelete={this.handleDeleteCurrentFixtureComponent.bind(this)}/>;
-                addFixtureHtml.push(fixtureHtml);
+        if(pointList && pointList.length){
+            pointList.forEach((point,index) => {
+                const name = this.getDimensionObj(point.pointId);
+                const pointHtml = <AddPointsBox data={point} key={index} index={index} isDrag={!editLine} name={name}
+                                                   onChange={this.handleGetEditedPointStyleData.bind(this)} onDelete={this.handleDeleteCurrentPointComponent.bind(this)}/>;
+                addPointsHtml.push(pointHtml);
             });
         }
         if(noteList && noteList.length){
@@ -64,7 +68,7 @@ class NewAddStationChartBox extends Component {
                     noteCoordinate = noteEditCoordinate;
                 }
                 const noteHtml = <AddNoteBox data={note} key={index} index={index} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={noteCoordinate} onChange={this.handleGetEditedNoteStyleData.bind(this)}
-                                           onEditNote={this.handleEditCurrentNoteStyle.bind(this)} onDelete={this.handleDeleteCurrentNoteComponent.bind(this)}/>;
+                                             onEditNote={this.handleEditCurrentNoteStyle.bind(this)} onDelete={this.handleDeleteCurrentNoteComponent.bind(this)}/>;
                 addNoteHtml.push(noteHtml);
             });
         }
@@ -75,7 +79,7 @@ class NewAddStationChartBox extends Component {
                     lineCoordinate = lineEditCoordinate;
                 }
                 const lineHtml = <AddLineBox data={line} key={index} index={index} editCoordinate={lineCoordinate} onDelete={this.handleDeleteCurrentLineComponent.bind(this)}
-                                           onEditLine={this.handleEditCurrentLineStyle.bind(this)} onChange={this.handleGetEditLineStyleData.bind(this)}/>;
+                                             onEditLine={this.handleEditCurrentLineStyle.bind(this)} onChange={this.handleGetEditLineStyleData.bind(this)}/>;
                 addLineHtml.push(lineHtml);
             });
         }
@@ -105,13 +109,13 @@ class NewAddStationChartBox extends Component {
         };
         return (
             <div>
-                <div className='v-fixture-chart-content-top-tool'>
-                    <ul className="v-station-report-name-ul">
+                <div className='v-pointchart-content-top-tool'>
+                    <ul className="v-report-name-ul">
                         <li>{lang.name}</li>
                         <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
                     </ul>
                     <div className='v-toolbar' style={{marginLeft: '240px'}}>
-                        <Button onClick={this.handleAddFixtureClick.bind(this)}>{lang.addStation}</Button>
+                        <Button onClick={this.handleAddPointClick.bind(this)}>{lang.addPoints}</Button>
                         <Button style={addImgBtn}>
                             <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
                             <div style={addImgDiv}>{lang.addImg}</div>
@@ -120,14 +124,14 @@ class NewAddStationChartBox extends Component {
                         <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
                         <Button onClick={this.handleSaveStationChartSettingClick.bind(this)}>{lang.save}</Button>
                     </div>
-                    <SettingFixtureNameModal stationId={stationId} visible={settingFixtureModalVisible} onShowModal={this.handleShowOrHideFixtureModal.bind(this)}
-                                      onChange={this.handleGetFixture.bind(this)} />
+                    <SelectPointsForm pointsVisible={pointsModalVisible} lang={lang} onDisplay={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
+                                      onSelectPoints={this.handleSelectedDimensions.bind(this)} />
                 </div>
-                <div className="v-fixture-chart-content-middle" onDragOver={this.handleDragOver.bind(this)} onMouseDown={this.handleSvgMouseDownClick.bind(this)}
+                <div className="v-pointchart-content-chart" onDragOver={this.handleDragOver.bind(this)} onMouseDown={this.handleSvgMouseDownClick.bind(this)}
                      onMouseMove={this.handleSvgMouseMoveClick.bind(this)} onMouseUp={this.handleSvgMouseUpClick.bind(this)}>
                     {addImgHtml}
                     {addNoteHtml}
-                    {addFixtureHtml}
+                    {addPointsHtml}
                     {addLineHtml}
                 </div>
             </div>
@@ -135,34 +139,95 @@ class NewAddStationChartBox extends Component {
     }
 
     componentWillMount(){
-        this.initEditStationChartBox(this.props);
+        const {reportId} = this.props.params;
+        if(reportId){
+            this.getPointsChartDataRequest(reportId);
+        }
+        this.initDimensionsList(this.props);
     }
 
     componentWillReceiveProps(nextProps){
-        let isUpdate = nextProps.data != this.props.data && nextProps.data;
+        const {reportId,partId} = nextProps.params;
+        let isUpdate = reportId != this.props.params.reportId && reportId != 'new';
         if(isUpdate){
-            this.initEditStationChartBox(nextProps);
+            this.getPointsChartDataRequest(reportId);
+        }
+        if(partId != this.props.params.partId){
+            this.initDimensionsList(nextProps);
         }
     }
 
-    initEditStationChartBox(nowProps){
-        const {data} = nowProps;
-        let lineList = [], imgList= [], noteList = [], fixtureList =[];
+    componentWillUpdate(nextProps,nextState){
+        const {reportData} = nextState;
+        if(reportData && reportData != this.state.reportData){
+            this.initEditPointChartBox(reportData);
+        }
+    }
+
+    initDimensionsList(nowProps){
+        const {groups,models} = nowProps;
+        const {partId} = nowProps.params;
+        if(groups.count()){
+            if(partId){
+                const model = models.getById(partId);
+                if(model){
+                    const dimensions = model.get('dimensions');
+                    if (!dimensions) {
+                        this.props.getModelDetailRequest({modelId:partId});
+                    }
+                }
+            }
+        }else{
+            this.props.listGroupsRequest();
+        }
+    }
+
+    getDimensionObj(id){
+        const {models} = this.props;
+        const {partId} = this.props.params;
+        let dimensionName = '',dimensions = null;
+        if(partId){
+            const model = models.getById(partId);
+            if(model){
+                dimensions = model.get('dimensions');
+            }
+        }
+        if(dimensions){
+            dimensions.forEach(dimension => {
+                if(dimension.get('id') == id){
+                    dimensionName = dimension.get('code');
+                }
+            });
+        }
+        return dimensionName;
+    }
+
+    getPointsChartDataRequest(reportId){
+        getReport(reportId).then(({request,body}) => {
+            this.setState({
+                reportData: body.report
+            });
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    initEditPointChartBox(data){
+        let lineList = [], imgList= [], noteList = [], pointList =[];
         if(data){
             let components = data.detail.components;
             components.forEach(item => {
-                if(item.componentType == 'FixtureStatusInfo'){
-                    let fixtureObj = item.componentConfig;
+                if(item.componentType == 'PointStatusInfo'){
+                    let pointObj = item.componentConfig;
                     let styleObj = {
                         left: item.left,
                         top: item.top,
                         width: item.width,
                         height: item.height,
-                        fixtureCode: fixtureObj.fixtureCode,
-                        fixtureId: fixtureObj.fixtureId,
-                        stationId: fixtureObj.stationId
+                        pointId: pointObj.pointId,
+                        statisticsParams: pointObj.statisticsParams
                     };
-                    fixtureList.push(styleObj);
+                    pointList.push(styleObj);
                 }else if(item.componentType == 'PartPicture'){
                     const imgStyle = {
                         imageData: item.componentConfig.imageData,
@@ -213,35 +278,35 @@ class NewAddStationChartBox extends Component {
                 lineZIndex: 1,
                 noteList: noteList,
                 imgList: imgList,
-                fixtureList: fixtureList,
+                pointList: pointList,
                 lineList: lineList
             });
         }
     }
 
-    handleAddFixtureClick(){
+    handleAddPointClick(){
         this.setState({
-            settingFixtureModalVisible: true
+            pointsModalVisible: true
         });
     }
 
-    handleGetEditedFixtureStyleData(style,index){
+    handleGetEditedPointStyleData(style,index){
         if(index || index === 0){
-            const {fixtureList} = this.state;
-            const newList = [].concat(fixtureList);
+            const {pointList} = this.state;
+            const newList = [].concat(pointList);
             newList[index] = style;
             this.setState({
-                fixtureList: newList
+                pointList: newList
             });
         }
     }
 
-    handleDeleteCurrentFixtureComponent(index){
-        const {fixtureList} = this.state;
-        let newList = [].concat(fixtureList);
+    handleDeleteCurrentPointComponent(index){
+        const {pointList} = this.state;
+        let newList = [].concat(pointList);
         newList.splice(index,1);
         this.setState({
-            fixtureList: newList
+            pointList: newList
         });
     }
 
@@ -391,16 +456,17 @@ class NewAddStationChartBox extends Component {
     }
 
     handleSaveStationChartSettingClick(){
-        const {stationId,onChange,lang,data} = this.props;
+        const {onChange,lang,data} = this.props;
+        const {partId} = this.props.params;
         const {reportName} = this.state;
-        if(stationId){
-            const components = this.trimWillSaveStationChartData();
+        if(partId){
+            const components = this.trimWillSavePointChartData();
             const options = {
-                category: "StationFixturesReport",
+                category: "ProductStatusReport",
                 detail: {components},
                 name: reportName,
-                targetId: stationId,
-                targetType: "station"
+                targetId: partId,
+                targetType: "part"
             };
             if(!data){
                 addReports({report:options}).then(({request,body}) => {
@@ -425,10 +491,9 @@ class NewAddStationChartBox extends Component {
         }
     }
 
-    trimWillSaveStationChartData(){
-        const {stationId} = this.props;
-        const {lineList,imgList,noteList,fixtureList} = this.state;
-        let lineLength = lineList.length,imgLength = imgList.length,noteLength = noteList.length,fixtureLength = fixtureList.length,components = [];
+    trimWillSavePointChartData(){
+        const {lineList,imgList,noteList,pointList} = this.state;
+        let lineLength = lineList.length,imgLength = imgList.length,noteLength = noteList.length,pointLength = pointList.length,components = [];
         if(imgList && imgLength){
             imgList.forEach((img,imgIndex) => {
                 let imgObj = {
@@ -446,23 +511,22 @@ class NewAddStationChartBox extends Component {
                 components.push(imgObj);
             });
         }
-        if(fixtureList && fixtureLength){
-            fixtureList.forEach((fixture,fixtureIndex) => {
-                let chartObj = {
+        if(pointList && pointLength){
+            pointList.forEach((point,pointIndex) => {
+                let pointObj = {
                     componentConfig: {
-                        fixtureCode: fixture.fixtureCode,
-                        fixtureId: '',
-                        stationId: stationId
+                        pointId: point.pointId,
+                        statisticsParams: point.statisticsParams || ['CP','sixSigma','LST','ACC']
                     },
-                    componentType: "FixtureStatusInfo",
-                    id: imgLength + fixtureIndex,
-                    left: fixture.left,
-                    top: fixture.top,
-                    height: fixture.height,
-                    width: fixture.width,
+                    componentType: "PointStatusInfo",
+                    id: imgLength + pointIndex,
+                    left: point.left,
+                    top: point.top,
+                    height: point.height,
+                    width: point.width,
                     zIndex:0
                 };
-                components.push(chartObj);
+                components.push(pointObj);
             });
         }
         if(lineList && lineLength){
@@ -485,7 +549,7 @@ class NewAddStationChartBox extends Component {
                         dashStyle: line.dashStyle || 0
                     },
                     componentType: "Line",
-                    id: imgLength + fixtureLength + lineIndex,
+                    id: imgLength + pointLength + lineIndex,
                     left: lineLeft,
                     top: lineTop,
                     height: lineHeight,
@@ -509,7 +573,7 @@ class NewAddStationChartBox extends Component {
                         text:note.text
                     },
                     componentType: "Note",
-                    id: imgLength + fixtureLength + lineLength + noteIndex,
+                    id: imgLength + pointLength + lineLength + noteIndex,
                     left: note.left,
                     top: note.top,
                     height: note.height,
@@ -528,27 +592,37 @@ class NewAddStationChartBox extends Component {
         });
     }
 
-    handleShowOrHideFixtureModal(visible){
+    handleShowOrHideDimensionModal(visible){
         this.setState({
-            settingFixtureModalVisible: visible
+            pointsModalVisible: visible
         });
     }
 
-    handleGetFixture(obj){
-        const {fixtureList} = this.state;
-        const list = [].concat(fixtureList);
-        if(obj.fixtureCode){
-            let fixtureObj = {
-                top: 0,
-                left: 0,
-                width: 240,
-                height: 105,
-                fixtureCode: obj.fixtureCode,
-                stationCode: obj.stationCode
-            };
-            list.push(fixtureObj);
+    handleSelectedDimensions(points){
+        const {pointList} = this.state;
+        const list = [].concat(pointList);
+        if(points && points.length){
+            points.forEach(point => {
+                let isAddPointFlag = true;
+                pointList.forEach(item => {
+                    if(item.pointId == point){
+                        isAddPointFlag = false;
+                    }
+                });
+                if(isAddPointFlag){
+                    let pointObj = {
+                        top: 0,
+                        left: 0,
+                        width: 180,
+                        height: 200,
+                        pointId: point,
+                        statisticsParams: ['CP','sixSigma','LST','ACC']
+                    };
+                    list.push(pointObj);
+                }
+            });
             this.setState({
-                fixtureList: list
+                pointList: list
             });
         }
     }
@@ -566,7 +640,7 @@ class NewAddStationChartBox extends Component {
         if(editLine) {
             this.drawLineFlag = true;
             const lineFrom = {
-                beginX: e.pageX - 200,
+                beginX: e.pageX - 220,
                 beginY: e.pageY - 153,
                 width: 2,
                 r: 0,
@@ -632,7 +706,7 @@ class NewAddStationChartBox extends Component {
         if(this.editLineFlag){
             let linePoint ={
                 top: e.pageY - 153,
-                left: e.pageX - 200
+                left: e.pageX - 220
             };
             this.editDrawLine(linePoint);
         }
@@ -648,7 +722,7 @@ class NewAddStationChartBox extends Component {
                 g: newLineCoordinate[len-1].g,
                 b: newLineCoordinate[len-1].b,
                 dashStyle: newLineCoordinate[len-1].dashStyle,
-                endX: e.pageX - 200,
+                endX: e.pageX - 220,
                 endY: e.pageY - 153
             };
             newLineCoordinate[len-1] = lineObj;
@@ -672,11 +746,16 @@ class NewAddStationChartBox extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: NewAddStationChartBox,
+    component: EditStationChartPage,
     stateProps: [
-        'lang'
+        'lang',
+        'models',
+        'groups',
+        'dimensions'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'getModelDetailRequest',
+        'listGroupsRequest'
     ]
 });

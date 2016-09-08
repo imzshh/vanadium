@@ -43,7 +43,7 @@ class AddImgBox extends Component {
             left: 0,
             right: 0,
             bottom: 0,
-            border: '1px solid #666666'
+            border: '1px solid #cccccc'
         };
         const upLoadStyle = {
             position: 'relative',
