@@ -249,8 +249,6 @@ class CrossCorrelationPartsPage extends Component {
             dimensionMappings: dimensionMappings,
             includeMetricSet: true
         };
-        console.log(11111,cycleMappings);
-        console.log(22222,dimensionMappings);
         correlationApi.postDualModelsDimensionCorrelationsData(options).then(({request,body}) => {
             this.setState({
                 correlations: body.correlations,

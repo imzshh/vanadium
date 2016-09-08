@@ -50,7 +50,7 @@ class AddFixtureBox extends Component {
                         <Icon type="cross"></Icon>
                     </li>
                     <li onClick={this.handleSettingFixtureComponentClick.bind(this)}>
-                        <Icon type="color"></Icon>
+                        <Icon type="setting"></Icon>
                     </li>
                 </ul>
                 <SettingFixtureNameModal stationId={stationId} visible={settingModalVisible} onShowModal={this.handleShowOrHideModal.bind(this)}

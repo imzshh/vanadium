@@ -171,6 +171,7 @@ class AddImgBox extends Component {
 
     handleEditImgByMouseDown(pointIndex,e){
         e = e || window.event;
+        e.preventDefault();
         e.stopPropagation();
         this.isEditImgDivFlag = true;
         const {onEditImg,index} = this.props;

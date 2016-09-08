@@ -243,7 +243,7 @@ class TendencyMetricChart extends Component {
                     symbol: 'circle',
                     showAllSymbol: true,
                     symbolSize: 6,
-                    lineStyle: {normal: {width: 1}}
+                    lineStyle: {normal: {color: webtop.getGrayColor(),width: 1}}
                 },
                 {
                     name: 'ut',

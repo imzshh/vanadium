@@ -263,6 +263,7 @@ class NewAddNoteBox extends Component {
     handleEditNoteByLiMove(pointIndex,e){
         this.isEditNoteDivFlag = true;
         e = e || window.event;
+        e.preventDefault();
         e.stopPropagation();
         const {index,onEditNote} = this.props;
         if(onEditNote){

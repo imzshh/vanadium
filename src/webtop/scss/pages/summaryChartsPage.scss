@@ -3,20 +3,11 @@ $chart-item-height: 160px;
 $chart-item-gap: 10px;
 
 .v-summary-charts-page {
-    top: 64px;
-
-    .v-chart-container {
-        top: 0;
-    }
-
-    .v-left-form {
-        width: 200px;
-        border-right: 1px solid #ccc;
-    }
-
-    .v-right-chart {
-        left: 210px;
-    }
+    position: absolute;
+    top: 55px;
+    left: 0;
+    right: 0;
+    bottom: 0;
 }
 
 .v-summary-chart-title {
@@ -26,85 +17,87 @@ $chart-item-gap: 10px;
 }
 
 .v-summary-chart {
+    position: absolute;
+    top: 0;
+    left: 200px;
+    right: 0;
+    bottom: 0;
+}
+
+.v-summary-chart-tools {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    line-height: 48px;
+}
+
+.v-summary-chart-content {
+    position: absolute;
+    top: 48px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.v-setting-children-node {
+    position: absolute;
+    cursor: hand;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    height: 25px;
+    line-height: 25px;
+}
+
+.v-node-component-title {
+    position: absolute;
+    z-index: 5;
+    text-decoration: underline;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 25px;
+    line-height: 25px;
+    text-align: center;
+    span {
+        display: inline-block;
+        cursor: hand;
+    }
+}
+
+.v-upload-btn {
     position: relative;
+    display: inline-block;
+    z-index: 10;
+    input[type="file"] {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 80px;
+        bottom: 0;
+        opacity: 0;
+    }
+}
+
+.v-img-show {
+    position: absolute;
+    cursor: move;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.v-component-overflow-hidden {
+    position: relative;
+    top: 0;
+    left: 0;
+    overflow: hidden;
     width: 100%;
-    height: 500px;
-
-    .v-summary-chart-center-bg {
-        position: absolute;
-        left: 10%;
-        top: 10%;
-        right: 10%;
-        bottom: 10%;
-        width: 80%;
-        height: 80%;
-        background: #ebebeb;
-        border-top-left-radius: 80%;
-        border-top-right-radius: 80%;
-        border-bottom-left-radius: 80%;
-        border-bottom-right-radius: 80%;
-    }
-
-    .v-summary-chart-items {
-    }
-
-    .v-summary-chart-item {
-        position: absolute;
-        width: 160px;
-        height: 160px;
-        background: #ffffff;
-        border: 1px solid #bfbfbf;
-    }
-
-    .v-summary-chart-item-1 {
-        left: 0;
-        top: 0;
-    }
-
-    .v-summary-chart-item-2 {
-        left: ($chart-item-width + $chart-item-gap ) * 1;
-        top: 0;
-    }
-
-    .v-summary-chart-item-3 {
-        right: ($chart-item-width + $chart-item-gap ) * 1;
-        top: 0;
-    }
-
-    .v-summary-chart-item-4 {
-        right: 0;
-        top: 0;
-    }
-
-    .v-summary-chart-item-5 {
-        right: 0;
-        top: ($chart-item-height + $chart-item-gap ) * 1;
-    }
-
-    .v-summary-chart-item-6 {
-        right: 0;
-        top: ($chart-item-height + $chart-item-gap ) * 2;
-    }
-
-    .v-summary-chart-item-7 {
-        right: ($chart-item-width + $chart-item-gap ) * 1;
-        top: ($chart-item-height + $chart-item-gap ) * 2;
-    }
-
-    .v-summary-chart-item-8 {
-        left: ($chart-item-width + $chart-item-gap ) * 1;
-        top: ($chart-item-height + $chart-item-gap ) * 2;
-    }
-
-    .v-summary-chart-item-9 {
-        left: 0;
-        top: ($chart-item-height + $chart-item-gap ) * 2;
-    }
-
-    .v-summary-chart-item-10 {
-        left: 0;
-        top: ($chart-item-height + $chart-item-gap ) * 1;
-    }
+    height: 100%
 }
 
 .v-part-summary-control {

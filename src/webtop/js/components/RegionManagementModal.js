@@ -88,7 +88,7 @@ class RegionManagementModal extends Component {
                                     <Row>
                                         <Button style={{width:'100%'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
                                         <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleDisplayModal.bind(this)}
-                                                              partId={partId} onSelectPoints={this.handleSelectedPoints.bind(this)}/>
+                                                              partId={partId} onSelect={this.handleSelectedPoints.bind(this)}/>
                                     </Row>
                                     <Row style={{marginTop:'5px'}}>
                                         <Button style={{width:'100%'}} onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>

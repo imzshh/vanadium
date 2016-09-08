@@ -51,17 +51,16 @@ class StationFixturesReportPage extends Component {
         });
         let lineOptions = [],tableOptions = [],imgHtml = '';
         let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt';
-        console.log(456,reportList);
         if(reportList && reportList.length != 0){
             leftNavStyle = '';
             leftNavNoData = 'v-hide-div';
         }
         let chartHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
         if(addStationReport){
-            chartHtml = <NewAddStationChartBox key={1} stationId={stationId}/>;
+            chartHtml = <NewAddStationChartBox key={1} stationId={stationId} onChange={this.handleNewAddOrEditStationChartChange.bind(this)}/>;
         }else if(editStationReport){
             if(reportData){
-                chartHtml = <NewAddStationChartBox key={2} stationId={stationId} data={reportData} />;
+                chartHtml = <NewAddStationChartBox key={2} stationId={stationId} data={reportData} onChange={this.handleNewAddOrEditStationChartChange.bind(this)}/>;
             }
         }else if(!addStationReport && !editStationReport){
             if(reportData && fixtureSummaries){
@@ -138,20 +137,29 @@ class StationFixturesReportPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
         const {stationId,stationReportId} = this.props.params;
-        if(!stationReportId){
-            if(stationId){
-                this.getFixtureReportList(stationId);
-            }
-        }else if(stationReportId){
+        if(stationId) {
+            this.getFixtureReportList(stationId);
+        }
+        if(stationReportId){
             this.getFixtureReportData(stationReportId);
         }
     }
 
     componentWillReceiveProps(nextProps){
-        const {stationId} = nextProps.params;
-        if(stationId != this.props.params.stationId){
+        const {stationId,stationReportId} = nextProps.params;
+        if(stationId != this.props.params.stationId && stationId){
+            this.getFixtureReportList(stationId);
+        }
+        if(stationReportId != this.props.params.stationReportId && stationReportId){
+            this.getFixtureReportData(stationReportId);
+        }
+    }
+
+    handleNewAddOrEditStationChartChange(){
+        const {stationId} = this.props.params;
+        if(stationId) {
             this.getFixtureReportList(stationId);
         }
     }
@@ -223,7 +231,6 @@ class StationFixturesReportPage extends Component {
         if(stationReportId != reportId){
             let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${reportId}`;
             this.context.router.push(url);
-            this.getFixtureReportData(reportId);
         }
     }
 
@@ -233,21 +240,19 @@ class StationFixturesReportPage extends Component {
             targetId: stationId,
             category: 'StationFixturesReport'
         };
-        let reportList = null;
         api.getFixtureReport(options).then(({request,body}) => {
-            reportList = body.reports;
+            let reportList = body.reports;
+            if(reportList && reportList.length){
+                let id = reportList[0].id;
+                const {stationReportId,shopId,stationId} = this.props.params;
+                if(!stationReportId){
+                    let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${id}`;
+                    this.context.router.push(url);
+                }
+            }
             this.setState({
                 reportList: body.reports
             });
-        }).then(() => {
-            if(reportList && reportList.length){
-                let id = reportList[0].id;
-                this.handleReportIdChange(id);
-            }else{
-                this.setState({
-                    reportData: null
-                });
-            }
         }).catch(err => {
             this.props.setError(err);
         });

@@ -5,6 +5,9 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Button,Icon,Input,message} from 'antd';
 
+import ColorPickerModal from '../components/ColorPickerModal';
+import LineStyleModal from '../components/LineStyleModal';
+
 class AddLineBox extends Component {
 
     constructor(props){
@@ -16,48 +19,74 @@ class AddLineBox extends Component {
                 endX: 0,
                 endY: 0
             },
+            lineType: {
+                width: 3,
+                type: 'solid',
+                r: 0,
+                g: 0,
+                b: 0
+            },
             isEditLine: false,
+            lineStyleModalVisible: false,
             lineEditDivIndex: null
         };
     }
 
     render(){
-        const {zIndex} = this.props;
-        const {lineStyle,isEditLine} = this.state;
+        const {zIndex,lang} = this.props;
+        const {lineStyle,isEditLine,lineStyleModalVisible,lineType} = this.state;
         if(!lineStyle.endX || !lineStyle.endY){
             return null;
         }
         const newLineStyle = {
             position: 'relative',
-            zIndex: zIndex,
             cursor: 'hand',
-            stroke:'rgb(0,0,0)',
-            strokeWidth: 3
+            stroke:`rgb(${lineType.r},${lineType.g},${lineType.b})`,
+            strokeWidth: lineType.width || 2
         };
-        const itemWidth = Math.abs(lineStyle.endX - lineStyle.beginX);
-        const itemHeight = Math.abs(lineStyle.endY - lineStyle.beginY);
-        const svgTop = lineStyle.endY > lineStyle.beginY ? lineStyle.beginY : lineStyle.endY;
-        const svgLeft = lineStyle.endX > lineStyle.beginX ? lineStyle.beginX : lineStyle.endX;
-        const svgStyle = {
+        if(lineType && lineType.type == 'dashed'){
+            newLineStyle.strokeDasharray = "5,5";
+        }
+        const itemWidth = Math.abs(lineStyle.endX - lineStyle.beginX) + 8;
+        const itemHeight = Math.abs(lineStyle.endY - lineStyle.beginY) + 8;
+        const svgTop = lineStyle.endY > lineStyle.beginY ? lineStyle.beginY - 4 : lineStyle.endY - 4;
+        const svgLeft = lineStyle.endX > lineStyle.beginX ? lineStyle.beginX - 4 : lineStyle.endX - 4;
+        let svgStyle = {
             position: 'absolute',
-            top: svgTop,
-            left: svgLeft
+            top: `${svgTop}px`,
+            left: `${svgLeft}px`
         };
         const x1 = lineStyle.beginX - svgLeft;
         const x2 = lineStyle.endX - svgLeft;
         const y1 = lineStyle.beginY - svgTop;
         const y2 = lineStyle.endY - svgTop;
-        let lineEditDragHtml = [];
+        let lineEditDragHtml = [],editDivStyle = null,divStyle = 'v-hide-div';
         if(isEditLine){
             lineEditDragHtml = this.trimLineEdit(lineStyle);
+            editDivStyle = {
+                position: 'absolute',
+                top: svgTop,
+                left: svgLeft + itemWidth
+            };
+            divStyle = 'v-edit-btn';
+            svgStyle.border = '1px dashed #cccccc';
         }
         return (
-            <div>
-                <svg width={itemWidth + 'px'} height={itemHeight + 'px'} style={svgStyle}>
+            <div style={{ position: 'relative'}}>
+                <svg width={`${itemWidth}px`} height={`${itemHeight}px`} style={svgStyle}>
                     <line x1={x1} y1={y1} x2={x2} y2={y2} style={newLineStyle}
                           onClick={this.handleLineClick.bind(this)}/>
                 </svg>
+                <ul style={editDivStyle} className={divStyle}>
+                    <li onClick={this.handleDeleteNowLineModel.bind(this)}>
+                        <Icon type="cross" />
+                    </li>
+                    <li onClick={this.handleSettingLineStyle.bind(this)}>
+                        <Icon type="setting" />
+                    </li>
+                </ul>
                 {lineEditDragHtml}
+                <LineStyleModal visible={lineStyleModalVisible} onShowModal={this.handleShowOrHideLineStyleModal.bind(this)} onChange={this.handleSettingLineStyleChange.bind(this)}/>
             </div>
         )
     }
@@ -75,6 +104,24 @@ class AddLineBox extends Component {
         }
     }
 
+    handleSettingLineStyle(){
+        this.setState({
+            lineStyleModalVisible: true
+        });
+    }
+
+    handleShowOrHideLineStyleModal(visible){
+        this.setState({
+            lineStyleModalVisible: visible
+        });
+    }
+
+    handleSettingLineStyleChange(obj){
+        this.setState({
+            lineType: obj
+        });
+    }
+
     initLineComponent(nowProps){
         const {data} = nowProps;
         if(data){
@@ -84,8 +131,16 @@ class AddLineBox extends Component {
                 endX: data.endX,
                 endY: data.endY
             };
+            const lineType = {
+                width: data.width || 2,
+                type: data.dashStyle == 0 ? 'solid' : 'dashed',
+                r: data.r || 0,
+                g: data.g || 0,
+                b: data.b || 0
+            };
             this.setState({
-                lineStyle: lineStyle
+                lineStyle: lineStyle,
+                lineType: lineType
             });
         }
     }
@@ -103,6 +158,7 @@ class AddLineBox extends Component {
 
     handleLineEditMouseDown(pointIndex,e){
         e = e || window.event;
+        e.preventDefault();
         e.stopPropagation();
         this.editLineFlag = true;
         const {onEditLine,index} = this.props;
@@ -123,8 +179,14 @@ class AddLineBox extends Component {
 
     trimEditImgLiCoordinate(nowProps){
         const {editCoordinate,onChange,index} = nowProps;
-        const {lineEditDivIndex,lineStyle} = this.state;
-        let movePointStyle = null;
+        const {lineEditDivIndex,lineStyle,lineType} = this.state;
+        let movePointStyle = {
+            width: lineType.width || 2,
+            r: lineType.r || 0,
+            g: lineType.g || 0,
+            b: lineType.b || 0,
+            dashStyle: lineType.type == 'solid' ? 0 : 4
+        };
         if(editCoordinate){
             if(lineEditDivIndex == 1){
                 movePointStyle = {
@@ -154,39 +216,29 @@ class AddLineBox extends Component {
         if(line.beginX || line.beginY){
             const firstDivStyle = {
                 position: 'absolute',
-                width: '6px',
-                height: '6px',
+                width: '8px',
+                height: '8px',
                 cursor: 'move',
-                backgroundColor: 'red',
                 border: '1px solid #666666'
             };
-            firstDivStyle.left = line.beginX - 3;
-            firstDivStyle.top = line.beginY - 3;
+            firstDivStyle.left = line.beginX - 4;
+            firstDivStyle.top = line.beginY - 4;
             let lineEditDragDiv = <div key={1} style={firstDivStyle} onMouseDown={this.handleLineEditMouseDown.bind(this,1)}></div>;
             lineEditPoints.push(lineEditDragDiv);
         }
         if(line.endX || line.endY){
             const secondDivStyle = {
                 position: 'absolute',
-                width: '6px',
-                height: '6px',
+                width: '8px',
+                height: '8px',
                 cursor: 'move',
-                backgroundColor: 'red',
                 border: '1px solid #666666'
             };
-            secondDivStyle.left = line.endX - 3;
-            secondDivStyle.top = line.endY - 3;
+            secondDivStyle.left = line.endX - 4;
+            secondDivStyle.top = line.endY - 4;
             let lineEditDragDiv = <div key={2} style={secondDivStyle} onMouseDown={this.handleLineEditMouseDown.bind(this,2)}></div>;
             lineEditPoints.push(lineEditDragDiv);
         }
-        const xDiff = Math.abs(line.endX - line.beginX)/2 - 30;
-        const deleteLineBtnStyle = {
-            position: 'absolute',
-            top: line.endY > line.beginY ? line.endY : line.beginY,
-            left: line.endX > line.beginX ? line.beginX + xDiff : line.endX + xDiff
-        };
-        let deleteLineBtn = <div key={3} className="v-delete-line-btn" style={deleteLineBtnStyle} onClick={this.handleDeleteNowLineModel.bind(this)}><Icon type="cross"></Icon></div>;
-        lineEditPoints.push(deleteLineBtn);
         return lineEditPoints;
     }
 }
