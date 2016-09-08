@@ -212,9 +212,12 @@ class AddNodeBox extends Component {
     }
 
     handleComponentBlur(){
-        this.setState({
-            isShowNodeMovePoint: false
-        });
+        const {isShowNodeMovePoint,settingNodeModalVisible} = this.state;
+        if(isShowNodeMovePoint && !settingNodeModalVisible){
+            this.setState({
+                isShowNodeMovePoint: false
+            });
+        }
     }
 
     handleEditNodeByMouseDown(pointIndex,e){

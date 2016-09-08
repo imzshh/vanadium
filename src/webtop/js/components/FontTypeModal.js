@@ -109,7 +109,17 @@ class FontTypeModal extends Component {
     }
 
     componentWillMount(){
-        const {data} = this.state;
+        this.initFontStyle(this.props);
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.data != this.props.data){
+            this.initFontStyle(nextProps);
+        }
+    }
+
+    initFontStyle(nowtProps){
+        const {data} = nowtProps;
         if(data){
             let fontFamily = 'normal';
             fontFamilyList.forEach(list => {
@@ -120,11 +130,14 @@ class FontTypeModal extends Component {
             const r = data.r || 0;
             const g = data.g || 0;
             const b = data.b || 0;
+            const fontStyle = data.fontStyle || 0;
             this.setState({
                 fontFamily: fontFamily,
                 colorValue: [r,g,b],
                 fontSize: data.fontSize || 0,
-                fontStyle: data.fontStyle || 0
+                fontStyle: data.fontStyle || 0,
+                deleteLineChecked: fontStyle & 8 ? true : false,
+                underLineChecked: fontStyle & 4 ? true : false
             });
         }
     }

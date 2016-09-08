@@ -148,9 +148,15 @@ class EditStationChartPage extends Component {
 
     componentWillReceiveProps(nextProps){
         const {reportId,partId} = nextProps.params;
-        let isUpdate = reportId != this.props.params.reportId && reportId != 'new';
+        let isUpdate = reportId != this.props.params.reportId;
         if(isUpdate){
-            this.getPointsChartDataRequest(reportId);
+            if(reportId && reportId != 'new'){
+                this.getPointsChartDataRequest(reportId);
+            }else{
+                this.setState({
+                    reportData: null
+                });
+            }
         }
         if(partId != this.props.params.partId){
             this.initDimensionsList(nextProps);
@@ -159,7 +165,7 @@ class EditStationChartPage extends Component {
 
     componentWillUpdate(nextProps,nextState){
         const {reportData} = nextState;
-        if(reportData && reportData != this.state.reportData){
+        if(reportData != this.state.reportData){
             this.initEditPointChartBox(reportData);
         }
     }
@@ -213,9 +219,10 @@ class EditStationChartPage extends Component {
     }
 
     initEditPointChartBox(data){
-        let lineList = [], imgList= [], noteList = [], pointList =[];
+        let lineList = [], imgList= [], noteList = [], pointList =[],reportName = '';
         if(data){
             let components = data.detail.components;
+            reportName = data.name;
             components.forEach(item => {
                 if(item.componentType == 'PointStatusInfo'){
                     let pointObj = item.componentConfig;
@@ -273,15 +280,15 @@ class EditStationChartPage extends Component {
                     noteList.push(noteStyle);
                 }
             });
-            this.setState({
-                reportName: data.name,
-                lineZIndex: 1,
-                noteList: noteList,
-                imgList: imgList,
-                pointList: pointList,
-                lineList: lineList
-            });
         }
+        this.setState({
+            reportName: reportName,
+            lineZIndex: 1,
+            noteList: noteList,
+            imgList: imgList,
+            pointList: pointList,
+            lineList: lineList
+        });
     }
 
     handleAddPointClick(){

@@ -68,6 +68,30 @@ class LineStyleModal extends Component {
         )
     }
 
+    componentWillMount(){
+        this.initLineStyle(this.props);
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.data != this.props.data){
+            this.initLineStyle(nextProps);
+        }
+    }
+
+    initLineStyle(nowProps){
+        const {data} = nowProps;
+        if(data){
+            const r = data.r || 0;
+            const g = data.g || 0;
+            const b = data.b || 0;
+            this.setState({
+                width: data.width || 2,
+                type: data.type || 'solid',
+                colorValue: [r,g,b]
+            });
+        }
+    }
+
     handleLineColorChange(e){
         const value = e.target.value;
         if(value){

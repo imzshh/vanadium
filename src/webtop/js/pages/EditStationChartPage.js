@@ -146,15 +146,21 @@ class EditStationChartPage extends Component {
 
     componentWillReceiveProps(nextProps){
         const {stationReportId} = nextProps.params;
-        let isUpdate = stationReportId != this.props.params.stationReportId && stationReportId != 'new';
+        let isUpdate = stationReportId != this.props.params.stationReportId;
         if(isUpdate){
-            this.getFixtureReportData(stationReportId);
+            if(stationReportId && stationReportId != 'new'){
+                this.getFixtureReportData(stationReportId);
+            }else{
+                this.setState({
+                    reportData: null
+                });
+            }
         }
     }
 
     componentWillUpdate(nextProps,nextState){
         const {reportData} = nextState;
-        if(reportData && reportData != this.state.reportData){
+        if(reportData != this.state.reportData){
             this.initEditStationChartBox(reportData);
         }
     }
@@ -170,9 +176,10 @@ class EditStationChartPage extends Component {
     }
 
     initEditStationChartBox(data){
-        let lineList = [], imgList= [], noteList = [], fixtureList =[];
+        let lineList = [], imgList= [], noteList = [], fixtureList =[],reportName = '';
         if(data){
             let components = data.detail.components;
+            reportName = data.name;
             components.forEach(item => {
                 if(item.componentType == 'FixtureStatusInfo'){
                     let fixtureObj = item.componentConfig;
@@ -231,15 +238,15 @@ class EditStationChartPage extends Component {
                     noteList.push(noteStyle);
                 }
             });
-            this.setState({
-                reportName: data.name,
-                lineZIndex: 1,
-                noteList: noteList,
-                imgList: imgList,
-                fixtureList: fixtureList,
-                lineList: lineList
-            });
         }
+        this.setState({
+            reportName: reportName,
+            lineZIndex: 1,
+            noteList: noteList,
+            imgList: imgList,
+            fixtureList: fixtureList,
+            lineList: lineList
+        });
     }
 
     handleAddFixtureClick(){

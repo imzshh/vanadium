@@ -86,7 +86,7 @@ class AddLineBox extends Component {
                     </li>
                 </ul>
                 {lineEditDragHtml}
-                <LineStyleModal visible={lineStyleModalVisible} onShowModal={this.handleShowOrHideLineStyleModal.bind(this)} onChange={this.handleSettingLineStyleChange.bind(this)}/>
+                <LineStyleModal data={lineType} visible={lineStyleModalVisible} onShowModal={this.handleShowOrHideLineStyleModal.bind(this)} onChange={this.handleSettingLineStyleChange.bind(this)}/>
             </div>
         )
     }
@@ -105,8 +105,8 @@ class AddLineBox extends Component {
     }
 
     handleCancelEditLine(){
-        const {lineStyleModalVisible} = this.state;
-        if(!lineStyleModalVisible){
+        const {lineStyleModalVisible,isEditLine} = this.state;
+        if(!lineStyleModalVisible && isEditLine){
             this.setState({
                 isEditLine: false
             });

@@ -78,7 +78,7 @@ class AddNoteBox extends Component {
                         <Icon type="setting"></Icon>
                     </li>
                 </ul>
-                <FontTypeModal visible={fontTypeModalVisible} onShowModal={this.handleShowOrHideFontTypeModal.bind(this)} onChange={this.handleFontTypeChange.bind(this)}/>
+                <FontTypeModal data={fontType} visible={fontTypeModalVisible} onShowModal={this.handleShowOrHideFontTypeModal.bind(this)} onChange={this.handleFontTypeChange.bind(this)}/>
                 <ul className={movePointsStyle}>
                     <li onMouseDown={this.handleEditNoteByLiMove.bind(this,1)} style={{cursor: 'nw-resize'}}></li>
                     <li onMouseDown={this.handleEditNoteByLiMove.bind(this,2)} style={{cursor: 'n-resize'}}></li>

@@ -127,9 +127,12 @@ class AddPointsBox extends Component {
     }
 
     handleCancelEditPoint(){
-        this.setState({
-            isShowEditDiv: false
-        });
+        const {isShowEditDiv} = this.state;
+        if(isShowEditDiv){
+            this.setState({
+                isShowEditDiv: false
+            });
+        }
     }
 
     handleChartDragStart(e){

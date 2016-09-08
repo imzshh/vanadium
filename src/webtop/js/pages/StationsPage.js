@@ -91,8 +91,10 @@ class StationsPage extends Component {
                     let fourRoutePath = routes[3].path;
                     if(fourRoutePath.indexOf('edit') != -1){
                         url = url + `/${stationId}/stationFixturesReport/${stationReportId}/edit`;
+                    }else if(fourRoutePath == 'new'){
+                        url = url + `/${stationId}/stationFixturesReport/new`;
                     }else{
-                        url = url + `/${stationId}/stationFixturesReport/${routes[3].path}`;
+                        url = url + `/${stationId}/stationFixturesReport/${stationReportId}`;
                     }
                 }
             }

@@ -99,8 +99,8 @@ class AddFixtureBox extends Component {
     }
 
     handleCancelEditFixture(){
-        const {settingModalVisible} = this.state;
-        if(!settingModalVisible){
+        const {settingModalVisible,editFlag} = this.state;
+        if(!settingModalVisible && editFlag){
             this.setState({
                 editFlag: false
             });

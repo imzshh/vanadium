@@ -118,9 +118,12 @@ class AddImgBox extends Component {
     }
 
     handleCancelEditImg(){
-        this.setState({
-            isShowImgMovePoint: false
-        });
+        const {isShowImgMovePoint} = this.state;
+        if(isShowImgMovePoint){
+            this.setState({
+                isShowImgMovePoint: false
+            });
+        }
     }
 
     upLoadImg(nowProps,nowState,imgData){
