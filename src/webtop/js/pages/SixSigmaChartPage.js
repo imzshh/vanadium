@@ -9,7 +9,7 @@ import SixSigmaChart from '../components/SixSigmaChart';
 import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
 import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
 import ShowFormatterCard from '../components/ShowFormatterCard';
-
+import SixSigmaLimitSettingCard from '../components/SixSigmaLimitSettingCard';
 import * as sixSigmaApi from '../apis/sixSigmaApi';
 
 class SixSigmaChartPage extends Component {
@@ -26,13 +26,15 @@ class SixSigmaChartPage extends Component {
             showFormatter: 'number',
             chartsData: [],
             subChartsData: [],
-            isLoading : false
+            isLoading : false,
+            sixSigmaSpec : 3,
+            sixSigmaReject : 4
         }
     }
 
     render(){
         let {lang} = this.props;
-        let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter} = this.state;
+        let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter,sixSigmaSpec,sixSigmaReject} = this.state;
         let type = statisticPeriodType;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             type = showType;
@@ -45,6 +47,7 @@ class SixSigmaChartPage extends Component {
         const cardSwitchHtml = <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
         return (
             <div>
+            
                 <div className='v-left-form'>
                     <Card title={lang.reportTimeTypeSelect}>
                         <div className="v-form-center">
@@ -62,8 +65,9 @@ class SixSigmaChartPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card title={cardSwitchHtml}>
+                    <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject} ></SixSigmaLimitSettingCard>
                         <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={type}
-                                       animation={false} statisticPeriodType={statisticPeriodType}/>
+                                       animation={false} statisticPeriodType={statisticPeriodType} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject}/>
                     </Card>
                 </div>
             </div>
@@ -98,6 +102,13 @@ class SixSigmaChartPage extends Component {
         if(isUpdate){
             this.getSixSigmasData(nextState);
         }
+    }
+
+    getChangeValue(values){
+        this.setState({
+            sixSigmaSpec: values.sixSigmaSpec,
+            sixSigmaReject : values.sixSigmaReject
+        });
     }
 
     getShowFormatterValue(e){
@@ -142,7 +153,7 @@ class SixSigmaChartPage extends Component {
         if(!partId){
             return;
         }
-        let {showType,statisticPeriodType,timeFrom,timeTo} = nowState;
+        let {showType,statisticPeriodType,timeFrom,timeTo,sixSigmaSpec,sixSigmaReject} = nowState;
         let type = statisticPeriodType;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             type = showType;
@@ -153,7 +164,9 @@ class SixSigmaChartPage extends Component {
             modelId: partId,
             //regionId: 1,
             //dimensionCodes: '',
-            statisticPeriodType: type
+            statisticPeriodType: type,
+            sixSigmaSpec : sixSigmaSpec,
+            sixSigmaReject : sixSigmaReject
         };
         sixSigmaApi.getSixSigmasData(options).then(({response,body}) => {
             this.setState({
@@ -176,7 +189,7 @@ class SixSigmaChartPage extends Component {
     getSubSixSigmasData(modelId,nowState){
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
-        let {subTimeFrom,subTimeTo} = this.state;
+        let {subTimeFrom,subTimeTo,sixSigmaSpec,sixSigmaReject} = this.state;
         let {statisticPeriodType} = nowState;
         let subType = 2;
         if(statisticPeriodType == 2 || statisticPeriodType == 'daily'){
@@ -186,7 +199,9 @@ class SixSigmaChartPage extends Component {
             timeFrom: subTimeFrom,
             timeTo: subTimeTo,
             modelId: modelId,
-            statisticPeriodType: subType
+            statisticPeriodType: subType,
+            sixSigmaSpec : sixSigmaSpec,
+            sixSigmaReject : sixSigmaReject
         };
         sixSigmaApi.getSixSigmasData(subOptions).then(({response,body}) => {
             this.setState({

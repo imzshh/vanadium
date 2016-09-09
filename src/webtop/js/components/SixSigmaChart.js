@@ -51,7 +51,7 @@ class SixSigmaChart extends Component {
     }
 
     getSixSigmaChart(nowProps){
-        let {data,subData,showFormatter,showType,lang,animation} = nowProps;
+        let {data,subData,showFormatter,showType,lang,animation,sixSigmaSpec,sixSigmaReject} = nowProps;
         if(!data){
             return;
         }
@@ -104,9 +104,9 @@ class SixSigmaChart extends Component {
                 });
             }
             let colorBar = webtop.getGreenColor();
-            if(menu.name == "6σ>4"){
+            if(menu.name == "6σ≥"+sixSigmaReject){
                 colorBar = webtop.getRedColor();
-            }else if(menu.name == "4>6σ>3"){
+            }else if(menu.name == sixSigmaReject+">6σ≥"+sixSigmaSpec){
                 colorBar = webtop.getYellowColor();
             }
             let obj = {
