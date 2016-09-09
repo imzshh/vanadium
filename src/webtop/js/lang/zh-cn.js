@@ -61,6 +61,7 @@ export default {
     averageAndRange:'均值-极差',
     averageAndStandardDeviation:'均值-标准差',
     averageControlChart:'均值控制图',
+    backSuperior: '返回上级',
     bar: '柱状图',
     baseLine: '基准线',
     basicInfo:'基本信息',

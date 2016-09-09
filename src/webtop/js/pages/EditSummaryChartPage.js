@@ -2,6 +2,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import * as reportApi from '../apis/reportApi';
+import uuid from 'node-uuid';
 
 import {
     Button,
@@ -21,6 +22,8 @@ class EditSummaryChartPage extends Component {
         super(props);
         this.state = {
             reportTitle: '',
+            components: [],
+            subNodeIndex: 0,
             settingNodeModalVisible: false,
             imgList: [],
             imgIndex: undefined,
@@ -29,13 +32,13 @@ class EditSummaryChartPage extends Component {
             nodeIndex: undefined,
             nodeEditCoordinate: null,
             SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal)
-        }
+        };
     }
 
     render() {
         const {lang} = this.props;
-        var {shopId} = this.props.params;
-        var {reportTitle,settingNodeModalVisible,SettingSummaryNodeModal,imgList,imgIndex,imgEditCoordinate,nodeList,nodeIndex,nodeEditCoordinate} = this.state;
+        const {shopId} = this.props.params;
+        const {reportTitle,settingNodeModalVisible,SettingSummaryNodeModal,imgList,imgIndex,imgEditCoordinate,nodeList,nodeIndex,nodeEditCoordinate} = this.state;
         const fileStyle = {
             position: 'absolute',
             top: 0,
@@ -78,8 +81,9 @@ class EditSummaryChartPage extends Component {
                 if(nodeIndex == index){
                     nodeCoordinate = nodeEditCoordinate;
                 }
-                const nodeHtml = <AddNodeBox data={node} key={index} index={index} init={{x:200,y:103}} isDrag={true} editCoordinate={nodeCoordinate} onChange={this.handleGetEditedNodeStyleData.bind(this)}
-                                           onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}/>;
+                const nodeHtml = <AddNodeBox subNode={node.subComponents} data={node} key={index} index={index} init={{x:200,y:103}} isDrag={true} editCoordinate={nodeCoordinate}
+                                           onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
+                                           onAddSubNode={this.handleSettingSubNode.bind(this)} onChange={this.handleGetEditedNodeStyleData.bind(this)} />;
                 addNodeHtml.push(nodeHtml);
             });
         }
@@ -96,6 +100,7 @@ class EditSummaryChartPage extends Component {
                             <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
                             <div style={addImgDiv}>{lang.addImg}</div>
                         </Button>
+                        <Button onClick={this.handleBackUpLevel.bind(this)}>{lang.backSuperior}</Button>
                         <Button onClick={this.handleBtnSaveChartClick.bind(this)}>{lang.save}</Button>
                     </div>
                 </div>
@@ -121,6 +126,99 @@ class EditSummaryChartPage extends Component {
         if (originalReportId != reportId) {
             this.loadReportById(reportId);
         }
+    }
+
+    handleSettingSubNode(subNode,index){
+        const components = this.initSummarySubComponents(subNode);
+        if(components){
+            this.initCurrentComponents(components);
+        }
+    }
+
+    handleBackUpLevel(){
+        console.log(666,uuid.v1());
+    }
+
+    initSummarySubComponents(components){
+        let imgList = [],nodeList = [];
+        if(components && components.length){
+            components.forEach(component => {
+                if(component.componentType == 'SummaryStatusInfo'){
+                    const config = component.componentConfig;
+                    let subComponents = [];
+                    const subNodeComponents = component.subComponents;
+                    const nodeObj = {
+                        type: 'SummaryStatusInfo',
+                        left: component.left,
+                        top: component.top,
+                        width: component.width,
+                        height: component.height,
+                        imageData: config.imageData,
+                        config: config
+                    };
+                    if(subNodeComponents){
+                        subComponents = this.initSummarySubComponents(subNodeComponents);
+                    }
+                    nodeObj.subComponents = subComponents;
+                    nodeList.push(nodeObj);
+                }else if(component.componentType == 'PartPicture'){
+                    const imgObj = {
+                        type: 'PartPicture',
+                        left: component.left,
+                        top: component.top,
+                        width: component.width,
+                        height: component.height,
+                        imageData: component.componentConfig.imageData
+                    };
+                    imgList.push(imgObj);
+                }
+            });
+        }
+        return [].concat(imgList,nodeList);
+    }
+
+    initCurrentComponents(components){
+        let imgList = [],nodeList = [];
+        if(components && components.length){
+            components.forEach(component => {
+                if(component.type == 'SummaryStatusInfo'){
+                    const nodeObj = {
+                        type: 'SummaryStatusInfo',
+                        left: component.left,
+                        top: component.top,
+                        width: component.width,
+                        height: component.height,
+                        subComponents: component.subComponents || [],
+                        imageData: component.imageData,
+                        config: component.config
+                    };
+                    nodeList.push(nodeObj);
+                }else if(component.type == 'PartPicture'){
+                    const imgObj = {
+                        type: 'PartPicture',
+                        left: component.left,
+                        top: component.top,
+                        width: component.width,
+                        height: component.height,
+                        imageData: component.imageData
+                    };
+                    imgList.push(imgObj);
+                }
+            });
+        }
+        this.setState({
+            imgList: imgList,
+            nodeList: nodeList
+        });
+    }
+
+    changeCurrentComponents(imgList,nodeList){
+        const {components,selectedComponentId} = this.state;
+        const newList = [].concat(imgList,nodeList);
+
+        this.setState({
+            components: newList
+        });
     }
 
     handleDragOver(e){
@@ -181,21 +279,25 @@ class EditSummaryChartPage extends Component {
     }
 
     handleDeleteCurrentImgComponent(index){
-        const {imgList} = this.state;
-        let newList = [].concat(imgList);
+        const {imgList,nodeList} = this.state;
+        const newList = [].concat(imgList);
         newList.splice(index,1);
+        const components = this.changeCurrentComponents(newList,nodeList);
         this.setState({
             imgIndex: undefined,
+            components: components,
             imgList: newList
         });
     }
 
     handleGetEditedImgStyleData(style,index){
         if(index || index === 0){
-            const {imgList} = this.state;
+            const {imgList,nodeList} = this.state;
             const newList = [].concat(imgList);
             newList[index] = style;
+            const components = this.changeCurrentComponents(newList,nodeList);
             this.setState({
+                components: components,
                 imgList: newList
             });
         }
@@ -209,56 +311,67 @@ class EditSummaryChartPage extends Component {
     }
 
     handleDeleteCurrentNodeComponent(index){
-        const {nodeList} = this.state;
-        let newList = [].concat(nodeList);
+        const {imgList,nodeList} = this.state;
+        const newList = [].concat(nodeList);
         newList.splice(index,1);
+        const components = this.changeCurrentComponents(imgList,newList);
         this.setState({
             nodeIndex: undefined,
+            components: components,
             nodeList: newList
         });
     }
 
     handleGetEditedNodeStyleData(style,index){
         if(index || index === 0){
-            const {nodeList} = this.state;
+            const {imgList,nodeList} = this.state;
             const newList = [].concat(nodeList);
             newList[index] = style;
+            const components = this.changeCurrentComponents(imgList,newList);
             this.setState({
+                components: components,
                 nodeList: newList
             });
         }
     }
 
     settingImgArgument(imgData){
-        const {imgList} = this.state;
+        const {imgList,nodeList} = this.state;
         const list = [].concat(imgList);
         const newData = {
             left: 0,
+            id: uuid.v1(),
             top: 0,
             width: 200,
             height: 200,
             imageData: imgData
         };
         list.push(newData);
+        const components = this.changeCurrentComponents(list,nodeList);
         this.setState({
+            components: components,
             imgList: list
         });
     }
 
     handleSettingSummaryNodeChange(values){
         if(values) {
-            const {nodeList} = this.state;
+            const {imgList,nodeList} = this.state;
             const list = [].concat(nodeList);
             const newData = {
+                id: uuid.v1(),
                 left: 0,
                 top: 0,
                 width: 180,
                 height: 200,
+                subComponents: [],
                 imageData: '',
                 config: values
             };
             list.push(newData);
+            const components = this.changeCurrentComponents(imgList,list);
             this.setState({
+                components: components,
                 nodeList: list
             });
         }
@@ -300,61 +413,66 @@ class EditSummaryChartPage extends Component {
         }
     }
 
-    trimWillSaveStationChartData() {
-        const {stationId} = this.props;
-        const {imgList, nodeList} = this.state;
-        let imgLength = imgList.length, nodeLength = nodeList.length, components = [];
-        if (imgList && imgLength) {
-            imgList.forEach((img, imgIndex) => {
-                let imgObj = {
-                    componentConfig: {
-                        imageData: img.imageData
-                    },
-                    componentType: "PartPicture",
-                    id: imgIndex,
-                    left: img.left,
-                    top: img.top,
-                    height: img.height,
-                    width: img.width,
-                    zIndex: 0
-                };
-                components.push(imgObj);
-            });
-        }
-        if (nodeList && nodeLength) {
-            nodeList.forEach((node, nodeIndex) => {
-                let configObj = {imageData: node.imageData};
-                if(node.config){
-                    configObj = Object.assign({},node.config,configObj);
+    trimWillSaveStationChartData(components,subIndex) {
+        let list = [];
+        if(components && components.length){
+            components.forEach((component,index) => {
+                const id = 'sub' + subIndex + '_' + index;
+                if(component.type == 'SummaryStatusInfo'){
+                    let configObj = {imageData: component.imageData};
+                    if(component.config){
+                        configObj = Object.assign({},component.config,configObj);
+                    }
+                    let subComponents = [];
+                    if(component.subComponents){
+                        subComponents = this.trimWillSaveStationChartData(component.subComponents,index);
+                    }
+                    let nodeObj = {
+                        componentConfig: configObj,
+                        componentType: "SummaryStatusInfo",
+                        subComponents: subComponents || [],
+                        id: id,
+                        left: component.left,
+                        top: component.top,
+                        height: component.height,
+                        width: component.width,
+                        zIndex: 0
+                    };
+                    list.push(nodeObj);
+                }else if(component.type == 'PartPicture'){
+                    let imgObj = {
+                        componentConfig: {
+                            imageData: component.imageData
+                        },
+                        componentType: "PartPicture",
+                        id: id,
+                        left: component.left,
+                        top: component.top,
+                        height: component.height,
+                        width: component.width,
+                        zIndex: 0
+                    };
+                    list.push(imgObj);
                 }
-                let nodeObj = {
-                    componentConfig: configObj,
-                    componentType: "FixtureStatusInfo",
-                    id: imgLength + nodeIndex,
-                    left: node.left,
-                    top: node.top,
-                    height: node.height,
-                    width: node.width,
-                    zIndex: 0
-                };
-                components.push(nodeObj);
             });
         }
-        return components;
+        return list;
     }
 
     handleBtnSaveChartClick() {
         const {lang} = this.props;
         var {shopId, reportId} = this.props.params;
+        const {components} = this.state;
         var report = {
             targetType: 'Shop',
             targetId: shopId,
             category: 'SummaryChart',
             name: this.state.reportTitle,
             detail: {
-                components: this.trimWillSaveStationChartData()
+                components: this.trimWillSaveStationChartData(components,0)
             }
         };
+        console.log(3545,report);
         if (!reportId) {
             reportApi.createReport({report}).then(() => {
                 message.info(lang.saveSuccess);

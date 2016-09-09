@@ -53,7 +53,9 @@ class AddNodeBox extends Component {
         if(nodeData){
             title = nodeData.title;
             if(nodeData.targetType == 'node'){
-                subNodeHtml = <div className="v-setting-children-node" onClick={this.handleSettingSubNodeClick.bind(this)}>{lang.settingSubNode}</div>;
+                subNodeHtml = <div className="v-setting-children-node">
+                    <span onClick={this.handleSettingSubNodeClick.bind(this)}>{lang.settingSubNode}</span>
+                </div>;
             }
         }
         if(!imgData){
@@ -128,7 +130,10 @@ class AddNodeBox extends Component {
     }
 
     handleSettingSubNodeClick(){
-        console.log(123456);
+        const {onAddSubNode,index,subNode} = this.props;
+        if(onAddSubNode){
+            onAddSubNode(subNode,index);
+        }
     }
 
     handleViewSubNodeClick(){
