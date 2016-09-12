@@ -23,14 +23,10 @@ class EditSummaryChartPage extends Component {
         this.state = {
             reportTitle: '',
             components: [],
-            subNodeIndex: 0,
+            currentComponents: [],
+            selectedComponentId: null,
+            masterComponentId: null,
             settingNodeModalVisible: false,
-            imgList: [],
-            imgIndex: undefined,
-            imgEditCoordinate: null,
-            nodeList: [],
-            nodeIndex: undefined,
-            nodeEditCoordinate: null,
             SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal)
         };
     }
@@ -38,7 +34,7 @@ class EditSummaryChartPage extends Component {
     render() {
         const {lang} = this.props;
         const {shopId} = this.props.params;
-        const {reportTitle,settingNodeModalVisible,SettingSummaryNodeModal,imgList,imgIndex,imgEditCoordinate,nodeList,nodeIndex,nodeEditCoordinate} = this.state;
+        const {reportTitle,settingNodeModalVisible,SettingSummaryNodeModal,currentComponents,selectedComponentId,editCoordinate} = this.state;
         const fileStyle = {
             position: 'absolute',
             top: 0,
@@ -64,27 +60,23 @@ class EditSummaryChartPage extends Component {
             height: '28px'
         };
         let addImgHtml = [],addNodeHtml = [];
-        if(imgList && imgList.length){
-            imgList.forEach((img,index) => {
-                let imgCoordinate = null;
-                if(imgIndex == index){
-                    imgCoordinate = imgEditCoordinate;
+        if(currentComponents && currentComponents.length){
+            currentComponents.forEach(component => {
+                let coordinate = null;
+                if(component.id == selectedComponentId){
+                    coordinate = editCoordinate;
                 }
-                const imgHtml = <AddImgBox data={img} key={index} index={index} init={{x:200,y:103}} isDrag={true} editCoordinate={imgCoordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
-                                           onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
-                addImgHtml.push(imgHtml);
-            });
-        }
-        if(nodeList && nodeList.length){
-            nodeList.forEach((node,index) => {
-                let nodeCoordinate = null;
-                if(nodeIndex == index){
-                    nodeCoordinate = nodeEditCoordinate;
+                if(component.type == 'PartPicture'){
+                    const imgHtml = <AddImgBox data={component} key={component.id} index={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
+                                               onChange={this.handleGetEditedImgStyleData.bind(this)}
+                                               onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
+                    addImgHtml.push(imgHtml);
+                }else if(component.type == 'SummaryStatusInfo'){
+                    const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} index={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
+                                                 onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
+                                                 onAddSubNode={this.handleSettingSubNode.bind(this)} onChange={this.handleGetEditedNodeStyleData.bind(this)} />;
+                    addNodeHtml.push(nodeHtml);
                 }
-                const nodeHtml = <AddNodeBox subNode={node.subComponents} data={node} key={index} index={index} init={{x:200,y:103}} isDrag={true} editCoordinate={nodeCoordinate}
-                                           onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
-                                           onAddSubNode={this.handleSettingSubNode.bind(this)} onChange={this.handleGetEditedNodeStyleData.bind(this)} />;
-                addNodeHtml.push(nodeHtml);
             });
         }
         return (
@@ -129,14 +121,43 @@ class EditSummaryChartPage extends Component {
     }
 
     handleSettingSubNode(subNode,index){
-        const components = this.initSummarySubComponents(subNode);
-        if(components){
-            this.initCurrentComponents(components);
-        }
+        this.initCurrentComponents(subNode,index);
     }
 
     handleBackUpLevel(){
-        console.log(666,uuid.v1());
+        const {masterComponentId,components} = this.state;
+        const loop = (data,parentComponent) => {
+            if(!data || !data.length){
+                return null;
+            }
+            data.forEach(item => {
+                const subComponents = item.subComponents;
+                let isContinue = true,componentId = null,currentComponents = [];
+                if(item.id == masterComponentId){
+                    isContinue = false;
+                    if(parentComponent){
+                        currentComponents = parentComponent.subComponents;
+                        componentId = parentComponent.masterComponentId;
+                    }else{
+                        currentComponents = components;
+                        componentId = null;
+                    }
+                }else if(!masterComponentId){
+                    isContinue = false;
+                    currentComponents = components;
+                    componentId = null;
+                }
+                if(isContinue){
+                    loop(subComponents,item);
+                }else{
+                    this.setState({
+                        currentComponents: currentComponents,
+                        masterComponentId: componentId
+                    });
+                }
+            });
+        };
+        loop(components);
     }
 
     initSummarySubComponents(components){
@@ -149,6 +170,7 @@ class EditSummaryChartPage extends Component {
                     const subNodeComponents = component.subComponents;
                     const nodeObj = {
                         type: 'SummaryStatusInfo',
+                        id: component.id,
                         left: component.left,
                         top: component.top,
                         width: component.width,
@@ -177,7 +199,7 @@ class EditSummaryChartPage extends Component {
         return [].concat(imgList,nodeList);
     }
 
-    initCurrentComponents(components){
+    initCurrentComponents(components,masterComponentId){
         let imgList = [],nodeList = [];
         if(components && components.length){
             components.forEach(component => {
@@ -185,6 +207,7 @@ class EditSummaryChartPage extends Component {
                     const nodeObj = {
                         type: 'SummaryStatusInfo',
                         left: component.left,
+                        id: component.id,
                         top: component.top,
                         width: component.width,
                         height: component.height,
@@ -196,6 +219,7 @@ class EditSummaryChartPage extends Component {
                 }else if(component.type == 'PartPicture'){
                     const imgObj = {
                         type: 'PartPicture',
+                        id: component.id,
                         left: component.left,
                         top: component.top,
                         width: component.width,
@@ -207,16 +231,40 @@ class EditSummaryChartPage extends Component {
             });
         }
         this.setState({
-            imgList: imgList,
-            nodeList: nodeList
+            currentComponents: [].concat(nodeList,imgList),
+            masterComponentId: masterComponentId
         });
     }
 
-    changeCurrentComponents(imgList,nodeList){
-        const {components,selectedComponentId} = this.state;
-        const newList = [].concat(imgList,nodeList);
-
+    changeCurrentComponents(list,editId){
+        if(!list){
+            return null;
+        }
+        const {components} = this.state;
+        let newList = [].concat(components);
+        if(editId){
+            const loop = data => {
+                if(!data || !data.length){
+                    return null;
+                }
+                data.forEach(item => {
+                    const subComponents = item.subComponents;
+                    let isContinue = true;
+                    if(item.id == editId){
+                        isContinue = false;
+                        item.subComponents = list;
+                    }
+                    if(isContinue){
+                        loop(subComponents);
+                    }
+                });
+            };
+            loop(newList);
+        }else{
+            newList = list;
+        }
         this.setState({
+            currentComponents: list,
             components: newList
         });
     }
@@ -230,17 +278,9 @@ class EditSummaryChartPage extends Component {
     handleSvgMouseMoveClick(e){
         e = e || window.event;
         e.stopPropagation();
-        if(this.editImgFlag){
+        if(this.editFlag){
             this.setState({
-                imgEditCoordinate: {
-                    x: e.pageX,
-                    y: e.pageY
-                }
-            });
-        }
-        if(this.editNodeFlag){
-            this.setState({
-                nodeEditCoordinate: {
+                editCoordinate: {
                     x: e.pageX,
                     y: e.pageY
                 }
@@ -251,8 +291,7 @@ class EditSummaryChartPage extends Component {
     handleSvgMouseUpClick(e){
         e = e || window.event;
         e.stopPropagation();
-        this.editImgFlag = false;
-        this.editNodeFlag = false;
+        this.editFlag = false;
     }
 
     handleAddImgClick(e){
@@ -272,73 +311,82 @@ class EditSummaryChartPage extends Component {
     }
 
     handleEditCurrentImgStyle(index,isEdit){
-        this.editImgFlag = isEdit;
+        this.editFlag = isEdit;
         this.setState({
-            imgIndex: index
+            selectedComponentId: index
         });
     }
 
-    handleDeleteCurrentImgComponent(index){
-        const {imgList,nodeList} = this.state;
-        const newList = [].concat(imgList);
-        newList.splice(index,1);
-        const components = this.changeCurrentComponents(newList,nodeList);
+    handleDeleteCurrentImgComponent(selectedComponentId){
+        const {currentComponents,masterComponentId} = this.state;
+        const newList = [].concat(currentComponents);
+        newList.forEach((item,index) => {
+            if(item.id == selectedComponentId){
+                newList.splice(index,1);
+            }
+        });
+        this.changeCurrentComponents(newList,masterComponentId);
         this.setState({
-            imgIndex: undefined,
-            components: components,
-            imgList: newList
+            selectedComponentId: null,
         });
     }
 
-    handleGetEditedImgStyleData(style,index){
-        if(index || index === 0){
-            const {imgList,nodeList} = this.state;
-            const newList = [].concat(imgList);
-            newList[index] = style;
-            const components = this.changeCurrentComponents(newList,nodeList);
-            this.setState({
-                components: components,
-                imgList: newList
-            });
-        }
+    handleGetEditedImgStyleData(style,selectedComponentId){
+        const {currentComponents,masterComponentId} = this.state;
+        const newList = [].concat(currentComponents);
+        newList.forEach((item,index) => {
+            if(item.id == selectedComponentId){
+                style.type = 'PartPicture';
+                style.id = item.id;
+                style.masterComponentId = item.masterComponentId;
+                newList[index] = style;
+            }
+        });
+        this.changeCurrentComponents(newList,masterComponentId);
     }
 
     handleEditCurrentNodeStyle(index,isEdit){
-        this.editNodeFlag = isEdit;
+        this.editFlag = isEdit;
         this.setState({
-            nodeIndex: index
+            selectedComponentId: index
         });
     }
 
-    handleDeleteCurrentNodeComponent(index){
-        const {imgList,nodeList} = this.state;
-        const newList = [].concat(nodeList);
-        newList.splice(index,1);
-        const components = this.changeCurrentComponents(imgList,newList);
+    handleDeleteCurrentNodeComponent(selectedComponentId){
+        const {currentComponents,masterComponentId} = this.state;
+        const newList = [].concat(currentComponents);
+        newList.forEach((item,index) => {
+            if(item.id == selectedComponentId){
+                newList.splice(index,1);
+            }
+        });
+        this.changeCurrentComponents(newList,masterComponentId);
         this.setState({
-            nodeIndex: undefined,
-            components: components,
-            nodeList: newList
+            selectedComponentId: null,
         });
     }
 
-    handleGetEditedNodeStyleData(style,index){
-        if(index || index === 0){
-            const {imgList,nodeList} = this.state;
-            const newList = [].concat(nodeList);
-            newList[index] = style;
-            const components = this.changeCurrentComponents(imgList,newList);
-            this.setState({
-                components: components,
-                nodeList: newList
-            });
-        }
+    handleGetEditedNodeStyleData(style,selectedComponentId){
+        const {currentComponents,masterComponentId} = this.state;
+        const newList = [].concat(currentComponents);
+        newList.forEach((item,index) => {
+            if(item.id == selectedComponentId){
+                style.type = 'SummaryStatusInfo';
+                style.id = item.id;
+                style.subComponents = item.subComponents;
+                style.masterComponentId = item.masterComponentId;
+                newList[index] = style;
+            }
+        });
+        this.changeCurrentComponents(newList,masterComponentId);
     }
 
     settingImgArgument(imgData){
-        const {imgList,nodeList} = this.state;
-        const list = [].concat(imgList);
+        const {currentComponents,masterComponentId} = this.state;
+        const list = [].concat(currentComponents);
         const newData = {
+            type: 'PartPicture',
+            masterComponentId: masterComponentId,
             left: 0,
             id: uuid.v1(),
             top: 0,
@@ -347,32 +395,32 @@ class EditSummaryChartPage extends Component {
             imageData: imgData
         };
         list.push(newData);
-        const components = this.changeCurrentComponents(list,nodeList);
+        this.changeCurrentComponents(list,masterComponentId);
         this.setState({
-            components: components,
-            imgList: list
+            selectedComponentId: newData.id,
         });
     }
 
     handleSettingSummaryNodeChange(values){
         if(values) {
-            const {imgList,nodeList} = this.state;
-            const list = [].concat(nodeList);
+            const {currentComponents,masterComponentId} = this.state;
+            const list = [].concat(currentComponents);
             const newData = {
+                type: 'SummaryStatusInfo',
                 id: uuid.v1(),
                 left: 0,
                 top: 0,
                 width: 180,
                 height: 200,
+                masterComponentId: masterComponentId,
                 subComponents: [],
                 imageData: '',
                 config: values
             };
             list.push(newData);
-            const components = this.changeCurrentComponents(imgList,list);
+            this.changeCurrentComponents(list,masterComponentId);
             this.setState({
-                components: components,
-                nodeList: list
+                selectedComponentId: newData.id,
             });
         }
     }
@@ -405,9 +453,10 @@ class EditSummaryChartPage extends Component {
                 }
 
                 var reportDetail = webtopUtility.parseJSV(report.detail);
+                const components = this.initSummarySubComponents(reportDetail);
                 this.setState({
-                    reportTitle: report.name,
-                    summaryItems: reportDetail.summaryItems,
+                    components: components,
+                    reportTitle: report.name
                 });
             });
         }
@@ -417,7 +466,6 @@ class EditSummaryChartPage extends Component {
         let list = [];
         if(components && components.length){
             components.forEach((component,index) => {
-                const id = 'sub' + subIndex + '_' + index;
                 if(component.type == 'SummaryStatusInfo'){
                     let configObj = {imageData: component.imageData};
                     if(component.config){
@@ -431,7 +479,7 @@ class EditSummaryChartPage extends Component {
                         componentConfig: configObj,
                         componentType: "SummaryStatusInfo",
                         subComponents: subComponents || [],
-                        id: id,
+                        id: component.id,
                         left: component.left,
                         top: component.top,
                         height: component.height,
@@ -445,7 +493,7 @@ class EditSummaryChartPage extends Component {
                             imageData: component.imageData
                         },
                         componentType: "PartPicture",
-                        id: id,
+                        id: component.id,
                         left: component.left,
                         top: component.top,
                         height: component.height,
@@ -473,16 +521,16 @@ class EditSummaryChartPage extends Component {
             }
         };
         console.log(3545,report);
-        if (!reportId) {
-            reportApi.createReport({report}).then(() => {
-                message.info(lang.saveSuccess);
-            });
-        } else {
-            report.id = reportId;
-            reportApi.updateReport({report}).then(() => {
-                message.info(lang.saveSuccess);
-            });
-        }
+        // if (!reportId) {
+        //     reportApi.createReport({report}).then(() => {
+        //         message.info(lang.saveSuccess);
+        //     });
+        // } else {
+        //     report.id = reportId;
+        //     reportApi.updateReport({report}).then(() => {
+        //         message.info(lang.saveSuccess);
+        //     });
+        // }
     }
 }
 
