@@ -96,12 +96,12 @@ class CIIPage extends Component {
                 <Card title={lang.timeScope}>
                     <Form horizontal>
                         <FormItem label={lang.startTime} {...formItemLayout}>
-                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
+                            <DatePicker showTime format='yyyy-MM-dd HH:mm:ss'
                                         onChange={this.handleTimeFromChanged.bind(this)}
                                         value={this.state.measuredAtFrom}/>
                         </FormItem>
                         <FormItem label={lang.endTime} {...formItemLayout}>
-                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
+                            <DatePicker showTime format='yyyy-MM-dd HH:mm:ss'
                                         onChange={this.handleTimeToChanged.bind(this)}
                                         value={this.state.measuredAtTo}/>
                         </FormItem>
@@ -187,16 +187,15 @@ class CIIPage extends Component {
 
     handleTimeFromChanged(value,dateStr) {
         this.setState({
-            measuredAtFrom: dateStr
+            measuredAtFrom: this.formatTime(value,"-")
         });
     }
 
     handleTimeToChanged(value,dateStr) {
         this.setState({
-            measuredAtTo: dateStr
+            measuredAtTo: this.formatTime(value,"-")
         });
     }
-
     handleQueryCii() {
         const {period,measuredAtFrom,measuredAtTo} = this.state;
         let data = {
@@ -211,12 +210,12 @@ class CIIPage extends Component {
 
     handleQueryCiiData(modelId) {
         if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
         const {lang}=this.props;
         if (!this.state.measuredAtFrom || !this.state.measuredAtTo) {
             message.error(lang.inputTimeFirst);
             return;
         }
+        this.setState({isLoading : true});
         let options = this._handleQuery(modelId);
         ciiApi.getCiiData(options).then(({response, body}) => {
             this.setState({ciiData: body.ciiStatistics,isLoading : false});
@@ -233,6 +232,21 @@ class CIIPage extends Component {
             options.measuredAtTo = this.state.measuredAtTo;
         }
         return options;
+    }
+    formatTime(time,symbol){
+        if(time && time.constructor === Date) {
+            let year = time.getFullYear();
+            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
+            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
+            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
+            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
+            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
+            if(symbol){
+                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
+            }
+            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
+        }
+        return time;
     }
 }
 
