@@ -71,9 +71,9 @@ class AddNodeBox extends Component {
                         <input type="file" onChange={this.handleUploadImageClick.bind(this)}/>
                     </Button>
                     {subNodeHtml}
-                    <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
+                    <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={`${nodeStyle.height - 60}px`} draggable={isDrag} style={subDivStyle}
                          onDragStart={this.handleNodeDragStart.bind(this)} onDragEnd={this.handleNodeDragEnd.bind(this)}
-                         onClick={this.handleNodeShowMovePoint.bind(this)} />
+                         onClick={this.handleNodeShowMovePoint.bind(this)} onMouseDown={this.handleNodeDragStart.bind(this)}/>
                 </div>
                 <ul className={deleteDivStyle}>
                     <li onClick={this.handleDeleteNowNodeModel.bind(this)}>
@@ -137,7 +137,10 @@ class AddNodeBox extends Component {
     }
 
     handleViewSubNodeClick(){
-        console.log(789);
+        const {onAddSubNode,index,subNode} = this.props;
+        if(onAddSubNode && subNode && subNode.length){
+            onAddSubNode(subNode,index);
+        }
     }
 
     handleSettingSummaryNodeChange(values){
@@ -357,8 +360,8 @@ class AddNodeBox extends Component {
         const {init} = this.props;
         const topValue = style.top - init.y;
         const leftValue = style.left - init.x;
-        const widthValue = style.width + 2;
-        const heightValue = style.height + 2;
+        const widthValue = style.width;
+        const heightValue = style.height;
         return {
             position: 'absolute',
             outline: 'none',
