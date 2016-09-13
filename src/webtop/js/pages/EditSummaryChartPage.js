@@ -1,7 +1,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtopUtility from '../utilities/webtopUtility';
 import * as reportApi from '../apis/reportApi';
+import * as summaryApi from '../apis/partSummaryApi';
 import uuid from 'node-uuid';
 
 import {
@@ -71,7 +71,7 @@ class EditSummaryChartPage extends Component {
                                                onChange={this.handleGetEditedImgStyleData.bind(this)}
                                                onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
                     addImgHtml.push(imgHtml);
-                }else if(component.type == 'SummaryStatusInfo'){
+                }else if(component.type == 'PartSummary'){
                     const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} index={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
                                                  onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
                                                  onAddSubNode={this.handleSettingSubNode.bind(this)} onChange={this.handleGetEditedNodeStyleData.bind(this)} />;
@@ -108,15 +108,25 @@ class EditSummaryChartPage extends Component {
     }
 
     componentDidMount() {
-        var {shopId, reportId} = this.props.params;
+        const {reportId} = this.props.params;
         this.loadReportById(reportId);
     }
 
     componentWillReceiveProps(nextProps) {
-        var {originalReportId} = this.props.params;
-        var {reportId} = nextProps.params;
-        if (originalReportId != reportId) {
-            this.loadReportById(reportId);
+        const {reportId} = nextProps.params;
+        let isUpdate = reportId != this.props.params.reportId;
+        if(isUpdate){
+            if(reportId && reportId != 'new'){
+                this.loadReportById(reportId);
+            }else{
+                this.setState({
+                    reportTitle: '',
+                    components: [],
+                    currentComponents: [],
+                    selectedComponentId: null,
+                    masterComponentId: null,
+                });
+            }
         }
     }
 
@@ -164,12 +174,12 @@ class EditSummaryChartPage extends Component {
         let imgList = [],nodeList = [];
         if(components && components.length){
             components.forEach(component => {
-                if(component.componentType == 'SummaryStatusInfo'){
+                if(component.componentType == 'PartSummary'){
                     const config = component.componentConfig;
                     let subComponents = [];
                     const subNodeComponents = component.subComponents;
                     const nodeObj = {
-                        type: 'SummaryStatusInfo',
+                        type: 'PartSummary',
                         id: component.id,
                         left: component.left,
                         top: component.top,
@@ -200,38 +210,8 @@ class EditSummaryChartPage extends Component {
     }
 
     initCurrentComponents(components,masterComponentId){
-        let imgList = [],nodeList = [];
-        if(components && components.length){
-            components.forEach(component => {
-                if(component.type == 'SummaryStatusInfo'){
-                    const nodeObj = {
-                        type: 'SummaryStatusInfo',
-                        left: component.left,
-                        id: component.id,
-                        top: component.top,
-                        width: component.width,
-                        height: component.height,
-                        subComponents: component.subComponents || [],
-                        imageData: component.imageData,
-                        config: component.config
-                    };
-                    nodeList.push(nodeObj);
-                }else if(component.type == 'PartPicture'){
-                    const imgObj = {
-                        type: 'PartPicture',
-                        id: component.id,
-                        left: component.left,
-                        top: component.top,
-                        width: component.width,
-                        height: component.height,
-                        imageData: component.imageData
-                    };
-                    imgList.push(imgObj);
-                }
-            });
-        }
         this.setState({
-            currentComponents: [].concat(nodeList,imgList),
+            currentComponents: components,
             masterComponentId: masterComponentId
         });
     }
@@ -371,7 +351,7 @@ class EditSummaryChartPage extends Component {
         const newList = [].concat(currentComponents);
         newList.forEach((item,index) => {
             if(item.id == selectedComponentId){
-                style.type = 'SummaryStatusInfo';
+                style.type = 'PartSummary';
                 style.id = item.id;
                 style.subComponents = item.subComponents;
                 style.masterComponentId = item.masterComponentId;
@@ -406,7 +386,7 @@ class EditSummaryChartPage extends Component {
             const {currentComponents,masterComponentId} = this.state;
             const list = [].concat(currentComponents);
             const newData = {
-                type: 'SummaryStatusInfo',
+                type: 'PartSummary',
                 id: uuid.v1(),
                 left: 0,
                 top: 0,
@@ -440,7 +420,7 @@ class EditSummaryChartPage extends Component {
 
     handleReportNameChange(e){
         this.setState({
-            reportTitle: this.target.value
+            reportTitle: e.target.value
         })
     }
 
@@ -451,9 +431,11 @@ class EditSummaryChartPage extends Component {
                 if (!report) {
                     return;
                 }
-
-                var reportDetail = webtopUtility.parseJSV(report.detail);
-                const components = this.initSummarySubComponents(reportDetail);
+                var reportDetail = report.detail;
+                const components = this.initSummarySubComponents(reportDetail.components);
+                if(components){
+                    this.initCurrentComponents(components);
+                }
                 this.setState({
                     components: components,
                     reportTitle: report.name
@@ -462,22 +444,38 @@ class EditSummaryChartPage extends Component {
         }
     }
 
-    trimWillSaveStationChartData(components,subIndex) {
+    trimMasterComponent(component,masterComponent){
+        let newComponent = null;
+        if(masterComponent){
+            newComponent = Object.assign({},masterComponent);
+            const subComponents = newComponent.subComponents;
+            if(subComponents){
+                newComponent.subComponents = this.trimWillSaveStationChartData(subComponents);
+                if(component.masterComponentId){
+                    newComponent.masterComponent = newComponent;
+                }
+            }
+        }
+        return newComponent;
+    }
+
+    trimWillSaveStationChartData(components,parentNode) {
         let list = [];
         if(components && components.length){
             components.forEach((component,index) => {
-                if(component.type == 'SummaryStatusInfo'){
+                if(component.type == 'PartSummary'){
                     let configObj = {imageData: component.imageData};
                     if(component.config){
                         configObj = Object.assign({},component.config,configObj);
                     }
                     let subComponents = [];
                     if(component.subComponents){
-                        subComponents = this.trimWillSaveStationChartData(component.subComponents,index);
+                        subComponents = this.trimWillSaveStationChartData(component.subComponents,component);
                     }
                     let nodeObj = {
                         componentConfig: configObj,
-                        componentType: "SummaryStatusInfo",
+                        componentType: "PartSummary",
+                        masterComponent: this.trimMasterComponent(component,parentNode),
                         subComponents: subComponents || [],
                         id: component.id,
                         left: component.left,
@@ -509,28 +507,47 @@ class EditSummaryChartPage extends Component {
 
     handleBtnSaveChartClick() {
         const {lang} = this.props;
-        var {shopId, reportId} = this.props.params;
-        const {components} = this.state;
-        var report = {
+        const {shopId, reportId} = this.props.params;
+        const {components,reportTitle} = this.state;
+        if(!reportTitle){
+            message.success(lang.noSettingName);
+            return;
+        }
+        const report = {
             targetType: 'Shop',
             targetId: shopId,
-            category: 'SummaryChart',
-            name: this.state.reportTitle,
+            category: 'PartSummaryReport',
+            name: reportTitle,
             detail: {
-                components: this.trimWillSaveStationChartData(components,0)
+                components: this.trimWillSaveStationChartData(components)
             }
         };
-        console.log(3545,report);
-        // if (!reportId) {
-        //     reportApi.createReport({report}).then(() => {
-        //         message.info(lang.saveSuccess);
-        //     });
-        // } else {
-        //     report.id = reportId;
-        //     reportApi.updateReport({report}).then(() => {
-        //         message.info(lang.saveSuccess);
-        //     });
-        // }
+        if(reportId){
+            report.id = reportId;
+            summaryApi.editPartSummary({report,reportId}).then(({response, body}) => {
+                message.success(lang.editSuccessfully);
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }else{
+            summaryApi.addPartSummary({report}).then(({response, body}) => {
+                message.success(lang.addSuccessfully);
+                const report = body.report;
+                if(report){
+                    const url = `/shops/${shopId}/summary/${report.id}`;
+                    this.context.router.push(url);
+                }
+            }).then(() => {
+                const options = {
+                    targetType: 'Shop',
+                    targetId: shopId,
+                    category: 'PartSummaryReport'
+                };
+                this.props.reportsListRequest(options);
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }
     }
 }
 
@@ -541,8 +558,11 @@ EditSummaryChartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: EditSummaryChartPage,
     stateProps: [
-        "lang"
+        "lang",
+        'reports'
     ],
     actionProps: [
+        'setError',
+        'reportsListRequest'
     ]
 });

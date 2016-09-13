@@ -475,6 +475,10 @@ class EditStationChartPage extends Component {
                 targetId: partId,
                 targetType: "part"
             };
+            if(!reportName){
+                message.success(lang.noSettingName);
+                return;
+            }
             if(!data){
                 addReports({report:options}).then(({request,body}) => {
                     if(onChange){

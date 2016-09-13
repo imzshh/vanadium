@@ -95,10 +95,10 @@ class SelectPartOrRegionModal extends Component {
     }
 
     handleSureSelectedPart(){
-        const {onSelected,onShowModal,groups} = this.props;
+        const {onSelected,onShowModal} = this.props;
         const {selectedKey} = this.state;
         if(onSelected){
-            onSelected({key:selectedKey,groups:groups});
+            onSelected(selectedKey);
         }
         if(onShowModal){
             onShowModal(false);

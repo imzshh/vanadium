@@ -5,7 +5,8 @@ import * as reportApi from '../apis/reportApi';
 
 import {
     Button,
-    Input
+    Input,
+    Menu
 } from 'antd';
 
 class SummaryChartsPage extends Component {
@@ -17,13 +18,30 @@ class SummaryChartsPage extends Component {
     }
 
     render() {
-        const {lang, params} = this.props;
-        const {summaryCharts,searchValue} = this.state;
+        const {lang, params,reports} = this.props;
+        const {searchValue} = this.state;
         const {shopId, reportId} = params;
-        let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt';
-        if(reportId && reportId != 'new'){
+        let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt',showList = [];
+        if(reports && reports.length){
             leftNavStyle = '';
             leftNavNoData = 'v-hide-div';
+        }
+        const loopMenu = data => data.map((item) => {
+            return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
+        });
+        if(reports && reports.length){
+            let list = [].concat(reports);
+            list.forEach(item => {
+                if(searchValue){
+                    let name = (item.name).toUpperCase();
+                    let valueUp = searchValue.toUpperCase();
+                    if(name.indexOf(valueUp) != -1 || reportId == item.id){
+                        showList.push(item);
+                    }
+                }else{
+                    showList.push(item);
+                }
+            });
         }
         return (
             <div className="v-summary-charts-page">
@@ -39,7 +57,9 @@ class SummaryChartsPage extends Component {
                     <div className="v-station-chart-report-list">
                         <div className={leftNavNoData}>{lang.noData}</div>
                         <div className={leftNavStyle}>
-
+                            <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
+                                {loopMenu(showList)}
+                            </Menu>
                         </div>
                     </div>
                 </div>
@@ -51,15 +71,54 @@ class SummaryChartsPage extends Component {
     }
 
     componentDidMount() {
-        reportApi.listReports({
-            targetType: 'Shop',
-            targetId: this.props.params.shopId,
-            category: 'SummaryChart'
-        }).then(({response, body}) => {
-            this.setState({
-                summaryCharts: body.reports
-            });
-        });
+        const {reports} = this.props;
+        if(reports && reports.length){
+            this.routePush(reports[0].id);
+        }else{
+            const options = {
+                targetType: 'Shop',
+                targetId: this.props.params.shopId,
+                category: 'PartSummaryReport'
+            };
+            this.props.reportsListRequest(options);
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {reports} = nextProps;
+        const oldReports = this.props.reports;
+        if(reports != oldReports){
+            if((!oldReports || !oldReports.length) && reports && reports.length){
+                this.routePush(reports[0].id);
+            }
+        }
+    }
+
+    routePush(id){
+        const {routes} = this.props;
+        const {reportId,shopId} = this.props.params;
+        if(!reportId){
+            let url = `/shops/${shopId}/summary`;
+            if(routes.length == 2){
+                url = url + `/${id}`;
+            }else if(routes.length == 3){
+                let threeRoute = routes[2].path;
+                if(threeRoute == 'new'){
+                    url = url + '/new';
+                }else{
+                    url = url + `/${id}`;
+                }
+            }
+            this.context.router.push(url);
+        }
+    }
+
+    handleSelectMenuItem(e){
+        let {shopId,reportId} = this.props.params;
+        if(reportId != e.key){
+            let url = `/shops/${shopId}/summary/${e.key}`;
+            this.context.router.push(url);
+        }
     }
 
     handleNewAddSummaryChartClick(){
@@ -90,8 +149,10 @@ SummaryChartsPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: SummaryChartsPage,
     stateProps: [
-        "lang"
+        "lang",
+        'reports'
     ],
     actionProps: [
+        'reportsListRequest'
     ]
 });

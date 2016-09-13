@@ -304,6 +304,7 @@ export default {
     noSelectedRelatedPart: '未选择已关联的零件',
     noSelectedShop:'未选择车间',
     noSelectedPart:'未选择设备',
+    noSettingName: '未设置名称',
     number: '数值',
     ok: '确定',
     once: '单次',

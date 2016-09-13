@@ -433,6 +433,10 @@ class EditStationChartPage extends Component {
                 targetId: stationId,
                 targetType: "station"
             };
+            if(!reportName){
+                message.success(lang.noSettingName);
+                return;
+            }
             if(!data){
                 addReports({report:options}).then(({request,body}) => {
                     if(onChange){

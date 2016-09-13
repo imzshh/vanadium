@@ -4,26 +4,6 @@ import * as reduxUtility from '../utilities/reduxUtility';
 
 import * as partSummaryApi from '../apis/partSummaryApi.js';
 
-function getPartName(groups, partId) {
-    var partName = '';
-    var parentGroup;
-    function enumGroups(groups, parentGroup) {
-        groups.forEach(group => {
-            if (group.get('type') == 'part' && group.get('id') == partId) {
-                partName = parentGroup.get('code') + '-' + group.get('code');
-                return;
-            }
-
-            if (group.get('subGroups')) {
-                enumGroups(group.get('subGroups'), group);
-            }
-        });
-    }
-
-    enumGroups(groups);
-    return partName;
-}
-
 class PartSummaryControl extends Component {
     constructor(props) {
         super(props);
@@ -33,50 +13,48 @@ class PartSummaryControl extends Component {
     }
 
     render() {
-        let {lang, editMode, config, groups} = this.props;
+        let {style, config} = this.props;
         if (!config) {
             config = {};
         }
-        const {partId} = config;
-        const {partSummary} = this.state;
-
-        if (!editMode && !partId) {
-            return null;
+        const imgStyle = {
+            position: 'absolute',
+            top: '25px',
+            left: 0,
+            width: style.width - 2,
+            height: style.height - 55
+        };
+        const titleStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '25px',
+            lineHeight: '25px',
+            textAlign: 'center'
+        };
+        const bottomStyle = {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: '60px',
+            lineHeight: '60px',
+            textAlign: 'center'
+        };
+        let imgHtml = '';
+        if(config.imageData){
+            imgHtml = <img src={'data:image/jpg;base64,' + config.imageData} alt="" width={`${style.width - 2}px`} height={`${style.height - 55}px`} style={imgStyle}/>;
         }
-
         return (
-            <div className="v-part-summary-control">
-                {
-                    editMode && (
-                        <div className="v-part-summary-control-title">
-                            <a href="javascript:;" onClick={this.handleSelectPartClick.bind(this)}>
-                                {partId ? (getPartName(groups, partId)) : lang.pleaseSelectPart}
-                            </a>
-                        </div>
-                    )
-                }
-                {
-                    !editMode && (
-                        <div className="v-part-summary-control-title">
-                            {getPartName(groups, partId)}
-                        </div>
-                    )
-                }
-                <div className={`v-part-summary-control-picture${partId ? '' : '-unset'}`}></div>
-                <div className="v-part-summary-control-attributes">
-                    <div className="v-part-summary-control-attribute">
-                        合格率：{editMode ? "" : (partSummary ? (partSummary.percentageInSpec || 0) + '%' : lang.loading)}
-                    </div>
-                    <div className="v-part-summary-control-attribute">
-                        报警数量：{editMode ? "" : (partSummary ? partSummary.alarmCount || 0 : lang.loading)}
-                    </div>
+            <div style={style}>
+                <div style={titleStyle}><span onClick={this.handleViewSubNode.bind(this)} style={{display: 'inline-block',textDecoration: 'underline'}}>{config.title}</span></div>
+                {imgHtml}
+                <div style={bottomStyle}>
+
                 </div>
             </div>
         )
-    }
-
-    handleSelectPartClick() {
-        this.props.onSelectPartClick();
     }
 
     componentDidMount() {
@@ -94,6 +72,15 @@ class PartSummaryControl extends Component {
 
         if (nextProps.config.partId != originalConfig.partId) {
             this.loadPartSummaryData(nextProps.config.partId);
+        }
+    }
+
+    handleViewSubNode(){
+        const {onViewSubNode,subData,parentData,config} = this.props;
+        if(onViewSubNode && config.targetType == 'Node'){
+            if(subData && subData.length){
+                onViewSubNode(subData,parentData);
+            }
         }
     }
 

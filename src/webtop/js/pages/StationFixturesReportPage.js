@@ -111,10 +111,6 @@ class StationFixturesReportPage extends Component {
 
     handleSelectReportId(e){
         this.handleReportIdChange(e.key);
-        this.setState({
-            addStationReport: false,
-            editStationReport: false
-        });
     }
 
     handleReportIdChange(reportId){

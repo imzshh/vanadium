@@ -44,15 +44,15 @@ class AddNodeBox extends Component {
         const subDivStyle = {
             position: 'absolute',
             cursor: 'move',
-            top: 0,
+            top: '25px',
             left: 0,
             right: 0,
-            bottom: 0
+            height: `${nodeStyle.height - 60}px`
         };
         let title = '',subNodeHtml = '';
         if(nodeData){
             title = nodeData.title;
-            if(nodeData.targetType == 'node'){
+            if(nodeData.targetType == 'Node'){
                 subNodeHtml = <div className="v-setting-children-node">
                     <span onClick={this.handleSettingSubNodeClick.bind(this)}>{lang.settingSubNode}</span>
                 </div>;
@@ -61,7 +61,6 @@ class AddNodeBox extends Component {
         if(!imgData){
             subDivStyle.opacity = 0;
         }
-
         return (
             <div style={newStyle} tabIndex="1" onBlur={this.handleComponentBlur.bind(this)}>
                 <div className="v-component-overflow-hidden">
