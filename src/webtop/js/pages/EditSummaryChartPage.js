@@ -101,7 +101,7 @@ class EditSummaryChartPage extends Component {
                     {addImgHtml}
                     {addNodeHtml}
                 </div>
-                <SettingSummaryNodeModal shopId={shopId} visible={settingNodeModalVisible} data={{}} onChange={this.handleSettingSummaryNodeChange.bind(this)}
+                <SettingSummaryNodeModal key={3} shopId={shopId} visible={settingNodeModalVisible} data={{}} onChange={this.handleSettingSummaryNodeChange.bind(this)}
                             onShowModal={this.handleShowOrHideSettingNodeModal.bind(this)}/>
             </div>
         )

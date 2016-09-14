@@ -92,7 +92,7 @@ class AddNodeBox extends Component {
                     <li onMouseDown={this.handleEditNodeByMouseDown.bind(this,7)} style={{cursor: 's-resize'}}></li>
                     <li onMouseDown={this.handleEditNodeByMouseDown.bind(this,8)} style={{cursor: 'se-resize'}}></li>
                 </ul>
-                <SettingSummaryNodeModal shopId={shopId} visible={settingNodeModalVisible} data={nodeData} onChange={this.handleSettingSummaryNodeChange.bind(this)}
+                <SettingSummaryNodeModal key={2} shopId={shopId} visible={settingNodeModalVisible} data={nodeData} onChange={this.handleSettingSummaryNodeChange.bind(this)}
                                          onShowModal={this.handleShowOrHideSettingNodeModal.bind(this)}/>
             </div>
         )

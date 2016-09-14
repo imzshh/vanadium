@@ -80,7 +80,6 @@ class SettingSummaryNodeModal extends Component {
             selectedType = 'region';
             current = `region_${regionId}`;
         }
-
         return (
             <Modal title={lang.summarySetting} visible={visible} onOk={this.handleSummarySettingOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
