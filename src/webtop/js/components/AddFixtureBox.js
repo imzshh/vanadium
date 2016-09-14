@@ -111,9 +111,9 @@ class AddFixtureBox extends Component {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
-        const {index,onDelete} = this.props;
+        const {data,onDelete} = this.props;
         if(onDelete){
-            onDelete(index);
+            onDelete(data.id);
         }
     }
 
@@ -158,7 +158,7 @@ class AddFixtureBox extends Component {
         const {initStyle,fixtureStyle,stationCode,fixtureCode} = this.state;
         const moveToY = e.pageY - initStyle.y + 8 > 0 ? e.pageY - initStyle.y + 8 : fixtureStyle.top;
         const moveToX = e.pageX - initStyle.x > 0 ? e.pageX - initStyle.x : fixtureStyle.left;
-        const {onChange,index} = this.props;
+        const {onChange,data} = this.props;
         if(onChange){
             let layoutObj = {
                 top: moveToY,
@@ -168,7 +168,8 @@ class AddFixtureBox extends Component {
                 stationCode: stationCode,
                 fixtureCode: fixtureCode
             };
-            onChange(layoutObj,index);
+            const editedData = Object.assign({},data,layoutObj);
+            onChange(editedData,data.id);
         }
     }
 

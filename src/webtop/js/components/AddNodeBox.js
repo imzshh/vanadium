@@ -157,7 +157,7 @@ class AddNodeBox extends Component {
     }
 
     upLoadImg(nowProps,nowState,imgData){
-        const {onChange,index,init} = nowProps;
+        const {onChange,data,init} = nowProps;
         if(onChange){
             const {nodeStyle,nodeData} = nowState;
             const newData = {
@@ -168,7 +168,8 @@ class AddNodeBox extends Component {
                 config: nodeData,
                 imageData: imgData
             };
-            onChange(newData,index);
+            const editedData = Object.assign({},data,newData);
+            onChange(editedData,data.id);
         }
     }
 
@@ -193,11 +194,11 @@ class AddNodeBox extends Component {
 
     handleDeleteNowNodeModel(e){
         e = e || window.event;
-        const {index,onDelete} = this.props;
+        const {data,onDelete} = this.props;
         e.preventDefault();
         e.stopPropagation();
         if(onDelete){
-            onDelete(index);
+            onDelete(data.id);
         }
     }
 
@@ -212,9 +213,9 @@ class AddNodeBox extends Component {
         this.setState({
             isShowNodeMovePoint: !isShowNodeMovePoint
         });
-        const {onEditNode,index} = this.props;
+        const {onEditNode,data} = this.props;
         if(onEditNode){
-            onEditNode(index,false);
+            onEditNode(data.id,false);
         }
     }
 
@@ -232,9 +233,9 @@ class AddNodeBox extends Component {
         e.preventDefault();
         e.stopPropagation();
         this.isEditImgDivFlag = true;
-        const {onEditNode,index} = this.props;
+        const {onEditNode,data} = this.props;
         if(onEditNode){
-            onEditNode(index,true);
+            onEditNode(data.id,true);
         }
         this.setState({
             movePointIndex: pointIndex
@@ -258,7 +259,7 @@ class AddNodeBox extends Component {
 
     handleNodeDragEnd(e){
         e = e || window.event;
-        const {init,onChange,index} = this.props;
+        const {init,onChange,data} = this.props;
         const {initNodeStyle,nodeStyle,imgData,nodeData} = this.state;
         const moveToY = e.pageY - initNodeStyle.y + 8 > init.y ? e.pageY - initNodeStyle.y + 8 : nodeStyle.top;
         const moveToX = e.pageX - initNodeStyle.x > init.x ? e.pageX - initNodeStyle.x : nodeStyle.left;
@@ -271,12 +272,13 @@ class AddNodeBox extends Component {
                 config: nodeData,
                 imageData: imgData
             };
-            onChange(newData,index);
+            const editedData = Object.assign({},data,newData);
+            onChange(editedData,data.id);
         }
     }
 
     trimEditNodeLiCoordinate(nowProps){
-        const {editCoordinate,onChange,index,init} = nowProps;
+        const {editCoordinate,onChange,data,init} = nowProps;
         const {movePointIndex,nodeStyle,imgData,nodeData} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -350,7 +352,8 @@ class AddNodeBox extends Component {
                     config: nodeData,
                     imageData: imgData
                 };
-                onChange(newStyle,index);
+                const editedData = Object.assign({},data,newStyle);
+                onChange(editedData,data.id);
             }
         }
     }

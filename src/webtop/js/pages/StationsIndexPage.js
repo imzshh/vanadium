@@ -14,7 +14,10 @@ class StationsIndexPage extends Component {
     }
 
     render(){
-
+        const {fixtures} = this.props;
+        if(!fixtures || !fixtures.count()){
+            return null;
+        }
         return (
             <div>
 

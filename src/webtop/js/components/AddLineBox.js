@@ -128,11 +128,11 @@ class AddLineBox extends Component {
     }
 
     handleSettingLineStyleChange(obj){
-        const {onChange,index} = this.props;
+        const {onChange,data} = this.props;
         if(onChange){
             const {lineStyle} = this.state;
-            const newStyle = Object.assign({},lineStyle,obj);
-            onChange(newStyle,index);
+            const newStyle = Object.assign({},data,lineStyle,obj);
+            onChange(newStyle,data.id);
         }
         this.setState({
             lineType: obj
@@ -163,10 +163,10 @@ class AddLineBox extends Component {
     }
 
     handleLineClick(){
-        const {onEditLine,index} = this.props;
+        const {onEditLine,data} = this.props;
         const {isEditLine,lineEditDivIndex} = this.state;
         if(onEditLine){
-            onEditLine(index,false,lineEditDivIndex);
+            onEditLine(data.id,false,lineEditDivIndex);
         }
         this.setState({
             isEditLine: !isEditLine
@@ -178,9 +178,9 @@ class AddLineBox extends Component {
         e.preventDefault();
         e.stopPropagation();
         this.editLineFlag = true;
-        const {onEditLine,index} = this.props;
+        const {onEditLine,data} = this.props;
         if(onEditLine){
-            onEditLine(index,true,pointIndex);
+            onEditLine(data.id,true,pointIndex);
         }
         this.setState({
             lineEditDivIndex: pointIndex
@@ -191,14 +191,14 @@ class AddLineBox extends Component {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
-        const {index,onDelete} = this.props;
+        const {data,onDelete} = this.props;
         if(onDelete){
-            onDelete(index);
+            onDelete(data.id);
         }
     }
 
     trimEditImgLiCoordinate(nowProps){
-        const {editCoordinate,onChange,index} = nowProps;
+        const {editCoordinate,onChange,data} = nowProps;
         const {lineEditDivIndex,lineStyle,lineType} = this.state;
         let movePointStyle = {
             width: lineType.width || 2,
@@ -222,7 +222,8 @@ class AddLineBox extends Component {
         }
         if(movePointStyle){
             if(onChange){
-                onChange(movePointStyle,index);
+                const editedData = Object.assign({},data,movePointStyle);
+                onChange(editedData,data.id);
             }
         }
     }

@@ -18,69 +18,43 @@ class EditStationChartPage extends Component {
         super(props);
         this.state = {
             pointsModalVisible: false,
-            dimensions: null,
             reportName: '',
-            reportData: null,
+            selectedComponentId: null,
+            components: [],
             editLine: false,
-            pointList: [],
-            imgList: [],
-            imgIndex: null,
-            noteList: [],
-            noteIndex: null,
-            lineList: [],
-            lineIndex: null,
-            lineEditDivIndex: null,
-            imgEditCoordinate: null,
-            noteEditCoordinate: null,
-            lineEditCoordinate: null
+            editCoordinate: null
         };
     }
 
     render(){
         const {lang} = this.props;
         const {partId} = this.props.params;
-        const {reportName,editLine,pointsModalVisible,imgList,imgIndex,imgEditCoordinate,pointList,noteList,noteIndex,noteEditCoordinate,
-            lineList,lineIndex,lineEditCoordinate} = this.state;
+        const {reportName,editLine,pointsModalVisible,pointList,components,editCoordinate,selectedComponentId} = this.state;
         let addImgHtml = [],addNoteHtml = [],addPointsHtml = [],addLineHtml = [];
-        if(imgList && imgList.length){
-            imgList.forEach((img,index) => {
-                let imgCoordinate = null;
-                if(imgIndex == index){
-                    imgCoordinate = imgEditCoordinate;
+        if(components && components.length){
+            components.forEach(component => {
+                let coordinate = null;
+                if(selectedComponentId == component.id){
+                    coordinate = editCoordinate;
                 }
-                const imgHtml = <AddImgBox data={img} key={index} index={index} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={imgCoordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
-                                           onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
-                addImgHtml.push(imgHtml);
-            });
-        }
-        if(pointList && pointList.length){
-            pointList.forEach((point,index) => {
-                const name = this.getDimensionObj(point.pointId);
-                const pointHtml = <AddPointsBox data={point} key={index} index={index} isDrag={!editLine} name={name}
-                                                   onChange={this.handleGetEditedPointStyleData.bind(this)} onDelete={this.handleDeleteCurrentPointComponent.bind(this)}/>;
-                addPointsHtml.push(pointHtml);
-            });
-        }
-        if(noteList && noteList.length){
-            noteList.forEach((note,index) => {
-                let noteCoordinate = null;
-                if(noteIndex == index){
-                    noteCoordinate = noteEditCoordinate;
+                if(component.componentType == 'PointStatusInfo'){
+                    const name = this.getDimensionObj(component.pointId);
+                    const pointHtml = <AddPointsBox data={component} key={component.id} isDrag={!editLine} name={name}
+                                                    onChange={this.handleGetEditedPointStyleData.bind(this)} onDelete={this.handleDeleteCurrentPointComponent.bind(this)}/>;
+                    addPointsHtml.push(pointHtml);
+                }else if(component.componentType == 'PartPicture'){
+                    const imgHtml = <AddImgBox data={component} key={component.id} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
+                                               onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
+                    addImgHtml.push(imgHtml);
+                }else if(component.componentType == 'Note'){
+                    const noteHtml = <AddNoteBox data={component} key={component.id} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedNoteStyleData.bind(this)}
+                                                 onEditNote={this.handleEditCurrentNoteStyle.bind(this)} onDelete={this.handleDeleteCurrentNoteComponent.bind(this)}/>;
+                    addNoteHtml.push(noteHtml);
+                }else if(component.componentType == 'Line'){
+                    const lineHtml = <AddLineBox data={component} key={component.id} editCoordinate={coordinate} onDelete={this.handleDeleteCurrentLineComponent.bind(this)}
+                                                 onEditLine={this.handleEditCurrentLineStyle.bind(this)} onChange={this.handleGetEditLineStyleData.bind(this)}/>;
+                    addLineHtml.push(lineHtml);
                 }
-                const noteHtml = <AddNoteBox data={note} key={index} index={index} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={noteCoordinate} onChange={this.handleGetEditedNoteStyleData.bind(this)}
-                                             onEditNote={this.handleEditCurrentNoteStyle.bind(this)} onDelete={this.handleDeleteCurrentNoteComponent.bind(this)}/>;
-                addNoteHtml.push(noteHtml);
-            });
-        }
-        if(lineList && lineList.length){
-            lineList.forEach((line,index) => {
-                let lineCoordinate = null;
-                if(lineIndex == index){
-                    lineCoordinate = lineEditCoordinate;
-                }
-                const lineHtml = <AddLineBox data={line} key={index} index={index} editCoordinate={lineCoordinate} onDelete={this.handleDeleteCurrentLineComponent.bind(this)}
-                                             onEditLine={this.handleEditCurrentLineStyle.bind(this)} onChange={this.handleGetEditLineStyleData.bind(this)}/>;
-                addLineHtml.push(lineHtml);
             });
         }
         const fileStyle = {
@@ -150,23 +124,16 @@ class EditStationChartPage extends Component {
         const {reportId,partId} = nextProps.params;
         let isUpdate = reportId != this.props.params.reportId;
         if(isUpdate){
-            if(reportId && reportId != 'new'){
+            if(reportId){
                 this.getPointsChartDataRequest(reportId);
             }else{
                 this.setState({
-                    reportData: null
+                    components: []
                 });
             }
         }
         if(partId != this.props.params.partId){
             this.initDimensionsList(nextProps);
-        }
-    }
-
-    componentWillUpdate(nextProps,nextState){
-        const {reportData} = nextState;
-        if(reportData != this.state.reportData){
-            this.initEditPointChartBox(reportData);
         }
     }
 
@@ -210,16 +177,14 @@ class EditStationChartPage extends Component {
 
     getPointsChartDataRequest(reportId){
         getReport(reportId).then(({request,body}) => {
-            this.setState({
-                reportData: body.report
-            });
+            this.initEditPointChartBox(body.report);
         }).catch(err => {
             this.props.setError(err);
         });
     }
 
     initEditPointChartBox(data){
-        let lineList = [], imgList= [], noteList = [], pointList =[],reportName = '';
+        let newComponents = [],reportName = '';
         if(data){
             let components = data.detail.components;
             reportName = data.name;
@@ -227,6 +192,8 @@ class EditStationChartPage extends Component {
                 if(item.componentType == 'PointStatusInfo'){
                     let pointObj = item.componentConfig;
                     let styleObj = {
+                        componentType: 'PointStatusInfo',
+                        id: item.id,
                         left: item.left,
                         top: item.top,
                         width: item.width,
@@ -234,19 +201,23 @@ class EditStationChartPage extends Component {
                         pointId: pointObj.pointId,
                         statisticsParams: pointObj.statisticsParams
                     };
-                    pointList.push(styleObj);
+                    newComponents.push(styleObj);
                 }else if(item.componentType == 'PartPicture'){
                     const imgStyle = {
+                        componentType: 'PartPicture',
+                        id: item.id,
                         imageData: item.componentConfig.imageData,
                         left: item.left,
                         top: item.top,
                         width: item.width,
                         height: item.height
                     };
-                    imgList.push(imgStyle);
+                    newComponents.push(imgStyle);
                 }else if(item.componentType == 'Line'){
                     let lineData = item.componentConfig;
                     const lineStyle = {
+                        componentType: 'Line',
+                        id: item.id,
                         beginX: lineData.beginX,
                         beginY: lineData.beginY,
                         endX: lineData.endX,
@@ -258,10 +229,12 @@ class EditStationChartPage extends Component {
                         a: lineData.a,
                         dashStyle: lineData.dashStyle || 0
                     };
-                    lineList.push(lineStyle);
+                    newComponents.push(lineStyle);
                 }else if(item.componentType == 'Note'){
                     const config = item.componentConfig;
                     const noteStyle = {
+                        componentType: 'Note',
+                        id: item.id,
                         text: config.text,
                         fontSize: config.fontSize || 0,
                         fontStyle: config.fontStyle || 0,
@@ -277,17 +250,14 @@ class EditStationChartPage extends Component {
                     if(config.fontName){
                         noteStyle.fontName = config.fontName;
                     }
-                    noteList.push(noteStyle);
+                    newComponents.push(noteStyle);
                 }
             });
         }
         this.setState({
             reportName: reportName,
             lineZIndex: 1,
-            noteList: noteList,
-            imgList: imgList,
-            pointList: pointList,
-            lineList: lineList
+            components: newComponents
         });
     }
 
@@ -297,24 +267,43 @@ class EditStationChartPage extends Component {
         });
     }
 
-    handleGetEditedPointStyleData(style,index){
-        if(index || index === 0){
-            const {pointList} = this.state;
-            const newList = [].concat(pointList);
-            newList[index] = style;
-            this.setState({
-                pointList: newList
+    editSelectedComponent(data,selectedId){
+        const {components} = this.state;
+        const newComponents = [].concat(components);
+        if(newComponents && newComponents.length){
+            newComponents.forEach((component,index) => {
+                if(component.id == selectedId){
+                    newComponents[index] = data;
+                }
             });
         }
+        this.setState({
+            components: newComponents
+        });
+    }
+
+    deleteSelectedComponent(selectedId){
+        const {components} = this.state;
+        const newComponents = [].concat(components);
+        if(newComponents && newComponents.length){
+            newComponents.forEach((component,index) => {
+                if(component.id == selectedId){
+                    newComponents.splice(index,1);
+                }
+            });
+        }
+        this.setState({
+            selectedComponentId: null,
+            components: newComponents
+        });
+    }
+
+    handleGetEditedPointStyleData(style,index){
+        this.editSelectedComponent(style,index);
     }
 
     handleDeleteCurrentPointComponent(index){
-        const {pointList} = this.state;
-        let newList = [].concat(pointList);
-        newList.splice(index,1);
-        this.setState({
-            pointList: newList
-        });
+        this.deleteSelectedComponent(index);
     }
 
     handleAddImgClick(e){
@@ -334,37 +323,26 @@ class EditStationChartPage extends Component {
     }
 
     handleEditCurrentImgStyle(index,isEdit){
-        this.editImgFlag = isEdit;
+        this.editFlag = isEdit;
         this.setState({
-            imgIndex: index
+            selectedComponentId: index
         });
     }
 
     handleDeleteCurrentImgComponent(index){
-        const {imgList} = this.state;
-        let newList = [].concat(imgList);
-        newList.splice(index,1);
-        this.setState({
-            imgIndex: undefined,
-            imgList: newList
-        });
+        this.deleteSelectedComponent(index);
     }
 
     handleGetEditedImgStyleData(style,index){
-        if(index || index === 0){
-            const {imgList} = this.state;
-            const newList = [].concat(imgList);
-            newList[index] = style;
-            this.setState({
-                imgList: newList
-            });
-        }
+        this.editSelectedComponent(style,index);
     }
 
     settingImgArgument(imgData){
-        const {imgList} = this.state;
-        const list = [].concat(imgList);
+        const {components} = this.state;
+        const list = [].concat(components);
         const newData = {
+            componentType: 'PartPicture',
+            id: uuid.v1(),
             left: 0,
             top: 0,
             width: 200,
@@ -373,7 +351,7 @@ class EditStationChartPage extends Component {
         };
         list.push(newData);
         this.setState({
-            imgList: list
+            components: list
         });
     }
 
@@ -384,38 +362,27 @@ class EditStationChartPage extends Component {
     }
 
     handleDeleteCurrentLineComponent(index){
-        const {lineList} = this.state;
-        let newList = [].concat(lineList);
-        newList.splice(index,1);
-        this.setState({
-            lineIndex: undefined,
-            lineList: newList
-        });
+        this.deleteSelectedComponent(index);
     }
 
     handleGetEditLineStyleData(style,index){
-        if(index || index === 0){
-            const {lineList} = this.state;
-            const newList = [].concat(lineList);
-            newList[index] = style;
-            this.setState({
-                lineList: newList
-            });
-        }
+        this.editSelectedComponent(style,index);
     }
 
     handleEditCurrentLineStyle(index,isEdit,movePointIndex){
         this.editLineFlag = isEdit;
         this.setState({
-            lineIndex: index,
+            selectedComponentId: index,
             lineEditDivIndex: movePointIndex
         });
     }
 
     handleAddNoteClick(){
-        const {noteList} = this.state;
-        const list = [].concat(noteList);
+        const {components} = this.state;
+        const list = [].concat(components);
         const newData = {
+            componentType: 'Note',
+            id: uuid.v1(),
             left: 0,
             top: 0,
             width: 180,
@@ -430,40 +397,27 @@ class EditStationChartPage extends Component {
         };
         list.push(newData);
         this.setState({
-            noteList: list
+            components: list
         });
     }
 
     handleEditCurrentNoteStyle(index,isEdit){
-        this.editNoteFlag = isEdit;
+        this.editFlag = isEdit;
         this.setState({
-            noteIndex: index
+            selectedComponentId: index
         });
     }
 
     handleDeleteCurrentNoteComponent(index){
-        const {noteList} = this.state;
-        let newList = [].concat(noteList);
-        newList.splice(index,1);
-        this.setState({
-            noteIndex: undefined,
-            noteList: newList
-        });
+        this.deleteSelectedComponent(index);
     }
 
     handleGetEditedNoteStyleData(style,index){
-        if(index || index === 0){
-            const {noteList} = this.state;
-            const newList = [].concat(noteList);
-            newList[index] = style;
-            this.setState({
-                noteList: newList
-            });
-        }
+        this.editSelectedComponent(style,index);
     }
 
     handleSaveStationChartSettingClick(){
-        const {onChange,lang,data} = this.props;
+        const {lang,data} = this.props;
         const {partId} = this.props.params;
         const {reportName} = this.state;
         if(partId){
@@ -481,9 +435,6 @@ class EditStationChartPage extends Component {
             }
             if(!data){
                 addReports({report:options}).then(({request,body}) => {
-                    if(onChange){
-                        onChange();
-                    }
                     message.success(lang.addSuccessfully);
                 }).catch(err => {
                     this.props.setError(err);
@@ -491,9 +442,6 @@ class EditStationChartPage extends Component {
             }else{
                 options.id = data.id;
                 editReports({report:options}).then(({request,body}) => {
-                    if(onChange){
-                        onChange();
-                    }
                     message.success(lang.editSuccessfully);
                 }).catch(err => {
                     this.props.setError(err);
@@ -503,98 +451,91 @@ class EditStationChartPage extends Component {
     }
 
     trimWillSavePointChartData(){
-        const {lineList,imgList,noteList,pointList} = this.state;
-        let lineLength = lineList.length,imgLength = imgList.length,noteLength = noteList.length,pointLength = pointList.length,components = [];
-        if(imgList && imgLength){
-            imgList.forEach((img,imgIndex) => {
-                let imgObj = {
-                    componentConfig: {
-                        imageData: img.imageData
-                    },
-                    componentType: "PartPicture",
-                    id: imgIndex,
-                    left: img.left,
-                    top: img.top,
-                    height: img.height,
-                    width: img.width,
-                    zIndex:0
-                };
-                components.push(imgObj);
+        const {components} = this.state;
+        let newComponents = [];
+        if(components && components){
+            components.forEach(component => {
+                if(component.componentType == "PartPicture"){
+                    let imgObj = {
+                        componentConfig: {
+                            imageData: component.imageData
+                        },
+                        componentType: "PartPicture",
+                        id: component.id,
+                        left: component.left,
+                        top: component.top,
+                        height: component.height,
+                        width: component.width,
+                        zIndex:0
+                    };
+                    newComponents.push(imgObj);
+                }else if(component.componentType == "PointStatusInfo"){
+                    let pointObj = {
+                        componentConfig: {
+                            pointId: component.pointId,
+                            statisticsParams: component.statisticsParams || ['CP','sixSigma','LST','ACC']
+                        },
+                        componentType: "PointStatusInfo",
+                        id: component.id,
+                        left: component.left,
+                        top: component.top,
+                        height: component.height,
+                        width: component.width,
+                        zIndex:0
+                    };
+                    newComponents.push(pointObj);
+                }else if(component.componentType == "Line"){
+                    const lineLeft = component.endX > component.beginX ? component.beginX - 10 : component.endX - 10;
+                    const lineTop = component.endY > component.beginY ? component.beginY - 10 : component.endY - 10;
+                    const lineWidth = Math.abs(component.endX - component.beginX) + 20;
+                    const lineHeight = Math.abs(component.endY - component.beginY) + 20;
+                    let lineObj = {
+                        componentConfig: {
+                            beginX: component.beginX,
+                            beginY: component.beginY,
+                            endX: component.endX,
+                            endY: component.endY,
+                            a: 1,
+                            b: component.b,
+                            g: component.g,
+                            r: component.r,
+                            width: component.width,
+                            dashStyle: component.dashStyle || 0
+                        },
+                        componentType: "Line",
+                        id: component.id,
+                        left: lineLeft,
+                        top: lineTop,
+                        height: lineHeight,
+                        width: lineWidth,
+                        zIndex:0
+                    };
+                    newComponents.push(lineObj);
+                }else if(component.componentType == "Note"){
+                    let noteObj = {
+                        componentConfig: {
+                            a: 1,
+                            b: component.b || 0,
+                            fontFamily: component.fontFamily || 'normal',
+                            fontSize: component.fontSize || 0,
+                            fontStyle: component.fontStyle || 0,
+                            g: component.g || 0,
+                            r: component.r || 0,
+                            text:component.text
+                        },
+                        componentType: "Note",
+                        id: component.id,
+                        left: component.left,
+                        top: component.top,
+                        height: component.height,
+                        width: component.width,
+                        zIndex:0
+                    };
+                    newComponents.push(noteObj);
+                }
             });
         }
-        if(pointList && pointLength){
-            pointList.forEach((point,pointIndex) => {
-                let pointObj = {
-                    componentConfig: {
-                        pointId: point.pointId,
-                        statisticsParams: point.statisticsParams || ['CP','sixSigma','LST','ACC']
-                    },
-                    componentType: "PointStatusInfo",
-                    id: imgLength + pointIndex,
-                    left: point.left,
-                    top: point.top,
-                    height: point.height,
-                    width: point.width,
-                    zIndex:0
-                };
-                components.push(pointObj);
-            });
-        }
-        if(lineList && lineLength){
-            lineList.forEach((line,lineIndex) => {
-                const lineLeft = line.endX > line.beginX ? line.beginX - 10 : line.endX - 10;
-                const lineTop = line.endY > line.beginY ? line.beginY - 10 : line.endY - 10;
-                const lineWidth = Math.abs(line.endX - line.beginX) + 20;
-                const lineHeight = Math.abs(line.endY - line.beginY) + 20;
-                let lineObj = {
-                    componentConfig: {
-                        beginX: line.beginX,
-                        beginY: line.beginY,
-                        endX: line.endX,
-                        endY: line.endY,
-                        a: 1,
-                        b: line.b,
-                        g: line.g,
-                        r: line.r,
-                        width: line.width,
-                        dashStyle: line.dashStyle || 0
-                    },
-                    componentType: "Line",
-                    id: imgLength + pointLength + lineIndex,
-                    left: lineLeft,
-                    top: lineTop,
-                    height: lineHeight,
-                    width: lineWidth,
-                    zIndex:0
-                };
-                components.push(lineObj);
-            });
-        }
-        if(noteList && noteLength){
-            noteList.forEach((note,noteIndex) => {
-                let noteObj = {
-                    componentConfig: {
-                        a: 1,
-                        b: note.b || 0,
-                        fontFamily: note.fontFamily || 'normal',
-                        fontSize: note.fontSize || 0,
-                        fontStyle: note.fontStyle || 0,
-                        g: note.g || 0,
-                        r: note.r || 0,
-                        text:note.text
-                    },
-                    componentType: "Note",
-                    id: imgLength + pointLength + lineLength + noteIndex,
-                    left: note.left,
-                    top: note.top,
-                    height: note.height,
-                    width: note.width,
-                    zIndex:0
-                };
-                components.push(noteObj);
-            });
-        }
-        return components;
+        return newComponents;
     }
 
     handleReportNameChange(e){
@@ -610,18 +551,20 @@ class EditStationChartPage extends Component {
     }
 
     handleSelectedDimensions(points){
-        const {pointList} = this.state;
-        const list = [].concat(pointList);
+        const {components} = this.state;
+        const list = [].concat(components);
         if(points && points.length){
             points.forEach(point => {
                 let isAddPointFlag = true;
-                pointList.forEach(item => {
+                components.forEach(item => {
                     if(item.pointId == point){
                         isAddPointFlag = false;
                     }
                 });
                 if(isAddPointFlag){
                     let pointObj = {
+                        componentType: "PointStatusInfo",
+                        id: uuid.v1(),
                         top: 0,
                         left: 0,
                         width: 180,
@@ -633,7 +576,7 @@ class EditStationChartPage extends Component {
                 }
             });
             this.setState({
-                pointList: list
+                components: list
             });
         }
     }
@@ -646,11 +589,13 @@ class EditStationChartPage extends Component {
 
     handleSvgMouseDownClick(e){
         e = e || window.event;
-        const {editLine,lineList,lineIndex} = this.state;
-        let newLineCoordinate = [].concat(lineList);
+        const {editLine,components} = this.state;
+        let newLineCoordinate = [].concat(components);
         if(editLine) {
             this.drawLineFlag = true;
             const lineFrom = {
+                id: uuid.v1(),
+                componentType: 'Line',
                 beginX: e.pageX - 220,
                 beginY: e.pageY - 153,
                 width: 2,
@@ -661,54 +606,40 @@ class EditStationChartPage extends Component {
             };
             newLineCoordinate.push(lineFrom);
             this.setState({
-                lineList: newLineCoordinate,
+                components: newLineCoordinate,
                 lineZIndex: 1
             });
         }
     }
 
     editDrawLine(point){
-        const {lineList,lineIndex,lineEditDivIndex} = this.state;
-        let list = [].concat(lineList);
+        const {components,selectedComponentId,lineEditDivIndex} = this.state;
+        let list = [].concat(components);
         if(list && list.length){
-            let lineObj = {
-                beginX: list[lineIndex].beginX,
-                beginY: list[lineIndex].beginY,
-                endX: list[lineIndex].endX,
-                endY: list[lineIndex].endY,
-                width: list[lineIndex].width,
-                r: list[lineIndex].r,
-                g: list[lineIndex].g,
-                b: list[lineIndex].b,
-                dashStyle: list[lineIndex].dashStyle,
-            };
-            if(lineEditDivIndex == 1){
-                lineObj.beginX = point.left;
-                lineObj.beginY = point.top;
-            }else if(lineEditDivIndex == 2){
-                lineObj.endX = point.left;
-                lineObj.endY = point.top;
-            }
-            list[lineIndex] = lineObj;
+            list.forEach((item,index) => {
+                if(item.id == selectedComponentId && item.componentType == 'Line'){
+                    const lineObj = Object.assign({},item);
+                    if(lineEditDivIndex == 1){
+                        lineObj.beginX = point.left;
+                        lineObj.beginY = point.top;
+                    }else if(lineEditDivIndex == 2){
+                        lineObj.endX = point.left;
+                        lineObj.endY = point.top;
+                    }
+                    list[index] = lineObj;
+                }
+            });
         }
         this.setState({
-            lineList: list
+            components: list
         });
     }
 
     handleSvgMouseMoveClick(e){
         e = e || window.event;
-        if(this.editNoteFlag){
+        if(this.editFlag){
             this.setState({
-                noteEditCoordinate: {
-                    x: e.pageX,
-                    y: e.pageY
-                }
-            });
-        }
-        if(this.editImgFlag){
-            this.setState({
-                imgEditCoordinate: {
+                editCoordinate: {
                     x: e.pageX,
                     y: e.pageY
                 }
@@ -722,31 +653,22 @@ class EditStationChartPage extends Component {
             this.editDrawLine(linePoint);
         }
         if(this.drawLineFlag){
-            const {lineList} = this.state;
-            let newLineCoordinate = [].concat(lineList);
-            let len = newLineCoordinate.length;
-            const lineObj = {
-                beginX: newLineCoordinate[len-1].beginX,
-                beginY: newLineCoordinate[len-1].beginY,
-                width: newLineCoordinate[len-1].width,
-                r: newLineCoordinate[len-1].r,
-                g: newLineCoordinate[len-1].g,
-                b: newLineCoordinate[len-1].b,
-                dashStyle: newLineCoordinate[len-1].dashStyle,
-                endX: e.pageX - 220,
-                endY: e.pageY - 153
-            };
-            newLineCoordinate[len-1] = lineObj;
+            const {components} = this.state;
+            let newComponents = [].concat(components);
+            const newLineObj = newComponents[newComponents.length - 1];
+            const lineObj = Object.assign({},newLineObj);
+            lineObj.endX = e.pageX - 220;
+            lineObj.endY = e.pageY - 153;
+            newComponents[newComponents.length - 1] = lineObj;
             this.setState({
-                lineList: newLineCoordinate
+                components: newComponents
             });
         }
     }
 
     handleSvgMouseUpClick(e){
         this.drawLineFlag = false;
-        this.editImgFlag = false;
-        this.editNoteFlag = false;
+        this.editFlag = false;
         this.editLineFlag = false;
         this.setState({
             editLine: false,

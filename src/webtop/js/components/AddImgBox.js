@@ -127,7 +127,7 @@ class AddImgBox extends Component {
     }
 
     upLoadImg(nowProps,nowState,imgData){
-        const {onChange,index,init} = nowProps;
+        const {onChange,data,init} = nowProps;
         if(onChange){
             const {imgStyle} = nowState;
             const newData = {
@@ -137,7 +137,8 @@ class AddImgBox extends Component {
                 height: imgStyle.height,
                 imageData: imgData
             };
-            onChange(newData,index);
+            const editedData = Object.assign({},data,newData);
+            onChange(editedData,data.id);
         }
     }
 
@@ -164,9 +165,9 @@ class AddImgBox extends Component {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
-        const {index,onDelete} = this.props;
+        const {data,onDelete} = this.props;
         if(onDelete){
-            onDelete(index);
+            onDelete(data.id);
         }
     }
 
@@ -175,9 +176,9 @@ class AddImgBox extends Component {
         this.setState({
             isShowImgMovePoint: !isShowImgMovePoint
         });
-        const {onEditImg,index} = this.props;
+        const {onEditImg,data} = this.props;
         if(onEditImg){
-            onEditImg(index,false);
+            onEditImg(data.id,false);
         }
     }
 
@@ -186,9 +187,9 @@ class AddImgBox extends Component {
         e.preventDefault();
         e.stopPropagation();
         this.isEditImgDivFlag = true;
-        const {onEditImg,index} = this.props;
+        const {onEditImg,data} = this.props;
         if(onEditImg){
-            onEditImg(index,true);
+            onEditImg(data.id,true);
         }
         this.setState({
             movePointIndex: pointIndex
@@ -212,7 +213,7 @@ class AddImgBox extends Component {
 
     handleImgDragEnd(e){
         e = e || window.event;
-        const {init,onChange,index} = this.props;
+        const {init,onChange,data} = this.props;
         const {initImgStyle,imgStyle,imgData} = this.state;
         const moveToY = e.pageY - initImgStyle.y + 8 > init.y ? e.pageY - initImgStyle.y + 8 : imgStyle.top;
         const moveToX = e.pageX - initImgStyle.x > init.x ? e.pageX - initImgStyle.x : imgStyle.left;
@@ -224,12 +225,13 @@ class AddImgBox extends Component {
                 height: imgStyle.height,
                 imageData: imgData
             };
-            onChange(newData,index);
+            const editedData = Object.assign({},data,newData);
+            onChange(editedData,data.id);
         }
     }
 
     trimEditImgLiCoordinate(nowProps){
-        const {editCoordinate,onChange,index,init} = nowProps;
+        const {editCoordinate,onChange,data,init} = nowProps;
         const {movePointIndex,imgStyle,imgData} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -302,7 +304,8 @@ class AddImgBox extends Component {
                     height: movePointStyle.height,
                     imageData: imgData
                 };
-                onChange(newStyle,index);
+                const editedData = Object.assign({},data,newStyle);
+                onChange(editedData,data.id);
             }
         }
     }

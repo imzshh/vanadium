@@ -15,6 +15,7 @@ class StationFixturesReportPage extends Component {
             reportList: null,
             searchValue: null
         };
+        this.fixturesListRequestFlag = true;
     }
 
     render(){
@@ -122,12 +123,17 @@ class StationFixturesReportPage extends Component {
     }
 
     getFixtureReportList(stationId){
+        if(!this.fixturesListRequestFlag){
+            return;
+        }
         let options = {
             targetType: 'station',
             targetId: stationId,
             category: 'StationFixturesReport'
         };
+        this.fixturesListRequestFlag = false;
         api.getFixtureReport(options).then(({request,body}) => {
+            this.fixturesListRequestFlag = true;
             let reportList = body.reports;
             if(reportList && reportList.length){
                 let id = reportList[0].id;
@@ -137,6 +143,7 @@ class StationFixturesReportPage extends Component {
                 reportList: body.reports
             });
         }).catch(err => {
+            this.fixturesListRequestFlag = true;
             this.props.setError(err);
         });
     }

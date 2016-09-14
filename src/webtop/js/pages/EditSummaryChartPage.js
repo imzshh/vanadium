@@ -67,7 +67,7 @@ class EditSummaryChartPage extends Component {
                     coordinate = editCoordinate;
                 }
                 if(component.type == 'PartPicture'){
-                    const imgHtml = <AddImgBox data={component} key={component.id} index={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
+                    const imgHtml = <AddImgBox data={component} key={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
                                                onChange={this.handleGetEditedImgStyleData.bind(this)}
                                                onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
                     addImgHtml.push(imgHtml);

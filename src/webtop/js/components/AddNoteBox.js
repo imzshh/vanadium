@@ -198,9 +198,9 @@ class AddNoteBox extends Component {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
-        const {index,onDelete} = this.props;
+        const {data,onDelete} = this.props;
         if(onDelete){
-            onDelete(index);
+            onDelete(data.id);
         }
     }
 
@@ -210,7 +210,7 @@ class AddNoteBox extends Component {
     }
 
     trimNoteStyleData(noteStyle,fontType,text){
-        const {onChange,index,init} = this.props;
+        const {onChange,data,init} = this.props;
         const pointStyle = {
             top: noteStyle.top - init.y,
             left: noteStyle.left - init.x,
@@ -228,18 +228,19 @@ class AddNoteBox extends Component {
             }
         }
         if(onChange){
-            onChange(pointStyle,index);
+            const editedData = Object.assign({},data,pointStyle);
+            onChange(editedData,data.id);
         }
     }
 
     handleNoteShowMovePoint(){
-        const {index,onEditNote} = this.props;
+        const {data,onEditNote} = this.props;
         const {isShowNoteMovePoint} = this.state;
         this.setState({
             isShowNoteMovePoint: !isShowNoteMovePoint
         });
         if(onEditNote){
-            onEditNote(index,false);
+            onEditNote(data.id,false);
         }
     }
 
@@ -248,9 +249,9 @@ class AddNoteBox extends Component {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
-        const {index,onEditNote} = this.props;
+        const {data,onEditNote} = this.props;
         if(onEditNote){
-            onEditNote(index,true);
+            onEditNote(data.id,true);
         }
         this.setState({
             movePointIndex: pointIndex

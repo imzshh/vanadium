@@ -113,9 +113,9 @@ class AddPointsBox extends Component {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
-        const {index,onDelete} = this.props;
+        const {data,onDelete} = this.props;
         if(onDelete){
-            onDelete(index);
+            onDelete(data.id);
         }
     }
 
@@ -154,7 +154,7 @@ class AddPointsBox extends Component {
         const {initPointStyle,chartStyle,pointId,statisticsParams} = this.state;
         const moveToY = e.pageY - initPointStyle.y + 8 > 0 ? e.pageY - initPointStyle.y + 8 : chartStyle.top;
         const moveToX = e.pageX - initPointStyle.x > 0 ? e.pageX - initPointStyle.x : chartStyle.left;
-        const {onChange,index} = this.props;
+        const {onChange,data} = this.props;
         if(onChange){
             let layoutObj = {
                 pointId: pointId,
@@ -164,7 +164,8 @@ class AddPointsBox extends Component {
                 width: chartStyle.width,
                 height: chartStyle.height
             };
-            onChange(layoutObj,index);
+            const editedData = Object.assign({},data,layoutObj);
+            onChange(editedData,data.id);
         }
     }
 
