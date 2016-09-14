@@ -18,7 +18,7 @@ class ViewSummaryChartPage extends Component {
         this.state = {
             reportTitle: '',
             components: null,
-            masterComponent: null,
+            masterComponentId: null,
             currentComponents: null
         };
     }
@@ -42,7 +42,7 @@ class ViewSummaryChartPage extends Component {
                         height: component.height,
                         border: '1px solid #cccccc'
                     };
-                    const summaryHtml = <PartSummaryControl style={summaryStyle} config={config} key={component.id} subData={component.subComponents} parentData={component.subComponents}
+                    const summaryHtml = <PartSummaryControl style={summaryStyle} config={config} key={component.id} subData={component.subComponents} parentId={component.masterComponentId}
                                                     onViewSubNode={this.handleViewSubNodeOfCurrentNode.bind(this)}/>;
                     summaryOptions.push(summaryHtml);
                 }else if(component.componentType == 'PartPicture'){
@@ -93,39 +93,57 @@ class ViewSummaryChartPage extends Component {
         }
     }
 
-    handleBackUpLevel(){
-        const {masterComponent,components} = this.state;
-        let masterComponentId = null;
-        if(masterComponent){
-            masterComponentId = masterComponent.id;
+    initViewSummaryChartData(list,parentComponent){
+        let newComponents = [];
+        if(list && list.length){
+            newComponents = [].concat(list);
+            newComponents.forEach(component => {
+                const subComponents = component.subComponents;
+                if(component.componentType == 'PartSummary'){
+                    const config = component.componentConfig;
+                    if(config.targetType == 'Node' && parentComponent){
+                        component.masterComponentId = parentComponent.id;
+                    }
+                }
+                if(subComponents){
+                    this.initViewSummaryChartData(subComponents,component);
+                }
+            });
         }
+        return newComponents;
+    }
+
+    handleBackUpLevel(){
+        const {masterComponentId,components} = this.state;
         const loop = (data,parentComponent) => {
             if(!data || !data.length){
                 return null;
             }
             data.forEach(item => {
                 const subComponents = item.subComponents;
-                let isContinue = true,master = null,currentComponents = [];
-                if(item.id == masterComponentId){
-                    isContinue = false;
-                    if(parentComponent){
-                        currentComponents = parentComponent.subComponents;
-                        master = parentComponent.masterComponent;
-                    }else{
-                        currentComponents = components;
-                        master = null;
+                let isContinue = true,masterId = null,currentComponents = [];
+                if(item.id == masterComponentId && item.componentType == 'PartSummary'){
+                    const config = item.componentConfig;
+                    if(config.targetType == 'Node'){
+                        isContinue = false;
+                        currentComponents = item.subComponents;
+                        if(parentComponent){
+                            masterId = parentComponent.id;
+                        }else{
+                            masterId = null;
+                        }
                     }
                 }else if(!masterComponentId){
                     isContinue = false;
                     currentComponents = components;
-                    master = null;
+                    masterId = null;
                 }
                 if(isContinue){
                     loop(subComponents,item);
                 }else{
                     this.setState({
                         currentComponents: currentComponents,
-                        masterComponent: master
+                        masterComponentId: masterId
                     });
                 }
             });
@@ -133,9 +151,9 @@ class ViewSummaryChartPage extends Component {
         loop(components);
     }
 
-    handleViewSubNodeOfCurrentNode(subData,parentData){
+    handleViewSubNodeOfCurrentNode(subData,parentId){
         this.setState({
-            masterComponent: parentData,
+            masterComponentId: parentId,
             currentComponents: subData
         });
     }
@@ -143,14 +161,14 @@ class ViewSummaryChartPage extends Component {
     loadReportById(reportId) {
         if (reportId) {
             reportApi.getReportById(reportId).then(({response, body}) => {
-                var report = body.report;
+                const report = body.report;
                 if (!report) {
                     return;
                 }
-                var reportDetail = report.detail;
+                const reportDetail = report.detail;
                 this.setState({
                     reportTitle: report.name,
-                    components: reportDetail.components,
+                    components: this.initViewSummaryChartData(reportDetail.components),
                     currentComponents: reportDetail.components
                 });
             });

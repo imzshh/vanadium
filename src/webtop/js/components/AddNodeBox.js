@@ -129,16 +129,16 @@ class AddNodeBox extends Component {
     }
 
     handleSettingSubNodeClick(){
-        const {onAddSubNode,index,subNode} = this.props;
+        const {onAddSubNode,parentId,subNode} = this.props;
         if(onAddSubNode){
-            onAddSubNode(subNode,index);
+            onAddSubNode(subNode,parentId);
         }
     }
 
     handleViewSubNodeClick(){
-        const {onAddSubNode,index,subNode} = this.props;
+        const {onAddSubNode,parentId,subNode} = this.props;
         if(onAddSubNode && subNode && subNode.length){
-            onAddSubNode(subNode,index);
+            onAddSubNode(subNode,parentId);
         }
     }
 

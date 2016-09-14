@@ -76,10 +76,10 @@ class PartSummaryControl extends Component {
     }
 
     handleViewSubNode(){
-        const {onViewSubNode,subData,parentData,config} = this.props;
+        const {onViewSubNode,subData,parentId,config} = this.props;
         if(onViewSubNode && config.targetType == 'Node'){
             if(subData && subData.length){
-                onViewSubNode(subData,parentData);
+                onViewSubNode(subData,parentId);
             }
         }
     }

@@ -72,7 +72,7 @@ class EditSummaryChartPage extends Component {
                                                onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
                     addImgHtml.push(imgHtml);
                 }else if(component.type == 'PartSummary'){
-                    const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} index={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
+                    const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} index={component.id} parentId={component.masterComponentId} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
                                                  shopId={shopId} onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
                                                  onAddSubNode={this.handleSettingSubNode.bind(this)} onChange={this.handleGetEditedNodeStyleData.bind(this)} />;
                     addNodeHtml.push(nodeHtml);
@@ -143,14 +143,16 @@ class EditSummaryChartPage extends Component {
             data.forEach(item => {
                 const subComponents = item.subComponents;
                 let isContinue = true,componentId = null,currentComponents = [];
-                if(item.id == masterComponentId){
-                    isContinue = false;
-                    if(parentComponent){
-                        currentComponents = parentComponent.subComponents;
-                        componentId = parentComponent.masterComponentId;
-                    }else{
-                        currentComponents = components;
-                        componentId = null;
+                if(item.id == masterComponentId && item.type == 'PartSummary'){
+                    const config = item.config;
+                    if(config.targetType == 'Node') {
+                        isContinue = false;
+                        currentComponents = item.subComponents;
+                        if (parentComponent) {
+                            componentId = parentComponent.id;
+                        } else {
+                            componentId = null;
+                        }
                     }
                 }else if(!masterComponentId){
                     isContinue = false;
@@ -170,7 +172,7 @@ class EditSummaryChartPage extends Component {
         loop(components);
     }
 
-    initSummarySubComponents(components){
+    initSummarySubComponents(components,parentId){
         let imgList = [],nodeList = [];
         if(components && components.length){
             components.forEach(component => {
@@ -188,8 +190,11 @@ class EditSummaryChartPage extends Component {
                         imageData: config.imageData,
                         config: config
                     };
+                    if(config.targetType == 'Node'){
+                        nodeObj.masterComponentId = parentId;
+                    }
                     if(subNodeComponents){
-                        subComponents = this.initSummarySubComponents(subNodeComponents);
+                        subComponents = this.initSummarySubComponents(subNodeComponents,component.id);
                     }
                     nodeObj.subComponents = subComponents;
                     nodeList.push(nodeObj);
@@ -444,22 +449,7 @@ class EditSummaryChartPage extends Component {
         }
     }
 
-    trimMasterComponent(component,masterComponent){
-        let newComponent = null;
-        if(masterComponent){
-            newComponent = Object.assign({},masterComponent);
-            const subComponents = newComponent.subComponents;
-            if(subComponents){
-                newComponent.subComponents = this.trimWillSaveStationChartData(subComponents);
-                if(component.masterComponentId){
-                    newComponent.masterComponent = newComponent;
-                }
-            }
-        }
-        return newComponent;
-    }
-
-    trimWillSaveStationChartData(components,parentNode) {
+    trimWillSaveStationChartData(components) {
         let list = [];
         if(components && components.length){
             components.forEach((component,index) => {
@@ -470,12 +460,11 @@ class EditSummaryChartPage extends Component {
                     }
                     let subComponents = [];
                     if(component.subComponents){
-                        subComponents = this.trimWillSaveStationChartData(component.subComponents,component);
+                        subComponents = this.trimWillSaveStationChartData(component.subComponents);
                     }
                     let nodeObj = {
                         componentConfig: configObj,
                         componentType: "PartSummary",
-                        masterComponent: this.trimMasterComponent(component,parentNode),
                         subComponents: subComponents || [],
                         id: component.id,
                         left: component.left,
