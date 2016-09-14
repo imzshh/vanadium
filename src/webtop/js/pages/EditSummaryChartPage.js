@@ -73,7 +73,7 @@ class EditSummaryChartPage extends Component {
                     addImgHtml.push(imgHtml);
                 }else if(component.type == 'PartSummary'){
                     const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} index={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
-                                                 onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
+                                                 shopId={shopId} onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
                                                  onAddSubNode={this.handleSettingSubNode.bind(this)} onChange={this.handleGetEditedNodeStyleData.bind(this)} />;
                     addNodeHtml.push(nodeHtml);
                 }

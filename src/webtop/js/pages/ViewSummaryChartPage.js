@@ -30,7 +30,6 @@ class ViewSummaryChartPage extends Component {
             return null;
         }
         let imgOptions = [],summaryOptions = [],chartHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
-        console.log(3434,currentComponents);
         if(currentComponents && currentComponents.length){
             currentComponents.forEach(component => {
                 if(component.componentType == 'PartSummary'){
