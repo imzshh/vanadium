@@ -72,7 +72,7 @@ class EditSummaryChartPage extends Component {
                                                onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
                     addImgHtml.push(imgHtml);
                 }else if(component.type == 'PartSummary'){
-                    const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} index={component.id} parentId={component.masterComponentId} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
+                    const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} parentId={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
                                                  shopId={shopId} onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
                                                  onAddSubNode={this.handleSettingSubNode.bind(this)} onChange={this.handleGetEditedNodeStyleData.bind(this)} />;
                     addNodeHtml.push(nodeHtml);
@@ -222,6 +222,7 @@ class EditSummaryChartPage extends Component {
     }
 
     changeCurrentComponents(list,editId){
+        console.log(111,list,editId);
         if(!list){
             return null;
         }
@@ -436,7 +437,7 @@ class EditSummaryChartPage extends Component {
                 if (!report) {
                     return;
                 }
-                var reportDetail = report.detail;
+                let reportDetail = report.detail;
                 const components = this.initSummarySubComponents(reportDetail.components);
                 if(components){
                     this.initCurrentComponents(components);
@@ -502,6 +503,7 @@ class EditSummaryChartPage extends Component {
             message.success(lang.noSettingName);
             return;
         }
+        console.log(2222,components);
         const report = {
             targetType: 'Shop',
             targetId: shopId,
@@ -511,6 +513,8 @@ class EditSummaryChartPage extends Component {
                 components: this.trimWillSaveStationChartData(components)
             }
         };
+        console.log(3333,report.detail.components);
+        return;
         if(reportId){
             report.id = reportId;
             summaryApi.editPartSummary({report,reportId}).then(({response, body}) => {
