@@ -59,7 +59,7 @@ class PartSummaryControl extends Component {
 
     componentDidMount() {
         const {config} = this.props;
-        if (config.targetId) {
+        if (config) {
             this.loadPartSummaryData(config);
         }
     }

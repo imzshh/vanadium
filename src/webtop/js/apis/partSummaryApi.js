@@ -65,10 +65,10 @@ export function viewStatisticData(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/dcas/parts/${options.targetId}/summary`,
+        endPoint: `/dcas/parts/summary`,
         body: options
     };
-    return apiUtility.get(requestOptions);
+    return apiUtility.post(requestOptions);
 }
 
 
