@@ -147,10 +147,11 @@ class EditSummaryChartPage extends Component {
                     const config = item.config;
                     if(config.targetType == 'Node') {
                         isContinue = false;
-                        currentComponents = item.subComponents;
                         if (parentComponent) {
+                            currentComponents = parentComponent.subComponents;
                             componentId = parentComponent.id;
                         } else {
+                            currentComponents = components;
                             componentId = null;
                         }
                     }
@@ -222,7 +223,6 @@ class EditSummaryChartPage extends Component {
     }
 
     changeCurrentComponents(list,editId){
-        console.log(111,list,editId);
         if(!list){
             return null;
         }
@@ -383,7 +383,7 @@ class EditSummaryChartPage extends Component {
         list.push(newData);
         this.changeCurrentComponents(list,masterComponentId);
         this.setState({
-            selectedComponentId: newData.id,
+            selectedComponentId: newData.id
         });
     }
 
@@ -406,7 +406,7 @@ class EditSummaryChartPage extends Component {
             list.push(newData);
             this.changeCurrentComponents(list,masterComponentId);
             this.setState({
-                selectedComponentId: newData.id,
+                selectedComponentId: newData.id
             });
         }
     }
@@ -503,7 +503,6 @@ class EditSummaryChartPage extends Component {
             message.success(lang.noSettingName);
             return;
         }
-        console.log(2222,components);
         const report = {
             targetType: 'Shop',
             targetId: shopId,
@@ -513,8 +512,6 @@ class EditSummaryChartPage extends Component {
                 components: this.trimWillSaveStationChartData(components)
             }
         };
-        console.log(3333,report.detail.components);
-        return;
         if(reportId){
             report.id = reportId;
             summaryApi.editPartSummary({report,reportId}).then(({response, body}) => {

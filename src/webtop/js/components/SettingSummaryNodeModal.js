@@ -61,7 +61,7 @@ class SettingSummaryNodeModal extends Component {
         }
         const formItemLayout = {
             labelCol: { span: 6 },
-            wrapperCol: { span: 10 ,offset: 1 },
+            wrapperCol: { span: 10 ,offset: 1 }
         };
         const checkboxStyle = {
             display: 'block'
@@ -211,13 +211,13 @@ class SettingSummaryNodeModal extends Component {
         if(values.qualifiedChecked){
             statisticTypes.push('PercentageInTolerance');
         }
-        if(values.CP){
+        if(values.cpChecked){
             statisticTypes.push('CP');
         }
-        if(values.CPK){
+        if(values.cpkChecked){
             statisticTypes.push('CPK');
         }
-        if(values.AmountOfAlarmMetric){
+        if(values.alarmCountChecked){
             statisticTypes.push('AmountOfAlarmMetric');
         }
         options.statisticTypes = statisticTypes;
