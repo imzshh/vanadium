@@ -54,5 +54,22 @@ export function editPartSummary(options) {
     return apiUtility.post(requestOptions);
 }
 
+export function viewStatisticData(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    summaryStatistic: []
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/parts/${options.targetId}/summary`,
+        body: options
+    };
+    return apiUtility.get(requestOptions);
+}
+
 
 

@@ -58,9 +58,9 @@ class PartSummaryControl extends Component {
     }
 
     componentDidMount() {
-        const {editMode, config} = this.props;
-        if (!editMode && config.partId) {
-            this.loadPartSummaryData(config.partId);
+        const {config} = this.props;
+        if (config.targetId) {
+            this.loadPartSummaryData(config);
         }
     }
 
@@ -70,8 +70,8 @@ class PartSummaryControl extends Component {
             return;
         }
 
-        if (nextProps.config.partId != originalConfig.partId) {
-            this.loadPartSummaryData(nextProps.config.partId);
+        if (nextProps.config != originalConfig) {
+            this.loadPartSummaryData(nextProps.config);
         }
     }
 
@@ -85,7 +85,7 @@ class PartSummaryControl extends Component {
     }
 
     loadPartSummaryData(partId) {
-        partSummaryApi.getPartSummary(partId).then(({response, body}) => {
+        partSummaryApi.viewStatisticData(partId).then(({response, body}) => {
             this.setState({
                 partSummary: body.partSummary
             });
