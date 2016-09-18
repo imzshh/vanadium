@@ -29,7 +29,7 @@ class HistogramChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        window.addEventListener('resize', function () {
+        webtop.addEventHandler('resize', function () {
             myChart.resize();
         });
         const {histogramData, lang,animation} =this.props;

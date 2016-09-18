@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-7-11.
  */
 import React, {Component, PropTypes} from 'react';
+import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
 
 class CorrelationTrendChart extends Component {
@@ -22,7 +23,7 @@ class CorrelationTrendChart extends Component {
             return;
         }
         const myChart = echarts.init(this.refs.container);
-        window.addEventListener('resize', function () {
+        webtop.addEventHandler('resize', function () {
             myChart.resize();
         });
         let series = [],legendData = [],xAxis = [];

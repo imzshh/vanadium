@@ -25,7 +25,7 @@ class ParetoChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        window.addEventListener('resize', function () {
+        webtop.addEventHandler('resize', function () {
             myChart.resize();
         });
         const {paretoData, paretoSetting, chartType, lang,animation} =this.props;
