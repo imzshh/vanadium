@@ -22,11 +22,13 @@ class AdministrationContainer extends Component {
             <div className="v-app-wrap">
                 <TopNav />
                 <div className="v-main-container">
-                    <div className="v-left-nav-container">
-                        <AdministrationNav routes={routes}/>
-                    </div>
-                    <div className="v-right-center">
-                        {this.props.children}
+                    <div className="v-setting-content-position">
+                        <div className="v-left-nav-container">
+                            <AdministrationNav routes={routes}/>
+                        </div>
+                        <div className="v-right-center">
+                            {this.props.children}
+                        </div>
                     </div>
                 </div>
             </div>
