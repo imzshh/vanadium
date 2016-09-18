@@ -58,20 +58,17 @@ class PartSummaryControl extends Component {
     }
 
     componentDidMount() {
-        const {config} = this.props;
+        const {config,subData} = this.props;
         if (config) {
-            this.loadPartSummaryData(config);
-        }
-    }
-
-    componentWillReceiveProps(nextProps) {
-        var originalConfig = this.props.config;
-        if (!nextProps.config) {
-            return;
-        }
-
-        if (nextProps.config != originalConfig) {
-            this.loadPartSummaryData(nextProps.config);
+            const newConfig = {
+                targetId: config.targetId,
+                targetType: config.targetType,
+                querySamplesOption: config.querySamplesOption,
+                statisticTypes: config.statisticTypes
+            };
+            newConfig.subNodeSummaryOptions = this.trimPartSummaryArgs(subData);
+            console.log(newConfig);
+            this.loadPartSummaryData(newConfig);
         }
     }
 
@@ -84,8 +81,29 @@ class PartSummaryControl extends Component {
         }
     }
 
-    loadPartSummaryData(partId) {
-        partSummaryApi.viewStatisticData(partId).then(({response, body}) => {
+    trimPartSummaryArgs(subNodes){
+        let config = [];
+        if(subNodes && subNodes.length){
+            subNodes.forEach(node => {
+                if(node.componentType == 'PartSummary'){
+                    const configObj = node.componentConfig;
+                    const newConfig = {
+                        targetId: configObj.targetId,
+                        targetType: configObj.targetType,
+                        querySamplesOption: configObj.querySamplesOption,
+                        statisticTypes: configObj.statisticTypes
+                    };
+                    const subComponents = node.subComponents;
+                    newConfig.subNodeSummaryOptions = this.trimPartSummaryArgs(subComponents) || [];
+                    config.push(newConfig);
+                }
+            });
+        }
+        return config;
+    }
+
+    loadPartSummaryData(options) {
+        partSummaryApi.viewStatisticData(options).then(({response, body}) => {
             this.setState({
                 partSummary: body.partSummary
             });
