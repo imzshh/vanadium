@@ -217,9 +217,7 @@ class AddNoteBox extends Component {
             width: noteStyle.width,
             height: noteStyle.height
         };
-        if(text){
-            pointStyle.text = text;
-        }
+        pointStyle.text = text;
         if(fontType){
             for(let key in fontType){
                 if(fontType[key]){

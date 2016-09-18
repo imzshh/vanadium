@@ -3,28 +3,26 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Button,Input} from 'antd';
-
-import * as api from '../apis/fixtureChartApi';
+import {Menu,Button,Input,Modal,message} from 'antd';
+const confirm = Modal.confirm;
+import * as reportApi from '../apis/reportApi';
 
 class StationFixturesReportPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            reportList: null,
             searchValue: null
         };
-        this.fixturesListRequestFlag = true;
     }
 
     render(){
-        const {lang} = this.props;
-        const {reportList,searchValue} = this.state;
+        const {lang,reports} = this.props;
+        const {searchValue} = this.state;
         const {stationReportId,stationId} = this.props.params;
         let showList = [],reportObj = null;
-        if(reportList){
-            let list = [].concat(reportList);
+        if(reports){
+            let list = [].concat(reports);
             list.forEach(item => {
                 if(stationReportId == item.id){
                     reportObj = item;
@@ -44,7 +42,7 @@ class StationFixturesReportPage extends Component {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
         let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt';
-        if(reportList && reportList.length != 0){
+        if(reports && reports.length != 0){
             leftNavStyle = '';
             leftNavNoData = 'v-hide-div';
         }
@@ -53,8 +51,11 @@ class StationFixturesReportPage extends Component {
             <div>
                 <div className='v-fixture-chart-left-nav'>
                     <div className="v-station-chart-add-btn">
-                        <Button onClick={this.handleNewAddStationsChartClick.bind(this)}>{lang.newAdd}</Button>
-                        <Button onClick={this.handleEditStationsChartClick.bind(this)}>{lang.edit}</Button>
+                        <div className="v-toolbar" style={{margin: '0 3px'}}>
+                            <Button onClick={this.handleNewAddStationsChartClick.bind(this)}>{lang.newAdd}</Button>
+                            <Button onClick={this.handleEditStationsChartClick.bind(this)}>{lang.edit}</Button>
+                            <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>
+                        </div>
                     </div>
                     <div className="v-station-chart-search-input">
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
@@ -77,16 +78,34 @@ class StationFixturesReportPage extends Component {
     }
 
     componentDidMount(){
-        const {stationId} = this.props.params;
-        if(stationId) {
-            this.getFixtureReportList(stationId);
-        }
+        this.getFixtureReportList(this.props);
     }
 
     componentWillReceiveProps(nextProps){
-        const {stationId} = nextProps.params;
+        const {reports,routes} = nextProps;
+        const {shopId,stationId,stationReportId} = nextProps.params;
         if(stationId != this.props.params.stationId && stationId){
-            this.getFixtureReportList(stationId);
+            this.getFixtureReportList(nextProps);
+        }
+        const oldReports = this.props.reports;
+        if(reports != oldReports){
+            if(reports && oldReports && reports.length < oldReports.length){
+                const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport`;
+                this.context.router.push(url);
+            }else{
+                if(reports && reports.length){
+                    this.routePush(reports[0].id,nextProps);
+                }
+            }
+        }else{
+            if(reports && reports.length){
+                if(!stationReportId){
+                    if(routes.length == 4 && routes[3].path == 'new'){
+                        return;
+                    }
+                    this.routePush(reports[0].id,nextProps);
+                }
+            }
         }
     }
 
@@ -122,35 +141,39 @@ class StationFixturesReportPage extends Component {
         }
     }
 
-    getFixtureReportList(stationId){
-        if(!this.fixturesListRequestFlag){
-            return;
-        }
-        let options = {
+    getFixtureReportList(nowProps){
+        const {stationId} = nowProps.params;
+        const options = {
             targetType: 'station',
             targetId: stationId,
             category: 'StationFixturesReport'
         };
-        this.fixturesListRequestFlag = false;
-        api.getFixtureReport(options).then(({request,body}) => {
-            this.fixturesListRequestFlag = true;
-            let reportList = body.reports;
-            if(reportList && reportList.length){
-                let id = reportList[0].id;
-                this.routePush(id);
-            }
-            this.setState({
-                reportList: body.reports
-            });
-        }).catch(err => {
-            this.fixturesListRequestFlag = true;
-            this.props.setError(err);
+        this.props.reportsListRequest(options);
+    }
+
+    handleDeleteCurrentReport(){
+        const {stationReportId} = this.props.params;
+        const {lang} = this.props;
+        if(!stationReportId){
+            message.error(lang.noSelectedFixture);
+            return;
+        }
+        confirm({
+            title: lang.sureDeleteCurrentStationChart,
+            onOk:() => {
+                reportApi.deleteReportById(stationReportId).then(({request,body}) => {
+                    this.getFixtureReportList(this.props);
+                }).catch(err => {
+                    this.props.setError(err);
+                });
+            },
+            onCancel:() => {},
         });
     }
 
-    routePush(reportId){
-        const {routes} = this.props;
-        const {stationReportId,shopId,stationId} = this.props.params;
+    routePush(reportId,nowProps){
+        const {routes} = nowProps;
+        const {stationReportId,shopId,stationId} = nowProps.params;
         if(!stationReportId){
             let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport`;
             if(routes.length == 3){
@@ -175,9 +198,11 @@ StationFixturesReportPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: StationFixturesReportPage,
     stateProps: [
-        'lang'
+        'lang',
+        'reports'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'reportsListRequest'
     ]
 });

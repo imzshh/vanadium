@@ -8,7 +8,7 @@ class PartSummaryControl extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            partSummary: null
+            summaryStatistics: null
         }
     }
 
@@ -68,7 +68,7 @@ class PartSummaryControl extends Component {
             };
             newConfig.subNodeSummaryOptions = this.trimPartSummaryArgs(subData);
             console.log(newConfig);
-            this.loadPartSummaryData(newConfig);
+            this.loadPartSummaryData({option: newConfig});
         }
     }
 
@@ -105,7 +105,7 @@ class PartSummaryControl extends Component {
     loadPartSummaryData(options) {
         partSummaryApi.viewStatisticData(options).then(({response, body}) => {
             this.setState({
-                partSummary: body.partSummary
+                summaryStatistics: body.summaryStatistics
             });
         });
     }

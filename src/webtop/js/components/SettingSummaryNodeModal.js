@@ -107,7 +107,7 @@ class SettingSummaryNodeModal extends Component {
                         </Form.Item>
                         <Form.Item  {...formItemLayout} label={lang.samplesCount}>
                             {lang.nearest}
-                            <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} {...getFieldProps('limit',{initialValue: querySamplesOption.limit || null})}/>
+                            <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} {...getFieldProps('limit',{initialValue: querySamplesOption.limit || 50})}/>
                             {lang.samplesEnd}
                         </Form.Item>
                     </Form>

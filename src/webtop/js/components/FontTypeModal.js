@@ -134,7 +134,7 @@ class FontTypeModal extends Component {
             this.setState({
                 fontFamily: fontFamily,
                 colorValue: [r,g,b],
-                fontSize: data.fontSize || 0,
+                fontSize: data.fontSize || 10,
                 fontStyle: data.fontStyle || 0,
                 deleteLineChecked: fontStyle & 8 ? true : false,
                 underLineChecked: fontStyle & 4 ? true : false

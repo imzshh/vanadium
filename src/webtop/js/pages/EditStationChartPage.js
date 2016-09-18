@@ -377,8 +377,8 @@ class EditStationChartPage extends Component {
     }
 
     handleSaveStationChartSettingClick(){
-        const {lang,data} = this.props;
-        const {stationId} = this.props.params;
+        const {lang} = this.props;
+        const {stationId,shopId,stationReportId} = this.props.params;
         const {reportName} = this.state;
         if(stationId){
             const components = this.trimWillSaveStationChartData();
@@ -393,15 +393,27 @@ class EditStationChartPage extends Component {
                 message.success(lang.noSettingName);
                 return;
             }
-            if(!data){
+            if(!stationReportId){
                 addReports({report:options}).then(({request,body}) => {
                     message.success(lang.addSuccessfully);
+                    const report = body.report;
+                    if(report){
+                        const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${report.id}`;
+                        this.context.router.push(url);
+                    }
+                }).then(() => {
+                    const options = {
+                        targetType: 'station',
+                        targetId: stationId,
+                        category: 'StationFixturesReport'
+                    };
+                    this.props.reportsListRequest(options);
                 }).catch(err => {
                     this.props.setError(err);
                 });
             }else{
-                options.id = data.id;
-                editReports({report:options,reportId: data.id}).then(({request,body}) => {
+                options.id = stationReportId;
+                editReports({report:options,reportId: stationReportId}).then(({request,body}) => {
                     message.success(lang.editSuccessfully);
                 }).catch(err => {
                     this.props.setError(err);
@@ -630,12 +642,18 @@ class EditStationChartPage extends Component {
     }
 }
 
+EditStationChartPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
 export default reduxUtility.connectComponent({
     component: EditStationChartPage,
     stateProps: [
-        'lang'
+        'lang',
+        'reports'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'reportsListRequest'
     ]
 });

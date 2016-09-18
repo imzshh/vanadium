@@ -3,26 +3,25 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Button,Input,message} from 'antd';
-
-import * as pointApi from '../apis/pointChartApi';
+import {Menu,Button,Input,message,Modal} from 'antd';
+const confirm = Modal.confirm;
+import * as reportApi from '../apis/reportApi';
 
 class PointChartPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            pointChartList: [],
             searchValue: null
         };
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,reports} = this.props;
         const {reportId} = this.props.params;
         let url = this.getUrl();
-        const {pointChartList,searchValue} = this.state;
-        let list = [].concat(pointChartList),showList = [];
+        const {searchValue} = this.state;
+        let list = [].concat(reports),showList = [];
         list.forEach(item => {
             if(searchValue){
                 let name = (item.name).toUpperCase();
@@ -41,8 +40,11 @@ class PointChartPage extends Component {
             <div className='v-page-content'>
                 <div className='v-pointchart-left-nav'>
                     <div className="v-pointChart-add-btn">
-                        <Button onClick={this.handleNewAddDimensionChartClick.bind(this)}>{lang.newAdd}</Button>
-                        <Button onClick={this.handleEditCurrentPointChart.bind(this)}>{lang.edit}</Button>
+                        <div className="v-toolbar" style={{margin: '0 13px'}}>
+                            <Button onClick={this.handleNewAddDimensionChartClick.bind(this)}>{lang.newAdd}</Button>
+                            <Button onClick={this.handleEditCurrentPointChart.bind(this)}>{lang.edit}</Button>
+                            <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>
+                        </div>
                     </div>
                     <div className="v-pointChart-add-input">
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
@@ -60,14 +62,34 @@ class PointChartPage extends Component {
     }
 
     componentWillMount(){
-        const {partId} = this.props.params;
-        this.getPointsChartList(partId);
+        this.getPointsChartList(this.props);
     }
 
     componentWillReceiveProps(nextProps){
-        const {partId} = nextProps.params;
+        const {reports,routes} = nextProps;
+        const {partId,reportId} = nextProps.params;
         if(partId != this.props.params.partId){
-            this.getPointsChartList(partId);
+            this.getPointsChartList(nextProps);
+        }
+        const oldReports = this.props.reports;
+        if(reports != oldReports){
+            if(reports && oldReports && reports.length < oldReports.length){
+                const url = this.getUrl() + `/pointChart`;
+                this.context.router.push(url);
+            }else{
+                if(reports && reports.length){
+                    this.routePush(reports[0].id,nextProps);
+                }
+            }
+        }else{
+            if(reports && reports.length){
+                if(!reportId){
+                    if(routes.length == 4 && routes[3].path == 'new'){
+                        return;
+                    }
+                    this.routePush(reports[0].id,nextProps);
+                }
+            }
         }
     }
 
@@ -87,6 +109,26 @@ class PointChartPage extends Component {
     handleSearchChanged(e){
         this.setState({
             searchValue: e.target.value
+        });
+    }
+
+    handleDeleteCurrentReport(){
+        const {reportId} = this.props.params;
+        const {lang} = this.props;
+        if(!reportId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
+        confirm({
+            title: lang.sureDeleteCurrentPointChart,
+            onOk:() => {
+                reportApi.deleteReportById(reportId).then(({request,body}) => {
+                    this.getPointsChartList(this.props);
+                }).catch(err => {
+                    this.props.setError(err);
+                });
+            },
+            onCancel:() => {},
         });
     }
 
@@ -110,37 +152,26 @@ class PointChartPage extends Component {
         this.context.router.push(url);
     }
 
-    getPointsChartList(partId){
+    getPointsChartList(nowProps){
+        const {partId} = nowProps.params;
         if(!partId){
             const {lang} = this.props;
             message.error(lang.noSelectedPart);
             return;
         }
-        let options = {
+        const options = {
             targetType: 'part',
             targetId: partId,
             category: 'ProductStatusReport'
         };
-        this.getPointsChartListRequest(options);
+        this.props.reportsListRequest(options);
     }
 
-    getPointsChartListRequest(options){
-        pointApi.listPointsChart(options).then(({request,body}) => {
-            const id = (body.reports)[0].id;
-            this.routePush(id);
-            this.setState({
-                pointChartList: body.reports
-            });
-        }).catch(err => {
-            this.props.setError(err);
-        });
-    }
-
-    routePush(id){
-        const {routes} = this.props;
-        const {reportId} = this.props.params;
+    routePush(id,nowProps){
+        const {routes} = nowProps;
+        const {reportId} = nowProps.params;
+        let url = this.getUrl() + `/pointChart`;
         if(!reportId){
-            let url = this.getUrl() + `/pointChart`;
             if(routes.length == 3){
                 url = url + `/${id}`;
             }else if(routes.length == 4){
@@ -163,9 +194,11 @@ PointChartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: PointChartPage,
     stateProps: [
-        'lang'
+        'lang',
+        'reports'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'reportsListRequest'
     ]
 });

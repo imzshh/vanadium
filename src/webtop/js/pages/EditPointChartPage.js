@@ -418,8 +418,8 @@ class EditStationChartPage extends Component {
     }
 
     handleSaveStationChartSettingClick(){
-        const {lang,data} = this.props;
-        const {partId} = this.props.params;
+        const {lang} = this.props;
+        const {partId,reportId} = this.props.params;
         const {reportName} = this.state;
         if(partId){
             const components = this.trimWillSavePointChartData();
@@ -434,21 +434,48 @@ class EditStationChartPage extends Component {
                 message.success(lang.noSettingName);
                 return;
             }
-            if(!data){
+            if(!reportId){
                 addReports({report:options}).then(({request,body}) => {
                     message.success(lang.addSuccessfully);
+                    const report = body.report;
+                    if(report){
+                        const url = this.getUrl() + `/pointChart/${report.id}`;
+                        this.context.router.push(url);
+                    }
+                }).then(() => {
+                    const options = {
+                        targetType: 'part',
+                        targetId: partId,
+                        category: 'ProductStatusReport'
+                    };
+                    this.props.reportsListRequest(options);
                 }).catch(err => {
                     this.props.setError(err);
                 });
             }else{
-                options.id = data.id;
-                editReports({report:options}).then(({request,body}) => {
+                options.id = reportId;
+                editReports({report:options,reportId: reportId}).then(({request,body}) => {
                     message.success(lang.editSuccessfully);
                 }).catch(err => {
                     this.props.setError(err);
                 });
             }
         }
+    }
+
+    getUrl(){
+        const {shopId,partId,regionId} = this.props.params;
+        let url = '';
+        if(shopId){
+            url = `/shops/${shopId}`;
+        }
+        if(partId){
+            url = `/shops/${shopId}/parts/${partId}`;
+        }
+        if(regionId){
+            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
+        }
+        return url;
     }
 
     trimWillSavePointChartData(){
@@ -679,17 +706,23 @@ class EditStationChartPage extends Component {
     }
 }
 
+EditStationChartPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
 export default reduxUtility.connectComponent({
     component: EditStationChartPage,
     stateProps: [
         'lang',
         'models',
         'groups',
+        'reports',
         'dimensions'
     ],
     actionProps: [
         'setError',
         'getModelDetailRequest',
-        'listGroupsRequest'
+        'listGroupsRequest',
+        'reportsListRequest'
     ]
 });

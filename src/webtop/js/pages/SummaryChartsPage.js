@@ -6,8 +6,11 @@ import * as reportApi from '../apis/reportApi';
 import {
     Button,
     Input,
-    Menu
+    Menu,
+    Modal,
+    message
 } from 'antd';
+const confirm = Modal.confirm;
 
 class SummaryChartsPage extends Component {
     constructor(props) {
@@ -47,8 +50,11 @@ class SummaryChartsPage extends Component {
             <div className="v-summary-charts-page">
                 <div className="v-fixture-chart-left-nav"  style={{top: '55px'}}>
                     <div className="v-station-chart-add-btn">
-                        <Button onClick={this.handleNewAddSummaryChartClick.bind(this)}>{lang.newAdd}</Button>
-                        <Button onClick={this.handleEditSummaryChartClick.bind(this)}>{lang.edit}</Button>
+                        <div className="v-toolbar" style={{margin: '0 3px'}}>
+                            <Button onClick={this.handleNewAddSummaryChartClick.bind(this)}>{lang.newAdd}</Button>
+                            <Button onClick={this.handleEditSummaryChartClick.bind(this)}>{lang.edit}</Button>
+                            <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>
+                        </div>
                     </div>
                     <div className="v-station-chart-search-input">
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
@@ -71,32 +77,67 @@ class SummaryChartsPage extends Component {
     }
 
     componentDidMount() {
-        const {reports} = this.props;
-        if(reports && reports.length){
-            this.routePush(reports[0].id);
-        }else{
-            const options = {
-                targetType: 'Shop',
-                targetId: this.props.params.shopId,
-                category: 'PartSummaryReport'
-            };
-            this.props.reportsListRequest(options);
-        }
+        this.getReportsList();
     }
 
     componentWillReceiveProps(nextProps){
-        const {reports} = nextProps;
+        const {reports,routes} = nextProps;
+        const {reportId,shopId} = nextProps.params;
         const oldReports = this.props.reports;
         if(reports != oldReports){
-            if((!oldReports || !oldReports.length) && reports && reports.length){
-                this.routePush(reports[0].id);
+            if(reports && oldReports && reports.length < oldReports.length){
+                const url = `/shops/${shopId}/summary`;
+                this.context.router.push(url);
+            }else{
+                if(reports && reports.length){
+                    this.routePush(reports[0].id,nextProps);
+                }
+            }
+        }else{
+            if(reports && reports.length){
+                if(!reportId){
+                    if(routes.length == 3 && routes[2].path == 'new'){
+                        return;
+                    }
+                    this.routePush(reports[0].id,nextProps);
+                }
             }
         }
     }
 
-    routePush(id){
-        const {routes} = this.props;
-        const {reportId,shopId} = this.props.params;
+    getReportsList(){
+        const {shopId} = this.props.params;
+        const options = {
+            targetType: 'Shop',
+            targetId: shopId,
+            category: 'PartSummaryReport'
+        };
+        this.props.reportsListRequest(options);
+    }
+
+    handleDeleteCurrentReport(){
+        const {reportId} = this.props.params;
+        const {lang} = this.props;
+        if(!reportId){
+            message.error(lang.noSelectedSummary);
+            return;
+        }
+        confirm({
+            title: lang.sureDeleteCurrentSummaryChart,
+            onOk:() => {
+                reportApi.deleteReportById(reportId).then(({request,body}) => {
+                    this.getReportsList();
+                }).catch(err => {
+                    this.props.setError(err);
+                });
+            },
+            onCancel:() => {},
+        });
+    }
+
+    routePush(id,nowProps){
+        const {routes} = nowProps;
+        const {reportId,shopId} = nowProps.params;
         if(!reportId){
             let url = `/shops/${shopId}/summary`;
             if(routes.length == 2){
@@ -153,6 +194,7 @@ export default reduxUtility.connectComponent({
         'reports'
     ],
     actionProps: [
+        'setError',
         'reportsListRequest'
     ]
 });
