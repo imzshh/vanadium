@@ -67,7 +67,6 @@ class PartSummaryControl extends Component {
                 statisticTypes: config.statisticTypes
             };
             newConfig.subNodeSummaryOptions = this.trimPartSummaryArgs(subData);
-            console.log(newConfig);
             this.loadPartSummaryData({option: newConfig});
         }
     }
