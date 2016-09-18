@@ -72,14 +72,29 @@ class PartSummaryControl extends Component {
                         <p>reject与spec之间：{value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : ''}</p>
                         <p>超过reject：{value ? ((overReject/value)*100).toFixed(2) + '%' : ''}</p>
                     </div>;
-                    const firstLi = value ? ((inSpec/value)*100).toFixed(2) + '%' : '';
-                    const secondLi = value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : '';
-                    const thirdLi = value ? ((overReject/value)*100).toFixed(2) + '%' : '';
+                    const firstLi = {
+                        display: 'inline-block',
+                        width: value ? ((inSpec/value)*100).toFixed(2) + '%' : '',
+                        height: '10px',
+                        backgroundColor: 'green'
+                    };
+                    const secondLi = {
+                        display: 'inline-block',
+                        width: value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : '',
+                        height: '10px',
+                        backgroundColor: 'yellow'
+                    };
+                    const thirdLi = {
+                        display: 'inline-block',
+                        width: value ? ((overReject/value)*100).toFixed(2) + '%' : '',
+                        height: '10px',
+                        backgroundColor: 'red'
+                    };
                     let statisticHtml = <Popover content={content} key="1" title={lang.percentageOfPass} trigger="hover">
                         <ul style={{width:'100%',heiht: '10px'}}>
-                            <li style={{display: 'inline-block',width: {firstLi},height: '10px',backgroundColor: 'blue'}}></li>
-                            <li style={{display: 'inline-block',width: {secondLi},height: '10px',backgroundColor: 'yellow'}}></li>
-                            <li style={{display: 'inline-block',width: {thirdLi},height: '10px',backgroundColor: 'red'}}></li>
+                            <li style={firstLi}></li>
+                            <li style={secondLi}></li>
+                            <li style={thirdLi}></li>
                         </ul>
                     </Popover>;
                     statisticsHtml.push(statisticHtml);
