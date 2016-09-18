@@ -1,7 +1,7 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
-
+import {Popover} from 'antd';
 import * as partSummaryApi from '../apis/partSummaryApi.js';
 
 class PartSummaryControl extends Component {
@@ -13,7 +13,8 @@ class PartSummaryControl extends Component {
     }
 
     render() {
-        let {style, config} = this.props;
+        let {style, config,lang} = this.props;
+        const {summaryStatistics} = this.state;
         if (!config) {
             config = {};
         }
@@ -38,11 +39,59 @@ class PartSummaryControl extends Component {
             left: 0,
             right: 0,
             bottom: 0,
-            height: '60px',
-            lineHeight: '60px',
             textAlign: 'center'
         };
-        let imgHtml = '';
+        let imgHtml = '',statisticsHtml = [];
+        if(summaryStatistics && summaryStatistics.length){
+            summaryStatistics.forEach(statistic => {
+                if(statistic.statisticType == 'PercentageInTolerance'){
+                    let statistics = statistic.statistics;
+                    let value = 0,inSpec = 0,betweenRejectAndSpec = 0,overReject = 0;
+                    if(statistics && statistics.length){
+                        statistics.forEach(item => {
+                            if(item.name == 'Spec'){
+                                if(item.value){
+                                    inSpec = item.value;
+                                    value += item.value;
+                                }
+                            }else if(item.name == 'Warn'){
+                                if(item.value){
+                                    betweenRejectAndSpec = item.value;
+                                    value += item.value;
+                                }
+                            }else if(item.name == 'Reject'){
+                                if(item.value){
+                                    overReject = item.value;
+                                    value += item.value;
+                                }
+                            }
+                        });
+                    }
+                    let content = <div>
+                        <p>spec内：{value ? ((inSpec/value)*100).toFixed(2) + '%' : ''}</p>
+                        <p>reject与spec之间：{value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : ''}</p>
+                        <p>超过reject：{value ? ((overReject/value)*100).toFixed(2) + '%' : ''}</p>
+                    </div>;
+                    const firstLi = value ? ((inSpec/value)*100).toFixed(2) + '%' : '';
+                    const secondLi = value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : '';
+                    const thirdLi = value ? ((overReject/value)*100).toFixed(2) + '%' : '';
+                    let statisticHtml = <Popover content={content} key="1" title={lang.percentageOfPass} trigger="hover">
+                        <ul style={{width:'100%',heiht: '10px'}}>
+                            <li style={{display: 'inline-block',width: {firstLi},height: '10px',backgroundColor: 'blue'}}></li>
+                            <li style={{display: 'inline-block',width: {secondLi},height: '10px',backgroundColor: 'yellow'}}></li>
+                            <li style={{display: 'inline-block',width: {thirdLi},height: '10px',backgroundColor: 'red'}}></li>
+                        </ul>
+                    </Popover>;
+                    statisticsHtml.push(statisticHtml);
+                }else if(statistic.statisticType == 'CP'){
+
+                }else if(statistic.statisticType == 'CPK'){
+
+                }else if(statistic.statisticType == 'AmountOfAlarmMetric'){
+
+                }
+            });
+        }
         if(config.imageData){
             imgHtml = <img src={'data:image/jpg;base64,' + config.imageData} alt="" width={`${style.width - 2}px`} height={`${style.height - 55}px`} style={imgStyle}/>;
         }
@@ -51,7 +100,7 @@ class PartSummaryControl extends Component {
                 <div style={titleStyle}><span onClick={this.handleViewSubNode.bind(this)} style={{display: 'inline-block',textDecoration: 'underline'}}>{config.title}</span></div>
                 {imgHtml}
                 <div style={bottomStyle}>
-
+                    {statisticsHtml}
                 </div>
             </div>
         )
@@ -67,7 +116,7 @@ class PartSummaryControl extends Component {
                 statisticTypes: config.statisticTypes
             };
             newConfig.subNodeSummaryOptions = this.trimPartSummaryArgs(subData);
-            this.loadPartSummaryData({option: newConfig});
+            this.loadPartSummaryData(newConfig);
         }
     }
 
@@ -104,7 +153,7 @@ class PartSummaryControl extends Component {
     loadPartSummaryData(options) {
         partSummaryApi.viewStatisticData(options).then(({response, body}) => {
             this.setState({
-                summaryStatistics: body.summaryStatistics
+                summaryStatistics: body
             });
         });
     }
