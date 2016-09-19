@@ -2,6 +2,7 @@ import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Popover} from 'antd';
+import uuid from 'node-uuid';
 import * as partSummaryApi from '../apis/partSummaryApi.js';
 
 class PartSummaryControl extends Component {
@@ -15,6 +16,9 @@ class PartSummaryControl extends Component {
     render() {
         let {style, config,lang} = this.props;
         const {summaryStatistics} = this.state;
+        if(!summaryStatistics){
+            return null;
+        }
         if (!config) {
             config = {};
         }
@@ -34,84 +38,149 @@ class PartSummaryControl extends Component {
             lineHeight: '25px',
             textAlign: 'center'
         };
-        const bottomStyle = {
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
+        let imgHtml = '',statisticsHtml = [];
+        const newStyle = Object.assign({},style);
+        const divStyle = {
+            display: 'block',
+            height: '30px',
+            width: style.width - 2
+        };
+        const labelStyle = {
+            display: 'block',
+            height: '20px',
+            lineHeight: '20px',
+            width: style.width - 2,
             textAlign: 'center'
         };
-        let imgHtml = '',statisticsHtml = [];
+        const trimSummaryStatistics = (data,titleObj) => {
+            let value = 0,inSpec = 0,betweenRejectAndSpec = 0,overReject = 0;
+            if(data && data.length){
+                data.forEach(item => {
+                    if(item.name == 'Spec'){
+                        if(item.value){
+                            inSpec = item.value;
+                            value += item.value;
+                        }
+                    }else if(item.name == 'Warn'){
+                        if(item.value){
+                            betweenRejectAndSpec = item.value;
+                            value += item.value;
+                        }
+                    }else if(item.name == 'Reject'){
+                        if(item.value){
+                            overReject = item.value;
+                            value += item.value;
+                        }
+                    }
+                });
+            }
+            if(!value){
+                return null;
+            }
+            let content = <div>
+                <p>{titleObj.firstTitle}：{value ? ((inSpec/value)*100).toFixed(2) + '%' : ''}</p>
+                <p>{titleObj.secondTitle}：{value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : ''}</p>
+                <p>{titleObj.thirdTitle}：{value ? ((overReject/value)*100).toFixed(2) + '%' : ''}</p>
+            </div>;
+            const firstLi = {
+                display: 'inline-block',
+                width: value ? ((inSpec/value)*100).toFixed(2) + '%' : '',
+                height: '10px',
+                backgroundColor: 'green'
+            };
+            const secondLi = {
+                display: 'inline-block',
+                width: value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : '',
+                height: '10px',
+                backgroundColor: 'yellow'
+            };
+            const thirdLi = {
+                display: 'inline-block',
+                width: value ? ((overReject/value)*100).toFixed(2) + '%' : '',
+                height: '10px',
+                backgroundColor: 'red'
+            };
+            return  <div style={divStyle}  key={uuid.v1()}>
+                <label style={labelStyle}>{titleObj.title}</label>
+                <Popover content={content} title={titleObj.title} trigger="hover">
+                    <ul style={{width:'100%',height: '10px'}}>
+                        <li style={firstLi}></li>
+                        <li style={secondLi}></li>
+                        <li style={thirdLi}></li>
+                    </ul>
+                </Popover>
+            </div>;
+        };
         if(summaryStatistics && summaryStatistics.length){
             summaryStatistics.forEach(statistic => {
                 if(statistic.statisticType == 'PercentageInTolerance'){
-                    let statistics = statistic.statistics;
-                    let value = 0,inSpec = 0,betweenRejectAndSpec = 0,overReject = 0;
+                    const statistics = statistic.statistics;
+                    const titleObj = {
+                        title: lang.percentageOfPass,
+                        firstTitle: 'spec内',
+                        secondTitle: 'reject与spec之间',
+                        thirdTitle: '超过reject'
+                    };
+                    const statisticHtml = trimSummaryStatistics(statistics,titleObj);
+                    statisticsHtml.push(statisticHtml);
+                }else if(statistic.statisticType == 'CP'){
+                    const statistics = statistic.statistics;
+                    const titleObj = {
+                        title: "CP",
+                        firstTitle: 'CP > 1.33',
+                        secondTitle: '1 < CP < 1.33',
+                        thirdTitle: 'CP < 1'
+                    };
+                    const statisticHtml = trimSummaryStatistics(statistics,titleObj);
+                    if(statisticHtml){
+                        newStyle.height = newStyle.height + 30;
+                        statisticsHtml.push(statisticHtml);
+                    }
+                }else if(statistic.statisticType == 'CPK'){
+                    const statistics = statistic.statistics;
+                    const titleObj = {
+                        title: "CPK",
+                        firstTitle: 'CPK > 1.33',
+                        secondTitle: '1 < CPK < 1.33',
+                        thirdTitle: 'CPK < 1'
+                    };
+                    const statisticHtml = trimSummaryStatistics(statistics,titleObj);
+                    if(statisticHtml){
+                        newStyle.height = newStyle.height + 30;
+                        statisticsHtml.push(statisticHtml);
+                    }
+                }else if(statistic.statisticType == 'AmountOfAlarmMetric'){
+                    let statistics = statistic.statistics,value = '';
                     if(statistics && statistics.length){
-                        statistics.forEach(item => {
-                            if(item.name == 'Spec'){
-                                if(item.value){
-                                    inSpec = item.value;
-                                    value += item.value;
-                                }
-                            }else if(item.name == 'Warn'){
-                                if(item.value){
-                                    betweenRejectAndSpec = item.value;
-                                    value += item.value;
-                                }
-                            }else if(item.name == 'Reject'){
-                                if(item.value){
-                                    overReject = item.value;
-                                    value += item.value;
-                                }
+                        statistics.forEach(statistic => {
+                            if(statistic.name == 'AmountOfAlarmMetric'){
+                                value = statistic.value
                             }
                         });
                     }
-                    let content = <div>
-                        <p>spec内：{value ? ((inSpec/value)*100).toFixed(2) + '%' : ''}</p>
-                        <p>reject与spec之间：{value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : ''}</p>
-                        <p>超过reject：{value ? ((overReject/value)*100).toFixed(2) + '%' : ''}</p>
-                    </div>;
-                    const firstLi = {
-                        display: 'inline-block',
-                        width: value ? ((inSpec/value)*100).toFixed(2) + '%' : '',
-                        height: '10px',
-                        backgroundColor: 'green'
-                    };
-                    const secondLi = {
-                        display: 'inline-block',
-                        width: value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : '',
-                        height: '10px',
-                        backgroundColor: 'yellow'
-                    };
-                    const thirdLi = {
-                        display: 'inline-block',
-                        width: value ? ((overReject/value)*100).toFixed(2) + '%' : '',
-                        height: '10px',
-                        backgroundColor: 'red'
-                    };
-                    let statisticHtml = <Popover content={content} key="1" title={lang.percentageOfPass} trigger="hover">
-                        <ul style={{width:'100%',heiht: '10px'}}>
-                            <li style={firstLi}></li>
-                            <li style={secondLi}></li>
-                            <li style={thirdLi}></li>
-                        </ul>
-                    </Popover>;
-                    statisticsHtml.push(statisticHtml);
-                }else if(statistic.statisticType == 'CP'){
-
-                }else if(statistic.statisticType == 'CPK'){
-
-                }else if(statistic.statisticType == 'AmountOfAlarmMetric'){
-
+                    if(value){
+                        newStyle.height = newStyle.height + 20;
+                        let amountHtml = <div style={divStyle} key='4'>
+                            <label style={labelStyle}>{lang.alarmCount}：{value}</label>
+                        </div>;
+                        statisticsHtml.push(amountHtml);
+                    }
                 }
             });
         }
+        const bottomStyle = {
+            position: 'absolute',
+            top: style.height - 30,
+            left: 0,
+            right: 0,
+            height: newStyle.height - style.height - 25,
+            textAlign: 'center'
+        };
         if(config.imageData){
             imgHtml = <img src={'data:image/jpg;base64,' + config.imageData} alt="" width={`${style.width - 2}px`} height={`${style.height - 55}px`} style={imgStyle}/>;
         }
         return (
-            <div style={style}>
+            <div style={newStyle}>
                 <div style={titleStyle}><span onClick={this.handleViewSubNode.bind(this)} style={{display: 'inline-block',textDecoration: 'underline'}}>{config.title}</span></div>
                 {imgHtml}
                 <div style={bottomStyle}>
