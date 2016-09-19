@@ -44,7 +44,8 @@ class SixSigmaChartPage extends Component {
             timeTo: timeTo,
             showType: showType
         };
-        const cardSwitchHtml = <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
+        const cardSwitchHtml = <div className="sixSigmaButton"><ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>
+        <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject} ></SixSigmaLimitSettingCard></div>;
         return (
             <div>
             
@@ -64,8 +65,7 @@ class SixSigmaChartPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Card title={cardSwitchHtml}>
-                    <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject} ></SixSigmaLimitSettingCard>
+                    <Card title={cardSwitchHtml}> 
                         <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={type}
                                        animation={false} statisticPeriodType={statisticPeriodType} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject}/>
                     </Card>
