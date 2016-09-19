@@ -5,8 +5,12 @@ import * as reportApi from '../apis/reportApi';
 
 import {
     Button,
-    Input
+    Input,
+    Menu,
+    Modal,
+    message
 } from 'antd';
+const confirm = Modal.confirm;
 
 class SummaryChartsPage extends Component {
     constructor(props) {
@@ -17,20 +21,40 @@ class SummaryChartsPage extends Component {
     }
 
     render() {
-        const {lang, params} = this.props;
-        const {summaryCharts,searchValue} = this.state;
+        const {lang, params,reports} = this.props;
+        const {searchValue} = this.state;
         const {shopId, reportId} = params;
-        let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt';
-        if(reportId && reportId != 'new'){
+        let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt',showList = [];
+        if(reports && reports.length){
             leftNavStyle = '';
             leftNavNoData = 'v-hide-div';
+        }
+        const loopMenu = data => data.map((item) => {
+            return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
+        });
+        if(reports && reports.length){
+            let list = [].concat(reports);
+            list.forEach(item => {
+                if(searchValue){
+                    let name = (item.name).toUpperCase();
+                    let valueUp = searchValue.toUpperCase();
+                    if(name.indexOf(valueUp) != -1 || reportId == item.id){
+                        showList.push(item);
+                    }
+                }else{
+                    showList.push(item);
+                }
+            });
         }
         return (
             <div className="v-summary-charts-page">
                 <div className="v-fixture-chart-left-nav"  style={{top: '55px'}}>
                     <div className="v-station-chart-add-btn">
-                        <Button onClick={this.handleNewAddSummaryChartClick.bind(this)}>{lang.newAdd}</Button>
-                        <Button onClick={this.handleEditSummaryChartClick.bind(this)}>{lang.edit}</Button>
+                        <div className="v-toolbar" style={{margin: '0 3px'}}>
+                            <Button onClick={this.handleNewAddSummaryChartClick.bind(this)}>{lang.newAdd}</Button>
+                            <Button onClick={this.handleEditSummaryChartClick.bind(this)}>{lang.edit}</Button>
+                            <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>
+                        </div>
                     </div>
                     <div className="v-station-chart-search-input">
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
@@ -39,7 +63,9 @@ class SummaryChartsPage extends Component {
                     <div className="v-station-chart-report-list">
                         <div className={leftNavNoData}>{lang.noData}</div>
                         <div className={leftNavStyle}>
-
+                            <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
+                                {loopMenu(showList)}
+                            </Menu>
                         </div>
                     </div>
                 </div>
@@ -51,15 +77,89 @@ class SummaryChartsPage extends Component {
     }
 
     componentDidMount() {
-        reportApi.listReports({
+        this.getReportsList();
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {reports,routes} = nextProps;
+        const {reportId,shopId} = nextProps.params;
+        const oldReports = this.props.reports;
+        if(reports != oldReports){
+            if(reports && oldReports && reports.length < oldReports.length){
+                const url = `/shops/${shopId}/summary`;
+                this.context.router.push(url);
+            }else{
+                if(reports && reports.length){
+                    this.routePush(reports[0].id,nextProps);
+                }
+            }
+        }else{
+            if(reports && reports.length){
+                if(!reportId){
+                    if(routes.length == 3 && routes[2].path == 'new'){
+                        return;
+                    }
+                    this.routePush(reports[0].id,nextProps);
+                }
+            }
+        }
+    }
+
+    getReportsList(){
+        const {shopId} = this.props.params;
+        const options = {
             targetType: 'Shop',
-            targetId: this.props.params.shopId,
-            category: 'SummaryChart'
-        }).then(({response, body}) => {
-            this.setState({
-                summaryCharts: body.reports
-            });
+            targetId: shopId,
+            category: 'PartSummaryReport'
+        };
+        this.props.reportsListRequest(options);
+    }
+
+    handleDeleteCurrentReport(){
+        const {reportId} = this.props.params;
+        const {lang} = this.props;
+        if(!reportId){
+            message.error(lang.noSelectedSummary);
+            return;
+        }
+        confirm({
+            title: lang.sureDeleteCurrentSummaryChart,
+            onOk:() => {
+                reportApi.deleteReportById(reportId).then(({request,body}) => {
+                    this.getReportsList();
+                }).catch(err => {
+                    this.props.setError(err);
+                });
+            },
+            onCancel:() => {},
         });
+    }
+
+    routePush(id,nowProps){
+        const {routes} = nowProps;
+        const {reportId,shopId} = nowProps.params;
+        if(!reportId){
+            let url = `/shops/${shopId}/summary`;
+            if(routes.length == 2){
+                url = url + `/${id}`;
+            }else if(routes.length == 3){
+                let threeRoute = routes[2].path;
+                if(threeRoute == 'new'){
+                    url = url + '/new';
+                }else{
+                    url = url + `/${id}`;
+                }
+            }
+            this.context.router.push(url);
+        }
+    }
+
+    handleSelectMenuItem(e){
+        let {shopId,reportId} = this.props.params;
+        if(reportId != e.key){
+            let url = `/shops/${shopId}/summary/${e.key}`;
+            this.context.router.push(url);
+        }
     }
 
     handleNewAddSummaryChartClick(){
@@ -90,8 +190,11 @@ SummaryChartsPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: SummaryChartsPage,
     stateProps: [
-        "lang"
+        "lang",
+        'reports'
     ],
     actionProps: [
+        'setError',
+        'reportsListRequest'
     ]
 });

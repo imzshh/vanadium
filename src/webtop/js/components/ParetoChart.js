@@ -27,19 +27,19 @@ class ParetoChart extends Component {
         this.setChartData();
     }
 
-    componentDidUpdate(nextProps) {
+    componentDidUpdate() {
         if (this.props.paretoData != nextProps.paretoData) {
             this.setChartData();
         }
     }
 
-    setChartData(nowProps){
+    setChartData(){
         const {paretoData, paretoSetting, chartType,animation} =this.props;
         if(!paretoData){
             return;
         }
         let myChart = echarts.init(this.refs.container);
-        window.addEventListener('resize', function () {
+        webtop.addEventHandler('resize', function () {
             myChart.resize();
         });
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;

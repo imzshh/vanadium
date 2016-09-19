@@ -43,7 +43,7 @@ class AddImgBox extends Component {
             left: 0,
             right: 0,
             bottom: 0,
-            border: '1px solid #666666'
+            border: '1px solid #cccccc'
         };
         const upLoadStyle = {
             position: 'relative',
@@ -59,14 +59,16 @@ class AddImgBox extends Component {
             opacity: 0
         };
         return (
-            <div style={newStyle}>
-                <Button style={upLoadStyle}>
-                    {lang.uploadImg}
-                    <input type="file" style={inputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
-                </Button>
-                <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
-                     onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}
-                     onClick={this.handleImgShowMovePoint.bind(this)}/>
+            <div style={newStyle} tabIndex="1" onBlur={this.handleCancelEditImg.bind(this)}>
+                <div className="v-component-overflow-hidden">
+                    <Button style={upLoadStyle}>
+                        {lang.uploadImg}
+                        <input type="file" style={inputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
+                    </Button>
+                    <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
+                         onDragStart={this.handleImgDragStart.bind(this)} onDragEnd={this.handleImgDragEnd.bind(this)}
+                         onClick={this.handleImgShowMovePoint.bind(this)}/>
+                </div>
                 <ul className={deleteDivStyle}>
                     <li onClick={this.handleDeleteNowImgModel.bind(this)}>
                         <Icon type="cross"></Icon>
@@ -115,8 +117,17 @@ class AddImgBox extends Component {
         }
     }
 
+    handleCancelEditImg(){
+        const {isShowImgMovePoint} = this.state;
+        if(isShowImgMovePoint){
+            this.setState({
+                isShowImgMovePoint: false
+            });
+        }
+    }
+
     upLoadImg(nowProps,nowState,imgData){
-        const {onChange,index,init} = nowProps;
+        const {onChange,data,init} = nowProps;
         if(onChange){
             const {imgStyle} = nowState;
             const newData = {
@@ -126,7 +137,8 @@ class AddImgBox extends Component {
                 height: imgStyle.height,
                 imageData: imgData
             };
-            onChange(newData,index);
+            const editedData = Object.assign({},data,newData);
+            onChange(editedData,data.id);
         }
     }
 
@@ -151,10 +163,11 @@ class AddImgBox extends Component {
 
     handleDeleteNowImgModel(e){
         e = e || window.event;
-        const {index,onDelete} = this.props;
+        e.preventDefault();
         e.stopPropagation();
+        const {data,onDelete} = this.props;
         if(onDelete){
-            onDelete(index);
+            onDelete(data.id);
         }
     }
 
@@ -163,9 +176,9 @@ class AddImgBox extends Component {
         this.setState({
             isShowImgMovePoint: !isShowImgMovePoint
         });
-        const {onEditImg,index} = this.props;
+        const {onEditImg,data} = this.props;
         if(onEditImg){
-            onEditImg(index,false);
+            onEditImg(data.id,false);
         }
     }
 
@@ -174,9 +187,9 @@ class AddImgBox extends Component {
         e.preventDefault();
         e.stopPropagation();
         this.isEditImgDivFlag = true;
-        const {onEditImg,index} = this.props;
+        const {onEditImg,data} = this.props;
         if(onEditImg){
-            onEditImg(index,true);
+            onEditImg(data.id,true);
         }
         this.setState({
             movePointIndex: pointIndex
@@ -200,7 +213,7 @@ class AddImgBox extends Component {
 
     handleImgDragEnd(e){
         e = e || window.event;
-        const {init,onChange,index} = this.props;
+        const {init,onChange,data} = this.props;
         const {initImgStyle,imgStyle,imgData} = this.state;
         const moveToY = e.pageY - initImgStyle.y + 8 > init.y ? e.pageY - initImgStyle.y + 8 : imgStyle.top;
         const moveToX = e.pageX - initImgStyle.x > init.x ? e.pageX - initImgStyle.x : imgStyle.left;
@@ -212,12 +225,13 @@ class AddImgBox extends Component {
                 height: imgStyle.height,
                 imageData: imgData
             };
-            onChange(newData,index);
+            const editedData = Object.assign({},data,newData);
+            onChange(editedData,data.id);
         }
     }
 
     trimEditImgLiCoordinate(nowProps){
-        const {editCoordinate,onChange,index,init} = nowProps;
+        const {editCoordinate,onChange,data,init} = nowProps;
         const {movePointIndex,imgStyle,imgData} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -290,7 +304,8 @@ class AddImgBox extends Component {
                     height: movePointStyle.height,
                     imageData: imgData
                 };
-                onChange(newStyle,index);
+                const editedData = Object.assign({},data,newStyle);
+                onChange(editedData,data.id);
             }
         }
     }
@@ -304,6 +319,7 @@ class AddImgBox extends Component {
         return {
             position: 'absolute',
             textAlign: 'center',
+            outline: 'none',
             lineHeight:heightValue + 'px',
             top: topValue + 'px',
             left: leftValue + 'px',

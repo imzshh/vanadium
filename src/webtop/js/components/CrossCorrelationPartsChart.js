@@ -2,6 +2,7 @@
  * Created by idas on 2016/8/9.
  */
 import React, {Component, PropTypes} from 'react';
+import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
 
 class CrossCorrelationPartsChart extends Component {
@@ -23,7 +24,7 @@ class CrossCorrelationPartsChart extends Component {
             return;
         }
         const myChart = echarts.init(this.refs.container);
-        window.addEventListener('resize', function () {
+        webtop.addEventHandler('resize', function () {
             myChart.resize();
         });
         let series = [],legendData = [],xAxis = [];

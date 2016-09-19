@@ -1,7 +1,8 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtopUtility from '../utilities/webtopUtility';
 import * as reportApi from '../apis/reportApi';
+import * as summaryApi from '../apis/partSummaryApi';
+import uuid from 'node-uuid';
 
 import {
     Button,
@@ -21,21 +22,19 @@ class EditSummaryChartPage extends Component {
         super(props);
         this.state = {
             reportTitle: '',
+            components: [],
+            currentComponents: [],
+            selectedComponentId: null,
+            masterComponentId: null,
             settingNodeModalVisible: false,
-            imgList: [],
-            imgIndex: undefined,
-            imgEditCoordinate: null,
-            nodeList: [],
-            nodeIndex: undefined,
-            nodeEditCoordinate: null,
             SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal)
-        }
+        };
     }
 
     render() {
         const {lang} = this.props;
-        var {shopId} = this.props.params;
-        var {reportTitle,settingNodeModalVisible,SettingSummaryNodeModal,imgList,imgIndex,imgEditCoordinate,nodeList,nodeIndex,nodeEditCoordinate} = this.state;
+        const {shopId} = this.props.params;
+        const {reportTitle,settingNodeModalVisible,SettingSummaryNodeModal,currentComponents,selectedComponentId,editCoordinate} = this.state;
         const fileStyle = {
             position: 'absolute',
             top: 0,
@@ -61,26 +60,23 @@ class EditSummaryChartPage extends Component {
             height: '28px'
         };
         let addImgHtml = [],addNodeHtml = [];
-        if(imgList && imgList.length){
-            imgList.forEach((img,index) => {
-                let imgCoordinate = null;
-                if(imgIndex == index){
-                    imgCoordinate = imgEditCoordinate;
+        if(currentComponents && currentComponents.length){
+            currentComponents.forEach(component => {
+                let coordinate = null;
+                if(component.id == selectedComponentId){
+                    coordinate = editCoordinate;
                 }
-                const imgHtml = <AddImgBox data={img} key={index} index={index} init={{x:200,y:103}} isDrag={true} editCoordinate={imgCoordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
-                                           onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
-                addImgHtml.push(imgHtml);
-            });
-        }
-        if(nodeList && nodeList.length){
-            nodeList.forEach((node,index) => {
-                let nodeCoordinate = null;
-                if(nodeIndex == index){
-                    nodeCoordinate = nodeEditCoordinate;
+                if(component.type == 'PartPicture'){
+                    const imgHtml = <AddImgBox data={component} key={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
+                                               onChange={this.handleGetEditedImgStyleData.bind(this)}
+                                               onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
+                    addImgHtml.push(imgHtml);
+                }else if(component.type == 'PartSummary'){
+                    const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} parentId={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
+                                                 shopId={shopId} onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
+                                                 onAddSubNode={this.handleSettingSubNode.bind(this)} onChange={this.handleGetEditedNodeStyleData.bind(this)} />;
+                    addNodeHtml.push(nodeHtml);
                 }
-                const nodeHtml = <AddNodeBox data={node} key={index} index={index} init={{x:200,y:103}} isDrag={true} editCoordinate={nodeCoordinate} onChange={this.handleGetEditedNodeStyleData.bind(this)}
-                                           onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}/>;
-                addNodeHtml.push(nodeHtml);
             });
         }
         return (
@@ -96,6 +92,7 @@ class EditSummaryChartPage extends Component {
                             <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
                             <div style={addImgDiv}>{lang.addImg}</div>
                         </Button>
+                        <Button onClick={this.handleBackUpLevel.bind(this)}>{lang.backSuperior}</Button>
                         <Button onClick={this.handleBtnSaveChartClick.bind(this)}>{lang.save}</Button>
                     </div>
                 </div>
@@ -104,23 +101,158 @@ class EditSummaryChartPage extends Component {
                     {addImgHtml}
                     {addNodeHtml}
                 </div>
-                <SettingSummaryNodeModal shopId={shopId} visible={settingNodeModalVisible} data={{}} onChange={this.handleSettingSummaryNodeChange.bind(this)}
+                <SettingSummaryNodeModal key={3} shopId={shopId} visible={settingNodeModalVisible} data={{}} onChange={this.handleSettingSummaryNodeChange.bind(this)}
                             onShowModal={this.handleShowOrHideSettingNodeModal.bind(this)}/>
             </div>
         )
     }
 
     componentDidMount() {
-        var {shopId, reportId} = this.props.params;
+        const {reportId} = this.props.params;
         this.loadReportById(reportId);
     }
 
     componentWillReceiveProps(nextProps) {
-        var {originalReportId} = this.props.params;
-        var {reportId} = nextProps.params;
-        if (originalReportId != reportId) {
-            this.loadReportById(reportId);
+        const {reportId} = nextProps.params;
+        let isUpdate = reportId != this.props.params.reportId;
+        if(isUpdate){
+            if(reportId && reportId != 'new'){
+                this.loadReportById(reportId);
+            }else{
+                this.setState({
+                    reportTitle: '',
+                    components: [],
+                    currentComponents: [],
+                    selectedComponentId: null,
+                    masterComponentId: null,
+                });
+            }
         }
+    }
+
+    handleSettingSubNode(subNode,index){
+        this.initCurrentComponents(subNode,index);
+    }
+
+    handleBackUpLevel(){
+        const {masterComponentId,components} = this.state;
+        const loop = (data,parentComponent) => {
+            if(!data || !data.length){
+                return null;
+            }
+            data.forEach(item => {
+                const subComponents = item.subComponents;
+                let isContinue = true,componentId = null,currentComponents = [];
+                if(item.id == masterComponentId && item.type == 'PartSummary'){
+                    const config = item.config;
+                    if(config.targetType == 'Node') {
+                        isContinue = false;
+                        if (parentComponent) {
+                            currentComponents = parentComponent.subComponents;
+                            componentId = parentComponent.id;
+                        } else {
+                            currentComponents = components;
+                            componentId = null;
+                        }
+                    }
+                }else if(!masterComponentId){
+                    isContinue = false;
+                    currentComponents = components;
+                    componentId = null;
+                }
+                if(isContinue){
+                    loop(subComponents,item);
+                }else{
+                    this.setState({
+                        currentComponents: currentComponents,
+                        masterComponentId: componentId
+                    });
+                }
+            });
+        };
+        loop(components);
+    }
+
+    initSummarySubComponents(components,parentId){
+        let imgList = [],nodeList = [];
+        if(components && components.length){
+            components.forEach(component => {
+                if(component.componentType == 'PartSummary'){
+                    const config = component.componentConfig;
+                    let subComponents = [];
+                    const subNodeComponents = component.subComponents;
+                    const nodeObj = {
+                        type: 'PartSummary',
+                        id: component.id,
+                        left: component.left,
+                        top: component.top,
+                        width: component.width,
+                        height: component.height,
+                        imageData: config.imageData,
+                        config: config
+                    };
+                    if(config.targetType == 'Node'){
+                        nodeObj.masterComponentId = parentId;
+                    }
+                    if(subNodeComponents){
+                        subComponents = this.initSummarySubComponents(subNodeComponents,component.id);
+                    }
+                    nodeObj.subComponents = subComponents;
+                    nodeList.push(nodeObj);
+                }else if(component.componentType == 'PartPicture'){
+                    const imgObj = {
+                        type: 'PartPicture',
+                        left: component.left,
+                        top: component.top,
+                        width: component.width,
+                        height: component.height,
+                        imageData: component.componentConfig.imageData
+                    };
+                    imgList.push(imgObj);
+                }
+            });
+        }
+        return [].concat(imgList,nodeList);
+    }
+
+    initCurrentComponents(components,masterComponentId){
+        this.setState({
+            currentComponents: components,
+            masterComponentId: masterComponentId
+        });
+    }
+
+    changeCurrentComponents(list,editId){
+        if(!list){
+            return null;
+        }
+        const {components} = this.state;
+        let newList = [].concat(components);
+        if(editId){
+            const loop = data => {
+                if(!data || !data.length){
+                    return null;
+                }
+                data.forEach(item => {
+                    const subComponents = item.subComponents;
+                    let isContinue = true;
+                    if(item.id == editId){
+                        isContinue = false;
+                        item.subComponents = list;
+                    }
+                    if(isContinue){
+                        loop(subComponents);
+                    }
+                });
+            };
+            loop(newList);
+        }else{
+            newList = list;
+        }
+        this.setState({
+            currentComponents: list,
+            components: newList
+        });
     }
 
     handleDragOver(e){
@@ -132,17 +264,9 @@ class EditSummaryChartPage extends Component {
     handleSvgMouseMoveClick(e){
         e = e || window.event;
         e.stopPropagation();
-        if(this.editImgFlag){
+        if(this.editFlag){
             this.setState({
-                imgEditCoordinate: {
-                    x: e.pageX,
-                    y: e.pageY
-                }
-            });
-        }
-        if(this.editNodeFlag){
-            this.setState({
-                nodeEditCoordinate: {
+                editCoordinate: {
                     x: e.pageX,
                     y: e.pageY
                 }
@@ -153,8 +277,7 @@ class EditSummaryChartPage extends Component {
     handleSvgMouseUpClick(e){
         e = e || window.event;
         e.stopPropagation();
-        this.editImgFlag = false;
-        this.editNodeFlag = false;
+        this.editFlag = false;
     }
 
     handleAddImgClick(e){
@@ -174,92 +297,116 @@ class EditSummaryChartPage extends Component {
     }
 
     handleEditCurrentImgStyle(index,isEdit){
-        this.editImgFlag = isEdit;
+        this.editFlag = isEdit;
         this.setState({
-            imgIndex: index
+            selectedComponentId: index
         });
     }
 
-    handleDeleteCurrentImgComponent(index){
-        const {imgList} = this.state;
-        let newList = [].concat(imgList);
-        newList.splice(index,1);
+    handleDeleteCurrentImgComponent(selectedComponentId){
+        const {currentComponents,masterComponentId} = this.state;
+        const newList = [].concat(currentComponents);
+        newList.forEach((item,index) => {
+            if(item.id == selectedComponentId){
+                newList.splice(index,1);
+            }
+        });
+        this.changeCurrentComponents(newList,masterComponentId);
         this.setState({
-            imgIndex: undefined,
-            imgList: newList
+            selectedComponentId: null,
         });
     }
 
-    handleGetEditedImgStyleData(style,index){
-        if(index || index === 0){
-            const {imgList} = this.state;
-            const newList = [].concat(imgList);
-            newList[index] = style;
-            this.setState({
-                imgList: newList
-            });
-        }
+    handleGetEditedImgStyleData(style,selectedComponentId){
+        const {currentComponents,masterComponentId} = this.state;
+        const newList = [].concat(currentComponents);
+        newList.forEach((item,index) => {
+            if(item.id == selectedComponentId){
+                style.type = 'PartPicture';
+                style.id = item.id;
+                style.masterComponentId = item.masterComponentId;
+                newList[index] = style;
+            }
+        });
+        this.changeCurrentComponents(newList,masterComponentId);
     }
 
     handleEditCurrentNodeStyle(index,isEdit){
-        this.editNodeFlag = isEdit;
+        this.editFlag = isEdit;
         this.setState({
-            nodeIndex: index
+            selectedComponentId: index
         });
     }
 
-    handleDeleteCurrentNodeComponent(index){
-        const {nodeList} = this.state;
-        let newList = [].concat(nodeList);
-        newList.splice(index,1);
+    handleDeleteCurrentNodeComponent(selectedComponentId){
+        const {currentComponents,masterComponentId} = this.state;
+        const newList = [].concat(currentComponents);
+        newList.forEach((item,index) => {
+            if(item.id == selectedComponentId){
+                newList.splice(index,1);
+            }
+        });
+        this.changeCurrentComponents(newList,masterComponentId);
         this.setState({
-            nodeIndex: undefined,
-            nodeList: newList
+            selectedComponentId: null,
         });
     }
 
-    handleGetEditedNodeStyleData(style,index){
-        if(index || index === 0){
-            const {nodeList} = this.state;
-            const newList = [].concat(nodeList);
-            newList[index] = style;
-            this.setState({
-                nodeList: newList
-            });
-        }
+    handleGetEditedNodeStyleData(style,selectedComponentId){
+        const {currentComponents,masterComponentId} = this.state;
+        const newList = [].concat(currentComponents);
+        newList.forEach((item,index) => {
+            if(item.id == selectedComponentId){
+                style.type = 'PartSummary';
+                style.id = item.id;
+                style.subComponents = item.subComponents;
+                style.masterComponentId = item.masterComponentId;
+                newList[index] = style;
+            }
+        });
+        this.changeCurrentComponents(newList,masterComponentId);
     }
 
     settingImgArgument(imgData){
-        const {imgList} = this.state;
-        const list = [].concat(imgList);
+        const {currentComponents,masterComponentId} = this.state;
+        const list = [].concat(currentComponents);
         const newData = {
+            type: 'PartPicture',
+            masterComponentId: masterComponentId,
             left: 0,
+            id: uuid.v1(),
             top: 0,
             width: 200,
             height: 200,
             imageData: imgData
         };
         list.push(newData);
+        this.changeCurrentComponents(list,masterComponentId);
         this.setState({
-            imgList: list
+            selectedComponentId: newData.id
         });
     }
 
     handleSettingSummaryNodeChange(values){
         if(values) {
-            const {nodeList} = this.state;
-            const list = [].concat(nodeList);
+            const {currentComponents,masterComponentId} = this.state;
+            const list = [].concat(currentComponents);
             const newData = {
+                type: 'PartSummary',
+                id: uuid.v1(),
                 left: 0,
                 top: 0,
                 width: 180,
                 height: 200,
+                masterComponentId: masterComponentId,
+                subComponents: [],
                 imageData: '',
                 config: values
             };
             list.push(newData);
+            this.changeCurrentComponents(list,masterComponentId);
             this.setState({
-                nodeList: list
+                selectedComponentId: newData.id
             });
         }
     }
@@ -279,7 +426,7 @@ class EditSummaryChartPage extends Component {
 
     handleReportNameChange(e){
         this.setState({
-            reportTitle: this.target.value
+            reportTitle: e.target.value
         })
     }
 
@@ -290,79 +437,107 @@ class EditSummaryChartPage extends Component {
                 if (!report) {
                     return;
                 }
-
-                var reportDetail = webtopUtility.parseJSV(report.detail);
+                let reportDetail = report.detail;
+                const components = this.initSummarySubComponents(reportDetail.components);
+                if(components){
+                    this.initCurrentComponents(components);
+                }
                 this.setState({
-                    reportTitle: report.name,
-                    summaryItems: reportDetail.summaryItems,
+                    components: components,
+                    reportTitle: report.name
                 });
             });
         }
     }
 
-    trimWillSaveStationChartData() {
-        const {stationId} = this.props;
-        const {imgList, nodeList} = this.state;
-        let imgLength = imgList.length, nodeLength = nodeList.length, components = [];
-        if (imgList && imgLength) {
-            imgList.forEach((img, imgIndex) => {
-                let imgObj = {
-                    componentConfig: {
-                        imageData: img.imageData
-                    },
-                    componentType: "PartPicture",
-                    id: imgIndex,
-                    left: img.left,
-                    top: img.top,
-                    height: img.height,
-                    width: img.width,
-                    zIndex: 0
-                };
-                components.push(imgObj);
-            });
-        }
-        if (nodeList && nodeLength) {
-            nodeList.forEach((node, nodeIndex) => {
-                let configObj = {imageData: node.imageData};
-                if(node.config){
-                    configObj = Object.assign({},node.config,configObj);
+    trimWillSaveStationChartData(components) {
+        let list = [];
+        if(components && components.length){
+            components.forEach((component,index) => {
+                if(component.type == 'PartSummary'){
+                    let configObj = {imageData: component.imageData};
+                    if(component.config){
+                        configObj = Object.assign({},component.config,configObj);
+                    }
+                    let subComponents = [];
+                    if(component.subComponents){
+                        subComponents = this.trimWillSaveStationChartData(component.subComponents);
+                    }
+                    let nodeObj = {
+                        componentConfig: configObj,
+                        componentType: "PartSummary",
+                        subComponents: subComponents || [],
+                        id: component.id,
+                        left: component.left,
+                        top: component.top,
+                        height: component.height,
+                        width: component.width,
+                        zIndex: 0
+                    };
+                    list.push(nodeObj);
+                }else if(component.type == 'PartPicture'){
+                    let imgObj = {
+                        componentConfig: {
+                            imageData: component.imageData
+                        },
+                        componentType: "PartPicture",
+                        id: component.id,
+                        left: component.left,
+                        top: component.top,
+                        height: component.height,
+                        width: component.width,
+                        zIndex: 0
+                    };
+                    list.push(imgObj);
                 }
-                let nodeObj = {
-                    componentConfig: configObj,
-                    componentType: "FixtureStatusInfo",
-                    id: imgLength + nodeIndex,
-                    left: node.left,
-                    top: node.top,
-                    height: node.height,
-                    width: node.width,
-                    zIndex: 0
-                };
-                components.push(nodeObj);
             });
         }
-        return components;
+        return list;
     }
 
     handleBtnSaveChartClick() {
         const {lang} = this.props;
-        var {shopId, reportId} = this.props.params;
-        var report = {
+        const {shopId, reportId} = this.props.params;
+        const {components,reportTitle} = this.state;
+        if(!reportTitle){
+            message.success(lang.noSettingName);
+            return;
+        }
+        const report = {
             targetType: 'Shop',
             targetId: shopId,
-            category: 'SummaryChart',
-            name: this.state.reportTitle,
+            category: 'PartSummaryReport',
+            name: reportTitle,
             detail: {
-                components: this.trimWillSaveStationChartData()
+                components: this.trimWillSaveStationChartData(components)
             }
         };
-        if (!reportId) {
-            reportApi.createReport({report}).then(() => {
-                message.info(lang.saveSuccess);
-            });
-        } else {
+        if(reportId){
             report.id = reportId;
-            reportApi.updateReport({report}).then(() => {
-                message.info(lang.saveSuccess);
+            summaryApi.editPartSummary({report,reportId}).then(({response, body}) => {
+                message.success(lang.editSuccessfully);
+                const url = `/shops/${shopId}/summary/${reportId}`;
+                this.context.router.push(url);
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }else{
+            summaryApi.addPartSummary({report}).then(({response, body}) => {
+                message.success(lang.addSuccessfully);
+                const report = body.report;
+                if(report){
+                    const url = `/shops/${shopId}/summary/${report.id}`;
+                    this.context.router.push(url);
+                }
+            }).then(() => {
+                const options = {
+                    targetType: 'Shop',
+                    targetId: shopId,
+                    category: 'PartSummaryReport'
+                };
+                this.props.reportsListRequest(options);
+            }).catch(err => {
+                this.props.setError(err);
             });
         }
     }
@@ -375,8 +550,11 @@ EditSummaryChartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: EditSummaryChartPage,
     stateProps: [
-        "lang"
+        "lang",
+        'reports'
     ],
     actionProps: [
+        'setError',
+        'reportsListRequest'
     ]
 });

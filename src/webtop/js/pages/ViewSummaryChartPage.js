@@ -1,57 +1,81 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtopUtility from '../utilities/webtopUtility';
 import * as reportApi from '../apis/reportApi';
 
 import {
     Button,
     Modal,
+    Input,
     message,
 } from 'antd';
 
 import PartSummaryControl from '../components/PartSummaryControl.js';
-import PartsTree from '../components/PartsTree.js';
 
 class ViewSummaryChartPage extends Component {
-    constructor(props) {
-        super(props);
 
+    constructor(props){
+        super(props);
         this.state = {
             reportTitle: '',
-            summaryItems: this.getDefaultSummaryItems(),
-        }
+            components: null,
+            masterComponentId: null,
+            currentComponents: null
+        };
     }
 
     render() {
         const {lang} = this.props;
-        var {summaryItems} = this.state;
-        if (!summaryItems || summaryItems.length != 10) {
-            summaryItems = this.getDefaultSummaryItems();
+        const {components,currentComponents,reportTitle} = this.state;
+        if (!components || !components.length) {
+            return null;
         }
-
+        let imgOptions = [],summaryOptions = [],chartHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
+        if(currentComponents && currentComponents.length){
+            currentComponents.forEach(component => {
+                if(component.componentType == 'PartSummary'){
+                    const config = component.componentConfig;
+                    const summaryStyle = {
+                        position: 'absolute',
+                        left: component.left,
+                        top: component.top,
+                        width: component.width,
+                        height: component.height,
+                        border: '1px solid #cccccc'
+                    };
+                    const summaryHtml = <PartSummaryControl style={summaryStyle} config={config} key={component.id} subData={component.subComponents} parentId={component.masterComponentId}
+                                                    onViewSubNode={this.handleViewSubNodeOfCurrentNode.bind(this)}/>;
+                    summaryOptions.push(summaryHtml);
+                }else if(component.componentType == 'PartPicture'){
+                    const imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
+                    const imgStyle = {
+                        position: 'absolute',
+                        left: component.left,
+                        top: component.top,
+                        width: component.width,
+                        height: component.height
+                    };
+                    const imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
+                    imgOptions.push(imgHtml);
+                }
+            });
+        }
+        chartHtml = <div>
+            {imgOptions}
+            {summaryOptions}
+        </div>;
         return (
-            <div className="v-edit-summary-chart-page">
-                <div className="v-summary-chart-title">{this.state.reportTitle}</div>
-                <div className="v-summary-chart">
-                    <div className="v-summary-chart-center-bg"></div>
-                    <div className="v-summary-chart-items">
-                        {
-                            summaryItems && summaryItems.map(summaryItem => {
-                                if (!summaryItem.config.partId) {
-                                    return null;
-                                }
-
-                                return (
-                                    <div
-                                        key={summaryItem.index}
-                                        className={"v-summary-chart-item v-summary-chart-item-" + (summaryItem.index + 1)}>
-                                        <PartSummaryControl
-                                            config={summaryItem.config} />
-                                    </div>
-                                )
-                            })
-                        }
+            <div>
+                <div className="v-summary-chart-tools">
+                    <ul className="v-station-report-name-ul">
+                        <li>{lang.name}</li>
+                        <li><Input value={reportTitle} disabled={true}/></li>
+                    </ul>
+                    <div className='v-toolbar' style={{marginLeft: '250px'}}>
+                        <Button onClick={this.handleBackUpLevel.bind(this)}>{lang.backSuperior}</Button>
                     </div>
+                </div>
+                <div className="v-summary-chart-content">
+                    {chartHtml}
                 </div>
             </div>
         )
@@ -63,40 +87,92 @@ class ViewSummaryChartPage extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
-        var {originalReportId} = this.props.params;
-        var {reportId} = nextProps.params;
-        if (originalReportId != reportId) {
+        let {reportId} = nextProps.params;
+        if (this.props.params.reportId != reportId) {
             this.loadReportById(reportId);
         }
+    }
+
+    initViewSummaryChartData(list,parentComponent){
+        let newComponents = [];
+        if(list && list.length){
+            newComponents = [].concat(list);
+            newComponents.forEach(component => {
+                const subComponents = component.subComponents;
+                if(component.componentType == 'PartSummary'){
+                    const config = component.componentConfig;
+                    if(config.targetType == 'Node' && parentComponent){
+                        component.masterComponentId = parentComponent.id;
+                    }
+                }
+                if(subComponents){
+                    this.initViewSummaryChartData(subComponents,component);
+                }
+            });
+        }
+        return newComponents;
+    }
+
+    handleBackUpLevel(){
+        const {masterComponentId,components} = this.state;
+        const loop = (data,parentComponent) => {
+            if(!data || !data.length){
+                return null;
+            }
+            data.forEach(item => {
+                const subComponents = item.subComponents;
+                let isContinue = true,masterId = null,currentComponents = [];
+                if(item.id == masterComponentId && item.componentType == 'PartSummary'){
+                    const config = item.componentConfig;
+                    if(config.targetType == 'Node'){
+                        isContinue = false;
+                        currentComponents = item.subComponents;
+                        if(parentComponent){
+                            masterId = parentComponent.id;
+                        }else{
+                            masterId = null;
+                        }
+                    }
+                }else if(!masterComponentId){
+                    isContinue = false;
+                    currentComponents = components;
+                    masterId = null;
+                }
+                if(isContinue){
+                    loop(subComponents,item);
+                }else{
+                    this.setState({
+                        currentComponents: currentComponents,
+                        masterComponentId: masterId
+                    });
+                }
+            });
+        };
+        loop(components);
+    }
+
+    handleViewSubNodeOfCurrentNode(subData,parentId){
+        this.setState({
+            masterComponentId: parentId,
+            currentComponents: subData
+        });
     }
 
     loadReportById(reportId) {
         if (reportId) {
             reportApi.getReportById(reportId).then(({response, body}) => {
-                var report = body.report;
+                const report = body.report;
                 if (!report) {
                     return;
                 }
-
-                var reportDetail = webtopUtility.parseJSV(report.detail);
+                const reportDetail = report.detail;
                 this.setState({
                     reportTitle: report.name,
-                    summaryItems: reportDetail.summaryItems,
+                    components: this.initViewSummaryChartData(reportDetail.components),
+                    currentComponents: reportDetail.components
                 });
             });
         }
-    }
-
-    getDefaultSummaryItems() {
-        const summaryItems = [];
-        for(let i=0; i<10; i++)
-        {
-            summaryItems.push({
-                index: i,
-                config: {}
-            })
-        }
-        return summaryItems;
     }
 }
 

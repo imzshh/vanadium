@@ -36,6 +36,9 @@ export const monitoringsList = reducerUtility.createReducer([],monitoringManagem
 import regionHandlers from './regionHandlers';
 export const regions = reducerUtility.createDataTableReducer(regionHandlers);
 
+import reportsHandlers from './reportsHandlers';
+export const reports = reducerUtility.createReducer([], reportsHandlers);
+
 import qualificationRateHandlers from './qualificationRateHandlers';
 export const qualificationRate = reducerUtility.createReducer(null, qualificationRateHandlers);
 

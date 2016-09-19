@@ -16,7 +16,7 @@ class LaunchpadPage extends Component {
         return (
         <div className="v-app-wrap">
             <TopNav/>
-            <div className="v-main-container">
+            <div className="v-main-container"  style={{paddingTop: '100px'}}>
                 <ul className='v-launch-list'>
                     {newList}
                 </ul>

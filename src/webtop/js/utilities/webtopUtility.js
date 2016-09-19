@@ -83,4 +83,24 @@ export function parseJSV(value) {
     return unsafeEvalJSON(value);
 }
 
+export function addEventHandler(type,func){
+    if(window.addEventListener){
+        window.addEventListener(type, func);
+    }else if(window.attachEvent){
+        window.attachEvent("on" + type, func);
+    }else{
+        window["on" + type] = func;
+    }
+}
+
+export function removeEventHandler(type, func) {
+    if (window.removeEventListener){
+        window.removeEventListener(type, func);
+    } else if (window.detachEvent){
+        window.detachEvent("on" + type, func);
+    }else {
+        delete window["on" + type];
+    }
+}
+
 export const apiPath = "/api/v1";

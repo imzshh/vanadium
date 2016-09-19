@@ -22,19 +22,19 @@ class PointDetailsChart extends Component {
                 if(dimension.id == pointId){
                     pointName = dimension.name;
                     const {tolerances,statistic} = dimension;
-                    average = (statistic.average || statistic.average == 0) ? parseFloat(statistic.average).toFixed(2) : '';
-                    cp = (statistic.cp || statistic.cp == 0) ? parseFloat(statistic.cp).toFixed(2) : '';
-                    cpk = (statistic.cpk || statistic.cpk == 0) ? parseFloat(statistic.cpk).toFixed(2) : '';
-                    pp = (statistic.pp || statistic.pp == 0) ? parseFloat(statistic.pp).toFixed(2) : '';
-                    ppk = (statistic.ppk || statistic.ppk == 0) ? parseFloat(statistic.ppk).toFixed(2) : '';
+                    average = (statistic.average || statistic.average === 0) ? parseFloat(statistic.average).toFixed(2) : '';
+                    cp = (statistic.cp || statistic.cp === 0) ? parseFloat(statistic.cp).toFixed(2) : '';
+                    cpk = (statistic.cpk || statistic.cpk === 0) ? parseFloat(statistic.cpk).toFixed(2) : '';
+                    pp = (statistic.pp || statistic.pp === 0) ? parseFloat(statistic.pp).toFixed(2) : '';
+                    ppk = (statistic.ppk || statistic.ppk === 0) ? parseFloat(statistic.ppk).toFixed(2) : '';
                     sixSigma = (statistic.sixSigma || statistic.sixSigma == 0) ? parseFloat(statistic.sixSigma).toFixed(2) : '';
-                    range = (statistic.range || statistic.range == 0) ? parseFloat(statistic.range).toFixed(2) : '';
+                    range = (statistic.range || statistic.range === 0) ? parseFloat(statistic.range).toFixed(2) : '';
                     percentageInSpec = (statistic.percentageInSpec || statistic.percentageInSpec == 0) ? parseFloat(statistic.percentageInSpec).toFixed(2) : '';
                     tolerances.forEach(tolerance => {
                         if(tolerance.code == 'SpecLower'){
-                            specLower = tolerance.value;
+                            specLower = (tolerance.value || tolerance.value === 0) ? parseFloat(tolerance.value).toFixed(2) : '';
                         }else if(tolerance.code == 'SpecUpper'){
-                            specUpper = tolerance.value;
+                            specUpper = (tolerance.value || tolerance.value === 0) ? parseFloat(tolerance.value).toFixed(2) : '';
                         }
                     });
                     topHtml = <ul className='v-pointchart-top-ul'>
@@ -71,6 +71,7 @@ class PointDetailsChart extends Component {
                     }
                     if(statisticParams){
                         statisticParams.forEach((param,index) => {
+                            let name = param;
                             let itemBackgroundColor = '';
                             let itemValue = '';
                             if(param == 'CP'){
@@ -90,6 +91,7 @@ class PointDetailsChart extends Component {
                                 itemBackgroundColor = this.getBackgroundColor(ppkValue,ppkLower,ppkUpper,'bigger');
                                 itemValue = ppk;
                             }else if(param == 'sixSigma'){
+                                name = '6δ';
                                 let sixSigmaValue = parseFloat(statistic.sixSigma);
                                 itemBackgroundColor = this.getBackgroundColor(sixSigmaValue,sixSigmaLower,sixSigmaUpper);
                                 itemValue = sixSigma;
@@ -104,7 +106,7 @@ class PointDetailsChart extends Component {
                             }else if(param == 'ACC'){
                                 itemValue = percentageInSpec;
                             }
-                            let liItem = <li key={param} style={{backgroundColor: itemBackgroundColor}}>{param}</li>;
+                            let liItem = <li key={param} style={{backgroundColor: itemBackgroundColor}}>{name}</li>;
                             let liItemValue = <li key={index}>{itemValue}</li>;
                             ulChildren.push(liItem);
                             ulChildrenValue.push(liItemValue);
@@ -150,10 +152,14 @@ class PointDetailsChart extends Component {
             <div className='v-pointchart-middle-div'>
                 <Dropdown overlay={menu} trigger={['click']}><a>{pointName}</a></Dropdown>
             </div>
-            <ul className='v-pointchart-bottom-ul'>
-                {ulChildren}
-                {ulChildrenValue}
-            </ul>
+            <div className='v-pointchart-bottom-ul'>
+                <ul>
+                    {ulChildren}
+                </ul>
+                <ul>
+                    {ulChildrenValue}
+                </ul>
+            </div>
         </div>
     }
 
@@ -215,8 +221,8 @@ class PointDetailsChart extends Component {
                     cycles.forEach(cycle => {
                         let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
                         xAxis.push(cycle.code + ' / ' + date);
-                        let addDeviationFlag = true;
                         metrics.forEach(metric => {
+                            let addDeviationFlag = true;
                             let limitStyle = {
                                 normal: {
                                     color: webtop.getGreenColor()
@@ -359,8 +365,8 @@ class PointDetailsChart extends Component {
                         }
                     });
                     cycles.forEach(cycle => {
-                        let addDeviationFlag = true;
                         metrics.forEach(metric => {
+                            let addDeviationFlag = true;
                             let colorStyle = webtop.getGreenColor();
                             if (metric.cycleId == cycle.id) {
                                 if(metric.flag == 0 || metric.flag == 2){

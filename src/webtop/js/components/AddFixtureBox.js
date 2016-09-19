@@ -17,6 +17,10 @@ class AddFixtureBox extends Component {
                 width: 240,
                 height: 105
             },
+            initStyle: {
+                x: 0,
+                y: 0
+            },
             stationCode: null,
             fixtureCode: null,
             settingModalVisible: false,
@@ -32,19 +36,28 @@ class AddFixtureBox extends Component {
         if(editFlag){
             editLiStyle = 'v-edit-btn';
         }
+        const subDivStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            bottom: 0,
+            right: 0
+        };
         return (
-            <div draggable="true" className="v-fixture-summary-component" style={newStyle} onClick={this.handleEditFixtureBoxClick.bind(this)}
+            <div draggable="true" className="v-fixture-summary-component" style={newStyle} tabIndex="1" onBlur={this.handleCancelEditFixture.bind(this)}
                  onDragStart={this.handleFixtureBoxDragStart.bind(this)} onDragEnd={this.handleFixtureBoxDragEnd.bind(this)}>
-                <div className="v-top">
-                    <span>{lang.station}:{stationCode}</span>
-                    <span>{lang.benchmarkCode}:{fixtureCode}</span>
+                <div style={subDivStyle} onClick={this.handleEditFixtureBoxClick.bind(this)}>
+                    <div className="v-top">
+                        <span>{lang.station}:{stationCode}</span>
+                        <span>{lang.benchmarkCode}:{fixtureCode}</span>
+                    </div>
+                    <ul className="v-ul">
+                        <li>{lang.arguments}</li>
+                        <li>X</li>
+                        <li>Y</li>
+                        <li>Z</li>
+                    </ul>
                 </div>
-                <ul className="v-ul">
-                    <li>{lang.arguments}</li>
-                    <li>X</li>
-                    <li>Y</li>
-                    <li>Z</li>
-                </ul>
                 <ul className={editLiStyle}>
                     <li onClick={this.handleDeleteFixtureComponentClick.bind(this)}>
                         <Icon type="cross"></Icon>
@@ -85,10 +98,22 @@ class AddFixtureBox extends Component {
         }
     }
 
-    handleDeleteFixtureComponentClick(){
-        const {index,onDelete} = this.props;
+    handleCancelEditFixture(){
+        const {settingModalVisible,editFlag} = this.state;
+        if(!settingModalVisible && editFlag){
+            this.setState({
+                editFlag: false
+            });
+        }
+    }
+
+    handleDeleteFixtureComponentClick(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        const {data,onDelete} = this.props;
         if(onDelete){
-            onDelete(index);
+            onDelete(data.id);
         }
     }
 
@@ -99,7 +124,10 @@ class AddFixtureBox extends Component {
         });
     }
 
-    handleSettingFixtureComponentClick(){
+    handleSettingFixtureComponentClick(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
         this.setState({
             settingModalVisible: true
         });
@@ -130,7 +158,7 @@ class AddFixtureBox extends Component {
         const {initStyle,fixtureStyle,stationCode,fixtureCode} = this.state;
         const moveToY = e.pageY - initStyle.y + 8 > 0 ? e.pageY - initStyle.y + 8 : fixtureStyle.top;
         const moveToX = e.pageX - initStyle.x > 0 ? e.pageX - initStyle.x : fixtureStyle.left;
-        const {onChange,index} = this.props;
+        const {onChange,data} = this.props;
         if(onChange){
             let layoutObj = {
                 top: moveToY,
@@ -140,7 +168,8 @@ class AddFixtureBox extends Component {
                 stationCode: stationCode,
                 fixtureCode: fixtureCode
             };
-            onChange(layoutObj,index);
+            const editedData = Object.assign({},data,layoutObj);
+            onChange(editedData,data.id);
         }
     }
 
@@ -158,6 +187,7 @@ class AddFixtureBox extends Component {
         const heightValue = style.height;
         return {
             position: 'absolute',
+            outline: 'none',
             backgroundColor: '#ffffff',
             top: topValue + 'px',
             left: leftValue + 'px',

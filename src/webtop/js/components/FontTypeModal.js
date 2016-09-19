@@ -3,9 +3,9 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Radio,Menu,Checkbox,Input,message} from 'antd';
-
-const fontFamilyList = [{value:'SimSun',name: '宋体'},{value:'SimHei',name: '黑体'},{value:'Microsoft YaHei',name:'微软雅黑'},{value:'Microsoft JhengHei',name:'微软正黑体'},
+import {Modal,Radio,Menu,Select,Checkbox,Form,Input,message} from 'antd';
+const Option = Select.Option;
+const fontFamilyList = [{value:'normal',name: '默认'},{value:'SimSun',name: '宋体'},{value:'SimHei',name: '黑体'},{value:'Microsoft YaHei',name:'微软雅黑'},{value:'Microsoft JhengHei',name:'微软正黑体'},
     {value:'NSimSun',name:'新宋体'},{value:'DFKai-SB',name:'标楷体'},{value:'FangSong',name:'仿宋'},{value:'KaiTi',name:'楷体'},
     {value:'FangSong_GB2312',name: '仿宋_GB2312'},{value:'KaiTi_GB2312',name: '楷体_GB2312'}];
 const fontSizeList = [10,11,12,13,14,15,16,17,18,19,20,21,22];
@@ -18,86 +18,137 @@ class FontTypeModal extends Component {
         this.state = {
             deleteLineChecked: false,
             underLineChecked: false,
-            fontFamily: '',
-            fontSize: '',
+            colorValue: [0,0,0],
+            fontFamily: 'normal',
+            fontSize: 10,
             fontStyle: 0,
-            fontStyleName: '',
             familyName: ''
         }
     }
 
     render(){
         const {lang,visible} = this.props;
-        const {deleteLineChecked,underLineChecked,fontFamily,fontSize,fontStyle,familyName,fontStyleName} = this.state;
+        const {deleteLineChecked,underLineChecked,fontFamily,fontSize,fontStyle,colorValue} = this.state;
+        let color = `rgb(${colorValue[0]},${colorValue[1]},${colorValue[2]})`;
+        const lineColor = color.colorHex();
         let familyMenu = [],fontSizeMenu = [],fontStyleMenu = [];
+        const formItemLayout = {
+            labelCol: { span: 7 },
+            wrapperCol: { span: 8,offset: 1}
+        };
         fontFamilyList.forEach((family,index) => {
             let familyStyle = {
                 fontFamily: family.value
             };
-            let familyItem = <Menu.Item key={family.value}><span style={familyStyle}>{family.name}</span></Menu.Item>;
+            let familyItem = <Option key={index} value={family.value}><span style={familyStyle}>{family.name}</span></Option>;
             familyMenu.push(familyItem);
         });
         fontSizeList.forEach((size,index) => {
             let fontSizeStyle = {
                 fontSize: size
             };
-            let fontSizeItem = <Menu.Item key={size}><span style={fontSizeStyle}>{size}</span></Menu.Item>;
+            let fontSizeItem = <Option key={size} value={size}><span style={fontSizeStyle}>{size}</span></Option>;
             fontSizeMenu.push(fontSizeItem);
         });
         fontStyleList.forEach((style,index) => {
             let newFontStyle = this.trimFontStyle(style.value);
-            let fontStyleItem = <Menu.Item key={style.value}><span style={newFontStyle}>{style.name}</span></Menu.Item>;
+            let fontStyleItem = <Option key={style.value} value={style.value}><span style={newFontStyle}>{style.name}</span></Option>;
             fontStyleMenu.push(fontStyleItem);
         });
         let fontType = this.trimFontStyle(fontStyle);
-        let fontStyleValue = '0';
+            fontType.color = lineColor;
+            fontType.fontFamily = fontFamily;
+            fontType.fontSize = fontSize ? parseInt(fontSize,10) : 'inherit';
+        let fontStyleValue = 0;
         if((fontStyle & 1) == 1){
-            fontStyleValue = '1';
+            fontStyleValue = 1;
             if((fontStyle & 2) == 2){
-                fontStyleValue = '3';
+                fontStyleValue = 3;
             }
         }else if((fontStyle & 2) == 2){
-            fontStyleValue = '2';
+            fontStyleValue = 2;
         }
         return(
             <Modal title={lang.fontType} visible={visible} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                <div className="v-font-setting-modal">
-                    <ul>
-                        <li className="v-li">
-                            <Input value={familyName} onChange={this.handleFontFamilyInputChange.bind(this)}/>
-                            <div className="v-font-setting-menu">
-                                <Menu selectedKeys={[fontFamily]} onSelect={this.handleSelectFamilyClick.bind(this)}>
-                                    {familyMenu}
-                                </Menu>
+                <div className="v-modal-body-padding">
+                    <Form form={this.props.form} horizontal>
+                        <Form.Item {...formItemLayout} label={lang.fontColor}>
+                            <input className="ant-input" value={lineColor} type="color" style={{width: '120px'}} onChange={this.handleLineColorChange.bind(this)} />
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.fontFamily}>
+                            <Select value={fontFamily} onChange={this.handleSelectFamilyChange.bind(this)} style={{width: '120px'}} showSearch
+                                    optionFilterProp="children" notFoundContent={lang.noSearchedData}>
+                                {familyMenu}
+                            </Select>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.fontSize}>
+                            <Select value={fontSize} onChange={this.handleSelectFontSizeChange.bind(this)} style={{width: '120px'}} showSearch
+                                    optionFilterProp="children" notFoundContent={lang.noSearchedData}>
+                                {fontSizeMenu}
+                            </Select>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.fontType}>
+                            <Select value={fontStyleValue} onChange={this.handleSelectFontStyleChange.bind(this)} style={{width: '120px'}} showSearch
+                                    optionFilterProp="children" notFoundContent={lang.noSearchedData}>
+                                {fontStyleMenu}
+                            </Select>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.fontResult}>
+                            <Checkbox checked={deleteLineChecked} onChange={this.handleDeleteLineChange.bind(this)}>{lang.deleteLine}</Checkbox><br/>
+                            <Checkbox checked={underLineChecked} onChange={this.handleUnderLineChange.bind(this)}>{lang.underline}</Checkbox>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.example}>
+                            <div style={fontType}>
+                                {lang.fontType}
                             </div>
-                        </li>
-                        <li className="v-li">
-                            <Input value={fontSize} onChange={this.handleFontSizeInputChange.bind(this)}/>
-                            <div className="v-font-setting-menu">
-                                <Menu selectedKeys={[fontSize]} onSelect={this.handleSelectFontSizeClick.bind(this)}>
-                                    {fontSizeMenu}
-                                </Menu>
-                            </div>
-                        </li>
-                        <li className="v-li">
-                            <Input value={fontStyleName} onChange={this.handleFontStyleInputChange.bind(this)}/>
-                            <div className="v-font-setting-menu">
-                                <Menu selectedKeys={[fontStyleValue]} onSelect={this.handleSelectFontStyleClick.bind(this)}>
-                                    {fontStyleMenu}
-                                </Menu>
-                            </div>
-                        </li>
-                    </ul>
-                    <div className="v-font-result">
-                        <Checkbox checked={deleteLineChecked} onChange={this.handleDeleteLineChange.bind(this)}>{lang.deleteLine}</Checkbox>
-                        <Checkbox checked={underLineChecked} onChange={this.handleUnderLineChange.bind(this)}>{lang.underline}</Checkbox>
-                    </div>
-                    <div className="v-font-example" style={fontType}>
-                        {lang.fontType}
-                    </div>
+                        </Form.Item>
+                    </Form>
                 </div>
             </Modal>
         )
+    }
+
+    componentWillMount(){
+        this.initFontStyle(this.props);
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.data != this.props.data){
+            this.initFontStyle(nextProps);
+        }
+    }
+
+    initFontStyle(nowtProps){
+        const {data} = nowtProps;
+        if(data){
+            let fontFamily = 'normal';
+            fontFamilyList.forEach(list => {
+                if(list.name == data.fontName){
+                    fontFamily = list.value;
+                }
+            });
+            const r = data.r || 0;
+            const g = data.g || 0;
+            const b = data.b || 0;
+            const fontStyle = data.fontStyle || 0;
+            this.setState({
+                fontFamily: fontFamily,
+                colorValue: [r,g,b],
+                fontSize: data.fontSize || 10,
+                fontStyle: data.fontStyle || 0,
+                deleteLineChecked: fontStyle & 8 ? true : false,
+                underLineChecked: fontStyle & 4 ? true : false
+            });
+        }
+    }
+
+    handleLineColorChange(e){
+        const value = e.target.value;
+        if(value){
+            this.setState({
+                colorValue: value.colorRgb()
+            });
+        }
     }
 
     settingFontStyle(style){
@@ -114,11 +165,8 @@ class FontTypeModal extends Component {
     }
 
     trimFontStyle(style){
-        const {fontFamily,fontSize} = this.state;
         let newStyle = {
-            fontStyle: 'normal',
-            fontFamily: fontFamily,
-            fontSize: fontSize ? parseInt(fontSize) : 'inherit'
+            fontStyle: 'normal'
         };
         if((style & 1) == 1){
             newStyle.fontWeight = 'bold';
@@ -136,48 +184,18 @@ class FontTypeModal extends Component {
         if((style & 8) == 8){
             newStyle.textDecoration = 'line-through';
         }
+        if((style & 4) == 4 && (style & 8) == 8){
+            newStyle.textDecoration = 'line-through underline';
+        }
         return newStyle;
     }
 
-    handleFontFamilyInputChange(e){
+    handleSelectFamilyChange(value){
         this.setState({
-            familyName: e.target.value
+            fontFamily: value
         });
         fontFamilyList.forEach(family => {
-            if(family.name == e.target.value){
-                this.setState({
-                    fontFamily: family.value
-                });
-            }
-        });
-    }
-
-    handleFontSizeInputChange(e){
-        this.setState({
-            fontSize: e.target.value
-        });
-    }
-
-    handleFontStyleInputChange(e){
-        const {fontStyle} = this.state;
-        this.setState({
-            fontStyleName: e.target.value
-        });
-        fontStyleList.forEach((style,index) => {
-            if(style.name == e.target.value){
-                this.setState({
-                    fontStyle: parseInt(style.value) | fontStyle
-                });
-            }
-        });
-    }
-
-    handleSelectFamilyClick(item){
-        this.setState({
-            fontFamily: item.key
-        });
-        fontFamilyList.forEach(family => {
-            if(family.value == item.key){
+            if(family.value == value){
                 this.setState({
                     familyName: family.name
                 });
@@ -185,29 +203,20 @@ class FontTypeModal extends Component {
         });
     }
 
-    handleSelectFontSizeClick(item){
+    handleSelectFontSizeChange(value){
         this.setState({
-            fontSize: item.key
+            fontSize: value
         });
     }
 
-    handleSelectFontStyleClick(item){
-        let fontStyleName = '';
-        fontStyleList.forEach(list => {
-            if(list.value == item.key){
-                fontStyleName = list.name;
-            }
-        });
-        if(parseInt(item.key) > 3){
-            this.settingFontStyle(parseInt(item.key));
+    handleSelectFontStyleChange(value){
+        if(parseInt(value,10) > 3){
+            this.settingFontStyle(parseInt(value,10));
         }else{
             this.setState({
-                fontStyle: parseInt(item.key)
+                fontStyle: parseInt(value,10)
             });
         }
-        this.setState({
-            fontStyleName: fontStyleName
-        });
     }
 
     handleDeleteLineChange(e){
@@ -226,12 +235,15 @@ class FontTypeModal extends Component {
 
     handleOk(){
         const {onChange,onShowModal} = this.props;
-        const {fontName,fontSize,fontStyle} = this.state;
+        const {fontName,fontSize,fontStyle,colorValue} = this.state;
         if(onChange){
             let fontType = {
                 fontName: fontName,
-                fontSize: fontSize ? parseInt(fontSize) : 'inherit',
-                fontStyle: parseInt(fontStyle)
+                fontSize: fontSize ? parseInt(fontSize,10) : 'inherit',
+                fontStyle: parseInt(fontStyle,10),
+                r: colorValue[0],
+                g: colorValue[1],
+                b: colorValue[2]
             };
             onChange(fontType);
         }

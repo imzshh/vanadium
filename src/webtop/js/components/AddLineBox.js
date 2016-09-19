@@ -5,7 +5,6 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Button,Icon,Input,message} from 'antd';
 
-import ColorPickerModal from '../components/ColorPickerModal';
 import LineStyleModal from '../components/LineStyleModal';
 
 class AddLineBox extends Component {
@@ -72,7 +71,7 @@ class AddLineBox extends Component {
             svgStyle.border = '1px dashed #cccccc';
         }
         return (
-            <div style={{ position: 'relative'}}>
+            <div style={{ position: 'relative',outline: 'none'}} tabIndex="1" onBlur={this.handleCancelEditLine.bind(this)}>
                 <svg width={`${itemWidth}px`} height={`${itemHeight}px`} style={svgStyle}>
                     <line x1={x1} y1={y1} x2={x2} y2={y2} style={newLineStyle}
                           onClick={this.handleLineClick.bind(this)}/>
@@ -86,7 +85,7 @@ class AddLineBox extends Component {
                     </li>
                 </ul>
                 {lineEditDragHtml}
-                <LineStyleModal visible={lineStyleModalVisible} onShowModal={this.handleShowOrHideLineStyleModal.bind(this)} onChange={this.handleSettingLineStyleChange.bind(this)}/>
+                <LineStyleModal data={lineType} visible={lineStyleModalVisible} onShowModal={this.handleShowOrHideLineStyleModal.bind(this)} onChange={this.handleSettingLineStyleChange.bind(this)}/>
             </div>
         )
     }
@@ -104,7 +103,19 @@ class AddLineBox extends Component {
         }
     }
 
-    handleSettingLineStyle(){
+    handleCancelEditLine(){
+        const {lineStyleModalVisible,isEditLine} = this.state;
+        if(!lineStyleModalVisible && isEditLine){
+            this.setState({
+                isEditLine: false
+            });
+        }
+    }
+
+    handleSettingLineStyle(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
         this.setState({
             lineStyleModalVisible: true
         });
@@ -117,9 +128,22 @@ class AddLineBox extends Component {
     }
 
     handleSettingLineStyleChange(obj){
-        this.setState({
-            lineType: obj
-        });
+        const {onChange,data} = this.props;
+        if(onChange){
+            const {lineStyle} = this.state;
+            const lineObj = {
+                width: obj.width,
+                r: obj.r,
+                g: obj.g,
+                b: obj.b,
+                dashStyle: 0
+            };
+            if(obj.type == 'dashed'){
+                lineObj.dashStyle = 4;
+            }
+            const newStyle = Object.assign({},data,lineStyle,lineObj);
+            onChange(newStyle,data.id);
+        }
     }
 
     initLineComponent(nowProps){
@@ -146,10 +170,10 @@ class AddLineBox extends Component {
     }
 
     handleLineClick(){
-        const {onEditLine,index} = this.props;
+        const {onEditLine,data} = this.props;
         const {isEditLine,lineEditDivIndex} = this.state;
         if(onEditLine){
-            onEditLine(index,false,lineEditDivIndex);
+            onEditLine(data.id,false,lineEditDivIndex);
         }
         this.setState({
             isEditLine: !isEditLine
@@ -161,24 +185,27 @@ class AddLineBox extends Component {
         e.preventDefault();
         e.stopPropagation();
         this.editLineFlag = true;
-        const {onEditLine,index} = this.props;
+        const {onEditLine,data} = this.props;
         if(onEditLine){
-            onEditLine(index,true,pointIndex);
+            onEditLine(data.id,true,pointIndex);
         }
         this.setState({
             lineEditDivIndex: pointIndex
         })
     }
 
-    handleDeleteNowLineModel(){
-        const {index,onDelete} = this.props;
+    handleDeleteNowLineModel(e){
+        e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        const {data,onDelete} = this.props;
         if(onDelete){
-            onDelete(index);
+            onDelete(data.id);
         }
     }
 
     trimEditImgLiCoordinate(nowProps){
-        const {editCoordinate,onChange,index} = nowProps;
+        const {editCoordinate,onChange,data} = nowProps;
         const {lineEditDivIndex,lineStyle,lineType} = this.state;
         let movePointStyle = {
             width: lineType.width || 2,
@@ -189,24 +216,21 @@ class AddLineBox extends Component {
         };
         if(editCoordinate){
             if(lineEditDivIndex == 1){
-                movePointStyle = {
-                    beginX: editCoordinate.x,
-                    beginY: editCoordinate.y,
-                    endX: lineStyle.endX,
-                    endY: lineStyle.endY
-                }
+                movePointStyle.beginX = editCoordinate.x;
+                movePointStyle.beginY = editCoordinate.y;
+                movePointStyle.endX = lineStyle.endX;
+                movePointStyle.endY = lineStyle.endY;
             }else if(lineEditDivIndex == 2){
-                movePointStyle = {
-                    beginX: lineStyle.beginX,
-                    beginY: lineStyle.beginY,
-                    endX: editCoordinate.x,
-                    endY: editCoordinate.y
-                }
+                movePointStyle.beginX = lineStyle.beginX;
+                movePointStyle.beginY = lineStyle.beginY;
+                movePointStyle.endX = editCoordinate.x;
+                movePointStyle.endY = editCoordinate.y;
             }
         }
         if(movePointStyle){
             if(onChange){
-                onChange(movePointStyle,index);
+                const editedData = Object.assign({},data,movePointStyle);
+                onChange(editedData,data.id);
             }
         }
     }

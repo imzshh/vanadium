@@ -2,6 +2,7 @@
  * Created by jianglei on 2016/4/6.
  */
 import React, {Component, PropTypes} from 'react';
+import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
 import {Spin} from 'antd';
 
@@ -30,7 +31,7 @@ class CpPpReportChart extends Component {
 
     componentDidUpdate() {
         const myChart = echarts.init(this.refs.container);
-        window.addEventListener('resize', function () {
+        webtop.addEventHandler('resize', function () {
             myChart.resize();
         });
         const {reportChartData, reportIndexes, displayType,animation} =this.props;

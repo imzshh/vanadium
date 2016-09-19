@@ -1,106 +1,243 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
-
+import {Popover} from 'antd';
+import uuid from 'node-uuid';
 import * as partSummaryApi from '../apis/partSummaryApi.js';
-
-function getPartName(groups, partId) {
-    var partName = '';
-    var parentGroup;
-    function enumGroups(groups, parentGroup) {
-        groups.forEach(group => {
-            if (group.get('type') == 'part' && group.get('id') == partId) {
-                partName = parentGroup.get('code') + '-' + group.get('code');
-                return;
-            }
-
-            if (group.get('subGroups')) {
-                enumGroups(group.get('subGroups'), group);
-            }
-        });
-    }
-
-    enumGroups(groups);
-    return partName;
-}
 
 class PartSummaryControl extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            partSummary: null
+            summaryStatistics: null
         }
     }
 
     render() {
-        let {lang, editMode, config, groups} = this.props;
+        let {style, config,lang} = this.props;
+        const {summaryStatistics} = this.state;
+        if(!summaryStatistics){
+            return null;
+        }
         if (!config) {
             config = {};
         }
-        const {partId} = config;
-        const {partSummary} = this.state;
-
-        if (!editMode && !partId) {
-            return null;
+        const imgStyle = {
+            position: 'absolute',
+            top: '25px',
+            left: 0,
+            width: style.width - 2,
+            height: style.height - 55
+        };
+        const titleStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '25px',
+            lineHeight: '25px',
+            textAlign: 'center'
+        };
+        let imgHtml = '',statisticsHtml = [];
+        const newStyle = Object.assign({},style);
+        const divStyle = {
+            display: 'block',
+            height: '30px',
+            width: style.width - 2
+        };
+        const labelStyle = {
+            display: 'block',
+            height: '20px',
+            lineHeight: '20px',
+            width: style.width - 2,
+            textAlign: 'center'
+        };
+        const trimSummaryStatistics = (data,titleObj) => {
+            let value = 0,inSpec = 0,betweenRejectAndSpec = 0,overReject = 0;
+            if(data && data.length){
+                data.forEach(item => {
+                    if(item.name == 'Spec'){
+                        if(item.value){
+                            inSpec = item.value;
+                            value += item.value;
+                        }
+                    }else if(item.name == 'Warn'){
+                        if(item.value){
+                            betweenRejectAndSpec = item.value;
+                            value += item.value;
+                        }
+                    }else if(item.name == 'Reject'){
+                        if(item.value){
+                            overReject = item.value;
+                            value += item.value;
+                        }
+                    }
+                });
+            }
+            if(!value){
+                return null;
+            }
+            let content = <div>
+                <p>{titleObj.firstTitle}：{value ? ((inSpec/value)*100).toFixed(2) + '%' : ''}</p>
+                <p>{titleObj.secondTitle}：{value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : ''}</p>
+                <p>{titleObj.thirdTitle}：{value ? ((overReject/value)*100).toFixed(2) + '%' : ''}</p>
+            </div>;
+            const firstLi = {
+                display: 'inline-block',
+                width: value ? ((inSpec/value)*100).toFixed(2) + '%' : '',
+                height: '10px',
+                backgroundColor: 'green'
+            };
+            const secondLi = {
+                display: 'inline-block',
+                width: value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : '',
+                height: '10px',
+                backgroundColor: 'yellow'
+            };
+            const thirdLi = {
+                display: 'inline-block',
+                width: value ? ((overReject/value)*100).toFixed(2) + '%' : '',
+                height: '10px',
+                backgroundColor: 'red'
+            };
+            return  <div style={divStyle}  key={uuid.v1()}>
+                <label style={labelStyle}>{titleObj.title}</label>
+                <Popover content={content} title={titleObj.title} trigger="hover">
+                    <ul style={{width:'100%',height: '10px'}}>
+                        <li style={firstLi}></li>
+                        <li style={secondLi}></li>
+                        <li style={thirdLi}></li>
+                    </ul>
+                </Popover>
+            </div>;
+        };
+        if(summaryStatistics && summaryStatistics.length){
+            summaryStatistics.forEach(statistic => {
+                if(statistic.statisticType == 'PercentageInTolerance'){
+                    const statistics = statistic.statistics;
+                    const titleObj = {
+                        title: lang.percentageOfPass,
+                        firstTitle: 'spec内',
+                        secondTitle: 'reject与spec之间',
+                        thirdTitle: '超过reject'
+                    };
+                    const statisticHtml = trimSummaryStatistics(statistics,titleObj);
+                    statisticsHtml.push(statisticHtml);
+                }else if(statistic.statisticType == 'CP'){
+                    const statistics = statistic.statistics;
+                    const titleObj = {
+                        title: "CP",
+                        firstTitle: 'CP > 1.33',
+                        secondTitle: '1 < CP < 1.33',
+                        thirdTitle: 'CP < 1'
+                    };
+                    const statisticHtml = trimSummaryStatistics(statistics,titleObj);
+                    if(statisticHtml){
+                        newStyle.height = newStyle.height + 30;
+                        statisticsHtml.push(statisticHtml);
+                    }
+                }else if(statistic.statisticType == 'CPK'){
+                    const statistics = statistic.statistics;
+                    const titleObj = {
+                        title: "CPK",
+                        firstTitle: 'CPK > 1.33',
+                        secondTitle: '1 < CPK < 1.33',
+                        thirdTitle: 'CPK < 1'
+                    };
+                    const statisticHtml = trimSummaryStatistics(statistics,titleObj);
+                    if(statisticHtml){
+                        newStyle.height = newStyle.height + 30;
+                        statisticsHtml.push(statisticHtml);
+                    }
+                }else if(statistic.statisticType == 'AmountOfAlarmMetric'){
+                    let statistics = statistic.statistics,value = '';
+                    if(statistics && statistics.length){
+                        statistics.forEach(statistic => {
+                            if(statistic.name == 'AmountOfAlarmMetric'){
+                                value = statistic.value
+                            }
+                        });
+                    }
+                    if(value){
+                        newStyle.height = newStyle.height + 20;
+                        let amountHtml = <div style={divStyle} key='4'>
+                            <label style={labelStyle}>{lang.alarmCount}：{value}</label>
+                        </div>;
+                        statisticsHtml.push(amountHtml);
+                    }
+                }
+            });
         }
-
+        const bottomStyle = {
+            position: 'absolute',
+            top: style.height - 30,
+            left: 0,
+            right: 0,
+            height: newStyle.height - style.height - 25,
+            textAlign: 'center'
+        };
+        if(config.imageData){
+            imgHtml = <img src={'data:image/jpg;base64,' + config.imageData} alt="" width={`${style.width - 2}px`} height={`${style.height - 55}px`} style={imgStyle}/>;
+        }
         return (
-            <div className="v-part-summary-control">
-                {
-                    editMode && (
-                        <div className="v-part-summary-control-title">
-                            <a href="javascript:;" onClick={this.handleSelectPartClick.bind(this)}>
-                                {partId ? (getPartName(groups, partId)) : lang.pleaseSelectPart}
-                            </a>
-                        </div>
-                    )
-                }
-                {
-                    !editMode && (
-                        <div className="v-part-summary-control-title">
-                            {getPartName(groups, partId)}
-                        </div>
-                    )
-                }
-                <div className={`v-part-summary-control-picture${partId ? '' : '-unset'}`}></div>
-                <div className="v-part-summary-control-attributes">
-                    <div className="v-part-summary-control-attribute">
-                        合格率：{editMode ? "" : (partSummary ? (partSummary.percentageInSpec || 0) + '%' : lang.loading)}
-                    </div>
-                    <div className="v-part-summary-control-attribute">
-                        报警数量：{editMode ? "" : (partSummary ? partSummary.alarmCount || 0 : lang.loading)}
-                    </div>
+            <div style={newStyle}>
+                <div style={titleStyle}><span onClick={this.handleViewSubNode.bind(this)} style={{display: 'inline-block',textDecoration: 'underline'}}>{config.title}</span></div>
+                {imgHtml}
+                <div style={bottomStyle}>
+                    {statisticsHtml}
                 </div>
             </div>
         )
     }
 
-    handleSelectPartClick() {
-        this.props.onSelectPartClick();
-    }
-
     componentDidMount() {
-        const {editMode, config} = this.props;
-        if (!editMode && config.partId) {
-            this.loadPartSummaryData(config.partId);
+        const {config,subData} = this.props;
+        if (config) {
+            const newConfig = {
+                targetId: config.targetId,
+                targetType: config.targetType,
+                querySamplesOption: config.querySamplesOption,
+                statisticTypes: config.statisticTypes
+            };
+            newConfig.subNodeSummaryOptions = this.trimPartSummaryArgs(subData);
+            this.loadPartSummaryData(newConfig);
         }
     }
 
-    componentWillReceiveProps(nextProps) {
-        var originalConfig = this.props.config;
-        if (!nextProps.config) {
-            return;
-        }
-
-        if (nextProps.config.partId != originalConfig.partId) {
-            this.loadPartSummaryData(nextProps.config.partId);
+    handleViewSubNode(){
+        const {onViewSubNode,subData,parentId,config} = this.props;
+        if(onViewSubNode && config.targetType == 'Node'){
+            if(subData && subData.length){
+                onViewSubNode(subData,parentId);
+            }
         }
     }
 
-    loadPartSummaryData(partId) {
-        partSummaryApi.getPartSummary(partId).then(({response, body}) => {
+    trimPartSummaryArgs(subNodes){
+        let config = [];
+        if(subNodes && subNodes.length){
+            subNodes.forEach(node => {
+                if(node.componentType == 'PartSummary'){
+                    const configObj = node.componentConfig;
+                    const newConfig = {
+                        targetId: configObj.targetId,
+                        targetType: configObj.targetType,
+                        querySamplesOption: configObj.querySamplesOption,
+                        statisticTypes: configObj.statisticTypes
+                    };
+                    const subComponents = node.subComponents;
+                    newConfig.subNodeSummaryOptions = this.trimPartSummaryArgs(subComponents) || [];
+                    config.push(newConfig);
+                }
+            });
+        }
+        return config;
+    }
+
+    loadPartSummaryData(options) {
+        partSummaryApi.viewStatisticData(options).then(({response, body}) => {
             this.setState({
-                partSummary: body.partSummary
+                summaryStatistics: body
             });
         });
     }

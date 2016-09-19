@@ -44,22 +44,23 @@ class AddNodeBox extends Component {
         const subDivStyle = {
             position: 'absolute',
             cursor: 'move',
-            top: 0,
+            top: '25px',
             left: 0,
             right: 0,
-            bottom: 0
+            height: `${nodeStyle.height - 60}px`
         };
         let title = '',subNodeHtml = '';
         if(nodeData){
             title = nodeData.title;
-            if(nodeData.targetType == 'node'){
-                subNodeHtml = <div className="v-setting-children-node" onClick={this.handleSettingSubNodeClick.bind(this)}>{lang.settingSubNode}</div>;
+            if(nodeData.targetType == 'Node'){
+                subNodeHtml = <div className="v-setting-children-node">
+                    <span onClick={this.handleSettingSubNodeClick.bind(this)}>{lang.settingSubNode}</span>
+                </div>;
             }
         }
         if(!imgData){
             subDivStyle.opacity = 0;
         }
-
         return (
             <div style={newStyle} tabIndex="1" onBlur={this.handleComponentBlur.bind(this)}>
                 <div className="v-component-overflow-hidden">
@@ -69,9 +70,9 @@ class AddNodeBox extends Component {
                         <input type="file" onChange={this.handleUploadImageClick.bind(this)}/>
                     </Button>
                     {subNodeHtml}
-                    <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
+                    <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={`${nodeStyle.height - 60}px`} draggable={isDrag} style={subDivStyle}
                          onDragStart={this.handleNodeDragStart.bind(this)} onDragEnd={this.handleNodeDragEnd.bind(this)}
-                         onClick={this.handleNodeShowMovePoint.bind(this)} />
+                         onClick={this.handleNodeShowMovePoint.bind(this)} onMouseDown={this.handleNodeDragStart.bind(this)}/>
                 </div>
                 <ul className={deleteDivStyle}>
                     <li onClick={this.handleDeleteNowNodeModel.bind(this)}>
@@ -91,7 +92,7 @@ class AddNodeBox extends Component {
                     <li onMouseDown={this.handleEditNodeByMouseDown.bind(this,7)} style={{cursor: 's-resize'}}></li>
                     <li onMouseDown={this.handleEditNodeByMouseDown.bind(this,8)} style={{cursor: 'se-resize'}}></li>
                 </ul>
-                <SettingSummaryNodeModal shopId={shopId} visible={settingNodeModalVisible} data={nodeData} onChange={this.handleSettingSummaryNodeChange.bind(this)}
+                <SettingSummaryNodeModal key={2} shopId={shopId} visible={settingNodeModalVisible} data={nodeData} onChange={this.handleSettingSummaryNodeChange.bind(this)}
                                          onShowModal={this.handleShowOrHideSettingNodeModal.bind(this)}/>
             </div>
         )
@@ -128,11 +129,17 @@ class AddNodeBox extends Component {
     }
 
     handleSettingSubNodeClick(){
-        console.log(123456);
+        const {onAddSubNode,parentId,subNode} = this.props;
+        if(onAddSubNode){
+            onAddSubNode(subNode,parentId);
+        }
     }
 
     handleViewSubNodeClick(){
-        console.log(789);
+        const {onAddSubNode,parentId,subNode} = this.props;
+        if(onAddSubNode && subNode && subNode.length){
+            onAddSubNode(subNode,parentId);
+        }
     }
 
     handleSettingSummaryNodeChange(values){
@@ -150,7 +157,7 @@ class AddNodeBox extends Component {
     }
 
     upLoadImg(nowProps,nowState,imgData){
-        const {onChange,index,init} = nowProps;
+        const {onChange,data,init} = nowProps;
         if(onChange){
             const {nodeStyle,nodeData} = nowState;
             const newData = {
@@ -161,7 +168,8 @@ class AddNodeBox extends Component {
                 config: nodeData,
                 imageData: imgData
             };
-            onChange(newData,index);
+            const editedData = Object.assign({},data,newData);
+            onChange(editedData,data.id);
         }
     }
 
@@ -186,11 +194,11 @@ class AddNodeBox extends Component {
 
     handleDeleteNowNodeModel(e){
         e = e || window.event;
-        const {index,onDelete} = this.props;
+        const {data,onDelete} = this.props;
         e.preventDefault();
         e.stopPropagation();
         if(onDelete){
-            onDelete(index);
+            onDelete(data.id);
         }
     }
 
@@ -205,16 +213,19 @@ class AddNodeBox extends Component {
         this.setState({
             isShowNodeMovePoint: !isShowNodeMovePoint
         });
-        const {onEditNode,index} = this.props;
+        const {onEditNode,data} = this.props;
         if(onEditNode){
-            onEditNode(index,false);
+            onEditNode(data.id,false);
         }
     }
 
     handleComponentBlur(){
-        this.setState({
-            isShowNodeMovePoint: false
-        });
+        const {isShowNodeMovePoint,settingNodeModalVisible} = this.state;
+        if(isShowNodeMovePoint && !settingNodeModalVisible){
+            this.setState({
+                isShowNodeMovePoint: false
+            });
+        }
     }
 
     handleEditNodeByMouseDown(pointIndex,e){
@@ -222,9 +233,9 @@ class AddNodeBox extends Component {
         e.preventDefault();
         e.stopPropagation();
         this.isEditImgDivFlag = true;
-        const {onEditNode,index} = this.props;
+        const {onEditNode,data} = this.props;
         if(onEditNode){
-            onEditNode(index,true);
+            onEditNode(data.id,true);
         }
         this.setState({
             movePointIndex: pointIndex
@@ -248,7 +259,7 @@ class AddNodeBox extends Component {
 
     handleNodeDragEnd(e){
         e = e || window.event;
-        const {init,onChange,index} = this.props;
+        const {init,onChange,data} = this.props;
         const {initNodeStyle,nodeStyle,imgData,nodeData} = this.state;
         const moveToY = e.pageY - initNodeStyle.y + 8 > init.y ? e.pageY - initNodeStyle.y + 8 : nodeStyle.top;
         const moveToX = e.pageX - initNodeStyle.x > init.x ? e.pageX - initNodeStyle.x : nodeStyle.left;
@@ -261,12 +272,13 @@ class AddNodeBox extends Component {
                 config: nodeData,
                 imageData: imgData
             };
-            onChange(newData,index);
+            const editedData = Object.assign({},data,newData);
+            onChange(editedData,data.id);
         }
     }
 
     trimEditNodeLiCoordinate(nowProps){
-        const {editCoordinate,onChange,index,init} = nowProps;
+        const {editCoordinate,onChange,data,init} = nowProps;
         const {movePointIndex,nodeStyle,imgData,nodeData} = this.state;
         let movePointStyle = null;
         if(editCoordinate){
@@ -340,7 +352,8 @@ class AddNodeBox extends Component {
                     config: nodeData,
                     imageData: imgData
                 };
-                onChange(newStyle,index);
+                const editedData = Object.assign({},data,newStyle);
+                onChange(editedData,data.id);
             }
         }
     }
@@ -349,8 +362,8 @@ class AddNodeBox extends Component {
         const {init} = this.props;
         const topValue = style.top - init.y;
         const leftValue = style.left - init.x;
-        const widthValue = style.width + 2;
-        const heightValue = style.height + 2;
+        const widthValue = style.width;
+        const heightValue = style.height;
         return {
             position: 'absolute',
             outline: 'none',

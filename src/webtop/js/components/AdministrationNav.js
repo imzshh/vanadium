@@ -14,8 +14,8 @@ class AdministrationNav extends Component {
             <div className="v-left-nav">
                 <Menu selectedKeys={[selectedKey]}>
                     <Menu.ItemGroup key="organizationManagement" title={lang.organizationManagement}>
-                        <Menu.Item key="userManagement"><Link to="/admin/users">{lang.userManagement}</Link></Menu.Item>
-                        <Menu.Item key="departmentManagement"><Link to="/admin/departments">{lang.departmentManagement}</Link></Menu.Item>
+                        <Menu.Item key="users"><Link to="/admin/users">{lang.userManagement}</Link></Menu.Item>
+                        <Menu.Item key="departments"><Link to="/admin/departments">{lang.departmentManagement}</Link></Menu.Item>
                     </Menu.ItemGroup>
                     <Menu.ItemGroup key="systemManagement" title={lang.systemManagement}>
                         <Menu.Item key="importingFeeds"><Link to="/admin/importingFeeds">{lang.importingFeedManagement}</Link></Menu.Item>

@@ -57,7 +57,7 @@ class ControlChart extends Component {
         const {data,lang,onDbClick,animation} = nextProps;
         const topChart = echarts.init(this.refs.topChart);
         const bottomChart = echarts.init(this.refs.bottomChart);
-        window.addEventListener('resize', function () {
+        webtop.addEventHandler('resize', function () {
             topChart.resize();
             bottomChart.resize();
         });

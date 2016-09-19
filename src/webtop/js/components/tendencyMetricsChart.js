@@ -34,7 +34,7 @@ class TendencyMetricChart extends Component {
     componentDidUpdate() {
         const {metricSet, chartType, valueType, isShowNullValue, lang,animation} = this.props;
         const myChart = echarts.init(this.refs.container);
-        window.addEventListener('resize', function () {
+        webtop.addEventHandler('resize', function () {
             myChart.resize();
         });
         let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];

@@ -90,6 +90,15 @@ class StationsPage extends Component {
                 let threeRoutePath2 = routes[2].path;
                 if(threeRoutePath2.indexOf('fixtures') != -1){
                     url = url + `/${stationId}/fixtures/${fixtureId}/${routes[3].path}`;
+                }else if(threeRoutePath2.indexOf('stationFixturesReport') != -1){
+                    let fourRoutePath = routes[3].path;
+                    if(fourRoutePath.indexOf('edit') != -1){
+                        url = url + `/${stationId}/stationFixturesReport/${stationReportId}/edit`;
+                    }else if(fourRoutePath == 'new'){
+                        url = url + `/${stationId}/stationFixturesReport/new`;
+                    }else{
+                        url = url + `/${stationId}/stationFixturesReport/${stationReportId}`;
+                    }
                 }
             }
             this.context.router.push(url);
@@ -199,10 +208,18 @@ class StationsPage extends Component {
                 url = url + `/${routes[2].path}`;
             }
         }else if(routes.length == 4){
-            if(this.fixtureNodeId){
-                url = url + `/fixtures/${this.fixtureNodeId}/${routes[3].path}`;
-            }else{
-                url = url + `/fixtures`;
+            if(routes[2].path.indexOf('fixtures') != -1){
+                if(this.fixtureNodeId){
+                    url = url + `/fixtures/${this.fixtureNodeId}/${routes[3].path}`;
+                }else{
+                    url = url + `/fixtures`;
+                }
+            }else if(routes[2].path.indexOf('stationFixturesReport') != -1){
+                if(routes[3].path == 'new'){
+                    url = url + `/stationFixturesReport/new`;
+                }else{
+                    url = url + `/stationFixturesReport`;
+                }
             }
         }
         this.context.router.push(url);

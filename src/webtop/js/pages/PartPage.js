@@ -94,6 +94,15 @@ class PartPage extends Component {
                 let threeRoutePath2 = routes[2].path;
                 if(threeRoutePath2.indexOf('points') != -1){
                     url = url + `/points/${pointId}/${routes[3].path}`;
+                }else if(threeRoutePath2.indexOf('pointChart') != -1){
+                    let fourRoutePath = routes[3].path;
+                    if(fourRoutePath.indexOf('edit') != -1){
+                        url = url + `/pointChart/${reportId}/edit`;
+                    }else if(fourRoutePath == 'new'){
+                        url = url + `/pointChart/new`;
+                    }else{
+                        url = url + `/pointChart/${reportId}`;
+                    }
                 }else{
                     url = url + `/${threeRoutePath2}/${routes[3].path}`;
                 }
@@ -146,7 +155,16 @@ class PartPage extends Component {
                 url = url + '/' + path;
             }else if(routes.length == 4){
                 let path2 = this.getThirdStageRoutes(routes[2].path);
-                url = url + '/' + path2 + '/' + routes[3].path;
+                if(path2 == 'pointChart'){
+                    const fourPath = routes[3].path;
+                    if(fourPath == 'new'){
+                        url = url + '/pointChart/new';
+                    }else{
+                        url = url + '/pointChart';
+                    }
+                }else{
+                    url = url + '/' + path2 + '/' + routes[3].path;
+                }
             }
         }
         this.context.router.push(url);
@@ -165,7 +183,16 @@ class PartPage extends Component {
                     url = url + '/' + path;
                 }else if(routes.length == 4){
                     let path2 = this.getThirdStageRoutes(routes[2].path);
-                    url = url + '/' + path2 + '/' + routes[3].path;
+                    if(path2 == 'pointChart'){
+                        const fourPath = routes[3].path;
+                        if(fourPath == 'new'){
+                            url = url + '/pointChart/new';
+                        }else{
+                            url = url + '/pointChart';
+                        }
+                    }else{
+                        url = url + '/' + path2 + '/' + routes[3].path;
+                    }
                 }
             }
             this.context.router.push(url);
@@ -173,7 +200,7 @@ class PartPage extends Component {
     }
 
     getThirdStageRoutes(path){
-        let {pointId} = this.props.params;
+        const {pointId} = this.props.params;
         if(path.indexOf('points') !== -1){
             path = 'points';
             if(pointId){

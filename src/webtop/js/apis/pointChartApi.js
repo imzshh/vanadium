@@ -46,7 +46,7 @@ export function editReports(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/reports/${options.report.id}`,
+        endPoint: `/reports/${options.reportId}`,
         body: options
     };
     return apiUtility.post(requestOptions);

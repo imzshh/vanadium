@@ -73,3 +73,18 @@ export function getReportById(reportId) {
     };
     return apiUtility.get(requestOptions);
 }
+
+export function deleteReportById(reportId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+
+    var requestOptions = {
+        endPoint: `/reports/${reportId}`,
+    };
+    return apiUtility.del(requestOptions);
+}
