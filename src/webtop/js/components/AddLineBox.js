@@ -131,12 +131,19 @@ class AddLineBox extends Component {
         const {onChange,data} = this.props;
         if(onChange){
             const {lineStyle} = this.state;
-            const newStyle = Object.assign({},data,lineStyle,obj);
+            const lineObj = {
+                width: obj.width,
+                r: obj.r,
+                g: obj.g,
+                b: obj.b,
+                dashStyle: 0
+            };
+            if(obj.type == 'dashed'){
+                lineObj.dashStyle = 4;
+            }
+            const newStyle = Object.assign({},data,lineStyle,lineObj);
             onChange(newStyle,data.id);
         }
-        this.setState({
-            lineType: obj
-        });
     }
 
     initLineComponent(nowProps){

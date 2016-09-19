@@ -72,12 +72,6 @@ class LineStyleModal extends Component {
         this.initLineStyle(this.props);
     }
 
-    componentWillReceiveProps(nextProps){
-        if(nextProps.data != this.props.data){
-            this.initLineStyle(nextProps);
-        }
-    }
-
     initLineStyle(nowProps){
         const {data} = nowProps;
         if(data){
