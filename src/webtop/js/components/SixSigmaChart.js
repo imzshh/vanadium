@@ -34,6 +34,19 @@ class SixSigmaChart extends Component {
 
     componentDidMount(){
         this.getSixSigmaChart(this.props);
+        if(this.refs.sixSigma){
+            this.myChart = echarts.init(this.refs.sixSigma);
+        }
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
+    }
+
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
     }
 
     componentWillReceiveProps(nextProps){
@@ -55,10 +68,10 @@ class SixSigmaChart extends Component {
         if(!data){
             return;
         }
-        let myChart =  echarts.init(this.refs.sixSigma);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        if(!this.myChart){
+            this.myChart = echarts.init(this.refs.sixSigma);
+        }
+        const myChart = this.myChart;
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null;
         data.forEach((menu,index) => {
             legend.push(menu.name);

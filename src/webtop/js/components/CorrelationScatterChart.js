@@ -17,14 +17,30 @@ class CorrelationScatterChart extends Component {
         return <div ref="container" style={divStyle}></div>
     }
 
+    componentDidMount(){
+        if(this.refs.container){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
+    }
+
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
     componentWillUpdate(nextProps) {
         if (nextProps.data == this.props.data) {
             return;
         }
-        const myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        if(!this.myChart){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        const myChart = this.myChart;
         const {data,animation} = nextProps;
         let yAxis = [],legendData = [],xAxis = [],minValue = 0,maxValue = 0;
         if (data) {

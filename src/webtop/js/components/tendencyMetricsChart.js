@@ -23,6 +23,22 @@ class TendencyMetricChart extends Component {
         return <div ref="container" style={containerStyle}></div>
     }
 
+    componentDidMount(){
+        if(this.refs.container){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
+    }
+
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
     shouldComponentUpdate(nextProps, nextState) {
         return nextProps.metricSet !== this.props.metricSet
             || nextProps.chartType != this.props.chartType
@@ -33,10 +49,10 @@ class TendencyMetricChart extends Component {
 
     componentDidUpdate() {
         const {metricSet, chartType, valueType, isShowNullValue, lang,animation} = this.props;
-        const myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        if(!this.myChart){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        const myChart = this.myChart;
         let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
         let title = '';
         if(metricSet){

@@ -40,7 +40,7 @@ class PointChartPage extends Component {
             <div className='v-page-content'>
                 <div className='v-pointchart-left-nav'>
                     <div className="v-pointChart-add-btn">
-                        <div className="v-toolbar" style={{margin: '0 13px'}}>
+                        <div className="v-toolbar" style={{margin: '0 12px'}}>
                             <Button onClick={this.handleNewAddDimensionChartClick.bind(this)}>{lang.newAdd}</Button>
                             <Button onClick={this.handleEditCurrentPointChart.bind(this)}>{lang.edit}</Button>
                             <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>

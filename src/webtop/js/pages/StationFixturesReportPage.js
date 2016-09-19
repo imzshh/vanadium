@@ -51,7 +51,7 @@ class StationFixturesReportPage extends Component {
             <div>
                 <div className='v-fixture-chart-left-nav'>
                     <div className="v-station-chart-add-btn">
-                        <div className="v-toolbar" style={{margin: '0 3px'}}>
+                        <div className="v-toolbar" style={{margin: '0 2px'}}>
                             <Button onClick={this.handleNewAddStationsChartClick.bind(this)}>{lang.newAdd}</Button>
                             <Button onClick={this.handleEditStationsChartClick.bind(this)}>{lang.edit}</Button>
                             <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>

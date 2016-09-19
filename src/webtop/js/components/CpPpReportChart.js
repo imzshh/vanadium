@@ -24,16 +24,32 @@ class CpPpReportChart extends Component {
         return <div ref="container" style={containerStyle}></div>
     }
 
+    componentDidMount(){
+        if(this.refs.container){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
+    }
+
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
     shouldComponentUpdate(nextProps, nextState) {
         return nextProps.reportChartData != this.props.reportChartData
             || nextProps.displayType != this.props.displayType;
     }
 
     componentDidUpdate() {
-        const myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        if(!this.myChart){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        const myChart = this.myChart;
         const {reportChartData, reportIndexes, displayType,animation} =this.props;
         let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [],yMinValue = null,yMaxValue = null, barName;
         if (reportIndexes == 0) {

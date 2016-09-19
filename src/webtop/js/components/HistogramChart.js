@@ -23,15 +23,31 @@ class HistogramChart extends Component {
         return <div ref="container" style={heightDiv}></div>
     }
 
+    componentDidMount(){
+        if(this.refs.container){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
+    }
+
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
     shouldComponentUpdate(nextProps, nextState) {
         return (nextProps.histogramData != this.props.histogramData && nextProps.histogramData != undefined);
     }
 
     componentDidUpdate() {
-        const myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        if(!this.myChart){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        const myChart = this.myChart;
         const {histogramData, lang,animation} =this.props;
         if (!histogramData) {
             return;

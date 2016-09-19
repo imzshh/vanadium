@@ -25,9 +25,22 @@ class ParetoChart extends Component {
 
     componentDidMount(){
         this.setChartData();
+        if(this.refs.container){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
     }
 
-    componentDidUpdate() {
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
+    componentDidUpdate(nextProps) {
         if (this.props.paretoData != nextProps.paretoData) {
             this.setChartData();
         }
@@ -38,10 +51,10 @@ class ParetoChart extends Component {
         if(!paretoData){
             return;
         }
-        let myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        if(!this.myChart){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        const myChart = this.myChart;
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
         if (paretoData) {
             let dataPointList = paretoData.paretoChartData.dataPointList;

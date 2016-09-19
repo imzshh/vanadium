@@ -15,6 +15,15 @@ class ComparisonOfActivityChart extends Component {
 
     componentDidMount(){
         this.setChartOption(this.props);
+        if(this.refs.container){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        webtop.addEventHandler('resize',() => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
     }
 
     componentWillUpdate(nextProps,nextState){
@@ -25,11 +34,15 @@ class ComparisonOfActivityChart extends Component {
         }
     }
 
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
     setChartOption(nowProps){
-        const myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        if(!this.myChart){
+            this.myChart = echarts.init(this.refs.container);
+        }
+        const myChart = this.myChart;
         const {animation,data,chartType} = nowProps;
         let series = [],xAxis = [],isActivity = false,activityAddFlag = false;
         if (data) {
