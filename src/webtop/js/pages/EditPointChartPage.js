@@ -44,11 +44,11 @@ class EditStationChartPage extends Component {
                                                     onChange={this.handleGetEditedPointStyleData.bind(this)} onDelete={this.handleDeleteCurrentPointComponent.bind(this)}/>;
                     addPointsHtml.push(pointHtml);
                 }else if(component.componentType == 'PartPicture'){
-                    const imgHtml = <AddImgBox data={component} key={component.id} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
+                    const imgHtml = <AddImgBox data={component} key={component.id} init={{x:220,y:165}} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
                                                onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
                     addImgHtml.push(imgHtml);
                 }else if(component.componentType == 'Note'){
-                    const noteHtml = <AddNoteBox data={component} key={component.id} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedNoteStyleData.bind(this)}
+                    const noteHtml = <AddNoteBox data={component} key={component.id} init={{x:220,y:165}} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedNoteStyleData.bind(this)}
                                                  onEditNote={this.handleEditCurrentNoteStyle.bind(this)} onDelete={this.handleDeleteCurrentNoteComponent.bind(this)}/>;
                     addNoteHtml.push(noteHtml);
                 }else if(component.componentType == 'Line'){
@@ -456,6 +456,8 @@ class EditStationChartPage extends Component {
                 options.id = reportId;
                 editReports({report:options,reportId: reportId}).then(({request,body}) => {
                     message.success(lang.editSuccessfully);
+                    const url = this.getUrl() + `/pointChart/${reportId}`;
+                    this.context.router.push(url);
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -625,7 +627,7 @@ class EditStationChartPage extends Component {
                 id: uuid.v1(),
                 componentType: 'Line',
                 beginX: e.pageX - 220,
-                beginY: e.pageY - 153,
+                beginY: e.pageY - 165,
                 width: 2,
                 r: 0,
                 g: 0,
@@ -675,7 +677,7 @@ class EditStationChartPage extends Component {
         }
         if(this.editLineFlag){
             let linePoint ={
-                top: e.pageY - 153,
+                top: e.pageY - 165,
                 left: e.pageX - 220
             };
             this.editDrawLine(linePoint);
@@ -686,7 +688,7 @@ class EditStationChartPage extends Component {
             const newLineObj = newComponents[newComponents.length - 1];
             const lineObj = Object.assign({},newLineObj);
             lineObj.endX = e.pageX - 220;
-            lineObj.endY = e.pageY - 153;
+            lineObj.endY = e.pageY - 165;
             newComponents[newComponents.length - 1] = lineObj;
             this.setState({
                 components: newComponents

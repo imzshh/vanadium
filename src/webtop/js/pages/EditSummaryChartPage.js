@@ -516,6 +516,8 @@ class EditSummaryChartPage extends Component {
             report.id = reportId;
             summaryApi.editPartSummary({report,reportId}).then(({response, body}) => {
                 message.success(lang.editSuccessfully);
+                const url = `/shops/${shopId}/summary/${reportId}`;
+                this.context.router.push(url);
             }).catch(err => {
                 this.props.setError(err);
             });

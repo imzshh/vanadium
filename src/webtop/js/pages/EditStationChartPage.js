@@ -415,6 +415,8 @@ class EditStationChartPage extends Component {
                 options.id = stationReportId;
                 editReports({report:options,reportId: stationReportId}).then(({request,body}) => {
                     message.success(lang.editSuccessfully);
+                    const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${stationReportId}`;
+                    this.context.router.push(url);
                 }).catch(err => {
                     this.props.setError(err);
                 });
