@@ -9,14 +9,11 @@ const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
 import * as pointApi from '../apis/pointChartApi';
-
-import PointDetailsChart from '../components/PointDetailsChart';
 import SamplesSettingModal from '../components/SamplesSettingModal';
-import CanvasGlineChart from '../components/CanvasGlineChart';
-import PointNoteBox from '../components/PointNoteBox';
 import StatisticParamsModal from '../components/StatisticParamsModal';
 import TurnPageSetModal from '../components/TurnPageSetModal';
 import RefreshSetModal from '../components/RefreshSetModal';
+import PointChartContentBox from '../components/PointChartContentBox';
 
 class ViewPointChartPage extends Component {
 
@@ -52,92 +49,7 @@ class ViewPointChartPage extends Component {
         const {lang} = this.props;
         const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,statisticParams,
             statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
-        let chartOptions = [],imgOptions = [],lineOptions = [],noteOptions = [];
         let url = this.getUrl();
-        if(components){
-            let referStyle = null;
-            components.forEach(component => {
-                if(component.componentType == 'PartPicture'){
-                    referStyle = {
-                        left: component.left,
-                        top: component.top
-                    };
-                }
-            });
-            components.forEach(component => {
-                if(component.componentType == 'PointStatusInfo'){
-                    let styleObj = {
-                        position: 'absolute',
-                        left: component.left,
-                        top: component.top,
-                        width: component.width,
-                        height: component.height,
-                        border: '1px solid #cccccc'
-                    };
-                    let position = [0,0];
-                    if(referStyle){
-                        if(component.top > referStyle.top){
-                            if(component.left > referStyle.left){
-                                position = [-230,-200];
-                            }else{
-                                position = [200,-200];
-                            }
-                        }else{
-                            if(component.left > referStyle.left){
-                                position = [-230,200];
-                            }else{
-                                position = [200,200];
-                            }
-                        }
-                    }
-                    const pointId = component.componentConfig.pointId;
-                    let statistic = component.componentConfig.statisticsParams;
-                    if(statisticParams && statisticParams.length){
-                        statistic = statisticParams;
-                    }
-                    const chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
-                                                         url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}/>;
-                    chartOptions.push(chartHtml);
-                }else if(component.componentType == 'PartPicture'){
-                    const imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
-                    const imgStyle = {
-                        position: 'absolute',
-                        left: component.left,
-                        top: component.top,
-                        width: component.width,
-                        height: component.height
-                    };
-                    const imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
-                    imgOptions.push(imgHtml);
-                }else if(component.componentType == 'Line'){
-                    const lineStyle = {
-                        position: 'absolute',
-                        left: component.left,
-                        top: component.top,
-                        width: component.width,
-                        height: component.height
-                    };
-                    const lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}/>;
-                    lineOptions.push(lineHtml);
-                }else if(component.componentType == 'Note'){
-                    const config = component.componentConfig;
-                    const noteStyle = {
-                        position: 'absolute',
-                        left: component.left,
-                        top: component.top,
-                        width: component.width,
-                        height: component.height,
-                        fontSize: config.fontSize || 'inherit',
-                        fontStyle: config.fontStyle || 0,
-                        border: '1px solid #cccccc',
-                        color: `rgba(${config.r},${config.g},${config.b},${config.a})`
-                    };
-                    const text = config.text;
-                    const noteHtml = <PointNoteBox key={component.id} style={noteStyle} text={text} fontName={config.fontName}/>;
-                    noteOptions.push(noteHtml);
-                }
-            });
-        }
         const radioOrCheckboxStyle = {
             display:'inline-block',
             marginLeft:'8px'
@@ -170,10 +82,8 @@ class ViewPointChartPage extends Component {
                     </div>
                 </div>
                 <div className="v-pointchart-content-chart">
-                    {chartOptions}
-                    {imgOptions}
-                    {lineOptions}
-                    {noteOptions}
+                    <PointChartContentBox components={components} url={url} statisticParams={statisticParams} chartType={chartType} settings={settings}
+                                          metricSet={metricSet} isShowNullValue={isShowNullValue}/>
                 </div>
             </div>
         )
