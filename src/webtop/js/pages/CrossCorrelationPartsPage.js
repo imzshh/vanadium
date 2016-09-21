@@ -157,6 +157,17 @@ class CrossCorrelationPartsPage extends Component {
         }
     }
 
+    componentWillUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextState.secondPartId != this.state.secondPartId;
+        if(isUpdate){
+            this.setState({
+                cycleMappings: [],
+                dimensionMappings: []
+            });
+        }
+    }
+
     handleSamplesChange(cycleMappings){
         this.setState({
             cycleMappings: cycleMappings
