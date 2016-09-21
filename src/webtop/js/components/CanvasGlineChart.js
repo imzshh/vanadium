@@ -18,7 +18,6 @@ class CanvasGlineChart extends Component {
         };
         const lineStyle = {
             position: 'relative',
-            cursor: 'hand',
             stroke:`rgb(${data.r},${data.g},${data.b})`,
             strokeWidth: data.width || 2
         };
