@@ -53,6 +53,7 @@ import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import PartIndexPage from './pages/PartIndexPage';
 import PartPage from './pages/PartPage';
+import PointChartReportPage from './pages/PointChartReportPage';
 import PointChartPage from './pages/PointChartPage';
 import PointsDetailsPage from './pages/PointsDetailsPage';
 import PointsIndexPage from './pages/PointsIndexPage';
@@ -168,6 +169,7 @@ class Root extends Component {
                         <Route path="/cpPpReport" component={CpPpReportPage}/>
                         <Route path="/histogramReport" component={HistogramReportPage}/>
                         <Route path="/paretoReport" component={ParetoReportPage}/>
+                        <Route path="pointChartReport/:reportId" component={PointChartReportPage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                     </Router>

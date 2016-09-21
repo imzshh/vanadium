@@ -64,6 +64,7 @@ class ViewPointChartPage extends Component {
                         <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
                         <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
                         <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
+                        <Button onClick={this.handleExportPointChart.bind(this)}>{lang.export}</Button>
                         <RadioGroup value={chartType} style={radioOrCheckboxStyle}
                                     onChange={this.handleChartSwitchClick.bind(this)}>
                             <RadioButton key="line" value='line'>{lang.line}</RadioButton>
@@ -109,6 +110,7 @@ class ViewPointChartPage extends Component {
                 autoTurnPage: pageParams.autoTurnPage || false,
                 turnPageTimeInterval: pageParams.turnPageTimeInterval || 15,
                 isShowNullValue: isShowNullValue,
+                statisticParams: pageParams.statisticParams || [],
                 autoRefresh: pageParams.autoRefresh || false,
                 refreshTimeInterval: pageParams.refreshTimeInterval || 15
             });
@@ -174,6 +176,14 @@ class ViewPointChartPage extends Component {
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
         }
         return url;
+    }
+
+    handleExportPointChart(){
+        const {reportId} = this.props.params;
+        if(reportId){
+            let url = `/exportReports/pointChartReport/${reportId}`;
+            this.context.router.push(url);
+        }
     }
 
     handlePageUp(){
@@ -302,6 +312,16 @@ class ViewPointChartPage extends Component {
     }
 
     handleGetTableSelectedValue(keys){
+        let pageParams = webtop.getLocalStorageItem('pointChartPage');
+        if(pageParams){
+            pageParams = webtop.jsonParse(pageParams);
+            pageParams.statisticParams = keys;
+        }else{
+            pageParams = {
+                statisticParams: keys
+            };
+        }
+        webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
         this.setState({
             statisticParams: keys
         });
@@ -345,7 +365,16 @@ class ViewPointChartPage extends Component {
     }
 
     handleChartSwitchClick(e){
-        webtop.setLocalStorageItem('pointChartPage',JSON.stringify({chartType: e.target.value}));
+        let pageParams = webtop.getLocalStorageItem('pointChartPage');
+        if(pageParams){
+            pageParams = webtop.jsonParse(pageParams);
+            pageParams.chartType = e.target.value;
+        }else{
+            pageParams = {
+                chartType: e.target.value
+            };
+        }
+        webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
         this.setState({
             chartType: e.target.value
         });
