@@ -7,7 +7,7 @@ import * as webtop from '../utilities/webtopUtility';
 import {Menu,Button,Radio,Checkbox,Input,message} from 'antd';
 import * as pointApi from '../apis/pointChartApi';
 import PointChartContentBox from '../components/PointChartContentBox';
-
+window.dataLoadOverFlag = false;
 class PointChartReportPage extends Component {
 
     constructor(props){
@@ -132,6 +132,8 @@ class PointChartReportPage extends Component {
         pointApi.getMetricSet(options).then(({request,body}) => {
             this.setState({
                 metricSet: body.metricSet
+            }, function () {
+                window.dataLoadOverFlag = true;
             });
         }).catch(err => {
             this.props.setError(err);

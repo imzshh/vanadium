@@ -181,8 +181,23 @@ class ViewPointChartPage extends Component {
     handleExportPointChart(){
         const {reportId} = this.props.params;
         if(reportId){
-            let url = `/exportReports/pointChartReport/${reportId}`;
-            this.context.router.push(url);
+            const http = location.protocol;
+            const host = location.host;
+            let url = `/app/#/exportReports/pointChartReport/${reportId}`;
+            if(host){
+                url = `${host}` + url;
+                if(http){
+                    url = `${http}//` + url;
+                }
+            }
+            let path = `/export/pdf?url=${encodeURIComponent(url)}`;
+            if(host){
+                path = `${host}` + path;
+                if(http){
+                    path = `${http}//` + path;
+                }
+            }
+            location.href = path;
         }
     }
 

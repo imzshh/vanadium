@@ -2,6 +2,18 @@
 import * as httpUtility from './httpUtility';
 import * as webtopUtility from './webtopUtility';
 
+function getParams() {
+    const url = location.href;
+    const theRequest = {};
+    if (url.indexOf("?") != -1) {
+        const str = url.split('?');
+        const strs = str[1].split("&");
+        for(let i = 0; i < strs.length; i ++) {
+            theRequest[strs[i].split("=")[0]] = (strs[i].split("=")[1]);
+        }
+    }
+    return theRequest;
+}
 
 function doApiRequest(method, path, data) {
     var requestOptions = {
@@ -10,6 +22,14 @@ function doApiRequest(method, path, data) {
     };
 
     return new Promise(function (resolve, reject) {
+        if (!requestOptions.headers) {
+            requestOptions.headers = {};
+        }
+        const params = getParams();
+        if(params['v_access_token']){
+            requestOptions.headers['x-access-token'] = params['v_access_token'];
+        }
+
         httpUtility[method](requestOptions)
             .then(function (response) {
                 var responseBody = response.body;
