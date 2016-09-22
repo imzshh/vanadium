@@ -373,6 +373,7 @@ export default {
     recovery:'恢复',
     refresh: '刷新',
     refreshSet: '刷新设置',
+    refreshTimeInterval: '刷新间隔',
     region:'区域',
     regionManagement:'区域管理',
     regionName:'区域名',
