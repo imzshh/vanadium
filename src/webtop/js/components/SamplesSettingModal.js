@@ -53,20 +53,22 @@ class SamplesSettingModal extends Component {
     }
 
     handleOk(){
-        this.props.form.validateFields((errors, values) => {
+        const {form,onShowModal,onQuery} = this.props;
+        form.validateFields((errors, values) => {
             this.getSampleContent(values);
-            if(this.props.onQuery){
-                this.props.onQuery(values);
+            if(onQuery){
+                onQuery(values);
             }
-            if(this.props.onDisplay){
-                this.props.onDisplay(false);
+            if(onShowModal){
+                onShowModal(false);
             }
         });
     }
 
     handleCancel(){
-        if(this.props.onDisplay){
-            this.props.onDisplay(false);
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
         }
     }
 

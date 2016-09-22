@@ -74,7 +74,7 @@ class ActivityManagementPage extends Component {
                            onCancel={this.handleCancelActivityFormModal.bind(this)}>
                         <div className='v-form-container-sm'>
                             <ActivityManagementForm activity={activity} formType={formType} partId={this.props.params.partId}
-                                                    onDisplay={this.handleCancelModal.bind(this)}
+                                                    onShowModal={this.handleCancelModal.bind(this)}
                                                     onListActivity={this.handleListActivities.bind(this)}/>
                         </div>
                     </Modal>

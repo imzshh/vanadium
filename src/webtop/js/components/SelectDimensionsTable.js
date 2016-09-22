@@ -59,9 +59,9 @@ class SelectDimensionsTable extends Component {
             <div style={{margin:'-10px'}}>
                 <VTable rowSelection={pointRowSelection} columns={pointColumns} selectedKeys={selectedRowKeys}
                          dataSource={pointDataSource}></VTable>
-                <SelectPointsForm pointsVisible={firstVisible} lang={lang} onDisplay={this.handleShowOrHideFirstModal.bind(this)} partId={firstPartId}
+                <SelectPointsForm pointsVisible={firstVisible} lang={lang} onShowModal={this.handleShowOrHideFirstModal.bind(this)} partId={firstPartId}
                                   onSelectRow={this.handleSelectedFirstDimensions.bind(this)}></SelectPointsForm>
-                <SelectPointsForm pointsVisible={secondVisible} lang={lang} onDisplay={this.handleShowOrHideSecondModal.bind(this)} partId={secondPartId} 
+                <SelectPointsForm pointsVisible={secondVisible} lang={lang} onShowModal={this.handleShowOrHideSecondModal.bind(this)} partId={secondPartId}
                                   onSelectRow={this.handleSelectedSecondDimensions.bind(this)}></SelectPointsForm>
             </div>
         )

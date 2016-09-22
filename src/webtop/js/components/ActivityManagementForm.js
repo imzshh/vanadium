@@ -110,9 +110,11 @@ class ActivityManagementForm extends Component {
 
     handleAddActivity(options){
         addActivity(options).then(({response,body}) => {
-            let {lang} = this.props;
+            let {lang,onShowModal} = this.props;
             message.success(lang.addSuccessfully);
-            this.props.onDisplay(false);
+            if(onShowModal){
+                onShowModal(false);
+            }
         }).then(() => {
             this.props.onListActivity(options.modelId);
         }).catch(err => {
@@ -122,9 +124,11 @@ class ActivityManagementForm extends Component {
 
     handleEditActivity(options){
         editActivity(options).then(({response,body}) => {
-            let {lang} = this.props;
+            let {lang,onShowModal} = this.props;
             message.success(lang.editSuccessfully);
-            this.props.onDisplay(false);
+            if(onShowModal){
+                onShowModal(false);
+            }
         }).then(() => {
             this.props.onListActivity(options.modelId);
         }).catch(err => {

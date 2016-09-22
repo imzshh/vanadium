@@ -93,7 +93,10 @@ class DeletedMonitoringTable extends Component {
     }
 
     handleDeletedMonitoringCancel(){
-        this.props.onDisplay(false);
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
+        }
     }
 }
 

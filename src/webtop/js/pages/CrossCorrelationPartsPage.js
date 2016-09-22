@@ -92,11 +92,11 @@ class CrossCorrelationPartsPage extends Component {
                 <div className='v-left-form '>
                     <Card title={lang.sampleSettingOfThisPart} extra={<span onClick={this.showSampleSettingOfThisPartModalClick.bind(this)}>{lang.changeSamplesSetting}</span>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={thisSampleData} visible={thisSampleModalVisible}
-                                             onQuery={this.getSamplesSettingOfThisPartData.bind(this)} onDisplay={this.hideSampleSettingOfThisPartModalClick.bind(this)}></SamplesSettingModal>
+                                             onQuery={this.getSamplesSettingOfThisPartData.bind(this)} onShowModal={this.hideSampleSettingOfThisPartModalClick.bind(this)}></SamplesSettingModal>
                     </Card>
                     <Card title={lang.sampleCompare} extra={<span onClick={this.showSamplesSettingCompareModalClick.bind(this)}>{lang.changeSamplesSetting}</span>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={compareSampleData} visible={compareSampleModalVisible}
-                                             onQuery={this.getSamplesSettingCompareData.bind(this)} onDisplay={this.hideSamplesSettingCompareModalClick.bind(this)}></SamplesSettingModal>
+                                             onQuery={this.getSamplesSettingCompareData.bind(this)} onShowModal={this.hideSamplesSettingCompareModalClick.bind(this)}></SamplesSettingModal>
                         <div className='v-part-select-form'>
                             <PartsSwitch shopId={shopId} width partId={secondPartId} showItem='part' isInit={false}
                                          onPartIdChange={this.handleGetPartId.bind(this)}></PartsSwitch>
