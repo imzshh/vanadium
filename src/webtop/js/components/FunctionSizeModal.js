@@ -259,7 +259,6 @@ class FunctionSizeForm extends Component {
                 value:obj.TrendUpper
             }]
         };
-        console.log(333,dimension);
         if(data&&data.key){
             dimension.id = data.key;
             editMonitoring({dimension,dimensionId: data.key}).then(({response,body}) => {
