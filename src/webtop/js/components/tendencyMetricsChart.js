@@ -24,9 +24,6 @@ class TendencyMetricChart extends Component {
     }
 
     componentDidMount(){
-        if(this.refs.container){
-            this.myChart = echarts.init(this.refs.container);
-        }
         webtop.addEventHandler('resize', () => {
             const myChart = this.myChart;
             if(myChart){
@@ -49,12 +46,9 @@ class TendencyMetricChart extends Component {
 
     componentDidUpdate() {
         const {metricSet, chartType, valueType, isShowNullValue, lang,animation} = this.props;
-        if(!this.myChart){
-            this.myChart = echarts.init(this.refs.container);
-        }
-        const myChart = this.myChart;
+        const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
-        let title = '';
+        let title = lang.deviation,maxValue = null,minValue = null;
         if(metricSet){
             const {metrics,dimensions,cycles} = metricSet;
             if(metrics && dimensions){
@@ -65,6 +59,12 @@ class TendencyMetricChart extends Component {
                         tolerances.forEach(item => {
                             tolerance[item.code] = item.value;
                         });
+                        maxValue = tolerance.RejectUpper;
+                        minValue = tolerance.RejectLower;
+                        if(valueType == 'measured'){
+                            maxValue = tolerance.RejectUpper + tolerance.Nominal;
+                            minValue = tolerance.RejectLower + tolerance.Nominal;
+                        }
                     }
                     cycles.forEach(cycle => {
                         let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
@@ -167,10 +167,16 @@ class TendencyMetricChart extends Component {
                                 barColor = webtop.getGrayColor();
                             }
                             if(metric.cycleId == cycle.id && dimension.id == metric.dimensionId){
-                                if (valueType == 'measured' && ((metric && metric.value) || isShowNullValue)) {
+                                if (valueType == 'measured' && ((metric && metric.actual) || isShowNullValue)) {
                                     let value = '';
                                     if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
-                                        value = metric.value;
+                                        value = metric.actual;
+                                        if(maxValue){
+                                            maxValue = maxValue > value ? maxValue : value;
+                                        }
+                                        if(minValue){
+                                            minValue = minValue < value ? minValue : value;
+                                        }
                                     }
                                     yAxis.push({
                                         value: value, itemStyle: {
@@ -180,30 +186,23 @@ class TendencyMetricChart extends Component {
                                         },
                                         metric: metric,
                                     });
-                                    utAxis.push({
-                                        value: tolerance.TrendUpper + metric.Nominal,
-                                        itemStyle: {normal: {color: webtop.getGreenColor()}},
-                                    });
-                                    ltAxis.push({
-                                        value: tolerance.TrendLower + metric.Nominal,
-                                        itemStyle: {normal: {color: webtop.getGreenColor()}},
-                                    });
-                                    usAxis.push({
-                                        value: tolerance.SpecUpper + metric.Nominal,
-                                        itemStyle: {normal: {color: webtop.getYellowColor()}}
-                                    });
-                                    lsAxis.push({
-                                        value: tolerance.SpecLower + metric.Nominal,
-                                        itemStyle: {normal: {color: webtop.getYellowColor()}}
-                                    });
-                                    urAxis.push({value: tolerance.RejectUpper + metric.Nominal, itemStyle: {normal: {color: webtop.getRedColor()}}});
-                                    lrAxis.push({value: tolerance.RejectLower + metric.Nominal, itemStyle: {normal: {color: webtop.getRedColor()}}});
-                                    title = lang.measured;
+                                    utAxis.push({value: tolerance.TrendUpper + tolerance.Nominal,itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                                    ltAxis.push({value: tolerance.TrendLower + tolerance.Nominal,itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                                    usAxis.push({value: tolerance.SpecUpper + tolerance.Nominal,itemStyle: {normal: {color: webtop.getYellowColor()}}});
+                                    lsAxis.push({value: tolerance.SpecLower + tolerance.Nominal,itemStyle: {normal: {color: webtop.getYellowColor()}}});
+                                    urAxis.push({value: tolerance.RejectUpper + tolerance.Nominal, itemStyle: {normal: {color: webtop.getRedColor()}}});
+                                    lrAxis.push({value: tolerance.RejectLower + tolerance.Nominal, itemStyle: {normal: {color: webtop.getRedColor()}}});
                                 }
                                 else if (valueType == 'deviation' && ((metric && metric.deviation) || isShowNullValue)) {
                                     let deviation = '';
                                     if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
                                         deviation = metric.deviation;
+                                    }
+                                    if(maxValue){
+                                        maxValue = maxValue > deviation ? maxValue : deviation;
+                                    }
+                                    if(minValue){
+                                        minValue = minValue < deviation ? minValue : deviation;
                                     }
                                     yAxis.push({
                                         value: deviation,
@@ -220,9 +219,6 @@ class TendencyMetricChart extends Component {
                                     lsAxis.push({value: tolerance.SpecLower, itemStyle: {normal: {color: webtop.getYellowColor()}}});
                                     urAxis.push({value: tolerance.RejectUpper, itemStyle: {normal: {color: webtop.getRedColor()}}});
                                     lrAxis.push({value: tolerance.RejectLower, itemStyle: {normal: {color: webtop.getRedColor()}}});
-                                    title = lang.deviation;
-                                } else {
-                                    //yAxis.push({});
                                 }
                             }
                         });
@@ -230,7 +226,6 @@ class TendencyMetricChart extends Component {
                 });
             }
         }
-
         const option = {
             animation: animation,
             tooltip: {
@@ -249,11 +244,13 @@ class TendencyMetricChart extends Component {
                 data: xAxis
             },
             yAxis: {
-                type: 'value'
+                type: 'value',
+                min: minValue ? Math.floor(minValue) : minValue,
+                max: maxValue ? Math.ceil(maxValue) : maxValue
             },
             series: [
                 {
-                    name: title,
+                    name: valueType == 'deviation' ? lang.deviation : lang.measured,
                     type: chartType,
                     data: yAxis,
                     symbol: 'circle',
