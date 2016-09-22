@@ -75,7 +75,7 @@ class ParetoChart extends Component {
                         } else {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
                         }
-                    } else if (chartType == "Range" || chartType == "Sigma" || chartType == "SixSigma") {
+                    } else if (chartType == "Range" || chartType == "Sigma" || chartType == "SixSigma" || chartType == "SPEC") {
                         yMinValue = 0;
                         // 极差值、标准差的值越小越好
                         if (value <= baseLineValue) {

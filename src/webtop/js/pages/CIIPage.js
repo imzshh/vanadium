@@ -96,12 +96,12 @@ class CIIPage extends Component {
                 <Card title={lang.timeScope}>
                     <Form horizontal>
                         <FormItem label={lang.startTime} {...formItemLayout}>
-                            <DatePicker showTime format='yyyy-MM-dd HH:mm:ss'
+                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
                                         onChange={this.handleTimeFromChanged.bind(this)}
                                         value={this.state.measuredAtFrom}/>
                         </FormItem>
                         <FormItem label={lang.endTime} {...formItemLayout}>
-                            <DatePicker showTime format='yyyy-MM-dd HH:mm:ss'
+                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
                                         onChange={this.handleTimeToChanged.bind(this)}
                                         value={this.state.measuredAtTo}/>
                         </FormItem>
