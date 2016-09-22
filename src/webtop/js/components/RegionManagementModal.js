@@ -19,17 +19,19 @@ class RegionManagementModal extends Component {
         super(props);
         this.state = {
             regionManagementVisible:false,
-            regionsCurrent:'',
+            regionsCurrent:null,
             pointsVisible: false,
-            monitoringCurrent:'',
-            points: ''
+            regionList: [],
+            pointList: [],
+            regionName: null,
+            monitoringCurrent:null,
+            points: null
         }
     }
 
     render(){
-        let {lang,dimensions,regions,partId} = this.props;
-        let {points,regionsCurrent,pointsVisible} = this.state;
-        let {regionList,pointList,regionName} = this.handlerGetRegionsAndPoints(regionsCurrent);
+        let {lang,partId,regionVisible} = this.props;
+        let {points,regionsCurrent,monitoringCurrent,pointsVisible,regionList,pointList,regionName} = this.state;
         if(points){
             pointList = points;
         }
@@ -42,7 +44,7 @@ class RegionManagementModal extends Component {
         });
 
         return(
-            <Modal title={lang.regionManagement} visible={this.props.regionVisible} width='600px'
+            <Modal title={lang.regionManagement} visible={regionVisible} width='600px'
                    footer={[]} onCancel={this.handlerRegionManagementCancel.bind(this)}>
                 <Form form={this.props.form} horizontal>
                     <div className="v-toolbar v-btn-list-padding ">
@@ -53,7 +55,7 @@ class RegionManagementModal extends Component {
                         <Col span='7'>
                             <Collapse defaultActiveKey={['1']}  >
                                 <Panel header={lang.region} key="1">
-                                    <Menu selectedKeys={[this.state.regionsCurrent]} style={{width:300}} onClick={this.handlerRegionsListSelect.bind(this)}>
+                                    <Menu selectedKeys={[regionsCurrent]} style={{width:300}} onClick={this.handlerRegionsListSelect.bind(this)}>
                                         {loopRegionsList(regionList)}
                                     </Menu>
                                 </Panel>
@@ -65,7 +67,7 @@ class RegionManagementModal extends Component {
                                     {lang.regionName}
                                 </Col>
                                 <Col span='20'>
-                                    <Input type='text' {...getFieldProps('regionName',{initialValue:regionName})}/>
+                                    <Input type='text' value={regionName} onChange={this.handleRegionNameChange.bind(this)}/>
                                 </Col>
                             </Row>
                             <Row type='flex' justify='start' style={{marginTop:'5px'}}>
@@ -76,7 +78,7 @@ class RegionManagementModal extends Component {
                                     <Collapse defaultActiveKey={['1']}>
                                         <Panel header={lang.monitoringName} key="1">
                                             <div className='v-region-mgr-menu'>
-                                                <Menu selectedKeys={[this.state.monitoringCurrent]} onClick={this.handlerMonitoringSelect.bind(this)}>
+                                                <Menu selectedKeys={[monitoringCurrent]} onClick={this.handlerMonitoringSelect.bind(this)}>
                                                     {loopPoints(pointList)}
                                                 </Menu>
                                             </div>
@@ -87,7 +89,7 @@ class RegionManagementModal extends Component {
                                 <Col span='5' offset="1">
                                     <Row>
                                         <Button style={{width:'100%'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
-                                        <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onDisplay={this.handleDisplayModal.bind(this)}
+                                        <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onShowModal={this.handleDisplayModal.bind(this)}
                                                               partId={partId} onSelect={this.handleSelectedPoints.bind(this)}/>
                                     </Row>
                                     <Row style={{marginTop:'5px'}}>
@@ -102,9 +104,22 @@ class RegionManagementModal extends Component {
         )
     }
 
+    componentDidMount(){
+        const {regionsCurrent} = this.state;
+        this.handlerGetRegionsAndPoints(regionsCurrent,this.props);
+    }
+
+    componentWillUpdate(nextProps,nextState){
+        const isUpadte = nextState.regionsCurrent != this.state.regionsCurrent ||
+            nextProps.dimensions != this.props.dimensions ||
+            nextProps.regions != this.props.regions;
+        if(isUpadte){
+            this.handlerGetRegionsAndPoints(nextState.regionsCurrent,nextProps);
+        }
+    }
+
     handleSelectedPoints(selectedPoints){
-        let {regionsCurrent,points} = this.state;
-        let {pointList} = this.handlerGetRegionsAndPoints(regionsCurrent);
+        let {points,pointList} = this.state;
         if(points){
             pointList = points;
         }
@@ -117,6 +132,12 @@ class RegionManagementModal extends Component {
         });
         this.setState({
             points: list
+        });
+    }
+
+    handleRegionNameChange(e){
+        this.setState({
+            regionName: e.target.value
         });
     }
 
@@ -140,8 +161,8 @@ class RegionManagementModal extends Component {
         });
     }
 
-    handlerGetRegionsAndPoints(regionId){
-        let {dimensions,regions} = this.props;
+    handlerGetRegionsAndPoints(regionId,nowProps){
+        let {dimensions,regions} = nowProps;
         let regionList = [];
         let pointList = [];
         let regionName = '';
@@ -169,18 +190,16 @@ class RegionManagementModal extends Component {
                 }
             });
         }
-        return {
+        this.setState({
             regionList: regionList,
             pointList: pointList,
             regionName: regionName
-        };
+        });
     }
 
     handlerSubmit(){
         let {partId,lang} = this.props;
-        let {regionsCurrent,points} = this.state;
-        let {pointList} = this.handlerGetRegionsAndPoints(regionsCurrent);
-        let regionName = this.props.form.getFieldValue('regionName');
+        let {regionsCurrent,points,pointList,regionName} = this.state;
         if(points){
             pointList = points;
         }
@@ -190,39 +209,28 @@ class RegionManagementModal extends Component {
                 dimensionIds.push(point.key);
             });
         }
-        let options = {};
+        let region = {
+            modelId: partId,
+            code: regionName,
+            name: regionName,
+            description: '',
+            subRegions: [],
+            dimensionIds: dimensionIds
+        };
         if(!regionsCurrent){
-            options = {
-                region:{
-                    modelId: partId,
-                    code: regionName,
-                    name: regionName,
-                    description: '',
-                    subRegions: [],
-                    dimensionIds: dimensionIds
-                }
-            };
-            addRegion(options).then(({response, body}) => {
+            addRegion({region: region}).then(({response, body}) => {
                 message.success(lang.addSuccessfully);
-            }).then(() => {
-                this.props.getModelDetailRequest({modelId:partId});
+                this.setState({
+                    regionsCurrent: body.region.id + ''
+                },()=>{
+                    this.props.getModelDetailRequest({modelId:partId});
+                });
             }).catch(err => {
                 this.props.setError(err);
             });
         }else{
-            options = {
-                regionId: regionsCurrent,
-                region:{
-                    id: regionsCurrent,
-                    modelId: partId,
-                    code: regionName,
-                    name: regionName,
-                    description: '',
-                    subRegions: [],
-                    dimensionIds: dimensionIds
-                }
-            };
-            editRegion(options).then(({response, body}) => {
+            region.id = regionsCurrent;
+            editRegion({region: region,regionId: regionsCurrent}).then(({response, body}) => {
                 message.success(lang.editSuccessfully);
             }).then(() => {
                 this.props.getModelDetailRequest({modelId:partId});
@@ -233,8 +241,7 @@ class RegionManagementModal extends Component {
     }
 
     handlerRemovePoint(){
-        let {monitoringCurrent,regionsCurrent,points} = this.state;
-        let {pointList} = this.handlerGetRegionsAndPoints(regionsCurrent);
+        let {monitoringCurrent,points,pointList} = this.state;
         if(points){
             pointList = points;
         }
@@ -269,9 +276,13 @@ class RegionManagementModal extends Component {
                 onOk: () => {
                     deleteRegion(regionId).then(({response, body}) => {
                         message.success(lang.deletedSuccessfully);
-                    }).then(() => {
-                        let {partId} = this.props;
-                        this.props.getModelDetailRequest({modelId:partId});
+                        this.setState({
+                            regionsCurrent:null,
+                            monitoringCurrent:null,
+                        },() => {
+                            let {partId} = this.props;
+                            this.props.getModelDetailRequest({modelId:partId});
+                        });
                     }).catch(err => {
                         this.props.setError(err);
                     });
@@ -284,7 +295,10 @@ class RegionManagementModal extends Component {
     }
 
     handlerRegionManagementCancel(){
-        this.props.onDisplay(false);
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
+        }
     }
 
     handlerRegionsListSelect(e){

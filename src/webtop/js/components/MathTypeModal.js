@@ -113,10 +113,17 @@ class MathTypeModal extends Component {
                         <div className="v-form-group-title">{lang.argumentsBinding}</div>
                     </div>
                     <Table columns={columns} size="middle" onRowClick={this.handleGetRowData.bind(this)} bordered={true} dataSource={data} pagination={false} scroll={{ y: 200 }}/>
-                    <SelectPointsForm partId={this.props.partId} pointsVisible={pointsVisible} onDisplay={this.handleDisplayPointsModal.bind(this)} onSelect={this.handleGetPoint.bind(this)}/>
+                    <SelectPointsForm partId={this.props.partId} pointsVisible={pointsVisible} onShowModal={this.handleDisplayPointsModal.bind(this)} onSelect={this.handleGetPoint.bind(this)}/>
                 </div>
             </Modal>
         )
+    }
+
+    componentWillMount(){
+        const {formula} = this.props;
+        this.setState({
+            formulaData: formula
+        });
     }
 
     componentWillReceiveProps(nextProps) {
@@ -130,11 +137,6 @@ class MathTypeModal extends Component {
                     this.props.getModelDetailRequest({modelId});
                 }
             }
-        }
-        if (this.props.formula != nextProps.formula) {
-            this.setState({
-                formulaData: null
-            });
         }
     }
 
@@ -184,14 +186,9 @@ class MathTypeModal extends Component {
     }
 
     handleClickArgs(text,value,e){
-        let {formula} = this.props;
         let {formulaData} = this.state;
         let array = [];
         let equation = '';
-        if(formula){
-            array = [].concat(formula.parameters);
-            equation = formula.equation;
-        }
         if(formulaData){
             array = [].concat(formulaData.parameters);
             equation = formulaData.equation;
@@ -240,14 +237,9 @@ class MathTypeModal extends Component {
         if(!points){
             return;
         }
-        let {formula} = this.props;
         let {formulaData} = this.state;
         let equation = '';
         let array = [];
-        if(formula){
-            array = [].concat(formula.parameters);
-            equation = formula.equation;
-        }
         if(formulaData){
             equation = formulaData.equation;
             array = [].concat(formulaData.parameters);
@@ -268,17 +260,12 @@ class MathTypeModal extends Component {
     }
 
     handleClickOperations(text, e){
-        let {formula} = this.props;
         let {formulaData} = this.state;
         let equation = '';
         let parameters = [];
-        if(formula){
-            equation = formula.equation;
-            parameters = formula.parameters;
-        }
         if(formulaData){
             equation = formulaData.equation;
-            parameters = formula.parameters;
+            parameters = formulaData.parameters;
         }
         this.setState({
             formulaData: {
@@ -289,12 +276,11 @@ class MathTypeModal extends Component {
     }
 
     handleInputChange(e){
-        let {formula} = this.props;
         let {formulaData} = this.state;
-        if(!formula){
+        if(!formulaData){
             return;
         }
-        let array = [].concat(formula.parameters);
+        let array = [];
         if(formulaData){
             array = [].concat(formulaData.parameters);
         }
@@ -313,14 +299,11 @@ class MathTypeModal extends Component {
     }
 
     handleOk(){
-        let {lang,formula} = this.props;
+        let {lang,onShowModal,onChangeFormula} = this.props;
         let {formulaData} = this.state;
-        if(formulaData){
-            formula = formulaData;
-        }
         let isBindPoint = true;
-        if(formula){
-            let parameters = formula.parameters;
+        if(formulaData){
+            let parameters = formulaData.parameters;
             if(parameters){
                 parameters.forEach(item => {
                     if(!item.pointId){
@@ -333,13 +316,20 @@ class MathTypeModal extends Component {
         }
 
         if(isBindPoint){
-            this.props.onChangeFormula(formula);
-            this.props.onDisplay(false);
+            if(onChangeFormula){
+                onChangeFormula(formulaData);
+            }
+            if(onShowModal){
+                onShowModal(false);
+            }
         }
     }
 
     handleCancel(){
-        this.props.onDisplay(false);
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
+        }
     }
 }
 

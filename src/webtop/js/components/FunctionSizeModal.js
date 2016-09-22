@@ -18,19 +18,15 @@ class FunctionSizeForm extends Component {
         super(props);
         this.state = {
             mathTypeVisible: false,
-            formulaValue: null,
+            formula: null,
             argumentsList: []
         };
     }
 
     render(){
         let {lang,data,partId} = this.props;
-        let {mathTypeVisible,formulaValue} = this.state;
+        let {mathTypeVisible,formula} = this.state;
         const { getFieldProps } = this.props.form;
-        let formula = data.formula;
-        if(formulaValue){
-            formula = formulaValue;
-        }
         let equation = this.getEquation(formula);
 
         const formItemLayout = {
@@ -57,7 +53,8 @@ class FunctionSizeForm extends Component {
                         </Col>
                         <Col span='2' offset='1'>
                             <Button type="primary" style={{height:'2em'}} onClick={this.handleEditFormulas.bind(this)}>{lang.edit}</Button>
-                            <MathTypeModal mathTypeVisible={mathTypeVisible} partId={partId} formula={formula} onArgumentsList={this.getArgumentsList.bind(this)} onDisplay={this.handleDisplayMathTypeModal.bind(this)} onChangeFormula={this.handleFormulaChange.bind(this)}/>
+                            <MathTypeModal mathTypeVisible={mathTypeVisible} partId={partId} formula={formula} onArgumentsList={this.getArgumentsList.bind(this)}
+                                           onShowModal={this.handleDisplayMathTypeModal.bind(this)} onChangeFormula={this.handleFormulaChange.bind(this)}/>
                         </Col>
                     </FormItem>
                 </div>
@@ -142,6 +139,15 @@ class FunctionSizeForm extends Component {
         )
     }
 
+    componentWillMount(){
+        const {data} = this.props;
+        if(data){
+            this.setState({
+                formula: data.formula
+            });
+        }
+    }
+
     getEquation(formula){
         let {model} = this.props;
         let dimensions = null;
@@ -183,114 +189,95 @@ class FunctionSizeForm extends Component {
     }
 
     handleSubmit(obj){
-        let {partId,lang,data} = this.props;
-        let {formulaValue} = this.state;
-        let formula = [];
-        if(data){
-            formula = data.formula;
-        }
-        if(formulaValue){
-            formula = formulaValue;
-        }
-        let options = {
-            feature:{
-                modelId: partId,
-                code:obj.name,
-                name:obj.name,
-                description:obj.description,
-                dimensions: [{
-                    code:obj.name,
-                    name:obj.name,
-                    description:obj.description,
-                    formula:formula,
-                    tolerances:[{
-                        dimensionId:0,
-                        code:'CpkLower',
-                        name:'CpkLower',
-                        value:obj.CpkLower
-                    },{
-                        dimensionId:0,
-                        code:'CpkUpper',
-                        name:'CpkUpper',
-                        value:obj.CpkUpper
-                    },{
-                        dimensionId:0,
-                        code:'CpLower',
-                        name:'CpLower',
-                        value:obj.CpLower
-                    },{
-                        dimensionId:0,
-                        code:'CpUpper',
-                        name:'CpUpper',
-                        value:obj.CpUpper
-                    },{
-                        dimensionId:0,
-                        code:'RejectLower',
-                        name:'RejectLower',
-                        value:obj.RejectLower
-                    },{
-                        dimensionId:0,
-                        code:'RejectUpper',
-                        name:'RejectUpper',
-                        value:obj.RejectUpper
-                    },{
-                        dimensionId:0,
-                        code:'SpecLower',
-                        name:'SpecLower',
-                        value:obj.SpecLower
-                    },{
-                        dimensionId:0,
-                        code:'SpecUpper',
-                        name:'SpecUpper',
-                        value:obj.SpecUpper
-                    },{
-                        dimensionId:0,
-                        code:'SixSigmaLower',
-                        name:'SixSigmaLower',
-                        value:obj.SixSigmaLower
-                    },{
-                        dimensionId:0,
-                        code:'SixSigmaUpper',
-                        name:'SixSigmaUpper',
-                        value:obj.SixSigmaUpper
-                    },{
-                        dimensionId:0,
-                        code:'TrendLower',
-                        name:'TrendLower',
-                        value:obj.TrendLower
-                    },{
-                        dimensionId:0,
-                        code:'TrendUpper',
-                        name:'TrendUpper',
-                        value:obj.TrendUpper
-                    }]
-                }]
-            }
+        let {partId,lang,data,onShowModal} = this.props;
+        let {formula} = this.state;
+        let dimension = {
+            modelId: partId,
+            code:obj.name,
+            name:obj.name,
+            description:obj.description,
+            formula:formula || [],
+            tolerances:[{
+                dimensionId:0,
+                code:'CpkLower',
+                name:'CpkLower',
+                value:obj.CpkLower
+            },{
+                dimensionId:0,
+                code:'CpkUpper',
+                name:'CpkUpper',
+                value:obj.CpkUpper
+            },{
+                dimensionId:0,
+                code:'CpLower',
+                name:'CpLower',
+                value:obj.CpLower
+            },{
+                dimensionId:0,
+                code:'CpUpper',
+                name:'CpUpper',
+                value:obj.CpUpper
+            },{
+                dimensionId:0,
+                code:'RejectLower',
+                name:'RejectLower',
+                value:obj.RejectLower
+            },{
+                dimensionId:0,
+                code:'RejectUpper',
+                name:'RejectUpper',
+                value:obj.RejectUpper
+            },{
+                dimensionId:0,
+                code:'SpecLower',
+                name:'SpecLower',
+                value:obj.SpecLower
+            },{
+                dimensionId:0,
+                code:'SpecUpper',
+                name:'SpecUpper',
+                value:obj.SpecUpper
+            },{
+                dimensionId:0,
+                code:'SixSigmaLower',
+                name:'SixSigmaLower',
+                value:obj.SixSigmaLower
+            },{
+                dimensionId:0,
+                code:'SixSigmaUpper',
+                name:'SixSigmaUpper',
+                value:obj.SixSigmaUpper
+            },{
+                dimensionId:0,
+                code:'TrendLower',
+                name:'TrendLower',
+                value:obj.TrendLower
+            },{
+                dimensionId:0,
+                code:'TrendUpper',
+                name:'TrendUpper',
+                value:obj.TrendUpper
+            }]
         };
+        console.log(333,dimension);
         if(data&&data.key){
-            options.featureId = data.key;
-            let feature = options.feature;
-            feature.id = data.key;
-            let dimensions = feature.dimensions;
-            dimensions[0].id = data.key;
-            editMonitoring(options).then(({response,body}) => {
+            dimension.id = data.key;
+            editMonitoring({dimension,dimensionId: data.key}).then(({response,body}) => {
                 message.success(lang.editSuccessfully);
-                this.setState({
-                    formulaValue: null
-                });
-                this.props.onDisplay(false);
+                if(onShowModal) {
+                    onShowModal(false);
+                }
             }).then(() => {
                 this.props.getModelDetailRequest({modelId:partId});
             }).catch(err =>{
                 this.props.setError(err);
             });
         }else{
-            addMonitoring(options).then(({response,body}) => {
+            addMonitoring({dimension}).then(({response,body}) => {
                 message.success(lang.addSuccessfully);
-                this.props.onDisplay(false);
-                this.setState({
-                    formulaValue: null
-                });
+                if(onShowModal){
+                    onShowModal(false);
+                }
             }).then(() => {
                 this.props.getModelDetailRequest({modelId:partId});
             }).catch(err =>{
@@ -307,12 +294,15 @@ class FunctionSizeForm extends Component {
     }
 
     handleCancel(){
-        this.props.onDisplay(false);
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
+        }
     }
 
     handleFormulaChange(formula){
         this.setState({
-            formulaValue: formula
+            formula: formula
         });
     }
 
@@ -333,7 +323,7 @@ class FunctionSizeModal extends Component {
     }
 
     render(){
-        let {lang,functionSizeVisible,feature,setError,getModelDetailRequest,partId} = this.props;
+        let {lang,functionSizeVisible,feature,setError,getModelDetailRequest,partId,onShowModal} = this.props;
         let {FunctionSizeForm} = this.state;
         let model = this.getModel(this.props);
         let title = lang.newFunctionSize;
@@ -343,7 +333,7 @@ class FunctionSizeModal extends Component {
         return (
             <Modal title={title} visible={functionSizeVisible} footer={[]} onCancel={this.handleFunctionSizCancel.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <FunctionSizeForm partId={partId} data={feature} model={model} lang={lang} onDisplay={this.props.onDisplay} setError={setError} getModelDetailRequest={getModelDetailRequest}/>
+                    <FunctionSizeForm partId={partId} data={feature} model={model} lang={lang} onShowModal={onShowModal} setError={setError} getModelDetailRequest={getModelDetailRequest}/>
                 </div>
             </Modal>
         )
@@ -383,7 +373,10 @@ class FunctionSizeModal extends Component {
     }
 
     handleFunctionSizCancel(){
-        this.props.onDisplay(false);
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
+        }
     }
 }
 
