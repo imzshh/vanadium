@@ -487,7 +487,7 @@ export default {
     smtpUserName: 'SMTP用户名',
     solidLine: '实线',
     sortType: '排序方式',
-    specline:'合格率设定：',
+    specLine:'合格率设定：',
     standardDeviation: '标准差',
     startTime: '开始时间',
     state: '状态',

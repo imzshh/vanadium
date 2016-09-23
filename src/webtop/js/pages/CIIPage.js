@@ -56,21 +56,25 @@ class CIIPage extends Component {
             period: 1,
             ciiData: null,
             paretoData: null,
+            displayLine: null,
             targetLineValue: 3,
             isLoading : false
         };
     }
 
     render() {
-        const {lang, userSettings} = this.props;
+        const {lang, userSettings,displayLine} = this.props;
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
             cpLine: getUserSettingValue(userSettings, "cpLine", 3),
             cpkLine: getUserSettingValue(userSettings, "cpkLine", 3),
-            displayline: getUserSettingValue(userSettings, "displayline", 5),
-            specline: getUserSettingValue(userSettings, "specline", 0),
+            displayLine: getUserSettingValue(userSettings, "displayLine", 5),
+            specLine: getUserSettingValue(userSettings, "specLine", 0),
         };
+        if(displayLine){
+            paretoSetting = {displayLine: displayLine};
+        }
         const formItemLayout = {
             labelCol: { span: 6 },
             wrapperCol: { span: 15,offset: 1}
@@ -150,9 +154,9 @@ class CIIPage extends Component {
         }
     }
 
-    getClickedStatisticBeginTime(beginTime) {
+    getClickedStatisticBeginTime(data) {
         let {partId} = this.props.params;
-        let options = {partId: partId, period: this.state.period, beginTime: beginTime};
+        let options = {partId: partId, period: this.state.period, beginTime: data.name};
         ciiApi.getCiiItemData(options).then(({response, body}) => {
             let len = (body.paretoData).length;
             this.setState({
@@ -162,7 +166,8 @@ class CIIPage extends Component {
                         baseLineValue: 0
                     },
                     totalCount: len
-                }
+                },
+                displayLine: data.value
             });
         });
     }
@@ -187,13 +192,13 @@ class CIIPage extends Component {
 
     handleTimeFromChanged(value,dateStr) {
         this.setState({
-            measuredAtFrom: this.formatTime(value,"-")
+            measuredAtFrom: this.formatTime(value,"/")
         });
     }
 
     handleTimeToChanged(value,dateStr) {
         this.setState({
-            measuredAtTo: this.formatTime(value,"-")
+            measuredAtTo: this.formatTime(value,"/")
         });
     }
     handleQueryCii() {

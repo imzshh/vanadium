@@ -110,7 +110,7 @@ class CIIChart extends Component {
 
         myChart.setOption(option);
         myChart.on('click', function (params) {
-            getClickedStatisticBeginTime(params.name)
+            getClickedStatisticBeginTime(params)
         });
     }
 

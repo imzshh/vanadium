@@ -178,7 +178,7 @@ class SixSigmaChartPage extends Component {
                 });
             }
         }).then(() => {
-            if(statisticPeriodType != 16){
+            if(statisticPeriodType != 16 || timeFrom == timeTo){
                 this.getSubSixSigmasData(partId,nowState);
             }
         }).catch(err => {
@@ -188,11 +188,13 @@ class SixSigmaChartPage extends Component {
 
     getSubSixSigmasData(modelId,nowState){
         if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
+        this.setState({
+            isLoading : true
+        });
         let {subTimeFrom,subTimeTo,sixSigmaSpec,sixSigmaReject} = this.state;
-        let {statisticPeriodType} = nowState;
+        let {statisticPeriodType,timeFrom,timeTo} = nowState;
         let subType = 2;
-        if(statisticPeriodType == 2 || statisticPeriodType == 'daily'){
+        if(statisticPeriodType == 2 || statisticPeriodType == 'daily' || timeFrom == timeTo){
             subType = 1;
         }
         let subOptions = {

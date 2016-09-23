@@ -60,13 +60,13 @@ class ParetoChart extends Component {
             let dataPointList = paretoData.paretoChartData.dataPointList;
             let baseLineValue = paretoData.paretoChartData.baseLineValue;
             let totalCount = paretoData.totalCount, index = 0;
-            let splitindex = Math.ceil(totalCount * paretoSetting.displayline / 100);
+            let splitIndex = Math.ceil(totalCount * paretoSetting.displayLine / 100);
             dataPointList.forEach(data=> {
                 let value = parseFloat(data.value).toFixed(2);
                 yLowBaseLineValue.push(-baseLineValue);
                 yUpBaseLineValue.push(baseLineValue);
                 xAxis.push(data.key);
-                if (splitindex == index) {
+                if (splitIndex == index) {
                     yAxis.push({value: value, itemStyle: {normal: {color: webtop.getBlackColor()}}});
                 } else {
                     if (chartType == "Average") {
@@ -75,7 +75,7 @@ class ParetoChart extends Component {
                         } else {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
                         }
-                    } else if (chartType == "Range" || chartType == "Sigma" || chartType == "SixSigma" || chartType == "SPEC") {
+                    } else if (chartType == "Range" || chartType == "Sigma" || chartType == "SixSigma") {
                         yMinValue = 0;
                         // 极差值、标准差的值越小越好
                         if (value <= baseLineValue) {
@@ -84,7 +84,7 @@ class ParetoChart extends Component {
                         else {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
                         }
-                    } else if (chartType == "CP" || chartType == "CPK") {
+                    } else if (chartType == "CP" || chartType == "CPK" || chartType == "SPEC") {
                         yMinValue = 0;
                         // CP、CPK的值越大越好
                         if (value >= baseLineValue) {
