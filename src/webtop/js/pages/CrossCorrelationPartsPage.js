@@ -103,11 +103,11 @@ class CrossCorrelationPartsPage extends Component {
                         </div>
                     </Card>
                     <Card title={lang.samplesSelect}>
-                        <SelectSamplesTable firstPartId={partId} firstSampleSetting={thisSampleData} secondPartId={secondPartId}
+                        <SelectSamplesTable key='66' firstPartId={partId} firstSampleSetting={thisSampleData} secondPartId={secondPartId}
                                             secondSampleSetting={compareSampleData} onChange={this.handleSamplesChange.bind(this)}></SelectSamplesTable>
                     </Card>
                     <Card title={lang.pointSelect}>
-                        <SelectDimensionsTable firstPartId={partId} secondPartId={secondPartId} onChange={this.handleDimensionsChange.bind(this)}></SelectDimensionsTable>
+                        <SelectDimensionsTable key="88" firstPartId={partId} secondPartId={secondPartId} onChange={this.handleDimensionsChange.bind(this)}></SelectDimensionsTable>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">

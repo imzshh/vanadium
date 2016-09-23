@@ -29,7 +29,7 @@ class SelectSamplesTable extends Component {
 
     render(){
         const {lang,firstPartId,secondPartId} = this.props;
-        const {selectedRowKeys,samples,firstVisible,secondVisible,firstSamples,secondSamples} = this.state;
+        const {samples,firstVisible,secondVisible,firstSamples,secondSamples} = this.state;
         let sampleDataSource = [];
         if(samples){
             sampleDataSource = samples;
@@ -56,8 +56,7 @@ class SelectSamplesTable extends Component {
         };
         return(
             <div style={{margin:'-10px'}}>
-                <VTable rowSelection={sampleRowSelection} selectedKeys={selectedRowKeys} columns={sampleColumns} dataSource={sampleDataSource}
-                         onReSetData={this.handleReSetDataSource.bind(this)}></VTable>
+                <VTable rowSelection={sampleRowSelection} columns={sampleColumns} dataSource={sampleDataSource} onReSetData={this.handleReSetDataSource.bind(this)}></VTable>
                 <SelectSamplesTableModal visible={firstVisible} showModal={this.handleShowOrCancelFirstModal.bind(this)} partId={firstPartId}
                             data={firstSamples} onSelect={this.handleFirstSelectedSample.bind(this)}/>
                 <SelectSamplesTableModal visible={secondVisible} showModal={this.handleShowOrCancelSecondModal.bind(this)} partId={secondPartId} 
@@ -75,6 +74,16 @@ class SelectSamplesTable extends Component {
             this.secondSamplesRequestFlag = false;
             this.getSamplesBySecondPart(this.props);
         }
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        return nextProps.firstPartId != this.props.firstPartId ||
+            nextProps.secondPartId != this.props.secondPartId ||
+            nextState.firstIndex != this.state.firstIndex ||
+            nextState.secondIndex != this.state.secondIndex ||
+            nextState.firstVisible != this.state.firstVisible ||
+            nextState.secondVisible != this.state.secondVisible ||
+            nextState.samples != this.state.samples;
     }
 
     componentWillReceiveProps(nextProps){
@@ -117,11 +126,12 @@ class SelectSamplesTable extends Component {
         const {onChange} = this.props;
         this.setState({
             selectedRowKeys: keys
+        },() => {
+            if(onChange){
+                const cycleMappings = this.trimSampleIdsList(keys);
+                onChange(cycleMappings);
+            }
         });
-        if(onChange){
-            const cycleMappings = this.trimSampleIdsList(keys);
-            onChange(cycleMappings);
-        }
     }
 
     handleFirstSelectedSample(obj){
@@ -149,12 +159,13 @@ class SelectSamplesTable extends Component {
             this.setState({
                 selectedRowKeys: keysData,
                 samples: data
+            },() => {
+                const {onChange} = this.props;
+                if(onChange){
+                    const cycleMappings = this.trimSampleIdsList(keysData);
+                    onChange(cycleMappings);
+                }
             });
-            const {onChange} = this.props;
-            if(onChange){
-                const cycleMappings = this.trimSampleIdsList(keysData);
-                onChange(cycleMappings);
-            }
         }
     }
 
@@ -183,12 +194,13 @@ class SelectSamplesTable extends Component {
             this.setState({
                 selectedRowKeys: keysData,
                 samples: data
+            },() => {
+                const {onChange} = this.props;
+                if(onChange){
+                    const cycleMappings = this.trimSampleIdsList(keysData);
+                    onChange(cycleMappings);
+                }
             });
-            const {onChange} = this.props;
-            if(onChange){
-                const cycleMappings = this.trimSampleIdsList(keysData);
-                onChange(cycleMappings);
-            }
         }
     }
 

@@ -10,13 +10,16 @@ class VTable extends Component {
         super(props);
         this.state = {
             allChecked: false,
+            selectedKeys: [],
+            dataSource: [],
             colName: null,
             order: null
         };
     }
     
     render(){
-        const {columns,dataSource,height} = this.props;
+        const {columns,height} = this.props;
+        const {dataSource} = this.state;
         let tBodyHeight = 200;
         if(height){
             tBodyHeight = height;
@@ -27,20 +30,51 @@ class VTable extends Component {
         if(columns.constructor !== Array || dataSource.constructor !== Array){
             return null;
         }
-        const colsHtml = this.trimColsHtml();
-        const rowsHtml = this.trimRowsHtml();
         return (
             <div className='v-vTable-div'>
                 <table>
                     <thead>
-                        {colsHtml}
+                        {this.trimColsHtml()}
                     </thead>
                     <tbody style={{height: tBodyHeight}}>
-                        {rowsHtml}
+                        {this.trimRowsHtml()}
                     </tbody>
                 </table>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {selectedKeys,dataSource} = this.props;
+        if(selectedKeys && selectedKeys.length){
+            this.setState({
+                selectedKeys: selectedKeys || []
+            });
+        }
+        if(dataSource && dataSource.length){
+            this.setState({
+                dataSource: dataSource || []
+            });
+        }
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        return nextProps.columns != this.props.columns ||
+            nextProps.dataSource != this.props.dataSource ||
+            nextState.colName != this.state.colName ||
+            nextState.selectedKeys != this.state.selectedKeys ||
+            nextState.order != this.state.order;
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {dataSource} = nextProps;
+        if(dataSource != this.props.dataSource){
+            if(dataSource && dataSource.length){
+                this.setState({
+                    dataSource: dataSource || []
+                });
+            }
+        }
     }
 
     jsonArraySort(order,sortBy){
@@ -93,18 +127,19 @@ class VTable extends Component {
     }
 
     trimRowsHtml(){
-        const {columns,rowSelection,dataSource} = this.props;
-        const {colName,order} = this.state;
+        const {columns,rowSelection} = this.props;
+        const {colName,order,dataSource} = this.state;
         let trOptions = [],newDataSource = [].concat(dataSource);
         if(colName && order){
             newDataSource = newDataSource.sort(this.jsonArraySort(order,colName));
         }
         newDataSource.forEach((row,rowIndex) => {
             let tdOptions = [];
-            const boxChecked = this.trimSelectedTdCheckbox(row);
+            // const boxChecked = this.trimSelectedTdCheckbox(row);
+            // row.checked = boxChecked;
             if(rowSelection){
                 tdOptions[0] = <td key={rowIndex}>
-                    <Checkbox checked={boxChecked} onChange={this.handleTdCheckboxChange.bind(this,row,rowIndex)}></Checkbox>
+                    <Checkbox checked={row.checked} onChange={this.handleTdCheckboxChange.bind(this,row,rowIndex)}></Checkbox>
                 </td>;
             }
             columns.forEach((col,colIndex) => {
@@ -127,16 +162,16 @@ class VTable extends Component {
         return trOptions;
     }
 
-    trimSelectedTdCheckbox(row){
-        const {selectedKeys} = this.props;
-        let checked = false;
-        selectedKeys.forEach(key => {
-            if(key == row.key){
-                checked = true;
-            }
-        });
-        return checked;
-    }
+    // trimSelectedTdCheckbox(row){
+    //     const {selectedKeys} = this.state;
+    //     let checked = false;
+    //     selectedKeys.forEach(key => {
+    //         if(key == row.key){
+    //             checked = true;
+    //         }
+    //     });
+    //     return checked;
+    // }
 
     handleTdDbClick(col,data,index){
         if(col.onDbClick){
@@ -152,41 +187,56 @@ class VTable extends Component {
     }
 
     handleTdCheckboxChange(rowData,index){
-        const {rowSelection,selectedKeys,dataSource} = this.props;
+        const {rowSelection} = this.props;
+        const {dataSource} = this.state;
+        const {selectedKeys} = this.state;
         let newKeys = [].concat(selectedKeys);
         if(newKeys.indexOf(rowData.key) == -1){
             newKeys.push(rowData.key);
         }else{
             newKeys.splice(newKeys.indexOf(rowData.key),1);
         }
+        if(dataSource){
+            dataSource.forEach((row,rowIndex) => {
+                if(row.key == rowData.key){
+                    row.checked = !row.checked;
+                }
+            });
+        }
         let isAllSelected = false;
         if(dataSource.length == newKeys.length){
             isAllSelected = true;
         }
         this.setState({
+            selectedKeys: newKeys,
             allChecked: isAllSelected
+        },()=> {
+            if(rowSelection && rowSelection.onChange){
+                rowSelection.onChange(newKeys);
+            }
         });
-        if(rowSelection && rowSelection.onChange){
-            rowSelection.onChange(newKeys);
-        }
     }
 
     handleAllCheckboxChange(e){
-        const {rowSelection,dataSource} = this.props;
+        const {rowSelection} = this.props;
+        const {dataSource} = this.state;
         let keys = [];
-        if(e.target.checked){
-            if(dataSource){
-                dataSource.forEach((row,rowIndex) => {
+        if(dataSource){
+            dataSource.forEach((row,rowIndex) => {
+                row.checked = e.target.checked;
+                if(e.target.checked){
                     keys.push(row.key);
-                });
-            }
+                }
+            });
         }
         this.setState({
+            selectedKeys: keys,
             allChecked: e.target.checked
+        },() => {
+            if(rowSelection && rowSelection.onChange){
+                rowSelection.onChange(keys);
+            }
         });
-        if(rowSelection && rowSelection.onChange){
-            rowSelection.onChange(keys);
-        }
     }
 }
 
