@@ -48,12 +48,6 @@ class ControlChart extends Component {
     }
 
     componentDidMount(){
-        if(this.refs.topChart){
-            this.topChart = echarts.init(this.refs.topChart);
-        }
-        if(this.refs.bottomChart){
-            this.bottomChart = echarts.init(this.refs.bottomChart);
-        }
         webtop.addEventHandler('resize',() => {
             const topChart = this.topChart;
             const bottomChart = this.bottomChart;
@@ -78,14 +72,8 @@ class ControlChart extends Component {
 
     refreshChart(nextProps) {
         const {data,lang,onDbClick,animation} = nextProps;
-        if(!this.topChart){
-            this.topChart = echarts.init(this.refs.topChart);
-        }
-        if(!this.bottomChart){
-            this.bottomChart = echarts.init(this.refs.bottomChart);
-        }
-        const topChart = this.topChart;
-        const bottomChart = this.bottomChart;
+        const topChart = this.topChart = echarts.init(this.refs.topChart);
+        const bottomChart = this.bottomChart = echarts.init(this.refs.bottomChart);
         let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
             yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
         let topSubGroups = [],bottomSubGroups = [];

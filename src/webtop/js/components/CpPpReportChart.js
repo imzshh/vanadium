@@ -25,9 +25,6 @@ class CpPpReportChart extends Component {
     }
 
     componentDidMount(){
-        if(this.refs.container){
-            this.myChart = echarts.init(this.refs.container);
-        }
         webtop.addEventHandler('resize', () => {
             const myChart = this.myChart;
             if(myChart){
@@ -46,10 +43,7 @@ class CpPpReportChart extends Component {
     }
 
     componentDidUpdate() {
-        if(!this.myChart){
-            this.myChart = echarts.init(this.refs.container);
-        }
-        const myChart = this.myChart;
+        const myChart = this.myChart = echarts.init(this.refs.container);
         const {reportChartData, reportIndexes, displayType,animation} =this.props;
         let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [],yMinValue = null,yMaxValue = null, barName;
         if (reportIndexes == 0) {

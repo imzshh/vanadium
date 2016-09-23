@@ -24,9 +24,6 @@ class HistogramChart extends Component {
     }
 
     componentDidMount(){
-        if(this.refs.container){
-            this.myChart = echarts.init(this.refs.container);
-        }
         webtop.addEventHandler('resize', () => {
             const myChart = this.myChart;
             if(myChart){
@@ -44,10 +41,7 @@ class HistogramChart extends Component {
     }
 
     componentDidUpdate() {
-        if(!this.myChart){
-            this.myChart = echarts.init(this.refs.container);
-        }
-        const myChart = this.myChart;
+        const myChart = this.myChart = echarts.init(this.refs.container);
         const {histogramData, lang,animation} =this.props;
         if (!histogramData) {
             return;

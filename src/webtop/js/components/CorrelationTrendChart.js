@@ -16,9 +16,6 @@ class CorrelationTrendChart extends Component {
     }
 
     componentDidMount(){
-        if(this.refs.container){
-            this.myChart = echarts.init(this.refs.container);
-        }
         webtop.addEventHandler('resize', () => {
             const myChart = this.myChart;
             if(myChart){
@@ -38,10 +35,7 @@ class CorrelationTrendChart extends Component {
         if (!isUpdateChart) {
             return;
         }
-        if(!this.myChart){
-            this.myChart = echarts.init(this.refs.container);
-        }
-        const myChart = this.myChart;
+        const myChart = this.myChart = echarts.init(this.refs.container);
         let series = [],legendData = [],xAxis = [];
         if (data) {
             const {dimensions,cycles,metrics} = data;

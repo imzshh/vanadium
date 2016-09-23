@@ -25,9 +25,6 @@ class ParetoChart extends Component {
 
     componentDidMount(){
         this.setChartData();
-        if(this.refs.container){
-            this.myChart = echarts.init(this.refs.container);
-        }
         webtop.addEventHandler('resize', () => {
             const myChart = this.myChart;
             if(myChart){
@@ -51,10 +48,7 @@ class ParetoChart extends Component {
         if(!paretoData){
             return;
         }
-        if(!this.myChart){
-            this.myChart = echarts.init(this.refs.container);
-        }
-        const myChart = this.myChart;
+        const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
         if (paretoData) {
             let dataPointList = paretoData.paretoChartData.dataPointList;

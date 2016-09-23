@@ -23,9 +23,6 @@ class QualificationRateReportChart extends Component {
     }
 
     componentDidMount(){
-        if(this.refs.container){
-            this.myChart = echarts.init(this.refs.container);
-        }
         webtop.addEventHandler('resize', () => {
             const myChart = this.myChart;
             if(myChart){
@@ -43,10 +40,7 @@ class QualificationRateReportChart extends Component {
     }
 
     componentDidUpdate() {
-        if(!this.myChart){
-            this.myChart = echarts.init(this.refs.container);
-        }
-        const myChart = this.myChart;
+        const myChart = this.myChart = echarts.init(this.refs.container);
         const {qualificationRate,showType,animation} =this.props;
         const {isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected} =this.props.data;
         if (!qualificationRate) {
