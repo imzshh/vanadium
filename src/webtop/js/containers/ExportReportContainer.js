@@ -10,12 +10,14 @@ class ExportReportContainer extends Component {
         const {
             appState,
             lang,
+            userSettings
         } = this.props;
 
-        if (!appState.appLoaded) {
+        if (!appState.appLoaded || !userSettings) {
             return <div>{lang.loading}</div>;
         }
 
+        console.log('render report children')
         return (
             <div>
                 <Row>
@@ -41,6 +43,13 @@ class ExportReportContainer extends Component {
         if (!children) {
             router.push('/dashboard');
             return;
+        }
+    }
+
+    componentDidMount(){
+        const {userSettings} = this.props;
+        if (!userSettings) {
+            this.props.listUserSettingRequest();
         }
     }
 

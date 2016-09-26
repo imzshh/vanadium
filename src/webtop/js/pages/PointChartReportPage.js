@@ -7,81 +7,44 @@ import * as webtop from '../utilities/webtopUtility';
 import {Menu,Button,Radio,Checkbox,Input,message} from 'antd';
 import * as pointApi from '../apis/pointChartApi';
 import PointChartContentBox from '../components/PointChartContentBox';
+import base64 from 'base-64';
 window.dataLoadOverFlag = false;
 class PointChartReportPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            chartType: 'bar',
             components: [],
-            statisticParams: [],
             settings: null,
             metricSet: null,
-            isShowNullValue: true,
-            sampleSetData: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
-            }
         };
     }
 
     render(){
-        const {metricSet,settings,statisticParams,components,chartType,isShowNullValue} = this.state;
-        const url = this.getUrl();
+        const {metricSet,settings,components} = this.state;
+        const {userSettings} = this.props;
+        const {options} = this.props.params;
+        let data = {};
+        if(options){
+            data = JSON.parse(base64.decode(options));
+        }
         return (
             <div>
-                <PointChartContentBox components={components} url={url} statisticParams={statisticParams} chartType={chartType} settings={settings}
-                                      metricSet={metricSet} isShowNullValue={isShowNullValue}/>
+                <PointChartContentBox components={components} statisticParams={data.statisticParams} chartType={data.chartType} settings={userSettings}
+                                      metricSet={metricSet} isShowNullValue={data.isShowNullValue}/>
             </div>
         )
     }
 
-    componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
-        let pageParams = webtop.getLocalStorageItem('pointChartPage');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                sampleSetData: data
-            });
-        }
-        if(pageParams){
-            pageParams = webtop.jsonParse(pageParams);
-            let isShowNullValue = pageParams.isShowNullValue;
-            if(isShowNullValue == undefined){
-                isShowNullValue = true;
-            }
-            this.setState({
-                chartType: pageParams.chartType || 'bar',
-                statisticParams: pageParams.statisticParams || [],
-                isShowNullValue: isShowNullValue
-            });
-        }
-    }
-
     componentDidMount(){
+        const {userSettings} = this.props;
         const {reportId} = this.props.params;
         this.getPointsChartDataRequest(reportId);
-        this.getSettingsAppRequest();
+        if(!userSettings){
+            this.props.listUserSettingRequest();
+        }
     }
 
-    getUrl(){
-        const {shopId,partId,regionId} = this.props.params;
-        let url = '';
-        if(shopId){
-            url = `/shops/${shopId}`;
-        }
-        if(partId){
-            url = `/shops/${shopId}/parts/${partId}`;
-        }
-        if(regionId){
-            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
-        }
-        return url;
-    }
 
     getPointsChartDataRequest(reportId){
         let pointIds = [];
@@ -94,7 +57,12 @@ class PointChartReportPage extends Component {
                 });
             }
         }).then(() => {
-            const {sampleSetData} = this.state;
+            let sampleSetData = {};
+            const {options} = this.props.params;
+            if(options){
+                const data = JSON.parse(base64.decode(options));
+                sampleSetData = data.sampleSetData;
+            }
             this.getMetricSetDataRequest(sampleSetData,pointIds);
         }).catch(err => {
             this.props.setError(err);
@@ -132,18 +100,6 @@ class PointChartReportPage extends Component {
         pointApi.getMetricSet(options).then(({request,body}) => {
             this.setState({
                 metricSet: body.metricSet
-            }, function () {
-                window.dataLoadOverFlag = true;
-            });
-        }).catch(err => {
-            this.props.setError(err);
-        });
-    }
-
-    getSettingsAppRequest(){
-        pointApi.listSettingsApp().then(({request,body}) => {
-            this.setState({
-                settings: body.settings
             });
         }).catch(err => {
             this.props.setError(err);
@@ -154,9 +110,11 @@ class PointChartReportPage extends Component {
 export default reduxUtility.connectComponent({
     component: PointChartReportPage,
     stateProps: [
-        'lang'
+        'lang',
+        'userSettings'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listUserSettingRequest'
     ]
 });

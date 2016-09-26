@@ -9,27 +9,35 @@ function getParams() {
         const str = url.split('?');
         const strs = str[1].split("&");
         for(let i = 0; i < strs.length; i ++) {
-            theRequest[strs[i].split("=")[0]] = (strs[i].split("=")[1]);
+            if(strs[i].split("=")[0] != '_k'){
+                theRequest[strs[i].split("=")[0]] = (strs[i].split("=")[1]);
+            }
         }
     }
     return theRequest;
 }
 
+var tokenValue;
+
 function doApiRequest(method, path, data) {
     var requestOptions = {
         url: webtopUtility.apiPath + path,
-        data: data
+        data: data || {}
     };
+    const params = getParams();
+    if(params['v_access_token']){
+        tokenValue = params['v_access_token'];
+    }
 
     return new Promise(function (resolve, reject) {
         if (!requestOptions.headers) {
             requestOptions.headers = {};
         }
-        const params = getParams();
-        if(params['v_access_token']){
-            requestOptions.headers['x-access-token'] = params['v_access_token'];
-        }
 
+        if(tokenValue){
+            requestOptions.headers['x-access-token'] = tokenValue;
+        }
+        console.log('router.url',JSON.stringify(requestOptions));
         httpUtility[method](requestOptions)
             .then(function (response) {
                 var responseBody = response.body;

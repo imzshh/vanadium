@@ -14,6 +14,7 @@ import StatisticParamsModal from '../components/StatisticParamsModal';
 import TurnPageSetModal from '../components/TurnPageSetModal';
 import RefreshSetModal from '../components/RefreshSetModal';
 import PointChartContentBox from '../components/PointChartContentBox';
+import base64 from 'base-64';
 
 class ViewPointChartPage extends Component {
 
@@ -33,7 +34,6 @@ class ViewPointChartPage extends Component {
             turnPageTimeInterval: 15,
             autoRefresh: false,
             refreshTimeInterval: 15,
-            settings: null,
             metricSet: null,
             isShowNullValue: true,
             sampleSetData: {
@@ -46,8 +46,8 @@ class ViewPointChartPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
-        const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,statisticParams,
+        const {lang,userSettings} = this.props;
+        const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,statisticParams,
             statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
         let url = this.getUrl();
         const radioOrCheckboxStyle = {
@@ -83,7 +83,7 @@ class ViewPointChartPage extends Component {
                     </div>
                 </div>
                 <div className="v-pointchart-content-chart">
-                    <PointChartContentBox components={components} url={url} statisticParams={statisticParams} chartType={chartType} settings={settings}
+                    <PointChartContentBox components={components} url={url} statisticParams={statisticParams} chartType={chartType} settings={userSettings}
                                           metricSet={metricSet} isShowNullValue={isShowNullValue}/>
                 </div>
             </div>
@@ -179,11 +179,22 @@ class ViewPointChartPage extends Component {
     }
 
     handleExportPointChart(){
-        const {reportId} = this.props.params;
+        const {reportId,shopId,partId,regionId} = this.props.params;
+        const {sampleSetData,chartType,statisticParams,isShowNullValue} = this.state;
+        const options = {
+            shopId: shopId,
+            partId: partId,
+            regionId: regionId,
+            sampleSetData: sampleSetData,
+            chartType: chartType,
+            statisticParams: statisticParams,
+            isShowNullValue: isShowNullValue
+        };
+
         if(reportId){
             const http = location.protocol;
             const host = location.host;
-            let url = `/app/#/exportReports/pointChartReport/${reportId}`;
+            let url = `/app/#/exportReports/pointChartReport/${reportId}/options/${base64.encode(JSON.stringify(options))}`;
             if(host){
                 url = `${host}` + url;
                 if(http){
@@ -483,13 +494,17 @@ class ViewPointChartPage extends Component {
     }
 
     getSettingsAppRequest(){
-        pointApi.listSettingsApp().then(({request,body}) => {
-            this.setState({
-                settings: body.settings
-            });
-        }).catch(err => {
-            this.props.setError(err);
-        });
+        // pointApi.listSettingsApp().then(({request,body}) => {
+        //     this.setState({
+        //         settings: body.settings
+        //     });
+        // }).catch(err => {
+        //     this.props.setError(err);
+        // });
+        const {userSettings} = this.props;
+        if(!userSettings){
+            this.props.listUserSettingRequest();
+        }
     }
 }
 
@@ -500,9 +515,11 @@ ViewPointChartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: ViewPointChartPage,
     stateProps: [
-        'lang'
+        'lang',
+        'userSettings'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listUserSettingRequest'
     ]
 });

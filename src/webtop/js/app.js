@@ -169,7 +169,7 @@ class Root extends Component {
                         <Route path="/cpPpReport" component={CpPpReportPage}/>
                         <Route path="/histogramReport" component={HistogramReportPage}/>
                         <Route path="/paretoReport" component={ParetoReportPage}/>
-                        <Route path="pointChartReport/:reportId" component={PointChartReportPage}/>
+                        <Route path="pointChartReport/:reportId(/options/:options)" component={PointChartReportPage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                     </Router>
