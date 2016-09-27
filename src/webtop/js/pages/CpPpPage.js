@@ -49,7 +49,7 @@ class CpPpPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {period,reportIndexes,displayType,timeFrom,timeTo,duritionType,reportChartData} = this.state;
+        const {period,reportIndexes,displayType,timeFrom,timeTo,duritionType,reportChartData,directionSelected} = this.state;
         let showFormatter = 'number';
         if(displayType == "1"){
             showFormatter = 'percentage';
@@ -59,8 +59,11 @@ class CpPpPage extends Component {
             timeTo: timeTo,
             showType: duritionType
         };
+        let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
+        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
+        const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&DuritionType=${duritionType}&Period=${period}&DisplayType=${displayType}&ReportIndexes=${reportIndexes}&DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
         const cardSwitchHtml = <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
-        const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
+        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
             <div>
                 <div className='v-left-form'>

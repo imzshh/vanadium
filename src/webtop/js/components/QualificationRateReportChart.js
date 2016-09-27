@@ -232,7 +232,7 @@ class QualificationRateReportChart extends Component {
                     });
                 }
 
-                xAxis.push(rate.beginTime);
+                xAxis.push(rate.formattedBeginTime);
             });
         }
 

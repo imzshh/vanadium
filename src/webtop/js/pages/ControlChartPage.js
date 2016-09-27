@@ -36,7 +36,7 @@ class ControlChartPage extends Component {
     render() {
 
         let {lang} = this.props;
-        let {controlCharts,subGroup,visible,sampleSettings,} = this.state;
+        let {controlCharts,subGroup,visible,sampleSettings,controlChartModes,subGroupCapacity} = this.state;
         let dataSource = [];
         let sampleCount = '',value = '',subGroupCode = '';
         if(subGroup){
@@ -73,7 +73,8 @@ class ControlChartPage extends Component {
             width:100,
             key: 'code'
         }];
-
+        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
+        let pointId = this.props.params["pointId"] ? this.props.params["pointId"] : 0;
         return (
             <div>
                 <div className='v-points-form'>
@@ -88,7 +89,7 @@ class ControlChartPage extends Component {
                     </div>
                 </div>
                 <div className='v-points-chart-content'>
-                    <ControlChart lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
+                    <ControlChart pointId={pointId}  partId={partId} controlChartModes={controlChartModes} subGroupCapacity={subGroupCapacity} sampleSettings={sampleSettings} lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
                 </div>
 
                 <Modal title={<div style={{height: 12}}></div>} footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>

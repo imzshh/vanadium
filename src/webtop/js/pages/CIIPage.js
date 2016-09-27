@@ -80,7 +80,9 @@ class CIIPage extends Component {
             <InputNumber min={0} max={100} value={this.state.targetLineValue}
                          onChange={this.onTargetLineValueChanged.bind(this)} step={0.01}/>
         </div>;
-        const ciiCardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
+        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
+         const exportUrl =`/export/CiiExport?PartId=${partId}&Period=${this.state.period}&TargetLine=${this.state.targetLineValue}&MeasuredAtFrom=${this.state.measuredAtFrom}&MeasuredAtTo=${this.state.measuredAtTo}`;
+        const ciiCardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return <div>
             <div className='v-left-form'>
                 <Card title={lang.reportType}>
@@ -88,8 +90,8 @@ class CIIPage extends Component {
                         <RadioGroup value={this.state.period} onChange={this.handleRadioChanged.bind(this)}>
                             <RadioButton key="a" value={1}>{lang.hourly}</RadioButton>
                             <RadioButton key="b" value={2}>{lang.daily}</RadioButton>
-                            <RadioButton key="c" value={3}>{lang.weekly}</RadioButton>
-                            <RadioButton key="d" value={4}>{lang.monthly}</RadioButton>
+                            <RadioButton key="c" value={4}>{lang.weekly}</RadioButton>
+                            <RadioButton key="d" value={8}>{lang.monthly}</RadioButton>
                         </RadioGroup>
                     </div>
                 </Card>
@@ -171,12 +173,6 @@ class CIIPage extends Component {
         this.setState({
             targetLineValue: value
         });
-    }
-
-    handleExportPdf() {
-        let {partId} = this.props.params;
-        let options = this._handleQuery(partId);
-        ExportAction('ciiReport', options);
     }
 
     handleRadioChanged(e) {

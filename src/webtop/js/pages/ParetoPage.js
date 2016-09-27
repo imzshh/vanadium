@@ -97,10 +97,13 @@ class ParetoPage extends Component {
             specline: specline,
             displayline: displayLine
         };
+        let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
+        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let baseLineHtml = <Form.Item label={lang.baseLine} {...layoutFormat}>
                                 <InputNumber value={baseLine} step={0.01} onChange={this.handleBaseLineChange.bind(this)}/>
                             </Form.Item>;
-        const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
+        const exportUrl =`/export/ParetoExport?Limit=${sampleFormData.limit}&MeasuredAtFrom=${sampleFormData.timeFrom}&MeasuredAtTo=${sampleFormData.timeTo}&Codes=${sampleFormData.codes}&RegionId=${regionId}&ModelId=${partId}&OrderByDesc=${orderByDesc}&SigmaLine=${sigmaLine}&SixSigmaLine=${sixSigmaLine}&CpLine=${cpLine}&CpkLine=${cpkLine}&Displayline=${displayLine}&AvgLine=${avgLine}&RangeLine=${rangeLine}&CalcModel=${chartType}`;
+        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return <div>
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
@@ -216,14 +219,6 @@ class ParetoPage extends Component {
         });
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
-
-    handleExportPdf() {
-        let options = this.setRequestAgrs(this.props,this.state);
-        if(options){
-            ExportAction('paretoReport', options);
-        }
-    }
-
     getStatisticTypeValue(e) {
         this.setState({
             chartType: e.target.value
@@ -287,6 +282,7 @@ class ParetoPage extends Component {
             });
         }).catch(err => {
             this.props.setError(err);
+            this.setState({isLoading : true});
         });
     }
 

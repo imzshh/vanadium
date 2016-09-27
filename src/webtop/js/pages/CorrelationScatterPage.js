@@ -36,7 +36,10 @@ class CorrelationScatterPage extends Component {
         const {lang} = this.props;
         const {regionId,partId} = this.props.params;
         const {data,metricSet,correlations,firstDimensionIds,secondDimensionIds} = this.state;
-        const cardButtonHtml = <a>{lang.export}</a>;
+
+        const exportUrl =`/export/CorrelationScatterExport?ModelId=${partId}&DimensionId1=${firstDimensionIds}&DimensionId2=${secondDimensionIds}&TimeFrom=${data.timeFrom}
+        &TimeTo=${data.tomeTo}&Codes=${data.codes}&Limit=${data.limit}`;
+        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
             <div>
                 <div className='v-left-form' >
