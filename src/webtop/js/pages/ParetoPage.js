@@ -282,6 +282,7 @@ class ParetoPage extends Component {
             });
         }).catch(err => {
             this.props.setError(err);
+            this.setState({isLoading : true});
         });
     }
 

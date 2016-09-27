@@ -33,14 +33,16 @@ class ControlChart extends Component {
             height: 'calc((100vh - 310px)/2)',
             minHeight: 300
         };
-        const topHtml = <a>{lang.export}</a>;
-        const bottomHtml = <a>{lang.export}</a>;
+        const exportUrl =`/export/ControlChartExport?PartId=${this.props.partId}&PointId=${this.props.pointId}&subGroupCapacity=${this.props.subGroupCapacity}
+        &ControlMode=${this.props.controlChartModes}&Codes=${this.props.sampleSettings.codes}
+        &Limit=${this.props.sampleSettings.limit}&timeFrom=${this.props.sampleSettings.timeFrom}&timeTo=${this.props.sampleSettings.timeTo}`;
+        const topHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
             <div>
                 <Card title={topTitle} extra={topHtml}>
                     <div ref="topChart" style={heightDiv}></div>
                 </Card>
-                <Card title={bottomTitle} style={{marginTop: 10}} extra={bottomHtml}>
+                <Card title={bottomTitle} style={{marginTop: 10}}>
                     <div ref="bottomChart" style={heightDiv}></div>
                 </Card>
             </div>

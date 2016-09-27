@@ -44,6 +44,21 @@ class ProductQualityPage extends Component {
             height: 'calc(100vh - 210px)',
             minHeight: 300
         };
+        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
+        let pointIds = [];
+        dimensionIds.forEach(dimensionId => {
+            let pointId = (dimensionId.split('_'))[1];
+            pointIds.push(pointId);
+        });
+        const exportUrl =`/export/ProductQualityExport`;
+        let productQualityExportData = JSON.stringify({
+            "PointIds" : pointIds,
+            "PartId" : partId,
+            "Limit" : data.limit,
+            "TimeFrom" : data.timeFrom,
+            "TimeTo" : data.timeTo,
+            "Codes" : data.codes
+        })
         return (
             <div>
                 <div className='v-left-form'>
@@ -58,6 +73,12 @@ class ProductQualityPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart'>
+                    <Card className='productQualityExport'>
+                        <form className="productQualityExportForm" action={exportUrl} method="Post">
+                            <input type="hidden" name="productQualityExportPost" value={productQualityExportData} />
+                            <Button className="productQualityExportButton" type="ghost" htmlType="submit">{lang.export}</Button>               
+                        </form>
+                     </Card>
                     <div className='v-table-td'>
                         <ProductQualityTable data={metricSet} style={tableStyle}></ProductQualityTable>
                     </div>

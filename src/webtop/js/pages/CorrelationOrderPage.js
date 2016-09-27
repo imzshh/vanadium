@@ -40,9 +40,9 @@ class CorrelationOrderPage extends Component {
                 timeFrom: undefined,
                 timeTo: undefined,
                 codes: '',
-                limit: 50,
-                isLoading : false
+                limit: 50
             },
+            isLoading : false,
             correlationData: null,
             topNOrGreatThan: 'topN',
             isPositive: false,
@@ -53,7 +53,7 @@ class CorrelationOrderPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {sampleFormData,topN,greatThan,topNOrGreatThan} = this.state;
+        const {sampleFormData,topN,greatThan,topNOrGreatThan,isPositive} = this.state;
         let disabled = false;
         if(topNOrGreatThan == 'greatThan'){
             disabled = true;
@@ -62,7 +62,16 @@ class CorrelationOrderPage extends Component {
             labelCol: { span: 4 },
             wrapperCol: { span: 19 ,offset:1}
         };
+        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
+        let topNum = 0,greatThanNum = 0;
 
+        if(disabled){
+            greatThanNum = greatThan;
+        }else{
+            topNum = topN;
+        }
+        const exportUrl =`/export/CorrelationOrderExport?PartId=${partId}&IsPositive=${isPositive}&GreatThan=${greatThanNum}&TopN=${topNum}&Codes=${sampleFormData.codes}&Limit=${sampleFormData.limit}&TimeFrom=${sampleFormData.timeFrom}
+        &TimeTo=${sampleFormData.tomeTo}`;
         return <div>
             <div className='v-left-form'>
                 <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
@@ -92,7 +101,7 @@ class CorrelationOrderPage extends Component {
             </div>
             <div className='v-right-chart-top-tools'>
                 <div className='v-export-btn'>
-                    <Button onClick={this.handleExportPdf.bind(this)}>{lang.export}</Button>
+                    <Button><a href={exportUrl}>{lang.export}</a></Button>
                 </div>
             </div>
             <div className='v-right-chart-content'>

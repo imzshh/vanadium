@@ -59,7 +59,9 @@ class CorrelationMatrixPage extends Component {
             <Checkbox checked={isShowEmpty} disabled={disabled} onChange={this.handleIsShowNullValueChange.bind(this)}>
                 {lang.isShowNullValue}</Checkbox>
         </div>;
-        const cardButtonHtml = <a></a>;
+        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
+        const exportUrl =`/export/CorrelationMatrixExport?ModelId=${partId}&TimeFrom=${data.timeFrom}&TimeTo=${data.timeTo}&Limit=${data.limit}&Codes=${data.codes}`;
+        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
             <div>
                 <div className='v-left-form' >

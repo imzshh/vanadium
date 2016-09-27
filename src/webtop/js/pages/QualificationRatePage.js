@@ -61,7 +61,13 @@ class QualificationRatePage extends Component {
             cardHtml = <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}></DateCondtionSettingCard>;
         }
         const cardSwitchHtml = <ShowFormatterCard data={showType} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
-        const cardButtonHtml = <a onClick={this.handleExportPdf.bind(this)}>{lang.export}</a>;
+        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
+        let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
+        const exportUrl =`/export/QualificationRateExport?ModelId=${partId}&RegionId=${regionId}&TimeFrom=${sampleFormData.timeFrom}
+        &TimeTo=${sampleFormData.tomeTo}&Codes=${sampleFormData.codes}&Limit=${sampleFormData.limit}&PeriodDate=${data.periodDate}
+        &QueryType=${queryType}&Period=${data.period}&IsTrendSelected=${data.isTrendSelected}&IsSpecSelected=${data.isSpecSelected}
+        &IsRejectSelected=${data.isRejectSelected}&IsOutofRejectSelected=${data.isOutofRejectSelected}&IsUndeterminedSelected=${data.isUndeterminedSelected}`;
+        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
             <div>
                 <div className='v-left-form'>

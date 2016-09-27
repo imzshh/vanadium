@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card,Radio,Checkbox,Table,message} from 'antd';
+import {Button,Card,Radio,Checkbox,Table,message, Form} from 'antd';
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -59,7 +59,7 @@ class CrossCorrelationPartsPage extends Component {
         const {lang} = this.props;
         const {shopId,partId,regionId} = this.props.params;
         const {thisSampleData,thisSampleModalVisible,compareSampleModalVisible,compareSampleData,showType,
-            secondPartId,chartType,checked,metricSet1,metricSet2,correlations,correlationDimensions} = this.state;
+            secondPartId,chartType,checked,metricSet1,metricSet2,correlations,correlationDimensions,cycleMappings,dimensionMappings} = this.state;
         let chartData = null;
         if(metricSet1 && metricSet2){
             chartData = [metricSet1,metricSet2];
@@ -85,8 +85,13 @@ class CrossCorrelationPartsPage extends Component {
                 </div>
             </div>;
         }
-        const cardButtonHtml = <a>{lang.export}</a>;
-
+        const exportUrl =`/export/CrossCorrelationPartsExport`;
+        let crossCorrelationPartsData = JSON.stringify({
+            "ModelId1" : partId,
+            "ModelId2" : secondPartId,
+            "CycleMappings" : cycleMappings,
+            "DimensionMappings" : dimensionMappings
+        })
         return (
             <div>
                 <div className='v-left-form '>
@@ -126,9 +131,14 @@ class CrossCorrelationPartsPage extends Component {
                                 <RadioButton key="chart" value='chart'>{lang.chart}</RadioButton>
                                 <RadioButton key="table" value='table'>{lang.table}</RadioButton>
                             </RadioGroup>
+                            
                         </div>
+                        <form className="crossCorrelationPartExportForm" action={exportUrl} method="Post">
+                                <input type="hidden" name="crossCorrelationPartsPost" value={crossCorrelationPartsData} />
+                                <Button className="crossCorrelationPartExportButton" type="ghost" htmlType="submit">{lang.export}</Button>               
+                            </form>
                         <div className="v-data-show-div">
-                            <Card title={cardTitleHtml} extra={cardButtonHtml}>
+                            <Card title={cardTitleHtml}>
                                 <div className={chartClassName}>
                                     <CrossCorrelationPartsChart data={chartData} chartType={chartType} isShowEmpty={checked} animation={false}
                                                                 correlationDimensions={correlationDimensions}/>

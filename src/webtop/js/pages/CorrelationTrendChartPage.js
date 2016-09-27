@@ -42,7 +42,7 @@ class CorrelationTrendChartPage extends Component {
             pointIds = dimensionIds;
         }
         let model = this.getModel();
-        const cardTitleHtml = <Checkbox checked={isShowEmpty} onChange={this.handleIsShowNullValueChange.bind(this)}>{lang.isShowNullValue}</Checkbox>;
+        const cardTitleHtml = <Checkbox checked={isShowEmpty} onChange={this.handleIsShowNullValueChange.bind(this)}>{lang.isShowNullValue}</Checkbox>;   
         const cardButtonHtml = <a>{lang.export}</a>;
         const treeStyle = {
             minHeight: 'calc(100vh - 460px)',
