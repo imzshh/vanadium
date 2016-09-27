@@ -50,7 +50,7 @@ class SummaryChartsPage extends Component {
             <div className="v-summary-charts-page">
                 <div className="v-fixture-chart-left-nav"  style={{top: '55px'}}>
                     <div className="v-station-chart-add-btn">
-                        <div className="v-toolbar" style={{margin: '0 3px'}}>
+                        <div className="v-toolbar" style={{margin: '0 2px'}}>
                             <Button onClick={this.handleNewAddSummaryChartClick.bind(this)}>{lang.newAdd}</Button>
                             <Button onClick={this.handleEditSummaryChartClick.bind(this)}>{lang.edit}</Button>
                             <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>

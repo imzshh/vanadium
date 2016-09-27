@@ -2,14 +2,42 @@
 import * as httpUtility from './httpUtility';
 import * as webtopUtility from './webtopUtility';
 
+function getParams() {
+    const url = location.href;
+    const theRequest = {};
+    if (url.indexOf("?") != -1) {
+        const str = url.split('?');
+        const strs = str[1].split("&");
+        for(let i = 0; i < strs.length; i ++) {
+            if(strs[i].split("=")[0] != '_k'){
+                theRequest[strs[i].split("=")[0]] = (strs[i].split("=")[1]);
+            }
+        }
+    }
+    return theRequest;
+}
+
+var tokenValue;
 
 function doApiRequest(method, path, data) {
     var requestOptions = {
         url: webtopUtility.apiPath + path,
-        data: data
+        data: data || {}
     };
+    const params = getParams();
+    if(params['v_access_token']){
+        tokenValue = params['v_access_token'];
+    }
 
     return new Promise(function (resolve, reject) {
+        if (!requestOptions.headers) {
+            requestOptions.headers = {};
+        }
+
+        if(tokenValue){
+            requestOptions.headers['x-access-token'] = tokenValue;
+        }
+
         httpUtility[method](requestOptions)
             .then(function (response) {
                 var responseBody = response.body;

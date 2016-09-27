@@ -172,7 +172,7 @@ class SelectPointsForm extends Component {
     }
 
     handlerSelectPointsOk(){
-        const {onSelectPoints,onDisplay,onSelectRow,onSelect} = this.props;
+        const {onSelectPoints,onShowModal,onSelectRow,onSelect} = this.props;
         const {selectedRows,selectedDimensions} = this.state;
         if(onSelectPoints){
             onSelectPoints(selectedRows);
@@ -180,8 +180,8 @@ class SelectPointsForm extends Component {
         if(onSelect){
             onSelect(selectedDimensions);
         }
-        if(onDisplay){
-            onDisplay(false);
+        if(onShowModal){
+            onShowModal(false);
         }
         if(onSelectRow){
             let obj = null;
@@ -196,8 +196,9 @@ class SelectPointsForm extends Component {
     }
 
     handlerSelectPointsCancel(){
-        if(this.props.onDisplay){
-            this.props.onDisplay(false);
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
         }
     }
 }

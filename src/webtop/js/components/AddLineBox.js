@@ -237,27 +237,23 @@ class AddLineBox extends Component {
 
     trimLineEdit(line){
         let lineEditPoints = [];
+        const divStyle = {
+            position: 'absolute',
+            backgroundColor: '#ffffff',
+            width: '8px',
+            height: '8px',
+            cursor: 'move',
+            border: '1px solid #666666'
+        };
         if(line.beginX || line.beginY){
-            const firstDivStyle = {
-                position: 'absolute',
-                width: '8px',
-                height: '8px',
-                cursor: 'move',
-                border: '1px solid #666666'
-            };
+            const firstDivStyle = Object.assign({},divStyle);
             firstDivStyle.left = line.beginX - 4;
             firstDivStyle.top = line.beginY - 4;
             let lineEditDragDiv = <div key={1} style={firstDivStyle} onMouseDown={this.handleLineEditMouseDown.bind(this,1)}></div>;
             lineEditPoints.push(lineEditDragDiv);
         }
         if(line.endX || line.endY){
-            const secondDivStyle = {
-                position: 'absolute',
-                width: '8px',
-                height: '8px',
-                cursor: 'move',
-                border: '1px solid #666666'
-            };
+            const secondDivStyle = Object.assign({},divStyle);
             secondDivStyle.left = line.endX - 4;
             secondDivStyle.top = line.endY - 4;
             let lineEditDragDiv = <div key={2} style={secondDivStyle} onMouseDown={this.handleLineEditMouseDown.bind(this,2)}></div>;

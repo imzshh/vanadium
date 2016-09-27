@@ -11,9 +11,18 @@ const Option = Select.Option;
 
 class ReportTimeTypeForm extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            timeFrom: undefined,
+            timeTo: undefined,
+            showType: 1
+        }
+    }
+
     render(){
         let {lang,type} = this.props;
-        let {timeFrom,timeTo,showType} = this.props.data;
+        let {timeFrom,timeTo,showType} = this.state;
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 12 ,offset:1}
@@ -22,6 +31,9 @@ class ReportTimeTypeForm extends Component {
         let optionHtml = type => {
             if(type == 16 || type == 'any'){
                 return <div>
+                    <FormItem {...formItemLayout} label={lang.beginTime}>
+                        <DatePicker format="yyyy-MM-dd" value={timeFrom} onChange={this.handleStartTimeChange.bind(this)}/>
+                    </FormItem>
                     <FormItem {...formItemLayout} label={lang.endTime}>
                         <DatePicker format="yyyy-MM-dd" value={timeTo} onChange={this.handleEndTimeChange.bind(this)}/>
                     </FormItem>
@@ -34,15 +46,15 @@ class ReportTimeTypeForm extends Component {
                         </Select>
                     </FormItem>
                 </div>;
+            }else{
+                return <FormItem {...formItemLayout} label={lang.timeSelect}>
+                    <DatePicker format="yyyy-MM-dd" value={timeTo} onChange={this.handleEndTimeChange.bind(this)}/>
+                </FormItem>;
             }
-            return '';
         };
 
         return(
             <Form form={this.props.form} horizontal>
-                <FormItem {...formItemLayout} label={lang.beginTime}>
-                    <DatePicker format="yyyy-MM-dd" value={timeFrom} onChange={this.handleStartTimeChange.bind(this)}/>
-                </FormItem>
                 {optionHtml(type)}
             </Form>
         )
@@ -50,52 +62,79 @@ class ReportTimeTypeForm extends Component {
 
     componentWillMount(){
         let data = this.props.data;
-        data.timeTo = undefined;
-        this.getFormValue(data,this.props);
+        this.setState({
+            timeFrom: data.timeFrom,
+            timeTo: data.timeTo,
+            showType: data.showType
+        },() => {
+            this.getFormValue(data,this.props);
+        });
     }
 
     componentWillUpdate(nextProps){
-        if(nextProps.type != this.props.type){
+        const isUpdate = nextProps.type != this.props.type;
+        if(isUpdate){
             this.getFormValue(nextProps.data,nextProps);
         }
     }
 
-    handleStartTimeChange(date){
-        let data = this.props.data;
-        data.timeFrom = date;
-        this.getFormValue(data,this.props);
+    handleStartTimeChange(date,dateString){
+        this.setState({
+            timeFrom: dateString
+        },() => {
+            const data = this.props.data;
+            let newData = {timeFrom: dateString};
+            if(data){
+                newData = Object.assign({},data,{timeFrom: dateString});
+            }
+            this.getFormValue(newData,this.props);
+        });
     }
 
     handleEndTimeChange(date,dateString){
-        let data = this.props.data;
-        data.timeTo = dateString;
-        this.getFormValue(data,this.props);
+        this.setState({
+            timeTo: dateString
+        },() => {
+            const data = this.props.data;
+            let newData = {timeTo: dateString};
+            if(data){
+                newData = Object.assign({},data,{timeTo: dateString});
+            }
+            this.getFormValue(newData,this.props);
+        });
     }
 
     handleShowTypeChange(value){
-        let data = this.props.data;
-        data.showType = value;
-        this.getFormValue(data,this.props);
+        this.setState({
+            showType: value
+        },() => {
+            const data = this.props.data;
+            let newData = {showType: value};
+            if(data){
+                newData = Object.assign({},data,{showType: value});
+            }
+            this.getFormValue(newData,this.props);
+        });
     }
 
-    getFormValue(data,nowProps,endDate){
+    getFormValue(data,nowProps){
         let {type} = nowProps;
-        let {timeFrom,showFormatter,showType} = data;
-        if(!timeFrom){
-            timeFrom = new Date();
+        let {timeTo,showFormatter,showType} = data;
+        if(!timeTo){
+            timeTo = new Date();
         }
         let startTime = undefined;
         let endTime = undefined;
         let subTimeTo = undefined;
         let subTimeFrom = undefined;
-        if(timeFrom){
-            if(timeFrom.constructor === String){
-                timeFrom = new Date(timeFrom);
+        if(timeTo){
+            if(timeTo.constructor === String){
+                timeTo = new Date(timeTo);
             }
-            let month = timeFrom.getMonth() + 1;
-            startTime = timeFrom.getFullYear() + '-' + month + '-' + timeFrom.getDate();
-            let dateTime = this.settingDate(timeFrom,nowProps,endDate);
-            endTime = dateTime.timeTo;
+            let month = timeTo.getMonth() + 1;
+            endTime = timeTo.getFullYear() + '-' + (month >= 10 ? month : '0'+ month)  + '-' + (timeTo.getDate() >= 10 ? timeTo.getDate() : '0' + timeTo.getDate());
+            let dateTime = this.settingDate(timeTo,nowProps);
+            startTime = dateTime.timeFrom;
             subTimeTo = dateTime.subTimeTo;
             subTimeFrom = dateTime.subTimeFrom;
         }
@@ -117,7 +156,8 @@ class ReportTimeTypeForm extends Component {
     }
 
     settingDate(date,nowProps){
-        let startTime = (new DateTime(date)).addDays(0).getValue();
+        const startTime = this.state.timeFrom;
+        let endTime = (new DateTime(date)).addDays(0).getValue();
         let {type} = nowProps;
         let subTimeFrom = undefined;
         let subTimeTo = undefined;
@@ -125,25 +165,27 @@ class ReportTimeTypeForm extends Component {
             let days = this.settingDaySub(date);
             subTimeFrom = days.subTimeFrom;
             subTimeTo = days.subTimeTo;
-            startTime.setDate(startTime.getDate()+2);
+            endTime.setDate(endTime.getDate() - 2);
         }else if(type == 4 || type == 'weekly'){
             let week = this.settingWeekSub(date);
             subTimeFrom = week.subTimeFrom;
             subTimeTo = week.subTimeTo;
-            startTime.setDate(startTime.getDate()+14);
+            endTime.setDate(endTime.getDate() - 14);
         }else if(type == 8 || type == 'monthly'){
             let subMonth = this.settingMonthSub(date);
             subTimeFrom = subMonth.subTimeFrom;
             subTimeTo = subMonth.subTimeTo;
-            startTime.setMonth(startTime.getMonth()+2);
+            endTime.setMonth(endTime.getMonth() - 2);
         }
-        let month = startTime.getMonth() + 1;
-        let timeTo = startTime.getFullYear() + '-' + month + '-' + startTime.getDate();
+        let month = endTime.getMonth() + 1;
+        let timeFrom = endTime.getFullYear() + '-' + month + '-' + endTime.getDate();
         if(type == 16 || type == 'any'){
-            timeTo = nowProps.data.timeTo;
+            timeFrom = startTime;
+            subTimeFrom = startTime;
+            subTimeTo = startTime;
         }
         return {
-            timeTo: timeTo,
+            timeFrom: timeFrom,
             subTimeFrom: subTimeFrom,
             subTimeTo: subTimeTo
         };
@@ -154,7 +196,7 @@ class ReportTimeTypeForm extends Component {
         let subStartMonth = subStart.getMonth() + 1;
         let subStartTime = subStart.getFullYear() + '-' + subStartMonth + '-' + subStart.getDate();
 
-        subStart.setDate(subStart.getDate()+1);
+        subStart.setDate(subStart.getDate() + 1);
         let subEndMonth = subStart.getMonth() + 1;
         let subEndTime = subStart.getFullYear() + '-' + subEndMonth + '-' + subStart.getDate();
         return {subTimeFrom:subStartTime,subTimeTo:subEndTime};

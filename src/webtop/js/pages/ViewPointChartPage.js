@@ -9,14 +9,12 @@ const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
 import * as pointApi from '../apis/pointChartApi';
-
-import PointDetailsChart from '../components/PointDetailsChart';
 import SamplesSettingModal from '../components/SamplesSettingModal';
-import CanvasGlineChart from '../components/CanvasGlineChart';
-import PointNoteBox from '../components/PointNoteBox';
 import StatisticParamsModal from '../components/StatisticParamsModal';
 import TurnPageSetModal from '../components/TurnPageSetModal';
 import RefreshSetModal from '../components/RefreshSetModal';
+import PointChartContentBox from '../components/PointChartContentBox';
+import base64 from 'base-64';
 
 class ViewPointChartPage extends Component {
 
@@ -31,12 +29,12 @@ class ViewPointChartPage extends Component {
             components: [],
             statisticParams: [],
             pointIds: [],
+            reportName: '',
             chartType: 'bar',
             autoTurnPage: false,
             turnPageTimeInterval: 15,
             autoRefresh: false,
             refreshTimeInterval: 15,
-            settings: null,
             metricSet: null,
             isShowNullValue: true,
             sampleSetData: {
@@ -49,95 +47,10 @@ class ViewPointChartPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
-        const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,settings,statisticParams,
+        const {lang,userSettings} = this.props;
+        const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,statisticParams,reportName,
             statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
-        let chartOptions = [],imgOptions = [],lineOptions = [],noteOptions = [];
         let url = this.getUrl();
-        if(components){
-            let referStyle = null;
-            components.forEach(component => {
-                if(component.componentType == 'PartPicture'){
-                    referStyle = {
-                        left: component.left,
-                        top: component.top
-                    };
-                }
-            });
-            components.forEach(component => {
-                if(component.componentType == 'PointStatusInfo'){
-                    let styleObj = {
-                        position: 'absolute',
-                        left: component.left,
-                        top: component.top,
-                        width: component.width,
-                        height: component.height,
-                        border: '1px solid #cccccc'
-                    };
-                    let position = [0,0];
-                    if(referStyle){
-                        if(component.top > referStyle.top){
-                            if(component.left > referStyle.left){
-                                position = [-230,-200];
-                            }else{
-                                position = [200,-200];
-                            }
-                        }else{
-                            if(component.left > referStyle.left){
-                                position = [-230,200];
-                            }else{
-                                position = [200,200];
-                            }
-                        }
-                    }
-                    const pointId = component.componentConfig.pointId;
-                    let statistic = component.componentConfig.statisticsParams;
-                    if(statisticParams && statisticParams.length){
-                        statistic = statisticParams;
-                    }
-                    const chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
-                                                         url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}/>;
-                    chartOptions.push(chartHtml);
-                }else if(component.componentType == 'PartPicture'){
-                    const imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
-                    const imgStyle = {
-                        position: 'absolute',
-                        left: component.left,
-                        top: component.top,
-                        width: component.width,
-                        height: component.height
-                    };
-                    const imgHtml = <img key={component.id} src={imgUrl} alt="" style={imgStyle}/>;
-                    imgOptions.push(imgHtml);
-                }else if(component.componentType == 'Line'){
-                    const lineStyle = {
-                        position: 'absolute',
-                        left: component.left,
-                        top: component.top,
-                        width: component.width,
-                        height: component.height
-                    };
-                    const lineHtml = <CanvasGlineChart key={component.id} style={lineStyle} data={component.componentConfig}/>;
-                    lineOptions.push(lineHtml);
-                }else if(component.componentType == 'Note'){
-                    const config = component.componentConfig;
-                    const noteStyle = {
-                        position: 'absolute',
-                        left: component.left,
-                        top: component.top,
-                        width: component.width,
-                        height: component.height,
-                        fontSize: config.fontSize || 'inherit',
-                        fontStyle: config.fontStyle || 0,
-                        border: '1px solid #cccccc',
-                        color: `rgba(${config.r},${config.g},${config.b},${config.a})`
-                    };
-                    const text = config.text;
-                    const noteHtml = <PointNoteBox key={component.id} style={noteStyle} text={text} fontName={config.fontName}/>;
-                    noteOptions.push(noteHtml);
-                }
-            });
-        }
         const radioOrCheckboxStyle = {
             display:'inline-block',
             marginLeft:'8px'
@@ -145,13 +58,18 @@ class ViewPointChartPage extends Component {
         return (
             <div>
                 <div className='v-pointchart-content-top-tool'>
-                    <div className='v-toolbar'>
+                    <ul className="v-report-name-ul">
+                        <li>{lang.name}</li>
+                        <li><Input value={reportName} disabled={true}/></li>
+                    </ul>
+                    <div className='v-toolbar' style={{marginLeft: '240px'}}>
                         <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
                         <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
                         <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
                         <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
                         <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
                         <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
+                        <Button onClick={this.handleExportPointChart.bind(this)}>{lang.export}</Button>
                         <RadioGroup value={chartType} style={radioOrCheckboxStyle}
                                     onChange={this.handleChartSwitchClick.bind(this)}>
                             <RadioButton key="line" value='line'>{lang.line}</RadioButton>
@@ -160,7 +78,7 @@ class ViewPointChartPage extends Component {
                         <Checkbox style={radioOrCheckboxStyle} defaultChecked={isShowNullValue}
                                   onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
                         <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
-                                             onQuery={this.getSampleSetFormData.bind(this)} onDisplay={this.handleHideSampleSetModal.bind(this)}/>
+                                             onQuery={this.getSampleSetFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
                         <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
                                               data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}/>
                         <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
@@ -170,10 +88,8 @@ class ViewPointChartPage extends Component {
                     </div>
                 </div>
                 <div className="v-pointchart-content-chart">
-                    {chartOptions}
-                    {imgOptions}
-                    {lineOptions}
-                    {noteOptions}
+                    <PointChartContentBox components={components} url={url} statisticParams={statisticParams} chartType={chartType} settings={userSettings}
+                                          metricSet={metricSet} isShowNullValue={isShowNullValue}/>
                 </div>
             </div>
         )
@@ -199,6 +115,7 @@ class ViewPointChartPage extends Component {
                 autoTurnPage: pageParams.autoTurnPage || false,
                 turnPageTimeInterval: pageParams.turnPageTimeInterval || 15,
                 isShowNullValue: isShowNullValue,
+                statisticParams: pageParams.statisticParams || [],
                 autoRefresh: pageParams.autoRefresh || false,
                 refreshTimeInterval: pageParams.refreshTimeInterval || 15
             });
@@ -264,6 +181,40 @@ class ViewPointChartPage extends Component {
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
         }
         return url;
+    }
+
+    handleExportPointChart(){
+        const {reportId,shopId,partId,regionId} = this.props.params;
+        const {sampleSetData,chartType,statisticParams,isShowNullValue} = this.state;
+        const options = {
+            shopId: shopId,
+            partId: partId,
+            regionId: regionId,
+            sampleSetData: sampleSetData,
+            chartType: chartType,
+            statisticParams: statisticParams,
+            isShowNullValue: isShowNullValue
+        };
+
+        if(reportId){
+            const http = location.protocol;
+            const host = location.host;
+            let url = `/app/#/exportReports/pointChartReport/${reportId}/options/${base64.encode(JSON.stringify(options))}`;
+            if(host){
+                url = `${host}` + url;
+                if(http){
+                    url = `${http}//` + url;
+                }
+            }
+            let path = `/export/pdf?url=${encodeURIComponent(url)}`;
+            if(host){
+                path = `${host}` + path;
+                if(http){
+                    path = `${http}//` + path;
+                }
+            }
+            location.href = path;
+        }
     }
 
     handlePageUp(){
@@ -392,6 +343,16 @@ class ViewPointChartPage extends Component {
     }
 
     handleGetTableSelectedValue(keys){
+        let pageParams = webtop.getLocalStorageItem('pointChartPage');
+        if(pageParams){
+            pageParams = webtop.jsonParse(pageParams);
+            pageParams.statisticParams = keys;
+        }else{
+            pageParams = {
+                statisticParams: keys
+            };
+        }
+        webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
         this.setState({
             statisticParams: keys
         });
@@ -435,7 +396,16 @@ class ViewPointChartPage extends Component {
     }
 
     handleChartSwitchClick(e){
-        webtop.setLocalStorageItem('pointChartPage',JSON.stringify({chartType: e.target.value}));
+        let pageParams = webtop.getLocalStorageItem('pointChartPage');
+        if(pageParams){
+            pageParams = webtop.jsonParse(pageParams);
+            pageParams.chartType = e.target.value;
+        }else{
+            pageParams = {
+                chartType: e.target.value
+            };
+        }
+        webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
         this.setState({
             chartType: e.target.value
         });
@@ -494,7 +464,8 @@ class ViewPointChartPage extends Component {
                 pointIds = this.getPointIds(components);
                 this.setState({
                     components: body.report.detail.components,
-                    pointIds: pointIds
+                    pointIds: pointIds,
+                    reportName: body.report.name
                 });
             }
         }).then(() => {
@@ -529,13 +500,10 @@ class ViewPointChartPage extends Component {
     }
 
     getSettingsAppRequest(){
-        pointApi.listSettingsApp().then(({request,body}) => {
-            this.setState({
-                settings: body.settings
-            });
-        }).catch(err => {
-            this.props.setError(err);
-        });
+        const {userSettings} = this.props;
+        if(!userSettings){
+            this.props.listUserSettingRequest();
+        }
     }
 }
 
@@ -546,9 +514,11 @@ ViewPointChartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: ViewPointChartPage,
     stateProps: [
-        'lang'
+        'lang',
+        'userSettings'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listUserSettingRequest'
     ]
 });

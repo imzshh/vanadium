@@ -104,6 +104,13 @@ function doRequest(options, resolve, reject) {
         options.headers['X-HTTP-Method-Override'] = options.method;
     }
 
+    if (url.indexOf('?') === -1) {
+        url += '?';
+    } else {
+        url += '&';
+    }
+    url += 'format=json';
+
     // Deal with browser cache for GET request
     if (requestMethod === 'GET') {
         if (url.indexOf('?') === -1) {
@@ -132,7 +139,7 @@ function doRequest(options, resolve, reject) {
         options.password);
 
     var dataType = options.dataType || 'json';
-    xhr.setRequestHeader('Content-Type', definedContentTypes[dataType]);
+    xhr.setRequestHeader('content-type', definedContentTypes[dataType]);
 
     var headers = options.headers;
     if (headers) {

@@ -15,6 +15,19 @@ class CrossCorrelationPartsChart extends Component {
         return <div ref="container" style={divStyle}></div>
     }
 
+    componentDidMount(){
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
+    }
+
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
     componentWillUpdate(nextProps) {
         const {data,animation,isShowEmpty,chartType,correlationDimensions} = nextProps;
         let isUpdateChart = correlationDimensions != this.props.correlationDimensions ||
@@ -23,10 +36,7 @@ class CrossCorrelationPartsChart extends Component {
         if (!isUpdateChart) {
             return;
         }
-        const myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        const myChart = this.myChart = echarts.init(this.refs.container);
         let series = [],legendData = [],xAxis = [];
         if (data) {
             data.forEach((dataItem,dataIndex) => {

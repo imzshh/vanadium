@@ -30,7 +30,7 @@ class SelectDimensionsTable extends Component {
 
     render(){
         const {lang,firstPartId,secondPartId} = this.props;
-        const {selectedRowKeys,secondVisible,firstVisible,dimensions} = this.state;
+        const {secondVisible,firstVisible,dimensions} = this.state;
         const pointColumns = [{
             key: 1,
             title: lang.pointOfPartOne,
@@ -57,11 +57,10 @@ class SelectDimensionsTable extends Component {
         };
         return(
             <div style={{margin:'-10px'}}>
-                <VTable rowSelection={pointRowSelection} columns={pointColumns} selectedKeys={selectedRowKeys}
-                         dataSource={pointDataSource}></VTable>
-                <SelectPointsForm pointsVisible={firstVisible} lang={lang} onDisplay={this.handleShowOrHideFirstModal.bind(this)} partId={firstPartId}
+                <VTable rowSelection={pointRowSelection} columns={pointColumns} dataSource={pointDataSource}></VTable>
+                <SelectPointsForm pointsVisible={firstVisible} lang={lang} onShowModal={this.handleShowOrHideFirstModal.bind(this)} partId={firstPartId}
                                   onSelectRow={this.handleSelectedFirstDimensions.bind(this)}></SelectPointsForm>
-                <SelectPointsForm pointsVisible={secondVisible} lang={lang} onDisplay={this.handleShowOrHideSecondModal.bind(this)} partId={secondPartId} 
+                <SelectPointsForm pointsVisible={secondVisible} lang={lang} onShowModal={this.handleShowOrHideSecondModal.bind(this)} partId={secondPartId}
                                   onSelectRow={this.handleSelectedSecondDimensions.bind(this)}></SelectPointsForm>
             </div>
         )
@@ -76,6 +75,16 @@ class SelectDimensionsTable extends Component {
             this.secondDimensionsFlag = false;
             this.getSecondDimensions(this.props);
         }
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        return nextProps.firstPartId != this.props.firstPartId ||
+            nextProps.secondPartId != this.props.secondPartId ||
+            nextState.firstIndex != this.state.firstIndex ||
+            nextState.secondIndex != this.state.secondIndex ||
+            nextState.firstVisible != this.state.firstVisible ||
+            nextState.secondVisible != this.state.secondVisible ||
+            nextState.dimensions != this.state.dimensions;
     }
 
     componentWillReceiveProps(nextProps){
@@ -102,8 +111,9 @@ class SelectDimensionsTable extends Component {
                 this.trimDimensionsList(body.model.dimensions,secondDimensions);
                 this.setState({
                     firstDimensions: body.model.dimensions
+                },() => {
+                    this.firstDimensionsFlag = true;
                 });
-                this.firstDimensionsFlag = true;
             }).catch(err => {
                 this.props.setError(err);
                 this.firstDimensionsFlag = true;
@@ -121,8 +131,9 @@ class SelectDimensionsTable extends Component {
                 this.trimDimensionsList(firstDimensions,body.model.dimensions);
                 this.setState({
                     secondDimensions: body.model.dimensions
+                },() => {
+                    this.secondDimensionsFlag = true;
                 });
-                this.secondDimensionsFlag = true;
             }).catch(err => {
                 this.props.setError(err);
                 this.secondDimensionsFlag = true;
@@ -157,12 +168,13 @@ class SelectDimensionsTable extends Component {
             this.setState({
                 selectedRowKeys: keysData,
                 dimensions: data
+            },() => {
+                const {onChange} = this.props;
+                if(onChange){
+                    const dimensionMappings = this.trimDimensionIdsList(keysData);
+                    onChange(dimensionMappings);
+                }
             });
-            const {onChange} = this.props;
-            if(onChange){
-                const dimensionMappings = this.trimDimensionIdsList(keysData);
-                onChange(dimensionMappings);
-            }
         }
     }
 
@@ -191,12 +203,13 @@ class SelectDimensionsTable extends Component {
             this.setState({
                 selectedRowKeys: keysData,
                 dimensions: data
+            },() => {
+                const {onChange} = this.props;
+                if(onChange){
+                    const dimensionMappings = this.trimDimensionIdsList(keysData);
+                    onChange(dimensionMappings);
+                }
             });
-            const {onChange} = this.props;
-            if(onChange){
-                const dimensionMappings = this.trimDimensionIdsList(keysData);
-                onChange(dimensionMappings);
-            }
         }
     }
     
@@ -230,11 +243,12 @@ class SelectDimensionsTable extends Component {
         const {onChange} = this.props;
         this.setState({
             selectedRowKeys: keys
+        },() => {
+            if(onChange){
+                const dimensionMappings = this.trimDimensionIdsList(keys);
+                onChange(dimensionMappings);
+            }
         });
-        if(onChange){
-            const dimensionMappings = this.trimDimensionIdsList(keys);
-            onChange(dimensionMappings);
-        }
     }
 
     getPoints(dimensions){

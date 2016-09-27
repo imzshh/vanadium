@@ -25,9 +25,19 @@ class ParetoChart extends Component {
 
     componentDidMount(){
         this.setChartData();
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
     }
 
-    componentDidUpdate() {
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
+    componentDidUpdate(nextProps) {
         if (this.props.paretoData != nextProps.paretoData) {
             this.setChartData();
         }
@@ -38,22 +48,19 @@ class ParetoChart extends Component {
         if(!paretoData){
             return;
         }
-        let myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
         if (paretoData) {
             let dataPointList = paretoData.paretoChartData.dataPointList;
             let baseLineValue = paretoData.paretoChartData.baseLineValue;
             let totalCount = paretoData.totalCount, index = 0;
-            let splitindex = Math.ceil(totalCount * paretoSetting.displayline / 100);
+            let splitIndex = Math.ceil(totalCount * paretoSetting.displayLine / 100);
             dataPointList.forEach(data=> {
                 let value = parseFloat(data.value).toFixed(2);
                 yLowBaseLineValue.push(-baseLineValue);
                 yUpBaseLineValue.push(baseLineValue);
                 xAxis.push(data.key);
-                if (splitindex == index) {
+                if (splitIndex == index) {
                     yAxis.push({value: value, itemStyle: {normal: {color: webtop.getBlackColor()}}});
                 } else {
                     if (chartType == "Average") {
@@ -71,7 +78,7 @@ class ParetoChart extends Component {
                         else {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
                         }
-                    } else if (chartType == "CP" || chartType == "CPK") {
+                    } else if (chartType == "CP" || chartType == "CPK" || chartType == "SPEC") {
                         yMinValue = 0;
                         // CP、CPK的值越大越好
                         if (value >= baseLineValue) {

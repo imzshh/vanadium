@@ -162,7 +162,10 @@ class DeviceModal extends Component {
     }
 
     handleCancel(){
-        this.props.onDisplay(false);
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
+        }
     }
 }
 

@@ -19,10 +19,10 @@ class RefreshSetModal extends Component {
         return (
             <Modal title={lang.refreshSet} visible={visible} onOk={this.handleSureFormSettingValue.bind(this)} onCancel={this.handleHideModal.bind(this)}>
                 <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={lang.autoTurnPage}>
+                    <FormItem {...formItemLayout} label={lang.autoRefresh}>
                         <Checkbox {...getFieldProps('isAuto',{valuePropName: 'checked',initialValue: isAuto})}></Checkbox>
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.turnPageTimeInterval}>
+                    <FormItem {...formItemLayout} label={lang.refreshTimeInterval}>
                         <InputNumber min={0} {...getFieldProps('second',{initialValue: second})}></InputNumber>
                     </FormItem>
                 </Form>

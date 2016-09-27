@@ -54,7 +54,7 @@ class ParetoPage extends Component {
             sixSigmaLine: 1.33,
             cpLine: 3,
             cpkLine: 3,
-            specline: 0,
+            specLine: 0,
             orderByDesc: true,
             paretoData: null
         };
@@ -62,7 +62,7 @@ class ParetoPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {sampleFormData, chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specline} = this.state;
+        const {sampleFormData, chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = this.state;
         let data = {
             chartType: chartType,
             orderByDesc: orderByDesc
@@ -81,7 +81,7 @@ class ParetoPage extends Component {
         }else if(chartType == 'CPK' || chartType == 'PPK'){
             baseLine = cpkLine;
         }else if(chartType == 'SPEC'){
-            baseLine = specline;
+            baseLine = specLine;
         }
         const layoutFormat = {
             labelCol: { span: 8 },
@@ -94,8 +94,8 @@ class ParetoPage extends Component {
             sixSigmaLine: sixSigmaLine,
             cpLine: cpLine,
             cpkLine: cpkLine,
-            specline: specline,
-            displayline: displayLine
+            specLine: specLine,
+            displayLine: displayLine
         };
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
@@ -161,8 +161,8 @@ class ParetoPage extends Component {
                 sixSigmaLine: data.sixSigmaLine || 1.33,
                 cpLine: data.cpLine || 3,
                 cpkLine: data.cpkLine || 3,
-                specline: data.specline || 0,
-                displayline: data.displayLine || 5
+                specLine: data.specLine || 0,
+                displayLine: data.displayLine || 5
             });
         }
     }
@@ -208,7 +208,7 @@ class ParetoPage extends Component {
             });
         }else if(chartType == 'SPEC'){
             this.setState({
-                specline: value
+                specLine: value
             });
         }
     }
@@ -232,7 +232,7 @@ class ParetoPage extends Component {
     }
 
     handleQueryParetoData() {
-        const {chartType,orderByDesc,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specline,displayLine} = this.state;
+        const {chartType,orderByDesc,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine,displayLine} = this.state;
         let data = {
             chartType: chartType,
             orderByDesc: orderByDesc,
@@ -242,8 +242,8 @@ class ParetoPage extends Component {
             sixSigmaLine: sixSigmaLine == undefined ? 1.33 : sixSigmaLine,
             cpLine: cpLine == undefined ? 3 : cpLine,
             cpkLine: cpkLine == undefined ? 3 : cpkLine,
-            specline: specline == undefined ? 0 : specline,
-            displayline: displayLine == undefined ? 5 : displayLine
+            specLine: specLine == undefined ? 0 : specLine,
+            displayLine: displayLine == undefined ? 5 : displayLine
         };
         this.saveUserSettingData(data);
         webtop.setLocalStorageItem('paretoPage',JSON.stringify(data));
@@ -263,8 +263,8 @@ class ParetoPage extends Component {
         options.push({name: 'sixSigmaLine', value: data.sixSigmaLine});
         options.push({name: 'cpLine', value: data.cpLine});
         options.push({name: 'cpkLine', value: data.cpkLine});
-        options.push({name: 'displayline', value: data.displayline});
-        options.push({name: 'specline', value: data.specline});
+        options.push({name: 'displayLine', value: data.displayLine});
+        options.push({name: 'specLine', value: data.specLine});
         userSettingApi.saveUserSettings({userSettings: options}).then(()=> {
         
         }).catch(err => {
@@ -294,15 +294,15 @@ class ParetoPage extends Component {
             return;
         }
         const {sampleFormData} = this.state;
-        const {chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specline} = nowState;
-        let options = {
+        const {chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = nowState;
+        const options = {
             measuredAtFrom: sampleFormData.timeFrom,
             measuredAtTo: sampleFormData.timeTo,
             codes: sampleFormData.codes,
             limit: sampleFormData.limit,
             orderByDesc: orderByDesc,
             calcModel: chartType,
-            displayline: displayLine,
+            displayLine: displayLine,
             modelId: partId,
             avgLine: avgLine,
             rangeLine: rangeLine,
@@ -310,7 +310,7 @@ class ParetoPage extends Component {
             sixSigmaLine: sixSigmaLine,
             cpLine: cpLine,
             cpkLine: cpkLine,
-            specline: specline
+            specLine: specLine
         };
         return options;
     }

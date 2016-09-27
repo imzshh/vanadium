@@ -97,22 +97,22 @@ class CrossCorrelationPartsPage extends Component {
                 <div className='v-left-form '>
                     <Card title={lang.sampleSettingOfThisPart} extra={<span onClick={this.showSampleSettingOfThisPartModalClick.bind(this)}>{lang.changeSamplesSetting}</span>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={thisSampleData} visible={thisSampleModalVisible}
-                                             onQuery={this.getSamplesSettingOfThisPartData.bind(this)} onDisplay={this.hideSampleSettingOfThisPartModalClick.bind(this)}></SamplesSettingModal>
+                                             onQuery={this.getSamplesSettingOfThisPartData.bind(this)} onShowModal={this.hideSampleSettingOfThisPartModalClick.bind(this)}></SamplesSettingModal>
                     </Card>
                     <Card title={lang.sampleCompare} extra={<span onClick={this.showSamplesSettingCompareModalClick.bind(this)}>{lang.changeSamplesSetting}</span>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={compareSampleData} visible={compareSampleModalVisible}
-                                             onQuery={this.getSamplesSettingCompareData.bind(this)} onDisplay={this.hideSamplesSettingCompareModalClick.bind(this)}></SamplesSettingModal>
+                                             onQuery={this.getSamplesSettingCompareData.bind(this)} onShowModal={this.hideSamplesSettingCompareModalClick.bind(this)}></SamplesSettingModal>
                         <div className='v-part-select-form'>
                             <PartsSwitch shopId={shopId} width partId={secondPartId} showItem='part' isInit={false}
                                          onPartIdChange={this.handleGetPartId.bind(this)}></PartsSwitch>
                         </div>
                     </Card>
                     <Card title={lang.samplesSelect}>
-                        <SelectSamplesTable firstPartId={partId} firstSampleSetting={thisSampleData} secondPartId={secondPartId}
+                        <SelectSamplesTable key='66' firstPartId={partId} firstSampleSetting={thisSampleData} secondPartId={secondPartId}
                                             secondSampleSetting={compareSampleData} onChange={this.handleSamplesChange.bind(this)}></SelectSamplesTable>
                     </Card>
                     <Card title={lang.pointSelect}>
-                        <SelectDimensionsTable firstPartId={partId} secondPartId={secondPartId} onChange={this.handleDimensionsChange.bind(this)}></SelectDimensionsTable>
+                        <SelectDimensionsTable key="88" firstPartId={partId} secondPartId={secondPartId} onChange={this.handleDimensionsChange.bind(this)}></SelectDimensionsTable>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -163,6 +163,17 @@ class CrossCorrelationPartsPage extends Component {
             thisSampleData = webtop.jsonParse(thisSampleData);
             this.setState({
                 thisSampleData: thisSampleData
+            });
+        }
+    }
+
+    componentWillUpdate(nextProps,nextState){
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextState.secondPartId != this.state.secondPartId;
+        if(isUpdate){
+            this.setState({
+                cycleMappings: [],
+                dimensionMappings: []
             });
         }
     }

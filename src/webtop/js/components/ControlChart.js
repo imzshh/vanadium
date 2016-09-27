@@ -49,21 +49,33 @@ class ControlChart extends Component {
         )
     }
 
+    componentDidMount(){
+        webtop.addEventHandler('resize',() => {
+            const topChart = this.topChart;
+            const bottomChart = this.bottomChart;
+            if(topChart){
+                topChart.resize();
+            }
+            if(bottomChart){
+                bottomChart.resize();
+            }
+        });
+    }
+
     componentWillUpdate(nextProps) {
         if (nextProps.data != this.props.data) {
             this.refreshChart(nextProps);
         }
     }
 
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
     refreshChart(nextProps) {
         const {data,lang,onDbClick,animation} = nextProps;
-        const topChart = echarts.init(this.refs.topChart);
-        const bottomChart = echarts.init(this.refs.bottomChart);
-        webtop.addEventHandler('resize', function () {
-            topChart.resize();
-            bottomChart.resize();
-        });
-
+        const topChart = this.topChart = echarts.init(this.refs.topChart);
+        const bottomChart = this.bottomChart = echarts.init(this.refs.bottomChart);
         let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
             yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
         let topSubGroups = [],bottomSubGroups = [];
@@ -103,9 +115,7 @@ class ControlChart extends Component {
 
         let limitStyle = {
             color: webtop.getRedColor(),
-            lineStyle:{
-                width:1
-            }
+            lineStyle:{width:1}
         };
 
         let topOption = {
@@ -133,28 +143,31 @@ class ControlChart extends Component {
                     name: lang.centreLine,
                     type: 'line',
                     symbol: 'none',
+                    symbolSize: 0,
                     data:topCenter,
-                    itemStyle: {normal: {color: webtop.getGreyishColor()}}
+                    itemStyle: {normal: {color: webtop.getGreyishColor(),lineStyle:{width:1}}}
                 },{
                     name: lang.upperControlLimit,
                     type: 'line',
                     symbol: 'none',
+                    symbolSize: 0,
                     data:topUpperLimit,
                     itemStyle: {normal: limitStyle}
                 },{
                     name: lang.lowerControlLimit,
                     type: 'line',
                     symbol: 'none',
+                    symbolSize: 0,
                     data:topLowerLimit,
                     itemStyle: {normal: limitStyle}
                 },{
                     name: topTitle,
                     type: 'line',
                     symbol: 'circle',
-                    symbolSize: 8,
+                    symbolSize: 6,
                     showAllSymbol:true,
                     data:yTopAxis,
-                    itemStyle: {normal: {color: webtop.getGrayColor()}}
+                    itemStyle: {normal: {color: webtop.getGrayColor(),lineStyle:{width:1}}}
                 }
             ]
         };
@@ -184,28 +197,31 @@ class ControlChart extends Component {
                     name:  lang.centreLine,
                     type: 'line',
                     symbol: 'none',
+                    symbolSize: 0,
                     data:bottomCenter,
-                    itemStyle: {normal: {color: webtop.getGreyishColor()}}
+                    itemStyle: {normal: {color: webtop.getGreyishColor(),lineStyle:{width:1}}}
                 },{
                     name: lang.upperControlLimit,
                     type: 'line',
                     symbol: 'none',
+                    symbolSize: 0,
                     data:bottomUpperLimit,
                     itemStyle: {normal: limitStyle}
                 },{
                     name:lang.lowerControlLimit,
                     type: 'line',
                     symbol: 'none',
+                    symbolSize: 0,
                     data:bottomLowerLimit,
                     itemStyle: {normal: limitStyle}
                 },{
                     name: bottomTitle,
                     type: 'line',
                     symbol: 'circle',
-                    symbolSize: 8,
+                    symbolSize: 6,
                     showAllSymbol:true,
                     data: yBottomAxis,
-                    itemStyle: {normal: {color: webtop.getGrayColor()}}
+                    itemStyle: {normal: {color: webtop.getGrayColor(),lineStyle:{width:1}}}
                 }
             ]
         };

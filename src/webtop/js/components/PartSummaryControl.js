@@ -1,6 +1,7 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Popover} from 'antd';
 import uuid from 'node-uuid';
 import * as partSummaryApi from '../apis/partSummaryApi.js';
@@ -86,19 +87,19 @@ class PartSummaryControl extends Component {
                 display: 'inline-block',
                 width: value ? ((inSpec/value)*100).toFixed(2) + '%' : '',
                 height: '10px',
-                backgroundColor: 'green'
+                backgroundColor: webtop.getGreenColor()
             };
             const secondLi = {
                 display: 'inline-block',
                 width: value ? ((betweenRejectAndSpec/value)*100).toFixed(2) + '%' : '',
                 height: '10px',
-                backgroundColor: 'yellow'
+                backgroundColor: webtop.getYellowColor()
             };
             const thirdLi = {
                 display: 'inline-block',
                 width: value ? ((overReject/value)*100).toFixed(2) + '%' : '',
                 height: '10px',
-                backgroundColor: 'red'
+                backgroundColor: webtop.getRedColor()
             };
             return  <div style={divStyle}  key={uuid.v1()}>
                 <label style={labelStyle}>{titleObj.title}</label>

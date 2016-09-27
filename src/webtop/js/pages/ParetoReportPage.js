@@ -40,7 +40,7 @@ class ParetoPage extends Component {
             cpLine: location.query.cpLine,
             cpkLine: location.query.cpkLine,
             displayline: location.query.displayline,
-            specline: location.query.specline,
+            specLine: location.query.specLine,
         };
 
         return <div>

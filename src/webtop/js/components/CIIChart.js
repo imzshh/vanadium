@@ -14,15 +14,25 @@ class CIIChart extends Component {
         return <div ref="container" style={divStyle}></div>
     }
 
+    componentDidMount(){
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
+    }
+
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
     shouldComponentUpdate(nextProps, nextState) {
         return (nextProps.ciiData != this.props.ciiData && nextProps.ciiData != undefined) || nextProps.targetLineValue != this.props.targetLineValue;
     }
 
     componentDidUpdate() {
-        const myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        const myChart = this.myChart = echarts.init(this.refs.container);
         const {ciiData, targetLineValue, lang, getClickedStatisticBeginTime,animation} =this.props;
         if (!ciiData) {
             return;
@@ -78,7 +88,7 @@ class CIIChart extends Component {
                     symbol: 'circle',
                     symbolSize: 6,
                     showAllSymbol:true,
-                    itemStyle: {normal: {color: webtop.getGreyishColor()}},
+                    itemStyle: {normal: {color: webtop.getGrayColor(),lineStyle:{width:1}}},
                     data: yAxis,
                 },
                 {
@@ -94,7 +104,7 @@ class CIIChart extends Component {
 
         myChart.setOption(option);
         myChart.on('click', function (params) {
-            getClickedStatisticBeginTime(params.name)
+            getClickedStatisticBeginTime(params)
         });
     }
 

@@ -22,15 +22,25 @@ class QualificationRateReportChart extends Component {
         return <div ref="container" style={divHeight}></div>
     }
 
+    componentDidMount(){
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
+    }
+
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
     shouldComponentUpdate(nextProps, nextState) {
         return nextProps.qualificationRate != this.props.qualificationRate || (!this.props.qualificationRate) || nextProps.showType != this.props.showType;
     }
 
     componentDidUpdate() {
-        const myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        const myChart = this.myChart = echarts.init(this.refs.container);
         const {qualificationRate,showType,animation} =this.props;
         const {isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected} =this.props.data;
         if (!qualificationRate) {

@@ -8,7 +8,7 @@ import * as webtop from '../utilities/webtopUtility';
 import {Button,Row,Col,Spin,Card,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
 import {listQueryMeasuredValuesResult} from '../apis/dataGridApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
-import PointsSelect from '../components/PointsSelect';
+import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 
 const FormItem = Form.Item;
 
@@ -24,7 +24,8 @@ class DataGridPage extends Component {
             },
             samples: [],
             points: null,
-            dimensionId: 0,
+            dimensionIds: [],
+            selectedDimensionIdKeys: [],
             sampleVisible: false,
             measuredValues: [],
             isLoading : false
@@ -32,9 +33,9 @@ class DataGridPage extends Component {
     }
 
     render(){
-        let {lang} = this.props;
+        let {lang,models} = this.props;
         const {partId,regionId} = this.props.params;
-        let {samples,points,measuredValues,sampleFormData,dimensionId} = this.state;
+        let {samples,points,measuredValues,sampleFormData,dimensionIds,selectedDimensionIdKeys} = this.state;
         let tableStyle = {
             height: 'calc(100vh - 310px)',
             minHeight: 300
@@ -74,20 +75,26 @@ class DataGridPage extends Component {
             });
 
             dataSource = points;
-
-            if(dimensionId){
+            if(dimensionIds && dimensionIds.length){
                 let array = [];
-                points.forEach(item => {
-                    if(dimensionId == item.key){
-                        array.push(item);
-                        dataSource = array;
-                    }
+                dimensionIds.forEach(dimensionId => {
+                    points.forEach(item => {
+                        if(dimensionId == item.key && array.indexOf(item) == -1){
+                            array.push(item);
+                        }
+                    });
                 });
+                dataSource = array;
             }
         }
         let pagination = {
             pageSize: 50,
             total: dataSource.length
+        };
+        const treeStyle = {
+            minHeight: 'calc(100vh - 460px)',
+            maxHeight: 'calc(100vh - 400px)',
+            overflow:'auto'
         };
         let dataGridTableHtml = <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
                         columns={columns} bordered/>;
@@ -96,14 +103,15 @@ class DataGridPage extends Component {
                 {lang.pleaseWaitLoadingData} <Spin />
             </div>;
         }
-        const exportUrl = `/export/MetricSet?partId=${partId}&DimensionIds=${dimensionId}&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&Limit=${sampleFormData.limit}&Codes=${sampleFormData.codes}`;
+        let model = models.getById(partId);
+        const exportUrl = `/export/MetricSet?partId=${partId}&DimensionIds=${dimensionIds}&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&Limit=${sampleFormData.limit}&Codes=${sampleFormData.codes}`;
         return (
             <div>
                 <div className='v-left-form'>
                     <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
-                    <Card>
-                        {lang.monitoring}：
-                        <PointsSelect partId={partId} regionId={regionId} value={dimensionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
+                    <Card title={lang.pointSelect}>
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={selectedDimensionIdKeys}
+                                              onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -167,9 +175,19 @@ class DataGridPage extends Component {
         }
     }
 
-    getDimensionId(value){
+    getDimensionIds(values){
+        let keys = [];
+        if(values && values.length){
+            values.forEach(value => {
+                const dimensionList = value.split('_');
+                if(dimensionList[0] == 'dimension'){
+                    keys.push(dimensionList[1]);
+                }
+            });
+        }
         this.setState({
-            dimensionId: value
+            selectedDimensionIdKeys: values,
+            dimensionIds: keys
         });
     }
 

@@ -68,10 +68,10 @@ class MonitoringManagementPage extends Component {
                         <Input type="text" placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)}/>
                     </div>
                     <LeadDimensionsMessageModal partId={partId} visible={leadDimensionsModalVisible} onShowModal={this.handleShowOrHideLeadDimensionsModal.bind(this)}/>
-                    <FunctionSizeModal partId={pId} functionSizeVisible={functionSizeVisible} feature={feature} onDisplay={this.handleDisplayFeatureModal.bind(this)}/>
-                    <RegionManagementModal partId={pId} regionVisible={regionVisible} dimensions={dimensions} regions={regions} onDisplay={this.handleDisplayRegionModal.bind(this)}/>
-                    <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onDisplay={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
-                    <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onDisplay={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
+                    <FunctionSizeModal partId={pId} functionSizeVisible={functionSizeVisible} feature={feature} onShowModal={this.handleDisplayFeatureModal.bind(this)}/>
+                    <RegionManagementModal partId={pId} regionVisible={regionVisible} dimensions={dimensions} regions={regions} onShowModal={this.handleDisplayRegionModal.bind(this)}/>
+                    <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onShowModal={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
+                    <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onShowModal={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
                 </div>
                 <div className='v-padding-left-right-ten'>
                     <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId} context={this.context}

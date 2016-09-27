@@ -15,6 +15,12 @@ class ComparisonOfActivityChart extends Component {
 
     componentDidMount(){
         this.setChartOption(this.props);
+        webtop.addEventHandler('resize',() => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
     }
 
     componentWillUpdate(nextProps,nextState){
@@ -25,11 +31,12 @@ class ComparisonOfActivityChart extends Component {
         }
     }
 
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
     setChartOption(nowProps){
-        const myChart = echarts.init(this.refs.container);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        const myChart = this.myChart = echarts.init(this.refs.container);
         const {animation,data,chartType} = nowProps;
         let series = [],xAxis = [],isActivity = false,activityAddFlag = false;
         if (data) {
@@ -115,8 +122,8 @@ class ComparisonOfActivityChart extends Component {
                         activitySeries.push('');
                     }
                     xAxis.push(cycle.code + ' / ' + date);
-                    let deviationFlag = true;
                     metrics.forEach(metric => {
+                        let deviationFlag = true;
                         let limitStyle = {
                             normal: {
                                 color: webtop.getGreenColor()
@@ -202,18 +209,14 @@ class ComparisonOfActivityChart extends Component {
                 bottom: '0',
                 containLabel: true
             },
-            xAxis: [
-                {
-                    type: 'category',
-                    show:false,
-                    data:xAxis
-                }
-            ],
-            yAxis: [
-                {
-                    type: 'value'
-                }
-            ],
+            xAxis: {
+                type: 'category',
+                show:false,
+                data:xAxis
+            },
+            yAxis: {
+                type: 'value'
+            },
             series: series
         };
 

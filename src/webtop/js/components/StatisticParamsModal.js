@@ -51,7 +51,7 @@ class StatisticParamsModal extends Component {
         };
         return (
             <Modal title={lang.statisticParams} visible={visible} onOk={this.handleSelectedOk.bind(this)} onCancel={this.handleHideModal.bind(this)}>
-                <Table style={{margin: '-16px -12px'}} rowSelection={rowSelection} dataSource={dataSource} columns={columns} showHeader={false} pagination={false}
+                <Table rowSelection={rowSelection} dataSource={dataSource} columns={columns} showHeader={false} pagination={false}
                        onRowClick={this.handlerRowClick.bind(this)}></Table>
             </Modal>
         )

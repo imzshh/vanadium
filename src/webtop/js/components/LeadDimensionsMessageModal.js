@@ -89,6 +89,10 @@ class LeadDimensionsMessage extends Component {
             total: dataSource.length,
             pageSize: 50
         };
+        let uploadBtnStatues = true;
+        if(fileName){
+            uploadBtnStatues = false;
+        }
         return (
             <Modal title={lang.leadMonitoringMessage} visible={visible} onOk={this.handleLeadDimensionsMessageOk.bind(this)}
                     onCancel={this.handleLeadDimensionsMessageCancel.bind(this)}>
@@ -99,9 +103,9 @@ class LeadDimensionsMessage extends Component {
                             <form method="post" encType="multipart/form-data" target="dimensionsImportTarget"
                                   onSubmit={this.handleSubmitDimensionsFile.bind(this)} action={actionUrl}>
                                 <input type="file" name='file' onChange={this.handleSeleteFileChange.bind(this)}/>
-                                <input type="submit"/>
+                                <input type="submit" disabled={uploadBtnStatues}/>
                                 <input className="ant-input" disabled='true' placeholder={lang.selectFile} value={fileName}/>
-                                <Button className="v-upload-file-btn">{lang.uploadFile}</Button>
+                                <Button className="v-upload-file-btn" disabled={uploadBtnStatues}>{lang.uploadFile}</Button>
                             </form>
                             <iframe name="dimensionsImportTarget" style={{display: 'none'}}></iframe>
                         </li>

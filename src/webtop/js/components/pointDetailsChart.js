@@ -44,27 +44,27 @@ class PointDetailsChart extends Component {
                     </ul>;
                     if(settings){
                         settings.forEach(setting => {
-                            if(setting.value){
-                                if(setting.name == 'cpLower'){
-                                    cpLower = parseFloat(setting.value);
-                                }else if(setting.name == 'cpUpper'){
-                                    cpUpper = parseFloat(setting.value);
-                                }else if(setting.name == 'ppLower'){
-                                    ppLower = parseFloat(setting.value);
-                                }else if(setting.name == 'ppUpper'){
-                                    ppUpper = parseFloat(setting.value);
-                                }else if(setting.name == 'ppkLower'){
-                                    ppkLower = parseFloat(setting.value);
-                                }else if(setting.name == 'ppkUpper'){
-                                    ppkUpper = parseFloat(setting.value);
-                                }else if(setting.name == 'sixSigmaLower'){
-                                    sixSigmaLower = parseFloat(setting.value);
-                                }else if(setting.name == 'sixSigmaUpper'){
-                                    sixSigmaUpper = parseFloat(setting.value);
-                                }else if(setting.name == 'cpkLower'){
-                                    cpkLower = parseFloat(setting.value);
-                                }else if(setting.name == 'cpkUpper'){
-                                    cpkUpper = parseFloat(setting.value);
+                            if(setting.get('value')){
+                                if(setting.get('name') == 'cpLower'){
+                                    cpLower = parseFloat(setting.get('value'));
+                                }else if(setting.get('name') == 'cpUpper'){
+                                    cpUpper = parseFloat(setting.get('value'));
+                                }else if(setting.get('name') == 'ppLower'){
+                                    ppLower = parseFloat(setting.get('value'));
+                                }else if(setting.get('name') == 'ppUpper'){
+                                    ppUpper = parseFloat(setting.get('value'));
+                                }else if(setting.get('name') == 'ppkLower'){
+                                    ppkLower = parseFloat(setting.get('value'));
+                                }else if(setting.get('name') == 'ppkUpper'){
+                                    ppkUpper = parseFloat(setting.get('value'));
+                                }else if(setting.get('name') == 'sixSigmaLower'){
+                                    sixSigmaLower = parseFloat(setting.get('value'));
+                                }else if(setting.get('name') == 'sixSigmaUpper'){
+                                    sixSigmaUpper = parseFloat(setting.get('value'));
+                                }else if(setting.get('name') == 'cpkLower'){
+                                    cpkLower = parseFloat(setting.get('value'));
+                                }else if(setting.get('name') == 'cpkUpper'){
+                                    cpkUpper = parseFloat(setting.get('value'));
                                 }
                             }
                         });
@@ -330,6 +330,7 @@ class PointDetailsChart extends Component {
             if(isShowChart){
                 const myChart = echarts.init(this.refs.container);
                 myChart.setOption(option);
+                window.dataLoadOverFlag = true;
             }
         }
     }

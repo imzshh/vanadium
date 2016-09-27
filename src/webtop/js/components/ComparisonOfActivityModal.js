@@ -180,7 +180,11 @@ class ComparisonOfActivityModal extends Component {
             pageSize: 50,
             total: dataSource.length
         };
-
+        let tableStyle = 'v-hide-div',spinStyle = 'v-init-loading';
+        if(comparisons){
+            tableStyle = '';
+            spinStyle = 'v-hide-div';
+        }
         return (
             <Modal footer={[]} onCancel={this.handleCancelModal.bind(this)} visible={visible} width={800}>
                 <ul className='v-activity-ul'>
@@ -192,8 +196,13 @@ class ComparisonOfActivityModal extends Component {
                     <ComparisonOfActivityChart data={chartsData} animation={false} chartType='bar' onClick={this.handleChartClick.bind(this)}/>
                     <ActivityModal visible={activityVisible} data={activity} onIsShowModal={this.handleIsShowActivityModal.bind(this)}/>
                 </Card>
-                <Table columns={columns} dataSource={dataSource} scroll={{x: 200,y: 200}} bodyStyle={{height:400}} pagination={pagination}
-                       onRowClick={this.handleGetTableRowData.bind(this)} rowClassName={this.settingRowStyle.bind(this)}/>
+                <div className={spinStyle} style={{height: '400px'}}>
+                    {lang.pleaseWaitLoadingData} <Spin />
+                </div>
+                <div className={tableStyle}>
+                    <Table columns={columns} dataSource={dataSource} scroll={{x: 200,y: 200}} bodyStyle={{height:400}} pagination={pagination}
+                           onRowClick={this.handleGetTableRowData.bind(this)} rowClassName={this.settingRowStyle.bind(this)} size="middle"/>
+                </div>
             </Modal>
         )
     }

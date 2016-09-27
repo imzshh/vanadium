@@ -28,12 +28,18 @@ class SixSigmaChart extends Component {
         return <div ref="sixSigma" style={divHeight}></div>
     }
 
-    shouldComponentUpadte(nextProps,nextState){
-        return false;
-    }
-
     componentDidMount(){
         this.getSixSigmaChart(this.props);
+        webtop.addEventHandler('resize', () => {
+            const myChart = this.myChart;
+            if(myChart){
+                myChart.resize();
+            }
+        });
+    }
+
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
     }
 
     componentWillReceiveProps(nextProps){
@@ -41,8 +47,7 @@ class SixSigmaChart extends Component {
         let isUpdate = nextProps.subData != this.props.subData ||
             nextProps.showFormatter != this.props.showFormatter;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
-            isUpdate = nextProps.data != this.props.data ||
-                nextProps.showFormatter != this.props.showFormatter;
+            isUpdate = nextProps.data != this.props.data || isUpdate;
         }
         if(!isUpdate){
             return;
@@ -52,81 +57,77 @@ class SixSigmaChart extends Component {
 
     getSixSigmaChart(nowProps){
         let {data,subData,showFormatter,showType,lang,animation,sixSigmaSpec,sixSigmaReject} = nowProps;
-        if(!data){
-            return;
-        }
-        let myChart =  echarts.init(this.refs.sixSigma);
-        webtop.addEventHandler('resize', function () {
-            myChart.resize();
-        });
+        const myChart = this.myChart = echarts.init(this.refs.sixSigma);
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null;
-        data.forEach((menu,index) => {
-            legend.push(menu.name);
-            let items = menu.items;
-            let yAxis = [];
-            items.forEach((item,i) => {
-                let dateTime = item.time.split("T");
-                let xData = dateTime[0];
-                if(showType == 8 || showType == 'monthly'){
-                    xData = dateTime[0].substring(0,7);
-                }else if(showType == 1 || showType == 'hourly'){
-                    xData = dateTime[1].substring(0,8);
-                }else if(showType == 4 || showType == 'weekly'){
-                    xData = 'WK'+ this.getWeekNumber(dateTime[0]);
-                }
-
-                if(index == 0){
-                    xAxis.push(xData);
-                }
-                yAxis.push(item.value);
-            });
-            if(subData){
-                subData.forEach((subMenu,subIndex) => {
-                    if(index == subIndex){
-                        let subItems = subMenu.items;
-                        subItems.forEach(subItem => {
-                            let subDateTime = subItem.time.split("T");
-                            let xSubData = subDateTime[0];
-                            if(showType == 2 || showType == 'daily'){
-                                xSubData = subDateTime[1].substring(0,8);
-                            }else if(showType == 4 || showType == 'weekly'){
-                                let dateArray = subDateTime[0].split('-');
-                                let day = new Date(parseInt(dateArray[0]),parseInt(dateArray[1])-1,parseInt(dateArray[2])).getDay();
-                                let week = lang.week;
-                                xSubData = 'WK' + this.getWeekNumber(subDateTime[0]) + '/' + week[day];
-                            }
-                            if(subIndex == 0){
-                                xAxis.push(xSubData);
-                            }
-                            yAxis.push(subItem.value);
-                        });
+        if(data){
+            data.forEach((menu,index) => {
+                legend.push(menu.name);
+                let items = menu.items;
+                let yAxis = [];
+                items.forEach((item,i) => {
+                    let dateTime = item.time.split("T");
+                    let xData = dateTime[0];
+                    if(showType == 8 || showType == 'monthly'){
+                        xData = dateTime[0].substring(0,7);
+                    }else if(showType == 1 || showType == 'hourly'){
+                        xData = dateTime[1].substring(0,8);
+                    }else if(showType == 4 || showType == 'weekly'){
+                        xData = 'WK'+ this.getWeekNumber(dateTime[0]);
                     }
+
+                    if(index == 0){
+                        xAxis.push(xData);
+                    }
+                    yAxis.push(item.value);
                 });
-            }
-            let colorBar = webtop.getGreenColor();
-            if(menu.name == "6σ≥"+sixSigmaReject){
-                colorBar = webtop.getRedColor();
-            }else if(menu.name == sixSigmaReject+">6σ≥"+sixSigmaSpec){
-                colorBar = webtop.getYellowColor();
-            }
-            let obj = {
-                name: menu.name,
-                type: 'bar',
-                stack: 'abc',
-                data: yAxis,
-                itemStyle: {
-                    normal: {
-                        color: colorBar
-                    }
+                if(subData){
+                    subData.forEach((subMenu,subIndex) => {
+                        if(index == subIndex){
+                            let subItems = subMenu.items;
+                            subItems.forEach(subItem => {
+                                let subDateTime = subItem.time.split("T");
+                                let xSubData = subDateTime[0];
+                                if(showType == 2 || showType == 'daily'){
+                                    xSubData = subDateTime[1].substring(0,8);
+                                }else if(showType == 4 || showType == 'weekly'){
+                                    let dateArray = subDateTime[0].split('-');
+                                    let day = new Date(parseInt(dateArray[0]),parseInt(dateArray[1])-1,parseInt(dateArray[2])).getDay();
+                                    let week = lang.week;
+                                    xSubData = 'WK' + this.getWeekNumber(subDateTime[0]) + '/' + week[day];
+                                }
+                                if(subIndex == 0){
+                                    xAxis.push(xSubData);
+                                }
+                                yAxis.push(subItem.value);
+                            });
+                        }
+                    });
                 }
-            };
-            series.push(obj);
-        });
+                let colorBar = webtop.getGreenColor();
+                if(menu.name == "6σ>"+sixSigmaReject){
+                    colorBar = webtop.getRedColor();
+                }else if(menu.name == sixSigmaReject+">6σ>"+sixSigmaSpec){
+                    colorBar = webtop.getYellowColor();
+                }
+                let obj = {
+                    name: menu.name,
+                    type: 'bar',
+                    stack: 'abc',
+                    data: yAxis,
+                    itemStyle: {
+                        normal: {
+                            color: colorBar
+                        }
+                    }
+                };
+                series.push(obj);
+            });
 
-        if(showFormatter == "percentage"){
-            series = this.getPercentData(series);
-            yMinValue = 0;
-            yMaxValue = 100;
+            if(showFormatter == "percentage"){
+                series = this.getPercentData(series);
+                yMinValue = 0;
+                yMaxValue = 100;
+            }
         }
 
         let option = {

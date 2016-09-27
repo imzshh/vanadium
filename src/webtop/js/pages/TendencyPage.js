@@ -103,7 +103,7 @@ class TendencyPage extends Component {
     componentDidMount(){
         let options = this.setRequestArgs(this.props);
         if(options){
-            this.reqeuestListTendencyMetrics(options);
+            this.requestListTendencyMetrics(options);
         }
     }
 
@@ -114,7 +114,7 @@ class TendencyPage extends Component {
         if(isUpdate){
             let options = this.setRequestArgs(nextProps);
             if(options){
-                this.reqeuestListTendencyMetrics(options);
+                this.requestListTendencyMetrics(options);
             }
         }
     }
@@ -155,9 +155,10 @@ class TendencyPage extends Component {
 
     handleQuery() {
         let options = this.setRequestArgs(this.props);
-        this.reqeuestListTendencyMetrics(options);
+        this.requestListTendencyMetrics(options);
     }
-    reqeuestListTendencyMetrics(options){
+
+    requestListTendencyMetrics(options){
         if(!options){
             const {lang} = this.props;
             message.error(lang.noPointSelect);
