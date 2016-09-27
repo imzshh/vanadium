@@ -29,6 +29,7 @@ class ViewPointChartPage extends Component {
             components: [],
             statisticParams: [],
             pointIds: [],
+            reportName: '',
             chartType: 'bar',
             autoTurnPage: false,
             turnPageTimeInterval: 15,
@@ -47,7 +48,7 @@ class ViewPointChartPage extends Component {
 
     render(){
         const {lang,userSettings} = this.props;
-        const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,statisticParams,
+        const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,statisticParams,reportName,
             statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
         let url = this.getUrl();
         const radioOrCheckboxStyle = {
@@ -57,7 +58,11 @@ class ViewPointChartPage extends Component {
         return (
             <div>
                 <div className='v-pointchart-content-top-tool'>
-                    <div className='v-toolbar'>
+                    <ul className="v-report-name-ul">
+                        <li>{lang.name}</li>
+                        <li><Input value={reportName} disabled="true"/></li>
+                    </ul>
+                    <div className='v-toolbar' style={{marginLeft: '240px'}}>
                         <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
                         <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
                         <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
@@ -459,7 +464,8 @@ class ViewPointChartPage extends Component {
                 pointIds = this.getPointIds(components);
                 this.setState({
                     components: body.report.detail.components,
-                    pointIds: pointIds
+                    pointIds: pointIds,
+                    reportName: body.report.name
                 });
             }
         }).then(() => {
@@ -494,13 +500,6 @@ class ViewPointChartPage extends Component {
     }
 
     getSettingsAppRequest(){
-        // pointApi.listSettingsApp().then(({request,body}) => {
-        //     this.setState({
-        //         settings: body.settings
-        //     });
-        // }).catch(err => {
-        //     this.props.setError(err);
-        // });
         const {userSettings} = this.props;
         if(!userSettings){
             this.props.listUserSettingRequest();

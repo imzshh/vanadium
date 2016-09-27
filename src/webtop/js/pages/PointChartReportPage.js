@@ -15,23 +15,50 @@ class PointChartReportPage extends Component {
         super(props);
         this.state = {
             components: [],
-            settings: null,
+            reportName: '',
             metricSet: null,
         };
     }
 
     render(){
-        const {metricSet,settings,components} = this.state;
+        const {metricSet,components,reportName} = this.state;
         const {userSettings} = this.props;
         const {options} = this.props.params;
         let data = {};
         if(options){
             data = JSON.parse(base64.decode(options));
         }
+        const divStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0
+        };
+        const titleStyle = {
+            position: 'absolute',
+            top: "10px",
+            left: 0,
+            height: "30px",
+            fontSize: '18px',
+            lineHeight: "30px",
+            width: '100%',
+            paddingLeft: '10px'
+        };
+        const contentStyle = {
+            position: 'absolute',
+            top: "40px",
+            left: 0,
+            right: 0,
+            bottom: 0
+        };
         return (
-            <div>
-                <PointChartContentBox components={components} statisticParams={data.statisticParams} chartType={data.chartType} settings={userSettings}
-                                      metricSet={metricSet} isShowNullValue={data.isShowNullValue}/>
+            <div style={divStyle}>
+                <div style={titleStyle}>{reportName}</div>
+                <div style={contentStyle}>
+                    <PointChartContentBox components={components} statisticParams={data.statisticParams} chartType={data.chartType} settings={userSettings}
+                                          metricSet={metricSet} isShowNullValue={data.isShowNullValue}/>
+                </div>
             </div>
         )
     }
@@ -53,7 +80,8 @@ class PointChartReportPage extends Component {
                 let components = body.report.detail.components;
                 pointIds = this.getPointIds(components);
                 this.setState({
-                    components: body.report.detail.components
+                    components: body.report.detail.components,
+                    reportName: body.report.name
                 });
             }
         }).then(() => {
