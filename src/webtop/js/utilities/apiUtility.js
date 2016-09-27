@@ -37,7 +37,7 @@ function doApiRequest(method, path, data) {
         if(tokenValue){
             requestOptions.headers['x-access-token'] = tokenValue;
         }
-        console.log('router.url',JSON.stringify(requestOptions));
+
         httpUtility[method](requestOptions)
             .then(function (response) {
                 var responseBody = response.body;

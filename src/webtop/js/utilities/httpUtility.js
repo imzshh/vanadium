@@ -139,7 +139,6 @@ function doRequest(options, resolve, reject) {
         options.password);
 
     var dataType = options.dataType || 'json';
-    console.log('set content-type: ', definedContentTypes[dataType])
     xhr.setRequestHeader('content-type', definedContentTypes[dataType]);
 
     var headers = options.headers;
