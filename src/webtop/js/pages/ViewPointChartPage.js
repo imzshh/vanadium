@@ -60,7 +60,7 @@ class ViewPointChartPage extends Component {
                 <div className='v-pointchart-content-top-tool'>
                     <ul className="v-report-name-ul">
                         <li>{lang.name}</li>
-                        <li><Input value={reportName} disabled="true"/></li>
+                        <li><Input value={reportName} disabled={true}/></li>
                     </ul>
                     <div className='v-toolbar' style={{marginLeft: '240px'}}>
                         <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>

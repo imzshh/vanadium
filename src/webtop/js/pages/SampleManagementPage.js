@@ -56,21 +56,19 @@ class SampleManagementPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
         let sampleFormData = webtop.getLocalStorageItem('sampleSetting');
         if(sampleFormData){
             sampleFormData = webtop.jsonParse(sampleFormData);
             this.setState({
                 sampleFormData: sampleFormData
+            },() => {
+                this.getQueryData(1,this.props);
             });
         }
     }
 
-    componentDidMount(){
-        this.getQueryData(1,this.props);
-    }
-
-    componentWillUpdate(nextProps) {
+    componentWillReceiveProps(nextProps) {
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
@@ -121,20 +119,22 @@ class SampleManagementPage extends Component {
 
     handleGetSamples(options){
         if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
-
-        listPagedSamples(options).then(({response,body}) => {
-            let obj = body.cycles;
-            this.setState({
-                pageNum:obj.pageNum,
-                pageSize:obj.pageSize,
-                totalCount:obj.totalCount,
-                sampleList:obj.list,
-                isLoading : false
+        this.setState({
+            isLoading : true
+        },() => {
+            listPagedSamples(options).then(({response,body}) => {
+                let obj = body.cycles;
+                this.setState({
+                    pageNum: obj.pageNum,
+                    pageSize: obj.pageSize,
+                    totalCount: obj.totalCount,
+                    sampleList: obj.list,
+                    isLoading : false
+                });
+            }).catch(err => {
+                this.setState({isLoading : false});
+                this.props.setError(err);
             });
-        }).catch(err => {
-            this.setState({isLoading : false});
-            this.props.setError(err);
         });
     }
 
