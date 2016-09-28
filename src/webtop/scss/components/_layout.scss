@@ -63,20 +63,14 @@
   .v-account-nav-list {
     position: absolute;
     z-index: 100;
-    top: 0;
     right: 0;
-    bottom: 0;
-    list-style: none;
     font-size: 14px;
-
-    >li {
-      display: inline-block;
-      margin: 0;
-      padding: 0 10px;
+    .ant-menu {
       line-height: 55px;
-
-      >a {
-        color: #000000;
+    }
+    .v-link-range{
+      >li {
+        padding: 0 8px;
       }
     }
   }
@@ -84,7 +78,7 @@
 
 .v-two-level-menu {
   position: fixed;
-  z-index: 100;
+  z-index: 90;
   top: 55px;
   left: 0;
   right: 0;
@@ -345,4 +339,8 @@ body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
       bottom: 0;
     }
   }
+}
+
+.ant-menu-vertical{
+  border-right: none;
 }
