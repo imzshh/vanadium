@@ -8,16 +8,13 @@ import {Table,Spin} from 'antd';
 class SamplesTable extends Component {
     render(){
         let {lang,sampleList,pagination,height} = this.props;
-        let tableHeight = 500;
+        let tableHeight = 500,tableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
         if(height) {
             tableHeight = height;
         }
         if(!sampleList){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
+            tableHtmlStyle = 'v-hide-div';
+            spinHtmlStyle = 'v-init-loading';
         }
         let columns = [{
             title:lang.measuringTime,
@@ -63,26 +60,35 @@ class SamplesTable extends Component {
             FawVwChengduCheckingFixture: lang.fawVwChengduCheckingFixture
         };
         let samples = [];
-        sampleList.forEach((item) => {
-            let extraAttributes = item.detail && item.detail.extraAttributes || {};
-            let arry = (item.measuredAt || item.startedAt).split('T');
-            let timeArray = arry[1].split('.');
-            let time = timeArray[0];
-            let sampleItem = {
-                key: item.id,
-                id: item.id,
-                measuringTime: arry[0] + ' ' + time,
-                code: item.code,
-                dataType: dataType[item.dataType || extraAttributes.DataFormat],
-                expectedPointsCount: item.expectedPointsCount || extraAttributes.ExpectedDimensionsCount,
-                measuredPointsCount: item.measuredPointsCount || extraAttributes.MeasuredDimensionsCount
-            };
-            samples.push(sampleItem);
-        });
+        if(sampleList && sampleList.length){
+            sampleList.forEach((item) => {
+                let extraAttributes = item.detail && item.detail.extraAttributes || {};
+                let arry = (item.measuredAt || item.startedAt).split('T');
+                let timeArray = arry[1].split('.');
+                let time = timeArray[0];
+                let sampleItem = {
+                    key: item.id,
+                    id: item.id,
+                    measuringTime: arry[0] + ' ' + time,
+                    code: item.code,
+                    dataType: dataType[item.dataType || extraAttributes.DataFormat],
+                    expectedPointsCount: item.expectedPointsCount || extraAttributes.ExpectedDimensionsCount,
+                    measuredPointsCount: item.measuredPointsCount || extraAttributes.MeasuredDimensionsCount
+                };
+                samples.push(sampleItem);
+            });
+        }
 
         return(
-            <Table dataSource={samples} pagination={pagination} onRowClick={this.props.onSelectRowKey} onChange={this.props.onPageChange} bodyStyle={{height:tableHeight}}
-                   scroll={{x:true,y:200}}  size='middle' columns={columns}/>
+            <div>
+                <div className={tableHtmlStyle}>
+                    <Table dataSource={samples} pagination={pagination} onRowClick={this.props.onSelectRowKey} onChange={this.props.onPageChange} bodyStyle={{height:tableHeight}}
+                           scroll={{x:true,y:200}}  size='middle' columns={columns}/>
+                </div>
+                <div className={spinHtmlStyle}>
+                    {lang.pleaseWaitLoadingData} <Spin />
+                </div>
+            </div>
         )
     }
 

@@ -97,12 +97,10 @@ class DataGridPage extends Component {
             maxHeight: 'calc(100vh - 400px)',
             overflow:'auto'
         };
-        let dataGridTableHtml = <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
-                        columns={columns} bordered/>;
+        let dataGridTableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
         if(!points){
-            dataGridTableHtml = <div className='v-init-loading'>
-                {lang.pleaseWaitLoadingData} <Spin />
-            </div>;
+            dataGridTableHtmlStyle = 'v-hide-div';
+            spinHtmlStyle = 'v-init-loading';
         }
         let model = models.getById(partId);
         const exportUrl = `/export/MetricSet?partId=${partId}&DimensionIds=${dimensionIds}&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&Limit=${sampleFormData.limit}&Codes=${sampleFormData.codes}`;
@@ -126,7 +124,13 @@ class DataGridPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart-content'>
-                    {dataGridTableHtml}
+                    <div className={dataGridTableHtmlStyle}>
+                        <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
+                               columns={columns} bordered/>
+                    </div>
+                    <div className={spinHtmlStyle}>
+                        {lang.pleaseWaitLoadingData} <Spin />
+                    </div>
                 </div>
             </div>
         )

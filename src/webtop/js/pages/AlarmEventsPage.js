@@ -89,12 +89,10 @@ class AlarmEventsPage extends Component {
             height: 'calc(100vh - 260px)',
             minHeight: 300
         };
-        let alarmEventTableHtml = <Table columns={columns} dataSource={dataSource} size='middle' bodyStyle={tableStyle} scroll={{x:200,y:200}}
-                                         pagination={pagination} onChange={this.handleSelectPage.bind(this)}> </Table>;
+        let alarmEventTableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
         if(!alarmEventsList){
-            alarmEventTableHtml = <div className='v-init-loading'>
-                {lang.pleaseWaitLoadingData} <Spin />
-            </div>;
+            alarmEventTableHtmlStyle = 'v-hide-div';
+            spinHtmlStyle = 'v-init-loading';
         }
         return (
             <div>
@@ -111,7 +109,13 @@ class AlarmEventsPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    {alarmEventTableHtml}
+                    <div className={alarmEventTableHtmlStyle}>
+                        <Table columns={columns} dataSource={dataSource} size='middle' bodyStyle={tableStyle} scroll={{x:200,y:200}}
+                               pagination={pagination} onChange={this.handleSelectPage.bind(this)}> </Table>
+                    </div>
+                    <div className={spinHtmlStyle}>
+                        {lang.pleaseWaitLoadingData} <Spin />
+                    </div>
                 </div>
             </div>
         )
