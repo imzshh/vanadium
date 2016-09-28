@@ -58,6 +58,7 @@ class ParetoPage extends Component {
             orderByDesc: true,
             paretoData: null
         };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -174,6 +175,10 @@ class ParetoPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleDisplayLineChange(value){
        this.setState({
            displayLine: value
@@ -276,13 +281,17 @@ class ParetoPage extends Component {
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
         ParetoApi.getParetoData(options).then(({response, body}) => {
-            this.setState({
-                paretoData: body,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    paretoData: body,
+                    isLoading : false
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
-            this.setState({isLoading : true});
+            if(this.isMountedFlag){
+                this.setState({isLoading : true});
+            }
         });
     }
 

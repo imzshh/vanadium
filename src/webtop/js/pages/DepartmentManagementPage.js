@@ -43,7 +43,8 @@ class DepartmentManagementPage extends Component{
         this.state = {
             department:{},
             current:''
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -77,6 +78,10 @@ class DepartmentManagementPage extends Component{
         if (!departments || !departments.length) {
             this.props.departmentsListRequest();
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     addDepartment(){
@@ -116,10 +121,12 @@ class DepartmentManagementPage extends Component{
         if(departmentId){
             delDepartment(departmentId).then(({response, body}) => {
                 message.success(lang.deletedSuccessfully);
-                this.setState({
-                    current:'',
-                    department:{}
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        current:'',
+                        department:{}
+                    });
+                }
             }).then(() => {
                 this.props.departmentsListRequest();
             }).catch(err => {
@@ -148,9 +155,11 @@ class DepartmentManagementPage extends Component{
             }).then(() => {
                 this.props.departmentsListRequest();
             }).then(() => {
-                this.setState({
-                    current:formData.code
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        current:formData.code
+                    });
+                }
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -166,9 +175,11 @@ class DepartmentManagementPage extends Component{
             }).then(() => {
                 this.props.departmentsListRequest();
             }).then(() => {
-                this.setState({
-                    current:formData.code
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        current:formData.code
+                    });
+                }
             }).catch(err => {
                 this.props.setError(err);
             });

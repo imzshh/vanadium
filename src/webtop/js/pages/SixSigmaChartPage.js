@@ -29,7 +29,8 @@ class SixSigmaChartPage extends Component {
             isLoading : false,
             sixSigmaSpec : 3,
             sixSigmaReject : 4
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -104,6 +105,10 @@ class SixSigmaChartPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     getChangeValue(values){
         this.setState({
             sixSigmaSpec: values.sixSigmaSpec,
@@ -169,13 +174,15 @@ class SixSigmaChartPage extends Component {
             sixSigmaReject : sixSigmaReject
         };
         sixSigmaApi.getSixSigmasData(options).then(({response,body}) => {
-            this.setState({
-                chartsData: body.series
-            });
-            if(statisticPeriodType == 16){
+            if(this.isMountedFlag){
                 this.setState({
-                    subChartsData:null
+                    chartsData: body.series
                 });
+                if(statisticPeriodType == 16){
+                    this.setState({
+                        subChartsData:null
+                    });
+                }
             }
         }).then(() => {
             if(statisticPeriodType != 16 || timeFrom == timeTo){
@@ -206,12 +213,16 @@ class SixSigmaChartPage extends Component {
             sixSigmaReject : sixSigmaReject
         };
         sixSigmaApi.getSixSigmasData(subOptions).then(({response,body}) => {
-            this.setState({
-                subChartsData: body.series,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    subChartsData: body.series,
+                    isLoading : false
+                });
+            }
         }).catch(err => {
-            this.setState({isLoading : false});
+            if(this.isMountedFlag){
+                this.setState({isLoading : false});
+            }
             this.props.setError(err);
         });
     }

@@ -29,7 +29,8 @@ class CorrelationScatterPage extends Component {
             metricSet: null,
             correlations: null,
             isLoading : false
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -98,6 +99,10 @@ class CorrelationScatterPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     getModels(nowProps,partId){
         const {models} = nowProps;
         let model = models.getById(partId);
@@ -137,11 +142,13 @@ class CorrelationScatterPage extends Component {
             options.modelId = partId;
         }
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
-            this.setState({
-                metricSet: body.metricSet,
-                correlations: body.correlations,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    metricSet: body.metricSet,
+                    correlations: body.correlations,
+                    isLoading : false
+                });
+            }
         });
     }
 

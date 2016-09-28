@@ -26,7 +26,8 @@ class RegionManagementModal extends Component {
             regionName: null,
             monitoringCurrent:null,
             points: null
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -116,6 +117,10 @@ class RegionManagementModal extends Component {
         if(isUpadte){
             this.handlerGetRegionsAndPoints(nextState.regionsCurrent,nextProps);
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleSelectedPoints(selectedPoints){
@@ -219,12 +224,14 @@ class RegionManagementModal extends Component {
         };
         if(!regionsCurrent){
             addRegion({region: region}).then(({response, body}) => {
-                message.success(lang.addSuccessfully);
-                this.setState({
-                    regionsCurrent: body.region.id + ''
-                },()=>{
-                    this.props.getModelDetailRequest({modelId:partId});
-                });
+                if(this.isMountedFlag){
+                    message.success(lang.addSuccessfully);
+                    this.setState({
+                        regionsCurrent: body.region.id + ''
+                    },()=>{
+                        this.props.getModelDetailRequest({modelId:partId});
+                    });
+                }
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -275,14 +282,16 @@ class RegionManagementModal extends Component {
                 title: lang.confirmDeleteRegion,
                 onOk: () => {
                     deleteRegion(regionId).then(({response, body}) => {
-                        message.success(lang.deletedSuccessfully);
-                        this.setState({
-                            regionsCurrent:null,
-                            monitoringCurrent:null,
-                        },() => {
-                            let {partId} = this.props;
-                            this.props.getModelDetailRequest({modelId:partId});
-                        });
+                        if(this.isMountedFlag){
+                            message.success(lang.deletedSuccessfully);
+                            this.setState({
+                                regionsCurrent:null,
+                                monitoringCurrent:null,
+                            },() => {
+                                let {partId} = this.props;
+                                this.props.getModelDetailRequest({modelId:partId});
+                            });
+                        }
                     }).catch(err => {
                         this.props.setError(err);
                     });

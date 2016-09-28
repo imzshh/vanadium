@@ -26,6 +26,7 @@ class HistogramPage extends Component {
                 isLoading : false
             }
         };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -83,6 +84,10 @@ class HistogramPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleExportPdf() {
         let options = this.setRequestAgrs(this.props);
         if(options){
@@ -107,12 +112,16 @@ class HistogramPage extends Component {
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
         histogramApi.getHistogramData(options).then(({response, body}) => {
-            this.setState({
-                histogramData: body.histogram,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    histogramData: body.histogram,
+                    isLoading : false
+                });
+            }
         }).catch(err => {
-            this.setState({isLoading : false});
+            if(this.isMountedFlag){
+                this.setState({isLoading : false});
+            }
             this.props.setError(err);
         });
     }

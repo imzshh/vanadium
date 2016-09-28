@@ -31,6 +31,7 @@ class ControlChartPage extends Component {
             subGroup: null,
             isLoading : false
         };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -142,6 +143,10 @@ class ControlChartPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     getSamplesSettingFormData(values){
         this.setState({
             sampleSettings: values
@@ -188,10 +193,12 @@ class ControlChartPage extends Component {
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
         controlChartApi.getControlChartsData(options).then(({response,body}) => {
-            this.setState({
-                controlCharts: body.controlCharts,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    controlCharts: body.controlCharts,
+                    isLoading : false
+                });
+            }
         }).catch(err => {
             this.setState({isLoading : false});
             this.props.setError(err);

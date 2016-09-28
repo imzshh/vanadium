@@ -19,6 +19,7 @@ class MonitoringLevelManagementPage extends Component {
             visible: false,
             monitoringLevelValue: ''
         };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -64,6 +65,10 @@ class MonitoringLevelManagementPage extends Component {
         this.handleListMonitoringLevels();
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleInputChange(e){
         this.setState({
             monitoringLevelValue: e.target.value
@@ -72,9 +77,11 @@ class MonitoringLevelManagementPage extends Component {
 
     handleListMonitoringLevels(){
         listMonitoringLevels().then(({response,body}) => {
-            this.setState({
-                monitoringLevels: body.monitoringLevels
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    monitoringLevels: body.monitoringLevels
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });
@@ -105,10 +112,12 @@ class MonitoringLevelManagementPage extends Component {
                 title: lang.confirmDeleteMonitoringLevel,
                 onOk: () => {
                     deleteMonitoringLevel(monitoringLevel.id).then(({response,body}) => {
-                        message.success(lang.deletedSuccessfully);
-                        this.setState({
-                            monitoringLevel: ''
-                        });
+                        if(this.isMountedFlag){
+                            message.success(lang.deletedSuccessfully);
+                            this.setState({
+                                monitoringLevel: ''
+                            });
+                        }
                     }).then(() => {
                         this.handleListMonitoringLevels();
                     }).catch(err => {
@@ -141,10 +150,12 @@ class MonitoringLevelManagementPage extends Component {
                 }
             };
             editMonitoringLevel(options).then(({response,body}) => {
-                message.success(lang.editSuccessfully);
-                this.setState({
-                    visible: false
-                });
+                if(this.isMountedFlag){
+                    message.success(lang.editSuccessfully);
+                    this.setState({
+                        visible: false
+                    });
+                }
             }).then(() => {
                 this.handleListMonitoringLevels();
             }).catch(err => {
@@ -158,10 +169,12 @@ class MonitoringLevelManagementPage extends Component {
                 }
             };
             addMonitoringLevel(options).then(({response,body}) => {
-                message.success(lang.addSuccessfully);
-                this.setState({
-                    visible: false
-                });
+                if(this.isMountedFlag){
+                    message.success(lang.addSuccessfully);
+                    this.setState({
+                        visible: false
+                    });
+                }
             }).then(() => {
                 this.handleListMonitoringLevels();
             }).catch(err => {

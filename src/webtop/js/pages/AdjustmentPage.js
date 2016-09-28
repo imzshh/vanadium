@@ -22,7 +22,8 @@ class AdjustmentPage extends Component {
             formModalType: 'add',
             modalData: null,
             AdjustmentFormModal: create()(AdjustmentFormModal)
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -109,6 +110,10 @@ class AdjustmentPage extends Component {
         this.getAdjustmentDetailsOfFixture(fixtureId);
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleShowAddAdjustmentModal(){
         this.setState({
             modalVisible: true,
@@ -155,9 +160,11 @@ class AdjustmentPage extends Component {
         adjustmentApi.deleteAdjustment(modalData.key).then(({request,body}) => {
             const {lang} = this.props;
             message.success(lang.deletedSuccessfully);
-            this.setState({
-                modalData: null
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    modalData: null
+                });
+            }
         }).then(() => {
             const {fixtureId} = this.props.params;
             if(fixtureId){
@@ -269,9 +276,11 @@ class AdjustmentPage extends Component {
     getAdjustmentDetailsOfFixture(fixtureId){
         adjustmentApi.getAdjustmentDetails(fixtureId).then(({request,body}) => {
             let data = this.perfectAdjustment(body.adjustments);
-            this.setState({
-                dataSource: data
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    dataSource: data
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });

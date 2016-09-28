@@ -20,7 +20,8 @@ class ComparisonOfActivityModal extends Component {
             activityVisible: false,
             comparisons: null,
             chartsData: []
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -218,6 +219,10 @@ class ComparisonOfActivityModal extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleIsShowActivityModal(visible){
         this.setState({
             activityVisible: visible
@@ -260,10 +265,12 @@ class ComparisonOfActivityModal extends Component {
             return;
         }
         listComparisonOfActivities(options).then(({request,body}) => {
-            this.setState({
-                comparisons: body.comparisons,
-                dimensionId: (body.comparisons)[0].dimension.id
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    comparisons: body.comparisons,
+                    dimensionId: (body.comparisons)[0].dimension.id
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });
@@ -291,9 +298,11 @@ class ComparisonOfActivityModal extends Component {
             Backtracking: samples
         };
         listDimensionMetricSet(options).then(({request,body}) => {
-            this.setState({
-                chartsData: body
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    chartsData: body
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });

@@ -45,6 +45,7 @@ class CpPpPage extends Component {
             directionSelected: ['x-y-z'],
             reportChartData : null
         };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -140,6 +141,10 @@ class CpPpPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     getShowFormatterValue(e){
         let displayType = '0';
         if(e.target.value == "percentage"){
@@ -190,12 +195,17 @@ class CpPpPage extends Component {
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
         CpPpApi.listcPPpReport(options).then(({request,body}) => {
-            this.setState({
-                isLoading : false,
-                reportChartData: body.commonChartDataList
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    isLoading : false,
+                    reportChartData: body.commonChartDataList
+                });
+            }
         }).catch(err => {
-            this.setState({isLoading : false});
+            if(this.isMountedFlag){
+                this.setState({isLoading : false});
+            }
+            this.props.setError(err);
         });
     }
 
@@ -256,5 +266,6 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'changeAppState',
         'clearError',
+        'setError'
     ]
 });

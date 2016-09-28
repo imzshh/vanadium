@@ -32,6 +32,7 @@ class TendencyPage extends Component {
             tendencyMetrics: {},
             isLoading : false
         };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -119,6 +120,10 @@ class TendencyPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     trimStatisticsData(dimensions){
         let statistics = [];
         if(dimensions){
@@ -166,12 +171,16 @@ class TendencyPage extends Component {
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
         tendencyApi.listTendencyMetrics(options).then(({request,body}) => {
-            this.setState({
-                tendencyMetrics: body.metricSet,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    tendencyMetrics: body.metricSet,
+                    isLoading : false
+                });
+            }
         }).catch(err => {
-            this.setState({isLoading : false});
+            if(this.isMountedFlag){
+                this.setState({isLoading : false});
+            }
         });
     }
 

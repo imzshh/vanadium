@@ -15,7 +15,6 @@ import TurnPageSetModal from '../components/TurnPageSetModal';
 import RefreshSetModal from '../components/RefreshSetModal';
 import PointChartContentBox from '../components/PointChartContentBox';
 import base64 from 'base-64';
-
 class ViewPointChartPage extends Component {
 
     constructor(props){
@@ -44,6 +43,7 @@ class ViewPointChartPage extends Component {
                 limit: 50
             }
         };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -139,10 +139,10 @@ class ViewPointChartPage extends Component {
         }
     }
 
-    componentWillUpdate(nextProps,nextState){
-        const {reportId,partId} = nextProps.params;
-        const {autoTurnPage,turnPageTimeInterval} = nextState;
-        if(reportId != this.props.params.reportId){
+    componentDidUpdate(nextProps,nextState){
+        const {reportId,partId} = this.props.params;
+        const {autoTurnPage,turnPageTimeInterval} = this.state;
+        if(reportId != nextProps.params.reportId){
             if(reportId){
                 this.getPointsChartDataRequest(reportId);
                 if(autoTurnPage){
@@ -150,7 +150,7 @@ class ViewPointChartPage extends Component {
                 }
             }
         }
-        if(partId != this.props.params.partId){
+        if(partId != nextProps.params.partId){
             this.getPointsChartList(partId);
             this.setState({
                 components: [],
@@ -160,6 +160,7 @@ class ViewPointChartPage extends Component {
     }
 
     componentWillUnmount(){
+        this.isMountedFlag = false;
         if(this.autoRefreshFlag){
             clearInterval(this.autoRefreshFlag);
         }
@@ -448,9 +449,11 @@ class ViewPointChartPage extends Component {
                     this.context.router.push(url);
                 }
             }
-            this.setState({
-                pointChartList: body.reports
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    pointChartList: body.reports
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });
@@ -462,11 +465,13 @@ class ViewPointChartPage extends Component {
             if(body.report.detail){
                 let components = body.report.detail.components;
                 pointIds = this.getPointIds(components);
-                this.setState({
-                    components: body.report.detail.components,
-                    pointIds: pointIds,
-                    reportName: body.report.name
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        components: body.report.detail.components,
+                        pointIds: pointIds,
+                        reportName: body.report.name
+                    });
+                }
             }
         }).then(() => {
             const {sampleSetData} = this.state;
@@ -491,9 +496,11 @@ class ViewPointChartPage extends Component {
             includeDimensionStatistic: true
         };
         pointApi.getMetricSet(options).then(({request,body}) => {
-            this.setState({
-                metricSet: body.metricSet
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    metricSet: body.metricSet
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });

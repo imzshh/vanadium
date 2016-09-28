@@ -25,6 +25,7 @@ class SelectSamplesTable extends Component {
         };
         this.firstSamplesRequestFlag = true;
         this.secondSamplesRequestFlag = true;
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -100,6 +101,10 @@ class SelectSamplesTable extends Component {
                 this.getSamplesBySecondPart(nextProps);
             }
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleReSetDataSource(data,keys){
@@ -227,12 +232,14 @@ class SelectSamplesTable extends Component {
                 limit: firstSampleSetting.limit
             };
             correlationApi.listCycles(options).then(({request,body}) => {
-                const {secondSamples} = this.state;
-                this.trimSamplesList(body.cycles,secondSamples);
-                this.setState({
-                    firstSamples: body.cycles
-                });
-                this.firstSamplesRequestFlag = true;
+                if(this.isMountedFlag){
+                    const {secondSamples} = this.state;
+                    this.trimSamplesList(body.cycles,secondSamples);
+                    this.setState({
+                        firstSamples: body.cycles
+                    });
+                    this.firstSamplesRequestFlag = true;
+                }
             }).catch(err => {
                 this.props.setError(err);
                 this.firstSamplesRequestFlag = true;
@@ -253,12 +260,14 @@ class SelectSamplesTable extends Component {
                 limit: secondSampleSetting.limit
             };
             correlationApi.listCycles(options).then(({request,body}) => {
-                const {firstSamples} = this.state;
-                this.trimSamplesList(firstSamples,body.cycles);
-                this.setState({
-                    secondSamples: body.cycles
-                });
-                this.secondSamplesRequestFlag = true;
+                if(this.isMountedFlag){
+                    const {firstSamples} = this.state;
+                    this.trimSamplesList(firstSamples,body.cycles);
+                    this.setState({
+                        secondSamples: body.cycles
+                    });
+                    this.secondSamplesRequestFlag = true;
+                }
             }).catch(err => {
                 this.props.setError(err);
                 this.secondSamplesRequestFlag = true;

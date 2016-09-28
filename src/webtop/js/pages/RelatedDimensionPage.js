@@ -20,7 +20,8 @@ class RelatedDimensionPage extends Component {
             relatedData: null,
             relatedDimensionId: null,
             partId: null
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -53,6 +54,10 @@ class RelatedDimensionPage extends Component {
         if (!groups.count()) {
             listGroupsRequest();
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleViewPoints(){
@@ -161,9 +166,11 @@ class RelatedDimensionPage extends Component {
         const {fixtureId} = this.props.params;
         if(fixtureId){
             relatedApi.getRelatedData(fixtureId).then(({request,body}) => {
-                this.setState({
-                    relatedData: body
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        relatedData: body
+                    });
+                }
             }).catch(err => {
                 this.props.setError(err);
             });

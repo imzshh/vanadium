@@ -26,6 +26,7 @@ class SelectDimensionsTable extends Component {
         };
         this.firstDimensionsFlag = true;
         this.secondDimensionsFlag = true;
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -103,17 +104,23 @@ class SelectDimensionsTable extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     getFirstDimensions(nowProps){
         const {firstPartId} = nowProps;
         if(firstPartId){
             modelApi.getModelDetail({modelId: firstPartId}).then(({request,body}) => {
-                const {secondDimensions} = this.state;
-                this.trimDimensionsList(body.model.dimensions,secondDimensions);
-                this.setState({
-                    firstDimensions: body.model.dimensions
-                },() => {
-                    this.firstDimensionsFlag = true;
-                });
+                if(this.isMountedFlag){
+                    const {secondDimensions} = this.state;
+                    this.trimDimensionsList(body.model.dimensions,secondDimensions);
+                    this.setState({
+                        firstDimensions: body.model.dimensions
+                    },() => {
+                        this.firstDimensionsFlag = true;
+                    });
+                }
             }).catch(err => {
                 this.props.setError(err);
                 this.firstDimensionsFlag = true;
@@ -127,13 +134,15 @@ class SelectDimensionsTable extends Component {
         const {secondPartId} = nowProps;
         if(secondPartId){
             modelApi.getModelDetail({modelId: secondPartId}).then(({request,body}) => {
-                const {firstDimensions} = this.state;
-                this.trimDimensionsList(firstDimensions,body.model.dimensions);
-                this.setState({
-                    secondDimensions: body.model.dimensions
-                },() => {
-                    this.secondDimensionsFlag = true;
-                });
+                if(this.isMountedFlag){
+                    const {firstDimensions} = this.state;
+                    this.trimDimensionsList(firstDimensions,body.model.dimensions);
+                    this.setState({
+                        secondDimensions: body.model.dimensions
+                    },() => {
+                        this.secondDimensionsFlag = true;
+                    });
+                }
             }).catch(err => {
                 this.props.setError(err);
                 this.secondDimensionsFlag = true;

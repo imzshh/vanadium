@@ -29,7 +29,8 @@ class DataGridPage extends Component {
             sampleVisible: false,
             measuredValues: [],
             isLoading : false
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -151,17 +152,18 @@ class DataGridPage extends Component {
 
     componentWillReceiveProps(nextProps){
         const {partId} = nextProps.params;
-        if(partId != this.props.params.partId){
-            this.getModels(nextProps,partId);
-        }
-    }
-
-    componentWillUpdate(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
             this.getGridData(nextProps);
         }
+        if(partId != this.props.params.partId){
+            this.getModels(nextProps,partId);
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     getModels(nowProps,partId){
@@ -204,7 +206,9 @@ class DataGridPage extends Component {
 
     getGridData(nowProps){
         if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
+        if(this.isMountedFlag){
+            this.setState({isLoading : true});
+        }
         const {sampleFormData} = this.state;
         const {partId} = nowProps.params;
         if(partId){
@@ -217,18 +221,24 @@ class DataGridPage extends Component {
             };
             listQueryMeasuredValuesResult(options).then(({response,body}) => {
                 let result = body.queryMeasuredValuesResult;
-                this.setState({
-                    samples: result.samples,
-                    points: result.points,
-                    measuredValues: result.measuredValues ,
-                    isLoading : false
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        samples: result.samples,
+                        points: result.points,
+                        measuredValues: result.measuredValues ,
+                        isLoading : false
+                    });
+                }
             }).catch(err     => {
-                this.setState({isLoading : false});
+                if(this.isMountedFlag) {
+                    this.setState({isLoading: false});
+                }
                 nowProps.setError(err);
             });
         }else{
-            this.setState({isLoading : false});
+            if(this.isMountedFlag){
+                this.setState({isLoading : false});
+            }
             const {lang} = this.props;
             message.error(lang.noSelectedPart);
         }

@@ -117,7 +117,8 @@ class ImportingFeedsPage extends Component{
         this.state = {
             importFeed:{},
             current:''
-        }
+        };
+        this.isMountedFlag = true;
     }
     render(){
         let {lang,importFeedList} = this.props;
@@ -152,6 +153,10 @@ class ImportingFeedsPage extends Component{
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleAdd(){
         this.setState({
             importFeed: {},
@@ -180,10 +185,12 @@ class ImportingFeedsPage extends Component{
                 let id = this.state.importFeed.id;
                 deleteImportFeeds(id).then(({response, body}) => {
                     message.success(lang.deletedSuccessfully);
-                    this.setState({
-                        current:'',
-                        importFeed:{}
-                    });
+                    if(this.isMountedFlag){
+                        this.setState({
+                            current:'',
+                            importFeed:{}
+                        });
+                    }
                 }).then(() => {
                     this.props.listImportFeedsRequest();
                 }).catch(err => {
@@ -215,10 +222,12 @@ class ImportingFeedsPage extends Component{
         }else{
             addImportFeeds(options).then(({response, body}) => {
                 message.success(lang.addSuccessfully);
-                this.setState({
-                    current:'' + body.importFeed.id,
-                    importFeed:body.importFeed
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        current:'' + body.importFeed.id,
+                        importFeed:body.importFeed
+                    });
+                }
             }).then(() => {
                 this.props.listImportFeedsRequest();
             }).catch(err => {

@@ -22,6 +22,7 @@ class ActivityManagementPage extends Component {
             activityFormVisible: false,
             formType: 'add'
         };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -116,6 +117,10 @@ class ActivityManagementPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     settingRowStyle(value){
         const {activity} = this.state;
         let className = '';
@@ -180,9 +185,11 @@ class ActivityManagementPage extends Component {
                 onOk: () => {
                     deleteActivity(activity.key).then(({response,body}) => {
                         message.success(lang.deletedSuccessfully);
-                        this.setState({
-                            activity: {}
-                        });
+                        if(this.isMountedFlag){
+                            this.setState({
+                                activity: {}
+                            });
+                        }
                     }).then(() => {
                         let modelId = this.props.params.partId;
                         this.handleListActivities(modelId);
@@ -219,9 +226,11 @@ class ActivityManagementPage extends Component {
                         item.createdAt = dateTime[0] + ' ' + time[0];
                     }
                 });
-                this.setState({
-                    activities: activities
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        activities: activities
+                    });
+                }
             }).catch(err => {
                 this.props.setError(err);
             });

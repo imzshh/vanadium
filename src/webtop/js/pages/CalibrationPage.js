@@ -22,7 +22,8 @@ class CalibrationPage extends Component {
             formModalType: 'add',
             modalData: null,
             CalibrationFormModal: create()(CalibrationFormModal)
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -85,6 +86,10 @@ class CalibrationPage extends Component {
         this.getCalibrationDetailsOfFixture(fixtureId);
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleShowAddCalibrationModal(){
         this.setState({
             modalVisible: true,
@@ -131,9 +136,11 @@ class CalibrationPage extends Component {
         calibrationApi.deleteCalibration(modalData.key).then(({request,body}) => {
             const {lang} = this.props;
             message.success(lang.deletedSuccessfully);
-            this.setState({
-                modalData: null
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    modalData: null
+                });
+            }
         }).then(() => {
             const {fixtureId} = this.props.params;
             if(fixtureId){
@@ -235,9 +242,11 @@ class CalibrationPage extends Component {
     getCalibrationDetailsOfFixture(fixtureId){
         calibrationApi.getCalibrationDetails(fixtureId).then(({request,body}) => {
             let data = this.perfectCalibration(body.calibrations);
-            this.setState({
-                dataSource: data
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    dataSource: data
+                });
+            }
         }).catch(err => {
            this.props.setError(err);
         });

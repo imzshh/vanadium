@@ -45,22 +45,22 @@ class PartMiddleNav extends Component {
                 selectKey = item.id;
             }
         });
-        let partsSwitchHtml = '';
+        let partsSwitchStyle = 'v-hide-div';
         if(!showPartsCascader){
-            partsSwitchHtml =  <div>
-                <div className='v-middle-logo' onClick={this.handleClick.bind(this)}>
-                    <a>
-                        <Icon type='bars'></Icon>
-                    </a>
-                </div>
-                <div className='v-middle-part'>
-                    <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} isInit={true} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
-                </div>
-            </div>;
+            partsSwitchStyle =  '';
         }
         return (
             <div className='v-two-level-menu'>
-                {partsSwitchHtml}
+                <div className={partsSwitchStyle}>
+                    <div className='v-middle-logo' onClick={this.handleClick.bind(this)}>
+                        <a>
+                            <Icon type='bars'></Icon>
+                        </a>
+                    </div>
+                    <div className='v-middle-part'>
+                        <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} isInit={true} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
+                    </div>
+                </div>
                 <div className='v-middle-menu'>
                     <NavMenu data={data} current={selectKey} context={context}></NavMenu>
                 </div>

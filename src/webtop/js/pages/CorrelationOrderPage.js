@@ -49,6 +49,7 @@ class CorrelationOrderPage extends Component {
             topN: 3,
             greatThan: 0.5
         };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -141,6 +142,10 @@ class CorrelationOrderPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     getSamplesSettingFormData(values){
         this.setState({
             sampleFormData: values
@@ -186,10 +191,12 @@ class CorrelationOrderPage extends Component {
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
         correlationApi.getCorrelationData(options).then(({response, body}) => {
-            this.setState({
-                correlationArrangements: body.correlationArrangements,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    correlationArrangements: body.correlationArrangements,
+                    isLoading : false
+                });
+            }
         });
     }
 

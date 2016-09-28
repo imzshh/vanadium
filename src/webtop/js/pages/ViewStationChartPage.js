@@ -12,12 +12,13 @@ import PointNoteBox from '../components/PointNoteBox';
 
 class ViewStationChartPage extends Component {
 
-    constructor(props){
+    constructor(props) {
         super(props);
         this.state = {
             reportData: null,
             fixtureSummaries: null,
         };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -109,6 +110,10 @@ class ViewStationChartPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleViewFixtureMessage(fixtureId){
         if(fixtureId){
             const {shopId,stationId} = this.props.params;
@@ -150,9 +155,11 @@ class ViewStationChartPage extends Component {
             if(reportData.detail){
                 fixtureIds = this.getFixtrueIds(reportData.detail.components);
             }
-            this.setState({
-                reportData: body.report
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    reportData: body.report
+                });
+            }
         }).then(() => {
             if(fixtureIds){
                 this.getFixtureSummaries(fixtureIds);
@@ -167,9 +174,11 @@ class ViewStationChartPage extends Component {
             fixtureIds: fixtureIds
         };
         api.getFixtureSummaries(options).then(({request,body}) => {
-            this.setState({
-                fixtureSummaries: body.fixtureSummaries
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    fixtureSummaries: body.fixtureSummaries
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });

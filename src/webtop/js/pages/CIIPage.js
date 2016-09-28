@@ -60,6 +60,7 @@ class CIIPage extends Component {
             targetLineValue: 3,
             isLoading : false
         };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -156,21 +157,27 @@ class CIIPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     getClickedStatisticBeginTime(data) {
         let {partId} = this.props.params;
         let options = {partId: partId, period: this.state.period, beginTime: data.name};
         ciiApi.getCiiItemData(options).then(({response, body}) => {
             let len = (body.paretoData).length;
-            this.setState({
-                paretoData: {
-                    paretoChartData: {
-                        dataPointList: body.paretoData,
-                        baseLineValue: 0
+            if(this.isMountedFlag){
+                this.setState({
+                    paretoData: {
+                        paretoChartData: {
+                            dataPointList: body.paretoData,
+                            baseLineValue: 0
+                        },
+                        totalCount: len
                     },
-                    totalCount: len
-                },
-                displayLine: data.value
-            });
+                    displayLine: data.value
+                });
+            }
         });
     }
 
@@ -219,7 +226,12 @@ class CIIPage extends Component {
         this.setState({isLoading : true});
         let options = this._handleQuery(modelId);
         ciiApi.getCiiData(options).then(({response, body}) => {
-            this.setState({ciiData: body.ciiStatistics,isLoading : false});
+            if(this.isMountedFlag){
+                this.setState({
+                    ciiData: body.ciiStatistics,
+                    isLoading : false
+                });
+            }
         });
     }
 

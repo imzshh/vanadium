@@ -26,6 +26,7 @@ class EditStationChartPage extends Component {
             selectedComponentId: null,
             editCoordinate: null
         };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -134,9 +135,15 @@ class EditStationChartPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     getFixtureReportData(id){
         api.getReport(id).then(({request,body}) => {
-            this.initEditStationChartBox(body.report)
+            if(this.isMountedFlag){
+                this.initEditStationChartBox(body.report);
+            }
         }).catch(err => {
             this.props.setError(err);
         });
@@ -395,11 +402,13 @@ class EditStationChartPage extends Component {
             }
             if(!stationReportId){
                 addReports({report:options}).then(({request,body}) => {
-                    message.success(lang.addSuccessfully);
-                    const report = body.report;
-                    if(report){
-                        const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${report.id}`;
-                        this.context.router.push(url);
+                    if(this.isMountedFlag){
+                        message.success(lang.addSuccessfully);
+                        const report = body.report;
+                        if(report){
+                            const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${report.id}`;
+                            this.context.router.push(url);
+                        }
                     }
                 }).then(() => {
                     const options = {
@@ -414,9 +423,11 @@ class EditStationChartPage extends Component {
             }else{
                 options.id = stationReportId;
                 editReports({report:options,reportId: stationReportId}).then(({request,body}) => {
-                    message.success(lang.editSuccessfully);
-                    const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${stationReportId}`;
-                    this.context.router.push(url);
+                    if(this.isMountedFlag){
+                        message.success(lang.editSuccessfully);
+                        const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${stationReportId}`;
+                        this.context.router.push(url);
+                    }
                 }).catch(err => {
                     this.props.setError(err);
                 });

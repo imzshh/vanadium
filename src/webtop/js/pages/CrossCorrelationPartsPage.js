@@ -51,7 +51,8 @@ class CrossCorrelationPartsPage extends Component {
             correlations: null,
             metricSet1: null,
             metricSet2: null
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -91,7 +92,7 @@ class CrossCorrelationPartsPage extends Component {
             "ModelId2" : secondPartId,
             "CycleMappings" : cycleMappings,
             "DimensionMappings" : dimensionMappings
-        })
+        });
         return (
             <div>
                 <div className='v-left-form '>
@@ -176,6 +177,10 @@ class CrossCorrelationPartsPage extends Component {
                 dimensionMappings: []
             });
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleSamplesChange(cycleMappings){
@@ -271,14 +276,18 @@ class CrossCorrelationPartsPage extends Component {
             includeMetricSet: true
         };
         correlationApi.postDualModelsDimensionCorrelationsData(options).then(({request,body}) => {
-            this.setState({
-                correlations: body.correlations,
-                metricSet1: body.metricSet1,
-                metricSet2: body.metricSet2,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    correlations: body.correlations,
+                    metricSet1: body.metricSet1,
+                    metricSet2: body.metricSet2,
+                    isLoading : false
+                });
+            }
         }).catch(err => {
-            this.setState({isLoading : false});
+            if(this.isMountedFlag){
+                this.setState({isLoading : false});
+            }
             this.props.setError(err);
         });
     }

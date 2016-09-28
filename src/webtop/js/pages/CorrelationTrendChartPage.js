@@ -29,7 +29,8 @@ class CorrelationTrendChartPage extends Component {
             isShowEmpty: true,
             correlations: null,
             isLoading : false
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -104,6 +105,10 @@ class CorrelationTrendChartPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     getModel(){
         const {partId} = this.props.params;
         if(partId){
@@ -166,11 +171,20 @@ class CorrelationTrendChartPage extends Component {
             options.modelId = partId;
         }
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
-            this.setState({
-                correlations: body.correlations,
-                metricSet: body.metricSet,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    correlations: body.correlations,
+                    metricSet: body.metricSet,
+                    isLoading : false
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isLoading : false
+                });
+            }
+            this.props.setError(err);
         });
     }
 

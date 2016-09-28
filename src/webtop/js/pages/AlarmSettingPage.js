@@ -33,7 +33,8 @@ class AlarmSettingPage extends Component {
             alarmRules: null,
             minAbnormalTargetsCount: null,
             followers: []
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -191,6 +192,10 @@ class AlarmSettingPage extends Component {
                 }
             }
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     getPointName(id){
@@ -352,13 +357,15 @@ class AlarmSettingPage extends Component {
     getAlarmRuleDetails(alarmRuleId){
         alarmApi.detailsAlarmRule(alarmRuleId).then(({request,body}) => {
             const data = body.alarmRule;
-            this.setState({
-                name: data.name,
-                disabled: data.disabled,
-                followers: data.followers || [],
-                conditions: data.conditions || [],
-                minAbnormalTargetsCount: data.minAbnormalTargetsCount || ''
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    name: data.name,
+                    disabled: data.disabled,
+                    followers: data.followers || [],
+                    conditions: data.conditions || [],
+                    minAbnormalTargetsCount: data.minAbnormalTargetsCount || ''
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });
@@ -372,9 +379,11 @@ class AlarmSettingPage extends Component {
             return;
         }
         alarmApi.listAlarmRules(partId).then(({request,body}) => {
-            this.setState({
-                alarmRules: body.alarmRules
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    alarmRules: body.alarmRules
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });
@@ -565,9 +574,11 @@ class AlarmSettingPage extends Component {
         };
         alarmApi.saveAlarmSetting(options).then(({request,body}) => {
             message.success(lang.saveSuccess);
-            this.setState({
-                pointData: null
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    pointData: null
+                });
+            }
         }).catch(err => {
             this.props.setError(err);
         });

@@ -9,6 +9,17 @@ const createForm = Form.create;
 const FormItem = Form.Item;
 
 class EditPasswordForm extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            oldPassword:'',
+            newPassword:'',
+            confirmPassword:''
+        };
+        this.isMountedFlag = true;
+    }
+
     render(){
         let {lang} = this.props;
         const marginTop = {
@@ -36,14 +47,10 @@ class EditPasswordForm extends Component {
         )
     }
 
-    constructor(props){
-        super(props);
-        this.state = {
-            oldPassword:'',
-            newPassword:'',
-            confirmPassword:''
-        }
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
+
     handlerPasswordOldChange(e){
         this.setState({
             oldPassword:e.target.value
@@ -71,11 +78,13 @@ class EditPasswordForm extends Component {
                 };
                 editPwd(options).then(({response, body}) => {
                     message.success('密码修改成功');
-                    this.setState({
-                        oldPassword:'',
-                        newPassword:'',
-                        confirmPassword:''
-                    });
+                    if(this.isMountedFlag){
+                        this.setState({
+                            oldPassword:'',
+                            newPassword:'',
+                            confirmPassword:''
+                        });
+                    }
                 }).catch(err => {
                     message.error('密码修改失败');
                     console.log(err);

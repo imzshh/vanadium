@@ -11,7 +11,8 @@ class PartSummaryControl extends Component {
         super(props);
         this.state = {
             summaryStatistics: null
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -205,6 +206,10 @@ class PartSummaryControl extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleViewSubNode(){
         const {onViewSubNode,subData,parentId,config} = this.props;
         if(onViewSubNode && config.targetType == 'Node'){
@@ -237,9 +242,11 @@ class PartSummaryControl extends Component {
 
     loadPartSummaryData(options) {
         partSummaryApi.viewStatisticData(options).then(({response, body}) => {
-            this.setState({
-                summaryStatistics: body
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    summaryStatistics: body
+                });
+            }
         });
     }
 }

@@ -32,7 +32,8 @@ class MonitoringManagementPage extends Component {
             DeletedMonitoringVisible:false,
             feature: {},
             devices: []
-        }
+        };
+        this.isMountedFlag = true;
     }
     render(){
         let {lang,params} = this.props;
@@ -105,6 +106,10 @@ class MonitoringManagementPage extends Component {
                 }
             }
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleShowOrHideLeadDimensionsModal(visible){
@@ -205,10 +210,12 @@ class MonitoringManagementPage extends Component {
         let {partId} = this.props.params;
         if(partId){
             listDeletedFeatures(partId).then(({response,body}) => {
-                this.setState({
-                    deletedFeatures:body.dimensions,
-                    DeletedMonitoringVisible:true
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        deletedFeatures:body.dimensions,
+                        DeletedMonitoringVisible:true
+                    });
+                }
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -235,9 +242,11 @@ class MonitoringManagementPage extends Component {
         let {feature} = this.state;
         if(feature&&feature.key){
             listDevices(feature.key).then(({response,body}) => {
-                this.setState({
-                    devices:body.devices
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        devices:body.devices
+                    });
+                }
             }).catch(err => {
                 this.props.setError(err);
             });

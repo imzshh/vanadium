@@ -27,7 +27,8 @@ class ProductQualityPage extends Component {
             },
             metricSet: null,
             isLoading : false
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -58,7 +59,7 @@ class ProductQualityPage extends Component {
             "TimeFrom" : data.timeFrom,
             "TimeTo" : data.timeTo,
             "Codes" : data.codes
-        })
+        });
         return (
             <div>
                 <div className='v-left-form'>
@@ -110,6 +111,10 @@ class ProductQualityPage extends Component {
                 dimensionIds: []
             });
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     requestModelDetail(nowProps){
@@ -167,12 +172,16 @@ class ProductQualityPage extends Component {
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
         productApi.listProductQuality(options).then(({request,body}) => {
-            this.setState({
-                metricSet: body.metricSet,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    metricSet: body.metricSet,
+                    isLoading : false
+                });
+            }
         }).catch(err => {
-            this.setState({isLoading : false});
+            if(this.isMountedFlag){
+                this.setState({isLoading : false});
+            }
             this.props.setError(err);
         });
     }

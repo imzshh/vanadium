@@ -30,6 +30,21 @@ import {
 const RadioGroup = Radio.Group;
 
 class CIIReportPage extends Component {
+
+    constructor() {
+        super();
+        this.state = {
+            measuredAtFrom: null,
+            measuredAtTo: null,
+            period: 1,
+            ciiData: null,
+            paretoData: null,
+            targetLineValue: 3,
+            targetLineVisible: false,
+        };
+        this.isMountedFlag = true;
+    }
+
     render() {
         const {lang, location} = this.props;
         return <div>
@@ -47,19 +62,6 @@ class CIIReportPage extends Component {
         ExportAction('ciiReport', options);
     }
 
-    constructor() {
-        super();
-        this.state = {
-            measuredAtFrom: null,
-            measuredAtTo: null,
-            period: 1,
-            ciiData: null,
-            paretoData: null,
-            targetLineValue: 3,
-            targetLineVisible: false,
-        };
-    }
-
     componentWillMount() {
         const {location}=this.props;
         let options = {period: location.query.period, partId: location.query.partId};
@@ -71,8 +73,16 @@ class CIIReportPage extends Component {
             options.measuredAtTo = location.query.measuredAtTo;
         }
         ciiApi.getCiiData(options).then(({response, body}) => {
-            this.setState({ciiData: body.ciiStatistics});
+            if(this.isMountedFlag){
+                this.setState({
+                    ciiData: body.ciiStatistics
+                });
+            }
         });
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 }
 

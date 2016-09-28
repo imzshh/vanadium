@@ -29,6 +29,7 @@ class EditSummaryChartPage extends Component {
             settingNodeModalVisible: false,
             SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal)
         };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -128,6 +129,10 @@ class EditSummaryChartPage extends Component {
                 });
             }
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleSettingSubNode(subNode,index){
@@ -442,10 +447,12 @@ class EditSummaryChartPage extends Component {
                 if(components){
                     this.initCurrentComponents(components);
                 }
-                this.setState({
-                    components: components,
-                    reportTitle: report.name
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        components: components,
+                        reportTitle: report.name
+                    });
+                }
             });
         }
     }
@@ -515,19 +522,23 @@ class EditSummaryChartPage extends Component {
         if(reportId){
             report.id = reportId;
             summaryApi.editPartSummary({report,reportId}).then(({response, body}) => {
-                message.success(lang.editSuccessfully);
-                const url = `/shops/${shopId}/summary/${reportId}`;
-                this.context.router.push(url);
+                if(this.isMountedFlag){
+                    message.success(lang.editSuccessfully);
+                    const url = `/shops/${shopId}/summary/${reportId}`;
+                    this.context.router.push(url);
+                }
             }).catch(err => {
                 this.props.setError(err);
             });
         }else{
             summaryApi.addPartSummary({report}).then(({response, body}) => {
-                message.success(lang.addSuccessfully);
-                const report = body.report;
-                if(report){
-                    const url = `/shops/${shopId}/summary/${report.id}`;
-                    this.context.router.push(url);
+                if(this.isMountedFlag){
+                    message.success(lang.addSuccessfully);
+                    const report = body.report;
+                    if(report){
+                        const url = `/shops/${shopId}/summary/${report.id}`;
+                        this.context.router.push(url);
+                    }
                 }
             }).then(() => {
                 const options = {

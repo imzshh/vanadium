@@ -28,7 +28,8 @@ class AlarmEventsPage extends Component {
             },
             alarmEventsList:null,
             isLoading : false
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -150,6 +151,10 @@ class AlarmEventsPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     getModels(nowProps,partId){
         const {models} = nowProps;
         let model = models.getById(partId);
@@ -184,12 +189,14 @@ class AlarmEventsPage extends Component {
 
     getAlarmEventsList(pageNum,nowProps,nowState){
         if (this.state.isLoading) {return false;}
+        if(this.isMountedFlag){
+            this.setState({isLoading : true});
+        }
         let {dimensionId,data} = nowState;
         let modelId = nowProps.params.partId;
         if(!modelId){
             return;
         }
-        this.setState({isLoading : true});
         let option = {
             modelId: modelId,
             dimensionId: dimensionId,
@@ -200,12 +207,16 @@ class AlarmEventsPage extends Component {
             pageNum: pageNum
         };
         alarmEventsApi.listAlarmEvents(option).then(({reponse,body}) => {
-            this.setState({
-                alarmEventsList: body,
-                isLoading : false
-            });
-        }).catch(err => { 
-            this.setState({isLoading : false});
+            if(this.isMountedFlag){
+                this.setState({
+                    alarmEventsList: body,
+                    isLoading : false
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({isLoading : false});
+            }
             this.props.setError(err);
         });
     }

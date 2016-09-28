@@ -17,7 +17,8 @@ class RelatedPartPage extends Component {
             selectPartModalVisible: false,
             relatedData: null,
             relatedPartId: null
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -50,6 +51,10 @@ class RelatedPartPage extends Component {
         if (!groups.count()) {
             listGroupsRequest();
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleViewPoints(){
@@ -150,9 +155,11 @@ class RelatedPartPage extends Component {
         const {fixtureId} = this.props.params;
         if(fixtureId){
             relatedApi.getRelatedData(fixtureId).then(({request,body}) => {
-                this.setState({
-                    relatedData: body
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        relatedData: body
+                    });
+                }
             }).catch(err => {
                 this.props.setError(err);
             });

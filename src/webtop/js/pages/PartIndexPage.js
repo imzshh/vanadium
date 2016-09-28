@@ -28,9 +28,9 @@ class PartIndexPage extends Component {
             listGroupsRequest();
             this.groupsRequestFlag = false;
         }else{
-            const {shopId} = this.props.params;
+            const {shopId,partId} = this.props.params;
             this.loop(groups,shopId);
-            if(this.partNodeId){
+            if(this.partNodeId && !partId){
                 const url = `/shops/${shopId}/parts/${this.partNodeId}`;
                 this.context.router.push(url);
             }
@@ -43,9 +43,9 @@ class PartIndexPage extends Component {
             this.props.listGroupsRequest();
             this.groupsRequestFlag = false;
         }else{
-            const {shopId} = nextProps.params;
+            const {shopId,partId} = nextProps.params;
             this.loop(groups,shopId);
-            if(this.partNodeId){
+            if(this.partNodeId && !partId){
                 const url = `/shops/${shopId}/parts/${this.partNodeId}`;
                 this.context.router.push(url);
             }

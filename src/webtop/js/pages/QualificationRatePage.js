@@ -41,6 +41,7 @@ class QualificationRatePage extends Component {
             },
             qualificationRate : []
         };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -140,6 +141,10 @@ class QualificationRatePage extends Component {
         if(partId != this.props.params.partId || regionId != this.props.params.regionId){
             this.props.listRegionFeaturesRequest(type, id);
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     getShowFormatterValue(e){
@@ -245,12 +250,16 @@ class QualificationRatePage extends Component {
         }
         this.setState({isLoading : true});
         qualificationApi.getQualificationRate(options).then(({request,body}) => {
-            this.setState({
-                qualificationRate: [body.qualificationRateReportBySample, body.qualificationRateReportByRegion, body.qualificationRateReportByPeriod, body.attachedStatisticsReport, body.errorMessage],
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    qualificationRate: [body.qualificationRateReportBySample, body.qualificationRateReportByRegion, body.qualificationRateReportByPeriod, body.attachedStatisticsReport, body.errorMessage],
+                    isLoading : false
+                });
+            }
         }).catch(err => {
-            this.setState({isLoading : false});
+            if(this.isMountedFlag) {
+                this.setState({isLoading: false});
+            }
         })
     }
 

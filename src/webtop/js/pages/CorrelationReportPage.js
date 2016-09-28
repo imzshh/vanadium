@@ -38,9 +38,15 @@ class CorrelationPage extends Component {
 
     componentWillMount() {
         let options = this._handleQuery();
-        let correlationData = correlationApi.getCorrelationData(options).then(({response, body}) => {
-            this.setState({correlationArrangements: body.correlationArrangements});
+        correlationApi.getCorrelationData(options).then(({response, body}) => {
+            if(this.isMountedFlag){
+                this.setState({correlationArrangements: body.correlationArrangements});
+            }
         });
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     _handleQuery() {
@@ -72,20 +78,9 @@ class CorrelationPage extends Component {
     constructor() {
         super();
         this.state = {
-            partId: 0,
-            measuredAtFrom: null,
-            measuredAtTo: null,
-            limit: 50,
-            codes: '',
-            correlationData: null,
-            topNChecked: true,
-            topN: 3,
-            greatThan: 0.5,
-            greatThanChecked: false,
-            queryFormVisible: false,
-            isPositive: false,
-            name: null,
+            correlationArrangements: null
         };
+        this.isMountedFlag = true;
     }
 }
 

@@ -21,6 +21,7 @@ class ViewSummaryChartPage extends Component {
             masterComponentId: null,
             currentComponents: null
         };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -93,6 +94,10 @@ class ViewSummaryChartPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     initViewSummaryChartData(list,parentComponent){
         let newComponents = [];
         if(list && list.length){
@@ -161,6 +166,9 @@ class ViewSummaryChartPage extends Component {
     loadReportById(reportId) {
         if (reportId) {
             reportApi.getReportById(reportId).then(({response, body}) => {
+                if(!this.isMountedFlag){
+                    return;
+                }
                 const report = body.report;
                 if (!report) {
                     return;

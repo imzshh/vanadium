@@ -18,7 +18,8 @@ class DeviceModal extends Component {
             visible: false,
             current: '',
             deviceIdArray: []
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render() {
@@ -75,6 +76,10 @@ class DeviceModal extends Component {
         )
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleDeviceTreeExpand(expandedKeys, {expanded, node}) {
         this.setState({expandedKeys});
     }
@@ -114,10 +119,12 @@ class DeviceModal extends Component {
             title: lang.confirmDeleteDevice,
             onOk: () => {
                 deleteDevice(options).then(({response,body}) => {
-                    message.success(lang.deletedSuccessfully);
-                    this.setState({
-                        current: ''
-                    });
+                    if(this.isMountedFlag){
+                        message.success(lang.deletedSuccessfully);
+                        this.setState({
+                            current: ''
+                        });
+                    }
                 }).then(() => {
                     this.props.onListDevices();
                 }).catch(err => {
@@ -150,10 +157,12 @@ class DeviceModal extends Component {
         };
         addDevice(options).then(({response,body}) => {
             message.success(lang.addSuccessfully);
-            this.setState({
-                current: '',
-                visible: false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    current: '',
+                    visible: false
+                });
+            }
         }).then(() => {
             this.props.onListDevices();
         }).catch(err => {

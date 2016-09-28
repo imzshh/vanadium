@@ -32,7 +32,8 @@ class CorrelationMatrixPage extends Component {
             metricSet: null,
             tableData: null,
             isLoading : false
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -113,6 +114,10 @@ class CorrelationMatrixPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleIsShowNullValueChange(e){
         this.setState({
             isShowEmpty: e.target.checked
@@ -149,9 +154,11 @@ class CorrelationMatrixPage extends Component {
             modelId: partId
         };
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
-            this.setState({
-                tableData: body
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    tableData: body
+                });
+            }
         });
     }
 
@@ -177,10 +184,19 @@ class CorrelationMatrixPage extends Component {
             dimensionIds: dimensionIds
         };
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
-            this.setState({
-                metricSet: body.metricSet,
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    metricSet: body.metricSet,
+                    isLoading : false
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({
+                    isLoading : false
+                });
+            }
+            this.props.setError(err);
         });
     }
 

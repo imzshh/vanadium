@@ -27,7 +27,8 @@ class SampleManagementPage extends Component {
             totalCount:0,
             sampleList:null,
             isLoading : false
-        }
+        };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -74,6 +75,10 @@ class SampleManagementPage extends Component {
         if(isUpdate){
             this.getQueryData(1,nextProps);
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleSelectSample(selectRow){
@@ -124,15 +129,19 @@ class SampleManagementPage extends Component {
         },() => {
             listPagedSamples(options).then(({response,body}) => {
                 let obj = body.cycles;
-                this.setState({
-                    pageNum: obj.pageNum,
-                    pageSize: obj.pageSize,
-                    totalCount: obj.totalCount,
-                    sampleList: obj.list,
-                    isLoading : false
-                });
+                if(this.isMountedFlag){
+                    this.setState({
+                        pageNum: obj.pageNum,
+                        pageSize: obj.pageSize,
+                        totalCount: obj.totalCount,
+                        sampleList: obj.list,
+                        isLoading : false
+                    });
+                }
             }).catch(err => {
-                this.setState({isLoading : false});
+                if(this.isMountedFlag){
+                    this.setState({isLoading : false});
+                }
                 this.props.setError(err);
             });
         });

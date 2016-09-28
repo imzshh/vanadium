@@ -25,6 +25,7 @@ class EditStationChartPage extends Component {
             editLine: false,
             editCoordinate: null
         };
+        this.isMountedFlag = true;
     }
 
     render(){
@@ -138,6 +139,10 @@ class EditStationChartPage extends Component {
         }
     }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     initDimensionsList(nowProps){
         const {groups,models} = nowProps;
         const {partId} = nowProps.params;
@@ -178,7 +183,9 @@ class EditStationChartPage extends Component {
 
     getPointsChartDataRequest(reportId){
         getReport(reportId).then(({request,body}) => {
-            this.initEditPointChartBox(body.report);
+            if(this.isMountedFlag){
+                this.initEditPointChartBox(body.report);
+            }
         }).catch(err => {
             this.props.setError(err);
         });
@@ -436,11 +443,13 @@ class EditStationChartPage extends Component {
             }
             if(!reportId){
                 addReports({report:options}).then(({request,body}) => {
-                    message.success(lang.addSuccessfully);
-                    const report = body.report;
-                    if(report){
-                        const url = this.getUrl() + `/pointChart/${report.id}`;
-                        this.context.router.push(url);
+                    if(this.isMountedFlag){
+                        message.success(lang.addSuccessfully);
+                        const report = body.report;
+                        if(report){
+                            const url = this.getUrl() + `/pointChart/${report.id}`;
+                            this.context.router.push(url);
+                        }
                     }
                 }).then(() => {
                     const options = {
@@ -455,9 +464,11 @@ class EditStationChartPage extends Component {
             }else{
                 options.id = reportId;
                 editReports({report:options,reportId: reportId}).then(({request,body}) => {
-                    message.success(lang.editSuccessfully);
-                    const url = this.getUrl() + `/pointChart/${reportId}`;
-                    this.context.router.push(url);
+                    if(this.isMountedFlag){
+                        message.success(lang.editSuccessfully);
+                        const url = this.getUrl() + `/pointChart/${reportId}`;
+                        this.context.router.push(url);
+                    }
                 }).catch(err => {
                     this.props.setError(err);
                 });

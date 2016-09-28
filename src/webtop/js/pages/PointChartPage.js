@@ -19,7 +19,7 @@ class PointChartPage extends Component {
     render(){
         const {lang,reports} = this.props;
         const {reportId} = this.props.params;
-        let url = this.getUrl();
+        let url = this.getUrl(this.props);
         const {searchValue} = this.state;
         let list = [].concat(reports),showList = [];
         list.forEach(item => {
@@ -74,21 +74,25 @@ class PointChartPage extends Component {
         const oldReports = this.props.reports;
         if(reports != oldReports){
             if(reports && oldReports && reports.length < oldReports.length){
-                const url = this.getUrl() + `/pointChart`;
+                const url = this.getUrl(nextProps) + `/pointChart`;
                 this.context.router.push(url);
             }else{
                 if(reports && reports.length){
                     this.routePush(reports[0].id,nextProps);
                 }
             }
-        }else{
-            if(reports && reports.length){
-                if(!reportId){
-                    if(routes.length == 4 && routes[3].path == 'new'){
-                        return;
-                    }
-                    this.routePush(reports[0].id,nextProps);
+        }
+    }
+
+    componentDidUpdate(nextProps,nextState){
+        const {reports,routes} = nextProps;
+        const {reportId} = nextProps.params;
+        if(reports && reports.length){
+            if(!reportId){
+                if(routes.length == 4 && routes[3].path == 'new'){
+                    return;
                 }
+                this.routePush(reports[0].id,nextProps);
             }
         }
     }
@@ -96,13 +100,13 @@ class PointChartPage extends Component {
     handleEditCurrentPointChart(){
         const {reportId} = this.props.params;
         if(reportId){
-            let url = this.getUrl() + `/pointChart/${reportId}/edit`;
+            let url = this.getUrl(this.props) + `/pointChart/${reportId}/edit`;
             this.context.router.push(url);
         }
     }
 
     handleNewAddDimensionChartClick(){
-        let url = this.getUrl() + `/pointChart/new`;
+        let url = this.getUrl(this.props) + `/pointChart/new`;
         this.context.router.push(url);
     }
 
@@ -132,8 +136,8 @@ class PointChartPage extends Component {
         });
     }
 
-    getUrl(){
-        const {shopId,partId,regionId} = this.props.params;
+    getUrl(nowProps){
+        const {shopId,partId,regionId} = nowProps.params;
         let url = '';
         if(shopId){
             url = `/shops/${shopId}`;
@@ -148,7 +152,7 @@ class PointChartPage extends Component {
     }
 
     handleSelectMenuItem(e){
-        let url = this.getUrl() + `/pointChart/${e.key}`;
+        let url = this.getUrl(this.props) + `/pointChart/${e.key}`;
         this.context.router.push(url);
     }
 
@@ -170,7 +174,7 @@ class PointChartPage extends Component {
     routePush(id,nowProps){
         const {routes} = nowProps;
         const {reportId} = nowProps.params;
-        let url = this.getUrl() + `/pointChart`;
+        let url = this.getUrl(nowProps) + `/pointChart`;
         if(!reportId){
             if(routes.length == 3){
                 url = url + `/${id}`;
