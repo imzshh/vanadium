@@ -396,6 +396,7 @@ class EditStationChartPage extends Component {
                 targetId: stationId,
                 targetType: "station"
             };
+
             if(!reportName){
                 message.success(lang.noSettingName);
                 return;
@@ -436,7 +437,7 @@ class EditStationChartPage extends Component {
     }
 
     trimWillSaveStationChartData(){
-        const {stationId} = this.props;
+        const {stationId} = this.props.params;
         const {components} = this.state;
         let newComponents = [];
         if(components && components.length){
@@ -459,7 +460,7 @@ class EditStationChartPage extends Component {
                     let chartObj = {
                         componentConfig: {
                             fixtureCode: component.fixtureCode,
-                            fixtureId: '',
+                            fixtureId: component.fixtureId,
                             stationId: stationId
                         },
                         componentType: "FixtureStatusInfo",
