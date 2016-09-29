@@ -42,7 +42,7 @@ class ProductQualityPage extends Component {
             overflow:'auto'
         };
         let tableStyle = {
-            height: 'calc(100vh - 210px)',
+            height: 'calc(100vh - 260px)',
             minHeight: 300
         };
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
