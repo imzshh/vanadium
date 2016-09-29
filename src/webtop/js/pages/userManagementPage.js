@@ -90,12 +90,17 @@ class UserForm extends Component {
             },
         ];
 
+        const layout = {
+            labelSpan: 6,
+            wrapperSpan: 15,
+        };
+
         let actions = [
             <Button type="primary" htmlType="submit" key="save">{lang.save}</Button>
         ];
 
         return (
-            <VForm items={items} actions={actions} data={data} onSubmitData={this.props.onSubmitData}>
+            <VForm items={items} actions={actions} data={data} layout={layout} onSubmitData={this.props.onSubmitData}>
             </VForm>
         )
     }

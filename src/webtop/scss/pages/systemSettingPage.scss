@@ -32,7 +32,12 @@
   bottom: 0;
   left: 0;
   width: 200px;
+  border-right: 1px solid #cccccc;
   overflow: auto;
+  .ant-menu-item {
+    border-right: none;
+    left: 0;
+  }
 }
 
 .v-setting-right-form {

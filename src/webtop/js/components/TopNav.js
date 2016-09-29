@@ -25,9 +25,28 @@ function getNavData(shopId,lang){
 class TopNav extends Component {
     render() {
         const {lang,shopId,current,context,appState} = this.props;
-        let userName = lang.noLogin;
-        if(appState.appLoaded){
-            userName = appState.currentUser.name;
+        let userSettingHtml = '';
+        const menuStyle = {
+            backgroundColor: '#EFEFEF'
+        };
+        if(appState.appLoaded && appState.currentUser){
+            if(appState.currentUser.name){
+                userSettingHtml = <Menu mode="horizontal" style={menuStyle} className='v-navMenu-li-border'>
+                    <SubMenu title={appState.currentUser.name}>
+                        <Menu.Item key="personalSettings">
+                            <Link to="/personalSettings">{lang.personalSettings}</Link>
+                        </Menu.Item>
+                        <Menu.Item key="admin">
+                            <Link to="/admin">{lang.managements}</Link>
+                        </Menu.Item>
+                        <Menu.Item key="signout">
+                            <Link to="/signout">{lang.signout}</Link>
+                        </Menu.Item>
+                    </SubMenu>
+                </Menu>;
+            }
+        }else{
+            return null;
         }
         const data = getNavData(shopId,lang);
         let selectKey = current || data[0].id;
@@ -45,28 +64,13 @@ class TopNav extends Component {
                         <NavMenu data={data} current={selectKey} context={context}></NavMenu>
                     </div>;
         }
-        const menuStyle = {
-            backgroundColor: '#EFEFEF'
-        };
         return (
             <div className="v-one-level-menu">
                 <div className="v-logo"><Link to="/launchpad">iDAS</Link></div>
                 {shopSwitchHtml}
                 {topMenuHtml}
                 <ul className="v-account-nav-list">
-                    <Menu mode="horizontal" style={menuStyle} className='v-navMenu-li-border'>
-                        <SubMenu title={userName}>
-                            <Menu.Item key="admin">
-                                <Link to="/admin">{lang.setting}</Link>
-                            </Menu.Item>
-                            <Menu.Item key="personalSettings">
-                                <Link to="/personalSettings">{lang.personalSettings}</Link>
-                            </Menu.Item>
-                            <Menu.Item key="signout">
-                                <Link to="/signout">{lang.signout}</Link>
-                            </Menu.Item>
-                        </SubMenu>
-                    </Menu>
+                    {userSettingHtml}
                 </ul>
             </div>
         )

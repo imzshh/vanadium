@@ -19,7 +19,7 @@ class EditPasswordForm extends Component {
             wrapperCol: { span: 16,offset:1 }
         };
         return(
-            <Form form={this.props.form} horizontal style={{width:'30em'}}>
+            <Form form={this.props.form} horizontal>
                 <FormItem {...formItemLayout} label={lang.passwordOld}>
                     <Input type="password" value={this.state.oldPassword} onChange={this.handlerPasswordOldChange.bind(this)}/>
                 </FormItem>
@@ -94,7 +94,7 @@ class EditPasswordPage extends Component {
     render(){
         let {lang} = this.props;
         return(
-            <div className="">
+            <div className="v-only-form">
                 <Row type="flex" justify="center" style={{marginTop:'2em'}}>
                     <h2>{lang.changePassword}</h2>
                 </Row>
