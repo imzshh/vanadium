@@ -26,6 +26,7 @@ class AddNodeBox extends Component {
             settingNodeModalVisible: false,
             movePointIndex: null,
             nodeData: null,
+            zIndex: null,
             SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal),
             imgData: ''
         };
@@ -34,7 +35,7 @@ class AddNodeBox extends Component {
 
     render(){
         const {lang,isDrag,shopId,data} = this.props;
-        const {nodeStyle,isShowNodeMovePoint,imgData,nodeData,settingNodeModalVisible,SettingSummaryNodeModal} = this.state;
+        const {nodeStyle,isShowNodeMovePoint,imgData,nodeData,settingNodeModalVisible,SettingSummaryNodeModal,zIndex} = this.state;
         let newStyle = this.trimDragDivStyle(nodeStyle);
         let movePointsStyle = 'v-hide-div',deleteDivStyle = 'v-hide-div';
         if(isShowNodeMovePoint){
@@ -61,6 +62,9 @@ class AddNodeBox extends Component {
         if(!imgData){
             subDivStyle.opacity = 0;
         }
+        if(zIndex){
+            newStyle.zIndex = zIndex;
+        }
         return (
             <div style={newStyle} tabIndex="1" onBlur={this.handleComponentBlur.bind(this)}>
                 <div className="v-component-overflow-hidden">
@@ -71,8 +75,8 @@ class AddNodeBox extends Component {
                     </Button>
                     {subNodeHtml}
                     <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={`${nodeStyle.height - 60}px`} draggable={isDrag} style={subDivStyle}
-                         onDragStart={this.handleNodeDragStart.bind(this)} onDragEnd={this.handleNodeDragEnd.bind(this)}
-                         onClick={this.handleNodeShowMovePoint.bind(this)} onMouseDown={this.handleNodeDragStart.bind(this)}/>
+                         onDragStart={this.handleNodeDragStart.bind(this)} onMouseMove={this.handleNodeDragEnd.bind(this)}
+                         onClick={this.handleNodeShowMovePoint.bind(this)} onMouseUp={this.handleStopDragNode.bind(this)}/>
                 </div>
                 <ul className={deleteDivStyle}>
                     <li onClick={this.handleDeleteNowNodeModel.bind(this)}>
@@ -245,6 +249,9 @@ class AddNodeBox extends Component {
     handleNodeDragStart(e){
         this.isEditImgDivFlag = false;
         e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        this.isDragImgFlag = true;
         const {nodeStyle} = this.state;
         let oldPageX = nodeStyle.left || 0;
         let oldPageY = nodeStyle.top || 0;
@@ -252,12 +259,16 @@ class AddNodeBox extends Component {
             initNodeStyle: {
                 y: e.pageY - oldPageY,
                 x: e.pageX - oldPageX
-            }
+            },
+            zIndex: 10
         });
         return false;
     }
 
     handleNodeDragEnd(e){
+        if(!this.isDragImgFlag){
+            return;
+        }
         e = e || window.event;
         const {init,onChange,data} = this.props;
         const {initNodeStyle,nodeStyle,imgData,nodeData} = this.state;
@@ -275,6 +286,13 @@ class AddNodeBox extends Component {
             const editedData = Object.assign({},data,newData);
             onChange(editedData,data.id);
         }
+    }
+
+    handleStopDragNode(){
+        this.isDragImgFlag = false;
+        this.setState({
+            zIndex: null
+        });
     }
 
     trimEditNodeLiCoordinate(nowProps){

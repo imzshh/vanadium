@@ -27,6 +27,7 @@ class AddNoteBox extends Component {
             isShowNoteMovePoint: false,
             fontTypeModalVisible: false,
             fontType: null,
+            zIndex: null,
             text: null,
             movePointIndex: null
         };
@@ -35,7 +36,7 @@ class AddNoteBox extends Component {
 
     render(){
         const {lang,isDrag} = this.props;
-        const {noteStyle,isShowNoteMovePoint,fontTypeModalVisible,fontType,text} = this.state;
+        const {noteStyle,isShowNoteMovePoint,fontTypeModalVisible,fontType,text,zIndex} = this.state;
         let newStyle = this.trimDragDivStyle(noteStyle);
         let movePointsStyle = 'v-hide-div',liStyle = 'v-hide-div';
         if(isShowNoteMovePoint){
@@ -65,10 +66,13 @@ class AddNoteBox extends Component {
                 }
             }
         }
+        if(zIndex){
+            newStyle.zIndex = zIndex;
+        }
         return (
             <div style={newStyle} tabIndex="0" onBlur={this.handleCancelEditNote.bind(this)}>
-                <Input draggable={isDrag} style={subDivStyle} type="textarea" value={text} onDragStart={this.handleNoteDragStart.bind(this)} onDragEnd={this.handleNoteDragEnd.bind(this)}
-                           onChange={this.handleTextareaInputValueChange.bind(this)} onClick={this.handleNoteShowMovePoint.bind(this)}/>
+                <Input draggable={isDrag} style={subDivStyle} type="textarea" value={text} onDragStart={this.handleNoteDragStart.bind(this)} onMouseMove={this.handleNoteDragEnd.bind(this)}
+                           onChange={this.handleTextareaInputValueChange.bind(this)} onClick={this.handleNoteShowMovePoint.bind(this)} onMouseUp={this.handleStopDragNote.bind(this)}/>
                 <ul className={liStyle}>
                     <li onClick={this.handleDeleteNowNoteModel.bind(this)}>
                         <Icon type="cross"></Icon>
@@ -259,6 +263,9 @@ class AddNoteBox extends Component {
     handleNoteDragStart(e){
         this.isEditNoteDivFlag = false;
         e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        this.isDragNoteFlag = true;
         const {noteStyle} = this.state;
         let oldPageX = noteStyle.left || 0;
         let oldPageY = noteStyle.top || 0;
@@ -266,12 +273,16 @@ class AddNoteBox extends Component {
             initNoteStyle: {
                 y: e.pageY - oldPageY,
                 x: e.pageX - oldPageX
-            }
+            },
+            zIndex: 10
         });
         return false;
     }
 
     handleNoteDragEnd(e){
+        if(!this.isDragNoteFlag){
+            return;
+        }
         e = e || window.event;
         const {init} = this.props;
         const {initNoteStyle,noteStyle} = this.state;
@@ -285,6 +296,13 @@ class AddNoteBox extends Component {
         };
         const {fontType,text} = this.state;
         this.trimNoteStyleData(newStyle,fontType,text);
+    }
+
+    handleStopDragNote(){
+        this.isDragNoteFlag = false;
+        this.setState({
+            zIndex: null
+        });
     }
 
     trimEditImgLiCoordinate(nowProps){

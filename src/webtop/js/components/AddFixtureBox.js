@@ -23,6 +23,7 @@ class AddFixtureBox extends Component {
             },
             stationCode: null,
             fixtureCode: null,
+            zIndex: null,
             settingModalVisible: false,
             editFlag: false
         };
@@ -30,7 +31,7 @@ class AddFixtureBox extends Component {
 
     render(){
         const {lang,stationId} = this.props;
-        const {fixtureStyle,stationCode,fixtureCode,editFlag,settingModalVisible} = this.state;
+        const {fixtureStyle,stationCode,fixtureCode,editFlag,settingModalVisible,zIndex} = this.state;
         const newStyle = this.trimDragDivStyle(fixtureStyle);
         let editLiStyle = 'v-hide-div';
         if(editFlag){
@@ -38,14 +39,18 @@ class AddFixtureBox extends Component {
         }
         const subDivStyle = {
             position: 'absolute',
+            cursor: 'move',
             top: 0,
             left: 0,
             bottom: 0,
             right: 0
         };
+        if(zIndex){
+            newStyle.zIndex = zIndex;
+        }
         return (
-            <div draggable="true" className="v-fixture-summary-component" style={newStyle} tabIndex="1" onBlur={this.handleCancelEditFixture.bind(this)}
-                 onDragStart={this.handleFixtureBoxDragStart.bind(this)} onDragEnd={this.handleFixtureBoxDragEnd.bind(this)}>
+            <div draggable={true} className="v-fixture-summary-component" style={newStyle} tabIndex="1" onBlur={this.handleCancelEditFixture.bind(this)}
+                 onDragStart={this.handleFixtureBoxDragStart.bind(this)} onMouseMove={this.handleFixtureBoxDragEnd.bind(this)} onMouseUp={this.handleMouseUp.bind(this)}>
                 <div style={subDivStyle} onClick={this.handleEditFixtureBoxClick.bind(this)}>
                     <div className="v-top">
                         <span>{lang.station}:{stationCode}</span>
@@ -141,6 +146,9 @@ class AddFixtureBox extends Component {
 
     handleFixtureBoxDragStart(e){
         e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        this.isDragFixtureBoxFlag = true;
         const {fixtureStyle} = this.state;
         let oldPageX = fixtureStyle.left || 0;
         let oldPageY = fixtureStyle.top || 0;
@@ -148,13 +156,17 @@ class AddFixtureBox extends Component {
             initStyle: {
                 y: e.pageY - oldPageY,
                 x: e.pageX - oldPageX
-            }
+            },
+            zIndex: 10
         });
         return false;
     }
 
     handleFixtureBoxDragEnd(e){
         e = e || window.event;
+        if(!this.isDragFixtureBoxFlag){
+            return;
+        }
         const {initStyle,fixtureStyle,stationCode,fixtureCode} = this.state;
         const moveToY = e.pageY - initStyle.y + 8 > 0 ? e.pageY - initStyle.y + 8 : fixtureStyle.top;
         const moveToX = e.pageX - initStyle.x > 0 ? e.pageX - initStyle.x : fixtureStyle.left;
@@ -171,6 +183,13 @@ class AddFixtureBox extends Component {
             const editedData = Object.assign({},data,layoutObj);
             onChange(editedData,data.id);
         }
+    }
+
+    handleMouseUp(){
+        this.isDragFixtureBoxFlag = false;
+        this.setState({
+            zIndex: null
+        });
     }
 
     handleEditFixtureBoxClick(){

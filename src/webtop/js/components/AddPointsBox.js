@@ -21,13 +21,14 @@ class AddPointsBox extends Component {
                 y: 0
             },
             isShowEditDiv: false,
+            zIndex: null,
             statisticsParams: ['CP','sixSigma','LST','ACC']
         }
     }
 
     render(){
         const {name,isDrag} = this.props;
-        const {chartStyle,isShowEditDiv,statisticsParams} = this.state;
+        const {chartStyle,isShowEditDiv,statisticsParams,zIndex} = this.state;
         let newStyle = this.trimDragDivStyle(chartStyle);
         let deleteDivStyle = 'v-hide-div',ulChildren = [],ulChildrenValue = [];
         if(isShowEditDiv){
@@ -52,9 +53,12 @@ class AddPointsBox extends Component {
             bottom: 0,
             right: 0
         };
+        if(zIndex){
+            newStyle.zIndex = zIndex;
+        }
         return (
-            <div draggable={isDrag} style={newStyle} tabIndex="1" onBlur={this.handleCancelEditPoint.bind(this)}
-                 onDragStart={this.handleChartDragStart.bind(this)} onDragEnd={this.handleChartDragEnd.bind(this)}>
+            <div draggable={isDrag} style={newStyle} tabIndex="1" onBlur={this.handleCancelEditPoint.bind(this)} onMouseUp={this.handleStopDragPoint.bind(this)}
+                 onDragStart={this.handleChartDragStart.bind(this)} onMouseMove={this.handleChartDragEnd.bind(this)}>
                 <div style={subDivStyle} onClick={this.handleEditChartClick.bind(this)}>
                     <ul className='v-pointchart-top-ul'>
                         <li>-1.5</li>
@@ -137,6 +141,9 @@ class AddPointsBox extends Component {
 
     handleChartDragStart(e){
         e = e || window.event;
+        e.preventDefault();
+        e.stopPropagation();
+        this.isDragPointBoxFlag = true;
         const {chartStyle} = this.state;
         let oldPageX = chartStyle.left || 0;
         let oldPageY = chartStyle.top || 0;
@@ -144,12 +151,16 @@ class AddPointsBox extends Component {
             initPointStyle: {
                 y: e.pageY - oldPageY,
                 x: e.pageX - oldPageX
-            }
+            },
+            zIndex: 10
         });
         return false;
     }
 
     handleChartDragEnd(e){
+        if(!this.isDragPointBoxFlag){
+            return;
+        }
         e = e || window.event;
         const {initPointStyle,chartStyle,pointId,statisticsParams} = this.state;
         const moveToY = e.pageY - initPointStyle.y + 8 > 0 ? e.pageY - initPointStyle.y + 8 : chartStyle.top;
@@ -167,6 +178,13 @@ class AddPointsBox extends Component {
             const editedData = Object.assign({},data,layoutObj);
             onChange(editedData,data.id);
         }
+    }
+
+    handleStopDragPoint(){
+        this.isDragPointBoxFlag = false;
+        this.setState({
+            zIndex: null
+        });
     }
 
     trimDragDivStyle(style){
