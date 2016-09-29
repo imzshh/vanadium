@@ -1,7 +1,8 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
-
+import {Menu} from 'antd';
+const SubMenu = Menu.SubMenu;
 import ShopSwitch from '../components/ShopSwitch';
 import NavMenu from '../components/NavMenu';
 
@@ -23,7 +24,11 @@ function getNavData(shopId,lang){
 
 class TopNav extends Component {
     render() {
-        const {lang,shopId,current,context} = this.props;
+        const {lang,shopId,current,context,appState} = this.props;
+        let userName = lang.noLogin;
+        if(appState.appLoaded){
+            userName = appState.currentUser.name;
+        }
         const data = getNavData(shopId,lang);
         let selectKey = current || data[0].id;
         data.forEach(item => {
@@ -40,14 +45,28 @@ class TopNav extends Component {
                         <NavMenu data={data} current={selectKey} context={context}></NavMenu>
                     </div>;
         }
+        const menuStyle = {
+            backgroundColor: '#EFEFEF'
+        };
         return (
             <div className="v-one-level-menu">
                 <div className="v-logo"><Link to="/launchpad">iDAS</Link></div>
                 {shopSwitchHtml}
                 {topMenuHtml}
                 <ul className="v-account-nav-list">
-                    <li><Link to="/admin">{lang.managements}</Link></li>
-                    <li><Link to="/signout">{lang.signout}</Link></li>
+                    <Menu mode="horizontal" style={menuStyle} className='v-navMenu-li-border'>
+                        <SubMenu title={userName}>
+                            <Menu.Item key="admin">
+                                <Link to="/admin">{lang.setting}</Link>
+                            </Menu.Item>
+                            <Menu.Item key="personalSettings">
+                                <Link to="/personalSettings">{lang.personalSettings}</Link>
+                            </Menu.Item>
+                            <Menu.Item key="signout">
+                                <Link to="/signout">{lang.signout}</Link>
+                            </Menu.Item>
+                        </SubMenu>
+                    </Menu>
                 </ul>
             </div>
         )

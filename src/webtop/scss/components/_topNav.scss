@@ -40,25 +40,6 @@
     }
 }
 
-.v-account-nav-list {
-    float: right;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 14px;
-
-    >li {
-        float: left;
-        margin: 0;
-        padding: 0 10px;
-        line-height: 64px;
-
-        >a {
-            color: #000000;
-        }
-    }
-}
-
 .v-shop-switch-link {
     color: #666666 !important;
     &:hover {
