@@ -71,6 +71,11 @@ body > div:nth-child(12) > div > div.ant-modal-wrap {
   z-index: 1180;
 }
 
-body > div:nth-child(8) > div > div.ant-calendar-picker-container {
+.ant-calendar-picker-container {
   z-index: 1200;
 }
+
+.ant-select {
+  z-index: 1200;
+}
+
