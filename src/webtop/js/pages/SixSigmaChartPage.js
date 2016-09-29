@@ -34,7 +34,7 @@ class SixSigmaChartPage extends Component {
 
     render(){
         let {lang} = this.props;
-        let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter,sixSigmaSpec,sixSigmaReject} = this.state;
+        let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter,sixSigmaSpec,sixSigmaReject,subTimeFrom,subTimeTo} = this.state;
         let type = statisticPeriodType;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             type = showType;
@@ -44,6 +44,9 @@ class SixSigmaChartPage extends Component {
             timeTo: timeTo,
             showType: showType
         };
+        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
+        const exportUrl =`/export/SixSigmaChartExport?PartId=${partId}&statisticPeriodType=${statisticPeriodType}&showType=${showType}&SubTimeTo=${subTimeTo}&SubTimeFrom=${subTimeFrom}&timeTo=${timeTo}&Timefrom=${timeFrom}&SixSigmaSpec=${sixSigmaSpec}&SixSigmaReject=${sixSigmaReject}`;
+        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         const cardSwitchHtml = <div className="sixSigmaButton"><ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>
         <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject} ></SixSigmaLimitSettingCard></div>;
         return (
@@ -59,13 +62,13 @@ class SixSigmaChartPage extends Component {
                         <TimeAndShowFormatterForm type={statisticPeriodType} data={formatter} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
-                        <div className="v-query-btn">
+                        <div className="v-query-btn" extra={cardButtonHtml}>
                             <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Card title={cardSwitchHtml}> 
+                    <Card title={cardSwitchHtml} extra={cardButtonHtml}> 
                         <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={type}
                                        animation={false} statisticPeriodType={statisticPeriodType} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject}/>
                     </Card>

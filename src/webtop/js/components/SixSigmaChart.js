@@ -104,9 +104,9 @@ class SixSigmaChart extends Component {
                     });
                 }
                 let colorBar = webtop.getGreenColor();
-                if(menu.name == "6σ>"+sixSigmaReject){
+                if(menu.name == "6σ≥"+sixSigmaReject){
                     colorBar = webtop.getRedColor();
-                }else if(menu.name == sixSigmaReject+">6σ>"+sixSigmaSpec){
+                }else if(menu.name == sixSigmaReject+">6σ≥"+sixSigmaSpec){
                     colorBar = webtop.getYellowColor();
                 }
                 let obj = {
