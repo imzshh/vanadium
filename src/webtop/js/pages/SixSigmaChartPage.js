@@ -152,10 +152,14 @@ class SixSigmaChartPage extends Component {
     }
 
     getSixSigmasData(nowState){
+        if (this.state.isLoading) {return false;}
         let {partId}  = this.props.params;
         if(!partId){
             return;
         }
+        this.setState({
+            isLoading : true
+        });
         let {showType,statisticPeriodType,timeFrom,timeTo,sixSigmaSpec,sixSigmaReject} = nowState;
         let type = statisticPeriodType;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
@@ -173,7 +177,8 @@ class SixSigmaChartPage extends Component {
         };
         sixSigmaApi.getSixSigmasData(options).then(({response,body}) => {
             this.setState({
-                chartsData: body.series
+                chartsData: body.series,
+                isLoading : false
             });
             if(statisticPeriodType == 16){
                 this.setState({
@@ -184,7 +189,9 @@ class SixSigmaChartPage extends Component {
             if(statisticPeriodType != 16 || timeFrom == timeTo){
                 this.getSubSixSigmasData(partId,nowState);
             }
+            this.setState({isLoading : false});
         }).catch(err => {
+            this.setState({isLoading : false});
             this.props.setError(err);
         });
     }
