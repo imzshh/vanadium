@@ -484,7 +484,6 @@ class ViewPointChartPage extends Component {
     getMetricSetDataRequest(sample,pointIds){
         const {lang} = this.props;
         if(!pointIds || !pointIds.length){
-            message.error(lang.noPointSelect);
             return;
         }
         let options = {
