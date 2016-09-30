@@ -58,7 +58,7 @@ class ActivityManagementPage extends Component {
             width: 200
         }];
         const tableHeight = {
-            height: 'calc(100vh - 230px)',
+            height: 'calc(100vh - 240px)',
             minHeight: 300
         };
         return (
@@ -80,8 +80,8 @@ class ActivityManagementPage extends Component {
                         </div>
                     </Modal>
                 </div>
-                <div style={{width: 920}}>
-                    <Table size='small' pagination={false} rowClassName={this.settingRowStyle.bind(this)} columns={columns} dataSource={activities}
+                <div style={{width: 903,marginLeft: '8px'}}>
+                    <Table size='middle' pagination={false} rowClassName={this.settingRowStyle.bind(this)} columns={columns} dataSource={activities}
                            bodyStyle={tableHeight} onRowClick={this.handleSelected.bind(this)} bordered scroll={{x:200,y:200}}></Table>
                 </div>
             </div>

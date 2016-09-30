@@ -1,18 +1,13 @@
+@import "../position";
+
 .v-setting-page {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  @extend .v-absolute-all;
   padding: 10px;
   overflow: hidden;
 }
 
 .v-setting-tools {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  @extend .v-absolute-no-bottom;
   padding: 10px;
   height: 50px;
   border-bottom: 1px solid #cccccc;
@@ -26,43 +21,32 @@
 }
 
 .v-setting-left-nav {
-  position: absolute;
+  @extend .v-absolute-left-bottom;
   padding-top: 5px;
   top: 50px;
-  bottom: 0;
-  left: 0;
   width: 200px;
   overflow: auto;
 }
 
 .v-setting-right-form {
-  position: absolute;
+  @extend .v-absolute-right-bottom;
   padding-top: 5px;
   top: 50px;
   left: 200px;
-  bottom: 0;
-  right: 0;
   overflow: auto;
 }
 
 .v-table {
-  position: absolute;
+  @extend .v-absolute-no-top;
   top: 50px;
   max-width: 400px;
-  bottom: 0;
-  left: 0;
-  right: 0;
   padding: 10px;
   overflow: auto;
 }
 
 .v-only-form {
-  position: absolute;
-  top: 0;
+  @extend .v-absolute-all;
   max-width: 400px;
-  bottom: 0;
-  left: 0;
-  right: 0;
   padding: 10px;
   overflow: auto;
 }

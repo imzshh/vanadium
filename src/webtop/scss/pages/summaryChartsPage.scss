@@ -1,63 +1,41 @@
+@import "../position";
+
 $chart-item-width: 160px;
 $chart-item-height: 160px;
 $chart-item-gap: 10px;
 
 .v-summary-charts-page {
-    position: absolute;
+    @extend .v-absolute-no-top;
     top: 55px;
-    left: 0;
-    right: 0;
-    bottom: 0;
-}
-
-.v-summary-chart-title {
-    text-align: center;
-    font-size: 18px;
-    line-height: 1.5em;
 }
 
 .v-summary-chart {
-    position: absolute;
-    top: 0;
+    @extend .v-absolute-no-left;
     left: 200px;
-    right: 0;
-    bottom: 0;
 }
 
 .v-summary-chart-tools {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    @extend .v-absolute-no-bottom;
     height: 48px;
     line-height: 48px;
 }
 
 .v-summary-chart-content {
-    position: absolute;
+    @extend .v-absolute-no-top;
     top: 48px;
-    left: 0;
-    right: 0;
-    bottom: 0;
 }
 
 .v-setting-children-node {
-    position: absolute;
+    @extend .v-absolute-no-top;
     cursor: hand;
     z-index: 5;
-    left: 0;
-    right: 0;
-    bottom: 0;
     height: 35px;
     line-height: 35px;
 }
 
 .v-node-component-title {
-    position: absolute;
+    @extend .v-absolute-no-bottom;
     z-index: 5;
-    top: 0;
-    left: 0;
-    right: 0;
     height: 25px;
     line-height: 25px;
     text-align: center;
@@ -72,60 +50,16 @@ $chart-item-gap: 10px;
     position: relative;
     display: inline-block;
     input[type="file"] {
-        position: absolute;
-        top: 0;
-        left: 0;
+        @extend .v-absolute-no-right;
         width: 80px;
-        bottom: 0;
         opacity: 0;
     }
 }
 
-.v-img-show {
-    position: absolute;
-    cursor: move;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-}
-
 .v-component-overflow-hidden {
-    position: relative;
-    top: 0;
-    left: 0;
+    @extend .v-absolute-top-left;
     overflow: hidden;
     width: 100%;
     height: 100%;
     background-color: #FFFFFF;
-}
-
-.v-part-summary-control {
-    .v-part-summary-control-title {
-        text-align: center;
-        line-height: 2em;
-
-        a {
-            display: block;
-        }
-    }
-
-    .v-part-summary-control-picture {
-        height: 80px;
-        background: url(../images/default-part-picture.png) center center no-repeat;
-    }
-
-    .v-part-summary-control-picture-unset {
-        height: 80px;
-        background: #fcfcfc;
-    }
-
-    .v-part-summary-control-attributes {
-        padding: 0 5px;
-        color: #999999;
-
-        .v-part-summary-control-attribute {
-            line-height: 2em;
-        }
-    }
 }

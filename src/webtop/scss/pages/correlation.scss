@@ -1,3 +1,5 @@
+@import "../position";
+
 .v-part-select-form {
   text-align: center;
   height: 50px;
@@ -21,37 +23,27 @@
 }
 
 .v-select-dimension-table {
-  position: absolute;
+  @extend .v-absolute-left-bottom;
   top: 10px;
-  left: 0;
-  bottom: 0;
   width: 450px;
   padding-right: 10px;
   overflow: auto;
 }
 
 .v-cross-part-correlation-chart {
-  position: absolute;
+  @extend .v-absolute-right-bottom;
   top: 10px;
   left: 450px;
-  bottom: 0;
-  right: 0;
   overflow: auto;
 
   .v-chart-switch-radio {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    @extend .v-absolute-no-bottom;
     height: 28px;
   }
 
   .v-data-show-div {
-    position: absolute;
+    @extend .v-absolute-no-top;
     top: 38px;
-    left: 0;
-    right: 0;
-    bottom: 0;
     overflow: auto;
   }
 }

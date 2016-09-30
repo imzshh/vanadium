@@ -39,14 +39,14 @@ class PointChartPage extends Component {
         return (
             <div className='v-page-content'>
                 <div className='v-pointchart-left-nav'>
-                    <div className="v-pointChart-add-btn">
+                    <div className="v-pointChart-btn">
                         <div className="v-toolbar" style={{margin: '0 12px'}}>
                             <Button onClick={this.handleNewAddDimensionChartClick.bind(this)}>{lang.newAdd}</Button>
                             <Button onClick={this.handleEditCurrentPointChart.bind(this)}>{lang.edit}</Button>
                             <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>
                         </div>
                     </div>
-                    <div className="v-pointChart-add-input">
+                    <div className="v-pointChart-search-input">
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
                                onChange={this.handleSearchChanged.bind(this)}/>
                     </div>

@@ -1,9 +1,8 @@
+@import "../position";
+
 .v-chart-page {
-  position: absolute;
+  @extend .v-absolute-no-top;
   top: 145px;
-  left: 0;
-  right: 0;
-  bottom: 0;
   overflow: hidden;
 }
 
@@ -12,10 +11,7 @@
 }
 
 .v-left-form {
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
+  @extend .v-absolute-no-right;
   width: 300px;
   padding: 10px;
   overflow: auto;
@@ -59,30 +55,22 @@
   line-height: 50px;
 
   .v-export-btn {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
+    @extend .v-absolute-no-left;
     line-height: 50px;
     padding-right: 20px;
   }
 }
 
 .v-right-chart-content {
-  position: absolute;
+  @extend .v-absolute-right-bottom;
   top: 70px;
   left: 300px;
-  right: 0;
-  bottom: 0;
   overflow: auto;
 }
 
 .v-right-chart {
-  position: absolute;
-  top: 0;
+  @extend .v-absolute-no-left;
   left: 300px;
-  right: 0;
-  bottom: 0;
   padding-top: 10px;
   overflow: auto;
   .ant-card-head {
@@ -100,24 +88,9 @@
   text-align: center;
 }
 
-.v-chart-container {
-  position: absolute;
-  top: 40px;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  overflow: hidden;
-}
-
 .v-points-query-input {
   float: right;
   width: 200px;
-}
-
-.v-radio-ver {
-  display: block;
-  height: 30px;
-  line-height: 30px;
 }
 
 .v-region-mgr-menu {
@@ -131,10 +104,6 @@
       border-right: none;
     }
   }
-}
-
-.v-cancel-card-padding {
-  margin: -24px;
 }
 
 .v-table-td{
