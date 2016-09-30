@@ -19,10 +19,11 @@ function getParams() {
 
 var tokenValue;
 
-function doApiRequest(method, path, data) {
+function doApiRequest(options) {
+    var method = options.method;
     var requestOptions = {
-        url: webtopUtility.apiPath + path,
-        data: data || {}
+        url: options.url,
+        data: options.data || {}
     };
     const params = getParams();
     if(params['v_access_token']){
@@ -68,42 +69,30 @@ function doApiRequest(method, path, data) {
     });
 }
 
-export function get(options) {
-    var requestOptions = {
+function apiOptionToRequestOption(method, options) {
+    return {
+        method: method,
         url: webtopUtility.apiPath + options.endPoint,
         data: options.body
     };
+}
 
-    return doApiRequest('get', options.endPoint, options.body);
-    //return httpUtility.get(requestOptions);
+export function get(options) {
+    var requestOptions = apiOptionToRequestOption('get', options);
+    return doApiRequest(requestOptions);
 }
 
 export function post(options) {
-    var requestOptions = {
-        url: webtopUtility.apiPath + options.endPoint,
-        data: options.body
-    };
-
-    return doApiRequest('post', options.endPoint, options.body);
-    //return httpUtility.post(requestOptions);
+    var requestOptions = apiOptionToRequestOption('post', options);
+    return doApiRequest(requestOptions);
 }
 
 export function put(options) {
-    var requestOptions = {
-        url: webtopUtility.apiPath + options.endPoint,
-        data: options.body
-    };
-
-    return doApiRequest('put', options.endPoint, options.body);
-    //return httpUtility.put(requestOptions);
+    var requestOptions = apiOptionToRequestOption('put', options);
+    return doApiRequest(requestOptions);
 }
 
 export function del(options) {
-    var requestOptions = {
-        url: webtopUtility.apiPath + options.endPoint,
-        data: options.body
-    };
-
-    return doApiRequest('del', options.endPoint, options.body);
-    //return httpUtility.del(requestOptions);
+    var requestOptions = apiOptionToRequestOption('del', options);
+    return doApiRequest(requestOptions);
 }
