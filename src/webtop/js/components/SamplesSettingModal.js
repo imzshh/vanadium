@@ -73,6 +73,7 @@ class SamplesSettingModal extends Component {
     }
 
     getSampleContent(values){
+        const {lang} = this.props;
         let sampleContent = '';
         if(values){
             const liStyle = {
@@ -86,16 +87,16 @@ class SamplesSettingModal extends Component {
             values.timeFrom = timeFrom;
             values.timeTo = timeTo;
             if(timeFrom){
-                timeFromContent = <li style={liStyle}>测量开始时间：{timeFrom}</li>;
+                timeFromContent = <li style={liStyle}>{lang.measuringStartTime}：{timeFrom}</li>;
             }
             if(timeTo){
-                timeToContent = <li style={liStyle}>测量结束时间：{timeTo}</li>;
+                timeToContent = <li style={liStyle}>{lang.measuringEndTime}：{timeTo}</li>;
             }
             if(values.limit){
-                limitContent = <li style={liStyle}>最近样本数：{values.limit}</li>;
+                limitContent = <li style={liStyle}>{lang.nearest}{lang.samplesCount}：{values.limit}</li>;
             }
             if(values.codes){
-                codesContent = <li style={liStyle}>车身号：{values.codes}</li>;
+                codesContent = <li style={liStyle}>{lang.carBodyCode}：{values.codes}</li>;
             }
             sampleContent = <ul >
                 {limitContent}

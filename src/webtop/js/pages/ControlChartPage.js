@@ -90,7 +90,8 @@ class ControlChartPage extends Component {
                     </div>
                 </div>
                 <div className='v-points-chart-content'>
-                    <ControlChart pointId={pointId}  partId={partId} controlChartModes={controlChartModes} subGroupCapacity={subGroupCapacity} sampleSettings={sampleSettings} lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
+                    <ControlChart pointId={pointId}  partId={partId} controlChartModes={controlChartModes} subGroupCapacity={subGroupCapacity}
+                                  sampleSettings={sampleSettings} lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
                 </div>
 
                 <Modal title={<div style={{height: 12}}></div>} footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>

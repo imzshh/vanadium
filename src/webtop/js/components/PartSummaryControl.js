@@ -120,9 +120,9 @@ class PartSummaryControl extends Component {
                     const statistics = statistic.statistics;
                     const titleObj = {
                         title: lang.percentageOfPass,
-                        firstTitle: 'spec内',
-                        secondTitle: 'reject与spec之间',
-                        thirdTitle: '超过reject'
+                        firstTitle: lang.specWithin,
+                        secondTitle: lang.betweenRejectAndSpec,
+                        thirdTitle: lang.surpassReject
                     };
                     const statisticHtml = trimSummaryStatistics(statistics,titleObj);
                     statisticsHtml.push(statisticHtml);

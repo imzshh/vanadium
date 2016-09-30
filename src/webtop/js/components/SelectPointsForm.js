@@ -68,7 +68,8 @@ class SelectPointsForm extends Component {
                         <Button style={{width:'100%'}} onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
                     </li>
                     <li>
-                        <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion} onChange={this.handlerSelectRegion.bind(this)}>{loopRegions(regions)}</Select>
+                        <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
+                                onChange={this.handlerSelectRegion.bind(this)}>{loopRegions(regions)}</Select>
                     </li>
                     <li>
                         <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handleChangeValue.bind(this)}/>

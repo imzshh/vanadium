@@ -3,6 +3,7 @@
  */
 import React, {Component} from 'react';
 import {Card,Checkbox,message} from 'antd';
+import * as reduxUtility from '../utilities/reduxUtility';
 
 const CheckboxGroup = Checkbox.Group;
 
@@ -16,10 +17,10 @@ class DirectionsSelectBox extends Component {
     }
 
     render(){
-
+        const {lang} = this.props;
         return (
             <div>
-                <Checkbox value='all' onChange={this.handleAllChange.bind(this)} >全部</Checkbox><br/>
+                <Checkbox value='all' onChange={this.handleAllChange.bind(this)} >{lang.all}</Checkbox><br/>
                 <Checkbox value='X' onChange={this.handleXChange.bind(this)} >X</Checkbox><br/>
                 <Checkbox value='Y' onChange={this.handleYChange.bind(this)} >Y</Checkbox><br/>
                 <Checkbox value='Z' onChange={this.handleZChange.bind(this)} >Z</Checkbox>
@@ -88,4 +89,12 @@ class DirectionsSelectBox extends Component {
     }
 }
 
-module.exports = DirectionsSelectBox;
+export default reduxUtility.connectComponent({
+    component: DirectionsSelectBox,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});
