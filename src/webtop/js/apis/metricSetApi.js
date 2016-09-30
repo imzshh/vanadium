@@ -1,6 +1,3 @@
-/**
- * Created by Administrator on 2016-7-20.
- */
 import * as apiUtility from '../utilities/apiUtility';
 if (__MOCK_API__) {
     var idSeed = 1024;

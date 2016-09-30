@@ -8,6 +8,7 @@ import {Menu,Button,Radio,Checkbox,Input,message} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
+import * as metricSetApi from '../apis/metricSetApi';
 import * as reportApi from '../apis/reportApi';
 import SamplesSettingModal from '../components/SamplesSettingModal';
 import StatisticParamsModal from '../components/StatisticParamsModal';
@@ -495,7 +496,7 @@ class ViewPointChartPage extends Component {
             dimensionIds: pointIds,
             includeDimensionStatistic: true
         };
-        pointApi.getMetricSet(options).then(({request,body}) => {
+        metricSetApi.getMetricSet(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     metricSet: body.metricSet

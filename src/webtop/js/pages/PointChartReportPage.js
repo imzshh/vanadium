@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Menu,Button,Radio,Checkbox,Input,message} from 'antd';
-import * as pointApi from '../apis/pointChartApi';
+import * as metricSetApi from '../apis/metricSetApi';
 import * as reportApi from '../apis/reportApi';
 import PointChartContentBox from '../components/PointChartContentBox';
 import base64 from 'base-64';
@@ -126,7 +126,7 @@ class PointChartReportPage extends Component {
             dimensionIds: pointIds,
             includeDimensionStatistic: true
         };
-        pointApi.getMetricSet(options).then(({request,body}) => {
+        metricSetApi.getMetricSet(options).then(({request,body}) => {
             this.setState({
                 metricSet: body.metricSet
             });
