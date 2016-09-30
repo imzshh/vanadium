@@ -1,7 +1,6 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as reportApi from '../apis/reportApi';
-import * as summaryApi from '../apis/partSummaryApi';
 import uuid from 'node-uuid';
 
 import {
@@ -521,7 +520,7 @@ class EditSummaryChartPage extends Component {
         };
         if(reportId){
             report.id = reportId;
-            summaryApi.editPartSummary({report,reportId}).then(({response, body}) => {
+            reportApi.updateReport({report,reportId}).then(({response, body}) => {
                 if(this.isMountedFlag){
                     message.success(lang.editSuccessfully);
                     const url = `/shops/${shopId}/summary/${reportId}`;
@@ -531,7 +530,7 @@ class EditSummaryChartPage extends Component {
                 this.props.setError(err);
             });
         }else{
-            summaryApi.addPartSummary({report}).then(({response, body}) => {
+            reportApi.createReport({report}).then(({response, body}) => {
                 if(this.isMountedFlag){
                     message.success(lang.addSuccessfully);
                     const report = body.report;

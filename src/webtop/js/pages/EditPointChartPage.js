@@ -11,7 +11,7 @@ import AddNoteBox from '../components/AddNoteBox';
 import AddLineBox from '../components/AddLineBox';
 import AddPointsBox from '../components/AddPointsBox';
 import SelectPointsForm from '../components/SelectPointsForm';
-import {addReports,editReports,getReport} from '../apis/pointChartApi';
+import {createReport, updateReport, getReportById} from '../apis/reportApi.js';
 
 class EditStationChartPage extends Component {
 
@@ -182,7 +182,7 @@ class EditStationChartPage extends Component {
     }
 
     getPointsChartDataRequest(reportId){
-        getReport(reportId).then(({request,body}) => {
+        getReportById(reportId).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.initEditPointChartBox(body.report);
             }
@@ -442,7 +442,7 @@ class EditStationChartPage extends Component {
                 return;
             }
             if(!reportId){
-                addReports({report:options}).then(({request,body}) => {
+                createReport({report:options}).then(({request,body}) => {
                     if(this.isMountedFlag){
                         message.success(lang.addSuccessfully);
                         const report = body.report;
@@ -463,7 +463,7 @@ class EditStationChartPage extends Component {
                 });
             }else{
                 options.id = reportId;
-                editReports({report:options,reportId: reportId}).then(({request,body}) => {
+                updateReport({report:options,reportId: reportId}).then(({request,body}) => {
                     if(this.isMountedFlag){
                         message.success(lang.editSuccessfully);
                         const url = this.getUrl() + `/pointChart/${reportId}`;

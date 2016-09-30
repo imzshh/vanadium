@@ -5,7 +5,8 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Menu,Button,Input} from 'antd';
 
-import * as api from '../apis/fixtureChartApi';
+import * as fixtureChartApi from '../apis/fixtureChartApi';
+import * as reportApi from '../apis/reportApi';
 import CanvasGlineChart from '../components/CanvasGlineChart';
 import FixtureSummariesTable from '../components/FixtureSummariesTable';
 import PointNoteBox from '../components/PointNoteBox';
@@ -150,7 +151,7 @@ class ViewStationChartPage extends Component {
 
     getFixtureReportData(id){
         let fixtureIds = null;
-        api.getReport(id).then(({request,body}) => {
+        reportApi.getReportById(id).then(({request,body}) => {
             let reportData = body.report;
             if(reportData.detail){
                 fixtureIds = this.getFixtrueIds(reportData.detail.components);
@@ -173,7 +174,7 @@ class ViewStationChartPage extends Component {
         let options = {
             fixtureIds: fixtureIds
         };
-        api.getFixtureSummaries(options).then(({request,body}) => {
+        fixtureChartApi.getFixtureSummaries(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     fixtureSummaries: body.fixtureSummaries

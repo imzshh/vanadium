@@ -18,6 +18,10 @@ export function isUndefined(obj) {
     return typeof obj === 'undefined';
 }
 
+export function isObject(obj) {
+    return typeof obj === 'object';
+}
+
 export function getFunctionName(fn) {
     if (fn.name) {
         return fn.name;

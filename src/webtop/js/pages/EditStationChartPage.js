@@ -11,8 +11,7 @@ import AddNoteBox from '../components/AddNoteBox';
 import AddLineBox from '../components/AddLineBox';
 import AddFixtureBox from '../components/AddFixtureBox';
 import SettingFixtureNameModal from '../components/SettingFixtureNameModal';
-import * as api from '../apis/fixtureChartApi';
-import {addReports,editReports} from '../apis/pointChartApi';
+import {getReportById, createReport, updateReport} from '../apis/reportApi.js';
 
 class EditStationChartPage extends Component {
 
@@ -140,7 +139,7 @@ class EditStationChartPage extends Component {
     }
 
     getFixtureReportData(id){
-        api.getReport(id).then(({request,body}) => {
+        getReportById(id).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.initEditStationChartBox(body.report);
             }
@@ -402,7 +401,7 @@ class EditStationChartPage extends Component {
                 return;
             }
             if(!stationReportId){
-                addReports({report:options}).then(({request,body}) => {
+                createReport({report:options}).then(({request,body}) => {
                     if(this.isMountedFlag){
                         message.success(lang.addSuccessfully);
                         const report = body.report;
@@ -423,7 +422,7 @@ class EditStationChartPage extends Component {
                 });
             }else{
                 options.id = stationReportId;
-                editReports({report:options,reportId: stationReportId}).then(({request,body}) => {
+                updateReport({report:options,reportId: stationReportId}).then(({request,body}) => {
                     if(this.isMountedFlag){
                         message.success(lang.editSuccessfully);
                         const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${stationReportId}`;

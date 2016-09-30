@@ -8,7 +8,7 @@ import {Menu,Button,Radio,Checkbox,Input,message} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
-import * as pointApi from '../apis/pointChartApi';
+import * as reportApi from '../apis/reportApi';
 import SamplesSettingModal from '../components/SamplesSettingModal';
 import StatisticParamsModal from '../components/StatisticParamsModal';
 import TurnPageSetModal from '../components/TurnPageSetModal';
@@ -441,7 +441,7 @@ class ViewPointChartPage extends Component {
     }
 
     getPointsChartListRequest(options){
-        pointApi.listPointsChart(options).then(({request,body}) => {
+        reportApi.listReports(options).then(({request,body}) => {
             const {reportId} = this.props.params;
             if(!reportId){
                 if((body.reports)[0]){
@@ -461,7 +461,7 @@ class ViewPointChartPage extends Component {
 
     getPointsChartDataRequest(reportId){
         let pointIds = [];
-        pointApi.getReport(reportId).then(({request,body}) => {
+        reportApi.getReportById(reportId).then(({request,body}) => {
             if(body.report.detail){
                 let components = body.report.detail.components;
                 pointIds = this.getPointIds(components);

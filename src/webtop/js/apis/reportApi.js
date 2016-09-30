@@ -1,4 +1,6 @@
 import * as apiUtility from '../utilities/apiUtility';
+import * as jsonUtility from '../utilities/jsonUtility.js';
+import * as typeUtility from '../utilities/typeUtility.js';
 
 if (__MOCK_API__) {
     var idSeed = 1024;
@@ -31,6 +33,11 @@ export function createReport(options) {
             });
         });
     }
+
+    if (!typeUtility.isString(options.report.detail)) {
+        options.report.detail = jsonUtility.stringify(options.report.detail);
+    }
+
     var requestOptions = {
         endPoint: `/reports`,
         body: options,
@@ -49,12 +56,18 @@ export function updateReport(options) {
         });
     }
 
-    var reportId = options.report.id;
+    if (!typeUtility.isString(options.report.detail)) {
+        options.report.detail = jsonUtility.stringify(options.report.detail);
+    }
+
+    var reportId = options.reportId;
     var requestOptions = {
         endPoint: `/reports/${reportId}`,
         body: options,
     };
-    return apiUtility.post(requestOptions);
+    return apiUtility.post(requestOptions).then(response => {
+        return response;
+    });
 }
 
 export function getReportById(reportId) {
@@ -71,7 +84,13 @@ export function getReportById(reportId) {
     var requestOptions = {
         endPoint: `/reports/${reportId}`,
     };
-    return apiUtility.get(requestOptions);
+    return apiUtility.get(requestOptions).then(response => {
+        var body = response.body;
+        if (body.report && typeUtility.isString(body.report.detail)) {
+            body.report.detail = jsonUtility.parse(body.report.detail);
+        }
+        return response;
+    });
 }
 
 export function deleteReportById(reportId) {

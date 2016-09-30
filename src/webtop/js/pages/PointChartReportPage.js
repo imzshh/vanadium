@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Menu,Button,Radio,Checkbox,Input,message} from 'antd';
 import * as pointApi from '../apis/pointChartApi';
+import * as reportApi from '../apis/reportApi';
 import PointChartContentBox from '../components/PointChartContentBox';
 import base64 from 'base-64';
 window.dataLoadOverFlag = false;
@@ -75,7 +76,7 @@ class PointChartReportPage extends Component {
 
     getPointsChartDataRequest(reportId){
         let pointIds = [];
-        pointApi.getReport(reportId).then(({request,body}) => {
+        reportApi.getReportById(reportId).then(({request,body}) => {
             if(body.report.detail){
                 let components = body.report.detail.components;
                 pointIds = this.getPointIds(components);
