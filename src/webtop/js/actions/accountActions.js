@@ -29,6 +29,8 @@ export function signoutRequest(callback) {
                 type: 'changeAppState',
                 state: {currentUser: null}
             });
+
+            dispatch({type: 'signoutSuccess'})
             callback();
         }).catch(error => {
             dispatch({
