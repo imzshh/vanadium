@@ -1,9 +1,19 @@
 
+@mixin inputZIndex {
+  .ant-calendar-picker-container {
+    z-index: 1200;
+  }
+  .ant-select {
+    z-index: 1200;
+  }
+}
+
 body > div:nth-child(4) > div > div.ant-modal-mask {
   z-index: 1010;
 }
 
 body > div:nth-child(4) > div > div.ant-modal-wrap {
+  @include inputZIndex;
   z-index: 1020;
 }
 
@@ -12,6 +22,7 @@ body > div:nth-child(5) > div > div.ant-modal-mask {
 }
 
 body > div:nth-child(5) > div > div.ant-modal-wrap {
+  @include inputZIndex;
   z-index: 1040;
 }
 
@@ -20,6 +31,7 @@ body > div:nth-child(6) > div > div.ant-modal-mask {
 }
 
 body > div:nth-child(6) > div > div.ant-modal-wrap {
+  @include inputZIndex;
   z-index: 1060;
 }
 
@@ -28,6 +40,7 @@ body > div:nth-child(7) > div > div.ant-modal-mask {
 }
 
 body > div:nth-child(7) > div > div.ant-modal-wrap {
+  @include inputZIndex;
   z-index: 1080;
 }
 
@@ -36,6 +49,7 @@ body > div:nth-child(8) > div > div.ant-modal-mask {
 }
 
 body > div:nth-child(8) > div > div.ant-modal-wrap {
+  @include inputZIndex;
   z-index: 1100;
 }
 
@@ -44,6 +58,7 @@ body > div:nth-child(9) > div > div.ant-modal-mask {
 }
 
 body > div:nth-child(9) > div > div.ant-modal-wrap {
+  @include inputZIndex;
   z-index: 1120;
 }
 
@@ -52,6 +67,7 @@ body > div:nth-child(10) > div > div.ant-modal-mask {
 }
 
 body > div:nth-child(10) > div > div.ant-modal-wrap {
+  @include inputZIndex;
   z-index: 1140;
 }
 
@@ -60,6 +76,7 @@ body > div:nth-child(11) > div > div.ant-modal-mask {
 }
 
 body > div:nth-child(11) > div > div.ant-modal-wrap {
+  @include inputZIndex;
   z-index: 1160;
 }
 
@@ -68,14 +85,8 @@ body > div:nth-child(12) > div > div.ant-modal-mask {
 }
 
 body > div:nth-child(12) > div > div.ant-modal-wrap {
+  @include inputZIndex;
   z-index: 1180;
 }
 
-.ant-calendar-picker-container {
-  z-index: 1200;
-}
-
-.ant-select {
-  z-index: 1200;
-}
 

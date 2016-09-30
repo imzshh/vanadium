@@ -11,13 +11,14 @@ class FeatureTree extends Component {
         this.state = {
             searchValue: null,
             expandedKeys: [],
+            selectedKey: '',
             expandedFlag: false
         };
     }
 
     render() {
-        const {model,current,regionId,lang} = this.props;
-        const {searchValue,expandedKeys,expandedFlag} = this.state;
+        const {model,regionId,lang} = this.props;
+        const {searchValue,expandedKeys,expandedFlag,selectedKey} = this.state;
         let regions = [],dimensions = [],treeNodes = [], selectedKeys = [],keys = [], featureNodes = [];
 
         if(model){
@@ -84,12 +85,11 @@ class FeatureTree extends Component {
             keys = expandedKeys;
         }
 
-        let selectedKey = '';
+        let key = '',isContinue = true;
         selectedKeys.forEach(item => {
-            let array = item.split('_');
-            if(array[1] == current){
-                selectedKey = item;
-                return false;
+            if(selectedKey && item.indexOf(selectedKey) != -1 && isContinue){
+                key = item;
+                isContinue = false;
             }
         });
 
@@ -100,13 +100,22 @@ class FeatureTree extends Component {
                             onChange={this.handleSearchChanged.bind(this)}/>
                 </div>
                 <div className='v-featurn-list'>
-                    <Tree expandedKeys={keys} autoExpandParent selectedKeys={[selectedKey]} onSelect={this.handleFeatureSelect.bind(this)}
+                    <Tree expandedKeys={keys} autoExpandParent selectedKeys={[key]} onSelect={this.handleFeatureSelect.bind(this)}
                           onExpand={this.handleFeatureTreeExpanded.bind(this)}>
                         {treeNodes}
                     </Tree>
                 </div>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {pointId} = this.props;
+        if(pointId){
+            this.setState({
+                selectedKey: 'dimension_'+pointId
+            });
+        }
     }
 
     componentDidMount(){
@@ -147,6 +156,9 @@ class FeatureTree extends Component {
     }
 
     handleFeatureSelect(key) {
+        this.setState({
+            selectedKey: key[0]
+        });
         this.props.onCurrentNodeChanged(key);
     }
 
