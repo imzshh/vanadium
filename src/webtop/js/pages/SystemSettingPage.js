@@ -83,7 +83,7 @@ class SystemSettingForm extends Component {
                         <div className="v-form-group-title">{lang.smtpSetting}</div>
                         <div className="v-form-group-actions">
                             <Button htmlType="button" onClick={this.emailNoTest.bind(this)}>{lang.test}</Button>
-                            <Modal title="测试邮箱收件人" visible={this.state.emailVisible}
+                            <Modal title={lang.testEmailRecipients} visible={this.state.emailVisible}
                                    onOk={this.handleEmailAddrSendClick.bind(this)} onCancel={this.handleEmailCancel.bind(this)}>
                                 <Input  type="text" {...emailTest}/>
                             </Modal>
@@ -115,7 +115,7 @@ class SystemSettingForm extends Component {
                         <div className="v-form-group-title">{lang.smsSetting}</div>
                         <div className="v-form-group-actions">
                             <Button htmlType="button" onClick={this.mobileNoTest.bind(this)}>{lang.test}</Button>
-                            <Modal title="测试短信接收人手机号" visible={this.state.mesVisible}
+                            <Modal title={lang.phoneNumOfTestMessageRecipients} visible={this.state.mesVisible}
                                    onOk={this.handleMobileNoSendClick.bind(this)} onCancel={this.handleMesCancel.bind(this)}>
                                 <Input  type="email" {...mesTest}/>
                             </Modal>
@@ -162,6 +162,7 @@ class SystemSettingForm extends Component {
     }
 
     handleEmailAddrSendClick(){
+        const {lang} = this.props;
         let propsForm = this.props.form;
         let SendTo = propsForm.getFieldValue("emailTest");
         let SmtpServer  = propsForm.getFieldValue("smtp_server");
@@ -173,7 +174,7 @@ class SystemSettingForm extends Component {
         let SmtpSenderName = propsForm.getFieldValue("smtp_display_name");
         let regEmail = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
         if(!regEmail.test(SendTo)){
-            message.error('指定字符串与电子邮箱地址所需求的形式不符');
+            message.error(lang.appointStringAndEmailAddressFormatUnconformity);
             return;
         }
         let options = {
@@ -193,7 +194,7 @@ class SystemSettingForm extends Component {
                     emailVisible: false
                 });
             }else{
-                message.error('指定字符串与电子邮箱地址所需求的形式不符');
+                message.error(lang.appointStringAndEmailAddressFormatUnconformity);
             }
         }).catch(err => {
             this.props.setError(err);
@@ -201,13 +202,14 @@ class SystemSettingForm extends Component {
     }
 
     handleMobileNoSendClick(){
+        const {lang} = this.props;
         let propsForm = this.props.form;
         let SendTo = propsForm.getFieldValue("mesTest");
         let SmsPort = propsForm.getFieldValue("sms_port");
         let SmsBaudRate = propsForm.getFieldValue("sms_baud_rate");
         let regMobileNo = /^(13[0-9]|15[012356789]|17[678]|18[0-9]|14[57])[0-9]{8}$/;
         if(!regMobileNo.test(SendTo)){
-            message.error('手机号码格式不符');
+            message.error(lang.mpnFormatUnconformity);
             return;
         }
         let options = {
@@ -223,7 +225,7 @@ class SystemSettingForm extends Component {
                     mesVisible: false
                 });
             } else {
-                message.error('短信服务无法启动');
+                message.error(lang.serverOfSMSCannotStart);
             }
         }).catch(err => {
             this.props.setError(err);
@@ -263,6 +265,7 @@ class SystemSettingPage extends Component{
     }
 
     __hSystemSettingFormSubmit(values) {
+        const {lang} = this.props;
         let formArray = [
             {key:'smtp_server',value:values.smtp_server},
             {key:'smtp_port',value:values.smtp_port},
@@ -277,7 +280,7 @@ class SystemSettingPage extends Component{
         ];
 
         saveSystemSettings({systemSettings: formArray}).then(({response, body}) => {
-            message.success("系统设置修改成功!");
+            message.success(lang.editSuccessfully);
         }).catch(err => {
             this.props.setError(err);
         });

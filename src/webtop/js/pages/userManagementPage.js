@@ -28,7 +28,7 @@ class UserForm extends Component {
                 label: lang.loginName,
                 required: true,
                 rules: [
-                    { required: true, message: '登录名不能为空' }
+                    { required: true, message: lang.loginNameNotNull }
                 ],
                 controlPropsMapper: (controlProps, data) => {
                     controlProps.disabled = !!objectUtility.getValue(data, 'id');
@@ -49,7 +49,7 @@ class UserForm extends Component {
                 label: lang.userName,
                 required: true,
                 rules: [
-                    { required: true, message: '用户姓名不能为空' }
+                    { required: true, message: lang.userNameNotNull }
                 ],
             },
             {
@@ -90,20 +90,25 @@ class UserForm extends Component {
             },
         ];
 
+        const layout = {
+            labelSpan: 6,
+            wrapperSpan: 15,
+        };
+
         let actions = [
             <Button type="primary" htmlType="submit" key="save">{lang.save}</Button>
         ];
 
         return (
-            <VForm items={items} actions={actions} data={data} onSubmitData={this.props.onSubmitData}>
+            <VForm items={items} actions={actions} data={data} layout={layout} onSubmitData={this.props.onSubmitData}>
             </VForm>
         )
     }
 
     getDepartmentsSelectOptions() {
-        const {departments} = this.props;
+        const {departments,lang} = this.props;
         let options = [];
-        options.push(<Option key="" value="">无部门</Option>);
+        options.push(<Option key="" value="">{lang.noDepartment}</Option>);
         departments && departments.forEach((item) => {
             let optHtml = <Option key={item.id} value={item.id}>{item.name}</Option>;
             options.push(optHtml);
@@ -190,6 +195,7 @@ class UserManagementPage extends Component {
     }
 
     handleUserFormSubmitData(formData, originData) {
+        const {lang} = this.props;
         let userId = this.state.userId;
         let flag = this.state.inputDisable;
         let user = {
@@ -203,18 +209,18 @@ class UserManagementPage extends Component {
 
         if(flag){
             editUser(userId, {user}).then(({response, body}) => {
-                message.success('修改成功');
+                message.success(lang.editSuccessfully);
             }).then(() => {
                 this.saveSystemPermissionsOfUser(userId, formData.permittedFunctionCodes);
             }).then(() => {
                 this.props.userListDataRequest();
             }).catch(err => {
-                message.error('修改失败');
+                this.props.setError(err);
             });
         }else{
             addOneUser({user}).then(({response, body}) => {
                 userId = body.user.id;
-                message.success('添加成功');
+                message.success(lang.addSuccessfully);
             }).then(() => {
                 this.saveSystemPermissionsOfUser(userId, formData.permittedFunctionCodes);
             }).then(() => {
@@ -227,7 +233,7 @@ class UserManagementPage extends Component {
                     inputDisable:true
                 });
             }).catch(err => {
-                message.error('添加失败');
+                this.props.setError(err);
             });
         }
     }
@@ -254,7 +260,7 @@ class UserManagementPage extends Component {
         editAppointUserPermissionsSubmit(options).then(({response, body}) => {
             //message.success('操作成功');
         }).catch( err => {
-            message.error('操作失败');
+            this.props.setError(err);
         });
     }
 
@@ -274,7 +280,8 @@ class UserManagementPage extends Component {
                 delVisible:true
             });
         }else{
-            message.error('请选择要删除的用户');
+            const {lang} = this.props;
+            message.error(lang.pleaseSelectWillDeleteUser);
         }
     }
 
@@ -286,12 +293,13 @@ class UserManagementPage extends Component {
 
     handlerDelSureClick(){
         let userId = this.state.userId;
+        const {lang} = this.props;
         delUser(userId).then(({response, body}) => {
             this.setState({
                 userId:'',
                 delVisible:false
             });
-            message.success('删除成功');
+            message.success(lang.deletedSuccessfully);
         }).then(() => {
             this.props.userListDataRequest();
         }).then(() => {
@@ -300,7 +308,7 @@ class UserManagementPage extends Component {
                 current:'',
             });
         }).catch(err => {
-            message.error('删除失败');
+            this.props.setError(err);
             this.setState({
                 delVisible:false
             });
@@ -327,23 +335,22 @@ class UserManagementPage extends Component {
         });
     }
     handlerResetPwdSureClick(){
-        let userId = this.state.userId;
-        let newPwd = this.state.newPassword;
-        let rePwd = this.state.rePassword;
-        if(newPwd !== rePwd){
+        const {lang} = this.props;
+        const {userId,newPassword,rePassword} = this.state;
+        if(newPassword !== rePassword){
             Modal.error({
-                title: '提示信息',
-                content: '两次密码输入不一致'
+                title: lang.promptMessage,
+                content: lang.twoPasswordsDiffer
             });
             return null;
         }
-        editUserPwd({userId, newPassword:rePwd}).then(({response, body}) => {
+        editUserPwd({userId, newPassword}).then(({response, body}) => {
             this.setState({
                 setPwdVisible:false
             });
-            message.success('重置密码成功');
+            message.success(lang.resetPasswordSuccessfully);
         }).catch(err => {
-            message.error('重置密码失败');
+            this.props.setError(err);
         });
     }
     handlerResetPwdCancel(){
@@ -366,7 +373,7 @@ export default reduxUtility.connectComponent({
         'departments'
     ],
     actionProps: [
-        'clearError',
+        'setError',
         'userListDataRequest',
         'departmentsListRequest',
         'getUserSystemPermissionsRequest',

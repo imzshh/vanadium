@@ -60,7 +60,7 @@ class SigninPage extends Component {
         return (
             <div className="v-mini-page">
                 <div className="v-signin-form-container">
-                    <h2>登录</h2>
+                    <h2>{lang.login}</h2>
                     <SigninForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)}/>
                 </div>
             </div>

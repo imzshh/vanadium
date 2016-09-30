@@ -2,7 +2,7 @@ import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Popover} from 'antd';
+import {Popover,Spin} from 'antd';
 import uuid from 'node-uuid';
 import * as partSummaryApi from '../apis/partSummaryApi.js';
 
@@ -18,9 +18,6 @@ class PartSummaryControl extends Component {
     render() {
         let {style, config,lang} = this.props;
         const {summaryStatistics} = this.state;
-        if(!summaryStatistics){
-            return null;
-        }
         if (!config) {
             config = {};
         }
@@ -40,7 +37,7 @@ class PartSummaryControl extends Component {
             lineHeight: '25px',
             textAlign: 'center'
         };
-        let imgHtml = '',statisticsHtml = [];
+        let imgHtml = '';
         const newStyle = Object.assign({},style);
         const divStyle = {
             display: 'block',
@@ -54,6 +51,10 @@ class PartSummaryControl extends Component {
             width: style.width - 2,
             textAlign: 'center'
         };
+        let statisticsHtml = <div style={divStyle}><Spin/></div>;
+        if(summaryStatistics){
+            statisticsHtml = [];
+        }
         const trimSummaryStatistics = (data,titleObj) => {
             let value = 0,inSpec = 0,betweenRejectAndSpec = 0,overReject = 0;
             if(data && data.length){

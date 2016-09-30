@@ -68,6 +68,12 @@
     .ant-menu {
       line-height: 55px;
     }
+    .ant-menu-submenu-horizontal {
+      min-width: 123px;
+      .ant-menu-submenu-title{
+        text-align: center;
+      }
+    }
     .v-link-range{
       >li {
         padding: 0 8px;

@@ -37,7 +37,7 @@ class SampleRecordingForm extends Component {
                 <FormItem {...formItemLayout} label={lang.measuringTime}  >
                     <DatePicker showTime {...getFieldProps('startDate')} format="yyyy-MM-dd HH:mm:ss" required />
                 </FormItem>
-                <FormItem {...formItemLayout} label="样本编号" style={{ paddingBottom: '15px' }}>
+                <FormItem {...formItemLayout} label={lang.sampleCode} style={{ paddingBottom: '15px' }}>
                    <Input type="text" {...getFieldProps('sampleCode')} required style={{ width: 200 }} />
                 </FormItem>
                 <div style={btnStyle}>
@@ -52,7 +52,8 @@ class SampleRecordingForm extends Component {
         var curForm = event.target;
         this.props.form.validateFields((errors, values) => {
             if (! values.startDate) {
-                message.error('请选择日期');
+                const {lang} = this.props;
+                message.error(lang.pleaseSelectDate);
                 return false;
             }
             
@@ -156,7 +157,7 @@ class SampleRecordingPage extends Component {
 
     handleFormSubmit (values, callback) {
         const {partId} = this.props.params;
-        const {models} = this.props;
+        const {models,lang} = this.props;
         if(!partId){
             return;
         }
@@ -171,7 +172,7 @@ class SampleRecordingPage extends Component {
             }
         });
         if (metrics.length === 0) {
-            message.error('请输入至少一个测点值');
+            message.error(lang.pleaseInputAtLeastOneDimensionValue);
             return false;
         }
         values.cycle.metrics = metrics;
@@ -182,7 +183,7 @@ class SampleRecordingPage extends Component {
                 return;
             }
             this.props.clearError();
-            message.success('测点数据保存成功');
+            message.success(lang.saveSuccess);
             callback();
             dimensionWrap.querySelectorAll('input').forEach((d) => {
                 d.value = '';

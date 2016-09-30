@@ -29,9 +29,12 @@ class DepartmentForm extends Component {
         let actions = [
             <Button type="primary" htmlType="submit" key="save">{lang.save}</Button>
         ];
-
+        const layout = {
+            labelSpan: 6,
+            wrapperSpan: 15,
+        };
         return(
-            <VForm items={items} actions={actions} data={department} onSubmitData={this.props.onSubmitData}></VForm>
+            <VForm items={items} actions={actions} data={department} layout={layout} onSubmitData={this.props.onSubmitData}></VForm>
         )
     }
 }
