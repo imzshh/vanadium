@@ -48,7 +48,7 @@ class ActivityTargetsFormControl extends Component {
                     </Col>
                 </Row>
                 <Table pagination={false} size='middle' scroll={{ y: 200 }} bodyStyle={{height:150}} showHeader={false} onRowClick={this.handleSelectPoint.bind(this)}
-                       dataSource={points} columns={columns} locale={{emptyText:'未选取相关测点'}} style={{marginTop:"5px"}}/>
+                       dataSource={points} columns={columns} locale={{emptyText:lang.noPointSelect}} style={{marginTop:"5px"}}/>
             </div>
         )
     }

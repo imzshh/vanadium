@@ -86,7 +86,7 @@ class FeaturesMultipleTree extends Component {
         }
         return (
             <div>
-                <Input id="largeInput" size="large" placeholder="搜索"
+                <Input id="largeInput" size="large" placeholder={lang.search}
                        onChange={this.handleSearchChanged.bind(this)}/>
                 <div style={style}>
                     <Tree checkable={true} expandedKeys={keys} checkedKeys={checkedKeys} autoExpandParent selectedKeys={[]}

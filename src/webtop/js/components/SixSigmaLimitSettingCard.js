@@ -24,8 +24,8 @@ class LimitSettingCard extends Component {
 
         return (
         <div>    
-        <Button type="ghost" onClick={() => this.handleShowModalClick(true)}>阈值设置</Button>
-        <Modal title="设置6σ阈值"  visible={this.state.modalVisible} onOk={() => this.handleHideModalOK(false)} onCancel={() => this.handleHideModalCancel(false)} width="400px">
+        <Button type="ghost" onClick={() => this.handleShowModalClick(true)}>{lang.thresholdSetting}</Button>
+        <Modal title={lang.settingSixSigmaThreshold}  visible={this.state.modalVisible} onOk={() => this.handleHideModalOK(false)} onCancel={() => this.handleHideModalCancel(false)} width="400px">
         <Form horizontal>
         <Form.Item>
               <div className='sixSigmaLimit-form1'><div className="sixSigmaLimit-form-green"></div>
@@ -64,8 +64,9 @@ class LimitSettingCard extends Component {
     }
     
     handleHideModalOK(visible){
+        const {lang} = this.props;
         if(this.state.sixSigmaSpec>=this.state.sixSigmaReject){    
-           message.error("设定6σ的红色区域值必须大于绿色区域值");
+           message.error(lang.setSixSigmaRedRegionMustGreaterThanGreenRegionValue);
         }
         else{
             this.props.onChange({"sixSigmaSpec":this.state.sixSigmaSpec,"sixSigmaReject":this.state.sixSigmaReject}); 

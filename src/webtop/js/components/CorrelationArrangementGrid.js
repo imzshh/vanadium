@@ -4,10 +4,11 @@
 import React, {Component, PropTypes} from 'react';
 import {Table} from 'antd';
 import * as webtop from '../utilities/webtopUtility';
+import * as reduxUtility from '../utilities/reduxUtility';
 
 class CorrelationArrangementGrid extends Component {
     render() {
-        const {correlationArrangements} =this.props;
+        const {correlationArrangements,lang} =this.props;
         let columns = [], data = [];
         if (correlationArrangements) {
             let j = 0;
@@ -22,7 +23,7 @@ class CorrelationArrangementGrid extends Component {
                     if (j == 0) {
                         if (i == 0) {
                             columns.push({
-                                title: "测点名",
+                                title: lang.monitoringName,
                                 dataIndex: 'name',
                                 key: 'name',
                                 width: 150
@@ -58,4 +59,12 @@ class CorrelationArrangementGrid extends Component {
         return (nextProps.correlationArrangements != this.props.correlationArrangements && nextProps.correlationArrangements != undefined);
     }
 }
-module.exports = CorrelationArrangementGrid;
+export default reduxUtility.connectComponent({
+    component: CorrelationArrangementGrid,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

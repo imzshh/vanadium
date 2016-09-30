@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Spin} from 'antd';
 
@@ -44,7 +45,7 @@ class ParetoChart extends Component {
     }
 
     setChartData(){
-        const {paretoData, paretoSetting, chartType,animation} =this.props;
+        const {paretoData, paretoSetting, chartType,animation,lang} =this.props;
         if(!paretoData){
             return;
         }
@@ -102,23 +103,23 @@ class ParetoChart extends Component {
         }
         let title = "";
         if (chartType == "Average") {
-            title = "平均值";
+            title = lang.average;
         } else if (chartType == "Range") {
-            title = "极差值";
+            title = lang.rangeValue;
         } else if (chartType == "Sigma") {
-            title = "标准差";
+            title = lang.sigmaValue;
         } else if (chartType == "SixSigma") {
-            title = "6δ";
+            title = lang.sixSigma;
         } else if (chartType == "CP") {
-            title = "Cp值";
+            title = lang.cpValue;
         } else if (chartType == "PP") {
-            title = "Pp值";
+            title = lang.ppValue;
         } else if (chartType == "CPK") {
-            title = "Cpk值";
+            title = lang.cpkValue;
         } else if (chartType == "PPK") {
-            title = "Ppk值";
+            title = lang.ppkValue;
         } else if (chartType == "SPEC") {
-            title = "合格率";
+            title = lang.percentageOfPass;
         }
 
         const option = {
@@ -181,4 +182,11 @@ class ParetoChart extends Component {
         myChart.setOption(option);
     }
 }
-module.exports = ParetoChart;
+export default reduxUtility.connectComponent({
+    component: ParetoChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+    ]
+});

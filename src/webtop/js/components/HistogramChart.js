@@ -86,7 +86,7 @@ class HistogramChart extends Component {
                 ],
                 series: [
                     {
-                        name: "数量",
+                        name: lang.amount,
                         type: 'bar',
                         stack: 'report',
                         data: yAxis,
