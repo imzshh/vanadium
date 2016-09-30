@@ -2,7 +2,7 @@
  * Created by jianglei on 2016/4/20.
  */
 import React, {Component, PropTypes} from 'react';
-import {Row, Tree, Input} from 'antd';
+import {Row, Tree, Input,Popover} from 'antd';
 const TreeNode = Tree.TreeNode;
 class FeatureTree extends Component {
 
@@ -43,7 +43,10 @@ class FeatureTree extends Component {
                             return;
                         }
                         let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
-                        featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
+                        const titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
+                            <p>{featureName}</p>
+                        </Popover>;
+                        featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                         selectedKeys.push(key);
                     });
 
@@ -72,7 +75,10 @@ class FeatureTree extends Component {
                         return;
                     }
                     let key = 'dimension_' + dimension.get('id') + '_no-region';
-                    featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
+                    const titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
+                        <p>{featureName}</p>
+                    </Popover>;
+                    featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                     selectedKeys.push(key);
                 });
 
