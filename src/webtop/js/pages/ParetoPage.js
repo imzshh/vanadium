@@ -112,8 +112,9 @@ class ParetoPage extends Component {
                     <Card title={lang.baseLine}>
                         <Form horizontal>
                             <Form.Item label={lang.verticalLine} {...layoutFormat}>
-                                <InputNumber value={displayLine} step={0.01} onChange={this.handleDisplayLineChange.bind(this)}/>
+                                <InputNumber value={displayLine} onChange={this.handleDisplayLineChange.bind(this)}/><span className="paretoPageInputNumber">%</span>
                             </Form.Item>
+                            
                             {baseLineHtml}
                         </Form>
                     </Card>
@@ -292,6 +293,9 @@ class ParetoPage extends Component {
             if(this.isMountedFlag){
                 this.setState({isLoading : true});
             }
+            this.setState({
+                    isLoading : false
+                });
         });
     }
 
@@ -338,6 +342,7 @@ export default reduxUtility.connectComponent({
         'regions'
     ],
     actionProps: [
+        'setError',
         'changeAppState',
         'clearError'
     ]
