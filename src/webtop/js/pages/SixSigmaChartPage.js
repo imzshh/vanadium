@@ -35,7 +35,7 @@ class SixSigmaChartPage extends Component {
 
     render(){
         let {lang} = this.props;
-        let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter,sixSigmaSpec,sixSigmaReject} = this.state;
+        let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter,sixSigmaSpec,sixSigmaReject,subTimeFrom,subTimeTo} = this.state;
         let type = statisticPeriodType;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             type = showType;
@@ -45,6 +45,9 @@ class SixSigmaChartPage extends Component {
             timeTo: timeTo,
             showType: showType
         };
+        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
+        const exportUrl =`/export/SixSigmaChartExport?PartId=${partId}&statisticPeriodType=${statisticPeriodType}&showType=${showType}&SubTimeTo=${subTimeTo}&SubTimeFrom=${subTimeFrom}&timeTo=${timeTo}&Timefrom=${timeFrom}&SixSigmaSpec=${sixSigmaSpec}&SixSigmaReject=${sixSigmaReject}`;
+        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         const cardSwitchHtml = <div className="sixSigmaButton"><ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>
         <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject} ></SixSigmaLimitSettingCard></div>;
         return (
@@ -60,13 +63,13 @@ class SixSigmaChartPage extends Component {
                         <TimeAndShowFormatterForm type={statisticPeriodType} data={formatter} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
-                        <div className="v-query-btn">
+                        <div className="v-query-btn" extra={cardButtonHtml}>
                             <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Card title={cardSwitchHtml}> 
+                    <Card title={cardSwitchHtml} extra={cardButtonHtml}> 
                         <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={type}
                                        animation={false} statisticPeriodType={statisticPeriodType} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject}/>
                     </Card>
@@ -154,10 +157,14 @@ class SixSigmaChartPage extends Component {
     }
 
     getSixSigmasData(nowState){
+        if (this.state.isLoading) {return false;}
         let {partId}  = this.props.params;
         if(!partId){
             return;
         }
+        this.setState({
+            isLoading : true
+        });
         let {showType,statisticPeriodType,timeFrom,timeTo,sixSigmaSpec,sixSigmaReject} = nowState;
         let type = statisticPeriodType;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
@@ -176,7 +183,8 @@ class SixSigmaChartPage extends Component {
         sixSigmaApi.getSixSigmasData(options).then(({response,body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    chartsData: body.series
+                    chartsData: body.series,
+                    isLoading : false
                 });
                 if(statisticPeriodType == 16){
                     this.setState({
@@ -188,7 +196,9 @@ class SixSigmaChartPage extends Component {
             if(statisticPeriodType != 16 || timeFrom == timeTo){
                 this.getSubSixSigmasData(partId,nowState);
             }
+            this.setState({isLoading : false});
         }).catch(err => {
+            this.setState({isLoading : false});
             this.props.setError(err);
         });
     }
