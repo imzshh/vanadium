@@ -213,7 +213,7 @@ class QualificationRatePage extends Component {
         const {sampleFormData,data} = this.state;
         const {queryType} = nowState;
         if(!partId){
-            message.error('请选择相关设备!');
+            message.error(nowProps.lang.pleaseSelectRelevantDevice);
             return;
         }
         let periodDate = data.periodDate;

@@ -356,6 +356,7 @@ export default {
     pleaseSelectDate: '请选择日期',
     pleaseSelectPart:'请选择零件',
     pleaseSelectPoints:'请选择测点',
+    pleaseSelectRelevantDevice:'请选择相关设备',
     pleaseSelectWillDeleteUser: '请选择要删除的用户',
     pointAtTheCenterLineOnOneSide: '点位于中心线一侧',
     pointMessage:'测点信息',
