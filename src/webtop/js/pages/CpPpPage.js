@@ -45,7 +45,6 @@ class CpPpPage extends Component {
             directionSelected: ['x-y-z'],
             reportChartData : null
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -130,7 +129,8 @@ class CpPpPage extends Component {
     }
 
     componentDidMount(){
-            this.handleQueryClick();
+        this.isMountedFlag = true;
+        this.handleQueryClick();
     }
 
     componentWillUpdate(nextProps,nextState){

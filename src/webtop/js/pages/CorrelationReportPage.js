@@ -25,6 +25,14 @@ import {
 } from 'antd';
 
 class CorrelationPage extends Component {
+
+    constructor() {
+        super();
+        this.state = {
+            correlationArrangements: null
+        };
+    }
+
     render() {
         const {lang} = this.props;
         return <div>
@@ -36,7 +44,8 @@ class CorrelationPage extends Component {
         </div>
     }
 
-    componentWillMount() {
+    componentDidMount() {
+        this.isMountedFlag = true;
         let options = this._handleQuery();
         correlationApi.getCorrelationData(options).then(({response, body}) => {
             if(this.isMountedFlag){
@@ -73,14 +82,6 @@ class CorrelationPage extends Component {
             options.name = location.query.name;
         }
         return options;
-    }
-
-    constructor() {
-        super();
-        this.state = {
-            correlationArrangements: null
-        };
-        this.isMountedFlag = true;
     }
 }
 

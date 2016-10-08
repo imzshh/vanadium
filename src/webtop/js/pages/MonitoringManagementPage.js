@@ -33,7 +33,6 @@ class MonitoringManagementPage extends Component {
             feature: {},
             devices: []
         };
-        this.isMountedFlag = true;
     }
     render(){
         let {lang,params} = this.props;
@@ -82,7 +81,8 @@ class MonitoringManagementPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         const {partId} = this.props.params;
         const model = this.getModel(this.props);
         if(model){

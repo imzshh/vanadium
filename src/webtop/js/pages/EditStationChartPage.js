@@ -25,7 +25,6 @@ class EditStationChartPage extends Component {
             selectedComponentId: null,
             editCoordinate: null
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -114,6 +113,7 @@ class EditStationChartPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         const {stationReportId} = this.props.params;
         if(stationReportId){
             this.getFixtureReportData(stationReportId);

@@ -26,7 +26,6 @@ class HistogramPage extends Component {
                 isLoading : false
             }
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -66,6 +65,7 @@ class HistogramPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         let options = this.setRequestAgrs(this.props);
         if(options){
             this.getHistogramData(options);

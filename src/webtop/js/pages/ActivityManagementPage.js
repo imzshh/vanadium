@@ -22,7 +22,6 @@ class ActivityManagementPage extends Component {
             activityFormVisible: false,
             formType: 'add'
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -88,7 +87,8 @@ class ActivityManagementPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         let modelId = this.props.params.partId;
         this.handleListActivities(modelId);
         if(modelId){

@@ -25,7 +25,6 @@ class SelectSamplesTable extends Component {
         };
         this.firstSamplesRequestFlag = true;
         this.secondSamplesRequestFlag = true;
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -67,6 +66,7 @@ class SelectSamplesTable extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         if(this.firstSamplesRequestFlag){
             this.firstSamplesRequestFlag = false;
             this.getSamplesByFirstPart(this.props);

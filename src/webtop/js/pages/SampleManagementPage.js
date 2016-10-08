@@ -28,7 +28,6 @@ class SampleManagementPage extends Component {
             sampleList:null,
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -58,6 +57,7 @@ class SampleManagementPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         let sampleFormData = webtop.getLocalStorageItem('sampleSetting');
         if(sampleFormData){
             sampleFormData = webtop.jsonParse(sampleFormData);

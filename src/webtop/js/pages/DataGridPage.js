@@ -30,7 +30,6 @@ class DataGridPage extends Component {
             measuredValues: [],
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -147,6 +146,7 @@ class DataGridPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         this.getGridData(this.props);
         const {partId} = this.props.params;
         if(partId){

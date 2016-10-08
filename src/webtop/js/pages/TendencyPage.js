@@ -32,7 +32,6 @@ class TendencyPage extends Component {
             tendencyMetrics: {},
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -102,6 +101,7 @@ class TendencyPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         let options = this.setRequestArgs(this.props);
         if(options){
             this.listMetricsRequest(options);

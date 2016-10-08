@@ -16,7 +16,6 @@ class SelectUsersModal extends Component {
             keys: [],
             userList: []
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -57,8 +56,8 @@ class SelectUsersModal extends Component {
             </Modal>
         )
     }
-
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         userApi.listUsers().then(({req,body}) => {
             if(this.isMountedFlag){
                 this.setState({

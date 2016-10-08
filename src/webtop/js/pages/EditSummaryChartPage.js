@@ -28,7 +28,6 @@ class EditSummaryChartPage extends Component {
             settingNodeModalVisible: false,
             SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal)
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -108,6 +107,7 @@ class EditSummaryChartPage extends Component {
     }
 
     componentDidMount() {
+        this.isMountedFlag = true;
         const {reportId} = this.props.params;
         this.loadReportById(reportId);
     }

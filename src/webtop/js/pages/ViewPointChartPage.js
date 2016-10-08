@@ -43,7 +43,6 @@ class ViewPointChartPage extends Component {
                 limit: 50
             }
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -120,10 +119,11 @@ class ViewPointChartPage extends Component {
                 refreshTimeInterval: pageParams.refreshTimeInterval || 15
             });
         }
-        this.getSettingsAppRequest();
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
+        this.getSettingsAppRequest();
         const {autoTurnPage,turnPageTimeInterval,autoRefresh,refreshTimeInterval} = this.state;
         const {reportId} = this.props.params;
         if(reportId){

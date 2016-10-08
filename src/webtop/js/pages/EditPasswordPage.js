@@ -17,7 +17,6 @@ class EditPasswordForm extends Component {
             newPassword:'',
             confirmPassword:''
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -45,6 +44,10 @@ class EditPasswordForm extends Component {
                 </Row>
             </Form>
         )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
     }
 
     componentWillUnmount(){

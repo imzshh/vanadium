@@ -21,7 +21,6 @@ class RelatedDimensionPage extends Component {
             relatedDimensionId: null,
             partId: null
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -48,7 +47,8 @@ class RelatedDimensionPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         this.getRelatedData();
         const {groups, listGroupsRequest} = this.props;
         if (!groups.count()) {

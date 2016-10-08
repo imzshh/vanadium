@@ -28,7 +28,6 @@ class ProductQualityPage extends Component {
             metricSet: null,
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -96,6 +95,10 @@ class ProductQualityPage extends Component {
                 data: data
             });
         }
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
         this.requestModelDetail(this.props);
     }
 

@@ -23,7 +23,6 @@ class AdjustmentPage extends Component {
             modalData: null,
             AdjustmentFormModal: create()(AdjustmentFormModal)
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -106,6 +105,7 @@ class AdjustmentPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         const {fixtureId} = this.props.params;
         this.getAdjustmentDetailsOfFixture(fixtureId);
     }

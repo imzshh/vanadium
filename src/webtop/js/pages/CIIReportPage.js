@@ -42,7 +42,6 @@ class CIIReportPage extends Component {
             targetLineValue: 3,
             targetLineVisible: false,
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -62,7 +61,8 @@ class CIIReportPage extends Component {
         ExportAction('ciiReport', options);
     }
 
-    componentWillMount() {
+    componentDidMount() {
+        this.isMountedFlag = true;
         const {location}=this.props;
         let options = {period: location.query.period, partId: location.query.partId};
         if (location.query.measuredAtFrom) {

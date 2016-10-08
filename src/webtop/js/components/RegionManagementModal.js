@@ -27,7 +27,6 @@ class RegionManagementModal extends Component {
             monitoringCurrent:null,
             points: null
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -106,6 +105,7 @@ class RegionManagementModal extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         const {regionsCurrent} = this.state;
         this.handlerGetRegionsAndPoints(regionsCurrent,this.props);
     }

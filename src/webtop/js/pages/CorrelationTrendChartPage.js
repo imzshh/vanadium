@@ -30,7 +30,6 @@ class CorrelationTrendChartPage extends Component {
             correlations: null,
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -82,6 +81,10 @@ class CorrelationTrendChartPage extends Component {
                 data: data
             });
         }
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
     }
 
     componentWillReceiveProps(nextProps) {

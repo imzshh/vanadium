@@ -30,7 +30,6 @@ class SixSigmaChartPage extends Component {
             sixSigmaSpec : 3,
             sixSigmaReject : 4
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -92,6 +91,7 @@ class SixSigmaChartPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         const {timeTo} = this.state;
         if(timeTo){
             this.getSixSigmasData(this.state);

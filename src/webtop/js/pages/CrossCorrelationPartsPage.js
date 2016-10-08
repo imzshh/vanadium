@@ -52,7 +52,6 @@ class CrossCorrelationPartsPage extends Component {
             metricSet1: null,
             metricSet2: null
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -166,6 +165,10 @@ class CrossCorrelationPartsPage extends Component {
                 thisSampleData: thisSampleData
             });
         }
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
     }
 
     componentWillUpdate(nextProps,nextState){

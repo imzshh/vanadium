@@ -30,7 +30,6 @@ class CorrelationScatterPage extends Component {
             correlations: null,
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -75,6 +74,10 @@ class CorrelationScatterPage extends Component {
                 data: data
             });
         }
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
         const {partId} = this.props.params;
         if(partId){
             this.getModels(this.props,partId);

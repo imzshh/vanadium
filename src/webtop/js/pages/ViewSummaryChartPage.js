@@ -21,7 +21,6 @@ class ViewSummaryChartPage extends Component {
             masterComponentId: null,
             currentComponents: null
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -83,6 +82,7 @@ class ViewSummaryChartPage extends Component {
     }
 
     componentDidMount() {
+        this.isMountedFlag = true;
         var {shopId, reportId} = this.props.params;
         this.loadReportById(reportId);
     }

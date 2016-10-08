@@ -26,7 +26,6 @@ class SelectDimensionsTable extends Component {
         };
         this.firstDimensionsFlag = true;
         this.secondDimensionsFlag = true;
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -68,6 +67,7 @@ class SelectDimensionsTable extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         if(this.firstDimensionsFlag){
             this.firstDimensionsFlag = false;
             this.getFirstDimensions(this.props);

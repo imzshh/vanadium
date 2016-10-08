@@ -19,7 +19,6 @@ class MonitoringLevelManagementPage extends Component {
             visible: false,
             monitoringLevelValue: ''
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -61,7 +60,8 @@ class MonitoringLevelManagementPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         this.handleListMonitoringLevels();
     }
 

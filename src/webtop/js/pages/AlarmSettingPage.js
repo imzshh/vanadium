@@ -34,7 +34,6 @@ class AlarmSettingPage extends Component {
             minAbnormalTargetsCount: null,
             followers: []
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -176,7 +175,8 @@ class AlarmSettingPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         this.getAlarmRules();
     }
 

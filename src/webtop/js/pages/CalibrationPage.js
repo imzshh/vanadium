@@ -23,7 +23,6 @@ class CalibrationPage extends Component {
             modalData: null,
             CalibrationFormModal: create()(CalibrationFormModal)
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -82,6 +81,7 @@ class CalibrationPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         const {fixtureId} = this.props.params;
         this.getCalibrationDetailsOfFixture(fixtureId);
     }

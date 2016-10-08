@@ -47,7 +47,6 @@ class DepartmentManagementPage extends Component{
             department:{},
             current:''
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -76,7 +75,8 @@ class DepartmentManagementPage extends Component{
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         let {departments} = this.props;
         if (!departments || !departments.length) {
             this.props.departmentsListRequest();

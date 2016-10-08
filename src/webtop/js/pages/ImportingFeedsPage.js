@@ -118,7 +118,6 @@ class ImportingFeedsPage extends Component{
             importFeed:{},
             current:''
         };
-        this.isMountedFlag = true;
     }
     render(){
         let {lang,importFeedList} = this.props;
@@ -146,7 +145,8 @@ class ImportingFeedsPage extends Component{
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         let {importFeedList} = this.props;
         if (!importFeedList || !importFeedList.length) {
             this.props.listImportFeedsRequest();

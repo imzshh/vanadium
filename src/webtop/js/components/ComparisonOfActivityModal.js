@@ -21,7 +21,6 @@ class ComparisonOfActivityModal extends Component {
             comparisons: null,
             chartsData: []
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -206,6 +205,10 @@ class ComparisonOfActivityModal extends Component {
                 </div>
             </Modal>
         )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
     }
 
     componentWillUpdate(nextProps,nextState){
