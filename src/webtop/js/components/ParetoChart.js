@@ -9,11 +9,14 @@ import {Spin} from 'antd';
 
 class ParetoChart extends Component {
     render() {
-        const {paretoData,isSpin,lang} =this.props;
+        const {paretoData,isSpin,lang,style} =this.props;
         let containerStyle = {
             height: 'calc(100vh - 265px)',
             minHeight: 300
         };
+        if(style){
+            containerStyle = style;
+        }
         if(!paretoData && isSpin){
             return (
                 <div className='v-init-loading' style={containerStyle}>
