@@ -4,6 +4,10 @@
 const handlers = {
     departmentsListReqSuccess(state, action){
         return  action.departmentsList;
+    },
+
+    signoutSuccess() {
+        return new DataTable();
     }
 };
 export default handlers;

@@ -4,6 +4,10 @@
 const handlers = {
     devicesListReqSuccess(state, action){
         return action.devicesList;
+    },
+
+    signoutSuccess() {
+        return new DataTable();
     }
 };
 export default handlers;

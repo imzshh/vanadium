@@ -34,6 +34,10 @@ const handlers = {
         enumGroups(action.groups);
         return new DataTable(models);
     },
+
+    signoutSuccess() {
+        return new DataTable();
+    }
 };
 
 export default handlers;

@@ -5,6 +5,10 @@ const handlers = {
     getQualificationRate(state, action){
         return action.qualificationRate;
     },
-}
+
+    signoutSuccess() {
+        return new DataTable();
+    }
+};
 
 export default handlers;

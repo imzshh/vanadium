@@ -5,6 +5,10 @@ import DataTable from '../utilities/DataTable';
 const handlers = {
     listUserSettingSuccess(state, action){
         return new DataTable(action.userSettings, {idColumnName: 'name'});
+    },
+
+    signoutSuccess() {
+        return new DataTable();
     }
-}
+};
 export default handlers;

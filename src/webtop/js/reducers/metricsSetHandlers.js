@@ -5,8 +5,11 @@ import DataTable from '../utilities/DataTable';
 
 const handlers = {
     listMetricsSuccess(state, action) {
-        console.log(action)
         return action.metrics;
+    },
+
+    signoutSuccess() {
+        return new DataTable();
     }
 };
 
