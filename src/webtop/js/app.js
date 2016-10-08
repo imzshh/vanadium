@@ -49,6 +49,7 @@ import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import LaunchpadPage from './pages/LaunchpadPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
+import OnlineUsersPage from './pages/OnlineUsersPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import PartIndexPage from './pages/PartIndexPage';
@@ -162,6 +163,7 @@ class Root extends Component {
                         <Route path="shiftSettings" component={ShiftManagementPage}/>
                         <Route path="statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="systemSettings" component={SystemSettingPage}/>
+                        <Route path="onlineUsers" component={OnlineUsersPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
                     <Router path="/exportReports" component={ExportReportContainer}>
