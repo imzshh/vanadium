@@ -8,8 +8,8 @@ import * as webtop from '../utilities/webtopUtility';
 class CIIChart extends Component {
     render() {
         let divStyle = {
-            height: 'calc(100vh - 310px)',
-            minHeight: 300
+            height: 'calc(100vh - 710px)',
+            minHeight: 200
         };
         return <div ref="container" style={divStyle}></div>
     }
