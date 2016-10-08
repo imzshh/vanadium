@@ -18,15 +18,15 @@ class PointsDetailsPage extends Component {
         this.getModelRequestFlag = true;
     }
 
+
     render(){
         const {lang,routes} = this.props;
         const {isUrlChange} = this.state;
         const {regionId,pointId,partId} = this.props.params;
-        let selectedKey = 'tendency',current = '';
+        let selectedKey = 'tendency';
         let url = this.getPointsUrl();
         if(pointId){
             url = url + `${pointId}/`;
-            current = pointId;
         }
         if(routes.length == 3){
             selectedKey = '';
@@ -41,7 +41,7 @@ class PointsDetailsPage extends Component {
                     <div className='v-position-title'>
                         {lang.pointMessage}
                     </div>
-                    <FeatureTree lang={lang} current={current} isUrlChange={isUrlChange}
+                    <FeatureTree lang={lang} isUrlChange={isUrlChange}
                                  regionId={regionId} pointId={pointId}
                                  model={model} partId={partId}
                                  onCurrentNodeChanged={this.handleFeatureSelect.bind(this)}>

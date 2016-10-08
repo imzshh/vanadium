@@ -1,16 +1,13 @@
+@import "../position";
+
 .v-lead-dimension-modal {
-  position: relative;
-  top: 0;
-  left: 0;
+  @extend .v-relative-top-left;
   width: 520px;
   height: 580px;
 }
 
 .v-select-lead-file {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  @extend .v-absolute-no-bottom;
   height: 40px;
   li{
     height: 40px;
@@ -56,18 +53,14 @@
 }
 
 .v-lead-dimension-title{
-  position: absolute;
+  @extend .v-absolute-left-right;
   top: 40px;
-  left: 0;
-  right: 0;
   height: 40px;
   line-height: 40px;
 }
 
 .v-lead-dimension-list {
-  position: absolute;
+  @extend .v-absolute-left-right;
   top: 80px;
-  left: 0;
-  right: 0;
   height: 500px;
 }

@@ -1,27 +1,22 @@
+@import "../position";
+
 .v-pointchart-left-nav {
-  position: fixed;
+  @extend .v-fixed-left-bottom;
   top: 105px;
-  left: 0;
-  bottom: 0;
   width: 221px;
   box-sizing: border-box;
   border-right: 1px solid #cccccc;
 
-  .v-pointChart-add-btn {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+  .v-pointChart-btn {
+    @extend .v-absolute-no-bottom;
     height: 40px;
     line-height: 40px;
     box-sizing: border-box;
   }
 
-  .v-pointChart-add-input {
-    position: absolute;
+  .v-pointChart-search-input {
+    @extend .v-absolute-left-right;
     top: 40px;
-    left: 0;
-    right: 0;
     height: 32px;
     border-bottom: 1px solid #cccccc;
     box-sizing: border-box;
@@ -31,11 +26,8 @@
   }
 
   .v-pointChart-point-list {
-    position: absolute;
+    @extend .v-absolute-no-top;
     top: 72px;
-    left: 0;
-    right: 0;
-    bottom: 0;
     box-sizing: border-box;
     overflow: auto;
   }
@@ -51,11 +43,9 @@
 }
 
 .v-pointchart-content-chart {
-  position: absolute;
+  @extend .v-absolute-right-bottom;
   top: 165px;
   left: 222px;
-  right: 0;
-  bottom: 0;
   overflow: auto;
 }
 
@@ -165,10 +155,8 @@
 }
 
 .v-report-name-ul {
-  position: absolute;
-  top: 0;
+  @extend .v-absolute-top-bottom;
   left: 10px;
-  bottom: 0;
   line-height: 48px;
   li{
     display: inline-block;

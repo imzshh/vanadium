@@ -2,7 +2,7 @@
  * Created by jianglei on 2016/4/20.
  */
 import React, {Component, PropTypes} from 'react';
-import {Row, Tree, Input} from 'antd';
+import {Row, Tree, Input,Popover} from 'antd';
 const TreeNode = Tree.TreeNode;
 class FeatureTree extends Component {
 
@@ -11,13 +11,14 @@ class FeatureTree extends Component {
         this.state = {
             searchValue: null,
             expandedKeys: [],
+            selectedKey: '',
             expandedFlag: false
         };
     }
 
     render() {
-        const {model,current,regionId,lang} = this.props;
-        const {searchValue,expandedKeys,expandedFlag} = this.state;
+        const {model,regionId,lang} = this.props;
+        const {searchValue,expandedKeys,expandedFlag,selectedKey} = this.state;
         let regions = [],dimensions = [],treeNodes = [], selectedKeys = [],keys = [], featureNodes = [];
 
         if(model){
@@ -42,7 +43,10 @@ class FeatureTree extends Component {
                             return;
                         }
                         let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
-                        featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
+                        const titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
+                            <p>{featureName}</p>
+                        </Popover>;
+                        featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                         selectedKeys.push(key);
                     });
 
@@ -71,7 +75,10 @@ class FeatureTree extends Component {
                         return;
                     }
                     let key = 'dimension_' + dimension.get('id') + '_no-region';
-                    featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
+                    const titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
+                        <p>{featureName}</p>
+                    </Popover>;
+                    featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                     selectedKeys.push(key);
                 });
 
@@ -84,12 +91,11 @@ class FeatureTree extends Component {
             keys = expandedKeys;
         }
 
-        let selectedKey = '';
+        let key = '',isContinue = true;
         selectedKeys.forEach(item => {
-            let array = item.split('_');
-            if(array[1] == current){
-                selectedKey = item;
-                return false;
+            if(selectedKey && item.indexOf(selectedKey) != -1 && isContinue){
+                key = item;
+                isContinue = false;
             }
         });
 
@@ -100,13 +106,22 @@ class FeatureTree extends Component {
                             onChange={this.handleSearchChanged.bind(this)}/>
                 </div>
                 <div className='v-featurn-list'>
-                    <Tree expandedKeys={keys} autoExpandParent selectedKeys={[selectedKey]} onSelect={this.handleFeatureSelect.bind(this)}
+                    <Tree expandedKeys={keys} autoExpandParent selectedKeys={[key]} onSelect={this.handleFeatureSelect.bind(this)}
                           onExpand={this.handleFeatureTreeExpanded.bind(this)}>
                         {treeNodes}
                     </Tree>
                 </div>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {pointId} = this.props;
+        if(pointId){
+            this.setState({
+                selectedKey: 'dimension_'+pointId
+            });
+        }
     }
 
     componentDidMount(){
@@ -147,6 +162,9 @@ class FeatureTree extends Component {
     }
 
     handleFeatureSelect(key) {
+        this.setState({
+            selectedKey: key[0]
+        });
         this.props.onCurrentNodeChanged(key);
     }
 

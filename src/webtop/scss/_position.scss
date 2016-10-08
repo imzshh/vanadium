@@ -1,0 +1,89 @@
+.v-absolute-all {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.v-absolute-no-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.v-absolute-no-left {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.v-absolute-no-right {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+}
+
+.v-absolute-no-bottom {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.v-absolute-left-right {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.v-absolute-left-bottom {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+
+.v-absolute-right-bottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.v-absolute-top-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.v-absolute-top-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.v-absolute-top-bottom{
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.v-relative-top-left {
+  position: relative;
+  top: 0;
+  left: 0;
+}
+
+.v-fixed-left-right {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+.v-fixed-left-bottom {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+}

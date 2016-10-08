@@ -1,46 +1,37 @@
+@import "../position";
+
 .v-fixture-content-left {
-  position: fixed;
+  @extend .v-fixed-left-bottom;
   top: 105px;
-  left: 0;
-  bottom: 0;
   width: 300px;
   overflow: auto;
   border-right: 1px solid #cccccc;
 }
 
 .v-fixture-content-right {
-  position: absolute;
+  @extend .v-absolute-right-bottom;
   top: 50px;
   left: 501px;
-  right: 0;
-  bottom: 0;
   overflow: auto;
 }
 
 .v-fixture-chart-left-nav {
-  position: fixed;
+  @extend .v-fixed-left-bottom;
   top: 105px;
   z-index: 100;
-  left: 0;
-  bottom: 0;
   width: 200px;
   overflow: auto;
   border-right: 1px solid #cccccc;
 
   .v-station-chart-add-btn {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    @extend .v-absolute-no-bottom;;
     height: 40px;
     line-height: 40px;
   }
 
   .v-station-chart-search-input {
-    position: absolute;
+    @extend .v-absolute-left-right;
     top: 40px;
-    left: 0;
-    right: 0;
     height: 32px;
     border-bottom: 1px solid #cccccc;
     box-sizing: border-box;
@@ -50,40 +41,29 @@
   }
 
   .v-station-chart-report-list {
-    position: absolute;
+    @extend .v-absolute-no-top;
     top: 72px;
-    left: 0;
-    right: 0;
-    bottom: 0;
     box-sizing: border-box;
     overflow: auto;
   }
 }
 
 .v-fixture-chart-content {
-  position: absolute;
+  @extend .v-absolute-right-bottom;
   top: 105px;
   left: 200px;
-  right: 0;
-  bottom: 0;
   overflow: auto;
 }
 
 .v-fixture-chart-content-top-tool {
-  position: absolute;
+  @extend .v-absolute-no-bottom;;
   padding: 10px;
-  left: 0;
-  top: 0;
-  right: 0;
   height: 48px;
 }
 
 .v-fixture-chart-content-middle {
-  position: absolute;
+  @extend .v-absolute-no-top;
   top: 48px;
-  left: 0;
-  right: 0;
-  bottom: 0;
   overflow: auto;
 }
 
@@ -163,13 +143,11 @@
 }
 
 .v-fixtureId-menu {
-  position: fixed;
+  @extend .v-fixed-left-bottom;
   border-right: 1px solid #cccccc;
   z-index: 100;
   top: 105px;
-  left: 0;
   width: 200px;
-  bottom: 0;
 }
 
 .v-fixture-table {
@@ -181,9 +159,7 @@
 .v-fixture-summary-table {
   border: 1px solid rgba(0, 0, 0, 0.2);
   .v-title {
-    position: relative;
-    top:0;
-    left: 0;
+    @extend .v-relative-top-left;
     width: 100%;
     height: 21px;
     text-align: center;
@@ -263,10 +239,8 @@
 }
 
 .v-station-report-name-ul {
-  position: absolute;
-  top: 0;
+  @extend .v-absolute-top-bottom;
   left: 10px;
-  bottom: 0;
   line-height: 48px;
   li{
     display: inline-block;
