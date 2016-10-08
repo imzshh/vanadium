@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Table,Card,InputNumber,Modal,Spin,message} from 'antd';
-import {listComparisonOfActivities,listDimensionMetricSet} from '../apis/activityManagementApi';
+import {listComparisonOfActivities,listDimensionMetricSet} from '../apis/activityApi';
 
 import ComparisonOfActivityChart from '../components/ComparisonOfActivityChart';
 import ActivityModal from '../components/ActivityModal';

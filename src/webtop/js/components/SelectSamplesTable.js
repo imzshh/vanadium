@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {message,Table} from 'antd';
 
-import * as correlationApi from '../apis/correlationApi';
+import * as cyclesApi from '../apis/cyclesApi';
 import SelectSamplesTableModal from '../components/SelectSamplesTableModal';
 import VTable from '../components/VTable';
 
@@ -231,7 +231,7 @@ class SelectSamplesTable extends Component {
                 codes: firstSampleSetting.codes,
                 limit: firstSampleSetting.limit
             };
-            correlationApi.listCycles(options).then(({request,body}) => {
+            cyclesApi.listCycles(options).then(({request,body}) => {
                 if(this.isMountedFlag){
                     const {secondSamples} = this.state;
                     this.trimSamplesList(body.cycles,secondSamples);
@@ -259,7 +259,7 @@ class SelectSamplesTable extends Component {
                 codes: secondSampleSetting.codes,
                 limit: secondSampleSetting.limit
             };
-            correlationApi.listCycles(options).then(({request,body}) => {
+            cyclesApi.listCycles(options).then(({request,body}) => {
                 if(this.isMountedFlag){
                     const {firstSamples} = this.state;
                     this.trimSamplesList(firstSamples,body.cycles);

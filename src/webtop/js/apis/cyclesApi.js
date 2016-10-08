@@ -7,7 +7,7 @@ if (__MOCK_API__) {
     var idSeed = 1024;
 }
 
-export function listSamples(options) {
+export function listCycles(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -27,7 +27,7 @@ export function listSamples(options) {
     return apiUtility.get(requestOptions);
 }
 
-export function listPagedSamples(options) {
+export function listPagedCycles(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -44,7 +44,7 @@ export function listPagedSamples(options) {
     return apiUtility.get(requestOptions);
 }
 
-export function deleteSample(sampleId) {
+export function deleteCycle(sampleId) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -58,7 +58,7 @@ export function deleteSample(sampleId) {
     return apiUtility.del(requestOptions);
 }
 
-export function sampleRecoding (options) {
+export function cycleRecoding (options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
