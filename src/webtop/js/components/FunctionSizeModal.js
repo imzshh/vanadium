@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Form,Input,InputNumber,Select,message,Modal} from 'antd';
-import {addMonitoring,editMonitoring} from '../apis/monitoringManagementApi';
+import {addMonitoring,editMonitoring} from '../apis/dimensionsApi';
 import MathTypeModal from '../components/MathTypeModal';
 import VForm from '../components/VForm';
 

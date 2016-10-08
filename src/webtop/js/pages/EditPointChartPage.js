@@ -457,7 +457,7 @@ class EditStationChartPage extends Component {
                         targetId: partId,
                         category: 'ProductStatusReport'
                     };
-                    this.props.reportsListRequest(options);
+                    this.props.listDimensionsReportsRequest(options);
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -729,13 +729,13 @@ export default reduxUtility.connectComponent({
         'lang',
         'models',
         'groups',
-        'reports',
+        'dimensionsReports',
         'dimensions'
     ],
     actionProps: [
         'setError',
         'getModelDetailRequest',
         'listGroupsRequest',
-        'reportsListRequest'
+        'listDimensionsReportsRequest'
     ]
 });

@@ -416,7 +416,7 @@ class EditStationChartPage extends Component {
                         targetId: stationId,
                         category: 'StationFixturesReport'
                     };
-                    this.props.reportsListRequest(options);
+                    this.props.listStationsReportsRequest(options);
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -663,10 +663,10 @@ export default reduxUtility.connectComponent({
     component: EditStationChartPage,
     stateProps: [
         'lang',
-        'reports'
+        'stationsReports'
     ],
     actionProps: [
         'setError',
-        'reportsListRequest'
+        'listStationsReportsRequest'
     ]
 });

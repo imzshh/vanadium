@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Spin,message,Table,Modal} from 'antd';
-import {listDeletedFeatures,recoverFeature} from '../apis/modelApi';
+import {recoverDimension} from '../apis/dimensionsApi';
 
 const confirm = Modal.confirm;
 
@@ -52,13 +52,13 @@ class DeletedMonitoringTable extends Component {
 
     handleClick(text,data,index){
         const {lang} = this.props;
-        return  <a onClick={this.recoverFeatures.bind(this,text,data,index)}>{lang.recovery}</a>;
+        return  <a onClick={this.recoverDimensions.bind(this,text,data,index)}>{lang.recovery}</a>;
     }
 
-    recoverFeatures(text,data,index){
+    recoverDimensions(text,data,index){
         let {lang} = this.props;
         if(data.key){
-            recoverFeature(data.key).then(({response,body}) => {
+            recoverDimension(data.key).then(({response,body}) => {
                 message.success(lang.recoverSuccessfully);
             }).then(() => {
                 if(this.props.onGetFeatures){

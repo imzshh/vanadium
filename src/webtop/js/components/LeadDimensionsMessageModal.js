@@ -7,7 +7,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message,Input,Modal,Table} from 'antd';
 
 import MonitoringManagementTable from '../components/MonitoringManagementTable';
-import {importDimensions} from '../apis/monitoringManagementApi';
+import {importDimensions} from '../apis/dimensionsApi';
 
 class LeadDimensionsMessage extends Component {
 

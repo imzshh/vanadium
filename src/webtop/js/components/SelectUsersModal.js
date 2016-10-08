@@ -4,7 +4,7 @@
 import React, {Component} from 'react';
 import {message,Modal,Table} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as userApi from '../apis/userManagementApi';
+import * as userApi from '../apis/usersApi';
 
 
 class SelectUsersModal extends Component {

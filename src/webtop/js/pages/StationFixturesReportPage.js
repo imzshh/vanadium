@@ -17,12 +17,12 @@ class StationFixturesReportPage extends Component {
     }
 
     render(){
-        const {lang,reports} = this.props;
+        const {lang,stationsReports} = this.props;
         const {searchValue} = this.state;
         const {stationReportId,stationId} = this.props.params;
         let showList = [],reportObj = null;
-        if(reports){
-            let list = [].concat(reports);
+        if(stationsReports){
+            let list = [].concat(stationsReports);
             list.forEach(item => {
                 if(stationReportId == item.id){
                     reportObj = item;
@@ -42,7 +42,7 @@ class StationFixturesReportPage extends Component {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
         let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt';
-        if(reports && reports.length != 0){
+        if(stationsReports && stationsReports.length != 0){
             leftNavStyle = '';
             leftNavNoData = 'v-hide-div';
         }
@@ -82,28 +82,28 @@ class StationFixturesReportPage extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const {reports,routes} = nextProps;
+        const {stationsReports,routes} = nextProps;
         const {shopId,stationId,stationReportId} = nextProps.params;
         if(stationId != this.props.params.stationId && stationId){
             this.getFixtureReportList(nextProps);
         }
-        const oldReports = this.props.reports;
-        if(reports != oldReports){
-            if(reports && oldReports && reports.length < oldReports.length){
+        const oldReports = this.props.stationsReports;
+        if(stationsReports != oldReports){
+            if(stationsReports && oldReports && stationsReports.length < oldReports.length){
                 const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport`;
                 this.context.router.push(url);
             }else{
-                if(reports && reports.length){
-                    this.routePush(reports[0].id,nextProps);
+                if(stationsReports && stationsReports.length){
+                    this.routePush(stationsReports[0].id,nextProps);
                 }
             }
         }else{
-            if(reports && reports.length){
+            if(stationsReports && stationsReports.length){
                 if(!stationReportId){
                     if(routes.length == 4 && routes[3].path == 'new'){
                         return;
                     }
-                    this.routePush(reports[0].id,nextProps);
+                    this.routePush(stationsReports[0].id,nextProps);
                 }
             }
         }
@@ -148,7 +148,7 @@ class StationFixturesReportPage extends Component {
             targetId: stationId,
             category: 'StationFixturesReport'
         };
-        this.props.reportsListRequest(options);
+        this.props.listStationsReportsRequest(options);
     }
 
     handleDeleteCurrentReport(){
@@ -199,10 +199,10 @@ export default reduxUtility.connectComponent({
     component: StationFixturesReportPage,
     stateProps: [
         'lang',
-        'reports'
+        'stationsReports'
     ],
     actionProps: [
         'setError',
-        'reportsListRequest'
+        'listStationsReportsRequest'
     ]
 });

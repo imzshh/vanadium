@@ -17,11 +17,11 @@ class PointChartPage extends Component {
     }
 
     render(){
-        const {lang,reports} = this.props;
+        const {lang,dimensionsReports} = this.props;
         const {reportId} = this.props.params;
         let url = this.getUrl(this.props);
         const {searchValue} = this.state;
-        let list = [].concat(reports),showList = [];
+        let list = [].concat(dimensionsReports),showList = [];
         list.forEach(item => {
             if(searchValue){
                 let name = (item.name).toUpperCase();
@@ -56,7 +56,7 @@ class PointChartPage extends Component {
                         </Menu>
                     </div>
                 </div>
-                {this.props.children}
+                {dimensionsReports && dimensionsReports.length ? this.props.children : <div className="v-no-data-prompt">{lang.noData}</div>}
             </div>
         )
     }
@@ -66,33 +66,33 @@ class PointChartPage extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const {reports,routes} = nextProps;
+        const {dimensionsReports,routes} = nextProps;
         const {partId,reportId} = nextProps.params;
         if(partId != this.props.params.partId){
             this.getPointsChartList(nextProps);
         }
-        const oldReports = this.props.reports;
-        if(reports != oldReports){
-            if(reports && oldReports && reports.length < oldReports.length){
+        const oldReports = this.props.dimensionsReports;
+        if(dimensionsReports != oldReports){
+            if(dimensionsReports && oldReports && dimensionsReports.length < oldReports.length){
                 const url = this.getUrl(nextProps) + `/pointChart`;
                 this.context.router.push(url);
             }else{
-                if(reports && reports.length){
-                    this.routePush(reports[0].id,nextProps);
+                if(dimensionsReports && dimensionsReports.length){
+                    this.routePush(dimensionsReports[0].id,nextProps);
                 }
             }
         }
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {reports,routes} = nextProps;
+        const {dimensionsReports,routes} = nextProps;
         const {reportId} = nextProps.params;
-        if(reports && reports.length){
+        if(dimensionsReports && dimensionsReports.length){
             if(!reportId){
                 if(routes.length == 4 && routes[3].path == 'new'){
                     return;
                 }
-                this.routePush(reports[0].id,nextProps);
+                this.routePush(dimensionsReports[0].id,nextProps);
             }
         }
     }
@@ -168,7 +168,7 @@ class PointChartPage extends Component {
             targetId: partId,
             category: 'ProductStatusReport'
         };
-        this.props.reportsListRequest(options);
+        this.props.listDimensionsReportsRequest(options);
     }
 
     routePush(id,nowProps){
@@ -199,10 +199,10 @@ export default reduxUtility.connectComponent({
     component: PointChartPage,
     stateProps: [
         'lang',
-        'reports'
+        'dimensionsReports'
     ],
     actionProps: [
         'setError',
-        'reportsListRequest'
+        'listDimensionsReportsRequest'
     ]
 });

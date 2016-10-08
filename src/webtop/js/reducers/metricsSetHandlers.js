@@ -4,9 +4,9 @@
 import DataTable from '../utilities/DataTable';
 
 const handlers = {
-    listTendencyMetricsSuccess(state, action) {
+    listMetricsSuccess(state, action) {
         console.log(action)
-        return action.tendencyMetrics;
+        return action.metrics;
     }
 };
 

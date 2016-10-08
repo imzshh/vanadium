@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Form,Row,Col,Input,Table,message,Modal} from 'antd';
-import {listMonitoringLevels,addMonitoringLevel,editMonitoringLevel,deleteMonitoringLevel} from '../apis/monitoringLevelManagementApi';
+import {listMonitoringLevels,addMonitoringLevel,editMonitoringLevel,deleteMonitoringLevel} from '../apis/monitoringLevelApi';
 
 const confirm = Modal.confirm;
 const FormItem = Form.Item;

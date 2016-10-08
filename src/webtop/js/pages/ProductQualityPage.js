@@ -11,7 +11,7 @@ import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import ProductQualityTable from '../components/ProductQualityTable';
 
-import * as productApi from '../apis/productQualityApi';
+import * as productApi from '../apis/metricSetApi';
 
 class ProductQualityPage extends Component {
 
@@ -171,7 +171,7 @@ class ProductQualityPage extends Component {
     getProductQualityDataRequest(options){
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
-        productApi.listProductQuality(options).then(({request,body}) => {
+        productApi.getMetricSet(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     metricSet: body.metricSet,

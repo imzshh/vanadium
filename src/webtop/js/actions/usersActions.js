@@ -2,11 +2,11 @@
  * Created by benyue.liu on 2016/4/22.
  */
 import * as permissionApi from "../apis/permissionApi";
-import * as userManagementApi from "../apis/userManagementApi";
+import * as usersApi from "../apis/usersApi";
 
 export function userListDataRequest(){
     return dispatch => {
-        userManagementApi.listUsers().then(({response, body}) => {
+        usersApi.listUsers().then(({response, body}) => {
             dispatch({
                 type: 'listUsersSuccess',
                 users: body.users

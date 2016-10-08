@@ -1,0 +1,9 @@
+/**
+ * Created by benyue.liu on 2016/10/8.
+ */
+const handlers = {
+    dimensionsReportsListReqSuccess(state, action){
+        return action.dimensionsReports;
+    }
+};
+export default handlers;

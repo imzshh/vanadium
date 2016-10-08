@@ -7,7 +7,7 @@ if (__MOCK_API__) {
     var idSeed = 1024;
 }
 
-export function listMonitorings(options) {
+export function listDimensions(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -24,7 +24,7 @@ export function listMonitorings(options) {
     return apiUtility.get(requestOptions);
 }
 
-export function editMonitoring(options) {
+export function editDimensions(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -41,7 +41,7 @@ export function editMonitoring(options) {
     return apiUtility.post(requestOptions);
 }
 
-export function addMonitoring(options) {
+export function addDimensions(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -58,7 +58,7 @@ export function addMonitoring(options) {
     return apiUtility.post(requestOptions);
 }
 
-export function deleteMonitoring(dimensionId) {
+export function deleteDimensions(dimensionId) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -85,6 +85,20 @@ export function importDimensions(options) {
         body: options
     };
     return apiUtility.post(requestOptions);
+}
+
+export function recoverDimension(dimensionId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {}
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/dimensions/deleted/${dimensionId}`
+    };
+    return apiUtility.del(requestOptions);
 }
 
 

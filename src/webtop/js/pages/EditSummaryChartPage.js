@@ -545,7 +545,7 @@ class EditSummaryChartPage extends Component {
                     targetId: shopId,
                     category: 'PartSummaryReport'
                 };
-                this.props.reportsListRequest(options);
+                this.props.listSummaryReportsRequest(options);
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -561,10 +561,10 @@ export default reduxUtility.connectComponent({
     component: EditSummaryChartPage,
     stateProps: [
         "lang",
-        'reports'
+        'summaryReports'
     ],
     actionProps: [
         'setError',
-        'reportsListRequest'
+        'listSummaryReportsRequest'
     ]
 });

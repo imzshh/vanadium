@@ -21,19 +21,19 @@ class SummaryChartsPage extends Component {
     }
 
     render() {
-        const {lang, params,reports} = this.props;
+        const {lang, params,summaryReports} = this.props;
         const {searchValue} = this.state;
         const {shopId, reportId} = params;
         let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt',showList = [];
-        if(reports && reports.length){
+        if(summaryReports && summaryReports.length){
             leftNavStyle = '';
             leftNavNoData = 'v-hide-div';
         }
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
-        if(reports && reports.length){
-            let list = [].concat(reports);
+        if(summaryReports && summaryReports.length){
+            let list = [].concat(summaryReports);
             list.forEach(item => {
                 if(searchValue){
                     let name = (item.name).toUpperCase();
@@ -81,25 +81,25 @@ class SummaryChartsPage extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const {reports,routes} = nextProps;
+        const {summaryReports,routes} = nextProps;
         const {reportId,shopId} = nextProps.params;
-        const oldReports = this.props.reports;
-        if(reports != oldReports){
-            if(reports && oldReports && reports.length < oldReports.length){
+        const oldReports = this.props.summaryReports;
+        if(summaryReports != oldReports){
+            if(summaryReports && oldReports && summaryReports.length < oldReports.length){
                 const url = `/shops/${shopId}/summary`;
                 this.context.router.push(url);
             }else{
-                if(reports && reports.length){
-                    this.routePush(reports[0].id,nextProps);
+                if(summaryReports && summaryReports.length){
+                    this.routePush(summaryReports[0].id,nextProps);
                 }
             }
         }else{
-            if(reports && reports.length){
+            if(summaryReports && summaryReports.length){
                 if(!reportId){
                     if(routes.length == 3 && routes[2].path == 'new'){
                         return;
                     }
-                    this.routePush(reports[0].id,nextProps);
+                    this.routePush(summaryReports[0].id,nextProps);
                 }
             }
         }
@@ -112,7 +112,7 @@ class SummaryChartsPage extends Component {
             targetId: shopId,
             category: 'PartSummaryReport'
         };
-        this.props.reportsListRequest(options);
+        this.props.listSummaryReportsRequest(options);
     }
 
     handleDeleteCurrentReport(){
@@ -191,10 +191,10 @@ export default reduxUtility.connectComponent({
     component: SummaryChartsPage,
     stateProps: [
         "lang",
-        'reports'
+        'summaryReports'
     ],
     actionProps: [
         'setError',
-        'reportsListRequest'
+        'listSummaryReportsRequest'
     ]
 });

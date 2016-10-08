@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message,Input,Modal} from 'antd';
-import {deleteMonitoring,exportXlsxOfDimensions} from '../apis/monitoringManagementApi';
+import {deleteMonitoring,exportXlsxOfDimensions} from '../apis/dimensionsApi';
 import {listDevices} from '../apis/devicesApi';
 import {listDeletedFeatures} from '../apis/modelApi';
 
