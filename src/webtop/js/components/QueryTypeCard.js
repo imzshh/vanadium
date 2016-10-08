@@ -25,7 +25,7 @@ class QueryTypeCard extends Component {
                 <div className="v-form-center">
                     <RadioGroup onChange={this.handleQueryTypeChanged.bind(this)} value={value}>
                         <RadioButton key="sample" value='sample'>{lang.sample}</RadioButton>
-                        <RadioButton key="region" value='region' disabled={disabled}>{lang.region}</RadioButton>
+                        <RadioButton key="region" value='region'>{lang.region}</RadioButton>
                         <RadioButton key="period" value='period'>{lang.time} </RadioButton>
                     </RadioGroup>
                 </div>
