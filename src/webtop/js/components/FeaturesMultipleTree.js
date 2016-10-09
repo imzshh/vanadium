@@ -2,7 +2,7 @@
  * Created by Administrator on 2016-7-6.
  */
 import React, {Component, PropTypes} from 'react';
-import {Row, Tree, Input} from 'antd';
+import {Row, Tree, Input,Popover} from 'antd';
 const TreeNode = Tree.TreeNode;
 
 class FeaturesMultipleTree extends Component {
@@ -41,7 +41,13 @@ class FeaturesMultipleTree extends Component {
                             return;
                         }
                         let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
-                        featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
+                        let titleHtml = null;
+                        if(dimension.get('description')){
+                            titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
+                                <p>{featureName}</p>
+                            </Popover>;
+                        }
+                        featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                     });
 
                     let key = "region_" + region.get('id');
@@ -69,7 +75,13 @@ class FeaturesMultipleTree extends Component {
                         return;
                     }
                     let key = 'dimension_' + dimension.get('id') + '_no-region';
-                    featureNodes.push(<TreeNode title={featureName} key={key}></TreeNode>);
+                    let titleHtml = null;
+                    if(dimension.get('description')){
+                        titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
+                            <p>{featureName}</p>
+                        </Popover>;
+                    }
+                    featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                 });
 
                 treeNodes.push(<TreeNode title={lang.pointsWithoutAnyRegion} key="no-region">{featureNodes}</TreeNode>);
