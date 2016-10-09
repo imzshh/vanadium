@@ -58,7 +58,7 @@ class SixSigmaChart extends Component {
     getSixSigmaChart(nowProps){
         let {data,subData,showFormatter,showType,lang,animation,sixSigmaSpec,sixSigmaReject} = nowProps;
         const myChart = this.myChart = echarts.init(this.refs.sixSigma);
-        let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null;
+        let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '6%';
         if(data){
             data.forEach((menu,index) => {
                 legend.push(menu.name);
@@ -70,7 +70,8 @@ class SixSigmaChart extends Component {
                     if(showType == 8 || showType == 'monthly'){
                         xData = dateTime[0].substring(0,7);
                     }else if(showType == 1 || showType == 'hourly'){
-                        xData = dateTime[1].substring(0,8);
+                        bottomMargin = '12%';
+                        xData = dateTime[0].substring(0,10) + ' ' + dateTime[1].substring(0,8);
                     }else if(showType == 4 || showType == 'weekly'){
                         xData = 'WK'+ this.getWeekNumber(dateTime[0]);
                     }
@@ -88,7 +89,8 @@ class SixSigmaChart extends Component {
                                 let subDateTime = subItem.time.split("T");
                                 let xSubData = subDateTime[0];
                                 if(showType == 2 || showType == 'daily'){
-                                    xSubData = subDateTime[1].substring(0,8);
+                                    bottomMargin = '12%';
+                                    xSubData = subDateTime[0] + ' ' + subDateTime[1].substring(0,8);
                                 }else if(showType == 4 || showType == 'weekly'){
                                     let dateArray = subDateTime[0].split('-');
                                     let day = new Date(parseInt(dateArray[0]),parseInt(dateArray[1])-1,parseInt(dateArray[2])).getDay();
@@ -143,15 +145,16 @@ class SixSigmaChart extends Component {
             grid: {
                 left: '1%',
                 right: '1%',
+                bottom: bottomMargin,
                 containLabel: true
             },
             xAxis: {
                 type: 'category',
                 axisLabel:{
-                    rotate: -50,
+                    rotate: -65,
                     interval: 0,
                     textStyle: {
-                        fontSize: "4px"
+                        fontSize: 2
                     }
                 },
                 data:xAxis
