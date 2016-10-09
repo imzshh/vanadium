@@ -546,6 +546,7 @@ export default {
     sureDeleteSelectedCalibration:'您确认要删除当前选中的标定项吗？',
     sureDeleteSelectedRelatedDimension:'您确认要删除当前选中的关联测点吗？',
     sureDeleteSelectedRelatedPart:'您确认要删除当前选中的关联零件吗？',
+    sureLogoutOnlineUser: (userLogin) => {return `您确认注销用户“${userLogin}”登录吗？`},
     technologyTrendSet:'工艺公差设定',
     tendencyChart:'趋势图',
     test:'测试',

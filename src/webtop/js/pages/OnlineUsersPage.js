@@ -3,19 +3,23 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Table,Spin,Button} from 'antd';
+import * as onlineUsersApi from '../apis/onlineUsersApi';
+import {Table,Spin,Button,Modal} from 'antd';
+const confirm = Modal.confirm;
 
 class OnlineUsersPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            selectedUser: null
+            selectedUser: null,
+            onlineUsers: []
         };
     }
 
     render(){
         const {lang} = this.props;
+        const {onlineUsers} = this.state;
         const columns = [{
             title: lang.userName,
             dataIndex: 'login',
@@ -23,20 +27,35 @@ class OnlineUsersPage extends Component {
         },{
             title: lang.last + lang.accessTime,
             dataIndex: 'lastAccessAt',
-            width: 120,
+            width: 200,
         },{
             title: lang.loginModel,
             dataIndex: 'applicationName',
-            width: 100
+            width: 200
         }];
         const dataSource = [];
+        if(onlineUsers && onlineUsers.length){
+            onlineUsers.forEach(user => {
+                const time = user.lastAccessAt;
+                const obj = {
+                    key: user.tokenId,
+                    lastAccessAt: time.substring(0,10) + ' ' + time.substring(11,19)
+                };
+                const userObj = Object.assign({},user,obj);
+                dataSource.push(userObj);
+            });
+        }
+        const tableStyle = {
+            height: 'calc(100vh - 160px)',
+            minHeight: 300
+        };
         return (
             <div>
                 <div className="v-toolbar" style={{marginLeft: '8px'}}>
                     <Button onClick={this.handleLogoutSelectedUserClick.bind(this)}>{lang.logout}</Button>
                 </div>
-                <div className="v-margin-left-top">
-                    <Table columns={columns} size='middle' dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}
+                <div className="v-margin-left-top" style={{width: '500px'}}>
+                    <Table columns={columns} size='middle' bodyStyle={tableStyle} dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}
                            rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectOnlineUserClick.bind(this)}>
 
                     </Table>
@@ -46,7 +65,12 @@ class OnlineUsersPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
+        this.getOnlineUsersList();
+    }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     settingRowStyle(value){
@@ -65,10 +89,39 @@ class OnlineUsersPage extends Component {
     }
 
     handleLogoutSelectedUserClick(){
+        const {lang} = this.props;
         const {selectedUser} = this.state;
         if(selectedUser){
-
+            confirm({
+                title: lang.sureLogoutOnlineUser(selectedUser.login),
+                onOk:() => {
+                    onlineUsersApi.deleteOnlineUser(selectedUser.tokenId).then(({request,body}) => {
+                        if(this.isMountedFlag){
+                            this.setState({
+                                selectedUser: null
+                            });
+                        }
+                    }).then(() => {
+                        this.getOnlineUsersList();
+                    }).catch(err => {
+                        this.props.setError(err);
+                    });
+                },
+                onCancel:() => {},
+            });
         }
+    }
+
+    getOnlineUsersList(){
+        onlineUsersApi.listOnlineUsers().then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    onlineUsers: body.onlineUsers
+                });
+            }
+        }).catch(err => {
+            this.props.setError(err);
+        });
     }
 }
 
