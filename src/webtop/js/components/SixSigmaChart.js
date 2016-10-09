@@ -151,7 +151,7 @@ class SixSigmaChart extends Component {
             xAxis: {
                 type: 'category',
                 axisLabel:{
-                    rotate: -65,
+                    rotate: -120,
                     interval: 0,
                     textStyle: {
                         fontSize: 2
