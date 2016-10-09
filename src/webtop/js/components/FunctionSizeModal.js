@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Form,Input,InputNumber,Select,message,Modal} from 'antd';
-import {addMonitoring,editMonitoring} from '../apis/dimensionsApi';
+import {addDimensions,editDimensions} from '../apis/dimensionsApi';
 import MathTypeModal from '../components/MathTypeModal';
 import VForm from '../components/VForm';
 
@@ -261,7 +261,7 @@ class FunctionSizeForm extends Component {
         };
         if(data&&data.key){
             dimension.id = data.key;
-            editMonitoring({dimension,dimensionId: data.key}).then(({response,body}) => {
+            editDimensions({dimension,dimensionId: data.key}).then(({response,body}) => {
                 message.success(lang.editSuccessfully);
                 if(onShowModal) {
                     onShowModal(false);
@@ -272,7 +272,7 @@ class FunctionSizeForm extends Component {
                 this.props.setError(err);
             });
         }else{
-            addMonitoring({dimension}).then(({response,body}) => {
+            addDimensions({dimension}).then(({response,body}) => {
                 message.success(lang.addSuccessfully);
                 if(onShowModal){
                     onShowModal(false);

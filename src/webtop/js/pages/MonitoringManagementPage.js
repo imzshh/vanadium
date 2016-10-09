@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message,Input,Modal} from 'antd';
-import {deleteMonitoring,exportXlsxOfDimensions} from '../apis/dimensionsApi';
+import {deleteDimensions} from '../apis/dimensionsApi';
 import {listDevices} from '../apis/devicesApi';
 import {listDeletedFeatures} from '../apis/modelApi';
 
@@ -150,7 +150,7 @@ class MonitoringManagementPage extends Component {
             confirm({
                 title: lang.sureDeletePoint + '\"'+ feature.name +'\"？',
                 onOk: () => {
-                    deleteMonitoring(feature.key).then(({response, body}) => {
+                    deleteDimensions(feature.key).then(({response, body}) => {
                         message.success(lang.deletedSuccessfully);
                     }).then(() => {
                         const {partId} = this.props.params;
