@@ -104,12 +104,7 @@ class EditPasswordPage extends Component {
         let {lang} = this.props;
         return(
             <div className="v-only-form">
-                <Row type="flex" justify="center" style={{marginTop:'2em'}}>
-                    <h2>{lang.changePassword}</h2>
-                </Row>
-                <Row type="flex" justify="center" style={{marginTop:'2em'}}>
-                    <EditPasswordForm lang={lang}/>
-                </Row>
+                <EditPasswordForm lang={lang}/>
             </div>
         )
     }
