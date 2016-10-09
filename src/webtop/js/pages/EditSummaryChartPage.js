@@ -28,7 +28,6 @@ class EditSummaryChartPage extends Component {
             settingNodeModalVisible: false,
             SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal)
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -108,6 +107,7 @@ class EditSummaryChartPage extends Component {
     }
 
     componentDidMount() {
+        this.isMountedFlag = true;
         const {reportId} = this.props.params;
         this.loadReportById(reportId);
     }
@@ -545,7 +545,7 @@ class EditSummaryChartPage extends Component {
                     targetId: shopId,
                     category: 'PartSummaryReport'
                 };
-                this.props.reportsListRequest(options);
+                this.props.listSummaryReportsRequest(options);
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -561,10 +561,10 @@ export default reduxUtility.connectComponent({
     component: EditSummaryChartPage,
     stateProps: [
         "lang",
-        'reports'
+        'summaryReports'
     ],
     actionProps: [
         'setError',
-        'reportsListRequest'
+        'listSummaryReportsRequest'
     ]
 });

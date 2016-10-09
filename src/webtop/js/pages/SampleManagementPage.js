@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Button,Row,Col,message,Modal,Table,Card,Pagination } from 'antd';
-import {listPagedSamples,deleteSample} from '../apis/sampleManagementApi';
+import {listPagedCycles,deleteCycle} from '../apis/cyclesApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import SamplesTable from '../components/SamplesTable';
 
@@ -28,7 +28,6 @@ class SampleManagementPage extends Component {
             sampleList:null,
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -58,6 +57,7 @@ class SampleManagementPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         let sampleFormData = webtop.getLocalStorageItem('sampleSetting');
         if(sampleFormData){
             sampleFormData = webtop.jsonParse(sampleFormData);
@@ -127,7 +127,7 @@ class SampleManagementPage extends Component {
         this.setState({
             isLoading : true
         },() => {
-            listPagedSamples(options).then(({response,body}) => {
+            listPagedCycles(options).then(({response,body}) => {
                 let obj = body.cycles;
                 if(this.isMountedFlag){
                     this.setState({
@@ -153,7 +153,7 @@ class SampleManagementPage extends Component {
             confirm({
                 title: lang.confirmDeleteSample,
                 onOk:()=>{
-                    deleteSample(sampleId).then(({response,body}) => {
+                    deleteCycle(sampleId).then(({response,body}) => {
                         message.success(lang.deletedSuccessfully);
                     }).then(() => {
                         this.getQueryData(1,this.props);

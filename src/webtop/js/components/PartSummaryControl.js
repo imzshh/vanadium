@@ -12,7 +12,6 @@ class PartSummaryControl extends Component {
         this.state = {
             summaryStatistics: null
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -194,6 +193,7 @@ class PartSummaryControl extends Component {
     }
 
     componentDidMount() {
+        this.isMountedFlag = true;
         const {config,subData} = this.props;
         if (config) {
             const newConfig = {

@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,message,Modal,Table} from 'antd';
-import {listActivities,deleteActivity} from '../apis/activityManagementApi';
+import {listActivities,deleteActivity} from '../apis/activityApi';
 import ActivityManagementForm from '../components/ActivityManagementForm';
 import ComparisonOfActivityModal from '../components/ComparisonOfActivityModal';
 
@@ -22,7 +22,6 @@ class ActivityManagementPage extends Component {
             activityFormVisible: false,
             formType: 'add'
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -88,7 +87,8 @@ class ActivityManagementPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         let modelId = this.props.params.partId;
         this.handleListActivities(modelId);
         if(modelId){

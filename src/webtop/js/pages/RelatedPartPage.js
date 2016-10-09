@@ -18,7 +18,6 @@ class RelatedPartPage extends Component {
             relatedData: null,
             relatedPartId: null
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -45,7 +44,8 @@ class RelatedPartPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         this.getRelatedData();
         const {groups, listGroupsRequest} = this.props;
         if (!groups.count()) {

@@ -25,7 +25,6 @@ class EditStationChartPage extends Component {
             selectedComponentId: null,
             editCoordinate: null
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -114,6 +113,7 @@ class EditStationChartPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         const {stationReportId} = this.props.params;
         if(stationReportId){
             this.getFixtureReportData(stationReportId);
@@ -416,7 +416,7 @@ class EditStationChartPage extends Component {
                         targetId: stationId,
                         category: 'StationFixturesReport'
                     };
-                    this.props.reportsListRequest(options);
+                    this.props.listStationsReportsRequest(options);
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -663,10 +663,10 @@ export default reduxUtility.connectComponent({
     component: EditStationChartPage,
     stateProps: [
         'lang',
-        'reports'
+        'stationsReports'
     ],
     actionProps: [
         'setError',
-        'reportsListRequest'
+        'listStationsReportsRequest'
     ]
 });

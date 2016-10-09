@@ -29,7 +29,6 @@ class AlarmEventsPage extends Component {
             alarmEventsList:null,
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -132,6 +131,7 @@ class AlarmEventsPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         this.getAlarmEventsList(1,this.props,this.state);
         const {partId} = this.props.params;
         if(partId){

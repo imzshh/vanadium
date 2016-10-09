@@ -19,7 +19,6 @@ class DeviceModal extends Component {
             current: '',
             deviceIdArray: []
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -74,6 +73,10 @@ class DeviceModal extends Component {
                 </Menu>
             </Modal>
         )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
     }
 
     componentWillUnmount(){

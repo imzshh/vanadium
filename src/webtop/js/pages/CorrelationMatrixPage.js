@@ -33,7 +33,6 @@ class CorrelationMatrixPage extends Component {
             tableData: null,
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -96,8 +95,13 @@ class CorrelationMatrixPage extends Component {
             this.setState({
                 data: data
             });
-            this.initTableData(data);
         }
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+        const {data} = this.state;
+        this.initTableData(data);
     }
 
     componentWillUpdate(nextProps,nextState){

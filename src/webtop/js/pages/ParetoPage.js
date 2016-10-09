@@ -58,7 +58,6 @@ class ParetoPage extends Component {
             orderByDesc: true,
             paretoData: null
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -170,6 +169,7 @@ class ParetoPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         let options = this.setRequestAgrs(this.props,this.state);
         if(options){
             this.getParetoData(options);

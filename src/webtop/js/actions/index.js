@@ -10,21 +10,19 @@ function exportModule(module) {
 exportModule(require('./accountActions'));
 exportModule(require('./applicationActions'));
 exportModule(require('./cpPpReportActions'));
+exportModule(require('./cyclesActions'));
 exportModule(require('./departmentsActions'));
 exportModule(require('./devicesActions'));
 exportModule(require('./errorActions'));
+exportModule(require('./featuresActions'));
 exportModule(require('./fixtureActions'));
 exportModule(require('./groupActions'));
 exportModule(require('./importingFeedsActions'));
 exportModule(require('./modelActions'));
-exportModule(require('./monitoringManagementActions'));
 exportModule(require('./qualificationRateActions'));
-exportModule(require('./regionFeaturesActions'));
-exportModule(require('./regionsManagementActions'));
 exportModule(require('./reportActions'));
 exportModule(require('./systemSettingActions'));
-exportModule(require('./sampleActions'));
-exportModule(require('./tendencyMetricsActions'));
-exportModule(require('./userManagementActions'));
+exportModule(require('./metricsSetActions'));
+exportModule(require('./usersActions'));
 exportModule(require('./userSettingActions'));
 

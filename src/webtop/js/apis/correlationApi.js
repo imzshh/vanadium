@@ -58,20 +58,3 @@ export function postDualModelsDimensionCorrelationsData(options) {
     };
     return apiUtility.post(requestOptions);
 }
-
-export function listCycles(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    cycles: []
-                }
-            });
-        });
-    }
-    var requestOptions = {
-        endPoint: `/dcas/cycles`,
-        body: options
-    };
-    return apiUtility.get(requestOptions);
-}

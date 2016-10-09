@@ -25,5 +25,9 @@ const handlers = {
         enumGroups(action.groups);
         return new DataTable(regions);
     },
+
+    signoutSuccess() {
+        return new DataTable();
+    }
 }
 export  default handlers;

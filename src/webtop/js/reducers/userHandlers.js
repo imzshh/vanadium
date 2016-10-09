@@ -8,6 +8,10 @@ const handlers = {
         return new DataTable(action.users);
     },
 
+    signoutSuccess() {
+        return new DataTable();
+    },
+
     getUserSystemPermissionsSuccess(state, action) {
         console.log('handle getUserSystemPermissionsRequest', action)
         return DataTable.upsert(state, {id: action.userId, systemPermissions: action.permissions});

@@ -49,7 +49,6 @@ class CorrelationOrderPage extends Component {
             topN: 3,
             greatThan: 0.5
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -122,6 +121,7 @@ class CorrelationOrderPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         let options = this.setRequestAgrs(this.props);
         if(options){
             this.getCorrelationData(options);

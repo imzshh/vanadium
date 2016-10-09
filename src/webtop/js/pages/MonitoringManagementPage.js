@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message,Input,Modal} from 'antd';
-import {deleteMonitoring,exportXlsxOfDimensions} from '../apis/monitoringManagementApi';
+import {deleteMonitoring,exportXlsxOfDimensions} from '../apis/dimensionsApi';
 import {listDevices} from '../apis/devicesApi';
 import {listDeletedFeatures} from '../apis/modelApi';
 
@@ -33,7 +33,6 @@ class MonitoringManagementPage extends Component {
             feature: {},
             devices: []
         };
-        this.isMountedFlag = true;
     }
     render(){
         let {lang,params} = this.props;
@@ -82,7 +81,8 @@ class MonitoringManagementPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         const {partId} = this.props.params;
         const model = this.getModel(this.props);
         if(model){

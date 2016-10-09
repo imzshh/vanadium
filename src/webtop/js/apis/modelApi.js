@@ -35,17 +35,3 @@ export function listDeletedFeatures(modelId) {
     };
     return apiUtility.get(requestOptions);
 }
-
-export function recoverFeature(featureId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
-    var requestOptions = {
-        endPoint: `/dcas/dimensions/deleted/${featureId}`
-    };
-    return apiUtility.del(requestOptions);
-}

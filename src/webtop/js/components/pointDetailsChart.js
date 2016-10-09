@@ -14,7 +14,7 @@ class PointDetailsChart extends Component {
         const {style,pointId,data,lang,url,settings,statisticParams} = this.props;
         let cpLower = 1,cpUpper = 1.33,ppLower = 1,ppUpper = 1.33,ppkLower = 1,ppkUpper = 1.33,sixSigmaLower = 2,sixSigmaUpper = 3,
             cpkLower = 1,cpkUpper = 1.33;
-        let pointName = '',specLower = '',specUpper = '',average = '',cp = '',cpk = '',pp = '',ppk = '',sixSigma = '',range = '',percentageInSpec = '';
+        let pointName = '',specLower = '-',specUpper = '-',average = '-',cp = '-',cpk = '-',pp = '-',ppk = '-',sixSigma = '-',range = '-',percentageInSpec = '-';
         let ulChildren = [],ulChildrenValue = [],topHtml = '';
         if(data){
             const {dimensions} = data;
@@ -22,19 +22,19 @@ class PointDetailsChart extends Component {
                 if(dimension.id == pointId){
                     pointName = dimension.name;
                     const {tolerances,statistic} = dimension;
-                    average = (statistic.average || statistic.average === 0) ? parseFloat(statistic.average).toFixed(2) : '';
-                    cp = (statistic.cp || statistic.cp === 0) ? parseFloat(statistic.cp).toFixed(2) : '';
-                    cpk = (statistic.cpk || statistic.cpk === 0) ? parseFloat(statistic.cpk).toFixed(2) : '';
-                    pp = (statistic.pp || statistic.pp === 0) ? parseFloat(statistic.pp).toFixed(2) : '';
-                    ppk = (statistic.ppk || statistic.ppk === 0) ? parseFloat(statistic.ppk).toFixed(2) : '';
-                    sixSigma = (statistic.sixSigma || statistic.sixSigma == 0) ? parseFloat(statistic.sixSigma).toFixed(2) : '';
-                    range = (statistic.range || statistic.range === 0) ? parseFloat(statistic.range).toFixed(2) : '';
-                    percentageInSpec = (statistic.percentageInSpec || statistic.percentageInSpec == 0) ? parseFloat(statistic.percentageInSpec).toFixed(2) : '';
+                    average = (statistic.average || statistic.average === 0) ? parseFloat(statistic.average).toFixed(2) : '-';
+                    cp = (statistic.cp || statistic.cp === 0) ? parseFloat(statistic.cp).toFixed(2) : '-';
+                    cpk = (statistic.cpk || statistic.cpk === 0) ? parseFloat(statistic.cpk).toFixed(2) : '-';
+                    pp = (statistic.pp || statistic.pp === 0) ? parseFloat(statistic.pp).toFixed(2) : '-';
+                    ppk = (statistic.ppk || statistic.ppk === 0) ? parseFloat(statistic.ppk).toFixed(2) : '-';
+                    sixSigma = (statistic.sixSigma || statistic.sixSigma == 0) ? parseFloat(statistic.sixSigma).toFixed(2) : '-';
+                    range = (statistic.range || statistic.range === 0) ? parseFloat(statistic.range).toFixed(2) : '-';
+                    percentageInSpec = (statistic.percentageInSpec || statistic.percentageInSpec == 0) ? parseFloat(statistic.percentageInSpec).toFixed(2) : '-';
                     tolerances.forEach(tolerance => {
                         if(tolerance.code == 'SpecLower'){
-                            specLower = (tolerance.value || tolerance.value === 0) ? parseFloat(tolerance.value).toFixed(2) : '';
+                            specLower = (tolerance.value || tolerance.value === 0) ? parseFloat(tolerance.value).toFixed(2) : '-';
                         }else if(tolerance.code == 'SpecUpper'){
-                            specUpper = (tolerance.value || tolerance.value === 0) ? parseFloat(tolerance.value).toFixed(2) : '';
+                            specUpper = (tolerance.value || tolerance.value === 0) ? parseFloat(tolerance.value).toFixed(2) : '-';
                         }
                     });
                     topHtml = <ul className='v-pointchart-top-ul'>
@@ -101,7 +101,9 @@ class PointDetailsChart extends Component {
                                 let lastBuildData = this.getLastBuild();
                                 if(lastBuildData){
                                     itemBackgroundColor = lastBuildData.itemStyle;
-                                    itemValue = lastBuildData.value;
+                                    itemValue = lastBuildData.value ? lastBuildData.value : '-';
+                                }else{
+                                    itemValue = '-';
                                 }
                             }else if(param == 'ACC'){
                                 itemValue = percentageInSpec;

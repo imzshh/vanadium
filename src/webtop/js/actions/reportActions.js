@@ -22,3 +22,63 @@ export function reportsListRequest(options){
         );
     }
 }
+
+export function listDimensionsReportsRequest(options){
+    return dispatch => {
+        reportApi.listReports(options).then(({response, body}) => {
+                const err = body.error;
+                if (err) {
+                    dispatch({
+                        type: 'setErrorMessage',
+                        error: body.error
+                    });
+                    return;
+                }
+                dispatch({
+                    type: 'dimensionsReportsListReqSuccess',
+                    dimensionsReports: body.reports
+                });
+            }
+        );
+    }
+}
+
+export function listStationsReportsRequest(options){
+    return dispatch => {
+        reportApi.listReports(options).then(({response, body}) => {
+                const err = body.error;
+                if (err) {
+                    dispatch({
+                        type: 'setErrorMessage',
+                        error: body.error
+                    });
+                    return;
+                }
+                dispatch({
+                    type: 'stationsReportsListReqSuccess',
+                    stationsReports: body.reports
+                });
+            }
+        );
+    }
+}
+
+export function listSummaryReportsRequest(options){
+    return dispatch => {
+        reportApi.listReports(options).then(({response, body}) => {
+                const err = body.error;
+                if (err) {
+                    dispatch({
+                        type: 'setErrorMessage',
+                        error: body.error
+                    });
+                    return;
+                }
+                dispatch({
+                    type: 'summaryReportsListReqSuccess',
+                    summaryReports: body.reports
+                });
+            }
+        );
+    }
+}

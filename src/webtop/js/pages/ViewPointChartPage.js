@@ -21,7 +21,6 @@ class ViewPointChartPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            pointChartList: [],
             sampleSetModalVisible: false,
             statisticParamsVisible: false,
             turnPageSetModalVisible: false,
@@ -44,7 +43,6 @@ class ViewPointChartPage extends Component {
                 limit: 50
             }
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -121,12 +119,11 @@ class ViewPointChartPage extends Component {
                 refreshTimeInterval: pageParams.refreshTimeInterval || 15
             });
         }
-        const {partId} = this.props.params;
-        this.getPointsChartList(partId);
-        this.getSettingsAppRequest();
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
+        this.getSettingsAppRequest();
         const {autoTurnPage,turnPageTimeInterval,autoRefresh,refreshTimeInterval} = this.state;
         const {reportId} = this.props.params;
         if(reportId){
@@ -152,7 +149,6 @@ class ViewPointChartPage extends Component {
             }
         }
         if(partId != nextProps.params.partId){
-            this.getPointsChartList(partId);
             this.setState({
                 components: [],
                 pointIds: []
@@ -228,26 +224,26 @@ class ViewPointChartPage extends Component {
     }
 
     handleAutoTurnPage(turnPage){
-        const {pointChartList} = this.state;
+        const {dimensionsReports} = this.props;
         const {reportId} = this.props.params;
         let pageNum = 0;
-        if(pointChartList){
-            let listLength = pointChartList.length;
-            pointChartList.forEach((list,index) => {
+        if(dimensionsReports){
+            let listLength = dimensionsReports.length;
+            dimensionsReports.forEach((list,index) => {
                 if(list.id == reportId){
                     pageNum = index;
                 }
             });
-            let key = pointChartList[0].id;
+            let key = dimensionsReports[0].id;
             if(pageNum < listLength - 1){
                 if(turnPage == 'up'){
                     if(pageNum <= 0){
-                        key = pointChartList[listLength - 1].id;
+                        key = dimensionsReports[listLength - 1].id;
                     }else{
-                        key = pointChartList[pageNum - 1].id;
+                        key = dimensionsReports[pageNum - 1].id;
                     }
                 }else if(turnPage == 'down'){
-                    key = pointChartList[pageNum + 1].id;
+                    key = dimensionsReports[pageNum + 1].id;
                 }
             }
             let url = this.getUrl() + `/pointChart/${key}`;
@@ -413,20 +409,6 @@ class ViewPointChartPage extends Component {
         });
     }
 
-    getPointsChartList(partId){
-        if(!partId){
-            const {lang} = this.props;
-            message.error(lang.noSelectedPart);
-            return;
-        }
-        let options = {
-            targetType: 'part',
-            targetId: partId,
-            category: 'ProductStatusReport'
-        };
-        this.getPointsChartListRequest(options);
-    }
-
     getPointIds(components){
         let pointIds = [];
         if(components){
@@ -439,25 +421,6 @@ class ViewPointChartPage extends Component {
             });
         }
         return pointIds;
-    }
-
-    getPointsChartListRequest(options){
-        reportApi.listReports(options).then(({request,body}) => {
-            const {reportId} = this.props.params;
-            if(!reportId){
-                if((body.reports)[0]){
-                    let url = this.getUrl() + `/pointChart/${(body.reports)[0].id}`;
-                    this.context.router.push(url);
-                }
-            }
-            if(this.isMountedFlag){
-                this.setState({
-                    pointChartList: body.reports
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
-        });
     }
 
     getPointsChartDataRequest(reportId){
@@ -522,7 +485,8 @@ export default reduxUtility.connectComponent({
     component: ViewPointChartPage,
     stateProps: [
         'lang',
-        'userSettings'
+        'userSettings',
+        'dimensionsReports'
     ],
     actionProps: [
         'setError',

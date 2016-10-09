@@ -19,7 +19,6 @@ class ViewStationChartPage extends Component {
             reportData: null,
             fixtureSummaries: null,
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -98,6 +97,7 @@ class ViewStationChartPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         const {stationReportId} = this.props.params;
         if(stationReportId){
             this.getFixtureReportData(stationReportId);

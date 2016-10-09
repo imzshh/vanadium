@@ -12,7 +12,7 @@ import TendencyMetricChart from '../components/TendencyMetricsChart';
 import TendencyMetricGrid from '../components/TendencyMetricsGrid';
 import SamplesSettingCard from  '../components/SamplesSettingCard';
 import ExportAction from '../actions/exportActions';
-import * as tendencyApi from '../apis/tendencyMetricsApi';
+import * as metricSetApi from '../apis/metricSetApi';
 class TendencyPage extends Component {
 
     constructor() {
@@ -32,7 +32,6 @@ class TendencyPage extends Component {
             tendencyMetrics: {},
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -102,9 +101,10 @@ class TendencyPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         let options = this.setRequestArgs(this.props);
         if(options){
-            this.requestListTendencyMetrics(options);
+            this.listMetricsRequest(options);
         }
     }
 
@@ -115,7 +115,7 @@ class TendencyPage extends Component {
         if(isUpdate){
             let options = this.setRequestArgs(nextProps);
             if(options){
-                this.requestListTendencyMetrics(options);
+                this.listMetricsRequest(options);
             }
         }
     }
@@ -160,17 +160,17 @@ class TendencyPage extends Component {
 
     handleQuery() {
         let options = this.setRequestArgs(this.props);
-        this.requestListTendencyMetrics(options);
+        this.listMetricsRequest(options);
     }
 
-    requestListTendencyMetrics(options){
+    listMetricsRequest(options){
         if(!options){
             const {lang} = this.props;
             message.error(lang.noPointSelect);
         }
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
-        tendencyApi.listTendencyMetrics(options).then(({request,body}) => {
+        metricSetApi.getMetricSet(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     tendencyMetrics: body.metricSet,

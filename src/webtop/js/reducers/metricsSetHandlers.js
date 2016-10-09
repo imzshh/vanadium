@@ -4,9 +4,12 @@
 import DataTable from '../utilities/DataTable';
 
 const handlers = {
-    listTendencyMetricsSuccess(state, action) {
-        console.log(action)
-        return action.tendencyMetrics;
+    listMetricsSuccess(state, action) {
+        return action.metrics;
+    },
+
+    signoutSuccess() {
+        return new DataTable();
     }
 };
 

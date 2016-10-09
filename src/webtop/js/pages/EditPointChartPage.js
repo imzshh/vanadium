@@ -25,7 +25,6 @@ class EditStationChartPage extends Component {
             editLine: false,
             editCoordinate: null
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -114,7 +113,8 @@ class EditStationChartPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         const {reportId} = this.props.params;
         if(reportId){
             this.getPointsChartDataRequest(reportId);
@@ -457,7 +457,7 @@ class EditStationChartPage extends Component {
                         targetId: partId,
                         category: 'ProductStatusReport'
                     };
-                    this.props.reportsListRequest(options);
+                    this.props.listDimensionsReportsRequest(options);
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -729,13 +729,13 @@ export default reduxUtility.connectComponent({
         'lang',
         'models',
         'groups',
-        'reports',
+        'dimensionsReports',
         'dimensions'
     ],
     actionProps: [
         'setError',
         'getModelDetailRequest',
         'listGroupsRequest',
-        'reportsListRequest'
+        'listDimensionsReportsRequest'
     ]
 });

@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal,Table} from 'antd';
-import {editRegion,addRegion,deleteRegion} from '../apis/regionsManagementApi';
+import {editRegion,addRegion,deleteRegion} from '../apis/regionsApi';
 import SelectPointsForm from '../components/SelectPointsForm';
 
 const createForm = Form.create;
@@ -27,7 +27,6 @@ class RegionManagementModal extends Component {
             monitoringCurrent:null,
             points: null
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -106,6 +105,7 @@ class RegionManagementModal extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         const {regionsCurrent} = this.state;
         this.handlerGetRegionsAndPoints(regionsCurrent,this.props);
     }

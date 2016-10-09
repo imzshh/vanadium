@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Form,Row,Col,Input,Table,message,Modal} from 'antd';
-import {listMonitoringLevels,addMonitoringLevel,editMonitoringLevel,deleteMonitoringLevel} from '../apis/monitoringLevelManagementApi';
+import {listMonitoringLevels,addMonitoringLevel,editMonitoringLevel,deleteMonitoringLevel} from '../apis/monitoringLevelApi';
 
 const confirm = Modal.confirm;
 const FormItem = Form.Item;
@@ -19,7 +19,6 @@ class MonitoringLevelManagementPage extends Component {
             visible: false,
             monitoringLevelValue: ''
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -61,7 +60,8 @@ class MonitoringLevelManagementPage extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         this.handleListMonitoringLevels();
     }
 

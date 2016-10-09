@@ -4,7 +4,7 @@
 import React, {Component} from 'react';
 import {message,Modal,Table} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as userApi from '../apis/userManagementApi';
+import * as userApi from '../apis/usersApi';
 
 
 class SelectUsersModal extends Component {
@@ -16,7 +16,6 @@ class SelectUsersModal extends Component {
             keys: [],
             userList: []
         };
-        this.isMountedFlag = true;
     }
 
     render(){
@@ -57,8 +56,8 @@ class SelectUsersModal extends Component {
             </Modal>
         )
     }
-
-    componentWillMount(){
+    componentDidMount(){
+        this.isMountedFlag = true;
         userApi.listUsers().then(({req,body}) => {
             if(this.isMountedFlag){
                 this.setState({

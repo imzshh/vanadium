@@ -60,7 +60,6 @@ class CIIPage extends Component {
             targetLineValue: 3,
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -147,6 +146,7 @@ class CIIPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         this.handleQueryCii();
     }
 

@@ -1,7 +1,7 @@
 /**
  * Created by jianglei on 2016/3/29.
  */
-import * as regionApi from '../apis/regionFeaturesApi';
+import * as regionApi from '../apis/featuresApi';
 import DataTable from '../utilities/DataTable';
 
 export function listRegionFeaturesRequest(type = 'region', id = 0) {

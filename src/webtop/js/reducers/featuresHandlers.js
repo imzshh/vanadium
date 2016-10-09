@@ -5,6 +5,10 @@ const handlers = {
     listRegionFeaturesSuccess(state, action) {
         return action.regionFeatures;
     },
+
+    signoutSuccess() {
+        return new DataTable();
+    }
 };
 
 export default handlers;

@@ -130,7 +130,7 @@ class TendencyReportPage extends Component {
             options.timeFrom = location.query.timeFrom.toDateString();
             options.timeTo = location.query.timeTo.toDateString();
         }
-        this.props.listTendencyMetricsReqeuest(options);
+        this.props.listMetricsRequest(options);
     }
 
     constructor() {
@@ -157,13 +157,13 @@ export default reduxUtility.connectComponent({
         'groups',
         'regionFeatures',
         'lang',
-        'tendencyMetrics',
+        'metrics',
     ],
     actionProps: [
         'changeAppState',
         'clearError',
         'listGroupsRequest',
         'listRegionFeaturesRequest',
-        'listTendencyMetricsReqeuest',
+        'listMetricsRequest',
     ]
 });

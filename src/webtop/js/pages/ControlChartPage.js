@@ -31,7 +31,6 @@ class ControlChartPage extends Component {
             subGroup: null,
             isLoading : false
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -125,6 +124,7 @@ class ControlChartPage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         let options = this.setRequestAgrs(this.props,this.state);
         if(options){
             this.getControlChartsData(options);

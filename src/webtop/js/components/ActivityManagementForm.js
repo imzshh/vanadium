@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,DatePicker,message,Modal} from 'antd';
-import {addActivity,editActivity} from '../apis/activityManagementApi';
+import {addActivity,editActivity} from '../apis/activityApi';
 import ActivityTargetsFormControl from '../components/ActivityTargetsFormControl';
 import VForm from '../components/VForm';
 

@@ -41,7 +41,6 @@ class QualificationRatePage extends Component {
             },
             qualificationRate : []
         };
-        this.isMountedFlag = true;
     }
 
     render() {
@@ -113,6 +112,7 @@ class QualificationRatePage extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         let options = this._handleQuery(this.props,this.state);
         this.requestQualificationRate(options);
     }

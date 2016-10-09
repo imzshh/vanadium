@@ -6,6 +6,10 @@ const handlers = {
     clearError(state, action) {
         return null;
     },
+
+    signoutSuccess() {
+        return new DataTable();
+    }
 };
 
 export default handlers;
