@@ -10,7 +10,7 @@ class OnlineUsersPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            selectedKey: null
+            selectedUser: null
         };
     }
 
@@ -36,7 +36,8 @@ class OnlineUsersPage extends Component {
                     <Button onClick={this.handleLogoutSelectedUserClick.bind(this)}>{lang.logout}</Button>
                 </div>
                 <div className="v-margin-left-top">
-                    <Table columns={columns} on size='middle' dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}>
+                    <Table columns={columns} size='middle' dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}
+                           rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectOnlineUserClick.bind(this)}>
 
                     </Table>
                 </div>
@@ -48,9 +49,24 @@ class OnlineUsersPage extends Component {
 
     }
 
+    settingRowStyle(value){
+        const {selectedUser} = this.state;
+        let className = '';
+        if(selectedUser && selectedUser.key == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
+    }
+
+    handleSelectOnlineUserClick(data,index){
+        this.setState({
+            selectedUser: data
+        });
+    }
+
     handleLogoutSelectedUserClick(){
-        const {selectedKey} = this.state;
-        if(selectedKey){
+        const {selectedUser} = this.state;
+        if(selectedUser){
 
         }
     }
