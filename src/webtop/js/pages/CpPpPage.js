@@ -29,6 +29,7 @@ import * as CpPpApi from '../apis/cpPpReportApi';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const TreeNode = Tree.TreeNode;
+const CheckboxGroup = Checkbox.Group;
 
 class CpPpPage extends Component {
 
@@ -42,7 +43,7 @@ class CpPpPage extends Component {
             stackedBarDisplayType: '0',
             reportDurationType: 2,
             reportStatType: '0',
-            directionSelected: ['x-y-z'],
+            directionSelected: ['x','y','z'],
             reportChartData : null
         };
     }
@@ -64,6 +65,7 @@ class CpPpPage extends Component {
         const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}&ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}&DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
         const cardSwitchHtml = <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
+        const options = [{ label: 'X', value: 'x' },{ label: 'Y', value: 'y' },{ label: 'Z', value: 'z' }];
         return (
             <div>
                 <div className='v-left-form'>
@@ -87,15 +89,11 @@ class CpPpPage extends Component {
                         </div>
                     </Card>
                     <Card title={lang.directionSelect}>
-                        <Tree showLine multiple checkable defaultExpandedKeys={['x-y-z']}
-                              defaultCheckedKeys={['x-y-z']}
-                              onCheck={this.handleDirectionCheckedChanged.bind(this)}>
-                            <TreeNode title={lang.all} key="x-y-z">
-                                <TreeNode title="X" key="x"></TreeNode>
-                                <TreeNode title="Y" key="y"></TreeNode>
-                                <TreeNode title="Z" key="z"></TreeNode>
-                            </TreeNode>
-                        </Tree>
+                        <div className='v-form-center'>
+                            <CheckboxGroup options={options} value={directionSelected} onChange={this.handleDirectionCheckedChanged.bind(this)}>
+
+                            </CheckboxGroup>
+                        </div>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -107,7 +105,8 @@ class CpPpPage extends Component {
                     <Card title={cardSwitchHtml} extra={cardButtonHtml}>
                         <CpPpReportChart reportChartData={reportChartData} animation={false}
                                          reportStatType={reportStatType}
-                                         stackedBarDisplayType={stackedBarDisplayType} lang={lang}></CpPpReportChart>
+                                         stackedBarDisplayType={stackedBarDisplayType} lang={lang}>
+                        </CpPpReportChart>
                     </Card>
                 </div>
             </div>
@@ -133,11 +132,11 @@ class CpPpPage extends Component {
         this.handleQueryClick();
     }
 
-    componentWillUpdate(nextProps,nextState){
+    componentDidUpdate(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId;
         if(isUpdate){
-            let options = this._handleQuery(nextProps,nextState);
-            this.reqeuestListCpPpReport(options);
+            let options = this._handleQuery();
+            this.requestListCpPpReport(options);
         }
     }
 
@@ -186,15 +185,15 @@ class CpPpPage extends Component {
             statisticPeriodType: statisticPeriodType,
             stackedBarDisplayType: stackedBarDisplayType
         };
-        if(reportDurationType != 16 || reportDurationType != 'any'){
+        if(reportDurationType != 16){
             data.timeFrom = timeTo;
         }
         webtop.setLocalStorageItem('cpPpPage',JSON.stringify(data));
-        let options = this._handleQuery(this.props,this.state);
-        this.reqeuestListCpPpReport(options);
+        let options = this._handleQuery();
+        this.requestListCpPpReport(options);
     }
 
-    reqeuestListCpPpReport(options)
+    requestListCpPpReport(options)
     {
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
@@ -213,15 +212,14 @@ class CpPpPage extends Component {
         });
     }
 
-    _handleQuery(nowProps,nowState) {
-        const {partId,regionId} = nowProps.params;
+    _handleQuery() {
+        const {partId,regionId} = this.props.params;
         if(!partId){
             const {lang} = this.props;
             message.error(lang.noSelectedPart);
             return;
         }
-        const {timeFrom,reportStatType,directionSelected} = this.state;
-        const {statisticPeriodType,reportDurationType,stackedBarDisplayType} = nowState;
+        const {timeFrom,reportStatType,directionSelected,statisticPeriodType,reportDurationType,stackedBarDisplayType} = this.state;
         let timeTo = undefined;
         if(timeFrom){
             if(timeFrom.constructor === Date){
@@ -244,6 +242,9 @@ class CpPpPage extends Component {
             timeFrom : timeFrom,
             timeTo : timeTo
         };
+        if(reportDurationType != 16){
+            options.timeFrom = timeTo;
+        }
         if (regionId) {
             options.regionId = regionId;
         } else {

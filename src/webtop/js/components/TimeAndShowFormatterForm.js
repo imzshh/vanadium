@@ -67,8 +67,9 @@ class ReportTimeTypeForm extends Component {
                 timeFrom: data.timeFrom,
                 timeTo: data.timeTo,
                 showType: data.showType
+            },() => {
+                this.getFormValue(data,this.props);
             });
-            this.getFormValue(data,this.props);
         }
     }
 
