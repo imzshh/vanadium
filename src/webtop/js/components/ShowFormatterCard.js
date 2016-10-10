@@ -21,7 +21,7 @@ class ShowFormatterCard extends Component {
             <Form inline>
                 <FormItem label={<span>{lang.showFormatter}：</span>}>
                     <RadioGroup value={value} onChange={this.handleShowTypeChanged.bind(this)}>
-                        <RadioButton key="number" value="number">{lang.number}</RadioButton>
+                        <RadioButton key="number" value="number">{lang.amount}</RadioButton>
                         <RadioButton key="percentage" value="percentage">{lang.percentage}</RadioButton>
                     </RadioGroup>
                 </FormItem>

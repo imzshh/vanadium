@@ -43,6 +43,7 @@ class CpPpPage extends Component {
             stackedBarDisplayType: '0',
             reportDurationType: 2,
             reportStatType: '0',
+            isLabel: true,
             directionSelected: ['x','y','z'],
             reportChartData : null
         };
@@ -50,7 +51,7 @@ class CpPpPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {reportDurationType,reportStatType,stackedBarDisplayType,timeFrom,timeTo,statisticPeriodType,reportChartData,directionSelected} = this.state;
+        const {reportDurationType,reportStatType,stackedBarDisplayType,timeFrom,timeTo,statisticPeriodType,reportChartData,directionSelected,isLabel} = this.state;
         let showFormatter = 'number';
         if(stackedBarDisplayType == "1"){
             showFormatter = 'percentage';
@@ -63,7 +64,12 @@ class CpPpPage extends Component {
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}&ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}&DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
-        const cardSwitchHtml = <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
+        const cardSwitchHtml = <div>
+            <div style={{display: 'inline-block'}}>
+                <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>
+            </div>
+            <Checkbox style={{display: 'inline-block',marginLeft: '8px'}} checked={isLabel} onChange={this.handleIsShowBarLabelChange.bind(this)}>{lang.showLabel}</Checkbox>
+        </div>;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         const options = [{ label: 'X', value: 'x' },{ label: 'Y', value: 'y' },{ label: 'Z', value: 'z' }];
         return (
@@ -104,7 +110,7 @@ class CpPpPage extends Component {
                 <div className='v-right-chart'>
                     <Card title={cardSwitchHtml} extra={cardButtonHtml}>
                         <CpPpReportChart reportChartData={reportChartData} animation={false}
-                                         reportStatType={reportStatType}
+                                         reportStatType={reportStatType} isLabel={isLabel}
                                          stackedBarDisplayType={stackedBarDisplayType} lang={lang}>
                         </CpPpReportChart>
                     </Card>
@@ -142,6 +148,12 @@ class CpPpPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleIsShowBarLabelChange(e){
+        this.setState({
+            isLabel: e.target.checked
+        });
     }
 
     getShowFormatterValue(e){
@@ -219,20 +231,7 @@ class CpPpPage extends Component {
             message.error(lang.noSelectedPart);
             return;
         }
-        const {timeFrom,reportStatType,directionSelected,statisticPeriodType,reportDurationType,stackedBarDisplayType} = this.state;
-        let timeTo = undefined;
-        if(timeFrom){
-            if(timeFrom.constructor === Date){
-                timeTo = `${timeFrom.getFullYear()}-${timeFrom.getMonth() + 1}-${timeFrom.getDate()}`;
-            }
-            else{
-                let date = timeFrom.split('-');
-                timeTo = (parseInt(date[0]) + 1) + '-' + date[1] + '-' + date[2];
-            }
-            if(reportDurationType == 16){
-                timeTo = this.state.timeTo;
-            }
-        }
+        const {timeFrom,timeTo,reportStatType,directionSelected,statisticPeriodType,reportDurationType,stackedBarDisplayType} = this.state;
         let options = {
             statisticPeriodType: statisticPeriodType,
             reportDurationType: reportDurationType,

@@ -39,12 +39,13 @@ class CpPpReportChart extends Component {
 
     shouldComponentUpdate(nextProps, nextState) {
         return nextProps.reportChartData != this.props.reportChartData
-            || nextProps.stackedBarDisplayType != this.props.stackedBarDisplayType;
+            || nextProps.stackedBarDisplayType != this.props.stackedBarDisplayType
+            || nextProps.isLabel != this.props.isLabel;
     }
 
     componentDidUpdate() {
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {reportChartData, reportStatType, stackedBarDisplayType,animation} =this.props;
+        const {reportChartData, reportStatType, stackedBarDisplayType,animation,isLabel} =this.props;
         let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [],yMinValue = null,yMaxValue = null, barName;
         if (reportStatType == 0) {
             barName = 'CP';
@@ -84,14 +85,18 @@ class CpPpReportChart extends Component {
             } else {
                 lableFormatter = '{c}';
             }
-
+            if(!isLabel){
+                isShowGreenLabel = false;
+                isShowYellowLabel = false;
+                isShowRedLabel = false;
+            }
             xAxis.push(row.name);
             yAxisGreen.push({
                 value: valueGreen, label: {
                     normal: {
                         show: isShowGreenLabel,
                         textStyle: {
-                            color: '#330033'
+                            color: webtop.getBrownColor()
                         },
                         formatter: lableFormatter,
                     }
@@ -102,7 +107,7 @@ class CpPpReportChart extends Component {
                     normal: {
                         show: isShowYellowLabel,
                         textStyle: {
-                            color: '#330033'
+                            color: webtop.getBrownColor()
                         },
                         formatter: lableFormatter,
                     }
@@ -113,7 +118,7 @@ class CpPpReportChart extends Component {
                     normal: {
                         show: isShowRedLabel,
                         textStyle: {
-                            color: '#330033'
+                            color: webtop.getBrownColor()
                         },
                         formatter: lableFormatter,
                     }
@@ -126,7 +131,7 @@ class CpPpReportChart extends Component {
                 trigger: 'axis'
             },
             legend: {
-                data: [barName + '<1', '1<=' + barName + '<1.33', barName + '>=1.33'],
+                data: [barName + '<1', '1≤' + barName + '<1.33', barName + '≥1.33'],
                 orient: 'horizontal',
                 left: 'center'
             },
@@ -151,24 +156,24 @@ class CpPpReportChart extends Component {
             ],
             series: [
                 {
-                    name: barName + '>=1.33',
+                    name: barName + '≥1.33',
                     type: 'bar',
                     stack: 'report',
                     data: yAxisGreen,
                     itemStyle: {
                         normal: {
-                            color: 'green',
+                            color: webtop.getGreenColor(),
                         }
                     }
                 },
                 {
-                    name: '1<=' + barName + '<1.33',
+                    name: '1≤' + barName + '<1.33',
                     type: 'bar',
                     stack: 'report',
                     data: yAxisYellow,
                     itemStyle: {
                         normal: {
-                            color: 'yellow',
+                            color: webtop.getYellowColor(),
                         }
                     }
                 },
@@ -179,7 +184,7 @@ class CpPpReportChart extends Component {
                     data: yAxisRed,
                     itemStyle: {
                         normal: {
-                            color: 'red',
+                            color: webtop.getRedColor(),
                         }
                     }
                 }

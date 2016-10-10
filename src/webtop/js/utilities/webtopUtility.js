@@ -44,6 +44,10 @@ export function getBlackColor() {
     return 'black';
 }
 
+export function getBrownColor() {
+    return '#330033';
+}
+
 export function setLocalStorageItem(key,value){
     localStorage.setItem(key,value);
 }
