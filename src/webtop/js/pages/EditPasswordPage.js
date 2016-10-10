@@ -90,7 +90,6 @@ class EditPasswordForm extends Component {
                     }
                 }).catch(err => {
                     message.error('密码修改失败');
-                    console.log(err);
                 });
             }else{
                 message.error('新密码输入不一致');

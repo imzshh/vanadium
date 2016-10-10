@@ -20,7 +20,6 @@ const Option = Select.Option;
 class UserForm extends Component {
     render() {
         const {lang, data} = this.props;
-        console.log("rendering UserForm");
 
         let items = [
             {

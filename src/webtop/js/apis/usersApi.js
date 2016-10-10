@@ -24,7 +24,6 @@ export function listUsers() {
 }
 
 export function editUser(id,options){
-    console.log(id);
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({

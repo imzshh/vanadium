@@ -22,13 +22,3 @@ export function listSystemSettingRequest() {
         );
     };
 }
-
-export function systemSettingFormSubmitRequest(options) {
-    return dispatch => {
-        systemSetApi.sysSetFormSubmit({systemSettings: options}).then(({response, body}) => {
-            console.log(123);
-        }).catch(err=> {
-            console.log(err);
-        });
-    }
-}

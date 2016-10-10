@@ -107,7 +107,6 @@ class AlarmSettingPage extends Component {
             conditions.forEach(point => {
                 let alarmRule = this.alarmConditionDescription(point);
                 let pointName = this.getPointName(point.targetId);
-                console.log(99,pointName);
                 let obj = {
                     key: point.targetId,
                     point: point,

@@ -121,10 +121,6 @@ class VForm extends Component {
 
     componentWillReceiveProps(nextProps) {
         if (this.props.data != nextProps.data) {
-            if (__DEV__) {
-                console.log("New binded form created.");
-            }
-
             this.setState({
                 bindedForm: Form.create({
                     onFieldsChange: this.__hFormFieldsChange.bind(this)
