@@ -38,10 +38,10 @@ class CpPpPage extends Component {
             isLoading: false,
             timeFrom: new Date(),
             timeTo: undefined,
-            duritionType: '1',
-            displayType: '0',
-            period: 2,
-            reportIndexes: '0',
+            statisticPeriodType: '1',
+            stackedBarDisplayType: '0',
+            reportDurationType: 2,
+            reportStatType: '0',
             directionSelected: ['x-y-z'],
             reportChartData : null
         };
@@ -49,19 +49,19 @@ class CpPpPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {period,reportIndexes,displayType,timeFrom,timeTo,duritionType,reportChartData,directionSelected} = this.state;
+        const {reportDurationType,reportStatType,stackedBarDisplayType,timeFrom,timeTo,statisticPeriodType,reportChartData,directionSelected} = this.state;
         let showFormatter = 'number';
-        if(displayType == "1"){
+        if(stackedBarDisplayType == "1"){
             showFormatter = 'percentage';
         }
         let data = {
             timeFrom: timeFrom,
             timeTo: timeTo,
-            showType: duritionType
+            statisticPeriodType: statisticPeriodType
         };
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
-        const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&DuritionType=${duritionType}&Period=${period}&DisplayType=${displayType}&ReportIndexes=${reportIndexes}&DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
+        const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}&ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}&DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
         const cardSwitchHtml = <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
@@ -69,16 +69,16 @@ class CpPpPage extends Component {
                 <div className='v-left-form'>
                     <Card title={lang.reportTimeTypeSelect}>
                         <div className="v-form-center">
-                            <ReportTimeTypeForm lang={lang} data={period} onChange={this.handlePeriodChanged.bind(this)}/>
+                            <ReportTimeTypeForm lang={lang} data={reportDurationType} onChange={this.handlePeriodChanged.bind(this)}/>
                         </div>
                     </Card>
                     <Card title={lang.time}>
-                        <TimeAndShowFormatterForm type={period} data={data} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
+                        <TimeAndShowFormatterForm type={reportDurationType} data={data} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <Card title={lang.paramSelect}>
                         <div className='v-form-center'>
                             <RadioGroup defaultValue="0" onChange={this.handleReportIndexesChanged.bind(this)}
-                                        value={reportIndexes}>
+                                        value={reportStatType}>
                                 <RadioButton key="cp" value='0'>CP</RadioButton>
                                 <RadioButton key="cpk" value='1'>CPK</RadioButton>
                                 <RadioButton key="pp" value='2'>PP</RadioButton>
@@ -106,8 +106,8 @@ class CpPpPage extends Component {
                 <div className='v-right-chart'>
                     <Card title={cardSwitchHtml} extra={cardButtonHtml}>
                         <CpPpReportChart reportChartData={reportChartData} animation={false}
-                                         reportIndexes={reportIndexes}
-                                         displayType={displayType} lang={lang}></CpPpReportChart>
+                                         reportStatType={reportStatType}
+                                         stackedBarDisplayType={stackedBarDisplayType} lang={lang}></CpPpReportChart>
                     </Card>
                 </div>
             </div>
@@ -119,11 +119,11 @@ class CpPpPage extends Component {
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
-                period: data.period,
+                reportDurationType: data.reportDurationType,
                 timeFrom: data.timeFrom || new Date(),
                 timeTo: data.timeTo,
-                duritionType: data.duritionType,
-                displayType: data.displayType
+                statisticPeriodType: data.statisticPeriodType,
+                stackedBarDisplayType: data.stackedBarDisplayType
             });
         }
     }
@@ -146,18 +146,18 @@ class CpPpPage extends Component {
     }
 
     getShowFormatterValue(e){
-        let displayType = '0';
+        let stackedBarDisplayType = '0';
         if(e.target.value == "percentage"){
-            displayType = '1';
+            stackedBarDisplayType = '1';
         }
         this.setState({
-            displayType: displayType
+            stackedBarDisplayType: stackedBarDisplayType
         });
     }
 
     handlePeriodChanged(value) {
         this.setState({
-            period: value
+            reportDurationType: value
         });
     }
 
@@ -165,12 +165,12 @@ class CpPpPage extends Component {
         this.setState({
             timeFrom: data.timeFrom,
             timeTo: data.timeTo,
-            duritionType: data.showType
+            statisticPeriodType: data.statisticPeriodType
         });
     }
 
     handleReportIndexesChanged(e) {
-        this.setState({reportIndexes: e.target.value});
+        this.setState({reportStatType: e.target.value});
     }
 
     handleDirectionCheckedChanged(checkedKeys) {
@@ -178,13 +178,13 @@ class CpPpPage extends Component {
     }
 
     handleQueryClick() {
-        const {timeFrom,timeTo,duritionType,period,displayType} = this.state;
+        const {timeFrom,timeTo,statisticPeriodType,reportDurationType,stackedBarDisplayType} = this.state;
         let data = {
-            period: period,
+            reportDurationType: reportDurationType,
             timeFrom: timeFrom,
             timeTo: timeTo,
-            duritionType: duritionType,
-            displayType: displayType
+            statisticPeriodType: statisticPeriodType,
+            stackedBarDisplayType: stackedBarDisplayType
         };
         webtop.setLocalStorageItem('cpPpPage',JSON.stringify(data));
         let options = this._handleQuery(this.props,this.state);
@@ -209,11 +209,6 @@ class CpPpPage extends Component {
         });
     }
 
-    handleExportPdf() {
-        let options = this._handleQuery(this.props,this.state);
-        ExportAction('cpPpReport', options);
-    }
-
     _handleQuery(nowProps,nowState) {
         const {partId,regionId} = nowProps.params;
         if(!partId){
@@ -221,8 +216,8 @@ class CpPpPage extends Component {
             message.error(lang.noSelectedPart);
             return;
         }
-        const {timeFrom,reportIndexes,directionSelected} = this.state;
-        const {duritionType,period,displayType} = nowState;
+        const {timeFrom,reportStatType,directionSelected} = this.state;
+        const {statisticPeriodType,reportDurationType,stackedBarDisplayType} = nowState;
         let timeTo = undefined;
         if(timeFrom){
             if(timeFrom.constructor === Date){
@@ -232,24 +227,23 @@ class CpPpPage extends Component {
                 let date = timeFrom.split('-');
                 timeTo = (parseInt(date[0]) + 1) + '-' + date[1] + '-' + date[2];
             }
-            if(period == 16){
+            if(reportDurationType == 16){
                 timeTo = this.state.timeTo;
             }
         }
         let options = {
-            duritionType: duritionType,
-            period: period,
-            displayType: displayType,
-            reportIndexes: reportIndexes,
-            directionSelected: directionSelected,
+            statisticPeriodType: statisticPeriodType,
+            reportDurationType: reportDurationType,
+            stackedBarDisplayType: stackedBarDisplayType,
+            reportStatType: reportStatType,
+            dimensionCategories: directionSelected,
             timeFrom : timeFrom,
             timeTo : timeTo
         };
         if (regionId) {
-            Object.assign(options, {regionId: regionId});
-
-        }else{
-            Object.assign(options, {partId: partId});
+            options.regionId = regionId;
+        } else {
+            options.modelId = partId;
         }
         return options;
     }

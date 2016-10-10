@@ -39,20 +39,20 @@ class CpPpReportChart extends Component {
 
     shouldComponentUpdate(nextProps, nextState) {
         return nextProps.reportChartData != this.props.reportChartData
-            || nextProps.displayType != this.props.displayType;
+            || nextProps.stackedBarDisplayType != this.props.stackedBarDisplayType;
     }
 
     componentDidUpdate() {
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {reportChartData, reportIndexes, displayType,animation} =this.props;
+        const {reportChartData, reportStatType, stackedBarDisplayType,animation} =this.props;
         let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [],yMinValue = null,yMaxValue = null, barName;
-        if (reportIndexes == 0) {
+        if (reportStatType == 0) {
             barName = 'CP';
-        } else if (reportIndexes == 1) {
+        } else if (reportStatType == 1) {
             barName = 'CPK';
-        } else if (reportIndexes == 2) {
+        } else if (reportStatType == 2) {
             barName = 'PP';
-        } else if (reportIndexes == 3) {
+        } else if (reportStatType == 3) {
             barName = 'PPK';
         }
         reportChartData.forEach(row=> {
@@ -69,14 +69,14 @@ class CpPpReportChart extends Component {
                 isShowRedLabel = false;
             }
 
-            if (displayType == '1' && total != 0) {
+            if (stackedBarDisplayType == '1' && total != 0) {
                 valueGreen = (valueGreen * 100 / total).toFixed(2);
                 valueYellow = (valueYellow * 100 / total).toFixed(2);
                 valueRed = (valueRed * 100 / total).toFixed(2);
                 lableFormatter = '{c}%';
                 yMinValue = 0;
                 yMaxValue = 100;
-            } else if (displayType == '1' && total == 0) {
+            } else if (stackedBarDisplayType == '1' && total == 0) {
                 valueGreen = 0;
                 valueYellow = 0;
                 valueRed = 0;
@@ -96,8 +96,7 @@ class CpPpReportChart extends Component {
                         formatter: lableFormatter,
                     }
                 }
-            })
-            ;
+            });
             yAxisYellow.push({
                 value: valueYellow, label: {
                     normal: {
