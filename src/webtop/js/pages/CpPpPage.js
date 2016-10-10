@@ -59,7 +59,6 @@ class CpPpPage extends Component {
             timeTo: timeTo,
             showType: statisticPeriodType
         };
-        console.log(777,data);
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}&ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}&DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
@@ -190,7 +189,6 @@ class CpPpPage extends Component {
         if(reportDurationType != 16 || reportDurationType != 'any'){
             data.timeFrom = timeTo;
         }
-        console.log(666,data);
         webtop.setLocalStorageItem('cpPpPage',JSON.stringify(data));
         let options = this._handleQuery(this.props,this.state);
         this.reqeuestListCpPpReport(options);
