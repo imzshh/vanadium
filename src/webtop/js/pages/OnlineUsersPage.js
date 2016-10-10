@@ -1,0 +1,136 @@
+/**
+ * Created by benyue.liu on 2016/10/8.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as onlineUsersApi from '../apis/onlineUsersApi';
+import {Table,Spin,Button,Modal} from 'antd';
+const confirm = Modal.confirm;
+
+class OnlineUsersPage extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            selectedUser: null,
+            onlineUsers: []
+        };
+    }
+
+    render(){
+        const {lang} = this.props;
+        const {onlineUsers} = this.state;
+        const columns = [{
+            title: lang.userName,
+            dataIndex: 'login',
+            width: 100,
+        },{
+            title: lang.last + lang.accessTime,
+            dataIndex: 'lastAccessAt',
+            width: 200,
+        },{
+            title: lang.loginModel,
+            dataIndex: 'applicationName',
+            width: 200
+        }];
+        const dataSource = [];
+        if(onlineUsers && onlineUsers.length){
+            onlineUsers.forEach(user => {
+                const time = user.lastAccessAt;
+                const obj = {
+                    key: user.tokenId,
+                    lastAccessAt: time.substring(0,10) + ' ' + time.substring(11,19)
+                };
+                const userObj = Object.assign({},user,obj);
+                dataSource.push(userObj);
+            });
+        }
+        const tableStyle = {
+            height: 'calc(100vh - 160px)',
+            minHeight: 300
+        };
+        return (
+            <div>
+                <div className="v-toolbar" style={{marginLeft: '8px'}}>
+                    <Button onClick={this.handleLogoutSelectedUserClick.bind(this)}>{lang.logout}</Button>
+                </div>
+                <div className="v-margin-left-top" style={{width: '500px'}}>
+                    <Table columns={columns} size='middle' bodyStyle={tableStyle} dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}
+                           rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectOnlineUserClick.bind(this)}>
+
+                    </Table>
+                </div>
+            </div>
+        )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+        this.getOnlineUsersList();
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    settingRowStyle(value){
+        const {selectedUser} = this.state;
+        let className = '';
+        if(selectedUser && selectedUser.key == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
+    }
+
+    handleSelectOnlineUserClick(data,index){
+        this.setState({
+            selectedUser: data
+        });
+    }
+
+    handleLogoutSelectedUserClick(){
+        const {lang} = this.props;
+        const {selectedUser} = this.state;
+        if(selectedUser){
+            confirm({
+                title: lang.sureLogoutOnlineUser(selectedUser.login),
+                onOk:() => {
+                    onlineUsersApi.deleteOnlineUser(selectedUser.tokenId).then(({request,body}) => {
+                        if(this.isMountedFlag){
+                            this.setState({
+                                selectedUser: null
+                            });
+                        }
+                    }).then(() => {
+                        this.getOnlineUsersList();
+                    }).catch(err => {
+                        this.props.setError(err);
+                    });
+                },
+                onCancel:() => {},
+            });
+        }
+    }
+
+    getOnlineUsersList(){
+        onlineUsersApi.listOnlineUsers().then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    onlineUsers: body.onlineUsers
+                });
+            }
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: OnlineUsersPage,
+    stateProps: [
+        'lang',
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

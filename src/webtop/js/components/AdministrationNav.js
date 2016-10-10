@@ -22,6 +22,7 @@ class AdministrationNav extends Component {
                         <Menu.Item key="monitoringLevels"><Link to="/admin/monitoringLevels">{lang.menuItemMonitoringLevelManagement}</Link></Menu.Item>
                         <Menu.Item key="shiftSettings"><Link to="/admin/shiftSettings">{lang.shiftManagement}</Link></Menu.Item>
                         <Menu.Item key="statisticalSettings"><Link to="/admin/statisticalSettings">{lang.menuItemStatisticalSettings}</Link></Menu.Item>
+                        <Menu.Item key="onlineUsers"><Link to="/admin/onlineUsers">{lang.onlineUsersManagement}</Link></Menu.Item>
                         <Menu.Item key="systemSettings"><Link to="/admin/systemSettings">{lang.systemSettings}</Link></Menu.Item>
                     </Menu.ItemGroup>
                 </Menu>

@@ -79,17 +79,12 @@ class ParetoChart extends Component {
                         else {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
                         }
-                    } else if (chartType == "CP" || chartType == "CPK" || chartType == "SPEC") {
+                    } else if (chartType == "CP" || chartType == "CPK" || chartType == "SPEC" || chartType == "PP" || chartType == "PPK") {
                         yMinValue = 0;
+                        if(chartType == "CPK" || chartType == "PPK"){
+                            yMinValue = null;
+                        }
                         // CP、CPK的值越大越好
-                        if (value >= baseLineValue) {
-                            yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
-                        }
-                        else {
-                            yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
-                        }
-                    } else if (chartType == "PP" || chartType == "PPK") {
-                        yMinValue = 0;
                         if (value >= baseLineValue) {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
                         }
@@ -143,13 +138,12 @@ class ParetoChart extends Component {
                 {
                     type: 'category',
                     data: xAxis,
-                    boundaryGap: ['5%', '5%'],
+                    show: false
                 }
             ],
             yAxis: [
                 {
                     type: 'value',
-                    boundaryGap: ['5%', '5%'],
                     min:yMinValue,
                 }
             ],
