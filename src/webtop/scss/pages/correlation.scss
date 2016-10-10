@@ -23,16 +23,14 @@
 }
 
 .v-select-dimension-table {
-  @extend .v-absolute-left-bottom;
-  top: 10px;
+  @extend .v-absolute-no-right;
   width: 450px;
   padding-right: 10px;
   overflow: auto;
 }
 
 .v-cross-part-correlation-chart {
-  @extend .v-absolute-right-bottom;
-  top: 10px;
+  @extend .v-absolute-no-left;
   left: 450px;
   overflow: auto;
 

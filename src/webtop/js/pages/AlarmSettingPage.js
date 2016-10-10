@@ -102,7 +102,6 @@ class AlarmSettingPage extends Component {
                 </span>
             }
         }];
-
         let pointsDataSource = [];
         if(conditions){
             conditions.forEach(point => {
@@ -178,20 +177,6 @@ class AlarmSettingPage extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.getAlarmRules();
-    }
-
-    componentWillReceiveProps(nextProps) {
-        const {partId} = nextProps.params;
-        const {models} = nextProps;
-        if(partId){
-            const model = models.getById(partId);
-            if(model){
-                const dimensions = model.get('dimensions');
-                if (!dimensions) {
-                    this.props.getModelDetailRequest({modelId:partId});
-                }
-            }
-        }
     }
 
     componentWillUnmount(){

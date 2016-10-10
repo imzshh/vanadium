@@ -122,12 +122,6 @@ class CorrelationTrendChartPage extends Component {
         return null;
     }
 
-    componentWillUpdate(nextProps,nextState){
-        if(nextState.dimensionIds != this.state.dimensionIds){
-            this.handleQueryCorrelationTrendChartData(nextProps,nextState);
-        }
-    }
-
     handleIsShowNullValueChange(e){
         this.setState({
             isShowEmpty: e.target.checked

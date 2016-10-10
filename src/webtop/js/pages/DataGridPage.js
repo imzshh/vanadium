@@ -6,7 +6,7 @@ import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Button,Row,Col,Spin,Card,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
-import {listQueryMeasuredValuesResult} from '../apis/dataGridApi';
+import {getMetricSet} from '../apis/metricSetApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 
@@ -22,12 +22,12 @@ class DataGridPage extends Component {
                 codes: '',
                 limit: 50
             },
-            samples: [],
-            points: null,
+            cycles: [],
+            dimensions: null,
             dimensionIds: [],
             selectedDimensionIdKeys: [],
             sampleVisible: false,
-            measuredValues: [],
+            metrics: [],
             isLoading : false
         };
     }
@@ -35,50 +35,60 @@ class DataGridPage extends Component {
     render(){
         let {lang,models} = this.props;
         const {partId,regionId} = this.props.params;
-        let {samples,points,measuredValues,sampleFormData,dimensionIds,selectedDimensionIdKeys} = this.state;
+        let {cycles,dimensions,metrics,sampleFormData,dimensionIds,selectedDimensionIdKeys} = this.state;
         let tableStyle = {
-            height: 'calc(100vh - 310px)',
+            height: 'calc(100vh - 320px)',
             minHeight: 300
         };
         let columns = [];
-        if(samples&&samples.length){
+        const headStyle = {
+            textAlign: 'center',
+            height:'31px',
+            width: '100%'
+        };
+        if(cycles&&cycles.length){
             columns = [{
                 title:lang.monitoring,
                 key:'name',
                 dataIndex:'name',
                 width: 100
             }];
-            samples.forEach(item => {
-                let obj = {
-                    title:item.code,
+            cycles.forEach(item => {
+                let date = item.startedAt.substring(0,10) + ' ' + item.startedAt.substring(11,19);
+                const titleHtml = <div style={headStyle}>
+                    <span>{item.code}</span><br/>
+                    <span>{date}</span>
+                </div>;
+                const obj = {
+                    title:titleHtml,
                     key:item.id,
-                    dataIndex:'samples_'+ item.id,
-                    width: 100
+                    dataIndex:'cycles_'+ item.id,
+                    width: 140
                 };
                 columns.push(obj);
             });
         }
         let dataSource = [];
-        if(points){
-            points.forEach(menu => {
+        if(dimensions){
+            dimensions.forEach(menu => {
                 if(!menu.key){
                     menu.key = menu.id;
                 }
-                measuredValues.forEach(item => {
-                    if(menu.key == item.pointId){
-                        menu['samples_' + item.sampleId] = '';
+                metrics.forEach(item => {
+                    if(menu.key == item.dimensionId){
+                        menu['cycles_' + item.cycleId] = '';
                         if(item.deviation){
-                            menu['samples_' + item.sampleId] = item.deviation
+                            menu['cycles_' + item.cycleId] = item.deviation
                         }
                     }
                 });
             });
 
-            dataSource = points;
+            dataSource = dimensions;
             if(dimensionIds && dimensionIds.length){
                 let array = [];
                 dimensionIds.forEach(dimensionId => {
-                    points.forEach(item => {
+                    dimensions.forEach(item => {
                         if(dimensionId == item.key && array.indexOf(item) == -1){
                             array.push(item);
                         }
@@ -96,8 +106,8 @@ class DataGridPage extends Component {
             maxHeight: 'calc(100vh - 400px)',
             overflow:'auto'
         };
-        let dataGridTableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
-        if(!points){
+        let dataGridTableHtmlStyle = 'v-table-td',spinHtmlStyle = 'v-hide-div';
+        if(!dimensions){
             dataGridTableHtmlStyle = 'v-hide-div';
             spinHtmlStyle = 'v-init-loading';
         }
@@ -217,23 +227,24 @@ class DataGridPage extends Component {
         const {partId} = nowProps.params;
         if(partId){
             let options = {
-                measuredAtFrom: sampleFormData.timeFrom,
-                measuredAtTo: sampleFormData.timeTo,
-                partId: partId,
+                timeFrom: sampleFormData.timeFrom,
+                timeTo: sampleFormData.timeTo,
+                modelId: partId,
                 codes: sampleFormData.codes,
-                limit: sampleFormData.limit
+                limit: sampleFormData.limit,
+                includeDimensionStatistic: false
             };
-            listQueryMeasuredValuesResult(options).then(({response,body}) => {
-                let result = body.queryMeasuredValuesResult;
+            getMetricSet(options).then(({response,body}) => {
+                let result = body.metricSet;
                 if(this.isMountedFlag){
                     this.setState({
-                        samples: result.samples,
-                        points: result.points,
-                        measuredValues: result.measuredValues ,
+                        cycles: result.cycles,
+                        dimensions: result.dimensions,
+                        metrics: result.metrics ,
                         isLoading : false
                     });
                 }
-            }).catch(err     => {
+            }).catch(err => {
                 if(this.isMountedFlag) {
                     this.setState({isLoading: false});
                 }

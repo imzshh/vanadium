@@ -81,7 +81,6 @@ class PartsTree extends Component {
     }
 
     handleSelectedTreeNode(key){
-        console.log('parttree',key);
         if(this.props.onSelect){
             this.props.onSelect(key);
         }

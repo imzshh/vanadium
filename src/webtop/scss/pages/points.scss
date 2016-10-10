@@ -16,9 +16,11 @@
 }
 
 .v-points-chart-content {
-  @extend .v-absolute-right-bottom;
+  position: absolute;
   top: 45px;
   left: 521px;
+  right: 8px;
+  bottom: 0;
   padding-top: 10px;
   overflow: auto;
   .ant-card-head {

@@ -103,7 +103,11 @@ class ProductQualityPage extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
-        this.requestModelDetail(nextProps);
+        const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.params.regionId != this.props.params.regionId;
+        if(isUpdate){
+            this.requestModelDetail(nextProps);
+        }
     }
 
     componentWillUpdate(nextProps,nextState){

@@ -340,24 +340,9 @@ class FunctionSizeModal extends Component {
 
     componentWillReceiveProps(nextProps) {
         if (this.props.feature != nextProps.feature) {
-            if (__DEV__) {
-                console.log("New FunctionSizeForm created.");
-            }
-
             this.setState({
                 FunctionSizeForm: Form.create()(FunctionSizeForm)
             });
-        }
-        let partId = nextProps.partId;
-        if(partId){
-            let {models} = nextProps;
-            const model = models.getById(partId);
-            if(model){
-                const dimensions = model.get('dimensions');
-                if (!dimensions) {
-                    this.props.getModelDetailRequest({modelId:partId});
-                }
-            }
         }
     }
 

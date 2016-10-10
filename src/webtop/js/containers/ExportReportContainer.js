@@ -17,7 +17,6 @@ class ExportReportContainer extends Component {
             return <div>{lang.loading}</div>;
         }
 
-        console.log('render report children')
         return (
             <div>
                 <Row>

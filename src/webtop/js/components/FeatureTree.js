@@ -43,9 +43,12 @@ class FeatureTree extends Component {
                             return;
                         }
                         let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
-                        const titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
-                            <p>{featureName}</p>
-                        </Popover>;
+                        let titleHtml = null;
+                        if(dimension.get('description')){
+                            titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
+                                <p>{featureName}</p>
+                            </Popover>;
+                        }
                         featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                         selectedKeys.push(key);
                     });
@@ -75,9 +78,12 @@ class FeatureTree extends Component {
                         return;
                     }
                     let key = 'dimension_' + dimension.get('id') + '_no-region';
-                    const titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
-                        <p>{featureName}</p>
-                    </Popover>;
+                    let titleHtml = null;
+                    if(dimension.get('description')){
+                        titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
+                            <p>{featureName}</p>
+                        </Popover>;
+                    }
                     featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                     selectedKeys.push(key);
                 });
