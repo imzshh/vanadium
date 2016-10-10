@@ -38,7 +38,7 @@ class CpPpPage extends Component {
             isLoading: false,
             timeFrom: new Date(),
             timeTo: undefined,
-            statisticPeriodType: '1',
+            statisticPeriodType: 1,
             stackedBarDisplayType: '0',
             reportDurationType: 2,
             reportStatType: '0',
@@ -57,8 +57,9 @@ class CpPpPage extends Component {
         let data = {
             timeFrom: timeFrom,
             timeTo: timeTo,
-            statisticPeriodType: statisticPeriodType
+            showType: statisticPeriodType
         };
+        console.log(777,data);
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}&ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}&DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
@@ -119,11 +120,11 @@ class CpPpPage extends Component {
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
-                reportDurationType: data.reportDurationType,
+                reportDurationType: data.reportDurationType || 2,
                 timeFrom: data.timeFrom || new Date(),
                 timeTo: data.timeTo,
-                statisticPeriodType: data.statisticPeriodType,
-                stackedBarDisplayType: data.stackedBarDisplayType
+                statisticPeriodType: data.statisticPeriodType || 1,
+                stackedBarDisplayType: data.stackedBarDisplayType || '0'
             });
         }
     }
@@ -165,7 +166,7 @@ class CpPpPage extends Component {
         this.setState({
             timeFrom: data.timeFrom,
             timeTo: data.timeTo,
-            statisticPeriodType: data.statisticPeriodType
+            statisticPeriodType: data.showType
         });
     }
 
@@ -186,10 +187,15 @@ class CpPpPage extends Component {
             statisticPeriodType: statisticPeriodType,
             stackedBarDisplayType: stackedBarDisplayType
         };
+        if(reportDurationType != 16 || reportDurationType != 'any'){
+            data.timeFrom = timeTo;
+        }
+        console.log(666,data);
         webtop.setLocalStorageItem('cpPpPage',JSON.stringify(data));
         let options = this._handleQuery(this.props,this.state);
         this.reqeuestListCpPpReport(options);
     }
+
     reqeuestListCpPpReport(options)
     {
         if (this.state.isLoading) {return false;}

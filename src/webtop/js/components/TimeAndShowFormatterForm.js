@@ -62,13 +62,14 @@ class ReportTimeTypeForm extends Component {
 
     componentWillMount(){
         let data = this.props.data;
-        this.setState({
-            timeFrom: data.timeFrom,
-            timeTo: data.timeTo,
-            showType: data.showType
-        },() => {
+        if(data){
+            this.setState({
+                timeFrom: data.timeFrom,
+                timeTo: data.timeTo,
+                showType: data.showType
+            });
             this.getFormValue(data,this.props);
-        });
+        }
     }
 
     componentWillUpdate(nextProps){
