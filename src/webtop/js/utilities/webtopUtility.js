@@ -44,6 +44,10 @@ export function getBlackColor() {
     return 'black';
 }
 
+export function getPurpleColor() {
+    return 'purple';
+}
+
 export function setLocalStorageItem(key,value){
     localStorage.setItem(key,value);
 }

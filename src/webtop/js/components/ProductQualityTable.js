@@ -48,7 +48,7 @@ class ProductQualityTable extends Component {
             title: lang.spec,
             dataIndex: 'specValue',
             sorter: (a, b) => a.trend - b.trend,
-            width: 80
+            width: 90
         },{
             title: lang.monitoringDescription,
             dataIndex: 'description',
@@ -106,7 +106,9 @@ class ProductQualityTable extends Component {
             let dataSourceItem = {
                 key: dimension.id + '_' + index,
                 name: dimension.name,
-                description: '',
+                description: dimension.description,
+                reject: statistic.amoutOutOfReject,
+                spec: statistic.amoutOutOfSpec,
                 maximal: statistic.maximal ? parseFloat(statistic.maximal).toFixed(2) : statistic.maximal,
                 minimal: statistic.minimal ? parseFloat(statistic.minimal).toFixed(2) : statistic.minimal,
                 range: statistic.range ? parseFloat(statistic.range).toFixed(2) : statistic.range,
@@ -117,16 +119,21 @@ class ProductQualityTable extends Component {
                 pp: statistic.pp ? parseFloat(statistic.pp).toFixed(2) : statistic.pp,
                 ppk: statistic.ppk ? parseFloat(statistic.ppk).toFixed(2) : statistic.ppk
             };
-            let us = null,ls = null,ur = null,lr = null;
+            let us = null,ls = null,ur = null,lr = null,ut = null,lt = null;
             tolerances.forEach(tolerance => {
+                const value = tolerance.value ? tolerance.value : '';
                 if(tolerance.code == 'SpecUpper'){
-                    us = tolerance.value;
+                    us = value;
                 }else if(tolerance.code == 'SpecLower'){
-                    ls = tolerance.value;
+                    ls = value;
                 }else if(tolerance.code == 'RejectUpper'){
-                    ur = tolerance.value;
+                    ur = value;
                 }else if(tolerance.code == 'RejectLower'){
-                    lr = tolerance.value;
+                    lr = value;
+                }else if(tolerance.code == 'TrendUpper'){
+                    ut = value;
+                }else if(tolerance.code == 'TrendLower'){
+                    lt = value;
                 }
             });
             dataSourceItem.specValue = ls + '/' + us;
@@ -158,12 +165,14 @@ class ProductQualityTable extends Component {
                             };
                             if(text == undefined || text == 'undefined'){
                                 spanStyle.margin = '0 0 -6px';
-                            }else if(Math.abs(parseFloat(text)) < us){
+                            }else if(Math.abs(parseFloat(text)) < ut){
                                 spanStyle.backgroundColor = webtop.getGreenColor();
-                            }else if(Math.abs(parseFloat(text)) > us && Math.abs(parseFloat(text)) < ur){
+                            }else if(Math.abs(parseFloat(text)) > ut && Math.abs(parseFloat(text)) < us){
                                 spanStyle.backgroundColor = webtop.getYellowColor();
-                            }else if(Math.abs(parseFloat(text)) > ur){
+                            }else if(Math.abs(parseFloat(text)) > us && Math.abs(parseFloat(text)) < ur){
                                 spanStyle.backgroundColor = webtop.getRedColor();
+                            }else if(Math.abs(parseFloat(text)) > ur){
+                                spanStyle.backgroundColor = webtop.getPurpleColor();
                             }
                             return <span style={spanStyle}>{text}</span>;
                         },
@@ -174,20 +183,9 @@ class ProductQualityTable extends Component {
                 metrics.forEach(metric => {
                     if(cycle.id == metric.cycleId && metric.dimensionId == dimension.id){
                         dataSourceItem[`deviation_${cycle.id}`] = metric.deviation;
-                        if(metric.deviation){
-                            let deviationValue = Math.abs(parseFloat(metric.deviation));
-                            if(deviationValue > us){
-                                spec++;
-                            }
-                            if(deviationValue > ur){
-                                reject++;
-                            }
-                        }
                     }
                 });
             });
-            dataSourceItem.reject = reject;
-            dataSourceItem.spec = spec;
             dataSource.push(dataSourceItem);
         });
         return {columns:columns,dataSource:dataSource};
