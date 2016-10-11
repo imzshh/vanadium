@@ -96,7 +96,7 @@ class CpPpReportChart extends Component {
                     normal: {
                         show: isShowGreenLabel,
                         textStyle: {
-                            color: webtop.getBrownColor()
+                            color: webtop.getBlackColor()
                         },
                         formatter: lableFormatter,
                     }
@@ -107,7 +107,7 @@ class CpPpReportChart extends Component {
                     normal: {
                         show: isShowYellowLabel,
                         textStyle: {
-                            color: webtop.getBrownColor()
+                            color: webtop.getBlackColor()
                         },
                         formatter: lableFormatter,
                     }
@@ -118,7 +118,7 @@ class CpPpReportChart extends Component {
                     normal: {
                         show: isShowRedLabel,
                         textStyle: {
-                            color: webtop.getBrownColor()
+                            color: webtop.getBlackColor()
                         },
                         formatter: lableFormatter,
                     }
