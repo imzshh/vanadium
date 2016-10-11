@@ -67,6 +67,7 @@ export default {
     bar: '柱状图',
     baseLine: '基准线',
     basicInfo:'基本信息',
+    batchPermissionsManagement: '批量权限管理',
     before: '前',
     beginTime:'开始时间',
     beginTimeOfWorkDay: '工作日开始时间',

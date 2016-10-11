@@ -20,6 +20,7 @@ import ActivityManagementPage from './pages/ActivityManagementPage';
 import AdjustmentPage from './pages/AdjustmentPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
 import AlarmSettingPage from './pages/AlarmSettingPage';
+import BatchPartPermissionsPage from './pages/BatchPartPermissionsPage';
 import CalibrationPage from './pages/CalibrationPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
@@ -162,6 +163,7 @@ class Root extends Component {
                         </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
+                        <Route path="batchPartPermissions" component={BatchPartPermissionsPage}/>
                         <Route path="departments" component={DepartmentManagementPage}/>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
                         <Route path="monitoringLevels" component={MonitoringLevelManagementPage}/>

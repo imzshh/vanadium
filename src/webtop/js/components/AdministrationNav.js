@@ -19,6 +19,7 @@ class AdministrationNav extends Component {
                     </Menu.ItemGroup>
                     <Menu.ItemGroup key="systemManagement" title={lang.systemManagement}>
                         <Menu.Item key="importingFeeds"><Link to="/admin/importingFeeds">{lang.importingFeedManagement}</Link></Menu.Item>
+                        <Menu.Item key="batchPartPermissions"><Link to="/admin/batchPartPermissions">{lang.batchPermissionsManagement}</Link></Menu.Item>
                         <Menu.Item key="monitoringLevels"><Link to="/admin/monitoringLevels">{lang.menuItemMonitoringLevelManagement}</Link></Menu.Item>
                         <Menu.Item key="shiftSettings"><Link to="/admin/shiftSettings">{lang.shiftManagement}</Link></Menu.Item>
                         <Menu.Item key="statisticalSettings"><Link to="/admin/statisticalSettings">{lang.menuItemStatisticalSettings}</Link></Menu.Item>
