@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 if (__MOCK_API__) {
     var idSeed = 1024;
 }
-export function getCiiData(options) {
+export function getCiiReport(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -16,13 +16,13 @@ export function getCiiData(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/ciiData`,
+        endPoint: `/dcas/ciiReport`,
         body: options,
     };
     return apiUtility.get(requestOptions);
 }
 
-export function getCiiItemData(options) {
+export function getCiiItemDetail(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -33,7 +33,7 @@ export function getCiiItemData(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/ciiItemDetails`,
+        endPoint: `/dcas/ciiItemDetail`,
         body: options,
     };
     return apiUtility.get(requestOptions);

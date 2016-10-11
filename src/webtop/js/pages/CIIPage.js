@@ -54,7 +54,7 @@ class CIIPage extends Component {
             measuredAtFrom: undefined,
             measuredAtTo: undefined,
             period: 1,
-            ciiData: null,
+            ciiStatistics: null,
             paretoData: null,
             displayLine: null,
             targetLineValue: 3,
@@ -121,7 +121,7 @@ class CIIPage extends Component {
             </div>
             <div className='v-right-chart'>
                 <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
-                    <CiiChart ciiData={this.state.ciiData} lang={lang} animation={false}
+                    <CiiChart ciiStatistics={this.state.ciiStatistics} lang={lang} animation={false}
                               targetLineValue={this.state.targetLineValue}
                               getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
                 </Card>
@@ -163,8 +163,8 @@ class CIIPage extends Component {
 
     getClickedStatisticBeginTime(data) {
         let {partId} = this.props.params;
-        let options = {partId: partId, period: this.state.period, beginTime: data.name};
-        ciiApi.getCiiItemData(options).then(({response, body}) => {
+        let options = {modelId: partId, statisticPeriodType: this.state.period, beginTime: data.name};
+        ciiApi.getCiiItemDetail(options).then(({response, body}) => {
             let len = (body.paretoData).length;
             if(this.isMountedFlag){
                 this.setState({
@@ -225,10 +225,10 @@ class CIIPage extends Component {
         }
         this.setState({isLoading : true});
         let options = this._handleQuery(modelId);
-        ciiApi.getCiiData(options).then(({response, body}) => {
+        ciiApi.getCiiReport(options).then(({response, body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    ciiData: body.ciiStatistics,
+                    ciiStatistics: body.statistics,
                     isLoading : false
                 });
             }
@@ -236,13 +236,13 @@ class CIIPage extends Component {
     }
 
     _handleQuery(modelId) {
-        let options = {period: this.state.period, partId: modelId};
+        let options = {statisticPeriodType: this.state.period, modelId: modelId};
         if (this.state.measuredAtFrom) {
-            options.measuredAtFrom = this.state.measuredAtFrom;
+            options.timeFrom = this.state.measuredAtFrom;
         }
 
         if (this.state.measuredAtTo) {
-            options.measuredAtTo = this.state.measuredAtTo;
+            options.timeTo = this.state.measuredAtTo;
         }
         return options;
     }

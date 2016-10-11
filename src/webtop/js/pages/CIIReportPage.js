@@ -72,7 +72,7 @@ class CIIReportPage extends Component {
         if (location.query.measuredAtTo) {
             options.measuredAtTo = location.query.measuredAtTo;
         }
-        ciiApi.getCiiData(options).then(({response, body}) => {
+        ciiApi.getCiiReport(options).then(({response, body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     ciiData: body.ciiStatistics

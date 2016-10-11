@@ -28,20 +28,23 @@ class CIIChart extends Component {
     }
 
     shouldComponentUpdate(nextProps, nextState) {
-        return (nextProps.ciiData != this.props.ciiData && nextProps.ciiData != undefined) || nextProps.targetLineValue != this.props.targetLineValue;
+        return (nextProps.ciiStatistics != this.props.ciiStatistics && nextProps.ciiStatistics != undefined) || nextProps.targetLineValue != this.props.targetLineValue;
     }
 
     componentDidUpdate() {
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {ciiData, targetLineValue, lang, getClickedStatisticBeginTime,animation} =this.props;
-        if (!ciiData) {
+        const {ciiStatistics, targetLineValue, lang, getClickedStatisticBeginTime,animation} =this.props;
+        if (!ciiStatistics) {
             return;
         }
         let xAxis = [], yAxis = [], targetLineYAxis = [];
-        ciiData.forEach(value=> {
-            let date = value.beginTime.substring(0,10) + ' ' + value.beginTime.substring(11,19);
+        ciiStatistics.forEach(ciiStatistic=> {
+            let date = ciiStatistic.beginTime.substring(0,10) + ' ' + ciiStatistic.beginTime.substring(11,19);
             xAxis.push(date);
-            let ciiValue =  value.ciiValue.toFixed(2);
+            let ciiValue =  0;
+            if (ciiStatistic.value) {
+                ciiValue = ciiStatistic.value.toFixed(2);
+            }
             let colorVal = webtop.getGreenColor();
             if(ciiValue>targetLineValue){
                 colorVal = webtop.getRedColor();
