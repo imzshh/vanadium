@@ -54,6 +54,7 @@ import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import PartIndexPage from './pages/PartIndexPage';
 import PartPage from './pages/PartPage';
+import PartPermissionsPage from './pages/PartPermissionsPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PointChartReportPage from './pages/PointChartReportPage';
@@ -68,6 +69,7 @@ import RelatedPartPage from './pages/RelatedPartPage';
 import SampleManagementPage from './pages/SampleManagementPage';
 import SamplesPage from './pages/SamplesPage';
 import SampleRecordingPage from './pages/SampleRecordingPage';
+import SettingPage from './pages/SettingPage';
 import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
@@ -107,11 +109,9 @@ class Root extends Component {
                             <Route path="details" component={DataDetailsPage}>
                                 <Route path="activityManagement" component={ActivityManagementPage}/>
                                 <Route path="alarmEvents" component={AlarmEventsPage}/>
-                                <Route path="alarmSetting" component={AlarmSettingPage}/>
                                 <Route path="cii" component={CiiPage}/>
                                 <Route path="cpPp" component={CpPpPage}/>
                                 <Route path="dataGrid" component={DataGridPage}/>
-                                <Route path="monitoringManagement" component={MonitoringManagementPage}/>
                                 <Route path="pareto" component={ParetoPage}/>
                                 <Route path="productQuality" component={ProductQualityPage}/>
                                 <Route path="qualificationRate" component={QualificationRatePage}/>
@@ -133,6 +133,11 @@ class Root extends Component {
                             <Route path="samples" component={SamplesPage}>
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
+                            </Route>
+                            <Route path="setting" component={SettingPage}>
+                                <Route path="alarmSetting" component={AlarmSettingPage}/>
+                                <Route path="monitoringManagement" component={MonitoringManagementPage}/>
+                                <Route path="partPermissions" component={PartPermissionsPage}/>
                             </Route>
                             <Route path="pointChart" component={PointChartPage}>
                                 <Route path="new" component={EditPointChartPage}/>

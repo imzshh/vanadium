@@ -30,6 +30,10 @@ function getNavData(url,lang){
         id: 'correlation',
         url:  url + 'correlation',
         name: lang.correlation
+    },{
+        id: 'setting',
+        url:  url + 'setting',
+        name: lang.setting
     }];
 }
 
