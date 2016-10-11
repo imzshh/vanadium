@@ -478,6 +478,7 @@ export default {
     shopSwitch:'切换车间',
     showAllSamplesData: '显示所有样本数据',
     showBefore: '显示前',
+    showLabel: '显示标签',
     showNumber: '显示数值',
     showFormatter: '显示方式',
     showPercentage: '显示百分比',
