@@ -46,10 +46,14 @@ class ProductQualityPage extends Component {
         };
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let pointIds = [];
+        
         dimensionIds.forEach(dimensionId => {
-            let pointId = (dimensionId.split('_'))[1];
-            pointIds.push(pointId);
+            if((dimensionId.split('_'))[0] != "region"){
+                let pointId = (dimensionId.split('_'))[1];
+                pointIds.push(pointId);
+            }
         });
+        console.log(dimensionIds);
         const exportUrl =`/export/ProductQualityExport`;
         let productQualityExportData = JSON.stringify({
             "PointIds" : pointIds,
@@ -161,8 +165,10 @@ class ProductQualityPage extends Component {
         }
         let pointIds = [];
         dimensionIds.forEach(dimensionId => {
-            let pointId = (dimensionId.split('_'))[1];
-            pointIds.push(pointId);
+            if((dimensionId.split('_'))[0] != "region"){
+                let pointId = (dimensionId.split('_'))[1];
+                pointIds.push(pointId);
+            }
         });
         let options = {
             includeDimensionStatistic: true,
