@@ -14,6 +14,8 @@ class ImportingFeedsForm extends Component {
 
     render() {
         let {lang,importFeed} = this.props;
+        const formData = Object.assign({},importFeed);
+        formData.disabled = !formData.disabled;
         let items = [
             {
                 id: 'directory',
@@ -62,7 +64,7 @@ class ImportingFeedsForm extends Component {
             },
             {
                 id: 'disabled',
-                label: lang.enOrdisabled,
+                label: lang.enabled,
                 controlType: Switch,
                 valuePropName: 'checked'
             }
@@ -73,7 +75,7 @@ class ImportingFeedsForm extends Component {
         ];
 
         return (
-            <VForm items={items} actions={actions} data={importFeed} onSubmitData={this.props.onSubmitData}></VForm>
+            <VForm items={items} actions={actions} data={formData} onSubmitData={this.props.onSubmitData}></VForm>
         )
     }
 
@@ -202,16 +204,16 @@ class ImportingFeedsPage extends Component{
     }
 
     handleSaveForm(values){
+        if(values){
+            values.disabled = !values.disabled;
+        }
         let options = {
             importFeed:values
         };
         let importFeedId = this.state.importFeed.id;
         let {lang} = this.props;
         if(importFeedId){
-            options = {
-                importFeedId:importFeedId,
-                importFeed:values
-            };
+            options.importFeedId = importFeedId;
             editImportFeeds(importFeedId,options).then(({response, body}) => {
                 message.success(lang.editSuccessfully);
             }).then(() => {
