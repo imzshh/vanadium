@@ -41,7 +41,7 @@ class QualificationRateReportChart extends Component {
 
     componentDidUpdate() {
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {qualificationRate,showType,animation} =this.props;
+        const {qualificationRate,showType,animation,queryType} =this.props;
         const {isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected} =this.props.data;
         if (!qualificationRate) {
             return;
@@ -56,8 +56,8 @@ class QualificationRateReportChart extends Component {
             message.error(errorMessage);
             return;
         }
-        let xAxis = [], yAxisTrend = [], yAxisSpec = [], yAxisReject = [], yAxisOutofReject = [], yAxisUndetermined = [],
-            yMinValue = null, yMaxValue = null, legend = [];
+        let series = [],xAxis = [], yAxisTrend = [], yAxisSpec = [], yAxisReject = [], yAxisOutofReject = [], yAxisUndetermined = [],
+            yMinValue = 0, yMaxValue = null, legend = [];
         if (qualificationRateReportBySample) {
             qualificationRateReportBySample.forEach(rate=> {
                 let trendValue = 0, specValue = 0, rejectValue = 0, outOfRejectValue = 0, undeterminedValue = 0, total = 0;
@@ -117,7 +117,13 @@ class QualificationRateReportChart extends Component {
                         value: (undeterminedValue * 100 / total).toFixed(2)
                     });
                 }
-                xAxis.push(rate.key);
+                const sample = rate.value.sample;
+                let xAxisLabel = null;
+                if(sample){
+                    const time = sample.importedAt;
+                    xAxisLabel = sample.code + ' / ' + time.substring(0,10) + ' '+ time.substring(11,19);
+                }
+                xAxis.push(xAxisLabel);
             });
         }
         else if (qualificationRateReportByRegion) {
@@ -179,8 +185,12 @@ class QualificationRateReportChart extends Component {
                         value: (undeterminedValue * 100 / total).toFixed(2)
                     });
                 }
-
-                xAxis.push(rate.key);
+                const region = rate.value.region;
+                let name = null;
+                if(region){
+                    name = region.name;
+                }
+                xAxis.push(name);
             });
         } else if (qualificationRateReportByPeriod) {
             qualificationRateReportByPeriod.forEach(rate=> {
@@ -245,8 +255,85 @@ class QualificationRateReportChart extends Component {
                 xAxis.push(rate.formattedBeginTime);
             });
         }
-
-
+        if (isTrendSelected) {
+            const trendObj = {
+                key: 1,
+                name: 'Trend',
+                type: 'bar',
+                stack: 'report',
+                data: yAxisTrend,
+                itemStyle: {
+                    normal: {
+                        color: 'green',
+                    }
+                }
+            };
+            series.push(trendObj);
+            if(isUndeterminedSelected){
+                const undeterminedObj = {
+                    key: 5,
+                    name: 'Undetermined',
+                    type: 'bar',
+                    stack: 'report',
+                    data: yAxisUndetermined,
+                    itemStyle: {
+                        normal: {
+                            color: 'gray',
+                        }
+                    }
+                };
+                series.push(undeterminedObj);
+            }
+        }
+        if(isRejectSelected){
+            const rejectObj = {
+                key: 3,
+                name: 'Reject',
+                type: 'bar',
+                stack: 'report',
+                data: yAxisReject,
+                itemStyle: {
+                    normal: {
+                        color: 'red',
+                    }
+                }
+            };
+            series.push(rejectObj);
+            if(isOutofRejectSelected){
+                const outOfRejectObj = {
+                    key: 4,
+                    name: 'Out of Reject',
+                    type: 'bar',
+                    stack: 'report',
+                    data: yAxisOutofReject,
+                    itemStyle: {
+                        normal: {
+                            color: 'fuchsia',
+                        }
+                    }
+                };
+                series.push(outOfRejectObj);
+            }
+        }
+        if(isSpecSelected){
+            const specObj = {
+                key: 2,
+                name: 'Spec',
+                type: 'bar',
+                stack: 'report',
+                data: yAxisSpec,
+                itemStyle: {
+                    normal: {
+                        color: 'yellow',
+                    }
+                }
+            };
+            series.push(specObj);
+        }
+        let isShowXLabel = true;
+        if(queryType == 'sample'){
+            isShowXLabel = false;
+        }
         const option = {
             animation: animation,
             tooltip: {
@@ -267,7 +354,7 @@ class QualificationRateReportChart extends Component {
                 {
                     type: 'category',
                     data: xAxis,
-                    boundaryGap: ['5%', '5%'],
+                    show: isShowXLabel
                 }
             ],
             yAxis: [
@@ -278,63 +365,7 @@ class QualificationRateReportChart extends Component {
                     max: yMaxValue
                 }
             ],
-            series: [
-                {
-                    name: 'Trend',
-                    type: 'bar',
-                    stack: 'report',
-                    data: yAxisTrend,
-                    itemStyle: {
-                        normal: {
-                            color: 'green',
-                        }
-                    }
-                },
-                {
-                    name: 'Spec',
-                    type: 'bar',
-                    stack: 'report',
-                    data: yAxisSpec,
-                    itemStyle: {
-                        normal: {
-                            color: 'yellow',
-                        }
-                    }
-                },
-                {
-                    name: 'Reject',
-                    type: 'bar',
-                    stack: 'report',
-                    data: yAxisReject,
-                    itemStyle: {
-                        normal: {
-                            color: 'red',
-                        }
-                    }
-                },
-                {
-                    name: 'Out of Reject',
-                    type: 'bar',
-                    stack: 'report',
-                    data: yAxisOutofReject,
-                    itemStyle: {
-                        normal: {
-                            color: 'fuchsia',
-                        }
-                    }
-                },
-                {
-                    name: 'Undetermined',
-                    type: 'bar',
-                    stack: 'report',
-                    data: yAxisUndetermined,
-                    itemStyle: {
-                        normal: {
-                            color: 'gray',
-                        }
-                    }
-                }
-            ]
+            series: series
         };
 
         myChart.setOption(option);
