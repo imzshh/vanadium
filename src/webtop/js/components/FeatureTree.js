@@ -48,6 +48,8 @@ class FeatureTree extends Component {
                             titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
                                 <p>{featureName}</p>
                             </Popover>;
+                        } else {
+                            titleHtml = featureName;
                         }
                         featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                         selectedKeys.push(key);
@@ -83,6 +85,8 @@ class FeatureTree extends Component {
                         titleHtml = <Popover content={dimension.get('description')} placement="rightTop" trigger="hover">
                             <p>{featureName}</p>
                         </Popover>;
+                    } else {
+                        titleHtml = featureName;
                     }
                     featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                     selectedKeys.push(key);
