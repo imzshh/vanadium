@@ -9,12 +9,12 @@ import {Spin} from 'antd';
 
 class ParetoChart extends Component {
     render() {
-        const {paretoData,isSpin,lang} =this.props;
+        const {paretoItems,isSpin,lang} =this.props;
         let containerStyle = {
             height: 'calc(100vh - 265px)',
             minHeight: 300
         };
-        if(!paretoData && isSpin){
+        if(!paretoItems && isSpin){
             return (
                 <div className='v-init-loading' style={containerStyle}>
                     {lang.pleaseWaitLoadingData} <Spin />
@@ -39,22 +39,38 @@ class ParetoChart extends Component {
     }
 
     componentDidUpdate(nextProps) {
-        if (this.props.paretoData != nextProps.paretoData) {
+        if (this.props.paretoItems != nextProps.paretoItems) {
             this.setChartData();
         }
     }
 
+    getBaseLineValue(paretoSetting, paretoStatType) {
+        var baseLineNames = {
+            Average: 'avgLine',
+            Range: 'rangeLine',
+            Sigma: 'sigmaLine',
+            SixSigma: 'sixSigmaLine',
+            CP: 'cpLine',
+            CPK: 'cpkLine',
+            PP: 'ppLine',
+            PPK: 'ppkLine',
+            SPEC: 'specLine',
+        };
+
+        return paretoSetting[baseLineNames[paretoStatType]];
+    }
+
     setChartData(){
-        const {paretoData, paretoSetting, chartType,animation,lang} =this.props;
-        if(!paretoData){
+        const {paretoItems, paretoSetting, chartType,animation,lang} =this.props;
+        if(!paretoItems){
             return;
         }
         const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
-        if (paretoData) {
-            let dataPointList = paretoData.paretoChartData.dataPointList;
-            let baseLineValue = paretoData.paretoChartData.baseLineValue;
-            let totalCount = paretoData.totalCount, index = 0;
+        if (paretoItems) {
+            let dataPointList = paretoItems;
+            let baseLineValue = this.getBaseLineValue(paretoSetting, chartType);
+            let totalCount = dataPointList.length, index = 0;
             let splitIndex = Math.ceil(totalCount * paretoSetting.displayLine / 100);
             dataPointList.forEach(data=> {
                 let value = parseFloat(data.value).toFixed(2);

@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 if (__MOCK_API__) {
     var idSeed = 1024;
 }
-export function getParetoData(options) {
+export function getParetoReport(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -17,7 +17,7 @@ export function getParetoData(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/dcas/pareto`,
+        endPoint: `/dcas/paretoReport`,
         body: options,
     };
     return apiUtility.get(requestOptions);

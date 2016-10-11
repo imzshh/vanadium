@@ -9,7 +9,7 @@ import ParetoChart from '../components/ParetoChart';
 import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import  StatisticTypeSettingCard from  '../components/StatisticTypeSettingCard';
 import ExportAction from '../actions/exportActions';
-import * as ParetoApi from '../apis/paretoApi';
+import * as paretoApi from '../apis/paretoApi';
 import * as userSettingApi from '../apis/userSettingApi';
 
 import {
@@ -56,7 +56,7 @@ class ParetoPage extends Component {
             cpkLine: 3,
             specLine: 0,
             orderByDesc: true,
-            paretoData: null
+            paretoItems: null
         };
     }
 
@@ -134,7 +134,7 @@ class ParetoPage extends Component {
 
                 <div className='v-right-chart'>
                     <Card title={<div></div>} extra={cardButtonHtml}>
-                        <ParetoChart paretoData={this.state.paretoData} chartType={data.chartType} isSpin={true}
+                        <ParetoChart paretoItems={this.state.paretoItems} chartType={data.chartType} isSpin={true}
                                      paretoSetting={paretoSetting} lang={lang} animation={false}
                                      orderByDesc={data.orderByDesc}></ParetoChart>
                     </Card>
@@ -281,10 +281,10 @@ class ParetoPage extends Component {
     getParetoData(options){
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
-        ParetoApi.getParetoData(options).then(({response, body}) => {
+        paretoApi.getParetoReport(options).then(({response, body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    paretoData: body,
+                    paretoItems: body.paretoItems,
                     isLoading : false
                 });
             }
@@ -309,12 +309,12 @@ class ParetoPage extends Component {
         const {sampleFormData} = this.state;
         const {chartType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = nowState;
         const options = {
-            measuredAtFrom: sampleFormData.timeFrom,
-            measuredAtTo: sampleFormData.timeTo,
+            timeFrom: sampleFormData.timeFrom,
+            timeTo: sampleFormData.timeTo,
             codes: sampleFormData.codes,
             limit: sampleFormData.limit,
             orderByDesc: orderByDesc,
-            calcModel: chartType,
+            statType: chartType,
             displayLine: displayLine,
             modelId: partId,
             avgLine: avgLine,

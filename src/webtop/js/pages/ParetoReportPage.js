@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import ParetoChart from '../components/ParetoChart';
-import * as ParetoApi from '../apis/paretoApi';
+import * as paretoApi from '../apis/paretoApi';
 
 import {
     Row,
@@ -46,7 +46,7 @@ class ParetoPage extends Component {
         return <div>
             <Row>
                 <Col span="24">
-                    <ParetoChart paretoData={this.state.paretoData} chartType={this.state.chartType}
+                    <ParetoChart paretoItems={this.state.paretoItems} chartType={this.state.chartType}
                                  paretoSetting={paretoSetting} lang={lang}
                                  orderByDesc={this.state.orderByDesc}></ParetoChart>
                 </Col>
@@ -64,7 +64,7 @@ class ParetoPage extends Component {
             measuredAtTo: null,
             limit: 50,
             codes: '',
-            paretoData: null,
+            paretoItems: null,
         };
     }
 
@@ -97,8 +97,8 @@ class ParetoPage extends Component {
         options.cpLine = location.query.cpLine;
         options.cpkLine = location.query.cpkLine;
         options.displayline = location.query.displayline;
-        let paretoData = ParetoApi.getParetoData(options).then(({response, body}) => {
-            this.setState({paretoData: {paretoChartData: body.paretoChartData, totalCount: body.totalCount}});
+        paretoApi.getParetoReport(options).then(({response, body}) => {
+            this.setState({paretoItems: body.paretoItems});
         });
     }
 }
