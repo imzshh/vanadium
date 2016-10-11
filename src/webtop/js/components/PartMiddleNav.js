@@ -31,8 +31,8 @@ function getNavData(url,lang){
         url:  url + 'correlation',
         name: lang.correlation
     },{
-        id: 'setting',
-        url:  url + 'setting',
+        id: 'partSetting',
+        url:  url + 'partSetting',
         name: lang.setting
     }];
 }

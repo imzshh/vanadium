@@ -22,7 +22,7 @@ function getNavData(url,lang){
     }];
 }
 
-class SettingPage extends Component {
+class PartSettingPage extends Component {
 
     render(){
         const {lang,routes} = this.props;
@@ -73,12 +73,12 @@ class SettingPage extends Component {
     }
 }
 
-SettingPage.contextTypes = {
+PartSettingPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: SettingPage,
+    component: PartSettingPage,
     stateProps: [
         'lang'
     ],

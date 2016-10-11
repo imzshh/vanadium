@@ -70,7 +70,7 @@ import RelatedPartPage from './pages/RelatedPartPage';
 import SampleManagementPage from './pages/SampleManagementPage';
 import SamplesPage from './pages/SamplesPage';
 import SampleRecordingPage from './pages/SampleRecordingPage';
-import SettingPage from './pages/SettingPage';
+import PartSettingPage from './pages/PartSettingPage';
 import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
@@ -135,7 +135,7 @@ class Root extends Component {
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
                             </Route>
-                            <Route path="setting" component={SettingPage}>
+                            <Route path="partSetting" component={PartSettingPage}>
                                 <Route path="alarmSetting" component={AlarmSettingPage}/>
                                 <Route path="monitoringManagement" component={MonitoringManagementPage}/>
                                 <Route path="partPermissions" component={PartPermissionsPage}/>
