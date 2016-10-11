@@ -49,13 +49,14 @@ class SelectUsersModal extends Component {
             }
         };
         return (
-            <Modal onOk={this.handleSelectUsersOk.bind(this)} onCancel={this.handleCancelModal.bind(this)} visible={visible}>
+            <Modal onOk={this.handleSelectUsersOk.bind(this)} onCancel={this.handleCancelModal.bind(this)} visible={visible} title={lang.selectUsers}>
                 <Table rowSelection={rowSelection} pagination={pagination} scroll={{ y: 200 }} size='middle'
                        bodyStyle={{height: 400}} columns={columns} dataSource={dataSource}>
                 </Table>
             </Modal>
         )
     }
+
     componentDidMount(){
         this.isMountedFlag = true;
         userApi.listUsers().then(({req,body}) => {
@@ -67,6 +68,15 @@ class SelectUsersModal extends Component {
         }).catch(err => {
             this.props.setError(err);
         });
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {visible} = nextProps;
+        if(visible != this.props.visible && visible){
+            this.setState({
+                keys: []
+            });
+        }
     }
 
     componentWillUnmount(){

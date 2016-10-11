@@ -88,6 +88,13 @@ class SelectPointsForm extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
+        const {pointsVisible} = nextProps;
+        if(pointsVisible != this.props.pointsVisible && pointsVisible){
+            this.setState({
+                selectedDimensions: [],
+                selectedRows:[],
+            });
+        }
         if(nextProps.partId != this.props.partId){
             this.initDimensionsList(nextProps);
         }

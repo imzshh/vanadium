@@ -82,6 +82,15 @@ class SelectPointsModal extends Component {
         )
     }
 
+    componentWillReceiveProps(nextProps){
+        const {visible} = nextProps;
+        if(visible != this.props.visible && visible){
+            this.setState({
+                selectedRows: []
+            });
+        }
+    }
+
     componentWillUpdate(nextProps,nextState){
         const {partId} = nextState;
         if(partId != this.state.partId && partId){
