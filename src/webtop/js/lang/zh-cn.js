@@ -448,6 +448,7 @@ export default {
     selectProductionTrend: '选择产品公差',
     selectQueryType: '选择查询方式',
     selectRelatedPart: '选择关联零件',
+    selectUsers: '选择用户',
     serverOfSMSCannotStart: '短信服务无法启动',
     set: '设定',
     setPassword: '设置密码',

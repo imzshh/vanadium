@@ -32,18 +32,27 @@ class AlarmSettingPage extends Component {
             disabled: false,
             alarmRules: null,
             minAbnormalTargetsCount: null,
-            followers: []
+            followers: [],
+            searchValue: ''
         };
     }
 
     render(){
         const {lang} = this.props;
         const {partId} = this.props.params;
-        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,pointsModalVisible,usersModalVisible,pointData} = this.state;
+        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,pointsModalVisible,usersModalVisible,pointData,searchValue} = this.state;
         let menuNodes = [];
         if(alarmRules){
             alarmRules.map((item) => {
-                menuNodes.push(<Menu.Item key={item.id}>{item.name}</Menu.Item>);
+                if(searchValue){
+                    let name = (item.name).toUpperCase();
+                    let valueUp = searchValue.toUpperCase();
+                    if(name.indexOf(valueUp) != -1 || current == item.id){
+                        menuNodes.push(<Menu.Item key={item.id}>{item.name}</Menu.Item>);
+                    }
+                }else{
+                    menuNodes.push(<Menu.Item key={item.id}>{item.name}</Menu.Item>);
+                }
             });
         }
         const usersColumns = [{
@@ -116,21 +125,34 @@ class AlarmSettingPage extends Component {
                 pointsDataSource.push(obj);
             });
         }
-
+        let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt';
+        if(alarmRules && alarmRules.length){
+            leftNavStyle = '';
+            leftNavNoData = 'v-hide-div';
+        }
         return (
             <div>
-                <div className='v-left-form v-nav-no-border-right'>
-                    <Menu style={{margin: '10px auto',textAlign: 'center'}} selectedKeys={[current]} onClick={this.handleSelectedMenuNode.bind(this)}>
-                        {menuNodes}
-                    </Menu>
-                </div>
-                <div className='v-right-chart-top-tools'>
-                    <div className='v-toolbar'>
-                        <Button onClick={this.handleAddAlarm.bind(this)}>{lang.add}</Button>
-                        <Button onClick={this.handleDeleteAlarm.bind(this)}>{lang.delete}</Button>
+                <div className='v-alarm-left-nav'>
+                    <div className="v-alarm-btn">
+                        <div className="v-toolbar" style={{margin: '0 45px'}}>
+                            <Button onClick={this.handleAddAlarm.bind(this)}>{lang.add}</Button>
+                            <Button onClick={this.handleDeleteAlarm.bind(this)}>{lang.delete}</Button>
+                        </div>
+                    </div>
+                    <div className="v-alarm-search-input">
+                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
+                               onChange={this.handleSearchChanged.bind(this)}/>
+                    </div>
+                    <div className="v-alarm-list">
+                        <div className={leftNavNoData}>{lang.noData}</div>
+                        <div className={leftNavStyle}>
+                            <Menu selectedKeys={[current]} onClick={this.handleSelectedMenuNode.bind(this)}>
+                                {menuNodes}
+                            </Menu>
+                        </div>
                     </div>
                 </div>
-                <div className='v-right-chart-content'>
+                <div className='v-alarm-right-content'>
                     <ul className='v-show-ul'>
                         <li className='v-alarm-form-item-title'>{lang.alarmName}</li>
                         <li>
@@ -141,21 +163,21 @@ class AlarmSettingPage extends Component {
                             <Card className='v-table-no-border-bottom'>
                                 <Table pagination={false} size="middle" style={{width:500,margin: '-24px'}} columns={usersColumns} scroll={{x:true,y:200}} dataSource={userData}></Table>
                             </Card>
-                        </li>
-                        <li className='v-font-ver-top'>
+                        </li><br/>
+                        <li className='v-font-ver-top' style={{marginLeft: '60px'}}>
                             <Button onClick={this.handleAddUsers.bind(this)}>{lang.addUsers}</Button>
                             <SelectUsersModal onChange={this.getUserList.bind(this)} visible={usersModalVisible} onShowModal={this.handleShowOrHideUserModal.bind(this)}></SelectUsersModal>
                         </li>
                         <br/>
                         <li className='v-font-ver-top v-alarm-form-item-title'>{lang.monitoringPoints}</li>
-                        <li>
+                        <li style={{width:'auto',marginLeft: '60px',marginTop: '-27px'}}>
                             <Card className='v-table-no-border-bottom'>
-                                <Table pagination={false} size="middle" style={{width:500,margin: '-24px'}} columns={pointsColumns} scroll={{x:true,y:200}} dataSource={pointsDataSource}></Table>
+                                <Table pagination={false} size="middle" style={{margin: '-24px'}} columns={pointsColumns} scroll={{x:true,y:200}} dataSource={pointsDataSource}></Table>
                             </Card>
                             <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
                                                  onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>
-                        </li>
-                        <li className='v-font-ver-top'>
+                        </li><br/>
+                        <li className='v-font-ver-top' style={{marginLeft: '60px'}}>
                             <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
                             <SelectPointsForm pointsVisible={pointsModalVisible} lang={lang} onShowModal={this.handleDisplayPointsSelectedModal.bind(this)}
                                               partId={partId} onSelectPoints={this.handleSelectedPointsSure.bind(this)}/>
@@ -181,6 +203,12 @@ class AlarmSettingPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleSearchChanged(e){
+        this.setState({
+            searchValue: e.target.value
+        });
     }
 
     getPointName(id){
@@ -325,12 +353,14 @@ class AlarmSettingPage extends Component {
     }
 
     handleSelectedPointsSure(keys){
-        this.setState({
-            pointIds: keys,
-            pointData: null,
-            pointIndex: null,
-            visible: true
-        });
+        if(keys && keys.length){
+            this.setState({
+                pointIds: keys,
+                pointData: null,
+                pointIndex: null,
+                visible: true
+            });
+        }
     }
 
     handleDisplayPointsSelectedModal(visible){
