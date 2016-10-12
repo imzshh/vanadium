@@ -30,7 +30,7 @@ class AlarmSettingPage extends Component {
             current: '',
             name: '',
             disabled: false,
-            alarmRules: null,
+            alarmRules: [],
             minAbnormalTargetsCount: null,
             followers: []
         };
@@ -39,8 +39,8 @@ class AlarmSettingPage extends Component {
     render(){
         const {lang} = this.props;
         const {partId} = this.props.params;
-        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,pointsModalVisible,usersModalVisible,pointData} = this.state;
         let menuNodes = [];
+        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,pointsModalVisible,usersModalVisible,pointData} = this.state;
         if(alarmRules){
             alarmRules.map((item) => {
                 menuNodes.push(<Menu.Item key={item.id}>{item.name}</Menu.Item>);
@@ -363,7 +363,7 @@ class AlarmSettingPage extends Component {
                     disabled: data.disabled,
                     followers: data.followers || [],
                     conditions: data.conditions || [],
-                    minAbnormalTargetsCount: data.minAbnormalTargetsCount || ''
+                    minAbnormalTargetsCount: data.detail.minAbnormalTargetsCount || ''
                 });
             }
         }).catch(err => {
@@ -557,11 +557,11 @@ class AlarmSettingPage extends Component {
             message.error(lang.noSelectedPart);
             return;
         }
-        const {conditions,followers,minAbnormalTargetsCount,name} = this.state;
+        const {conditions,followers,minAbnormalTargetsCount,name,current} = this.state;
         let options = {
             alarmRule: {
                 targetType: "Model",
-                targetId: partId,
+                targetId: parseInt(partId),
                 category: "cycleDetect",
                 name: name,
                 conditions: conditions,
@@ -572,16 +572,34 @@ class AlarmSettingPage extends Component {
                 disabled: false
             }
         };
-        alarmApi.saveAlarmSetting(options).then(({request,body}) => {
-            message.success(lang.saveSuccess);
-            if(this.isMountedFlag){
-                this.setState({
-                    pointData: null
+        if(current){
+            alarmApi.updateAlarmSetting(options,current).then(({request,body}) => {
+                message.success(lang.saveSuccess);
+                if(this.isMountedFlag){
+                    this.setState({
+                        pointData: null
+                    });
+                }
+                }).then(() => {
+                    this.getAlarmRules();
+                }).catch(err => {
+                    this.props.setError(err);
                 });
-            }
-        }).catch(err => {
-            this.props.setError(err);
-        });
+        }
+        else{
+                alarmApi.saveAlarmSetting(options).then(({request,body}) => {
+                message.success(lang.saveSuccess);
+                if(this.isMountedFlag){
+                    this.setState({
+                        pointData: null
+                    });
+                }
+                }).then(() => {
+                    this.getAlarmRules();
+                }).catch(err => {
+                    this.props.setError(err);
+                });
+        }
     }
 }
 
