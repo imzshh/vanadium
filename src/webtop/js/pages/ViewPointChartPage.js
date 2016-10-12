@@ -127,7 +127,7 @@ class ViewPointChartPage extends Component {
         const {autoTurnPage,turnPageTimeInterval,autoRefresh,refreshTimeInterval} = this.state;
         const {reportId} = this.props.params;
         if(reportId){
-            this.getPointsChartDataRequest(reportId);
+            this.getPointsChartDataRequest();
             if(autoTurnPage){
                 this.turnPageByAuto(autoTurnPage,turnPageTimeInterval);
             }
@@ -142,7 +142,7 @@ class ViewPointChartPage extends Component {
         const {autoTurnPage,turnPageTimeInterval} = this.state;
         if(reportId != nextProps.params.reportId){
             if(reportId){
-                this.getPointsChartDataRequest(reportId);
+                this.getPointsChartDataRequest();
                 if(autoTurnPage){
                     this.turnPageByAuto(autoTurnPage,turnPageTimeInterval);
                 }
@@ -278,6 +278,7 @@ class ViewPointChartPage extends Component {
         webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
         if(!values.isAuto && this.autoTurnPageFlag){
             clearInterval(this.autoTurnPageFlag);
+            this.autoTurnPageFlag = undefined;
         }
         this.turnPageByAuto(values.isAuto,values.second);
     }
@@ -316,6 +317,7 @@ class ViewPointChartPage extends Component {
         webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
         if(!values.isAuto && this.autoRefreshFlag){
             clearInterval(this.autoRefreshFlag);
+            this.autoRefreshFlag = undefined;
         }
         this.refreshPageByAuto(values.isAuto,values.second);
     }
@@ -324,7 +326,7 @@ class ViewPointChartPage extends Component {
         const {reportId} = this.props.params;
         if(isAuto && !this.autoRefreshFlag){
             let autoRefreshTime = parseInt(second, 10) * 1000;
-            this.autoRefreshFlag = setInterval(()=> this.getPointsChartDataRequest(reportId),autoRefreshTime);
+            this.autoRefreshFlag = setInterval(()=> this.getPointsChartDataRequest(),autoRefreshTime);
         }
     }
 
@@ -423,7 +425,8 @@ class ViewPointChartPage extends Component {
         return pointIds;
     }
 
-    getPointsChartDataRequest(reportId){
+    getPointsChartDataRequest(){
+        const {reportId} = this.props.params;
         let pointIds = [];
         reportApi.getReportById(reportId).then(({request,body}) => {
             if(body.report.detail){
