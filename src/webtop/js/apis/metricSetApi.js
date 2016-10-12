@@ -18,5 +18,5 @@ export function getMetricSet(options) {
         endPoint: `/dcas/metricSet`,
         body: options
     };
-    return apiUtility.get(requestOptions);
+    return apiUtility.post(requestOptions);
 }
