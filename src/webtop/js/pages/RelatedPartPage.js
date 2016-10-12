@@ -53,6 +53,13 @@ class RelatedPartPage extends Component {
         }
     }
 
+    componentDidUpdate(nextProps,nextState){
+        const {fixtureId} = nextProps.params;
+        if(fixtureId != this.props.params.fixtureId){
+            this.getRelatedData();
+        }
+    }
+
     componentWillUnmount(){
         this.isMountedFlag = false;
     }

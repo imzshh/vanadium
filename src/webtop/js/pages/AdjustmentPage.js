@@ -110,6 +110,13 @@ class AdjustmentPage extends Component {
         this.getAdjustmentDetailsOfFixture(fixtureId);
     }
 
+    componentWillReceiveProps(nextProps){
+        const {fixtureId} = nextProps.params;
+        if(fixtureId != this.props.params.fixtureId){
+            this.getAdjustmentDetailsOfFixture(fixtureId);
+        }
+    }
+
     componentWillUnmount(){
         this.isMountedFlag = false;
     }
