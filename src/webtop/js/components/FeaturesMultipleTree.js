@@ -12,13 +12,13 @@ class FeaturesMultipleTree extends Component {
         this.state = {
             searchValue: null,
             expandedKeys: [],
-            expandedFlag: false
+            selectedKeys: []
         };
     }
 
     render() {
-        const {model,current,regionId,lang,style} = this.props;
-        const {searchValue,expandedKeys,expandedFlag} = this.state;
+        const {model,regionId,lang,style} = this.props;
+        const {searchValue,expandedKeys,selectedKeys} = this.state;
         let regions = [],dimensions = [],treeNodes = [], keys = [], featureNodes = [];
         if(model){
             regions = model.get('regions');
@@ -88,44 +88,54 @@ class FeaturesMultipleTree extends Component {
                 keys.push("no-region");
             }
         }
-
-        if(expandedFlag && !searchValue){
-            keys = expandedKeys;
+        if(!keys || !keys.length){
+            return null;
         }
-        let checkedKeys = [];
-        if(current && current.length){
-            checkedKeys = current;
-        }
+        let treeHtml = <Tree checkable={true} defaultExpandAll checkedKeys={selectedKeys} autoExpandParent selectedKeys={[]}
+                             onCheck={this.handleFeatureCheck.bind(this)} onExpand={this.handleFeatureTreeExpanded.bind(this)}>
+            {treeNodes}
+        </Tree>;
         return (
             <div>
                 <Input id="largeInput" size="large" placeholder={lang.search}
                        onChange={this.handleSearchChanged.bind(this)}/>
                 <div style={style}>
-                    <Tree checkable={true} expandedKeys={keys} checkedKeys={checkedKeys} autoExpandParent selectedKeys={[]}
-                          onCheck={this.handleFeatureCheck.bind(this)} onExpand={this.handleFeatureTreeExpanded.bind(this)}>
-                        {treeNodes}
-                    </Tree>
+                    {treeHtml}
                 </div>
             </div>
         )
     }
 
+    componentWillMount(){
+        const {current} = this.props;
+        if(current && current.length){
+            this.setState({
+                selectedKeys: current
+            });
+        }
+    }
+
     handleSearchChanged(e) {
         this.setState({
-            searchValue: e.target.value
+            searchValue: e.target.value,
+            selectedKeys: [],
+            expandedKeys: []
         });
     }
 
-    handleFeatureCheck(key){
-        if(this.props.onPointIdChange){
-            this.props.onPointIdChange(key);
+    handleFeatureCheck(keys){
+        this.setState({
+            selectedKeys: keys
+        });
+        const {onPointIdChange} = this.props;
+        if(onPointIdChange){
+            onPointIdChange(keys);
         }
     }
 
     handleFeatureTreeExpanded(keys){
         this.setState({
-            expandedKeys: keys,
-            expandedFlag: true
+            expandedKeys: keys
         });
     }
 }
