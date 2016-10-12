@@ -107,19 +107,34 @@ class ComparisonOfActivityChart extends Component {
                 let dimensionSeries = [],activitySeries = [];
                 cycles.forEach(cycle => {
                     let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
-                    let time1 = new Date(cycle.startedAt);
-                    let time2 = new Date(activity.createdAt);
-                    if(time2 < time1 && !isActivity){
-                        isActivity = true;
-                    }
-                    if(isActivity && !activityAddFlag){
-                        activityAddFlag = true;
-                        let activityDate = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
-                        activitySeries.push(0);
-                        dimensionSeries.push('');
-                        xAxis.push(activity.title + ' / ' + activityDate);
+                    if(activity.nextSampleCode){
+                        if(activity.nextSampleCode == cycle.code){
+                            isActivity = true;
+                            activityAddFlag = true;
+                            let activityDate = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
+                            activitySeries.push(0.001);
+                            activitySeries.push('');
+                            dimensionSeries.push('');
+                            xAxis.push(activity.nextSampleCode + ' / ' + activityDate);
+                        }else{
+                            activitySeries.push('');
+                        }
                     }else{
-                        activitySeries.push('');
+                        let time1 = new Date(cycle.startedAt);
+                        let time2 = new Date(activity.createdAt);
+                        if(time2 < time1 && !isActivity){
+                            isActivity = true;
+                        }
+                        if(isActivity && !activityAddFlag){
+                            activityAddFlag = true;
+                            let activityDate = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
+                            activitySeries.push(0.001);
+                            activitySeries.push('');
+                            dimensionSeries.push('');
+                            xAxis.push(activity.title + ' / ' + activityDate);
+                        }else{
+                            activitySeries.push('');
+                        }
                     }
                     xAxis.push(cycle.code + ' / ' + date);
                     metrics.forEach(metric => {
@@ -162,11 +177,13 @@ class ComparisonOfActivityChart extends Component {
                 });
                 if(!isActivity){
                     let activityDate = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
-                    activitySeries.push(0);
+                    activitySeries.push(0.001);
                     dimensionSeries.push('');
-                    xAxis.push(activity.title + ' / ' + activityDate);
-                }else{
-                    activitySeries.push('');
+                    let title = activity.title;
+                    if(activity.nextSampleCode){
+                        title = activity.nextSampleCode
+                    }
+                    xAxis.push(title + ' / ' + activityDate);
                 }
                 let dimensionObj = {
                     name: 'value',
@@ -195,8 +212,8 @@ class ComparisonOfActivityChart extends Component {
                     series.push(activityObj);
                 }
             });
-
         }
+
         const option = {
             animation: animation,
             tooltip: {
