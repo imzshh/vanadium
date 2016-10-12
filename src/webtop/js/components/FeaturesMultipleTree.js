@@ -11,14 +11,13 @@ class FeaturesMultipleTree extends Component {
         super();
         this.state = {
             searchValue: null,
-            expandedKeys: [],
             selectedKeys: []
         };
     }
 
     render() {
         const {model,regionId,lang,style} = this.props;
-        const {searchValue,expandedKeys,selectedKeys} = this.state;
+        const {searchValue,selectedKeys} = this.state;
         let regions = [],dimensions = [],treeNodes = [], keys = [], featureNodes = [];
         if(model){
             regions = model.get('regions');
@@ -92,7 +91,7 @@ class FeaturesMultipleTree extends Component {
             return null;
         }
         let treeHtml = <Tree checkable={true} defaultExpandAll checkedKeys={selectedKeys} autoExpandParent selectedKeys={[]}
-                             onCheck={this.handleFeatureCheck.bind(this)} onExpand={this.handleFeatureTreeExpanded.bind(this)}>
+                             onCheck={this.handleFeatureCheck.bind(this)}>
             {treeNodes}
         </Tree>;
         return (
@@ -118,8 +117,7 @@ class FeaturesMultipleTree extends Component {
     handleSearchChanged(e) {
         this.setState({
             searchValue: e.target.value,
-            selectedKeys: [],
-            expandedKeys: []
+            selectedKeys: []
         });
     }
 
@@ -131,12 +129,6 @@ class FeaturesMultipleTree extends Component {
         if(onPointIdChange){
             onPointIdChange(keys);
         }
-    }
-
-    handleFeatureTreeExpanded(keys){
-        this.setState({
-            expandedKeys: keys
-        });
     }
 }
 
