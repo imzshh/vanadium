@@ -125,19 +125,17 @@ class ControlChartPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let options = this.setRequestAgrs(this.props,this.state);
+        let options = this.setRequestAgrs();
         if(options){
             this.getControlChartsData(options);
         }
     }
 
-    componentWillUpdate(nextProps, nextState) {
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId ||
-            nextState.controlChartModes != this.state.controlChartModes ||
+    componentDidUpdate(nextProps, nextState) {
+        const isUpdate = nextState.controlChartModes != this.state.controlChartModes ||
             nextProps.params.pointId != this.props.params.pointId;
         if(isUpdate){
-            let options = this.setRequestAgrs(nextProps, nextState);
+            let options = this.setRequestAgrs();
             if(options){
                 this.getControlChartsData(options);
             }
@@ -163,7 +161,7 @@ class ControlChartPage extends Component {
     }
 
     queryFeaturesList(){
-        let options = this.setRequestAgrs(this.props,this.state);
+        let options = this.setRequestAgrs();
         if(options){
             this.getControlChartsData(options);
         }else{
@@ -172,9 +170,9 @@ class ControlChartPage extends Component {
         }
     }
 
-    setRequestAgrs(nowProps,nowState){
-        let {sampleSettings,controlChartModes,subGroupCapacity} = nowState;
-        const {pointId} = nowProps.params;
+    setRequestAgrs(){
+        let {sampleSettings,controlChartModes,subGroupCapacity} = this.state;
+        const {pointId} = this.props.params;
         if(pointId){
             let options = {
                 limit: sampleSettings.limit,
