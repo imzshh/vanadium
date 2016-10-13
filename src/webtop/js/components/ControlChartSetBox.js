@@ -28,9 +28,9 @@ class ControlChartSetBox extends Component {
             wrapperCol: { span: 14,offset:1}
         };
         let disabled = false;
-        if(controlChartModes == "Individual-MovingRange"){
-            disabled = true;
-        }
+        // if(controlChartModes == "Individual-MovingRange"){
+        //     disabled = true;
+        // }
         return (
             <Form form={this.props.form} horizontal>
                 <FormItem {...formItemLayout} label={lang.controlChartModel}>

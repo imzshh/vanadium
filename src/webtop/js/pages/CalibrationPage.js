@@ -86,6 +86,13 @@ class CalibrationPage extends Component {
         this.getCalibrationDetailsOfFixture(fixtureId);
     }
 
+    componentWillReceiveProps(nextProps){
+        const {fixtureId} = nextProps.params;
+        if(fixtureId != this.props.params.fixtureId){
+            this.getCalibrationDetailsOfFixture(fixtureId);
+        }
+    }
+
     componentWillUnmount(){
         this.isMountedFlag = false;
     }

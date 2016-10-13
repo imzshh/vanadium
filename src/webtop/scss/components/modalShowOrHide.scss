@@ -8,121 +8,56 @@
   }
 }
 
-body > div:nth-child(4) > div > div.ant-modal-mask {
-  z-index: 1010;
+@mixin modalInputZIndex($n:4){
+  div.ant-modal-mask {
+    z-index: 1010 + ($n - 4)*20;
+  }
+  div.ant-modal-wrap {
+    @include inputZIndex;
+    z-index: 1020 + ($n - 4)*20;
+  }
+  div.ant-calendar-picker-container{
+    z-index: 1025 + ($n - 4)*20;
+  }
+  div.ant-select-dropdown{
+    z-index: 1025 + ($n - 4)*20;
+  }
 }
 
-body > div:nth-child(4) > div > div.ant-modal-wrap {
-  @include inputZIndex;
-  z-index: 1020;
+body > div:nth-child(4) > div {
+  @include modalInputZIndex(4);
 }
 
-body > div:nth-child(4) > div > div.ant-calendar-picker-container{
-  z-index: 1025;
+body > div:nth-child(5) > div {
+  @include modalInputZIndex(5);
 }
 
-body > div:nth-child(5) > div > div.ant-modal-mask {
-  z-index: 1030;
+body > div:nth-child(6) > div {
+  @include modalInputZIndex(6);
 }
 
-body > div:nth-child(5) > div > div.ant-modal-wrap {
-  @include inputZIndex;
-  z-index: 1040;
+body > div:nth-child(7) > div {
+  @include modalInputZIndex(7);
 }
 
-body > div:nth-child(5) > div > div.ant-calendar-picker-container{
-  z-index: 1045;
+body > div:nth-child(8) > div {
+  @include modalInputZIndex(8);
 }
 
-body > div:nth-child(6) > div > div.ant-modal-mask {
-  z-index: 1050;
+body > div:nth-child(9) > div {
+  @include modalInputZIndex(9);
 }
 
-body > div:nth-child(6) > div > div.ant-modal-wrap {
-  @include inputZIndex;
-  z-index: 1060;
+body > div:nth-child(10) > div {
+  @include modalInputZIndex(10);
 }
 
-body > div:nth-child(6) > div > div.ant-calendar-picker-container{
-  z-index: 1065;
+body > div:nth-child(11) > div {
+  @include modalInputZIndex(11);
 }
 
-body > div:nth-child(7) > div > div.ant-modal-mask {
-  z-index: 1070;
-}
-
-body > div:nth-child(7) > div > div.ant-modal-wrap {
-  @include inputZIndex;
-  z-index: 1080;
-}
-
-body > div:nth-child(7) > div > div.ant-calendar-picker-container{
-  z-index: 1085;
-}
-
-body > div:nth-child(8) > div > div.ant-modal-mask {
-  z-index: 1090;
-}
-
-body > div:nth-child(8) > div > div.ant-modal-wrap {
-  @include inputZIndex;
-  z-index: 1100;
-}
-
-body > div:nth-child(8) > div > div.ant-calendar-picker-container{
-  z-index: 1105;
-}
-
-body > div:nth-child(9) > div > div.ant-modal-mask {
-  z-index: 1110;
-}
-
-body > div:nth-child(9) > div > div.ant-modal-wrap {
-  @include inputZIndex;
-  z-index: 1120;
-}
-
-body > div:nth-child(9) > div > div.ant-calendar-picker-container{
-  z-index: 1125;
-}
-
-body > div:nth-child(10) > div > div.ant-modal-mask {
-  z-index: 1130;
-}
-
-body > div:nth-child(10) > div > div.ant-modal-wrap {
-  @include inputZIndex;
-  z-index: 1140;
-}
-
-body > div:nth-child(10) > div > div.ant-calendar-picker-container{
-  z-index: 1145;
-}
-
-body > div:nth-child(11) > div > div.ant-modal-mask {
-  z-index: 1150;
-}
-
-body > div:nth-child(11) > div > div.ant-modal-wrap {
-  @include inputZIndex;
-  z-index: 1160;
-}
-
-body > div:nth-child(11) > div > div.ant-calendar-picker-container{
-  z-index: 1165;
-}
-
-body > div:nth-child(12) > div > div.ant-modal-mask {
-  z-index: 1170;
-}
-
-body > div:nth-child(12) > div > div.ant-modal-wrap {
-  @include inputZIndex;
-  z-index: 1180;
-}
-
-body > div:nth-child(12) > div > div.ant-calendar-picker-container{
-  z-index: 1185;
+body > div:nth-child(12) > div {
+  @include modalInputZIndex(12);
 }
 
 

@@ -10,15 +10,13 @@ class FeatureTree extends Component {
         super();
         this.state = {
             searchValue: null,
-            expandedKeys: [],
-            selectedKey: '',
-            expandedFlag: false
+            selectedKey: ''
         };
     }
 
     render() {
         const {model,regionId,lang} = this.props;
-        const {searchValue,expandedKeys,expandedFlag,selectedKey} = this.state;
+        const {searchValue,selectedKey} = this.state;
         let regions = [],dimensions = [],treeNodes = [], selectedKeys = [],keys = [], featureNodes = [];
 
         if(model){
@@ -97,11 +95,11 @@ class FeatureTree extends Component {
             }
         }
 
-        if(expandedFlag && !searchValue){
-            keys = expandedKeys;
+        if(!keys || !keys.length){
+            return null;
         }
 
-        let key = '',isContinue = true;
+        let key = selectedKey,isContinue = true;
         selectedKeys.forEach(item => {
             if(selectedKey && item.indexOf(selectedKey) != -1 && isContinue){
                 key = item;
@@ -116,8 +114,7 @@ class FeatureTree extends Component {
                             onChange={this.handleSearchChanged.bind(this)}/>
                 </div>
                 <div className='v-featurn-list'>
-                    <Tree expandedKeys={keys} autoExpandParent selectedKeys={[key]} onSelect={this.handleFeatureSelect.bind(this)}
-                          onExpand={this.handleFeatureTreeExpanded.bind(this)}>
+                    <Tree defaultExpandAll autoExpandParent selectedKeys={[key]} onSelect={this.handleFeatureSelect.bind(this)}>
                         {treeNodes}
                     </Tree>
                 </div>
@@ -145,10 +142,15 @@ class FeatureTree extends Component {
         if(isUpdate){
             this.getDimensionIdPushUrl(nextProps);
         }
+        if(pointId != this.props.pointId && pointId){
+            this.setState({
+                selectedKey: 'dimension_'+pointId
+            });
+        }
     }
 
     getDimensionIdPushUrl(nowProps){
-        const {model,regionId,isUrlChange,pointId} = nowProps;
+        const {model,regionId,isUrlChange,pointId,onCurrentNodeChanged} = nowProps;
         let regions = [],dimensions = [];
         if(model){
             regions = model.get('regions');
@@ -156,13 +158,13 @@ class FeatureTree extends Component {
         }
         if(isUrlChange){
             const pointIdKeys = this.getFirstPointId(regions,dimensions,regionId);
-            if(pointIdKeys && pointIdKeys.length){
-                this.props.onCurrentNodeChanged(pointIdKeys);
+            if(onCurrentNodeChanged && pointIdKeys && pointIdKeys.length){
+                onCurrentNodeChanged(pointIdKeys);
             }
         }else{
-            if(pointId){
+            if(pointId && onCurrentNodeChanged){
                 let key = 'dimension_' + pointId;
-                this.props.onCurrentNodeChanged([key]);
+                onCurrentNodeChanged([key]);
             }
         }
     }
@@ -172,17 +174,10 @@ class FeatureTree extends Component {
     }
 
     handleFeatureSelect(key) {
-        this.setState({
-            selectedKey: key[0]
-        });
-        this.props.onCurrentNodeChanged(key);
-    }
-
-    handleFeatureTreeExpanded(keys){
-        this.setState({
-            expandedKeys: keys,
-            expandedFlag: true
-        });
+        const {onCurrentNodeChanged} = this.props;
+        if(onCurrentNodeChanged){
+            onCurrentNodeChanged(key);
+        }
     }
 
     getFirstPointId(regions,dimensions,regionId){
