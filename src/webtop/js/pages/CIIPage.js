@@ -85,8 +85,12 @@ class CIIPage extends Component {
                          onChange={this.onTargetLineValueChanged.bind(this)} step={0.01}/>
         </div>;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
-         const exportUrl =`/export/CiiExport?PartId=${partId}&Period=${this.state.period}&TargetLine=${this.state.targetLineValue}&MeasuredAtFrom=${this.state.measuredAtFrom}&MeasuredAtTo=${this.state.measuredAtTo}`;
+        const exportUrl =`/export/CiiExport?PartId=${partId}&Period=${this.state.period}&TargetLine=${this.state.targetLineValue}&MeasuredAtFrom=${this.state.measuredAtFrom}&MeasuredAtTo=${this.state.measuredAtTo}`;
         const ciiCardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
+        const chartStyle = {
+            height: 'calc((100vh - 310px)/2)',
+            minHeight: 200
+        };
         return <div>
             <div className='v-left-form'>
                 <Card title={lang.reportType}>
@@ -121,12 +125,12 @@ class CIIPage extends Component {
             </div>
             <div className='v-right-chart'>
                 <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
-                    <CiiChart ciiStatistics={this.state.ciiStatistics} lang={lang} animation={false}
+                    <CiiChart ciiStatistics={this.state.ciiStatistics} lang={lang} animation={false} style={chartStyle}
                               targetLineValue={this.state.targetLineValue}
                               getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
                 </Card>
-                <Card title={lang.paretoChart}>
-                    <ParetoChart paretoData={this.state.paretoData} chartType="SixSigma" paretoSetting={paretoSetting}
+                <Card title={lang.paretoChart} style={{marginTop: '8px'}}>
+                    <ParetoChart paretoData={this.state.paretoData} style={chartStyle} chartType="SixSigma" paretoSetting={paretoSetting}
                                  orderByDesc="true" lang={lang}></ParetoChart>
                 </Card>
             </div>

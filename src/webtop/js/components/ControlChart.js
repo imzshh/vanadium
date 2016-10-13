@@ -31,7 +31,7 @@ class ControlChart extends Component {
         }
         const heightDiv = {
             height: 'calc((100vh - 310px)/2)',
-            minHeight: 300
+            minHeight: 200
         };
         const exportUrl =`/export/ControlChartExport?PartId=${this.props.partId}&PointId=${this.props.pointId}&subGroupCapacity=${this.props.subGroupCapacity}
         &ControlMode=${this.props.controlChartModes}&Codes=${this.props.sampleSettings.codes}
