@@ -10,7 +10,8 @@ class SelectSamplesTableModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            selectedRowKeys: []
+            selectedRowKeys: [],
+            selectedRows: null
         };
     }
 
@@ -43,6 +44,16 @@ class SelectSamplesTableModal extends Component {
                        pagination={false}/>
             </Modal>
         )
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {visible} = nextProps;
+        if(visible != this.props.visible && visible){
+            this.setState({
+                selectedRowKeys: [],
+                selectedRows: null
+            });
+        }
     }
 
     handleSelectedRows(keys,rows){
