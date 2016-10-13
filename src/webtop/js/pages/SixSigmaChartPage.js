@@ -88,7 +88,10 @@ class SixSigmaChartPage extends Component {
                 subTimeFrom: data.subTimeFrom,
                 subTimeTo: data.subTimeTo,
                 showType: data.showType,
-                showFormatter: data.showFormatter
+                sixSigmaSpec: data.sixSigmaSpec || 3,
+                sixSigmaReject: data.sixSigmaReject || 4,
+                showFormatter: data.showFormatter,
+
             });
         }
     }
@@ -142,7 +145,7 @@ class SixSigmaChartPage extends Component {
     }
 
     handleQuery(){
-        let {timeFrom,timeTo,subTimeFrom,subTimeTo,showType,statisticPeriodType,showFormatter} = this.state;
+        let {timeFrom,timeTo,subTimeFrom,subTimeTo,showType,statisticPeriodType,showFormatter,sixSigmaSpec,sixSigmaReject} = this.state;
         let data = {
             statisticPeriodType: statisticPeriodType,
             timeFrom: timeFrom,
@@ -150,7 +153,9 @@ class SixSigmaChartPage extends Component {
             showType: showType,
             showFormatter: showFormatter,
             subTimeFrom: subTimeFrom,
-            subTimeTo: subTimeTo
+            subTimeTo: subTimeTo,
+            sixSigmaSpec: sixSigmaSpec,
+            sixSigmaReject: sixSigmaReject
         };
         webtop.setLocalStorageItem('sixSigmaChartPage',JSON.stringify(data));
         this.getSixSigmasData(this.state);
