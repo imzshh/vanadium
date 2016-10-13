@@ -166,8 +166,10 @@ class ProductQualityPage extends Component {
         let pointIds = [];
         dimensionIds.forEach(dimensionId => {
             if((dimensionId.split('_'))[0] != "region"){
-                let pointId = (dimensionId.split('_'))[1];
-                pointIds.push(pointId);
+                let pointId = parseInt((dimensionId.split('_'))[1]);
+                if(pointId){
+                    pointIds.push(pointId);
+                }
             }
         });
         let options = {
