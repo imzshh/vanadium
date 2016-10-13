@@ -57,8 +57,8 @@ class BatchPartPermissionsPage extends Component {
             dataSource.push(item);
         });
         const tableStyle = {
-            height: 'calc(100vh - 143px)',
-            minHeight: 300
+            height: 'calc(100vh - 169px)',
+            minHeight: 200
         };
         const rowSelection = {
             selectedRowKeys: selectedUsersKeys,
@@ -66,8 +66,10 @@ class BatchPartPermissionsPage extends Component {
         };
         return (
             <div>
-                <div className="v-toolbar v-permission-btn" style={{marginLeft: '8px'}}>
-                    <Button onClick={this.handleSavePartPermissionsSet.bind(this)}>{lang.save}</Button>
+                <div className="v-permission-btn">
+                    <div className="v-toolbar" style={{marginLeft: '8px'}}>
+                        <Button onClick={this.handleSavePartPermissionsSet.bind(this)}>{lang.save}</Button>
+                    </div>
                 </div>
                 <div className="v-batch-list-content">
                     <div className='v-batch-part-tree'>
@@ -80,7 +82,7 @@ class BatchPartPermissionsPage extends Component {
                         </Tree>
                     </div>
                     <div className="v-batch-user-table">
-                        <Table rowSelection={rowSelection} bodyStyle={tableStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:200,y:200}} pagination={false}>
+                        <Table rowSelection={rowSelection} bodyStyle={tableStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:false,y:200}} pagination={false}>
 
                         </Table>
                     </div>

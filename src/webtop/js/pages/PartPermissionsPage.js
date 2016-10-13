@@ -52,9 +52,11 @@ class PartPermissionsPage extends Component {
                         </Menu>
                     </div>
                 </div>
-                <div className='v-permission-list' style={{marginLeft: '10px'}}>
-                    <div className="v-toolbar v-permission-btn">
-                        <Button onClick={this.handleSaveUserPartPermissionsSet.bind(this)}>{lang.save}</Button>
+                <div className='v-permission-list'>
+                    <div className="v-permission-btn">
+                        <div className="v-toolbar" style={{marginLeft: '10px'}}>
+                            <Button onClick={this.handleSaveUserPartPermissionsSet.bind(this)}>{lang.save}</Button>
+                        </div>
                     </div>
                     <div className="v-permission-tree">
                         <PartPermissionsTree data={partPermissionsTree} selectedKeys={selectedKeys} onChange={this.handlePermissionsChange.bind(this)}>
