@@ -138,9 +138,10 @@ class CIIPage extends Component {
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
-                period: data.period,
-                measuredAtFrom: data.measuredAtFrom,
-                measuredAtTo: data.measuredAtTo
+                period: data.period || 1,
+                measuredAtFrom: data.measuredAtFrom || undefined,
+                measuredAtTo: data.measuredAtTo || undefined,
+                targetLineValue: data.targetLineValue || 3
             });
         }
     }
@@ -205,11 +206,12 @@ class CIIPage extends Component {
         });
     }
     handleQueryCii() {
-        const {period,measuredAtFrom,measuredAtTo} = this.state;
+        const {period,measuredAtFrom,measuredAtTo,targetLineValue} = this.state;
         let data = {
             period: period,
             measuredAtFrom: measuredAtFrom,
-            measuredAtTo: measuredAtTo
+            measuredAtTo: measuredAtTo,
+            targetLineValue: targetLineValue
         };
         webtop.setLocalStorageItem('ciiPage',JSON.stringify(data));
         let {partId} = this.props.params;
