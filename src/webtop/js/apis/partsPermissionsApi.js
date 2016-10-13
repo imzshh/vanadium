@@ -19,7 +19,7 @@ export function listPartPermissions(modelId) {
         });
     }
     var requestOptions = {
-        endPoint: `/partPermissions/${modelId}`
+        endPoint: `/dcas/models/${modelId}/permissions`
     };
     return apiUtility.get(requestOptions);
 }
@@ -35,7 +35,7 @@ export function editPartPermissions(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/partPermissions`,
+        endPoint: `/dcas/models/${options.modelId}/permissions`,
         body: options
     };
     return apiUtility.post(requestOptions);
@@ -50,7 +50,7 @@ export function addPartPermissions(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/batch/partPermissions`,
+        endPoint: `/dcas/modelPermissions`,
         body: options
     };
     return apiUtility.post(requestOptions);

@@ -6,7 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as permissionsApi from '../apis/partsPermissionsApi';
 import {partPermissionsTree} from '../tree/partPermissionsTree';
 import PartPermissionsTree from '../components/PartPermissionsTree';
-import {Menu,Button,Tree,message} from 'antd';
+import {Menu,Button,Table,Tree,message} from 'antd';
 const TreeNode = Tree.TreeNode;
 
 class BatchPartPermissionsPage extends Component {
@@ -14,17 +14,19 @@ class BatchPartPermissionsPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            users: null,
             selectedPermissionsKeys: [],
             selectedPartsKeys: [],
-            permissions: []
+            selectedUsersKeys: []
         }
     }
 
     render(){
-        const {lang,groups} = this.props;
-        const {selectedPermissionsKeys,selectedPartsKeys,users} = this.state;
+        const {lang,groups,users} = this.props;
+        const {selectedPermissionsKeys,selectedPartsKeys,selectedUsersKeys} = this.state;
         if (!groups || !groups.count()) {
+            return null;
+        }
+        if (!users || !users.count()) {
             return null;
         }
         const loopGroupsTree = groups => {
@@ -42,23 +44,54 @@ class BatchPartPermissionsPage extends Component {
             });
             return groupsTree;
         };
-        if(users && users.length){
-            users.forEach(user => {
-
-            });
-        }
+        const columns = [{
+            title: lang.userName,
+            dataIndex: 'login'
+        }];
+        const dataSource = [];
+        users.map(user => {
+            const item = {
+                key: user.get('id'),
+                login: user.get('login')
+            };
+            dataSource.push(item);
+        });
+        const tableStyle = {
+            height: 'calc(100vh - 143px)',
+            minHeight: 300
+        };
+        const rowSelection = {
+            selectedRowKeys: selectedUsersKeys,
+            onChange: this.handleSelectUsersChange.bind(this)
+        };
         return (
             <div>
-                <div className='v-left-form'>
-                    <Tree checkable multiple defaultExpandAll
-                          onCheck={this.handlePartsTreeCheck.bind(this)} checkedKeys={selectedPartsKeys}>
-                        {loopGroupsTree(groups)}
-                    </Tree>
+                <div className="v-toolbar v-permission-btn" style={{marginLeft: '8px'}}>
+                    <Button onClick={this.handleSavePartPermissionsSet.bind(this)}>{lang.save}</Button>
                 </div>
-                <div className='v-right-chart'>
-                    <PartPermissionsTree data={partPermissionsTree} selectedKeys={selectedPermissionsKeys} onChange={this.handlePermissionsChange.bind(this)}>
+                <div className="v-batch-list-content">
+                    <div className='v-batch-part-tree'>
+                        <div>
+                            {lang.part}
+                        </div>
+                        <Tree checkable multiple defaultExpandAll
+                              onCheck={this.handlePartsTreeCheck.bind(this)} checkedKeys={selectedPartsKeys}>
+                            {loopGroupsTree(groups)}
+                        </Tree>
+                    </div>
+                    <div className="v-batch-user-table">
+                        <Table rowSelection={rowSelection} bodyStyle={tableStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:200,y:200}} pagination={false}>
 
-                    </PartPermissionsTree>
+                        </Table>
+                    </div>
+                    <div className='v-batch-permission-tree'>
+                        <div>
+                            {lang.permission}
+                        </div>
+                        <PartPermissionsTree data={partPermissionsTree} selectedKeys={selectedPermissionsKeys} onChange={this.handlePermissionsChange.bind(this)}>
+
+                        </PartPermissionsTree>
+                    </div>
                 </div>
             </div>
         )
@@ -66,21 +99,23 @@ class BatchPartPermissionsPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {groups,listGroupsRequest} = this.props;
+        const {groups,listGroupsRequest,users,userListDataRequest} = this.props;
         if(!groups.count()){
             listGroupsRequest();
         }
-    }
-
-    componentWillReceiveProps(nextProps){
-        const {groups,listGroupsRequest} = nextProps;
-        if(!groups.count()){
-            listGroupsRequest();
+        if(!users.count()){
+            userListDataRequest();
         }
     }
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleSelectUsersChange(keys){
+        this.setState({
+            selectedUsersKeys: keys
+        });
     }
 
     handlePartsTreeCheck(keys){
@@ -95,15 +130,40 @@ class BatchPartPermissionsPage extends Component {
         });
     }
 
-    saveUserPermissionsSet(){
+    handleSavePartPermissionsSet(){
         const {lang,setError} = this.props;
-        const {permissions} = this.state;
+        const {selectedPermissionsKeys,selectedPartsKeys,selectedUsersKeys} = this.state;
+        if(!selectedPartsKeys.length || !selectedUsersKeys.length || !selectedPermissionsKeys.length){
+            return;
+        }
+        const permissions = [],partKeys = [];
+        selectedPartsKeys.forEach(partKey => {
+            const key = partKey.split('_');
+            if(key[0] == 'part'){
+                partKeys.push(key[1]);
+            }
+        });
+        partKeys.forEach(partId => {
+            selectedUsersKeys.forEach(userId => {
+                selectedPermissionsKeys.forEach(permission => {
+                    const permissionObj = {
+                        assigneeId: parseInt(userId,10),
+                        assigneeType: "user",
+                        functionCode: permission,
+                        permission: 1,
+                        resourceId: parseInt(partId,10),
+                        resourceType: "model"
+                    };
+                    permissions.push(permissionObj);
+                });
+            });
+        });
         const options = {
             permissions: permissions
         };
         permissionsApi.addPartPermissions(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                message.success(lang.editSuccessfully);
+                message.success(lang.addSuccessfully);
             }
         }).catch(err => {
             setError(err);
@@ -115,10 +175,12 @@ export default reduxUtility.connectComponent({
     component: BatchPartPermissionsPage,
     stateProps: [
         'lang',
-        'groups'
+        'groups',
+        'users'
     ],
     actionProps: [
         'setError',
-        'listGroupsRequest'
+        'listGroupsRequest',
+        'userListDataRequest'
     ]
 });

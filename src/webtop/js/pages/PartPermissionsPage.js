@@ -6,7 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as permissionsApi from '../apis/partsPermissionsApi';
 import {partPermissionsTree} from '../tree/partPermissionsTree';
 import PartPermissionsTree from '../components/PartPermissionsTree';
-import {Menu,Button,Tree,message} from 'antd';
+import {Menu,Button,Tree,Input,message} from 'antd';
 
 class PartPermissionsPage extends Component {
 
@@ -14,30 +14,53 @@ class PartPermissionsPage extends Component {
         super(props);
         this.state = {
             userId: null,
-            users: null,
-            selectedKeys: [],
-            permissions: []
+            searchValue: '',
+            partPermissionList: null,
+            selectedKeys: []
         }
     }
 
     render(){
         const {lang} = this.props;
-        const {selectedKeys,users} = this.state;
-
-        if(users && users.length){
-            users.forEach(user => {
-
+        const {selectedKeys,partPermissionList,userId,searchValue} = this.state;
+        const userList = [];
+        if(partPermissionList && partPermissionList.length){
+            partPermissionList.forEach(permission => {
+                let userItem = <Menu.Item key={permission.userId}>{permission.login}</Menu.Item>;
+                if(searchValue){
+                    let login = (permission.login).toUpperCase();
+                    let valueUp = searchValue.toUpperCase();
+                    if(login.indexOf(valueUp) == -1 && userId != permission.userId){
+                        userItem = null;
+                    }
+                }
+                if(userItem){
+                    userList.push(userItem);
+                }
             });
         }
         return (
             <div>
-                <div className='v-left-form'>
-
+                <div className='v-permission-left-nav'>
+                    <div className="v-permission-search-input">
+                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
+                               onChange={this.handleSearchChanged.bind(this)}/>
+                    </div>
+                    <div className="v-user-list">
+                        <Menu selectedKeys={[userId]} onSelect={this.handleSelectUser.bind(this)}>
+                            {userList}
+                        </Menu>
+                    </div>
                 </div>
-                <div className='v-right-chart'>
-                    <PartPermissionsTree data={partPermissionsTree} selectedKeys={selectedKeys} onChange={this.handlePermissionsChange.bind(this)}>
+                <div className='v-permission-list' style={{marginLeft: '10px'}}>
+                    <div className="v-toolbar v-permission-btn">
+                        <Button onClick={this.handleSaveUserPartPermissionsSet.bind(this)}>{lang.save}</Button>
+                    </div>
+                    <div className="v-permission-tree">
+                        <PartPermissionsTree data={partPermissionsTree} selectedKeys={selectedKeys} onChange={this.handlePermissionsChange.bind(this)}>
 
-                    </PartPermissionsTree>
+                        </PartPermissionsTree>
+                    </div>
                 </div>
             </div>
         )
@@ -46,18 +69,47 @@ class PartPermissionsPage extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {partId} = this.props.params;
-        // this.getPartPermissions(partId);
+        this.getPartPermissions(partId);
     }
 
     componentWillReceiveProps(nextProps){
         const {partId} = nextProps.params;
         if(partId != this.props.params.partId){
-            // this.getPartPermissions(partId);
+            this.getPartPermissions(partId);
         }
     }
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleSearchChanged(e){
+        this.setState({
+            searchValue: e.target.value
+        });
+    }
+
+    handleSelectUser(data){
+        const {partPermissionList} = this.state;
+        let permissions = [],keys = [];
+        if(partPermissionList && partPermissionList.length){
+            partPermissionList.forEach(item => {
+                if(item.userId == data.key){
+                    permissions = item.permissions
+                }
+            });
+        }
+        if(permissions && permissions.length){
+            permissions.forEach(permission => {
+                if(permission.permission == 1){
+                    keys.push(permission.functionCode);
+                }
+            });
+        }
+        this.setState({
+            userId: data.key,
+            selectedKeys: keys
+        });
     }
 
     handlePermissionsChange(keys){
@@ -73,7 +125,7 @@ class PartPermissionsPage extends Component {
         permissionsApi.listPartPermissions(partId).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    users: body
+                    partPermissionList: body.partPermissionList
                 });
             }
         }).catch(err => {
@@ -81,21 +133,42 @@ class PartPermissionsPage extends Component {
         });
     }
 
-    saveSelectedUserPermissionsSet(){
+    handleSaveUserPartPermissionsSet(){
         const {params,lang} = this.props;
-        const {userId,permissions} = this.state;
+        const {userId,selectedKeys} = this.state;
         if(!params.partId || !userId){
             return;
         }
+        const permissions = [];
+        if(selectedKeys && selectedKeys.length){
+            selectedKeys.forEach(key => {
+                const permissionObj = {
+                    assigneeId: parseInt(userId,10),
+                    assigneeType: "user",
+                    functionCode: key,
+                    permission: 1,
+                    resourceId: parseInt(params.partId,10),
+                    resourceType: "model"
+                };
+                permissions.push(permissionObj);
+            });
+        }
         const options = {
-            modelId: partId,
-            userId: userId,
+            modelId: parseInt(params.partId,10),
+            userId: parseInt(userId,10),
             permissions: permissions
         };
+        this.saveSelectedUserPartPermissionsSet(options);
+    }
+
+    saveSelectedUserPartPermissionsSet(options){
+        const {lang,params} = this.props;
         permissionsApi.editPartPermissions(options).then(({request,body}) => {
             if(this.isMountedFlag){
-               message.success(lang.editSuccessfully);
+                message.success(lang.editSuccessfully);
             }
+        }).then(() => {
+            this.getPartPermissions(params.partId);
         }).catch(err => {
             this.props.setError(err);
         });

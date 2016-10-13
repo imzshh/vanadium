@@ -333,3 +333,8 @@ body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
   margin-top: 8px;
   margin-left: 8px;
 }
+
+.ant-menu-inline .ant-menu-item, .ant-menu-vertical .ant-menu-item {
+  margin-left: 0;
+  left: 0;
+}
