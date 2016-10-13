@@ -36,10 +36,6 @@ function getNavData(url,lang){
         label: lang.activity,
         name: 'activityManagement'
     },{
-        url: url + 'alarmSetting',
-        label: lang.alarmSetting,
-        name: 'alarmSetting'
-    },{
         url: url + 'alarmEvents',
         label: lang.alarmMessages,
         name: 'alarmEvents'
@@ -47,10 +43,6 @@ function getNavData(url,lang){
         url: url + 'dataGrid',
         label: lang.dataGrid,
         name: 'dataGrid'
-    },{
-        url: url + 'monitoringManagement',
-        label: lang.monitoringManagement,
-        name: 'monitoringManagement'
     }];
 }
 

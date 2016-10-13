@@ -1,0 +1,78 @@
+@import "../position";
+
+.v-permission-left-nav {
+  @extend .v-fixed-left-bottom;
+  top: 145px;
+  width: 221px;
+  box-sizing: border-box;
+  border-right: 1px solid #cccccc;
+
+  .v-permission-search-input {
+    @extend .v-absolute-no-bottom;
+    height: 32px;
+    border-bottom: 1px solid #cccccc;
+    box-sizing: border-box;
+    .ant-input{
+      border-radius: 0;
+    }
+  }
+
+  .v-user-list {
+    @extend .v-absolute-no-top;
+    top: 32px;
+    overflow: auto;
+  }
+}
+
+.v-permission-list {
+  @extend .v-absolute-right-bottom;
+  top: 0;
+  left: 222px;
+}
+
+.v-permission-btn {
+  @extend .v-absolute-no-bottom;
+  height: 50px;
+  line-height: 50px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #cccccc;
+}
+
+.v-permission-tree {
+  @extend .v-absolute-no-top;
+  top: 50px;
+  overflow: auto;
+}
+
+.v-batch-list-content {
+  @extend .v-absolute-no-top;
+  top: 50px;
+  overflow-x: auto;
+}
+
+.v-part-permission-tree {
+  @extend .v-absolute-top-bottom;
+  box-sizing: border-box;
+  border-right: 1px solid #cccccc;
+  overflow: auto;
+}
+
+.v-batch-part-tree {
+  @extend .v-part-permission-tree;
+  left: 0;
+  width: 300px;
+  padding-left: 8px;
+}
+
+.v-batch-user-table {
+  @extend .v-part-permission-tree;
+  left: 300px;
+  width: 200px;
+}
+
+.v-batch-permission-tree {
+  @extend .v-part-permission-tree;
+  left: 500px;
+  width: 300px;
+  padding-left: 8px;
+}
