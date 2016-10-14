@@ -15,6 +15,10 @@ function getNavData(url,lang){
         url: url + 'pointChart',
         name: lang.monitoringPointsChart
     },{
+        id: 'skeleton',
+        url: url + 'skeleton',
+        name: lang.skeletonChart
+    },{
         id: 'details',
         url: url + 'details',
         name: lang.details

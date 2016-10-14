@@ -1,0 +1,32 @@
+@import "../position";
+
+.v-skeleton-chart-box {
+  @extend .v-relative-top-left;
+  width: 700px;
+  height: 500px;
+}
+
+.v-skeleton-chart-box-left {
+  @extend .v-absolute-no-right;
+  width: 400px;
+  border-right: 1px solid #cccccc;
+  box-sizing: border-box;
+}
+
+.v-skeleton-chart-box-right-form {
+  @extend .v-absolute-no-left;
+  left: 400px;
+  width: 300px;
+  box-sizing: border-box;
+}
+
+.v-skeleton-form-ul {
+  width: 100%;
+  height: 100%;
+  list-style: none;
+  li {
+    margin: 5px auto;
+    display: block;
+    width: 100%;
+  }
+}
