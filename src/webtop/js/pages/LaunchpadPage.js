@@ -70,6 +70,23 @@ class LaunchpadPage extends Component {
 
     }
 
+    surePartPermissions(groups){
+        if (!groups || !groups.count()) {
+            return false;
+        }
+        groups.map(group => {
+            const type = group.get('type'),permissions = group.get('permissions');
+
+            if (type == 'part') {
+                return false;
+            }
+            const subGroups = group.get('subGroups');
+            if(subGroups){
+                this.surePartPermissions(subGroups);
+            }
+        });
+    }
+
     getShopList(groups,newList,code){
         if (!groups || !groups.count()) {
             return null;
