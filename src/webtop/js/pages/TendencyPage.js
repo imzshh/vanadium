@@ -194,7 +194,7 @@ class TendencyPage extends Component {
                 timeTo: sampleFormData.timeTo,
                 codes: sampleFormData.codes,
                 limit: sampleFormData.limit,
-                dimensionIds: [pointId],
+                dimensionIds: [parseInt(pointId,10)],
                 includeDimensionStatistic: true
             };
         }

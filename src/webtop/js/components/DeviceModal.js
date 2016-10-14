@@ -92,7 +92,7 @@ class DeviceModal extends Component {
         selectedKeys.forEach(item => {
             let keys = item.split('-');
             if(keys[0] == "device"){
-                let deviceId = parseInt(keys[1]);
+                let deviceId = parseInt(keys[1],10);
                 deviceIdArray.push(deviceId);
             }
         });
