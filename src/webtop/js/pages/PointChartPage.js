@@ -120,7 +120,7 @@ class PointChartPage extends Component {
         const {reportId} = this.props.params;
         const {lang} = this.props;
         if(!reportId){
-            message.error(lang.noSelectedPart);
+            message.error(lang.noSelectedPointChart);
             return;
         }
         confirm({

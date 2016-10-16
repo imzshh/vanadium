@@ -5,7 +5,8 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Modal,Table,Input,Button,Menu,Card,message} from 'antd';
-
+import * as reportApi from '../apis/reportApi';
+const confirm = Modal.confirm;
 import SkeletonChartSetModal from '../components/SkeletonChartSetModal';
 import SkeletonChartViewAndEditBox from '../components/SkeletonChartViewAndEditBox';
 
@@ -14,22 +15,23 @@ class SkeletonChartPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            skeletons: null,
+            reports: null,
+            skeletonChartData: null,
             skeletonChartSetModalVisible: false,
             searchValue: '',
-            skeletonId: ''
+            reportId: ''
         };
     }
 
     render(){
         const {lang,params} = this.props;
-        const {skeletons,skeletonId,searchValue,skeletonChartSetModalVisible} = this.state;
+        const {reports,reportId,searchValue,skeletonChartSetModalVisible,skeletonChartData} = this.state;
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
         let skeletonList = [];
-        if(skeletons && skeletons.length){
-            skeletonList = skeletons;
+        if(reports && reports.length){
+            skeletonList = reports;
         }
 
         return (
@@ -48,19 +50,31 @@ class SkeletonChartPage extends Component {
                                onChange={this.handleSearchChanged.bind(this)}/>
                     </div>
                     <div className="v-pointChart-point-list">
-                        <Menu selectedKeys={[skeletonId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
+                        <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
                             {loopMenu(skeletonList)}
                         </Menu>
                     </div>
                 </div>
-                <SkeletonChartViewAndEditBox />
+                <SkeletonChartViewAndEditBox data={skeletonChartData} onChange={this.saveSkeletonChartSetData.bind(this)}/>
             </div>
         )
     }
 
     componentDidMount(){
-
+        this.isMountedFlag = true;
+        this.getSkeletonChartReportsList();
     }
+
+    componentWillReceiveProps(nextProps){
+        const {partId} = nextProps.params;
+        if(partId != this.props.params.partId){
+            this.getSkeletonChartReportsList();
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+}
 
     handleNewAddSkeletonChartClick(){
         this.setState({
@@ -75,7 +89,19 @@ class SkeletonChartPage extends Component {
     }
 
     handleDeleteCurrentSkeletonChart(){
-
+        const {reportId} = this.props.params;
+        const {lang} = this.props;
+        if(!reportId){
+            message.error(lang.noSelectedSkeleton);
+            return;
+        }
+        confirm({
+            title: lang.sureDeleteCurrentSkeletonChart,
+            onOk:() => {
+                this.deleteCurrentSkeletonChart();
+            },
+            onCancel:() => {}
+        });
     }
 
     handleShowOrHideSkeletonChartSetModal(visible){
@@ -92,7 +118,111 @@ class SkeletonChartPage extends Component {
 
     handleSelectMenuItem(item){
         this.setState({
-            skeletonId: item.key
+            reportId: item.key
+        },() => {
+            this.getSkeletonChartData(item.key);
+        });
+    }
+
+    saveSkeletonChartSetData(data){
+        const {reportId} = this.state;
+        if(reportId){
+            this.updateCurrentSkeletonChart(data);
+        }else{
+            this.createSkeletonChart(data);
+        }
+    }
+
+    getSkeletonChartReportsList(){
+        const {partId} = this.props.params;
+        if(!partId){
+            return;
+        }
+        const options = {
+            targetType: 'part',
+            targetId: partId,
+            category: 'SkeletonStatusReport'
+        };
+        reportApi.listReports(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                console.log(999,body);
+                this.setState({
+                    reports: body.reports
+                });
+            }
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    getSkeletonChartData(reportId){
+        if(!reportId){
+            return;
+        }
+        reportApi.getReportById(reportId).then(({request,body}) => {
+            if(this.isMountedFlag){
+                console.log(8888,body);
+                this.setState({
+                    skeletonChartData: body.report
+                });
+            }
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    createSkeletonChart(skeletonChartData){
+        const {lang} = this.props;
+        if(!skeletonChartData){
+            return;
+        }
+        const options = {
+            report: skeletonChartData
+        };
+        reportApi.createReport(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                message.success(lang.addSuccessfully);
+            }
+        }).then(() => {
+            this.getSkeletonChartReportsList();
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    updateCurrentSkeletonChart(skeletonChartData){
+        const {lang} = this.props;
+        const {reportId} = this.state;
+        if(!skeletonChartData){
+            return;
+        }
+        const options = {
+            reportId: reportId,
+            report: skeletonChartData
+        };
+        reportApi.createReport(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                message.success(lang.editSuccessfully);
+            }
+        }).catch(err => {
+            this.props.setError(err);
+        });
+    }
+
+    deleteCurrentSkeletonChart(){
+        const {lang} = this.props;
+        const {reportId} = this.state;
+        if(!reportId){
+            return;
+        }
+        reportApi.deleteReportById(reportId).then(({request,body}) => {
+            if(this.isMountedFlag){
+                message.success(lang.deletedSuccessfully);
+            }
+        }).then(() => {
+            this.getSkeletonChartReportsList();
+        }).catch(err => {
+            this.props.setError(err);
         });
     }
 }
