@@ -19,7 +19,7 @@ class PartPage extends Component {
     }
 
     render(){
-        const {lang,routes} = this.props;
+        const {lang,routes,params} = this.props;
         const {shopId,partId,regionId} = this.props.params;
         const {isShowPartsTree} = this.state;
         let current = '';
@@ -37,7 +37,7 @@ class PartPage extends Component {
         }
         return(
             <div>
-                <PartMiddleNav routes={routes} current={current} shopId={shopId} partId={partId} regionId={regionId} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
+                <PartMiddleNav routes={routes} current={current} params={params} onPartIdChange={this.changePartIdInLocationUrl.bind(this)} showPartsCascader={isShowPartsTree}
                            onRegionIdChange={this.changeRegionIdInLocationUrl.bind(this)} context={this.context} onShowPartsTree={this.showPartsTreeCard.bind(this)}/>
                 <div className={pageStyle}>
                     {partsTreeHtml}

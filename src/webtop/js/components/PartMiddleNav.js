@@ -40,9 +40,10 @@ function getNavData(url,lang){
 class PartMiddleNav extends Component {
 
     render() {
-        const {lang,shopId,onPartIdChange,partId,onRegionIdChange,regionId,current,context,showPartsCascader} = this.props;
+        const {lang,groups,params,onPartIdChange,onRegionIdChange,current,context,showPartsCascader} = this.props;
+        const {shopId,partId,regionId} = params;
         let url = this.getUrl();
-        let data = getNavData(url,lang);
+        let data = getNavData(groups,url,lang);
         let selectKey = current || data[0].id;
         data.forEach(item => {
             if(current.indexOf(item.id) != -1){
@@ -94,7 +95,8 @@ class PartMiddleNav extends Component {
 export default reduxUtility.connectComponent({
     component: PartMiddleNav,
     stateProps: [
-        'lang'
+        'lang',
+        'groups'
     ],
     actionProps: [
     ]

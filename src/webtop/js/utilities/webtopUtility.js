@@ -52,6 +52,19 @@ export function getBrownColor() {
     return '#330033';
 }
 
+export function getPartPermissionsByPartId(groups,partId,permissions){
+    groups.map(group => {
+        const type = group.get('type'),id = group.get('id'),subGroups = group.get('subGroups');
+        if (type == 'part' && id == partId) {
+            permissions = group.get('permissions');
+            return;
+        }
+        if(subGroups){
+            getPartPermissionsByPartId(subGroups,partId,permissions);
+        }
+    });
+}
+
 export function setLocalStorageItem(key,value){
     localStorage.setItem(key,value);
 }
