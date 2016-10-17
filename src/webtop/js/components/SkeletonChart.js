@@ -85,9 +85,15 @@ class SkeletonChart extends Component {
             },
             xAxis: {
                 type: 'value',
+                axisTick: {
+                    show: false
+                }
             },
             yAxis: {
                 type: 'value',
+                axisTick: {
+                    show: false
+                }
             },
             series: [{
                 type: 'scatter',

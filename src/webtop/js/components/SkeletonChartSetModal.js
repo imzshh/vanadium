@@ -140,6 +140,19 @@ class SkeletonChartSetModal extends Component {
     componentWillMount(){
         const {data} = this.props;
         if(data){
+            this.initFormSetting(data);
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {data,visible} = nextProps;
+        if(visible != this.props.visible && visible){
+            this.initFormSetting(data);
+        }
+    }
+
+    initFormSetting(data){
+        if(data){
             const components = data.detail.components;
             const features = components[0].componentConfig ? components[0].componentConfig.features : [];
             this.setState({
@@ -155,11 +168,22 @@ class SkeletonChartSetModal extends Component {
                 axisYAutoRange: components[0].axisYAutoRange,
                 deviationScaleTimes: components[0].deviationScaleTimes
             });
+        }else{
+            this.setState({
+                name: '',
+                axisXMin: null,
+                axisXMax: null,
+                axisXAutoRange: false,
+                axisYMin: null,
+                axisYMax: null,
+                axisYAutoRange: false,
+                deviationScaleTimes: 100,
+                components: [],
+                features: [],
+                backgroundImageBase64Data: '',
+                selectedDimensionRowKey: null
+            });
         }
-    }
-
-    componentDidMount(){
-
     }
 
     handleUploadImageClick(e){
