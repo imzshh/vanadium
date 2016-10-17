@@ -8,6 +8,7 @@ import {Button,Input,message} from 'antd';
 
 import SkeletonChart from '../components/SkeletonChart';
 import SamplesSettingModal from '../components/SamplesSettingModal';
+import * as metricSetApi from '../apis/metricSetApi';
 
 class SkeletonChartViewAndEditBox extends Component {
 
@@ -22,6 +23,7 @@ class SkeletonChartViewAndEditBox extends Component {
                 limit: 50
             },
             features: [],
+            metricSet: null,
             backgroundImageBase64Data: '',
             sampleSetModalVisible: false
         };
@@ -29,7 +31,7 @@ class SkeletonChartViewAndEditBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {skeletonName,sampleSetData,sampleSetModalVisible,features,backgroundImageBase64Data} = this.state;
+        const {skeletonName,sampleSetData,sampleSetModalVisible,features,backgroundImageBase64Data,metricSet} = this.state;
         const skeletonChartStyle = {
             position: 'relative',
             top: 0,
@@ -51,34 +53,54 @@ class SkeletonChartViewAndEditBox extends Component {
                     </div>
                 </div>
                 <div className="v-pointchart-content-chart">
-                    <SkeletonChart style={skeletonChartStyle} data={features} imgData={backgroundImageBase64Data} animation={false}/>
+                    <SkeletonChart style={skeletonChartStyle} metricSet={metricSet} data={features} imgData={backgroundImageBase64Data} animation={false}/>
                 </div>
             </div>
         )
     }
 
     componentWillMount(){
-        let sample = webtop.getLocalStorageItem('sampleSetting');
-        if(sample){
-            sample = webtop.jsonParse(sample);
+        let sampleSetting = webtop.getLocalStorageItem('sampleSetting');
+        if(sampleSetting){
+            sampleSetting = webtop.jsonParse(sampleSetting);
             this.setState({
-                sampleSetData: sample
+                sampleSetData: sampleSetting
             });
         }
+        const sample = sampleSetting ? sampleSetting : this.state.sampleSetData;
         const {data} = this.props;
-        if(data){
-            const components = data.detail.components;
-            const features = components[0].componentConfig ? components[0].componentConfig.features : [];
-            this.setState({
-                skeletonName: data.name,
-                features: features,
-                backgroundImageBase64Data: components[0].backgroundImageBase64Data
-            });
-        }
+        this.initSkeletonChartData(data,sample);
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
+    }
 
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {data} = nextProps;
+        if(data != this.props.data){
+            const {features} = this.state;
+            this.initSkeletonChartData(data,features);
+        }
+    }
+
+    initSkeletonChartData(data,sample){
+        if(data){
+            const config = data.detail.components[0].componentConfig;
+            const features = config ? config.features : [];
+            const backgroundImageBase64Data = config ? config.backgroundImageBase64Data : '';
+            this.setState({
+                skeletonName: data.name,
+                features: features,
+                backgroundImageBase64Data: backgroundImageBase64Data
+            },() => {
+                this.getMetricSetDataRequest(sample,features);
+            });
+        }
     }
 
     handleShowSampleSetModal(){
@@ -96,8 +118,41 @@ class SkeletonChartViewAndEditBox extends Component {
     getSampleSetFormData(values){
         this.setState({
             sampleSetData: values
+        },() => {
+            const {features} = this.state;
+            this.getMetricSetDataRequest(values,features);
         });
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+    }
+
+    getMetricSetDataRequest(sample,features){
+        const pointIds = [];
+        if(features && features.length){
+            features.forEach(feature => {
+                pointIds.push(feature.pointXId);
+                pointIds.push(feature.pointYId);
+            });
+        }
+        if(!pointIds || !pointIds.length){
+            return;
+        }
+        let options = {
+            timeFrom: sample.timeFrom,
+            timeTo: sample.timeTo,
+            codes: sample.codes,
+            limit: sample.limit,
+            dimensionIds: pointIds,
+            includeDimensionStatistic: true
+        };
+        metricSetApi.getMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    metricSet: body.metricSet
+                });
+            }
+        }).catch(err => {
+            this.props.setError(err);
+        });
     }
 }
 

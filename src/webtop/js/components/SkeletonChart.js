@@ -44,14 +44,17 @@ class SkeletonChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        if(nextProps.data != this.props.data){
+        const isUpdateComponent = nextProps.data != this.props.data
+                || (nextProps.metricSet != this.props.metricSet && this.props.metricSet);
+        if(isUpdateComponent){
             this.setChartOptions();
         }
     }
 
     setChartOptions(){
         const skeletonChart = this.skeletonChart = echarts.init(this.refs.container);
-        const {data,animation} = this.props;
+        const {data,animation,metricSet} = this.props;
+
         let yAxis = [],xAxis = [];
         if(data){
             let limitStyle = {
@@ -69,6 +72,24 @@ class SkeletonChart extends Component {
                     yValue = parseFloat(item.nominalValueY) + parseInt(item.offsetValueY,10);
                 }
                 yAxis.push({value:[xValue,yValue],itemStyle: limitStyle});
+            });
+        }
+        if(metricSet){
+            const {dimensions,cycles,metrics} = metricSet;
+            dimensions.forEach(dimension => {
+                const {tolerances,statistic} = dimension;
+                tolerances.forEach(tolerance => {
+                    if(tolerance.code == 'Nominal'){
+
+                    }
+                });
+                cycles.forEach(cycle => {
+                    let xAxisLabel = cycle.code + ' / ' + cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                    xAxis.push(xAxisLabel);
+                    metrics.forEach(metric => {
+
+                    });
+                });
             });
         }
         const option = {

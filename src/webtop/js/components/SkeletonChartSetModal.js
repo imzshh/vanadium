@@ -3,9 +3,11 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Button,Input,InputNumber,Checkbox,Menu,message,Modal,Table} from 'antd';
 import SkeletonChart from '../components/SkeletonChart';
 import SkeletonChartDimensionSelectModal from '../components/SkeletonChartDimensionSelectModal';
+import * as metricSetApi from '../apis/metricSetApi';
 import uuid from 'node-uuid';
 
 class SkeletonChartSetModal extends Component {
@@ -22,6 +24,7 @@ class SkeletonChartSetModal extends Component {
             axisYAutoRange: false,
             deviationScaleTimes: 100,
             components: [],
+            metricSet: null,
             features: [],
             backgroundImageBase64Data: '',
             dimensionsModalVisible: false,
@@ -32,7 +35,7 @@ class SkeletonChartSetModal extends Component {
     render() {
         const {lang,visible,params} = this.props;
         const {name,axisXMin,axisXMax,axisYMin,axisYMax,dimensionsModalVisible,deviationScaleTimes,
-            axisXAutoRange,axisYAutoRange,components,features,backgroundImageBase64Data} = this.state;
+            axisXAutoRange,axisYAutoRange,components,features,backgroundImageBase64Data,metricSet} = this.state;
         const chartStyle = {
             position: 'absolute',
             top: 0,
@@ -83,7 +86,7 @@ class SkeletonChartSetModal extends Component {
             <Modal width="800px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
                 <div className="v-skeleton-chart-box">
                     <div className="v-skeleton-chart-box-left">
-                        <SkeletonChart style={chartStyle} data={features} imgData={backgroundImageBase64Data} animation={false}/>
+                        <SkeletonChart style={chartStyle} data={features} metricSet={metricSet} imgData={backgroundImageBase64Data} animation={false}/>
                     </div>
                     <div className="v-skeleton-chart-box-right-form">
                         <ul className="v-skeleton-form-ul">
@@ -142,6 +145,14 @@ class SkeletonChartSetModal extends Component {
         if(data){
             this.initFormSetting(data);
         }
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     componentWillReceiveProps(nextProps){
@@ -246,14 +257,24 @@ class SkeletonChartSetModal extends Component {
         newList.push(data);
         this.setState({
             features: newList
+        },() => {
+            this.getMetricSetDataRequest(newList);
         });
     }
 
     sureSkeletonChartSetData(){
-        const {data,params} = this.props;
+        const {data,params,lang} = this.props;
         const {name,components,features,axisXMin,axisXMax,axisXAutoRange,
             axisYMin,axisYMax,axisYAutoRange,deviationScaleTimes,backgroundImageBase64Data} = this.state;
+        if(!name){
+            message.error(lang.noSettingName);
+            return;
+        }
         const component = components && components.length ? components[0] : {};
+        let componentId = uuid.v1();
+        if(data){
+            componentId = data.detail.components[0].id;
+        }
         const report = {
             targetType: "part",
             targetId: params.partId,
@@ -262,7 +283,7 @@ class SkeletonChartSetModal extends Component {
             detail: {
                 components: [
                     {
-                        id: "f9868e88-451c-4bbd-a6c2-1140fe93ecf5",
+                        id: componentId,
                         left: component.left || 10,
                         top: component.top || 10,
                         width: component.width || 500,
@@ -289,9 +310,6 @@ class SkeletonChartSetModal extends Component {
         };
         if(data){
             report.id = data.id;
-            report.detail.components[0].id = data.detail.components[0].id;
-        }else{
-            report.detail.components[0].id = uuid.v1();
         }
         return report;
     }
@@ -359,8 +377,7 @@ class SkeletonChartSetModal extends Component {
     handleSureSkeletonChartSet(){
         const {onShowModal,onSure,lang} = this.props;
         const options = this.sureSkeletonChartSetData();
-        if(!options.name){
-            message.error(lang.noSettingName);
+        if(options){
             return;
         }
         if(onSure){
@@ -376,6 +393,40 @@ class SkeletonChartSetModal extends Component {
         if(onShowModal){
             onShowModal(false);
         }
+    }
+
+    getMetricSetDataRequest(features){
+        let sampleSet = webtop.getLocalStorageItem('sampleSetting');
+        if(sampleSet){
+            sampleSet = webtop.jsonParse(sampleSet);
+        }
+        const pointIds = [];
+        if(features && features.length){
+            features.forEach(feature => {
+                pointIds.push(feature.pointXId);
+                pointIds.push(feature.pointYId);
+            });
+        }
+        if(!pointIds || !pointIds.length){
+            return;
+        }
+        let options = {
+            timeFrom: sampleSet.timeFrom,
+            timeTo: sampleSet.timeTo,
+            codes: sampleSet.codes,
+            limit: sampleSet.limit,
+            dimensionIds: pointIds,
+            includeDimensionStatistic: true
+        };
+        metricSetApi.getMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    metricSet: body.metricSet
+                });
+            }
+        }).catch(err => {
+            this.props.setError(err);
+        });
     }
 }
 

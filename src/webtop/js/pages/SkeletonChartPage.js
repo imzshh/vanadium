@@ -87,6 +87,7 @@ class SkeletonChartPage extends Component {
 
     handleNewAddSkeletonChartClick(){
         this.setState({
+            skeletonChartData: null,
             skeletonChartSetModalVisible: true
         });
     }
@@ -98,7 +99,8 @@ class SkeletonChartPage extends Component {
     }
 
     handleDeleteCurrentSkeletonChart(){
-        const {reportId} = this.props.params;
+        // const {reportId} = this.props.params;
+        const {reportId} = this.state;
         const {lang} = this.props;
         if(!reportId){
             message.error(lang.noSelectedSkeleton);
@@ -150,7 +152,7 @@ class SkeletonChartPage extends Component {
         const options = {
             targetType: 'part',
             targetId: partId,
-            category: 'SkeletonStatusReport'
+            category: 'SkeletonChartReport'
         };
         reportApi.listReports(options).then(({request,body}) => {
             if(this.isMountedFlag){
