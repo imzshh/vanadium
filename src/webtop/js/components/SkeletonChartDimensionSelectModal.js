@@ -18,11 +18,11 @@ class SkeletonChartDimensionSelectModal extends Component {
             horizontalFixedValue: null,
             horizontalDimension: null,
             horizontalDeviationValue: null,
-            horizontalDimensionModalVisible: false,
+            dimensionModalVisible: false,
             verticalFixedValue: null,
             verticalDimension: null,
             verticalDeviationValue: null,
-            verticalDimensionModalVisible: false
+            dimensionModalType: null
         };
     }
 
@@ -31,8 +31,12 @@ class SkeletonChartDimensionSelectModal extends Component {
         if(!params){
             params = {};
         }
-        const {horizontalSetType,horizontalFixedValue,horizontalDeviationValue,horizontalDimensionModalVisible,horizontalDimension,
-                verticalSetType,verticalFixedValue,verticalDeviationValue,verticalDimensionModalVisible,verticalDimension} = this.state;
+        const {horizontalSetType,horizontalFixedValue,horizontalDeviationValue,dimensionModalVisible,horizontalDimension,
+                verticalSetType,verticalFixedValue,verticalDeviationValue,verticalDimension} = this.state;
+        const titleStyle = {
+            display:'block',
+            margin: '8px'
+        };
         const radioStyle = {
             display:'inline-block',
             marginLeft:'8px'
@@ -46,31 +50,23 @@ class SkeletonChartDimensionSelectModal extends Component {
         }
         let horizontalBtnTitle = lang.pointSelect,verticalBtnTitle = lang.pointSelect;
         if(horizontalDimension){
-            horizontalBtnTitle = horizontalDimension.code;
+            horizontalBtnTitle = horizontalDimension.name;
         }
         if(verticalDimension){
-            verticalBtnTitle = verticalDimension.code;
+            verticalBtnTitle = verticalDimension.name;
         }
-        const horizontalTitleHtml = <div>
-            {lang.horizontal}
-            <RadioGroup value={horizontalSetType} style={radioStyle}
-                        onChange={this.handleHorizontalSetSwitchClick.bind(this)}>
-                <RadioButton key="number1" value='number'>{lang.fixedValue}</RadioButton>
-                <RadioButton key="dimension1" value='dimension'>{lang.appointDimension}</RadioButton>
-            </RadioGroup>
-        </div>;
-        const verticalTitleHtml = <div>
-            {lang.vertical}
-            <RadioGroup value={verticalSetType} style={radioStyle}
-                        onChange={this.handleVerticalSetSwitchClick.bind(this)}>
-                <RadioButton key="number2" value='number'>{lang.fixedValue}</RadioButton>
-                <RadioButton key="dimension2" value='dimension'>{lang.appointDimension}</RadioButton>
-            </RadioGroup>
-        </div>;
         return (
             <Modal width="300px" title={lang.pointSelect} visible={visible} onOk={this.handleSureSet.bind(this)} onCancel={this.handleCancelSet.bind(this)}>
-                <Card title={horizontalTitleHtml}>
-                    <ul className="v-skeleton-form-ul" style={{margin: '-16px'}}>
+                <div style={titleStyle}>
+                    {lang.horizontal}
+                    <RadioGroup value={horizontalSetType} style={radioStyle}
+                                onChange={this.handleHorizontalSetSwitchClick.bind(this)}>
+                        <RadioButton key="number1" value='number'>{lang.fixedValue}</RadioButton>
+                        <RadioButton key="dimension1" value='dimension'>{lang.appointDimension}</RadioButton>
+                    </RadioGroup>
+                </div>
+                <Card>
+                    <ul className="v-skeleton-form-ul v-form-center" style={{margin: '-16px'}}>
                         <li>
                             {lang.fixedValue}：<InputNumber disabled={!horizontalInputDisabled} value={horizontalFixedValue} onChange={this.handleHorizontalFixedValueChange.bind(this)}/>
                         </li>
@@ -81,11 +77,17 @@ class SkeletonChartDimensionSelectModal extends Component {
                             {lang.deviationValue}：<InputNumber disabled={horizontalInputDisabled} value={horizontalDeviationValue} onChange={this.handleHorizontalDeviationValueChange.bind(this)}/>
                         </li>
                     </ul>
-                    <SelectPointsForm pointsVisible={horizontalDimensionModalVisible} lang={lang} onShowModal={this.handleShowOrHideHorizontalDimensionModal.bind(this)}
-                                      partId={params.partId} onSelectRow={this.handleSelectedHorizontalDimension.bind(this)}/>
                 </Card>
-                <Card title={verticalTitleHtml}>
-                    <ul className="v-skeleton-form-ul" style={{margin: '-16px'}}>
+                <div style={titleStyle}>
+                    {lang.vertical}
+                    <RadioGroup value={verticalSetType} style={radioStyle}
+                                onChange={this.handleVerticalSetSwitchClick.bind(this)}>
+                        <RadioButton key="number2" value='number'>{lang.fixedValue}</RadioButton>
+                        <RadioButton key="dimension2" value='dimension'>{lang.appointDimension}</RadioButton>
+                    </RadioGroup>
+                </div>
+                <Card>
+                    <ul className="v-skeleton-form-ul v-form-center" style={{margin: '-16px'}}>
                         <li>
                             {lang.fixedValue}：<InputNumber disabled={!verticalInputDisabled} value={verticalFixedValue} onChange={this.handleVerticalFixedValueChange.bind(this)}/>
                         </li>
@@ -96,15 +98,61 @@ class SkeletonChartDimensionSelectModal extends Component {
                             {lang.deviationValue}：<InputNumber disabled={verticalInputDisabled} value={verticalDeviationValue} onChange={this.handleVerticalDeviationValueChange.bind(this)}/>
                         </li>
                     </ul>
-                    <SelectPointsForm pointsVisible={verticalDimensionModalVisible} lang={lang} onShowModal={this.handleShowOrHideVerticalDimensionModal.bind(this)}
-                                      partId={params.partId} onSelectRow={this.handleSelectedVerticalDimension.bind(this)}/>
                 </Card>
+                <SelectPointsForm pointsVisible={dimensionModalVisible} lang={lang} onShowModal={this.handleShowOrHideDimensionModal.bind(this)}
+                                  partId={params.partId} onSelect={this.handleSelectedDimension.bind(this)}/>
             </Modal>
         )
     }
 
+    componentWillReceiveProps(nextProps){
+        if(nextProps.visible != this.props.visible && nextProps.visible){
+            this.setState({
+                horizontalSetType: 'dimension',
+                verticalSetType: 'dimension',
+                horizontalFixedValue: null,
+                horizontalDimension: null,
+                horizontalDeviationValue: null,
+                horizontalDimensionModalVisible: false,
+                verticalFixedValue: null,
+                verticalDimension: null,
+                verticalDeviationValue: null,
+                verticalDimensionModalVisible: false
+            });
+        }
+    }
+
     handleSureSet(){
-        const {onShowModal} = this.props;
+        const {onShowModal,onSure,lang} = this.props;
+        if(onSure){
+            const {horizontalSetType,verticalSetType,horizontalFixedValue, horizontalDimension,
+                    horizontalDeviationValue, verticalFixedValue, verticalDimension, verticalDeviationValue} = this.state;
+            const nominalValueX = this.getTolerancesNominalValue(horizontalDimension);
+            const nominalValueY = this.getTolerancesNominalValue(verticalDimension);
+            const options = {
+                pointXId: horizontalDimension ? horizontalDimension.key : null,
+                offsetValueX: horizontalDeviationValue,
+                useSpecifiedValueX: horizontalSetType == 'dimension' ? false : true,
+                nominalValueX: nominalValueX,
+                displayX: horizontalDimension ? horizontalDimension.name : '',
+                specifiedValueX: horizontalFixedValue || 0,
+                pointYId: verticalDimension ? verticalDimension.key : null,
+                offsetValueY: verticalDeviationValue || 0,
+                useSpecifiedValueY: verticalSetType == 'dimension' ? false : true,
+                nominalValueY: nominalValueY,
+                displayY: verticalDimension ? verticalDimension.name : '',
+                specifiedValueY: verticalFixedValue || 0
+            };
+            if(!options.pointXId && !options.useSpecifiedValueX){
+                message.error(lang.noSelectedXAxisPoint);
+                return;
+            }
+            if(!options.pointYId && !options.useSpecifiedValueY){
+                message.error(lang.noSelectedYAxisPoint);
+                return;
+            }
+            onSure(options);
+        }
         if(onShowModal){
             onShowModal(false);
         }
@@ -117,6 +165,21 @@ class SkeletonChartDimensionSelectModal extends Component {
         }
     }
 
+    getTolerancesNominalValue(dimension){
+        let nominalValue = null;
+        if(dimension){
+            const tolerances = dimension.tolerances;
+            if(tolerances){
+                tolerances.forEach(tolerance => {
+                    if(tolerance.get('code') == 'Nominal'){
+                        nominalValue = tolerance.get('value');
+                    }
+                });
+            }
+        }
+        return nominalValue;
+    }
+
     handleHorizontalFixedValueChange(value){
         this.setState({
             horizontalFixedValue: value
@@ -125,19 +188,8 @@ class SkeletonChartDimensionSelectModal extends Component {
 
     handleShowHorizontalDimensionSelectModal(){
         this.setState({
-            horizontalDimensionModalVisible: true
-        });
-    }
-
-    handleSelectedHorizontalDimension(data){
-        this.setState({
-            horizontalDimension: data
-        });
-    }
-
-    handleShowOrHideHorizontalDimensionModal(visible){
-        this.setState({
-            horizontalDimensionModalVisible: visible
+            dimensionModalType: 'x',
+            dimensionModalVisible: true
         });
     }
 
@@ -155,20 +207,28 @@ class SkeletonChartDimensionSelectModal extends Component {
 
     handleShowVerticalDimensionSelectModal(){
         this.setState({
-            verticalDimensionModalVisible: true
+            dimensionModalType: 'y',
+            dimensionModalVisible: true
         });
     }
 
-    handleShowOrHideVerticalDimensionModal(visible){
+    handleShowOrHideDimensionModal(visible){
         this.setState({
-            verticalDimensionModalVisible: visible
+            dimensionModalVisible: visible
         });
     }
 
-    handleSelectedVerticalDimension(data){
-        this.setState({
-            verticalDimension: data
-        });
+    handleSelectedDimension(data){
+        const {dimensionModalType} = this.state;
+        if(dimensionModalType == 'x'){
+            this.setState({
+                horizontalDimension: data[0]
+            });
+        }else if(dimensionModalType == 'y'){
+            this.setState({
+                verticalDimension: data[0]
+            });
+        }
     }
 
     handleVerticalDeviationValueChange(value){

@@ -9,25 +9,21 @@ import * as webtop from '../utilities/webtopUtility';
 
 class SkeletonChart extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-
-        };
-    }
-
     render(){
-        const {lang,style} = this.props;
+        const {lang,style,imgData,data} = this.props;
         const parentStyle = Object.assign({},style);
         const chartStyle = {
-            position: 'relative',
+            position: 'absolute',
+            zIndex: 10,
             top: 0,
             left: 0,
-            height: '100%',
+            bottom: 0,
             width: '100%'
         };
+        const opacity = imgData ? 100 : 0;
         return (
             <div style={parentStyle}>
+                <img src={`data:image/jpg;base64,${imgData ? imgData : ''}`} alt="" width={style.width} height={style.height} style={{opacity:opacity}}/>
                 <div ref="container" style={chartStyle}></div>
             </div>
         )
@@ -56,6 +52,25 @@ class SkeletonChart extends Component {
     setChartOptions(){
         const skeletonChart = this.skeletonChart = echarts.init(this.refs.container);
         const {data,animation} = this.props;
+        let yAxis = [],xAxis = [];
+        if(data){
+            let limitStyle = {
+                normal: {
+                    color: webtop.getGreenColor()
+                }
+            };
+            data.forEach(item => {
+                let xValue = parseFloat(item.nominalValueX);
+                if(item.offsetValueX){
+                    xValue = parseFloat(item.nominalValueX) + parseInt(item.offsetValueX,10);
+                }
+                let yValue = parseFloat(item.nominalValueY);
+                if(item.offsetValueY){
+                    yValue = parseFloat(item.nominalValueY) + parseInt(item.offsetValueY,10);
+                }
+                yAxis.push({value:[xValue,yValue],itemStyle: limitStyle});
+            });
+        }
         const option = {
             animation: animation,
             tooltip: {
@@ -69,21 +84,15 @@ class SkeletonChart extends Component {
                 containLabel: true
             },
             xAxis: {
-                type: 'category',
-                min: -250,
-                max: 0,
-                axisTick:{
-                    interval: 0
-                },
-                data:[-250,-200,-150,-100,-50,0]
+                type: 'value',
             },
             yAxis: {
                 type: 'value',
-                min: -800,
-                max: 0,
-                data:[-800,-700,-600,-500,-400,-300,-200,-100,0]
             },
-            series: []
+            series: [{
+                type: 'scatter',
+                data: yAxis
+            }]
         };
         skeletonChart.setOption(option);
     }

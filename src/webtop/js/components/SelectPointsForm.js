@@ -159,7 +159,8 @@ class SelectPointsForm extends Component {
                             let featureName = dimension.get('code');
                             let obj = {
                                 name: featureName,
-                                key: dimension.get('id')
+                                key: dimension.get('id'),
+                                tolerances: dimension.get('tolerances')
                             };
                             dataSource.push(obj);
                         });
@@ -171,7 +172,8 @@ class SelectPointsForm extends Component {
                 let featureName = dimension.get('code');
                 let obj = {
                     name: featureName,
-                    key: dimension.get('id')
+                    key: dimension.get('id'),
+                    tolerances: dimension.get('tolerances')
                 };
                 dataSource.push(obj);
             });

@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Input,InputNumber,Checkbox,Menu,message,Modal,Table} from 'antd';
 import SkeletonChart from '../components/SkeletonChart';
 import SkeletonChartDimensionSelectModal from '../components/SkeletonChartDimensionSelectModal';
+import uuid from 'node-uuid';
 
 class SkeletonChartSetModal extends Component {
 
@@ -13,28 +14,31 @@ class SkeletonChartSetModal extends Component {
         super(props);
         this.state = {
             name: '',
-            horizontalLowerValue: null,
-            horizontalUpperValue: null,
-            horizontalChecked: false,
-            verticalLowerValue: null,
-            verticalUpperValue: null,
-            verticalChecked: false,
-            deviationValue: 100,
+            axisXMin: null,
+            axisXMax: null,
+            axisXAutoRange: false,
+            axisYMin: null,
+            axisYMax: null,
+            axisYAutoRange: false,
+            deviationScaleTimes: 100,
             components: [],
-            dimensionsModalVisible: false
+            features: [],
+            backgroundImageBase64Data: '',
+            dimensionsModalVisible: false,
+            selectedDimensionRowKey: null
         };
     }
 
     render() {
         const {lang,visible,params} = this.props;
-        const {name,horizontalLowerValue,horizontalUpperValue,verticalLowerValue,verticalUpperValue,dimensionsModalVisible,deviationValue,
-                horizontalChecked,verticalChecked,components} = this.state;
+        const {name,axisXMin,axisXMax,axisYMin,axisYMax,dimensionsModalVisible,deviationScaleTimes,
+            axisXAutoRange,axisYAutoRange,components,features,backgroundImageBase64Data} = this.state;
         const chartStyle = {
             position: 'absolute',
             top: 0,
             left: 0,
-            bottom: 0,
-            width: '400px'
+            height: components && components.length ? components[0].height : 500,
+            width: components && components.length ? components[0].width : 500,
         };
         const columns = [{
             title: lang.horizontal,
@@ -44,71 +48,87 @@ class SkeletonChartSetModal extends Component {
             dataIndex: 'featureY'
         }];
         const dataSource = [];
-        if(components && components.length){
-            components.forEach(component => {
-                const features = component.componentConfig.features;
-                if(features && features.length){
-                    features.forEach(feature => {
-                        const dimensionObj = {
-                            key: `x_${feature.pointXId}_y_${feature.pointYId}`,
-                            featureX: feature.displayX,
-                            featureY: feature.displayY
-                        };
-                        dataSource.push(dimensionObj);
-                    });
+        if(features && features.length){
+            features.forEach(feature => {
+                let featureX = feature.displayX,featureY = feature.displayY;
+                if(feature.offsetValueX){
+                    featureX = parseInt(feature.offsetValueX,10) < 0 ? `${feature.displayX}${feature.offsetValueX}` : `${feature.displayX}+${feature.offsetValueX}`;
                 }
+                if(feature.offsetValueY){
+                    featureY = parseInt(feature.offsetValueY,10) < 0 ? `${feature.displayY}${feature.offsetValueY}` : `${feature.displayY}+${feature.offsetValueY}`;
+                }
+                const dimensionObj = {
+                    key: `x_${feature.pointXId}_y_${feature.pointYId}`,
+                    featureX: featureX,
+                    featureY: featureY
+                };
+                dataSource.push(dimensionObj);
             });
         }
+        const upLoadImgBtnStyle = {
+            position: 'relative',
+            width: '280px',
+            margin: '0 auto',
+            display: 'block'
+        };
+        const selectImgInputStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            bottom: 0,
+            width: '280px',
+            opacity: 0
+        };
         return (
-            <Modal width="700px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
+            <Modal width="800px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
                 <div className="v-skeleton-chart-box">
                     <div className="v-skeleton-chart-box-left">
-                        <SkeletonChart style={chartStyle} data={components} animation={false}/>
+                        <SkeletonChart style={chartStyle} data={features} imgData={backgroundImageBase64Data} animation={false}/>
                     </div>
                     <div className="v-skeleton-chart-box-right-form">
                         <ul className="v-skeleton-form-ul">
-                            <li>
+                            <li style={{marginLeft: '8px'}}>
                                 {lang.fullName}：<Input value={name} style={{width: '200px'}} onChange={this.handleNameChange.bind(this)}/>
                             </li>
-                            <li>
+                            <li style={{marginLeft: '8px'}}>
                                 {lang.monitoring}
                             </li>
-                            <li>
+                            <li style={{marginLeft: '8px'}}>
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleShowDimensionsSelectModalClick.bind(this)}>{lang.add}</Button>
-                                    <Button>{lang.delete}</Button>
+                                    <Button onClick={this.handleDeleteSelectedDimensionRow.bind(this)}>{lang.delete}</Button>
                                     <Button>{lang.moveUp}</Button>
                                     <Button>{lang.moveDown}</Button>
-                                    <SkeletonChartDimensionSelectModal visible={dimensionsModalVisible} params={params}
+                                    <SkeletonChartDimensionSelectModal visible={dimensionsModalVisible} params={params} onSure={this.handleSureDimensionData.bind(this)}
                                                                        onShowModal={this.handleShowOrHideDimensionSelectModal.bind(this)}/>
                                 </div>
                             </li>
                             <li>
-                                <Table bodyStyle={{height: 200}} dataSource={dataSource} columns={columns} size='middle' scroll={{x:false,y:200}} pagination={false}/>
+                                <Table bodyStyle={{height: 200}} dataSource={dataSource} columns={columns} size='middle' scroll={{x:false,y:200}} pagination={false}
+                                       rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectDimensionRowData.bind(this)}/>
                             </li>
-                            <li>
-                                {lang.deviationValueMaximumMultiples}：<InputNumber value={deviationValue} onChange={this.handleDeviationValueChange.bind(this)}/>
+                            <li style={{marginLeft: '8px'}}>
+                                {lang.deviationValueMaximumMultiples}：<InputNumber value={deviationScaleTimes} onChange={this.handleDeviationValueChange.bind(this)}/>
                             </li>
-                            <li>
-                                <Checkbox checked={horizontalChecked} style={{display: 'inline-block'}} onChange={this.handleHorizontalAutoRangeChange.bind(this)}>
-                                    {lang.specifiesTheHorizontalAxisNumericalRange}：
+                            <li style={{marginLeft: '8px'}}>
+                                <Checkbox checked={axisXAutoRange} style={{display: 'inline-block'}} onChange={this.handleAxisXAutoRangeChange.bind(this)}>
+                                    {lang.specifiesTheHorizontalAxisNumericalRange}:
                                 </Checkbox>
-                                <InputNumber value={horizontalLowerValue} disabled={horizontalChecked} onChange={this.handleHorizontalLowerValueChange.bind(this)}/>
-                                <InputNumber value={horizontalUpperValue} disabled={horizontalChecked} onChange={this.handleHorizontalUpperValueChange.bind(this)}/>
+                                <InputNumber value={axisXMin} style={{width: '70px'}} disabled={!axisXAutoRange} onChange={this.handleAxisXMinChange.bind(this)}/>
+                                <InputNumber value={axisXMax} style={{width: '70px',marginLeft: '8px'}} disabled={!axisXAutoRange} onChange={this.handleAxisXMaxChange.bind(this)}/>
                             </li>
-                            <li>
-                                <Checkbox checked={verticalChecked} style={{display: 'inline-block'}} onChange={this.handleVerticalAutoRangeChange.bind(this)}>
-                                    {lang.specifiesTheVerticalAxisNumericalRange}：
+                            <li style={{marginLeft: '8px'}}>
+                                <Checkbox checked={axisYAutoRange} style={{display: 'inline-block'}} onChange={this.handleAxisYAutoRangeChange.bind(this)}>
+                                    {lang.specifiesTheVerticalAxisNumericalRange}:
                                 </Checkbox>
-                                <InputNumber value={verticalLowerValue} disabled={verticalChecked} onChange={this.handleVerticalLowerValueChange.bind(this)}/>
-                                <InputNumber value={verticalUpperValue} disabled={verticalChecked} onChange={this.handleVerticalUpperValueChange.bind(this)}/>
+                                <InputNumber value={axisYMin} style={{width: '70px'}} disabled={!axisYAutoRange} onChange={this.handleAxisYMinChange.bind(this)}/>
+                                <InputNumber value={axisYMax} style={{width: '70px',marginLeft: '8px'}} disabled={!axisYAutoRange} onChange={this.handleAxisYMaxChange.bind(this)}/>
                             </li>
                             <li>
-                                <div className='v-btn'>
-                                    <div className="v-query-btn">
-                                        <Button>{lang.selectBackGroundImage}</Button>
-                                    </div>
-                                </div>
+                                <Button style={upLoadImgBtnStyle}>
+                                    {lang.selectBackGroundImage}
+                                    <input type="file" style={selectImgInputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
+                                </Button>
                             </li>
                         </ul>
                     </div>
@@ -121,22 +141,135 @@ class SkeletonChartSetModal extends Component {
         const {data} = this.props;
         if(data){
             const components = data.detail.components;
+            const features = components[0].componentConfig ? components[0].componentConfig.features : [];
             this.setState({
                 name: data.name,
                 components: components,
-                horizontalLowerValue: components[0].axisXMin,
-                horizontalUpperValue: components[0].axisXMax,
-                horizontalChecked: components[0].axisXAutoRange,
-                verticalLowerValue: components[0].axisYMin,
-                verticalUpperValue: components[0].axisYMax,
-                verticalChecked: components[0].axisYAutoRange,
-                deviationValue: components[0].deviationScaleTimes
+                features: features,
+                axisXMin: components[0].axisXMin,
+                axisXMax: components[0].axisXMax,
+                axisXAutoRange: components[0].axisXAutoRange,
+                axisYMin: components[0].axisYMin,
+                axisYMax: components[0].axisYMax,
+                backgroundImageBase64Data: components[0].backgroundImageBase64Data,
+                axisYAutoRange: components[0].axisYAutoRange,
+                deviationScaleTimes: components[0].deviationScaleTimes
             });
         }
     }
 
     componentDidMount(){
 
+    }
+
+    handleUploadImageClick(e){
+        let f = e.target.files[0];
+        let reader = new FileReader();
+        let self = this,ireg = /image\/.*/i;
+        if(f.type.match(ireg)){
+            reader.onload = (function(file) {
+                return function(e) {
+                    let result = this.result;
+                    let data = result.substring(result.indexOf('base64,') + 7);
+                    self.setState({
+                        backgroundImageBase64Data: data
+                    });
+                };
+            })(f);
+            reader.readAsDataURL(f);
+        }
+    }
+
+    handleSelectDimensionRowData(row){
+        this.setState({
+            selectedDimensionRowKey: row.key
+        });
+    }
+
+    settingRowStyle(value){
+        const {selectedDimensionRowKey} = this.state;
+        let className = '';
+        if(selectedDimensionRowKey == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
+    }
+
+    handleDeleteSelectedDimensionRow(){
+        const {selectedDimensionRowKey,features} = this.state;
+        if(!selectedDimensionRowKey){
+            return;
+        }
+        const newList = [];
+        features.forEach(feature => {
+            const key = `x_${feature.pointXId}_y_${feature.pointYId}`;
+            if(selectedDimensionRowKey == key){
+                return;
+            }
+            newList.push(feature);
+        });
+        this.setState({
+            features: newList
+        });
+    }
+
+    handleSureDimensionData(data){
+        const {features} = this.state;
+        let newList = [];
+        if(features && features.length){
+            newList = [].concat(features);
+        }
+        newList.push(data);
+        this.setState({
+            features: newList
+        });
+    }
+
+    sureSkeletonChartSetData(){
+        const {data,params} = this.props;
+        const {name,components,features,axisXMin,axisXMax,axisXAutoRange,
+            axisYMin,axisYMax,axisYAutoRange,deviationScaleTimes,backgroundImageBase64Data} = this.state;
+        const component = components && components.length ? components[0] : {};
+        const report = {
+            targetType: "part",
+            targetId: params.partId,
+            category: "SkeletonChartReport",
+            name: name,
+            detail: {
+                components: [
+                    {
+                        id: "f9868e88-451c-4bbd-a6c2-1140fe93ecf5",
+                        left: component.left || 10,
+                        top: component.top || 10,
+                        width: component.width || 500,
+                        height: component.height || 500,
+                        zIndex: 0,
+                        componentType: "SkeletonChart",
+                        componentConfig: {
+                            partId: params.partId,
+                            features: features,
+                            axisXAutoRange: axisXAutoRange,
+                            axisXMin: axisXMin,
+                            axisXMax: axisXMax,
+                            axisYAutoRange: axisYAutoRange,
+                            axisYMin: axisYMin,
+                            axisYMax: axisYMax,
+                            deviationScaleTimes: deviationScaleTimes,
+                            backgroundImageBase64Data: backgroundImageBase64Data,
+                            backgroundImageStretch: backgroundImageBase64Data ? true : false
+                        },
+                        subComponents: []
+                    }
+                ]
+            }
+        };
+        if(data){
+            report.id = data.id;
+            report.detail.components[0].id = data.detail.components[0].id;
+        }else{
+            report.detail.components[0].id = uuid.v1();
+        }
+        return report;
     }
 
     handleNameChange(e){
@@ -147,7 +280,7 @@ class SkeletonChartSetModal extends Component {
 
     handleDeviationValueChange(value){
         this.setState({
-            deviationValue: value
+            deviationScaleTimes: value
         });
     }
 
@@ -163,50 +296,54 @@ class SkeletonChartSetModal extends Component {
         });
     }
 
-    handleHorizontalAutoRangeChange(e){
+    handleAxisXAutoRangeChange(e){
         this.setState({
-            horizontalChecked: e.target.checked
+            axisXAutoRange: e.target.checked
         });
     }
 
-    handleVerticalAutoRangeChange(e){
+    handleAxisYAutoRangeChange(e){
         this.setState({
-            verticalChecked: e.target.checked
+            axisYAutoRange: e.target.checked
         });
     }
 
-    handleHorizontalLowerValueChange(value){
+    handleAxisXMinChange(value){
         this.setState({
-            horizontalLowerValue: value
+            axisXMin: value
         });
     }
 
-    handleHorizontalUpperValueChange(value){
+    handleAxisXMaxChange(value){
         this.setState({
-            horizontalUpperValue: value
+            axisXMax: value
         });
     }
 
-    handleVerticalLowerValueChange(value){
+    handleAxisYMinChange(value){
         this.setState({
-            verticalLowerValue: value
+            axisYMin: value
         });
     }
 
-    handleVerticalUpperValueChange(value){
+    handleAxisYMaxChange(value){
         this.setState({
-            verticalUpperValue: value
+            axisYMax: value
         });
     }
 
     handleSureSkeletonChartSet(){
-        const {onShowModal,onSure} = this.props;
-        const {} = this.state;
+        const {onShowModal,onSure,lang} = this.props;
+        const options = this.sureSkeletonChartSetData();
+        if(!options.name){
+            message.error(lang.noSettingName);
+            return;
+        }
         if(onSure){
-            onSure()
+            onSure(options)
         }
         if(onShowModal){
-            onShowModal();
+            onShowModal(false);
         }
     }
 

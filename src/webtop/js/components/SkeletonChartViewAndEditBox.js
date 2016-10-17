@@ -21,18 +21,20 @@ class SkeletonChartViewAndEditBox extends Component {
                 codes: '',
                 limit: 50
             },
+            features: [],
+            backgroundImageBase64Data: '',
             sampleSetModalVisible: false
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {skeletonName,sampleSetData,sampleSetModalVisible} = this.state;
+        const {skeletonName,sampleSetData,sampleSetModalVisible,features,backgroundImageBase64Data} = this.state;
         const skeletonChartStyle = {
             position: 'relative',
             top: 0,
             left: 0,
-            width: '400px',
+            width: '500px',
             height: '500px'
         };
         return (
@@ -49,18 +51,28 @@ class SkeletonChartViewAndEditBox extends Component {
                     </div>
                 </div>
                 <div className="v-pointchart-content-chart">
-                    <SkeletonChart style={skeletonChartStyle} animation={false}/>
+                    <SkeletonChart style={skeletonChartStyle} data={features} imgData={backgroundImageBase64Data} animation={false}/>
                 </div>
             </div>
         )
     }
 
     componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
-        if(data){
-            data = webtop.jsonParse(data);
+        let sample = webtop.getLocalStorageItem('sampleSetting');
+        if(sample){
+            sample = webtop.jsonParse(sample);
             this.setState({
-                sampleSetData: data
+                sampleSetData: sample
+            });
+        }
+        const {data} = this.props;
+        if(data){
+            const components = data.detail.components;
+            const features = components[0].componentConfig ? components[0].componentConfig.features : [];
+            this.setState({
+                skeletonName: data.name,
+                features: features,
+                backgroundImageBase64Data: components[0].backgroundImageBase64Data
             });
         }
     }

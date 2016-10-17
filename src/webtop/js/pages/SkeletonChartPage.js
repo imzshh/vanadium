@@ -42,7 +42,8 @@ class SkeletonChartPage extends Component {
                             <Button onClick={this.handleNewAddSkeletonChartClick.bind(this)}>{lang.newAdd}</Button>
                             <Button onClick={this.handleEditCurrentSkeletonChart.bind(this)}>{lang.edit}</Button>
                             <Button onClick={this.handleDeleteCurrentSkeletonChart.bind(this)}>{lang.delete}</Button>
-                            <SkeletonChartSetModal visible={skeletonChartSetModalVisible} params={params} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
+                            <SkeletonChartSetModal data={skeletonChartData} visible={skeletonChartSetModalVisible} params={params}
+                                                   onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
                         </div>
                     </div>
                     <div className="v-pointChart-search-input">
@@ -74,7 +75,15 @@ class SkeletonChartPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
-}
+    }
+
+    handleSureSkeletonChartSet(options){
+        if(options.id){
+            this.updateCurrentSkeletonChart(options);
+        }else{
+            this.createSkeletonChart(options);
+        }
+    }
 
     handleNewAddSkeletonChartClick(){
         this.setState({
@@ -145,7 +154,6 @@ class SkeletonChartPage extends Component {
         };
         reportApi.listReports(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                console.log(999,body);
                 this.setState({
                     reports: body.reports
                 });
@@ -161,7 +169,6 @@ class SkeletonChartPage extends Component {
         }
         reportApi.getReportById(reportId).then(({request,body}) => {
             if(this.isMountedFlag){
-                console.log(8888,body);
                 this.setState({
                     skeletonChartData: body.report
                 });

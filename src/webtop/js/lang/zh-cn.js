@@ -367,6 +367,8 @@ export default {
     noSelectedSummary:'未选择概览',
     noSelectedPart:'未选择设备',
     noSelectedPointChart:'未选择测点图',
+    noSelectedXAxisPoint:'未选择横轴测点',
+    noSelectedYAxisPoint:'未选择纵轴测点',
     noSettingName: '未设置名称',
     number: '数值',
     ok: '确定',
