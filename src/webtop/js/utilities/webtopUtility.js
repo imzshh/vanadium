@@ -52,6 +52,26 @@ export function getBrownColor() {
     return '#330033';
 }
 
+export function getFirstNav(shopId,lang){
+    return [{
+        id: 'summary',
+        url: `/shops/${shopId}/summary`,
+        name: lang.summaryCharts
+    },{
+        id: 'parts',
+        url: `/shops/${shopId}/parts`,
+        name: lang.part
+    },{
+        id: 'stations',
+        url: `/shops/${shopId}/stations`,
+        name: lang.fixture
+    }];
+}
+
+export function getPart() {
+    
+}
+
 export function getPartPermissionsByPartId(groups,partId,permissions){
     groups.map(group => {
         const type = group.get('type'),id = group.get('id'),subGroups = group.get('subGroups');
