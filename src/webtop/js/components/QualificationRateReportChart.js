@@ -184,6 +184,9 @@ class QualificationRateReportChart extends Component {
                 if(region){
                     name = region.name;
                 }
+                else{
+                    name = "总体";
+                }
                 xAxis.push(name);
             });
         } else if (qualificationRateReportByPeriod) {
