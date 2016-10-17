@@ -55,7 +55,7 @@ class SkeletonChart extends Component {
         const skeletonChart = this.skeletonChart = echarts.init(this.refs.container);
         const {data,animation,metricSet} = this.props;
 
-        let yAxis = [],xAxis = [];
+        let yAxis = [],xAxis = [],series = [],xAxisLabel = '';
         if(data){
             let limitStyle = {
                 normal: {
@@ -71,31 +71,63 @@ class SkeletonChart extends Component {
                 if(item.offsetValueY){
                     yValue = parseFloat(item.nominalValueY) + parseInt(item.offsetValueY,10);
                 }
-                yAxis.push({value:[xValue,yValue],itemStyle: limitStyle});
+                yAxis.push([xValue,yValue]);
+            });
+            series.push({
+                type: 'line',
+                data: yAxis
             });
         }
-        if(metricSet){
-            const {dimensions,cycles,metrics} = metricSet;
-            dimensions.forEach(dimension => {
-                const {tolerances,statistic} = dimension;
-                tolerances.forEach(tolerance => {
-                    if(tolerance.code == 'Nominal'){
-
-                    }
-                });
-                cycles.forEach(cycle => {
-                    let xAxisLabel = cycle.code + ' / ' + cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
-                    xAxis.push(xAxisLabel);
-                    metrics.forEach(metric => {
-
-                    });
-                });
-            });
-        }
+        // if(metricSet){
+        //     const {dimensions,cycles,metrics} = metricSet;
+        //     dimensions.forEach(dimension => {
+        //         const {tolerances,statistic} = dimension;
+        //         let nominalValue = null;
+        //         tolerances.forEach(tolerance => {
+        //             if(tolerance.code == 'Nominal'){
+        //                 nominalValue = tolerance.value;
+        //             }
+        //         });
+        //         let pointYAxis = [];
+        //         cycles.forEach(cycle => {
+        //             xAxisLabel = cycle.code + ' / ' + cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+        //             metrics.forEach(metric => {
+        //                 let addActualFlag = true;
+        //                 if(metric.flag == 0 || metric.flag == 2){
+        //                     addActualFlag = false;
+        //                 }
+        //                 if (metric.cycleId == cycle.id && dimension.id == metric.dimensionId) {
+        //                     if(addActualFlag && nominalValue){
+        //                         pointYAxis.push([nominalValue,metric.actual]);
+        //                     }
+        //                 }
+        //             });
+        //         });
+        //         if(pointYAxis && pointYAxis.length){
+        //             series.push({
+        //                 type: 'line',
+        //                 markLine: {
+        //                     data: [
+        //                         {name: '平均值',value: '',xAxis: series[0],yAxis}
+        //                     ]
+        //                 },
+        //                 data: pointYAxis
+        //             });
+        //         }
+        //     });
+        // }
         const option = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                axisPointer:{
+                    show: true,
+                    type : 'cross',
+                    lineStyle: {
+                        type : 'dashed',
+                        width : 1
+                    }
+                }
             },
             grid: {
                 top: '5px',
@@ -103,6 +135,9 @@ class SkeletonChart extends Component {
                 right: '5px',
                 bottom: '5px',
                 containLabel: true
+            },
+            toolbox: {
+                show : true,
             },
             xAxis: {
                 type: 'value',
@@ -116,10 +151,7 @@ class SkeletonChart extends Component {
                     show: false
                 }
             },
-            series: [{
-                type: 'scatter',
-                data: yAxis
-            }]
+            series: series
         };
         skeletonChart.setOption(option);
     }

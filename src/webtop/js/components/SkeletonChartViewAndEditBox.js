@@ -83,8 +83,8 @@ class SkeletonChartViewAndEditBox extends Component {
     componentWillReceiveProps(nextProps){
         const {data} = nextProps;
         if(data != this.props.data){
-            const {features} = this.state;
-            this.initSkeletonChartData(data,features);
+            const {sampleSetData} = this.state;
+            this.initSkeletonChartData(data,sampleSetData);
         }
     }
 
