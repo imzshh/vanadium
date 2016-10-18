@@ -4,7 +4,9 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Input,message} from 'antd';
+import {Button,Input,Modal,Form,DatePicker,InputNumber,message} from 'antd';
+const createForm = Form.create;
+const FormItem = Form.Item;
 
 import SkeletonChart from '../components/SkeletonChart';
 import SamplesSettingModal from '../components/SamplesSettingModal';
@@ -16,12 +18,10 @@ class SkeletonChartViewAndEditBox extends Component {
         super(props);
         this.state = {
             skeletonName: '',
-            sampleSetData: {
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
-            },
+            timeFrom: undefined,
+            timeTo: undefined,
+            codes: '',
+            limit: 5,
             features: [],
             metricSet: null,
             backgroundImageBase64Data: '',
@@ -32,13 +32,17 @@ class SkeletonChartViewAndEditBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {skeletonName,sampleSetData,sampleSetModalVisible,features,backgroundImageBase64Data,metricSet,deviationScaleTimes} = this.state;
+        const {skeletonName,timeFrom,timeTo,codes,limit,sampleSetModalVisible,features,backgroundImageBase64Data,metricSet,deviationScaleTimes} = this.state;
         const skeletonChartStyle = {
             position: 'relative',
             top: 0,
             left: 0,
             width: '500px',
             height: '500px'
+        };
+        const formItemLayout = {
+            labelCol: { span: 6 },
+            wrapperCol: { span: 15,offset:1}
         };
         return (
             <div>
@@ -49,8 +53,26 @@ class SkeletonChartViewAndEditBox extends Component {
                     </ul>
                     <div className='v-toolbar' style={{marginLeft: '240px'}}>
                         <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
-                                             onQuery={this.getSampleSetFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
+                        <Modal visible={sampleSetModalVisible} title={lang.changeSamplesSetting} onOk={this.getSampleSetFormData.bind(this)} onCancel={this.handleHideSampleSetModal.bind(this)}>
+                            <div className="v-modal-body-padding">
+                                <Form form={this.props.form} horizontal>
+                                    <FormItem {...formItemLayout} label={lang.startTime}>
+                                        <DatePicker showTime value={timeFrom} onChange={this.handleSetTimeFromChange.bind(this)} format="yyyy-MM-dd HH:mm:ss"/>
+                                    </FormItem>
+                                    <FormItem {...formItemLayout} label={lang.endTime}>
+                                        <DatePicker showTime value={timeTo} onChange={this.handleSetTimeToChange.bind(this)} format="yyyy-MM-dd HH:mm:ss"/>
+                                    </FormItem>
+                                    <FormItem {...formItemLayout} label={lang.carBodyCode}>
+                                        <Input type="text" value={codes} onChange={this.handleSetCodesChange.bind(this)} style={{width: '180px'}}/>
+                                    </FormItem>
+                                    <FormItem  {...formItemLayout} label={lang.samplesCount}>
+                                        {lang.nearest}
+                                        <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} value={limit} onChange={this.handleSetLimitChange.bind(this)}/>
+                                        {lang.samplesEnd}
+                                    </FormItem>
+                                </Form>
+                            </div>
+                        </Modal>
                     </div>
                 </div>
                 <div className="v-pointchart-content-chart">
@@ -61,14 +83,18 @@ class SkeletonChartViewAndEditBox extends Component {
     }
 
     componentWillMount(){
-        let sampleSetting = webtop.getLocalStorageItem('sampleSetting');
+        let sampleSetting = webtop.getLocalStorageItem('skeletonChartSampleSetting');
         if(sampleSetting){
             sampleSetting = webtop.jsonParse(sampleSetting);
             this.setState({
-                sampleSetData: sampleSetting
+                timeFrom: sampleSetting.timeFrom || undefined,
+                timeTo: sampleSetting.timeTo || undefined,
+                codes: sampleSetting.codes || '',
+                limit: sampleSetting.limit || 5,
             });
         }
-        const sample = sampleSetting ? sampleSetting : this.state.sampleSetData;
+        const {timeFrom,timeTo,codes,limit} = this.state;
+        const sample = sampleSetting ? sampleSetting : {timeFrom,timeTo,codes,limit};
         const {data} = this.props;
         this.initSkeletonChartData(data,sample);
     }
@@ -84,9 +110,32 @@ class SkeletonChartViewAndEditBox extends Component {
     componentWillReceiveProps(nextProps){
         const {data} = nextProps;
         if(data != this.props.data){
-            const {sampleSetData} = this.state;
-            this.initSkeletonChartData(data,sampleSetData);
+            this.initSkeletonChartData(data,this.state);
         }
+    }
+
+    handleSetTimeFromChange(date,string){
+        this.setState({
+            timeFrom: string ? string : undefined
+        });
+    }
+
+    handleSetTimeToChange(date,string){
+        this.setState({
+            timeTo: string ? string : undefined
+        });
+    }
+
+    handleSetCodesChange(e){
+        this.setState({
+            codes: e.target.value
+        });
+    }
+
+    handleSetLimitChange(value){
+        this.setState({
+            limit: value
+        });
     }
 
     initSkeletonChartData(data,sample){
@@ -111,20 +160,20 @@ class SkeletonChartViewAndEditBox extends Component {
         });
     }
 
-    handleHideSampleSetModal(visible){
+    handleHideSampleSetModal(){
         this.setState({
-            sampleSetModalVisible: visible
+            sampleSetModalVisible: false
         });
     }
 
-    getSampleSetFormData(values){
+    getSampleSetFormData(){
         this.setState({
-            sampleSetData: values
-        },() => {
-            const {features} = this.state;
-            this.getMetricSetDataRequest(values,features);
+            sampleSetModalVisible: false
         });
-        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+        const {timeFrom,timeTo,codes,limit,features} = this.state;
+        const sample = {timeFrom,timeTo,codes,limit};
+        this.getMetricSetDataRequest(sample,features);
+        webtop.setLocalStorageItem('skeletonChartSampleSetting',JSON.stringify(sample));
     }
 
     getMetricSetDataRequest(sample,features){

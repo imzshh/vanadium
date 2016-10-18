@@ -89,7 +89,7 @@ class SkeletonChartSetModal extends Component {
                     <div className="v-skeleton-chart-box-right-form">
                         <ul className="v-skeleton-form-ul">
                             <li style={{marginLeft: '8px'}}>
-                                {lang.fullName}：<Input value={name} style={{width: '200px'}} onChange={this.handleNameChange.bind(this)}/>
+                                {lang.name}：<Input value={name} style={{width: '200px'}} onChange={this.handleNameChange.bind(this)}/>
                             </li>
                             <li style={{marginLeft: '8px'}}>
                                 {lang.monitoring}
