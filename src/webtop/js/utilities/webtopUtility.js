@@ -283,7 +283,7 @@ export function getPartSettingSubNav(data){
     const permissions = getPartPermissionsByPartId(groups,partId);
     const partSettingNavList = [];
     if(permissions && permissions.length){
-        if(permissions.indexOf('PermissionManagement_1') != -1){
+        if(permissions.indexOf('PartPermissionManagement_1') != -1){
             partSettingNavList.push({
                 url: url + 'partPermissions',
                 label: lang.permissionsManagement,
