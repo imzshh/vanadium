@@ -3,32 +3,18 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 
 import ThreeLevelNav from '../components/ThreeLevelNav';
-
-function getNavData(url,lang){
-    return [{
-        url: url + 'partPermissions',
-        label: lang.permissionsManagement,
-        name: 'partPermissions'
-    },{
-        url: url + 'alarmSetting',
-        label: lang.alarmSetting,
-        name: 'alarmSetting'
-    },{
-        url: url + 'monitoringManagement',
-        label: lang.monitoringManagement,
-        name: 'monitoringManagement'
-    }];
-}
 
 class PartSettingPage extends Component {
 
     render(){
-        const {lang,routes} = this.props;
+        const {lang,routes,groups} = this.props;
+        const {partId} = this.props.params;
         let url = this.getUrl();
 
-        const data = getNavData(url,lang);
+        const data = webtop.getPartSettingSubNav({groups,partId,url,lang});
 
         return(
             <div className="v-page-content">
@@ -41,10 +27,10 @@ class PartSettingPage extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const {routes,lang} = nextProps;
+        const {routes,lang,groups,params} = nextProps;
         if(routes && routes.length == 2){
             let url = this.getUrl();
-            const data = getNavData(url,lang);
+            const data = webtop.getPartSettingSubNav({groups,partId:params.partId,url,lang});
             this.context.router.push(data[0].url);
         }
     }
@@ -80,7 +66,8 @@ PartSettingPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: PartSettingPage,
     stateProps: [
-        'lang'
+        'lang',
+        'groups'
     ],
     actionProps: [
     ]

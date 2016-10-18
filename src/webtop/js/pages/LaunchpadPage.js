@@ -113,10 +113,10 @@ class LaunchpadPage extends Component {
                         <span className='v-launch-span'>{shopCode}</span>
                     </Link>
                 </li>;
-                //const isExistPermissions = this.surePartPermissions(subGroups);
-                //if(isExistPermissions){
+                const isExistPermissions = webtop.getPartPermissions(subGroups);
+                if(isExistPermissions){
                     newList.push(liOption);
-                //}
+                }
             }
             if(subGroups){
                 this.getShopList(subGroups,newList,code);

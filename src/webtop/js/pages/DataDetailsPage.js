@@ -3,56 +3,17 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 
 import ThreeLevelNav from '../components/ThreeLevelNav';
-
-function getNavData(url,lang){
-    return [{
-        url: url + 'qualificationRate',
-        label: lang.percentageOfPassReport,
-        name: 'qualificationRate'
-    },{
-        url: url + 'sixSigmaChart',
-        label: lang.sixSigmaPercentageOfPass,
-        name: 'sixSigmaChart'
-    },{
-        url: url + 'cpPp',
-        label: lang.cpCpkReport,
-        name: 'cpPp'
-    },{
-        url: url + 'cii',
-        label: lang.ciiReport,
-        name: 'cii'
-    },{
-        url: url + 'productQuality',
-        label: lang.productQualityReport,
-        name: 'productQuality'
-    },{
-        url: url + 'pareto',
-        label: lang.paretoChart,
-        name: 'pareto'
-    },{
-        url: url + 'activityManagement',
-        label: lang.activity,
-        name: 'activityManagement'
-    },{
-        url: url + 'alarmEvents',
-        label: lang.alarmMessages,
-        name: 'alarmEvents'
-    },{
-        url: url + 'dataGrid',
-        label: lang.dataGrid,
-        name: 'dataGrid'
-    }];
-}
 
 class DataDetailsPage extends Component {
 
     render(){
-        const {lang,routes} = this.props;
+        const {lang,routes,groups,params} = this.props;
         let url = this.getUrl();
 
-        const data = getNavData(url,lang);
+        const data = webtop.getDetailsSubNav({groups,partId:params.partId,url,lang});
 
         return(
             <div className="v-page-content">
@@ -65,10 +26,10 @@ class DataDetailsPage extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const {routes,lang} = nextProps;
+        const {routes,lang,groups,params} = nextProps;
         if(routes && routes.length == 2){
             let url = this.getUrl();
-            const data = getNavData(url,lang);
+            const data = webtop.getDetailsSubNav({groups,partId:params.partId,url,lang});
             this.context.router.push(data[0].url);
         }
     }
@@ -104,7 +65,8 @@ DataDetailsPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: DataDetailsPage,
     stateProps: [
-        'lang'
+        'lang',
+        'groups'
     ],
     actionProps: [
     ]

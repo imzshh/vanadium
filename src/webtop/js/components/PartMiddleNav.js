@@ -4,46 +4,19 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Icon} from 'antd';
 
 import PartsSwitch from '../components/PartsSwitch';
 import NavMenu from '../components/NavMenu';
-
-function getNavData(url,lang){
-    return [{
-        id: 'pointChart',
-        url: url + 'pointChart',
-        name: lang.monitoringPointsChart
-    },{
-        id: 'details',
-        url: url + 'details',
-        name: lang.details
-    },{
-        id: 'points',
-        url:  url + 'points',
-        name: lang.monitoring
-    },{
-        id: 'samples',
-        url:  url + 'samples',
-        name: lang.sample
-    },{
-        id: 'correlation',
-        url:  url + 'correlation',
-        name: lang.correlation
-    },{
-        id: 'partSetting',
-        url:  url + 'partSetting',
-        name: lang.setting
-    }];
-}
 
 class PartMiddleNav extends Component {
 
     render() {
         const {lang,groups,params,onPartIdChange,onRegionIdChange,current,context,showPartsCascader} = this.props;
         const {shopId,partId,regionId} = params;
-        let url = this.getUrl();
-        let data = getNavData(groups,url,lang);
+        const url = this.getUrl();
+        const data = webtop.getPartsSubNav({groups,partId,url,lang});
         let selectKey = current || data[0].id;
         data.forEach(item => {
             if(current.indexOf(item.id) != -1){
@@ -74,7 +47,7 @@ class PartMiddleNav extends Component {
     }
 
     getUrl(){
-        const {shopId,partId,regionId} = this.props;
+        const {shopId,partId,regionId} = this.props.params;
         let url = `/shops/${shopId}/parts/`;
         if(partId){
             url = `/shops/${shopId}/parts/${partId}/`;
@@ -86,8 +59,9 @@ class PartMiddleNav extends Component {
     }
 
     handleClick(){
-        if(this.props.onShowPartsTree){
-            this.props.onShowPartsTree();
+        const {onShowPartsTree} = this.props;
+        if(onShowPartsTree){
+            onShowPartsTree();
         }
     }
 }

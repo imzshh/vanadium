@@ -3,27 +3,16 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 
 import ThreeLevelNav from '../components/ThreeLevelNav';
-
-function getNavData(url,lang){
-    return [{
-        url: url + 'sampleManagement',
-        label: lang.sampleManagement,
-        name: 'sampleManagement'
-    },{
-        url: url + 'recordSamples',
-        label: lang.recordSamples,
-        name: 'recordSamples'
-    }];
-}
 
 class SamplesPage extends Component {
 
     render(){
-        const {routes,lang} = this.props;
+        const {routes,lang,groups,params} = this.props;
         let url = this.getUrl();
-        const data = getNavData(url,lang);
+        const data = webtop.getSamplesSubNav({groups,partId:params.partId,url,lang});
 
         return(
             <div>
@@ -36,10 +25,10 @@ class SamplesPage extends Component {
     }
 
     componentWillMount(){
-        const {routes,lang} = this.props;
+        const {routes,lang,groups,params} = this.props;
         if(routes && routes.length == 2){
             let url = this.getUrl();
-            const data = getNavData(url,lang);
+            const data = webtop.getSamplesSubNav({groups,partId:params.partId,url,lang});
             this.context.router.push(data[0].url);
         }
     }
@@ -75,7 +64,8 @@ SamplesPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: SamplesPage,
     stateProps: [
-        'lang'
+        'lang',
+        'groups'
     ],
     actionProps: [
     ]

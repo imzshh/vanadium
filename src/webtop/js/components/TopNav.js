@@ -1,30 +1,15 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Menu} from 'antd';
 const SubMenu = Menu.SubMenu;
 import ShopSwitch from '../components/ShopSwitch';
 import NavMenu from '../components/NavMenu';
 
-function getNavData(shopId,lang){
-    return [{
-        id: 'summary',
-        url: `/shops/${shopId}/summary`,
-        name: lang.summaryCharts
-    },{
-        id: 'parts',
-        url: `/shops/${shopId}/parts`,
-        name: lang.part
-    },{
-        id: 'stations',
-        url: `/shops/${shopId}/stations`,
-        name: lang.fixture
-    }];
-}
-
 class TopNav extends Component {
     render() {
-        const {lang,shopId,current,context,appState} = this.props;
+        const {lang,shopId,current,context,appState,groups} = this.props;
         let userSettingHtml = '';
         const menuStyle = {
             backgroundColor: '#EFEFEF'
@@ -48,7 +33,7 @@ class TopNav extends Component {
         }else{
             return null;
         }
-        const data = getNavData(shopId,lang);
+        const data = webtop.getFirstNav({groups,shopId,lang});
         let selectKey = current || data[0].id;
         data.forEach(item => {
             if(current && current.indexOf(item.id) != -1){
@@ -81,6 +66,7 @@ export default reduxUtility.connectComponent({
     component: TopNav,
     stateProps: [
         'appState',
+        'groups',
         'lang'
     ],
     actionProps: [
