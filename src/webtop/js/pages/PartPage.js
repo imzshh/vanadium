@@ -63,7 +63,7 @@ class PartPage extends Component {
     }
 
     initPartsPageRoute(){
-        const {shopId,partId,regionId,pointId,reportId} = this.props.params;
+        const {shopId,partId,regionId,pointId,reportId,skeletonId} = this.props.params;
         const {routes} = this.props;
         if(routes){
             let url = `/shops/${shopId}/parts`;
@@ -86,6 +86,11 @@ class PartPage extends Component {
                     url = url + `/pointChart`;
                     if(reportId){
                         url = url + `/${reportId}`;
+                    }
+                }else if(threeRoutePath.indexOf('skeleton') != -1){
+                    url = url + `/skeleton`;
+                    if(skeletonId){
+                        url = url + `/${skeletonId}`;
                     }
                 }else{
                     url = url + `/${threeRoutePath}`;

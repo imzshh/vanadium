@@ -7,7 +7,6 @@ import * as webtop from '../utilities/webtopUtility';
 import {Button,Input,InputNumber,Checkbox,Menu,message,Modal,Table} from 'antd';
 import SkeletonChart from '../components/SkeletonChart';
 import SkeletonChartDimensionSelectModal from '../components/SkeletonChartDimensionSelectModal';
-import * as metricSetApi from '../apis/metricSetApi';
 import uuid from 'node-uuid';
 
 class SkeletonChartSetModal extends Component {
@@ -24,7 +23,6 @@ class SkeletonChartSetModal extends Component {
             axisYAutoRange: false,
             deviationScaleTimes: 100,
             components: [],
-            metricSet: null,
             features: [],
             backgroundImageBase64Data: '',
             dimensionsModalVisible: false,
@@ -35,7 +33,7 @@ class SkeletonChartSetModal extends Component {
     render() {
         const {lang,visible,params} = this.props;
         const {name,axisXMin,axisXMax,axisYMin,axisYMax,dimensionsModalVisible,deviationScaleTimes,
-            axisXAutoRange,axisYAutoRange,components,features,backgroundImageBase64Data,metricSet} = this.state;
+            axisXAutoRange,axisYAutoRange,components,features,backgroundImageBase64Data} = this.state;
         const chartStyle = {
             position: 'absolute',
             top: 0,
@@ -86,7 +84,7 @@ class SkeletonChartSetModal extends Component {
             <Modal width="800px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
                 <div className="v-skeleton-chart-box">
                     <div className="v-skeleton-chart-box-left">
-                        <SkeletonChart style={chartStyle} data={features} metricSet={metricSet} imgData={backgroundImageBase64Data} animation={false}/>
+                        <SkeletonChart style={chartStyle} isEdit={true} deviationScaleTimes={deviationScaleTimes} features={features} imgData={backgroundImageBase64Data} animation={false}/>
                     </div>
                     <div className="v-skeleton-chart-box-right-form">
                         <ul className="v-skeleton-form-ul">
@@ -100,8 +98,8 @@ class SkeletonChartSetModal extends Component {
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleShowDimensionsSelectModalClick.bind(this)}>{lang.add}</Button>
                                     <Button onClick={this.handleDeleteSelectedDimensionRow.bind(this)}>{lang.delete}</Button>
-                                    <Button>{lang.moveUp}</Button>
-                                    <Button>{lang.moveDown}</Button>
+                                    <Button onClick={this.handleMoveUpClick.bind(this)}>{lang.moveUp}</Button>
+                                    <Button onClick={this.handleMoveDownClick.bind(this)}>{lang.moveDown}</Button>
                                     <SkeletonChartDimensionSelectModal visible={dimensionsModalVisible} params={params} onSure={this.handleSureDimensionData.bind(this)}
                                                                        onShowModal={this.handleShowOrHideDimensionSelectModal.bind(this)}/>
                                 </div>
@@ -165,19 +163,20 @@ class SkeletonChartSetModal extends Component {
     initFormSetting(data){
         if(data){
             const components = data.detail.components;
-            const features = components[0].componentConfig ? components[0].componentConfig.features : [];
+            const config = components && components.length ? components[0].componentConfig : {};
+            const features = config.features ? config.features : [];
             this.setState({
                 name: data.name,
                 components: components,
                 features: features,
-                axisXMin: components[0].axisXMin,
-                axisXMax: components[0].axisXMax,
-                axisXAutoRange: components[0].axisXAutoRange,
-                axisYMin: components[0].axisYMin,
-                axisYMax: components[0].axisYMax,
-                backgroundImageBase64Data: components[0].backgroundImageBase64Data,
-                axisYAutoRange: components[0].axisYAutoRange,
-                deviationScaleTimes: components[0].deviationScaleTimes
+                axisXMin: config.axisXMin,
+                axisXMax: config.axisXMax,
+                axisXAutoRange: config.axisXAutoRange,
+                axisYMin: config.axisYMin,
+                axisYMax: config.axisYMax,
+                backgroundImageBase64Data: config.backgroundImageBase64Data,
+                axisYAutoRange: config.axisYAutoRange,
+                deviationScaleTimes: config.deviationScaleTimes
             });
         }else{
             this.setState({
@@ -248,6 +247,37 @@ class SkeletonChartSetModal extends Component {
         });
     }
 
+    handleMoveUpClick(){
+        this.featureMoveUpOrDown('up');
+    }
+
+    handleMoveDownClick(){
+        this.featureMoveUpOrDown('down');
+    }
+
+    featureMoveUpOrDown(type){
+        const {features,selectedDimensionRowKey} = this.state;
+        if(selectedDimensionRowKey && features && features.length > 1){
+            let newList = [].concat(features),featureIndex = 0;
+            features.forEach((feature,index) => {
+                const key = `x_${feature.pointXId}_y_${feature.pointYId}`;
+                if(key == selectedDimensionRowKey){
+                    featureIndex = index;
+                }
+            });
+            if(type == 'up' && featureIndex){
+                newList[featureIndex] = features[featureIndex - 1];
+                newList[featureIndex - 1] = features[featureIndex];
+            }else if(type == 'down' && featureIndex < features.length - 1){
+                newList[featureIndex + 1] = features[featureIndex];
+                newList[featureIndex] = features[featureIndex + 1];
+            }
+            this.setState({
+                features: newList
+            });
+        }
+    }
+
     handleSureDimensionData(data){
         const {features} = this.state;
         let newList = [];
@@ -257,8 +287,6 @@ class SkeletonChartSetModal extends Component {
         newList.push(data);
         this.setState({
             features: newList
-        },() => {
-            this.getMetricSetDataRequest(newList);
         });
     }
 
@@ -393,40 +421,6 @@ class SkeletonChartSetModal extends Component {
         if(onShowModal){
             onShowModal(false);
         }
-    }
-
-    getMetricSetDataRequest(features){
-        let sampleSet = webtop.getLocalStorageItem('sampleSetting');
-        if(sampleSet){
-            sampleSet = webtop.jsonParse(sampleSet);
-        }
-        const pointIds = [];
-        if(features && features.length){
-            features.forEach(feature => {
-                pointIds.push(feature.pointXId);
-                pointIds.push(feature.pointYId);
-            });
-        }
-        if(!pointIds || !pointIds.length){
-            return;
-        }
-        let options = {
-            timeFrom: sampleSet.timeFrom,
-            timeTo: sampleSet.timeTo,
-            codes: sampleSet.codes,
-            limit: sampleSet.limit,
-            dimensionIds: pointIds,
-            includeDimensionStatistic: true
-        };
-        metricSetApi.getMetricSet(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    metricSet: body.metricSet
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
-        });
     }
 }
 

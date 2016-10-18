@@ -44,25 +44,31 @@ class SkeletonChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const isUpdateComponent = nextProps.data != this.props.data
-                || (nextProps.metricSet != this.props.metricSet && this.props.metricSet);
-        if(isUpdateComponent){
-            this.setChartOptions();
+        const {features,metricSet,isEdit} = this.props;
+        if(isEdit){
+            if(nextProps.features != features){
+                this.setChartOptions();
+            }
+        }else{
+            if(nextProps.metricSet != metricSet && metricSet){
+                this.setChartOptions();
+            }
         }
     }
 
     setChartOptions(){
         const skeletonChart = this.skeletonChart = echarts.init(this.refs.container);
-        const {data,animation,metricSet} = this.props;
+        const {features,animation,metricSet,deviationScaleTimes} = this.props;
 
-        let yAxis = [],xAxis = [],series = [],xAxisLabel = '';
-        if(data){
+        let yAxis = [],series = [];
+        if(features){
             let limitStyle = {
                 normal: {
-                    color: webtop.getGreenColor()
+                    color: webtop.getGreenColor(),
+                    width: 1
                 }
             };
-            data.forEach(item => {
+            features.forEach(item => {
                 let xValue = parseFloat(item.nominalValueX);
                 if(item.offsetValueX){
                     xValue = parseFloat(item.nominalValueX) + parseInt(item.offsetValueX,10);
@@ -71,63 +77,81 @@ class SkeletonChart extends Component {
                 if(item.offsetValueY){
                     yValue = parseFloat(item.nominalValueY) + parseInt(item.offsetValueY,10);
                 }
-                yAxis.push([xValue,yValue]);
+                yAxis.push({value:[xValue,yValue],itemStyle: {lineStyle:limitStyle}});
             });
             series.push({
                 type: 'line',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 6,
+                itemStyle: {
+                    lineStyle: {
+                        normal: {
+                            color: webtop.getGreenColor(),
+                            width: 1
+                        }
+                    },
+                },
                 data: yAxis
             });
+            if(metricSet){
+                const {dimensions,cycles,metrics} = metricSet;
+                cycles.forEach(cycle => {
+                    let pointYAxis = [];
+                    let xAxisLabel = cycle.code + ' / ' + cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                    features.forEach(feature => {
+                        let pointX = 0,pointY = 0;
+                        metrics.forEach(metric => {
+                            if (metric.cycleId == cycle.id) {
+                                if(feature.pointXId == metric.dimensionId){
+                                    if (feature.useSpecifiedValueX) {
+                                        pointX = feature.specifiedValueX;
+                                    } else {
+                                        if (metric.actual && metric.deviation) {
+                                            pointX = feature.nominalValueX + metric.deviation * deviationScaleTimes;
+                                        } else {
+                                            pointX = feature.nominalValueX;
+                                        }
+                                    }
+                                }
+                                if(feature.pointYId == metric.dimensionId){
+                                    if (feature.useSpecifiedValueY) {
+                                        pointY = feature.specifiedValueY;
+                                    } else {
+                                        if (metric.actual && metric.deviation) {
+                                            pointY = feature.nominalValueY + metric.deviation * deviationScaleTimes;
+                                        } else {
+                                            pointY = feature.nominalValueY;
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                        pointYAxis.push([pointX,pointY]);
+                    });
+                    if(pointYAxis.length){
+                        const seriesObj = {
+                            name: xAxisLabel,
+                            smooth: true,
+                            type: 'line',
+                            symbol: 'circle',
+                            symbolSize: 6,
+                            data: pointYAxis
+                        };
+                        series.push(seriesObj);
+                    }
+                });
+            }
         }
-        // if(metricSet){
-        //     const {dimensions,cycles,metrics} = metricSet;
-        //     dimensions.forEach(dimension => {
-        //         const {tolerances,statistic} = dimension;
-        //         let nominalValue = null;
-        //         tolerances.forEach(tolerance => {
-        //             if(tolerance.code == 'Nominal'){
-        //                 nominalValue = tolerance.value;
-        //             }
-        //         });
-        //         let pointYAxis = [];
-        //         cycles.forEach(cycle => {
-        //             xAxisLabel = cycle.code + ' / ' + cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
-        //             metrics.forEach(metric => {
-        //                 let addActualFlag = true;
-        //                 if(metric.flag == 0 || metric.flag == 2){
-        //                     addActualFlag = false;
-        //                 }
-        //                 if (metric.cycleId == cycle.id && dimension.id == metric.dimensionId) {
-        //                     if(addActualFlag && nominalValue){
-        //                         pointYAxis.push([nominalValue,metric.actual]);
-        //                     }
-        //                 }
-        //             });
-        //         });
-        //         if(pointYAxis && pointYAxis.length){
-        //             series.push({
-        //                 type: 'line',
-        //                 markLine: {
-        //                     data: [
-        //                         {name: '平均值',value: '',xAxis: series[0],yAxis}
-        //                     ]
-        //                 },
-        //                 data: pointYAxis
-        //             });
-        //         }
-        //     });
-        // }
+
         const option = {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
                 axisPointer:{
-                    show: true,
-                    type : 'cross',
-                    lineStyle: {
-                        type : 'dashed',
-                        width : 1
-                    }
-                }
+                    show: false,
+                    type : 'cross'
+                },
             },
             grid: {
                 top: '5px',
@@ -136,9 +160,7 @@ class SkeletonChart extends Component {
                 bottom: '5px',
                 containLabel: true
             },
-            toolbox: {
-                show : true,
-            },
+            calculable : true,
             xAxis: {
                 type: 'value',
                 axisTick: {

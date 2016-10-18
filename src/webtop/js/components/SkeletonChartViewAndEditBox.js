@@ -25,13 +25,14 @@ class SkeletonChartViewAndEditBox extends Component {
             features: [],
             metricSet: null,
             backgroundImageBase64Data: '',
+            deviationScaleTimes: 100,
             sampleSetModalVisible: false
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {skeletonName,sampleSetData,sampleSetModalVisible,features,backgroundImageBase64Data,metricSet} = this.state;
+        const {skeletonName,sampleSetData,sampleSetModalVisible,features,backgroundImageBase64Data,metricSet,deviationScaleTimes} = this.state;
         const skeletonChartStyle = {
             position: 'relative',
             top: 0,
@@ -53,7 +54,7 @@ class SkeletonChartViewAndEditBox extends Component {
                     </div>
                 </div>
                 <div className="v-pointchart-content-chart">
-                    <SkeletonChart style={skeletonChartStyle} metricSet={metricSet} data={features} imgData={backgroundImageBase64Data} animation={false}/>
+                    <SkeletonChart style={skeletonChartStyle} isEdit={false} deviationScaleTimes={deviationScaleTimes} metricSet={metricSet} features={features} imgData={backgroundImageBase64Data} animation={false}/>
                 </div>
             </div>
         )
@@ -96,6 +97,7 @@ class SkeletonChartViewAndEditBox extends Component {
             this.setState({
                 skeletonName: data.name,
                 features: features,
+                deviationScaleTimes: config.deviationScaleTimes || 100,
                 backgroundImageBase64Data: backgroundImageBase64Data
             },() => {
                 this.getMetricSetDataRequest(sample,features);

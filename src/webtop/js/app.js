@@ -146,7 +146,7 @@ class Root extends Component {
                                 <Route path=":reportId" component={ViewPointChartPage}/>
                                 <Route path=":reportId/edit" component={EditPointChartPage}/>
                             </Route>
-                            <Route path="skeleton" component={SkeletonChartPage}/>
+                            <Route path="skeleton(/:skeletonId)" component={SkeletonChartPage}/>
                         </Route>
                         <Route path='stations' component={StationsIndexPage}/>
                         <Route path='stations/:stationId' component={StationsPage}>

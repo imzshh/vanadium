@@ -19,13 +19,16 @@ class SkeletonChartPage extends Component {
             skeletonChartData: null,
             skeletonChartSetModalVisible: false,
             searchValue: '',
-            reportId: ''
         };
     }
 
     render(){
         const {lang,params} = this.props;
-        const {reports,reportId,searchValue,skeletonChartSetModalVisible,skeletonChartData} = this.state;
+        const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData} = this.state;
+        let skeletonId = '';
+        if(params.skeletonId){
+            skeletonId = params.skeletonId;
+        }
         const loopMenu = data => data.map((item) => {
             return <Menu.Item key={item.id}>{item.name}</Menu.Item>;
         });
@@ -51,7 +54,7 @@ class SkeletonChartPage extends Component {
                                onChange={this.handleSearchChanged.bind(this)}/>
                     </div>
                     <div className="v-pointChart-point-list">
-                        <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
+                        <Menu selectedKeys={[skeletonId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
                             {loopMenu(skeletonList)}
                         </Menu>
                     </div>
@@ -63,7 +66,11 @@ class SkeletonChartPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        const {skeletonId} = this.props.params;
         this.getSkeletonChartReportsList();
+        if(skeletonId){
+            this.getSkeletonChartData(skeletonId);
+        }
     }
 
     componentWillReceiveProps(nextProps){
@@ -99,10 +106,9 @@ class SkeletonChartPage extends Component {
     }
 
     handleDeleteCurrentSkeletonChart(){
-        // const {reportId} = this.props.params;
-        const {reportId} = this.state;
+        const {skeletonId} = this.props.params;
         const {lang} = this.props;
-        if(!reportId){
+        if(!skeletonId){
             message.error(lang.noSelectedSkeleton);
             return;
         }
@@ -128,20 +134,30 @@ class SkeletonChartPage extends Component {
     }
 
     handleSelectMenuItem(item){
-        this.setState({
-            reportId: item.key
-        },() => {
-            this.getSkeletonChartData(item.key);
-        });
+        this.pushUrl(item.key);
+        this.getSkeletonChartData(item.key);
     }
 
     saveSkeletonChartSetData(data){
-        const {reportId} = this.state;
-        if(reportId){
+        const {skeletonId} = this.props.params;
+        if(skeletonId){
             this.updateCurrentSkeletonChart(data);
         }else{
             this.createSkeletonChart(data);
         }
+    }
+
+    pushUrl(skeletonId){
+        let {shopId,partId,regionId} = this.props.params;
+        if(!skeletonId){
+            return;
+        }
+        let url = `/shops/${shopId}/parts/${partId}`;
+        if(regionId){
+            url = url + `/regions/${regionId}`;
+        }
+        url = url + `/skeleton/${skeletonId}`;
+        this.context.router.push(url);
     }
 
     getSkeletonChartReportsList(){
@@ -201,12 +217,12 @@ class SkeletonChartPage extends Component {
 
     updateCurrentSkeletonChart(skeletonChartData){
         const {lang} = this.props;
-        const {reportId} = this.state;
-        if(!skeletonChartData){
+        const {skeletonId} = this.props.params;
+        if(!skeletonChartData || !skeletonId){
             return;
         }
         const options = {
-            reportId: reportId,
+            reportId: skeletonId,
             report: skeletonChartData
         };
         reportApi.createReport(options).then(({request,body}) => {
@@ -220,11 +236,11 @@ class SkeletonChartPage extends Component {
 
     deleteCurrentSkeletonChart(){
         const {lang} = this.props;
-        const {reportId} = this.state;
-        if(!reportId){
+        const {skeletonId} = this.props.params;
+        if(!skeletonId){
             return;
         }
-        reportApi.deleteReportById(reportId).then(({request,body}) => {
+        reportApi.deleteReportById(skeletonId).then(({request,body}) => {
             if(this.isMountedFlag){
                 message.success(lang.deletedSuccessfully);
             }
@@ -235,6 +251,10 @@ class SkeletonChartPage extends Component {
         });
     }
 }
+
+SkeletonChartPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: SkeletonChartPage,
