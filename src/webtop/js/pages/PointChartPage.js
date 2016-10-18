@@ -56,7 +56,7 @@ class PointChartPage extends Component {
                         </Menu>
                     </div>
                 </div>
-                {dimensionsReports && dimensionsReports.length ? this.props.children : <div className="v-no-data-prompt">{lang.noData}</div>}
+                {this.props.children}
             </div>
         )
     }
