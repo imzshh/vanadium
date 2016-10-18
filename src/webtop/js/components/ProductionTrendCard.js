@@ -32,11 +32,9 @@ class ProductionTrendCard extends Component {
                 <Checkbox checked={isTrendSelected}
                           onChange={this.handleTrendChanged.bind(this)}>Trend</Checkbox><br/>
                 <Checkbox checked={isSpecSelected}
-                          onChange={this.handleSpecChanged.bind(this)}>Spec</Checkbox><br/>
+                          onChange={this.handleSpecChanged.bind(this)} disabled>Spec</Checkbox><br/>
                 <Checkbox checked={isRejectSelected}
-                          onChange={this.handleRejectChanged.bind(this)} disabled>Reject</Checkbox><br/>
-                <Checkbox checked={isOutofRejectSelected}
-                          onChange={this.handleOutofRejectChanged.bind(this)}>Out Of Reject</Checkbox><br/>
+                          onChange={this.handleRejectChanged.bind(this)}>Reject</Checkbox><br/>
                 <Checkbox checked={isUndeterminedSelected}
                           onChange={this.handleUndeterminedChanged.bind(this)}>Undetermined</Checkbox>
             </Card>
@@ -66,16 +64,6 @@ class ProductionTrendCard extends Component {
     handleRejectChanged(e) {
         let value = {
             key: 'isRejectSelected',
-            value: e.target.checked
-        };
-        if(this.props.onChange){
-            this.props.onChange(value);
-        }
-    }
-
-    handleOutofRejectChanged(e) {
-        let value = {
-            key: 'isOutofRejectSelected',
             value: e.target.checked
         };
         if(this.props.onChange){
