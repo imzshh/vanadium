@@ -46,8 +46,8 @@ class CIIChart extends Component {
             let date = ciiStatistic.beginTime.substring(0,10) + ' ' + ciiStatistic.beginTime.substring(11,19);
             xAxis.push(date);
             let ciiValue =  0;
-            if (ciiStatistic.ciiValue) {
-                ciiValue = ciiStatistic.ciiValue.toFixed(2);
+            if (ciiStatistic.value) {
+                ciiValue = ciiStatistic.value.toFixed(2);
             }
             let colorVal = webtop.getGreenColor();
             if(ciiValue>targetLineValue){

@@ -55,7 +55,7 @@ class CIIPage extends Component {
             measuredAtTo: undefined,
             period: 1,
             ciiStatistics: null,
-            paretoData: null,
+            paretoItems: null,
             displayLine: null,
             targetLineValue: 3,
             isLoading : false
@@ -130,7 +130,7 @@ class CIIPage extends Component {
                               getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
                 </Card>
                 <Card title={lang.paretoChart} style={{marginTop: '8px'}}>
-                    <ParetoChart paretoData={this.state.paretoData} style={chartStyle} chartType="SixSigma" paretoSetting={paretoSetting}
+                    <ParetoChart paretoItems={this.state.paretoItems} style={chartStyle} chartType="SixSigma" paretoSetting={paretoSetting}
                                  orderByDesc="true" lang={lang}></ParetoChart>
                 </Card>
             </div>
@@ -170,17 +170,10 @@ class CIIPage extends Component {
         let {partId} = this.props.params;
         let options = {modelId: partId, statisticPeriodType: this.state.period, beginTime: data.name};
         ciiApi.getCiiItemDetail(options).then(({response, body}) => {
-            let len = (body.paretoData).length;
+            let len = (body.paretoItems).length;
             if(this.isMountedFlag){
                 this.setState({
-                    paretoData: {
-                        paretoChartData: {
-                            dataPointList: body.paretoData,
-                            baseLineValue: 0
-                        },
-                        totalCount: len
-                    },
-                    displayLine: data.value
+                    paretoItems: body.paretoItems
                 });
             }
         });
