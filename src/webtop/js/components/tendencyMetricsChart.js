@@ -37,14 +37,13 @@ class TendencyMetricChart extends Component {
     }
 
     shouldComponentUpdate(nextProps, nextState) {
-        return nextProps.metricSet !== this.props.metricSet
+        return nextProps.metricSet != this.props.metricSet
             || nextProps.chartType != this.props.chartType
             || nextProps.valueType != this.props.valueType
-            || nextProps.isShowNullValue != this.props.isShowNullValue
-            || nextProps.lang != this.props.lang;
+            || nextProps.isShowNullValue != this.props.isShowNullValue;
     }
 
-    componentDidUpdate() {
+    componentDidUpdate(nextProps) {
         const {metricSet, chartType, valueType, isShowNullValue, lang,animation} = this.props;
         const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];

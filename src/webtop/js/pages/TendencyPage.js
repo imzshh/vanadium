@@ -102,18 +102,18 @@ class TendencyPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let options = this.setRequestArgs(this.props);
+        let options = this.setRequestArgs();
         if(options){
             this.listMetricsRequest(options);
         }
     }
 
-    componentWillUpdate(nextProps,nextState){
+    componentDidUpdate(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextProps.params.regionId != this.props.params.regionId ||
             nextProps.params.pointId != this.props.params.pointId;
         if(isUpdate){
-            let options = this.setRequestArgs(nextProps);
+            let options = this.setRequestArgs();
             if(options){
                 this.listMetricsRequest(options);
             }
@@ -149,7 +149,7 @@ class TendencyPage extends Component {
     }
 
     handleExportPdf() {
-        let options = this.setRequestArgs(this.props);
+        let options = this.setRequestArgs();
         if(options){
             ExportAction('tendencyReport', options);
         }else{
@@ -159,7 +159,7 @@ class TendencyPage extends Component {
     }
 
     handleQuery() {
-        let options = this.setRequestArgs(this.props);
+        let options = this.setRequestArgs();
         this.listMetricsRequest(options);
     }
 
@@ -184,8 +184,8 @@ class TendencyPage extends Component {
         });
     }
 
-    setRequestArgs(nowProps){
-        const {pointId} = nowProps.params;
+    setRequestArgs(){
+        const {pointId} = this.props.params;
         let options = null;
         if(pointId){
             const {sampleFormData} = this.state;
