@@ -11,6 +11,7 @@ const RadioGroup = Radio.Group;
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import CorrelationMatrixChart from '../components/CorrelationMatrixChart';
 import PointsCorrelationTable from '../components/PointsCorrelationTable';
+import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 
 import * as correlationApi from '../apis/correlationApi';
 
@@ -19,7 +20,7 @@ class CorrelationMatrixPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            dimensionIds: [],
+            dimensionIds: null,
             searchValue: '',
             data: {
                 timeFrom: undefined,
@@ -30,7 +31,7 @@ class CorrelationMatrixPage extends Component {
             isShowEmpty: true,
             chartType: 'line',
             metricSet: null,
-            tableData: null,
+            correlations: null,
             isLoading : false
         };
     }
@@ -38,19 +39,25 @@ class CorrelationMatrixPage extends Component {
     render(){
 
         const {lang} = this.props;
-        const {data,metricSet,dimensionIds,tableData,chartType,searchValue,isShowEmpty} = this.state;
+        const {data,metricSet,dimensionIds,chartType,correlations,searchValue,isShowEmpty} = this.state;
+        const {partId,regionId} = this.props.params;
+        let model = this.getModel();
         let disabled = false;
         if(chartType == 'scatter'){
             disabled = true;
         }
-        if(!tableData){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
+        let pointIds = [];
+        let pointIdsExport = [];
+        if(dimensionIds){
+            pointIds = dimensionIds;
+            dimensionIds.forEach(dimensionId => {
+                let id = (dimensionId.split('_'))[1];
+                let name = (dimensionId.split('_'))[0];
+                if(name == 'dimension'){
+                    pointIdsExport.push(id);
+                }
+            });
         }
-        
         const cardTitleHtml = <div>
             <RadioGroup value={chartType} onChange={this.handleChartTypeChange.bind(this)}>
                 <Radio key="line" value='line'>{lang.tendencyChart}</Radio>
@@ -59,13 +66,26 @@ class CorrelationMatrixPage extends Component {
             <Checkbox checked={isShowEmpty} disabled={disabled} onChange={this.handleIsShowNullValueChange.bind(this)}>
                 {lang.isShowNullValue}</Checkbox>
         </div>;
-        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
-        const exportUrl =`/export/CorrelationMatrixExport?ModelId=${partId}&TimeFrom=${data.timeFrom}&TimeTo=${data.timeTo}&Limit=${data.limit}&Codes=${data.codes}`;
-        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
+        const treeStyle = {
+            minHeight: 'calc(100vh - 460px)',
+            maxHeight: 'calc(100vh - 400px)',
+            overflow:'auto'
+        };
+
+        const exportUrl =`/export/CorrelationMatrixExport`;
+        const exportData = this.getExportData();
+        const exportForm = <form className="excelExportForm" action={exportUrl} method="Post">
+                            <input type="hidden" name="exportDataPost" value={exportData} />
+                            <Button className="exportDataButton" type="ghost" htmlType="submit">{lang.export}</Button>               
+                        </form>
         return (
             <div>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <Card title={lang.pointSelect}>
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={pointIds}
+                                              onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
+                    </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
                             <Button type="primary"  loading={this.state.isLoading} onClick={this.handleQueryCorrelationMatrixData.bind(this)}>{lang.query}</Button>
@@ -73,16 +93,10 @@ class CorrelationMatrixPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Card title={cardTitleHtml} extra={cardButtonHtml}>
-                        <CorrelationMatrixChart data={metricSet} animation={false} chartType={chartType}></CorrelationMatrixChart>
+                    <Card title={cardTitleHtml} extra={exportForm}>
+                        <CorrelationMatrixChart data={metricSet} animation={false} chartType={chartType} isShowEmpty={isShowEmpty}></CorrelationMatrixChart>
                     </Card>
-                    <ul className='v-point-search-ul'>
-                        <li>{lang.monitoring}：</li>
-                        <li><Input value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/></li>
-                        <li><Button onClick={this.handleQueryPoint.bind(this)}>{lang.ok}</Button></li>
-                    </ul>
-                    <PointsCorrelationTable lang={lang} selectedKeys={dimensionIds} correlations={tableData.correlations} metricSet={tableData.metricSet}
-                                            pageSize={50} onChange={this.getDimensionIds.bind(this)}></PointsCorrelationTable>
+                    <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet}></PointsCorrelationTable>
                 </div>
             </div>
         )
@@ -101,22 +115,7 @@ class CorrelationMatrixPage extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {data} = this.state;
-        this.initTableData(data);
-    }
-
-    componentWillUpdate(nextProps,nextState){
-        const isUpdate = nextProps.params.partId != this.props.params.partId;
-        const {data} = this.state;
-        if(isUpdate){
-            this.initTableData(data);
-            this.setState({
-                dimensionIds: []
-            });
-        }
-        if(nextState.dimensionIds != this.state.dimensionIds){
-            this.handleGetCorrelationMatrixData(data,nextState.dimensionIds);
-        }
-    }
+    }   
 
     componentWillUnmount(){
         this.isMountedFlag = false;
@@ -143,27 +142,25 @@ class CorrelationMatrixPage extends Component {
             chartType: e.target.value
         });
     }
-
-    initTableData(data){
-        const {partId} = this.props.params;
-        if(!data || !partId){
-            return;
+    componentWillReceiveProps(nextProps) {
+        const {partId,regionId} = nextProps.params;
+        const {models} = nextProps;
+        const isUpdate = partId != this.props.params.partId ||
+                regionId != this.props.params.regionId;
+        if(isUpdate){
+            this.setState({
+                dimensionIds: null
+            });
         }
-        let options = {
-            limit: data.limit,
-            timeFrom: data.timeFrom,
-            timeTo: data.timeTo,
-            codes: data.codes,
-            includeMetricSet: true,
-            modelId: partId
-        };
-        correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    tableData: body
-                });
+        if(partId){
+            const model = models.getById(partId);
+            if(model){
+                const dimensions = model.get('dimensions');
+                if(!dimensions){
+                    this.props.getModelDetailRequest({modelId:partId});
+                }
             }
-        });
+        }
     }
 
     handleQueryCorrelationMatrixData(){
@@ -173,10 +170,23 @@ class CorrelationMatrixPage extends Component {
 
     handleGetCorrelationMatrixData(data,dimensionIds){
         if (this.state.isLoading) {return false;}
-        const {partId} = this.props.params;
+        const {partId,regionId} = this.props.params;
         if(!data || !partId){
             return;
         }
+        if(!dimensionIds || !dimensionIds.length){
+            const {lang} = this.props;
+            message.error(lang.noPointSelect);
+            return null;
+        }
+        let pointIds = [];
+        dimensionIds.forEach(dimensionId => {
+            let id = (dimensionId.split('_'))[1];
+            let name = (dimensionId.split('_'))[0];
+            if(name == 'dimension'){
+                pointIds.push(parseInt(id,10));
+            }
+        });
         this.setState({isLoading : true});
         let options = {
             limit: data.limit,
@@ -184,12 +194,18 @@ class CorrelationMatrixPage extends Component {
             timeTo: data.timeTo,
             codes: data.codes,
             includeMetricSet: true,
-            modelId: partId,
-            dimensionIds: dimensionIds
+            dimensionIds: pointIds,
+            diligentMode : true
         };
+        if(regionId){
+            options.regionId = regionId;
+        }else if(partId && !regionId){
+            options.modelId = partId;
+        }
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
             if(this.isMountedFlag){
                 this.setState({
+                    correlations: body.correlations,
                     metricSet: body.metricSet,
                     isLoading : false
                 });
@@ -215,6 +231,40 @@ class CorrelationMatrixPage extends Component {
         this.setState({
             dimensionIds: keys
         });
+    }
+    getModel(){
+        const {partId} = this.props.params;
+        if(partId){
+            const {models} = this.props;
+            const model = models.getById(partId);
+            return model;
+        }
+        return null;
+    }
+    getExportData(){
+         const {data,metricSet,dimensionIds} = this.state;
+        const {partId,regionId} = this.props.params;
+        let pointIds = [];
+        if(dimensionIds){
+            dimensionIds.forEach(dimensionId => {
+                let id = (dimensionId.split('_'))[1];
+                let name = (dimensionId.split('_'))[0];
+                if(name == 'dimension'){
+                    pointIds.push(id);
+                }
+            });
+        }
+        let exportData = JSON.stringify({
+            "ModelId" : partId,
+            "Codes" : data.codes,
+            "Limit" : data.limit,
+            "TimeFrom" : data.timeFrom,
+            "TimeTo" : data.tomeTo,
+            "dimensionIds" : pointIds,
+            "regionId" : regionId,
+            "diligentMode" : true
+        });
+        return exportData;
     }
 }
 
