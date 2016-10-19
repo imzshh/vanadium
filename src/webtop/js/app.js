@@ -62,6 +62,7 @@ import PointChartReportPage from './pages/PointChartReportPage';
 import PointChartPage from './pages/PointChartPage';
 import PointsDetailsPage from './pages/PointsDetailsPage';
 import PointsIndexPage from './pages/PointsIndexPage';
+import ProblemSolvingProcessPage from './pages/ProblemSolvingProcessPage';
 import ProductQualityPage from './pages/ProductQualityPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
@@ -100,6 +101,9 @@ class Root extends Component {
                 <Router ref="router" history={hashHistory}>
                     <Route path="/" component={LaunchpadPage}/>
                     <Route path="/shops/:shopId" component={WebtopApp}>
+                        <Route path="PSProcess" component={ProblemSolvingProcessPage}>
+
+                        </Route>
                         <Route path="summary" component={SummaryChartsPage}>
                             <Route path="new" component={EditSummaryChartPage}/>
                             <Route path=":reportId" component={ViewSummaryChartPage}/>

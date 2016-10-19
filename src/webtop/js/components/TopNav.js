@@ -19,6 +19,10 @@ function getNavData(shopId,lang){
         id: 'stations',
         url: `/shops/${shopId}/stations`,
         name: lang.fixture
+    },{
+        id: 'PSProcess',
+        url: `/shops/${shopId}/PSProcess`,
+        name: lang.psProcess
     }];
 }
 
