@@ -23,6 +23,7 @@ class SkeletonChartViewAndEditBox extends Component {
             codes: '',
             limit: 5,
             features: [],
+            components: null,
             metricSet: null,
             backgroundImageBase64Data: '',
             deviationScaleTimes: 100,
@@ -32,14 +33,23 @@ class SkeletonChartViewAndEditBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {skeletonName,timeFrom,timeTo,codes,limit,sampleSetModalVisible,features,backgroundImageBase64Data,metricSet,deviationScaleTimes} = this.state;
-        const skeletonChartStyle = {
+        const {skeletonName,components,timeFrom,timeTo,codes,limit,sampleSetModalVisible,features,backgroundImageBase64Data,metricSet,deviationScaleTimes} = this.state;
+        let skeletonChartStyle = {
             position: 'relative',
             top: 0,
             left: 0,
             width: '500px',
             height: '500px'
         };
+        if(components && components.length){
+            skeletonChartStyle = {
+                position: 'absolute',
+                top: components[0].top || 0,
+                left: components[0].left || 0,
+                width: components[0].width || 500,
+                height: components[0].height || 500
+            };
+        }
         const formItemLayout = {
             labelCol: { span: 6 },
             wrapperCol: { span: 15,offset:1}
@@ -140,12 +150,14 @@ class SkeletonChartViewAndEditBox extends Component {
 
     initSkeletonChartData(data,sample){
         if(data){
-            const config = data.detail.components[0].componentConfig;
+            const components = data.detail.components;
+            const config = components[0].componentConfig;
             const features = config ? config.features : [];
             const backgroundImageBase64Data = config ? config.backgroundImageBase64Data : '';
             this.setState({
                 skeletonName: data.name,
                 features: features,
+                components: components,
                 deviationScaleTimes: config.deviationScaleTimes || 100,
                 backgroundImageBase64Data: backgroundImageBase64Data
             },() => {
