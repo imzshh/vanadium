@@ -52,13 +52,26 @@ export function getBrownColor() {
     return '#330033';
 }
 
+export function isAdminUser(appState) {
+    let isAdmin = false;
+    if(appState && appState.appLoaded && appState.currentUser){
+        if(appState.currentUser.name){
+            if(appState.currentUser.name == 'Administrator' || appState.currentUser.name == 'admin'){
+                isAdmin = true;
+            }
+        }
+    }
+    return isAdmin;
+}
+
 export function getFirstNav(data){
     if(!data){
         return [];
     }
-    const {groups,shopId,lang} = data;
+    const {appState,groups,shopId,lang} = data;
+    const isAdmin = isAdminUser(appState);
     const partsNav = getPartPermissions(groups);
-    if(partsNav){
+    if(isAdmin || partsNav){
         return [{
             id: 'summary',
             url: `/shops/${shopId}/summary`,
@@ -89,18 +102,19 @@ export function getDetailsSubNav(data) {
     if(!data){
         return [];
     }
-    const {groups,partId,url,lang} = data;
+    const {appState,groups,partId,url,lang} = data;
+    const isAdmin = isAdminUser(appState);
     const permissions = getPartPermissionsByPartId(groups,partId);
     const detailsNavList = [];
-    if(permissions && permissions.length){
-        if(permissions.indexOf('QualificationRateReport_1') != -1){
+    if(isAdmin || permissions && permissions.length){
+        if(permissions.indexOf('QualificationRateReport_1') != -1 || isAdmin){
             detailsNavList.push({
                 url: url + 'qualificationRate',
                 label: lang.percentageOfPassReport,
                 name: 'qualificationRate'
             });
         }
-        if(permissions.indexOf('SixSigmaDailyReport_1') != -1 || permissions.indexOf('SixSigmaWeeklyReport_1') != -1
+        if(isAdmin || permissions.indexOf('SixSigmaDailyReport_1') != -1 || permissions.indexOf('SixSigmaWeeklyReport_1') != -1
             || permissions.indexOf('SixSigmaMonthlyReport_1') != -1){
             detailsNavList.push({
                 url: url + 'sixSigmaChart',
@@ -108,49 +122,49 @@ export function getDetailsSubNav(data) {
                 name: 'sixSigmaChart'
             });
         }
-        if(permissions.indexOf('CpPpReport_1') != -1){
+        if(isAdmin || permissions.indexOf('CpPpReport_1') != -1){
             detailsNavList.push({
                 url: url + 'cpPp',
                 label: lang.cpCpkReport,
                 name: 'cpPp'
             });
         }
-        if(permissions.indexOf('CIIReport_1') != -1){
+        if(isAdmin || permissions.indexOf('CIIReport_1') != -1){
             detailsNavList.push({
                 url: url + 'cii',
                 label: lang.ciiReport,
                 name: 'cii'
             });
         }
-        if(permissions.indexOf('ProductQualityReport_1') != -1){
+        if(isAdmin || permissions.indexOf('ProductQualityReport_1') != -1){
             detailsNavList.push({
                 url: url + 'productQuality',
                 label: lang.productQualityReport,
                 name: 'productQuality'
             });
         }
-        if(permissions.indexOf('ParetoChart_1') != -1){
+        if(isAdmin || permissions.indexOf('ParetoChart_1') != -1){
             detailsNavList.push({
                 url: url + 'pareto',
                 label: lang.paretoChart,
                 name: 'pareto'
             });
         }
-        if(permissions.indexOf('MemoManagement_1') != -1){
+        if(!isAdmin && permissions.indexOf('MemoManagement_1') != -1){
             detailsNavList.push({
                 url: url + 'activityManagement/view',
                 label: lang.activity,
                 name: 'activityManagement'
             });
         }
-        if(permissions.indexOf('MemoManagement_2') != -1 || permissions.indexOf('MemoManagement_3') != -1){
+        if(isAdmin || permissions.indexOf('MemoManagement_2') != -1 || permissions.indexOf('MemoManagement_3') != -1){
             detailsNavList.push({
                 url: url + 'activityManagement',
                 label: lang.activity,
                 name: 'activityManagement'
             });
         }
-        if(permissions.indexOf('ProductionAlarmQuery_1') != -1 || permissions.indexOf('ProcessAlarmQuery_1') != -1 ||
+        if(isAdmin || permissions.indexOf('ProductionAlarmQuery_1') != -1 || permissions.indexOf('ProcessAlarmQuery_1') != -1 ||
             permissions.indexOf('ProductionAlarmStatistics_1') != -1 || permissions.indexOf('ProcessAlarmStatistics_1') != -1){
             detailsNavList.push({
                 url: url + 'alarmEvents',
@@ -158,7 +172,7 @@ export function getDetailsSubNav(data) {
                 name: 'alarmEvents'
             });
         }
-        if(permissions.indexOf('DataExporting_1') != -1){
+        if(isAdmin || permissions.indexOf('DataExporting_1') != -1){
             detailsNavList.push({
                 url: url + 'dataGrid',
                 label: lang.dataGrid,
@@ -173,25 +187,26 @@ export function getPointsSubNav(data) {
     if(!data){
         return [];
     }
-    const {groups,partId,url,lang} = data;
+    const {appState,groups,partId,url,lang} = data;
+    const isAdmin = isAdminUser(appState);
     const permissions = getPartPermissionsByPartId(groups,partId);
     const pointsNavList = [];
-    if(permissions && permissions.length){
-        if(permissions.indexOf('TendencyChart_1') != -1){
+    if(isAdmin || permissions && permissions.length){
+        if(isAdmin || permissions.indexOf('TendencyChart_1') != -1){
             pointsNavList.push({
                 url: url + 'tendency',
                 label: lang.tendencyChart,
                 name: 'tendency'
             });
         }
-        if(permissions.indexOf('ControlChart_1') != -1){
+        if(isAdmin || permissions.indexOf('ControlChart_1') != -1){
             pointsNavList.push({
                 url: url + 'controlChart',
                 label: lang.controlChart,
                 name: 'controlChart'
             });
         }
-        if(permissions.indexOf('HistogramChart_1') != -1){
+        if(isAdmin || permissions.indexOf('HistogramChart_1') != -1){
             pointsNavList.push({
                 url: url + 'histogram',
                 label: lang.histogramChart,
@@ -206,18 +221,19 @@ export function getSamplesSubNav(data){
     if(!data){
         return [];
     }
-    const {groups,partId,url,lang} = data;
+    const {appState,groups,partId,url,lang} = data;
+    const isAdmin = isAdminUser(appState);
     const permissions = getPartPermissionsByPartId(groups,partId);
     const samplesNavList = [];
-    if(permissions && permissions.length){
-        if(permissions.indexOf('SampleManagement_1') != -1){
+    if(isAdmin || permissions && permissions.length){
+        if(isAdmin || permissions.indexOf('SampleManagement_1') != -1){
             samplesNavList.push({
                 url: url + 'sampleManagement',
                 label: lang.sampleManagement,
                 name: 'sampleManagement'
             });
         }
-        if(permissions.indexOf('SampleManagement_1') != -1){
+        if(isAdmin || permissions.indexOf('SampleManagement_1') != -1){
             samplesNavList.push({
                 url: url + 'recordSamples',
                 label: lang.recordSamples,
@@ -232,39 +248,40 @@ export function getCorrelationSubNav(data){
     if(!data){
         return [];
     }
-    const {groups,partId,url,lang} = data;
+    const {appState,groups,partId,url,lang} = data;
+    const isAdmin = isAdminUser(appState);
     const permissions = getPartPermissionsByPartId(groups,partId);
     const correlationNavList = [];
-    if(permissions && permissions.length){
-        if(permissions.indexOf('CorrelationChart_1') != -1){
+    if(isAdmin || permissions && permissions.length){
+        if(isAdmin || permissions.indexOf('CorrelationChart_1') != -1){
             correlationNavList.push({
                 url: url + 'correlationScatter',
                 label: lang.correlationScatter,
                 name: 'correlationScatter'
             });
         }
-        if(permissions.indexOf('CorrelationChart_1') != -1){
+        if(isAdmin || permissions.indexOf('CorrelationChart_1') != -1){
             correlationNavList.push({
                 url: url + 'correlationTrendChart',
                 label: lang.correlationTrendChart,
                 name: 'correlationTrendChart'
             });
         }
-        if(permissions.indexOf('CorrelationChart_1') != -1){
+        if(isAdmin || permissions.indexOf('CorrelationChart_1') != -1){
             correlationNavList.push({
                 url: url + 'correlationMatrix',
                 label: lang.correlationMatrix,
                 name: 'correlationMatrix'
             });
         }
-        if(permissions.indexOf('DualCorrelationChart_1') != -1){
+        if(isAdmin || permissions.indexOf('DualCorrelationChart_1') != -1){
             correlationNavList.push({
                 url: url + 'crossCorrelationParts',
                 label: lang.crossCorrelationParts,
                 name: 'crossCorrelationParts'
             });
         }
-        if(permissions.indexOf('CorrelationGrid_1') != -1){
+        if(isAdmin || permissions.indexOf('CorrelationGrid_1') != -1){
             correlationNavList.push({
                 url: url + 'correlationOrder',
                 label: lang.correlationOrder,
@@ -279,25 +296,26 @@ export function getPartSettingSubNav(data){
     if(!data){
         return [];
     }
-    const {groups,partId,url,lang} = data;
+    const {appState,groups,partId,url,lang} = data;
+    const isAdmin = isAdminUser(appState);
     const permissions = getPartPermissionsByPartId(groups,partId);
     const partSettingNavList = [];
-    if(permissions && permissions.length){
-        if(permissions.indexOf('PartPermissionManagement_1') != -1){
+    if(isAdmin || permissions && permissions.length){
+        if(isAdmin || permissions.indexOf('PartPermissionManagement_1') != -1){
             partSettingNavList.push({
                 url: url + 'partPermissions',
                 label: lang.permissionsManagement,
                 name: 'partPermissions'
             });
         }
-        if(permissions.indexOf('ProductionAlarmRules_1') != -1 || permissions.indexOf('ProcessAlarmRules_1') != -1){
+        if(isAdmin || permissions.indexOf('ProductionAlarmRules_1') != -1 || permissions.indexOf('ProcessAlarmRules_1') != -1){
             partSettingNavList.push({
                 url: url + 'alarmSetting',
                 label: lang.alarmSetting,
                 name: 'alarmSetting'
             });
         }
-        if(permissions.indexOf('PointManagement_1') != -1){
+        if(isAdmin || permissions.indexOf('PointManagement_1') != -1){
             partSettingNavList.push({
                 url: url + 'monitoringManagement',
                 label: lang.monitoringManagement,
@@ -312,11 +330,12 @@ export function getPartsSubNav(data) {
     if(!data){
         return [];
     }
-    const {groups,partId,url,lang} = data;
+    const {appState,groups,partId,url,lang} = data;
+    const isAdmin = isAdminUser(appState);
     const permissions = getPartPermissionsByPartId(groups,partId);
     const partsNavList = [];
-    if(permissions && permissions.length){
-        if(permissions.indexOf('ProductMonitoring_1') != -1){
+    if(isAdmin || permissions && permissions.length){
+        if(isAdmin || permissions.indexOf('ProductMonitoring_1') != -1){
             partsNavList.push({
                 id: 'pointChart',
                 url: url + 'pointChart',
@@ -324,7 +343,7 @@ export function getPartsSubNav(data) {
             });
         }
         const detailsSubNav = getDetailsSubNav(data);
-        if(detailsSubNav && detailsSubNav.length){
+        if(isAdmin || detailsSubNav && detailsSubNav.length){
             partsNavList.push({
                 id: 'details',
                 url: url + 'details',
@@ -332,7 +351,7 @@ export function getPartsSubNav(data) {
             });
         }
         const pointsSubNav = getPointsSubNav(data);
-        if(pointsSubNav && pointsSubNav.length){
+        if(isAdmin || pointsSubNav && pointsSubNav.length){
             partsNavList.push({
                 id: 'points',
                 url:  url + 'points',
@@ -340,15 +359,16 @@ export function getPartsSubNav(data) {
             });
         }
         const samplesSubNav = getSamplesSubNav(data);
-        if(samplesSubNav && samplesSubNav.length){
+        if(isAdmin || samplesSubNav && samplesSubNav.length){
             partsNavList.push({
+                key: 'samples',
                 id: 'samples',
                 url:  url + 'samples',
                 name: lang.sample
             });
         }
         const correlationSubNav = getCorrelationSubNav(data);
-        if(correlationSubNav && correlationSubNav.length){
+        if(isAdmin || correlationSubNav && correlationSubNav.length){
             partsNavList.push({
                 id: 'correlation',
                 url:  url + 'correlation',
@@ -356,7 +376,7 @@ export function getPartsSubNav(data) {
             });
         }
         const partSettingSubNav = getPartSettingSubNav(data);
-        if(partSettingSubNav && partSettingSubNav.length){
+        if(isAdmin || partSettingSubNav && partSettingSubNav.length){
             partsNavList.push({
                 id: 'partSetting',
                 url:  url + 'partSetting',

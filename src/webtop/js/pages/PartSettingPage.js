@@ -10,11 +10,11 @@ import ThreeLevelNav from '../components/ThreeLevelNav';
 class PartSettingPage extends Component {
 
     render(){
-        const {lang,routes,groups} = this.props;
+        const {lang,routes,groups,appState} = this.props;
         const {partId} = this.props.params;
         let url = this.getUrl();
 
-        const data = webtop.getPartSettingSubNav({groups,partId,url,lang});
+        const data = webtop.getPartSettingSubNav({appState,groups,partId,url,lang});
 
         return(
             <div className="v-page-content">
@@ -27,10 +27,10 @@ class PartSettingPage extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const {routes,lang,groups,params} = nextProps;
+        const {routes,lang,groups,params,appState} = nextProps;
         if(routes && routes.length == 2){
             let url = this.getUrl();
-            const data = webtop.getPartSettingSubNav({groups,partId:params.partId,url,lang});
+            const data = webtop.getPartSettingSubNav({appState,groups,partId:params.partId,url,lang});
             this.context.router.push(data[0].url);
         }
     }
@@ -67,7 +67,8 @@ export default reduxUtility.connectComponent({
     component: PartSettingPage,
     stateProps: [
         'lang',
-        'groups'
+        'groups',
+        'appState'
     ],
     actionProps: [
     ]

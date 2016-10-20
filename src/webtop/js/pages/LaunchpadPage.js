@@ -96,6 +96,7 @@ class LaunchpadPage extends Component {
         if (!groups || !groups.count()) {
             return null;
         }
+        const {appState} = this.props;
         groups.map(group => {
             const type = group.get('type'),subGroups = group.get('subGroups');
             if(type == 'company'){
@@ -113,9 +114,17 @@ class LaunchpadPage extends Component {
                         <span className='v-launch-span'>{shopCode}</span>
                     </Link>
                 </li>;
-                const isExistPermissions = webtop.getPartPermissions(subGroups);
-                if(isExistPermissions){
-                    newList.push(liOption);
+                if(appState.appLoaded && appState.currentUser){
+                    if(appState.currentUser.name){
+                        if(appState.currentUser.name == 'Administrator' || appState.currentUser.name == 'admin'){
+                            newList.push(liOption);
+                        }else{
+                            const isExistPermissions = webtop.getPartPermissions(subGroups);
+                            if(isExistPermissions){
+                                newList.push(liOption);
+                            }
+                        }
+                    }
                 }
             }
             if(subGroups){

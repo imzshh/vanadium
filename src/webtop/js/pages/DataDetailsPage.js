@@ -10,10 +10,10 @@ import ThreeLevelNav from '../components/ThreeLevelNav';
 class DataDetailsPage extends Component {
 
     render(){
-        const {lang,routes,groups,params} = this.props;
+        const {lang,routes,groups,params,appState} = this.props;
         let url = this.getUrl();
 
-        const data = webtop.getDetailsSubNav({groups,partId:params.partId,url,lang});
+        const data = webtop.getDetailsSubNav({appState,groups,partId:params.partId,url,lang});
 
         return(
             <div className="v-page-content">
@@ -26,10 +26,10 @@ class DataDetailsPage extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const {routes,lang,groups,params} = nextProps;
+        const {routes,lang,groups,params,appState} = nextProps;
         if(routes && routes.length == 2){
             let url = this.getUrl();
-            const data = webtop.getDetailsSubNav({groups,partId:params.partId,url,lang});
+            const data = webtop.getDetailsSubNav({appState,groups,partId:params.partId,url,lang});
             this.context.router.push(data[0].url);
         }
     }
@@ -66,7 +66,8 @@ export default reduxUtility.connectComponent({
     component: DataDetailsPage,
     stateProps: [
         'lang',
-        'groups'
+        'groups',
+        'appState'
     ],
     actionProps: [
     ]

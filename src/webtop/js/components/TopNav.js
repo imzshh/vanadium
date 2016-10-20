@@ -33,7 +33,7 @@ class TopNav extends Component {
         }else{
             return null;
         }
-        const data = webtop.getFirstNav({groups,shopId,lang});
+        const data = webtop.getFirstNav({appState,groups,shopId,lang});
         let selectKey = current || data[0].id;
         data.forEach(item => {
             if(current && current.indexOf(item.id) != -1){

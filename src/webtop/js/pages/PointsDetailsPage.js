@@ -21,7 +21,7 @@ class PointsDetailsPage extends Component {
 
 
     render(){
-        const {lang,routes,groups} = this.props;
+        const {lang,routes,groups,appState} = this.props;
         const {isUrlChange} = this.state;
         const {regionId,pointId,partId} = this.props.params;
         let selectedKey = 'tendency';
@@ -35,7 +35,7 @@ class PointsDetailsPage extends Component {
             selectedKey = routes[3].path;
         }
         let model = this.getModel();
-        const navList = webtop.getPointsSubNav({groups,partId,url,lang}),menuItem = [];
+        const navList = webtop.getPointsSubNav({appState,groups,partId,url,lang}),menuItem = [];
         navList.forEach(item => {
             menuItem.push(<Menu.Item key={item.name}><Link to={item.url}>{item.label}</Link></Menu.Item>);
         });
@@ -137,6 +137,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'models',
         'groups',
+        'appState',
         'dimensions',
         'lang'
     ],
