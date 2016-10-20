@@ -17,14 +17,16 @@ class PoseProblemBox extends Component {
             shopIds: [],
             parts: [],
             partIds: [],
+            issueType: [],
             dimensionIds: [],
+            analyzePersonId: null,
             partId: '',
         };
     }
 
     render(){
         const {lang,style} = this.props;
-        const {partIds,shopIds,dimensionIds,partId} = this.state;
+        const {partIds,shopIds,dimensionIds,partId,issueType,analyzePersonId} = this.state;
         const shopList = this.getShopsOrPartsList('shop');
         const partList = this.getShopsOrPartsList('part');
         const loopSelect = data => data.map((item) => {
@@ -35,7 +37,6 @@ class PoseProblemBox extends Component {
             wrapperCol: { span: 15,offset: 1}
         };
         const rowSelection = {
-            selectedRowKeys: dimensionIds,
             onChange: this.handleSelectDimensionsChange.bind(this)
         };
         const columns = [{
@@ -52,10 +53,22 @@ class PoseProblemBox extends Component {
                         </Select>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.monitoring}>
-                        <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} scroll={{x:false,y:200}} pagination={false} size="middle"/>
+                        <div className="v-problem-process-dimensions-table">
+                            <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} scroll={{x:false,y:200}} pagination={false} size="middle"/>
+                        </div>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.shop}>
                         <Select multiple placeholder={lang.pleaseSelectShop} value={shopIds} onChange={this.handleSelectShopsChange.bind(this)}>
+                            {loopSelect(shopList)}
+                        </Select>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.type}>
+                        <Select placeholder={lang.pleaseSelectType} value={issueType} onChange={this.handleSelectIssueTypeChange.bind(this)}>
+                            {loopSelect(shopList)}
+                        </Select>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.analyzePerson}>
+                        <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
                             {loopSelect(shopList)}
                         </Select>
                     </FormItem>
@@ -72,6 +85,14 @@ class PoseProblemBox extends Component {
         if(nextProps.formData != this.props.formData){
             this.initPageSettingState(nextProps);
         }
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        let isUpdate = true;
+        if(nextState.dimensionIds != this.state.dimensionIds){
+            isUpdate = false;
+        }
+        return isUpdate;
     }
 
     initPageSettingState(nowProps){
@@ -119,6 +140,19 @@ class PoseProblemBox extends Component {
             }
         }
         return {dimensionIds,partIds,modelId};
+    }
+
+    handleSelectAnalyzePersonIdChange(selectedKeys){
+        this.setState({
+            analyzePersonId: selectedKeys
+        });
+    }
+
+    handleSelectIssueTypeChange(selectedKeys){
+        console.log('issueType',selectedKeys);
+        this.setState({
+            issueType: selectedKeys
+        });
     }
 
     handleSelectDimensionsChange(selectedKeys){
