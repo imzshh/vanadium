@@ -36,7 +36,7 @@ class SelectPointsForm extends Component {
         if(featureValue){
             let data = [];
             dataSource.forEach(item => {
-                let name = (item.name).toUpperCase()
+                let name = (item.name).toUpperCase();
                 if(name.indexOf(featureValue.toUpperCase()) != -1){
                     data.push(item);
                 }
@@ -69,7 +69,7 @@ class SelectPointsForm extends Component {
                     </li>
                     <li>
                         <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
-                                onChange={this.handlerSelectRegion.bind(this)}>{loopRegions(regions)}</Select>
+                                onChange={this.handlerSelectRegion.bind(this)}>{regions ? loopRegions(regions) : []}</Select>
                     </li>
                     <li>
                         <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handleChangeValue.bind(this)}/>

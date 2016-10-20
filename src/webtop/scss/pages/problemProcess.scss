@@ -3,3 +3,24 @@
     padding: 0 8px;
   }
 }
+
+.v-description-edit-btn-url {
+  display: inline-block;
+  width: 100%;
+  height: 46px;
+  border: 1px solid #d9d9d9;
+  border-top:none;
+  li {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 30px;
+    line-height: 30px;
+    display: inline-block;
+    padding: 8px;
+    color: #00B7FF;
+    font-size: 12px;
+    text-align: center;
+    float: right;
+  }
+}

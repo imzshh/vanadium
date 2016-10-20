@@ -9,6 +9,10 @@ const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;
 
+import ProblemDescriptionBox from '../components/ProblemDescriptionBox';
+import SelectPartsTableModal from '../components/SelectPartsTableModal';
+import SelectPointsForm from '../components/SelectPointsForm';
+
 class PoseProblemBox extends Component {
 
     constructor(props){
@@ -18,44 +22,74 @@ class PoseProblemBox extends Component {
             parts: [],
             partIds: [],
             issueType: [],
-            dimensionIds: [],
-            analyzePersonId: null,
+            dimensions: [],
+            analyzePersonId: undefined,
+            selectPartModalVisible: false,
+            selectDimensionModalVisible: false,
             partId: '',
         };
     }
 
     render(){
-        const {lang,style} = this.props;
-        const {partIds,shopIds,dimensionIds,partId,issueType,analyzePersonId} = this.state;
+        const {lang,style,formData} = this.props;
+        const {partIds,shopIds,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible} = this.state;
         const shopList = this.getShopsOrPartsList('shop');
         const partList = this.getShopsOrPartsList('part');
         const loopSelect = data => data.map((item) => {
             return <Option key={item.id}>{item.name}</Option>;
         });
         const formItemLayout = {
-            labelCol: { span: 6 },
-            wrapperCol: { span: 15,offset: 1}
+            labelCol: { span: 2 },
+            wrapperCol: { span: 18,offset: 1}
         };
-        const rowSelection = {
-            onChange: this.handleSelectDimensionsChange.bind(this)
-        };
-        const columns = [{
-            title: lang.monitoringName,
+        const dimensionColumns = [{
+            title: lang.monitoring,
             dataIndex: 'name'
         }];
-        const dataSource = this.getDataSource(partId);
+        const partColumns = [{
+            title: lang.part,
+            dataIndex: 'name'
+        }];
+        const partDataSource = [];
+        if(partList){
+            partList.forEach(part => {
+                if(partIds && partIds.indexOf(part.id) != -1){
+                    partDataSource.push(part)
+                }
+            });
+        }
+        let dimensionDataSource = [];
+        if(dimensions){
+            dimensionDataSource = dimensions;
+        }
+        const tableStyle = {
+            maxHeight: '200px'
+        };
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
                     <FormItem {...formItemLayout} label={lang.part}>
-                        <Select multiple placeholder={lang.pleaseSelectPart} value={partIds} onChange={this.handleSelectPartsChange.bind(this)}>
-                            {loopSelect(partList)}
-                        </Select>
+                        {
+                            partIds && partIds.length ?
+                                <div className="v-problem-process-dimensions-table">
+                                    <Table columns={partColumns} dataSource={partDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"
+                                            bodyStyle={tableStyle} onRowClick={this.handleSelectPartsTableRow.bind(this)}/>
+                                </div> : ''
+                        }
+                        <Button onClick={this.handleShowSelectPartsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.part}</Button>
+                        <SelectPartsTableModal data={partList} value={partIds} visible={selectPartModalVisible} onSelect={this.handleSelectPartsChange.bind(this)}
+                                               onShowModal={this.handleCancelSelectPartsModal.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.monitoring}>
-                        <div className="v-problem-process-dimensions-table">
-                            <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} scroll={{x:false,y:200}} pagination={false} size="middle"/>
-                        </div>
+                        {
+                            dimensions && dimensions.length ?
+                                <div className="v-problem-process-dimensions-table">
+                                    <Table columns={dimensionColumns} bodyStyle={tableStyle} dataSource={dimensionDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"/>
+                                </div> : ''
+                        }
+                        <SelectPointsForm pointsVisible={selectDimensionModalVisible} lang={lang} onShowModal={this.handleCancelSelectDimensionsModal.bind(this)}
+                                          partId={partId} onSelect={this.handleSelectDimensionsChange.bind(this)}/>
+                        <Button onClick={this.handleShowSelectDimensionsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.monitoring}</Button>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.shop}>
                         <Select multiple placeholder={lang.pleaseSelectShop} value={shopIds} onChange={this.handleSelectShopsChange.bind(this)}>
@@ -72,6 +106,9 @@ class PoseProblemBox extends Component {
                             {loopSelect(shopList)}
                         </Select>
                     </FormItem>
+                    <FormItem {...formItemLayout} label={lang.problemDescription}>
+                        <ProblemDescriptionBox data={formData ? formData.issueDescription : {}}/>
+                    </FormItem>
                 </Form>
             </div>
         )
@@ -87,14 +124,6 @@ class PoseProblemBox extends Component {
         }
     }
 
-    shouldComponentUpdate(nextProps,nextState){
-        let isUpdate = true;
-        if(nextState.dimensionIds != this.state.dimensionIds){
-            isUpdate = false;
-        }
-        return isUpdate;
-    }
-
     initPageSettingState(nowProps){
         const {formData} = nowProps;
         if(formData){
@@ -103,48 +132,39 @@ class PoseProblemBox extends Component {
                 shopIds: formData.shopIds || [],
                 parts: formData.parts || [],
                 partIds: parts.partIds,
-                dimensionIds: parts.dimensionIds,
+                dimensions: parts.dimensions,
                 partId: parts.modelId,
-            },() => {
-                this.getDimensionsOfModelDetailByPartId(nowProps,parts.modelId);
             });
         }
     }
 
-    getDimensionsOfModelDetailByPartId(nowProps,modelId){
-        const {models} = nowProps;
-        if(modelId){
-            const model = models.getById(modelId);
-            if(model){
-                const dimensions = model.get('dimensions');
-                if (!dimensions) {
-                    this.props.getModelDetailRequest({modelId});
-                }
-            }
-        }
-    }
-
     getPartByPartId(parts,partId){
-        let dimensionIds = [],partIds = [],modelId = partId;
+        let dimensions = [],partIds = [],modelId = partId;
         if(parts && parts.length){
             if(partId){
                 parts.forEach(part => {
                     partIds.push(part.id);
                     if(part.id == partId){
-                        dimensionIds = part.dimensionIds;
+                        dimensions = part.dimensions;
                     }
                 });
             }else{
                 modelId = parts[parts.length - 1].id;
-                dimensionIds = parts[parts.length - 1].dimensionIds;
+                dimensions = parts[parts.length - 1].dimensions;
             }
         }
-        return {dimensionIds,partIds,modelId};
+        return {dimensions,partIds,modelId};
     }
 
     handleSelectAnalyzePersonIdChange(selectedKeys){
         this.setState({
             analyzePersonId: selectedKeys
+        });
+    }
+
+    handleSelectPartsTableRow(row){
+        this.setState({
+            partId: row.key
         });
     }
 
@@ -155,18 +175,39 @@ class PoseProblemBox extends Component {
         });
     }
 
-    handleSelectDimensionsChange(selectedKeys){
+    handleShowSelectDimensionsModal(){
         this.setState({
-            dimensionIds: selectedKeys
+            selectDimensionModalVisible: true
+        });
+    }
+
+    handleCancelSelectDimensionsModal(visible){
+        this.setState({
+            selectDimensionModalVisible: visible
+        });
+    }
+
+    handleSelectDimensionsChange(selectedRows){
+        this.setState({
+            dimensions: selectedRows
         });
     }
 
     handleSelectPartsChange(values){
         this.setState({
-            partIds: values,
-            partId: values[0]
-        },() => {
-            this.getDimensionsOfModelDetailByPartId(this.props,values[0]);
+            partIds: values
+        });
+    }
+
+    handleShowSelectPartsModal(){
+        this.setState({
+            selectPartModalVisible: true
+        });
+    }
+
+    handleCancelSelectPartsModal(visible){
+        this.setState({
+            selectPartModalVisible: visible
         });
     }
 
@@ -174,29 +215,6 @@ class PoseProblemBox extends Component {
         this.setState({
             shopIds: values
         });
-    }
-
-    getDataSource(modelId){
-        const {models} = this.props;
-        let dimensions = [],dataSource = [];
-        if(!modelId){
-            return [];
-        }
-        const model = models.getById(modelId);
-        if(model){
-            dimensions = model.get('dimensions');
-        }
-        if(dimensions){
-            dimensions.forEach(dimension => {
-                const featureName = dimension.get('code');
-                const dimensionObj = {
-                    name: featureName,
-                    key: dimension.get('id')
-                };
-                dataSource.push(dimensionObj);
-            });
-        }
-        return dataSource;
     }
 
     getShopsOrPartsList(groupType){
@@ -213,11 +231,13 @@ class PoseProblemBox extends Component {
                     subGroups = group.get('subGroups');
                 if(type == 'shop' && groupType == 'shop'){
                     shopsList.push({
+                        key: id,
                         id: id,
                         name: parentCode ? `${parentCode}-${code}` : code
                     });
                 }else if(type == 'part' && groupType == 'part'){
                     partsList.push({
+                        key: id,
                         id: id,
                         name: parentCode ? `${parentCode}-${code}` : code
                     });

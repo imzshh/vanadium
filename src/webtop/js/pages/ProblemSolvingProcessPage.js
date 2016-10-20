@@ -72,7 +72,7 @@ class ProblemSolvingProcessPage extends Component {
                 </div>
                 <div className="v-summary-chart">
                     <Steps direction="vertical" current={1}>
-                        <Step title="Finished" description={<PoseProblemBox formData={problemDetail} style={{width: 400,height: 600}}/>}>
+                        <Step title="Finished" description={<PoseProblemBox formData={problemDetail}/>}>
                         </Step>
                         <Step title="In Progress" description="This is a description.">
                             This is a description.

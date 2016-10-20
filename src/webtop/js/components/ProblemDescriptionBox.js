@@ -14,30 +14,145 @@ class ProblemDescriptionBox extends Component {
     constructor(props){
         super(props);
         this.state = {
-
+            sections: []
         };
     }
 
     render(){
-        const {lang,data} = this.props;
-        const {} = this.state;
-
+        const {lang} = this.props;
+        const {sections} = this.state;
         const divStyle = {
             width: 'auto',
-            minHeight: '30px'
+            margin: '-16px',
+            minHeight: '200px',
+            overflow: 'auto'
         };
-        return (
-            <div style={divStyle}>
+        const imgInputStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '20px',
+            height: '100%',
+            opacity: 0
+        };
+        let descriptionHtml = [],bottomHtml = '';
+        if(sections && sections.length){
+            if(sections[sections.length - 1].sectionType != 'text'){
+                bottomHtml = <Input key="newAdd" type="textarea" onChange={this.handleAddTextDescriptionChange.bind(this)}/>;
+            }
+            sections.forEach((section,index) => {
+                let contentHtml = '';
+                if(section.sectionType == 'text'){
+                    if(section.content) {
+                        contentHtml = <div key={'text'+ index}>
+                            <Input type="textarea" key={index} value={section.content} onChange={this.handleEditTextDescriptionChange.bind(this)}/>
+                        </div>;
+                    }
+                }else if(section.sectionType == 'image'){
+                    if(section.imageData){
+                        contentHtml = <div key={'image'+ index}>
+                            <img src={'data:image/jpg;base64,' + section.imageData} alt=""/>
+                        </div>;
+                    }
+                }else if(section.sectionType == 'file'){
+                    if(section.fileId){
+                        contentHtml = <div key={'file'+ index}>
+                            {section.fileName}({section.fileSize})
+                        </div>;
+                    }
+                }else if(section.sectionType == 'chart'){
 
+                }
+                if(contentHtml){
+                    descriptionHtml.push(contentHtml);
+                }
+            })
+        }
+        return (
+            <div>
+                <Card>
+                    <div style={divStyle}>
+                        {descriptionHtml}
+                        {bottomHtml}
+                    </div>
+                </Card>
+                <ul className="v-description-edit-btn-url">
+                    <li><Icon type="area-chart" /></li>
+                    <li><Icon type="file" /></li>
+                    <li>
+                        <input type="file" style={imgInputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
+                        <Icon type="picture" />
+                    </li>
+                </ul>
             </div>
         )
     }
 
     componentWillMount(){
-
+        const {data} = this.props;
+        if(data){
+            this.setState({
+                sections: data.sections || []
+            });
+        }
     }
 
+    componentWillReceiveProps(nextProps){
+        const {data} = nextProps;
+        if(data != this.props.data){
+            this.setState({
+                sections: data ? data.sections || [] : []
+            });
+        }
+    }
 
+    handleUploadImageClick(e){
+        let f = e.target.files[0];
+        let reader = new FileReader();
+        let self = this,ireg = /image\/.*/i;
+        if(f.type && f.type.match(ireg)){
+            reader.onload = (function(file) {
+                return function(e) {
+                    let result = this.result;
+                    let data = result.substring(result.indexOf('base64,') + 7);
+                    self.addModuleInDescription({sectionType:'image',imageData: data});
+                };
+            })(f);
+            reader.readAsDataURL(f);
+        }
+    }
+
+    addModuleInDescription(moduleObj){
+        if(!moduleObj && !moduleObj.sectionType){
+            return;
+        }
+        const {sections} = this.state;
+        let newSections = [];
+        if(sections && sections.length){
+            newSections = [].concat(sections);
+            let section = newSections[newSections.length - 1];
+            if(section.sectionType == moduleObj.sectionType){
+                newSections[newSections.length - 1] = moduleObj;
+            }
+        }else{
+            newSections.push(moduleObj);
+        }
+        this.setState({
+            sections: newSections
+        });
+    }
+
+    handleEditTextDescriptionChange(e){
+        console.log('e',e);
+    }
+
+    handleAddTextDescriptionChange(e){
+        const textObj = {
+            sectionType: 'text',
+            content: e.target.value
+        };
+        this.addModuleInDescription(textObj);
+    }
 }
 
 export default reduxUtility.connectComponent({
