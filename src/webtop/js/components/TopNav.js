@@ -9,7 +9,7 @@ import NavMenu from '../components/NavMenu';
 
 class TopNav extends Component {
     render() {
-        const {lang,shopId,current,context,appState,groups} = this.props;
+        const {lang,shopId,current,context,appState,groups,routes} = this.props;
         let userSettingHtml = '';
         const menuStyle = {
             backgroundColor: '#EFEFEF'
@@ -34,19 +34,22 @@ class TopNav extends Component {
             return null;
         }
         const data = webtop.getFirstNav({appState,groups,shopId,lang});
-        let selectKey = current || data[0].id;
-        data.forEach(item => {
-            if(current && current.indexOf(item.id) != -1){
-                selectKey = item.id;
-            }
-        });
+        let selectKey = current;
+        if(data && data.length){
+            selectKey = current || data[0].id;
+            data.forEach(item => {
+                if(current && current.indexOf(item.id) != -1){
+                    selectKey = item.id;
+                }
+            });
+        }
         let shopSwitchHtml = '',topMenuHtml = '';
         if(shopId){
             shopSwitchHtml = <div className="v-launch-shop">
                         <ShopSwitch shopId={shopId}></ShopSwitch>
                     </div>;
             topMenuHtml = <div className='v-menu v-nav-no-border-bottom'>
-                        <NavMenu data={data} current={selectKey} context={context}></NavMenu>
+                        <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}></NavMenu>
                     </div>;
         }
         return (

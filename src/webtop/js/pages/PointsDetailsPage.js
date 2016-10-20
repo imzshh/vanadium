@@ -36,9 +36,11 @@ class PointsDetailsPage extends Component {
         }
         let model = this.getModel();
         const navList = webtop.getPointsSubNav({appState,groups,partId,url,lang}),menuItem = [];
-        navList.forEach(item => {
-            menuItem.push(<Menu.Item key={item.name}><Link to={item.url}>{item.label}</Link></Menu.Item>);
-        });
+        if(navList && navList.length){
+            navList.forEach(item => {
+                menuItem.push(<Menu.Item key={item.name}><Link to={item.url}>{item.label}</Link></Menu.Item>);
+            });
+        }
         return (
             <div className='v-points-content'>
                 <div className='v-points-left-nav'>
@@ -104,12 +106,15 @@ class PointsDetailsPage extends Component {
         if(array[0] != "dimension"){
             return;
         }
-        const {routes} = this.props;
-        let url = this.getPointsUrl() + `${array[1]}`;
+        const {appState,routes,groups,params,lang} = this.props;
+        let url = this.getPointsUrl() + `${array[1]}/`;
+        const navList = webtop.getPointsSubNav({appState,groups,partId:params.partId,url,lang})
         if(routes.length == 3){
-            url = url +  '/tendency';
+            if(navList && navList.length){
+                url = navList[0].url;
+            }
         }else if(routes.length == 4){
-            url = url + `/${routes[3].path}`;
+            url = url + `${routes[3].path}`;
         }
         this.context.router.push(url);
     }

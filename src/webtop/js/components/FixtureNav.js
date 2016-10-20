@@ -28,9 +28,9 @@ class FixtureNav extends Component {
         let url = this.getFixtureUrl();
         let data = getNavData(url,lang);
         let current = 'stationFixturesReport';
-        if(routes && routes[2]){
+        if(data && data.length){
             data.forEach(item => {
-                if((routes[2].path).indexOf(item.id) != -1){
+                if(routes && routes[2] && (routes[2].path).indexOf(item.id) != -1){
                     current = item.id;
                 }
             });
@@ -53,19 +53,10 @@ class FixtureNav extends Component {
             <div className='v-two-level-menu'>
                 {fixturesSwitchHtml}
                 <div className='v-middle-menu'>
-                    <NavMenu data={data} current={current} context={context}></NavMenu>
+                    <NavMenu data={data} current={current} routes={routes} routeLevel={2} context={context}></NavMenu>
                 </div>
             </div>
         )
-    }
-
-    componentWillMount(){
-        let {lang,routes,context} = this.props;
-        if(routes && routes.length == 2){
-            let url = this.getFixtureUrl();
-            let data = getNavData(url,lang);
-            context.router.push(data[0].url);
-        }
     }
 
     getFixtureUrl(){
@@ -82,8 +73,9 @@ class FixtureNav extends Component {
     }
 
     handleClick(){
-        if(this.props.onShowFixturesTree){
-            this.props.onShowFixturesTree();
+        const {onShowFixturesTree} = this.props;
+        if(onShowFixturesTree){
+            onShowFixturesTree();
         }
     }
 }

@@ -20,7 +20,7 @@ class WebtopApp extends Component {
         }
         return (
             <div className="v-app-wrap">
-                <TopNav shopId={shopId} current={current} context={this.context}/>
+                <TopNav shopId={shopId} current={current} routes={routes} context={this.context}/>
                 {this.props.children}
             </div>
         )

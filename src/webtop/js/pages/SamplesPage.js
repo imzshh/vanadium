@@ -24,14 +24,16 @@ class SamplesPage extends Component {
         )
     }
 
-    componentWillMount(){
-        const {routes,lang,groups,params,appState} = this.props;
-        if(routes && routes.length == 2){
-            let url = this.getUrl();
-            const data = webtop.getSamplesSubNav({appState,groups,partId:params.partId,url,lang});
-            this.context.router.push(data[0].url);
-        }
-    }
+    // componentWillMount(){
+    //     const {routes,lang,groups,params,appState} = this.props;
+    //     if(routes && routes.length == 2){
+    //         let url = this.getUrl();
+    //         const data = webtop.getSamplesSubNav({appState,groups,partId:params.partId,url,lang});
+    //         if(data && data.length){
+    //             this.context.router.push(data[0].url);
+    //         }
+    //     }
+    // }
 
     getUrl(){
         const {shopId,partId,regionId} = this.props.params;

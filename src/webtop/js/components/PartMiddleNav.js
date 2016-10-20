@@ -13,16 +13,19 @@ import NavMenu from '../components/NavMenu';
 class PartMiddleNav extends Component {
 
     render() {
-        const {lang,appState,groups,params,onPartIdChange,onRegionIdChange,current,context,showPartsCascader} = this.props;
+        const {lang,appState,routes,groups,params,onPartIdChange,onRegionIdChange,current,context,showPartsCascader} = this.props;
         const {shopId,partId,regionId} = params;
         const url = this.getUrl();
         const data = webtop.getPartsSubNav({appState,groups,partId,url,lang});
-        let selectKey = current || data[0].id;
-        data.forEach(item => {
-            if(current.indexOf(item.id) != -1){
-                selectKey = item.id;
-            }
-        });
+        let selectKey = current;
+        if(data && data.length){
+            selectKey = current || data[0].id;
+            data.forEach(item => {
+                if(current.indexOf(item.id) != -1){
+                    selectKey = item.id;
+                }
+            });
+        }
         let partsSwitchStyle = 'v-hide-div';
         if(!showPartsCascader){
             partsSwitchStyle =  '';
@@ -40,7 +43,7 @@ class PartMiddleNav extends Component {
                     </div>
                 </div>
                 <div className='v-middle-menu'>
-                    <NavMenu data={data} current={selectKey} context={context}></NavMenu>
+                    <NavMenu data={data} current={selectKey} routes={routes} routeLevel={2} context={context}></NavMenu>
                 </div>
             </div>
         )
