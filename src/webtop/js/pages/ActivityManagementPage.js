@@ -25,7 +25,7 @@ class ActivityManagementPage extends Component {
     }
 
     render(){
-        let {lang} = this.props;
+        let {lang,routes} = this.props;
         let {activities,activity,activityFormVisible,comparisonVisible,formType} = this.state;
         if(!activities){
             return (
@@ -35,6 +35,13 @@ class ActivityManagementPage extends Component {
             )
         }
         const {partId,regionId} = this.props.params;
+        let isView = false;
+        if(routes && routes.length == 4){
+            const fourthPath = routes[3].path;
+            if(fourthPath && fourthPath.indexOf('view') != -1){
+                isView = true;
+            }
+        }
         let formTitle = lang.addActivity;
         if(activity.key){
             formTitle = lang.editActivity;
@@ -63,9 +70,9 @@ class ActivityManagementPage extends Component {
         return (
             <div>
                 <div className="v-toolbar v-btn-list-padding">
-                    <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
-                    <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
-                    <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
+                    <Button type="primary" onClick={this.handleAddClick.bind(this)} disabled={isView}>{lang.add}</Button>
+                    <Button onClick={this.handleEditClick.bind(this)} disabled={isView}>{lang.edit}</Button>
+                    <Button onClick={this.handleDeleteClick.bind(this)} disabled={isView}>{lang.delete}</Button>
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
 
                     <ComparisonOfActivityModal partId={partId} regionId={regionId} activity={activity} visible={comparisonVisible}
@@ -237,6 +244,10 @@ class ActivityManagementPage extends Component {
         }
     }
 }
+
+ActivityManagementPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: ActivityManagementPage,

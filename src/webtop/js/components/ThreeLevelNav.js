@@ -12,20 +12,23 @@ class ThreeLevelNav extends Component {
 
     render(){
         let {data,routes,params} = this.props;
-        let selectedKey = data[0].name;
-        data.forEach(item => {
-            if(routes){
-                if(routes.length == 3){
-                    if(params){
-                        selectedKey = params;
-                    }
-                }else if(routes.length == 4){
-                    if(routes[3].path.indexOf(item.name) != -1){
-                        selectedKey = item.name;
+        let selectedKey = '';
+        if(data && data.length){
+            selectedKey = data[0].name;
+            data.forEach(item => {
+                if(routes){
+                    if(routes.length == 3){
+                        if(params){
+                            selectedKey = params;
+                        }
+                    }else if(routes.length == 4){
+                        if(routes[3].path.indexOf(item.name) != -1){
+                            selectedKey = item.name;
+                        }
                     }
                 }
-            }
-        });
+            });
+        }
         const linkNav = this.forEachData(data);
         return(
             <Menu className='v-three-level-menu' selectedKeys={[selectedKey]} mode='horizontal'>
@@ -36,18 +39,22 @@ class ThreeLevelNav extends Component {
 
     componentWillMount(){
         let {data,routes,context} = this.props;
-        let path = data[0].url;
-        data.forEach(item => {
-            if(routes[3] && (routes[3].path.indexOf(item.name) != -1)){
-                path = item.url;
+        if(data && data.length){
+            let path = data[0].url;
+            data.forEach(item => {
+                if(routes[3] && (routes[3].path.indexOf(item.name) != -1)){
+                    path = item.url;
+                }
+            });
+            if(routes && routes.length == 3){
+                context.router.push(path);
             }
-        });
-        context.router.push(path);
+        }
     }
 
     forEachData(data){
         let liList = [];
-        if(data){
+        if(data && data.length){
             data.forEach(item => {
                 liList.push(<MenuItem key={item.name}><Link to={item.url}>{item.label}</Link></MenuItem>);
             });

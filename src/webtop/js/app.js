@@ -109,6 +109,7 @@ class Root extends Component {
                         <Route path="parts/:partId(/regions/:regionId)" component={PartPage}>
                             <Route path="details" component={DataDetailsPage}>
                                 <Route path="activityManagement" component={ActivityManagementPage}/>
+                                <Route path="activityManagement/view" component={ActivityManagementPage}/>
                                 <Route path="alarmEvents" component={AlarmEventsPage}/>
                                 <Route path="cii" component={CiiPage}/>
                                 <Route path="cpPp" component={CpPpPage}/>

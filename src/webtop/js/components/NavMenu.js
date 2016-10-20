@@ -10,7 +10,7 @@ class NavMenu extends Component {
     render(){
         let {data,current} = this.props;
         let menus = [];
-        if(data){
+        if(data && data.length){
             data.forEach(item => {
                 let menuHtml = <Menu.Item key={item.id}>{item.name}</Menu.Item>;
                 menus.push(menuHtml);
@@ -23,6 +23,23 @@ class NavMenu extends Component {
                 </Menu>
             </div>
         )
+    }
+
+    componentWillMount(){
+        let {data,routes,context,routeLevel} = this.props;
+        if(data && data.length){
+            let path = data[0].url;
+            data.forEach(item => {
+                if(routeLevel || routeLevel === 0){
+                    if(routes && routes[routeLevel] && (routes[routeLevel].path.indexOf(item.name) != -1)){
+                        path = item.url;
+                    }
+                }
+            });
+            if(routes && (routes.length == 1 || routes.length == 2)){
+                context && context.router.push(path);
+            }
+        }
     }
 
     handleMenuClick(e){

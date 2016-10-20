@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Link,message} from 'react-router';
 
 import TopNav from '../components/TopNav';
@@ -10,16 +11,19 @@ import TopNav from '../components/TopNav';
 class LaunchpadPage extends Component {
 
     render(){
-        const {groups} = this.props;
+        const {groups,lang} = this.props;
         let newList = [],code = {};
         this.getShopList(groups,newList,code);
         return (
         <div className="v-app-wrap">
             <TopNav/>
             <div className="v-main-container"  style={{paddingTop: '100px'}}>
-                <ul className='v-launch-list'>
-                    {newList}
-                </ul>
+                {newList && newList.length ?
+                    <ul className='v-launch-list'>
+                        {newList}
+                    </ul> :
+                    <div className="v-no-data-prompt">{lang.noData}</div>
+                }
                 <div className="v-main-wrap">
                     {this.props.children}
                 </div>
@@ -70,12 +74,31 @@ class LaunchpadPage extends Component {
 
     }
 
+    surePartPermissions(groups){
+        let isExistPermissions = false;
+        groups.map(group => {
+            const type = group.get('type'),subGroups = group.get('subGroups');
+            if (type == 'part' && !isExistPermissions) {
+                isExistPermissions = true;
+                const permissions = group.get('permissions');
+                if(!permissions || !permissions.count()){
+                    isExistPermissions = false;
+                }
+            }
+            if(subGroups){
+                this.surePartPermissions(subGroups);
+            }
+        });
+        return isExistPermissions;
+    }
+
     getShopList(groups,newList,code){
         if (!groups || !groups.count()) {
             return null;
         }
+        const {appState} = this.props;
         groups.map(group => {
-            let type = group.get('type');
+            const type = group.get('type'),subGroups = group.get('subGroups');
             if(type == 'company'){
                 code.company = group.get('code');
             }
@@ -91,9 +114,19 @@ class LaunchpadPage extends Component {
                         <span className='v-launch-span'>{shopCode}</span>
                     </Link>
                 </li>;
-                newList.push(liOption);
+                if(appState.appLoaded && appState.currentUser){
+                    if(appState.currentUser.name){
+                        if(appState.currentUser.name == 'Administrator' || appState.currentUser.name == 'admin'){
+                            newList.push(liOption);
+                        }else{
+                            const isExistPermissions = webtop.getPartPermissions(subGroups);
+                            if(isExistPermissions){
+                                newList.push(liOption);
+                            }
+                        }
+                    }
+                }
             }
-            const subGroups = group.get('subGroups');
             if(subGroups){
                 this.getShopList(subGroups,newList,code);
             }

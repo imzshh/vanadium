@@ -1,30 +1,15 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Menu} from 'antd';
 const SubMenu = Menu.SubMenu;
 import ShopSwitch from '../components/ShopSwitch';
 import NavMenu from '../components/NavMenu';
 
-function getNavData(shopId,lang){
-    return [{
-        id: 'summary',
-        url: `/shops/${shopId}/summary`,
-        name: lang.summaryCharts
-    },{
-        id: 'parts',
-        url: `/shops/${shopId}/parts`,
-        name: lang.part
-    },{
-        id: 'stations',
-        url: `/shops/${shopId}/stations`,
-        name: lang.fixture
-    }];
-}
-
 class TopNav extends Component {
     render() {
-        const {lang,shopId,current,context,appState} = this.props;
+        const {lang,shopId,current,context,appState,groups,routes} = this.props;
         let userSettingHtml = '';
         const menuStyle = {
             backgroundColor: '#EFEFEF'
@@ -48,20 +33,23 @@ class TopNav extends Component {
         }else{
             return null;
         }
-        const data = getNavData(shopId,lang);
-        let selectKey = current || data[0].id;
-        data.forEach(item => {
-            if(current && current.indexOf(item.id) != -1){
-                selectKey = item.id;
-            }
-        });
+        const data = webtop.getFirstNav({appState,groups,shopId,lang});
+        let selectKey = current;
+        if(data && data.length){
+            selectKey = current || data[0].id;
+            data.forEach(item => {
+                if(current && current.indexOf(item.id) != -1){
+                    selectKey = item.id;
+                }
+            });
+        }
         let shopSwitchHtml = '',topMenuHtml = '';
         if(shopId){
             shopSwitchHtml = <div className="v-launch-shop">
                         <ShopSwitch shopId={shopId}></ShopSwitch>
                     </div>;
             topMenuHtml = <div className='v-menu v-nav-no-border-bottom'>
-                        <NavMenu data={data} current={selectKey} context={context}></NavMenu>
+                        <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}></NavMenu>
                     </div>;
         }
         return (
@@ -81,6 +69,7 @@ export default reduxUtility.connectComponent({
     component: TopNav,
     stateProps: [
         'appState',
+        'groups',
         'lang'
     ],
     actionProps: [

@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 import {Link} from 'react-router';
 import {Menu, message} from 'antd';
 
@@ -20,7 +21,7 @@ class PointsDetailsPage extends Component {
 
 
     render(){
-        const {lang,routes} = this.props;
+        const {lang,routes,groups,appState} = this.props;
         const {isUrlChange} = this.state;
         const {regionId,pointId,partId} = this.props.params;
         let selectedKey = 'tendency';
@@ -34,7 +35,12 @@ class PointsDetailsPage extends Component {
             selectedKey = routes[3].path;
         }
         let model = this.getModel();
-
+        const navList = webtop.getPointsSubNav({appState,groups,partId,url,lang}),menuItem = [];
+        if(navList && navList.length){
+            navList.forEach(item => {
+                menuItem.push(<Menu.Item key={item.name}><Link to={item.url}>{item.label}</Link></Menu.Item>);
+            });
+        }
         return (
             <div className='v-points-content'>
                 <div className='v-points-left-nav'>
@@ -49,9 +55,7 @@ class PointsDetailsPage extends Component {
                 </div>
                 <div className='v-points-chart-nav'>
                     <Menu className='v-points-top-list' selectedKeys={[selectedKey]} mode='horizontal'>
-                        <Menu.Item key='tendency'><Link to={url + 'tendency'}>{lang.tendencyChart}</Link></Menu.Item>
-                        <Menu.Item key='controlChart'><Link to={url + 'controlChart'}>{lang.controlChart}</Link></Menu.Item>
-                        <Menu.Item key='histogram'><Link to={url + 'histogram'}>{lang.histogramChart}</Link></Menu.Item>
+                        {menuItem}
                     </Menu>
                     {this.props.children}
                 </div>
@@ -102,12 +106,15 @@ class PointsDetailsPage extends Component {
         if(array[0] != "dimension"){
             return;
         }
-        const {routes} = this.props;
-        let url = this.getPointsUrl() + `${array[1]}`;
+        const {appState,routes,groups,params,lang} = this.props;
+        let url = this.getPointsUrl() + `${array[1]}/`;
+        const navList = webtop.getPointsSubNav({appState,groups,partId:params.partId,url,lang})
         if(routes.length == 3){
-            url = url +  '/tendency';
+            if(navList && navList.length){
+                url = navList[0].url;
+            }
         }else if(routes.length == 4){
-            url = url + `/${routes[3].path}`;
+            url = url + `${routes[3].path}`;
         }
         this.context.router.push(url);
     }
@@ -134,6 +141,8 @@ export default reduxUtility.connectComponent({
     component: PointsDetailsPage,
     stateProps: [
         'models',
+        'groups',
+        'appState',
         'dimensions',
         'lang'
     ],

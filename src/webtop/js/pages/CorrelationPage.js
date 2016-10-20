@@ -3,39 +3,16 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
 
 import ThreeLevelNav from '../components/ThreeLevelNav';
-
-function getNavData(url,lang){
-    return [{
-        url: url + 'correlationScatter',
-        label: lang.correlationScatter,
-        name: 'correlationScatter'
-    },{
-        url: url + 'correlationTrendChart',
-        label: lang.correlationTrendChart,
-        name: 'correlationTrendChart'
-    },{
-        url: url + 'correlationMatrix',
-        label: lang.correlationMatrix,
-        name: 'correlationMatrix'
-    },{
-        url: url + 'crossCorrelationParts',
-        label: lang.crossCorrelationParts,
-        name: 'crossCorrelationParts'
-    },{
-        url: url + 'correlationOrder',
-        label: lang.correlationOrder,
-        name: 'correlationOrder'
-    }];
-}
 
 class CorrelationPage extends Component {
 
     render(){
-        const {routes,lang} = this.props;
+        const {routes,lang,groups,params,appState} = this.props;
         let url = this.getUrl();
-        const data = getNavData(url,lang);
+        const data = webtop.getCorrelationSubNav({appState,groups,partId:params.partId,url,lang});
 
         return(
             <div className="v-page-content">
@@ -45,15 +22,6 @@ class CorrelationPage extends Component {
                 </div>
             </div>
         )
-    }
-
-    componentWillMount(){
-        const {routes,lang} = this.props;
-        if(routes && routes.length == 2){
-            let url = this.getUrl();
-            const data = getNavData(url,lang);
-            this.context.router.push(data[0].url);
-        }
     }
 
     getUrl(){
@@ -87,7 +55,9 @@ CorrelationPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: CorrelationPage,
     stateProps: [
-        'lang'
+        'lang',
+        'groups',
+        'appState'
     ],
     actionProps: [
     ]
