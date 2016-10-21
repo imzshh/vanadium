@@ -1,0 +1,472 @@
+/**
+ * Created by benyue.liu on 2016/10/14.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
+import {Button,Input,InputNumber,Checkbox,Menu,message,Modal,Table} from 'antd';
+import SkeletonChart from '../components/SkeletonChart';
+import SkeletonChartDimensionSelectModal from '../components/SkeletonChartDimensionSelectModal';
+import uuid from 'node-uuid';
+
+class SkeletonChartSetModal extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            name: '',
+            axisXMin: null,
+            axisXMax: null,
+            axisXAutoRange: false,
+            axisYMin: null,
+            axisYMax: null,
+            axisYAutoRange: false,
+            deviationScaleTimes: 100,
+            components: [],
+            features: [],
+            backgroundImageBase64Data: '',
+            dimensionsModalVisible: false,
+            isAddDimension: false,
+            selectedDimensionRow: null,
+            selectedDimensionIndex: null
+        };
+    }
+
+    render() {
+        const {lang,visible,params} = this.props;
+        const {name,axisXMin,axisXMax,axisYMin,axisYMax,dimensionsModalVisible,deviationScaleTimes,isAddDimension,
+            axisXAutoRange,axisYAutoRange,components,features,backgroundImageBase64Data,selectedDimensionRow} = this.state;
+        const chartStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            height: components && components.length ? components[0].height : 500,
+            width: components && components.length ? components[0].width : 500,
+        };
+        const columns = [{
+            title: lang.horizontal,
+            dataIndex: 'featureX'
+        },{
+            title: lang.vertical,
+            dataIndex: 'featureY'
+        }];
+        const dataSource = [];
+        if(features && features.length){
+            features.forEach(feature => {
+                let featureX = feature.displayX,featureY = feature.displayY;
+                if(feature.offsetValueX){
+                    featureX = parseInt(feature.offsetValueX,10) < 0 ? `${feature.displayX}${feature.offsetValueX}` : `${feature.displayX}+${feature.offsetValueX}`;
+                }
+                if(feature.offsetValueY){
+                    featureY = parseInt(feature.offsetValueY,10) < 0 ? `${feature.displayY}${feature.offsetValueY}` : `${feature.displayY}+${feature.offsetValueY}`;
+                }
+                const dimensionObj = {
+                    key: `x_${feature.pointXId}_y_${feature.pointYId}`,
+                    featureX: featureX,
+                    featureY: featureY
+                };
+                const itemObj = Object.assign({},feature,dimensionObj);
+                dataSource.push(itemObj);
+            });
+        }
+        const upLoadImgBtnStyle = {
+            position: 'relative',
+            width: '280px',
+            margin: '0 auto',
+            display: 'block'
+        };
+        const selectImgInputStyle = {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            bottom: 0,
+            width: '280px',
+            opacity: 0
+        };
+        return (
+            <Modal width="850px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
+                <div className="v-skeleton-chart-box">
+                    <div className="v-skeleton-chart-box-left">
+                        <SkeletonChart style={chartStyle} isEdit={true} deviationScaleTimes={deviationScaleTimes} features={features} imgData={backgroundImageBase64Data} animation={false}/>
+                    </div>
+                    <div className="v-skeleton-chart-box-right-form">
+                        <ul className="v-skeleton-form-ul">
+                            <li style={{marginLeft: '8px'}}>
+                                {lang.name}：<Input value={name} style={{width: '200px'}} onChange={this.handleNameChange.bind(this)}/>
+                            </li>
+                            <li style={{marginLeft: '8px'}}>
+                                {lang.monitoring}
+                            </li>
+                            <li style={{marginLeft: '8px'}}>
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleShowDimensionsSelectModalClick.bind(this)}>{lang.add}</Button>
+                                    <Button onClick={this.handleEditSelectedDimensionRow.bind(this)}>{lang.edit}</Button>
+                                    <Button onClick={this.handleDeleteSelectedDimensionRow.bind(this)}>{lang.delete}</Button>
+                                    <Button onClick={this.handleMoveUpClick.bind(this)}>{lang.moveUp}</Button>
+                                    <Button onClick={this.handleMoveDownClick.bind(this)}>{lang.moveDown}</Button>
+                                    <SkeletonChartDimensionSelectModal visible={dimensionsModalVisible} params={params} onSure={this.handleSureDimensionData.bind(this)}
+                                                                       feature={isAddDimension ? null : selectedDimensionRow} onShowModal={this.handleShowOrHideDimensionSelectModal.bind(this)}/>
+                                </div>
+                            </li>
+                            <li>
+                                <Table bodyStyle={{height: 200}} dataSource={dataSource} columns={columns} size='middle' scroll={{x:false,y:200}} pagination={false}
+                                       rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectDimensionRowData.bind(this)}/>
+                            </li>
+                            <li style={{marginLeft: '8px'}}>
+                                {lang.deviationValueMaximumMultiples}：<InputNumber value={deviationScaleTimes} onChange={this.handleDeviationValueChange.bind(this)}/>
+                            </li>
+                            <li style={{marginLeft: '8px'}}>
+                                <Checkbox checked={axisXAutoRange} style={{display: 'inline-block'}} onChange={this.handleAxisXAutoRangeChange.bind(this)}>
+                                    {lang.specifiesTheHorizontalAxisNumericalRange}:
+                                </Checkbox>
+                                <InputNumber value={axisXMin} style={{width: '70px'}} disabled={!axisXAutoRange} onChange={this.handleAxisXMinChange.bind(this)}/>
+                                <InputNumber value={axisXMax} style={{width: '70px',marginLeft: '8px'}} disabled={!axisXAutoRange} onChange={this.handleAxisXMaxChange.bind(this)}/>
+                            </li>
+                            <li style={{marginLeft: '8px'}}>
+                                <Checkbox checked={axisYAutoRange} style={{display: 'inline-block'}} onChange={this.handleAxisYAutoRangeChange.bind(this)}>
+                                    {lang.specifiesTheVerticalAxisNumericalRange}:
+                                </Checkbox>
+                                <InputNumber value={axisYMin} style={{width: '70px'}} disabled={!axisYAutoRange} onChange={this.handleAxisYMinChange.bind(this)}/>
+                                <InputNumber value={axisYMax} style={{width: '70px',marginLeft: '8px'}} disabled={!axisYAutoRange} onChange={this.handleAxisYMaxChange.bind(this)}/>
+                            </li>
+                            <li>
+                                <Button style={upLoadImgBtnStyle}>
+                                    {lang.selectBackGroundImage}
+                                    <input type="file" style={selectImgInputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
+                                </Button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </Modal>
+        )
+    }
+
+    componentWillMount(){
+        const {data} = this.props;
+        if(data){
+            this.initFormSetting(data);
+        }
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {data,visible} = nextProps;
+        if(visible != this.props.visible && visible){
+            this.initFormSetting(data);
+        }
+    }
+
+    initFormSetting(data){
+        if(data){
+            const components = data.detail.components;
+            const config = components && components.length ? components[0].componentConfig : {};
+            const features = config.features ? config.features : [];
+            this.setState({
+                name: data.name,
+                components: components,
+                features: features,
+                axisXMin: config.axisXMin,
+                axisXMax: config.axisXMax,
+                axisXAutoRange: config.axisXAutoRange,
+                axisYMin: config.axisYMin,
+                axisYMax: config.axisYMax,
+                backgroundImageBase64Data: config.backgroundImageBase64Data,
+                axisYAutoRange: config.axisYAutoRange,
+                deviationScaleTimes: config.deviationScaleTimes
+            });
+        }else{
+            this.setState({
+                name: '',
+                axisXMin: null,
+                axisXMax: null,
+                axisXAutoRange: false,
+                axisYMin: null,
+                axisYMax: null,
+                axisYAutoRange: false,
+                deviationScaleTimes: 100,
+                components: [],
+                features: [],
+                backgroundImageBase64Data: '',
+                selectedDimensionRow: null,
+                selectedDimensionIndex: null
+            });
+        }
+    }
+
+    handleUploadImageClick(e){
+        let f = e.target.files[0];
+        let reader = new FileReader();
+        let self = this,ireg = /image\/.*/i;
+        if(f.type.match(ireg)){
+            reader.onload = (function(file) {
+                return function(e) {
+                    let result = this.result;
+                    let data = result.substring(result.indexOf('base64,') + 7);
+                    self.setState({
+                        backgroundImageBase64Data: data
+                    });
+                };
+            })(f);
+            reader.readAsDataURL(f);
+        }
+    }
+
+    handleEditSelectedDimensionRow(){
+        this.setState({
+            isAddDimension: false,
+            dimensionsModalVisible: true
+        });
+    }
+
+    handleSelectDimensionRowData(row,index){
+        const {selectedDimensionRow,selectedDimensionIndex} = this.state;
+        let dimension = row,newIndex = index;
+        if(selectedDimensionRow && (selectedDimensionIndex || selectedDimensionIndex === 0)){
+            const newKey = `x_${row.pointXId}_y_${row.pointYId}`;
+            const oldKey = `x_${selectedDimensionRow.pointXId}_y_${selectedDimensionRow.pointYId}`;
+            if(newKey == oldKey && selectedDimensionIndex == index){
+                dimension = null;
+                newIndex = null;
+            }
+        }
+        this.setState({
+            selectedDimensionRow: dimension,
+            selectedDimensionIndex: newIndex
+        });
+    }
+
+    settingRowStyle(value){
+        const {selectedDimensionRow} = this.state;
+        let className = '';
+        if(selectedDimensionRow && selectedDimensionRow.key == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
+    }
+
+    handleDeleteSelectedDimensionRow(){
+        const {selectedDimensionRow,features} = this.state;
+        if(!selectedDimensionRow){
+            return;
+        }
+        const newList = [];
+        if(features && features.length){
+            features.forEach(feature => {
+                const key = `x_${feature.pointXId}_y_${feature.pointYId}`;
+                if(selectedDimensionRow.key == key){
+                    return;
+                }
+                newList.push(feature);
+            });
+        }
+        this.setState({
+            selectedDimensionIndex: null,
+            selectedDimensionRow: null,
+            features: newList
+        });
+    }
+
+    handleMoveUpClick(){
+        this.featureMoveUpOrDown('up');
+    }
+
+    handleMoveDownClick(){
+        this.featureMoveUpOrDown('down');
+    }
+
+    featureMoveUpOrDown(type){
+        const {features,selectedDimensionRow,selectedDimensionIndex} = this.state;
+        let index = selectedDimensionIndex;
+        if(selectedDimensionRow && selectedDimensionRow.key && features && features.length > 1){
+            let newList = [].concat(features),featureIndex = 0;
+            features.forEach((feature,index) => {
+                const key = `x_${feature.pointXId}_y_${feature.pointYId}`;
+                if(key == selectedDimensionRow.key){
+                    featureIndex = index;
+                }
+            });
+            if(type == 'up' && featureIndex){
+                index--;
+                newList[featureIndex] = features[featureIndex - 1];
+                newList[featureIndex - 1] = features[featureIndex];
+            }else if(type == 'down' && featureIndex < features.length - 1){
+                index++;
+                newList[featureIndex + 1] = features[featureIndex];
+                newList[featureIndex] = features[featureIndex + 1];
+            }
+            this.setState({
+                selectedDimensionIndex: index,
+                features: newList
+            });
+        }
+    }
+
+    handleSureDimensionData(data){
+        const {features,selectedDimensionIndex,isAddDimension} = this.state;
+        let newList = [];
+        if(features && features.length){
+            newList = [].concat(features);
+        }
+        if(!isAddDimension && (selectedDimensionIndex || selectedDimensionIndex === 0)){
+            newList[selectedDimensionIndex] = data;
+        }else{
+            newList.push(data);
+        }
+        this.setState({
+            selectedDimensionRow: data,
+            features: newList
+        });
+    }
+
+    sureSkeletonChartSetData(){
+        const {data,params,lang} = this.props;
+        const {name,components,features,axisXMin,axisXMax,axisXAutoRange,
+            axisYMin,axisYMax,axisYAutoRange,deviationScaleTimes,backgroundImageBase64Data} = this.state;
+        if(!name){
+            message.error(lang.noSettingName);
+            return;
+        }
+        const component = components && components.length ? components[0] : {};
+        let componentId = uuid.v1();
+        if(data){
+            componentId = data.detail.components[0].id;
+        }
+        const report = {
+            targetType: "part",
+            targetId: params.partId,
+            category: "SkeletonChartReport",
+            name: name,
+            detail: {
+                components: [
+                    {
+                        id: componentId,
+                        left: component.left || 10,
+                        top: component.top || 10,
+                        width: component.width || 500,
+                        height: component.height || 500,
+                        zIndex: 0,
+                        componentType: "SkeletonChart",
+                        componentConfig: {
+                            partId: params.partId,
+                            features: features,
+                            axisXAutoRange: axisXAutoRange,
+                            axisXMin: axisXMin,
+                            axisXMax: axisXMax,
+                            axisYAutoRange: axisYAutoRange,
+                            axisYMin: axisYMin,
+                            axisYMax: axisYMax,
+                            deviationScaleTimes: deviationScaleTimes,
+                            backgroundImageBase64Data: backgroundImageBase64Data,
+                            backgroundImageStretch: backgroundImageBase64Data ? true : false
+                        },
+                        subComponents: []
+                    }
+                ]
+            }
+        };
+        if(data){
+            report.id = data.id;
+        }
+        return report;
+    }
+
+    handleNameChange(e){
+        this.setState({
+            name: e.target.value
+        });
+    }
+
+    handleDeviationValueChange(value){
+        this.setState({
+            deviationScaleTimes: value
+        });
+    }
+
+    handleShowDimensionsSelectModalClick(){
+        this.setState({
+            isAddDimension: true,
+            dimensionsModalVisible: true
+        });
+    }
+
+    handleShowOrHideDimensionSelectModal(visible){
+        this.setState({
+            dimensionsModalVisible: visible
+        });
+    }
+
+    handleAxisXAutoRangeChange(e){
+        this.setState({
+            axisXAutoRange: e.target.checked
+        });
+    }
+
+    handleAxisYAutoRangeChange(e){
+        this.setState({
+            axisYAutoRange: e.target.checked
+        });
+    }
+
+    handleAxisXMinChange(value){
+        this.setState({
+            axisXMin: value
+        });
+    }
+
+    handleAxisXMaxChange(value){
+        this.setState({
+            axisXMax: value
+        });
+    }
+
+    handleAxisYMinChange(value){
+        this.setState({
+            axisYMin: value
+        });
+    }
+
+    handleAxisYMaxChange(value){
+        this.setState({
+            axisYMax: value
+        });
+    }
+
+    handleSureSkeletonChartSet(){
+        const {onShowModal,onSure,lang} = this.props;
+        const options = this.sureSkeletonChartSetData();
+        if(!options){
+            return;
+        }
+        if(onSure){
+            onSure(options)
+        }
+        if(onShowModal){
+            onShowModal(false);
+        }
+    }
+
+    handleCancelSkeletonChartSet(){
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
+        }
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: SkeletonChartSetModal,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

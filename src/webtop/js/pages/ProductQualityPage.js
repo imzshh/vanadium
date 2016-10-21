@@ -53,7 +53,6 @@ class ProductQualityPage extends Component {
                 pointIds.push(pointId);
             }
         });
-        console.log(dimensionIds);
         const exportUrl =`/export/ProductQualityExport`;
         let productQualityExportData = JSON.stringify({
             "PointIds" : pointIds,

@@ -1,0 +1,190 @@
+/**
+ * Created by benyue.liu on 2016/10/14.
+ */
+import React, {Component, PropTypes} from 'react';
+import echarts, {line, bar} from 'echarts';
+import {Card,Spin} from 'antd';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
+
+class SkeletonChart extends Component {
+
+    render(){
+        const {lang,style,imgData,data} = this.props;
+        const parentStyle = Object.assign({},style);
+        const chartStyle = {
+            position: 'absolute',
+            zIndex: 10,
+            top: 0,
+            left: 0,
+            bottom: 0,
+            width: '100%'
+        };
+        const opacity = imgData ? 100 : 0;
+        return (
+            <div style={parentStyle}>
+                <img src={`data:image/jpg;base64,${imgData ? imgData : ''}`} alt="" width={style.width} height={style.height} style={{opacity:opacity}}/>
+                <div ref="container" style={chartStyle}></div>
+            </div>
+        )
+    }
+
+    componentDidMount(){
+        webtop.addEventHandler('resize',() => {
+            const skeletonChart = this.skeletonChart;
+            if(skeletonChart){
+                skeletonChart.resize();
+            }
+        });
+        this.setChartOptions();
+    }
+
+    componentWillUnmount(){
+        webtop.removeEventHandler('resize',()=>{});
+    }
+
+    componentDidUpdate(nextProps,nextState){
+        const {features,metricSet,isEdit} = this.props;
+        if(isEdit){
+            if(nextProps.features != features){
+                this.setChartOptions();
+            }
+        }else{
+            if(nextProps.metricSet != metricSet && metricSet){
+                this.setChartOptions();
+            }
+        }
+    }
+
+    setChartOptions(){
+        const skeletonChart = this.skeletonChart = echarts.init(this.refs.container);
+        const {features,animation,metricSet,deviationScaleTimes} = this.props;
+
+        let yAxis = [],series = [];
+        if(features){
+            let limitStyle = {
+                normal: {
+                    color: webtop.getGreenColor(),
+                    width: 1
+                }
+            };
+            features.forEach(item => {
+                let xValue = parseFloat(item.nominalValueX);
+                if(item.offsetValueX){
+                    xValue = parseFloat(item.nominalValueX) + parseInt(item.offsetValueX,10);
+                }
+                let yValue = parseFloat(item.nominalValueY);
+                if(item.offsetValueY){
+                    yValue = parseFloat(item.nominalValueY) + parseInt(item.offsetValueY,10);
+                }
+                yAxis.push({value:[xValue,yValue],itemStyle: {lineStyle:limitStyle}});
+            });
+            series.push({
+                type: 'line',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 6,
+                itemStyle: {
+                    lineStyle: {
+                        normal: {
+                            color: webtop.getGreenColor(),
+                            width: 1
+                        }
+                    },
+                },
+                data: yAxis
+            });
+            if(metricSet){
+                const {dimensions,cycles,metrics} = metricSet;
+                cycles.forEach(cycle => {
+                    let pointYAxis = [];
+                    let xAxisLabel = cycle.code + ' / ' + cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                    features.forEach(feature => {
+                        let pointX = 0,pointY = 0;
+                        metrics.forEach(metric => {
+                            if (metric.cycleId == cycle.id) {
+                                if(feature.pointXId == metric.dimensionId){
+                                    if (feature.useSpecifiedValueX) {
+                                        pointX = feature.specifiedValueX;
+                                    } else {
+                                        if (metric.actual && metric.deviation) {
+                                            pointX = feature.nominalValueX + metric.deviation * deviationScaleTimes;
+                                        } else {
+                                            pointX = feature.nominalValueX;
+                                        }
+                                    }
+                                }
+                                if(feature.pointYId == metric.dimensionId){
+                                    if (feature.useSpecifiedValueY) {
+                                        pointY = feature.specifiedValueY;
+                                    } else {
+                                        if (metric.actual && metric.deviation) {
+                                            pointY = feature.nominalValueY + metric.deviation * deviationScaleTimes;
+                                        } else {
+                                            pointY = feature.nominalValueY;
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                        pointYAxis.push([pointX,pointY]);
+                    });
+                    if(pointYAxis.length){
+                        const seriesObj = {
+                            name: xAxisLabel,
+                            smooth: true,
+                            type: 'line',
+                            symbol: 'circle',
+                            symbolSize: 6,
+                            data: pointYAxis
+                        };
+                        series.push(seriesObj);
+                    }
+                });
+            }
+        }
+
+        const option = {
+            animation: animation,
+            tooltip: {
+                trigger: 'axis',
+                axisPointer:{
+                    show: false,
+                    type : 'cross'
+                },
+            },
+            grid: {
+                top: '5px',
+                left: '5px',
+                right: '5px',
+                bottom: '5px',
+                containLabel: true
+            },
+            calculable : true,
+            xAxis: {
+                type: 'value',
+                axisTick: {
+                    show: false
+                }
+            },
+            yAxis: {
+                type: 'value',
+                axisTick: {
+                    show: false
+                }
+            },
+            series: series
+        };
+        skeletonChart.setOption(option);
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: SkeletonChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

@@ -71,6 +71,7 @@ import SampleManagementPage from './pages/SampleManagementPage';
 import SamplesPage from './pages/SamplesPage';
 import SampleRecordingPage from './pages/SampleRecordingPage';
 import PartSettingPage from './pages/PartSettingPage';
+import SkeletonChartPage from './pages/SkeletonChartPage';
 import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
@@ -146,6 +147,7 @@ class Root extends Component {
                                 <Route path=":reportId" component={ViewPointChartPage}/>
                                 <Route path=":reportId/edit" component={EditPointChartPage}/>
                             </Route>
+                            <Route path="skeleton(/:skeletonId)" component={SkeletonChartPage}/>
                         </Route>
                         <Route path='stations' component={StationsIndexPage}/>
                         <Route path='stations/:stationId' component={StationsPage}>

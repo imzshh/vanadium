@@ -36,7 +36,7 @@ class SelectPointsForm extends Component {
         if(featureValue){
             let data = [];
             dataSource.forEach(item => {
-                let name = (item.name).toUpperCase()
+                let name = (item.name).toUpperCase();
                 if(name.indexOf(featureValue.toUpperCase()) != -1){
                     data.push(item);
                 }
@@ -69,7 +69,7 @@ class SelectPointsForm extends Component {
                     </li>
                     <li>
                         <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
-                                onChange={this.handlerSelectRegion.bind(this)}>{loopRegions(regions)}</Select>
+                                onChange={this.handlerSelectRegion.bind(this)}>{regions ? loopRegions(regions) : []}</Select>
                     </li>
                     <li>
                         <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handleChangeValue.bind(this)}/>
@@ -159,7 +159,8 @@ class SelectPointsForm extends Component {
                             let featureName = dimension.get('code');
                             let obj = {
                                 name: featureName,
-                                key: dimension.get('id')
+                                key: dimension.get('id'),
+                                tolerances: dimension.get('tolerances')
                             };
                             dataSource.push(obj);
                         });
@@ -167,14 +168,17 @@ class SelectPointsForm extends Component {
                 });
             }
         }else{
-            dimensions.forEach(dimension => {
-                let featureName = dimension.get('code');
-                let obj = {
-                    name: featureName,
-                    key: dimension.get('id')
-                };
-                dataSource.push(obj);
-            });
+            if(dimensions){
+                dimensions.forEach(dimension => {
+                    let featureName = dimension.get('code');
+                    let obj = {
+                        name: featureName,
+                        key: dimension.get('id'),
+                        tolerances: dimension.get('tolerances')
+                    };
+                    dataSource.push(obj);
+                });
+            }
         }
         return dataSource;
     }

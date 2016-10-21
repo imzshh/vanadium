@@ -146,7 +146,7 @@ class EditStationChartPage extends Component {
     initDimensionsList(nowProps){
         const {groups,models} = nowProps;
         const {partId} = nowProps.params;
-        if(groups.count()){
+        if(groups && groups.count()){
             if(partId){
                 const model = models.getById(partId);
                 if(model){
