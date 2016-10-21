@@ -18,7 +18,7 @@ class PersonalSettingsPage extends Component {
         if (!appState.appLoaded) {
             return <div>{lang.loading}</div>;
         }
-        let selectedKey = "editPassword";
+        let selectedKey = "basicInfo";
         if(routes[1]){
             selectedKey = routes[1].path;
         }
@@ -51,7 +51,7 @@ class PersonalSettingsPage extends Component {
             this.props.loadAppInitialState();
         }
         if(!children){
-            this.context.router.push('/personalSettings/editPassword');
+            this.context.router.push('/personalSettings/basicInfo');
         }
     }
 
@@ -62,7 +62,7 @@ class PersonalSettingsPage extends Component {
         }
 
         if(!children){
-            this.context.router.push('/personalSettings/editPassword');
+            this.context.router.push('/personalSettings/basicInfo');
         }
 
         const {currentUser} = appState;
