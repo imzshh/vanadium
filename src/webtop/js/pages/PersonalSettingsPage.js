@@ -67,7 +67,7 @@ class PersonalSettingsPage extends Component {
 
         const {currentUser} = appState;
         if (!currentUser) {
-            router.push('/signin');
+            this.context.router.push('/signin');
             return;
         }
 
