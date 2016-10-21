@@ -94,7 +94,7 @@ class CorrelationOrderPage extends Component {
                             <RadioGroup onChange={this.handleAmountChanged.bind(this)} value={topNOrGreatThan}>
                                 <Radio key="topN" value='topN'>{lang.showBefore}<InputNumber value={topN} disabled={disabled}
                                                                                              onChange={this.onTopNChanged.bind(this)}/>个测点</Radio>
-                                <Radio key="greatThan" value='greatThan'>显示系数大于<InputNumber value={greatThan} step={0.1} disabled={!disabled}
+                                <Radio key="greatThan" value='greatThan'>显示系数大于<InputNumber value={greatThan} step={0.01} disabled={!disabled}
                                                                                     onChange={this.onGreatThanChanged.bind(this)}/>的测点</Radio>
                             </RadioGroup>
                         </FormItem>
@@ -142,10 +142,6 @@ class CorrelationOrderPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let options = this.setRequestAgrs(this.props);
-        if(options){
-            this.getCorrelationData(options);
-        }
     }
 
     componentWillUpdate(nextProps) {
