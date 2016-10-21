@@ -186,6 +186,10 @@ class ViewStationChartPage extends Component {
     }
 }
 
+ViewStationChartPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
 export default reduxUtility.connectComponent({
     component: ViewStationChartPage,
     stateProps: [

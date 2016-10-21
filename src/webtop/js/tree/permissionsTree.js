@@ -2,6 +2,8 @@
  * Created by benyue.liu on 2016/4/28.
  */
 export let permissionsTree = [{
+        key:'PartSummaryReport'
+    },{
         children:[{
             children:[{
                 key:'View'

@@ -1,6 +1,7 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import * as reportApi from '../apis/reportApi';
 
 import {
@@ -21,7 +22,7 @@ class SummaryChartsPage extends Component {
     }
 
     render() {
-        const {lang, params,summaryReports} = this.props;
+        const {lang, params,summaryReports,appState} = this.props;
         const {searchValue} = this.state;
         const {shopId, reportId} = params;
         let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt',showList = [];
@@ -191,6 +192,7 @@ export default reduxUtility.connectComponent({
     component: SummaryChartsPage,
     stateProps: [
         "lang",
+        'appState',
         'summaryReports'
     ],
     actionProps: [

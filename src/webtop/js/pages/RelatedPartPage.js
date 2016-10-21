@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,message} from 'antd';
 
 import SelectPartModal from '../components/SelectPartModal';
@@ -21,16 +22,22 @@ class RelatedPartPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,appState} = this.props;
         const {shopId} = this.props.params;
         const {selectPartModalVisible,relatedData,relatedPartId} = this.state;
+        let btnDisabled = true;
+        const isAdmin = webtopUtility.isAdminUser(appState);
+        const sysPermission = webtopUtility.getSystemPermissions(appState);
+        if(isAdmin || sysPermission['DeviceMonitoring'] != 1){
+            btnDisabled = false;
+        }
         return (
             <div className='v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
-                        <Button onClick={this.handleShowSelectPartModal.bind(this)}>{lang.addRelated}</Button>
-                        <Button onClick={this.handleDeleteSelectedRelatedPart.bind(this)}>{lang.cancelRelated}</Button>
+                        <Button onClick={this.handleShowSelectPartModal.bind(this)} disabled={btnDisabled}>{lang.addRelated}</Button>
+                        <Button onClick={this.handleDeleteSelectedRelatedPart.bind(this)} disabled={btnDisabled}>{lang.cancelRelated}</Button>
                         <Button onClick={this.handleViewPoints.bind(this)}>{lang.view}</Button>
                     </div>
                     <SelectPartModal shopId={shopId} title={lang.selectRelatedPart} visible={selectPartModalVisible}
@@ -185,7 +192,8 @@ export default reduxUtility.connectComponent({
     component: RelatedPartPage,
     stateProps: [
         'lang',
-        'groups'
+        'groups',
+        'appState'
     ],
     actionProps: [
         'setError',

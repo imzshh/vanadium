@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,Modal,message} from 'antd';
 
 const confirm = Modal.confirm;
@@ -24,16 +25,22 @@ class RelatedDimensionPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,appState} = this.props;
         const {shopId} = this.props.params;
         const {selectPointsModalVisible,relatedData,relatedDimensionId,partId} = this.state;
+        let btnDisabled = true;
+        const isAdmin = webtopUtility.isAdminUser(appState);
+        const sysPermission = webtopUtility.getSystemPermissions(appState);
+        if(isAdmin || sysPermission['DeviceMonitoring'] != 1){
+            btnDisabled = false;
+        }
         return (
             <div className='v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
-                        <Button onClick={this.handleShowSelectPointsModal.bind(this)}>{lang.addRelated}</Button>
-                        <Button onClick={this.handleDeleteSelectedRelatedDimension.bind(this)}>{lang.cancelRelated}</Button>
+                        <Button onClick={this.handleShowSelectPointsModal.bind(this)} disabled={btnDisabled}>{lang.addRelated}</Button>
+                        <Button onClick={this.handleDeleteSelectedRelatedDimension.bind(this)} disabled={btnDisabled}>{lang.cancelRelated}</Button>
                         <Button onClick={this.handleViewPoints.bind(this)}>{lang.view}</Button>
                     </div>
                     <SelectPointsModal shopId={shopId} visible={selectPointsModalVisible} onIsShowModal={this.handleShowOrHideSelectPointsModal.bind(this)}
@@ -196,7 +203,8 @@ export default reduxUtility.connectComponent({
     component: RelatedDimensionPage,
     stateProps: [
         'lang',
-        'groups'
+        'groups',
+        'appState'
     ],
     actionProps: [
         'setError',
