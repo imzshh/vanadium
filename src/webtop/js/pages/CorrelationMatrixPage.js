@@ -78,7 +78,6 @@ class CorrelationMatrixPage extends Component {
                             <input type="hidden" name="exportDataPost" value={exportData} />
                             <Button className="exportDataButton" type="ghost" htmlType="submit">{lang.export}</Button>               
                         </form>
-        console.log("dimensionIds:"+dimensionIds);
         return (
             <div>
                 <div className='v-left-form' >
