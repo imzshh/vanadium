@@ -26,14 +26,16 @@ class SkeletonChartSetModal extends Component {
             features: [],
             backgroundImageBase64Data: '',
             dimensionsModalVisible: false,
-            selectedDimensionRowKey: null
+            isAddDimension: false,
+            selectedDimensionRow: null,
+            selectedDimensionIndex: null
         };
     }
 
     render() {
         const {lang,visible,params} = this.props;
-        const {name,axisXMin,axisXMax,axisYMin,axisYMax,dimensionsModalVisible,deviationScaleTimes,
-            axisXAutoRange,axisYAutoRange,components,features,backgroundImageBase64Data} = this.state;
+        const {name,axisXMin,axisXMax,axisYMin,axisYMax,dimensionsModalVisible,deviationScaleTimes,isAddDimension,
+            axisXAutoRange,axisYAutoRange,components,features,backgroundImageBase64Data,selectedDimensionRow} = this.state;
         const chartStyle = {
             position: 'absolute',
             top: 0,
@@ -63,7 +65,8 @@ class SkeletonChartSetModal extends Component {
                     featureX: featureX,
                     featureY: featureY
                 };
-                dataSource.push(dimensionObj);
+                const itemObj = Object.assign({},feature,dimensionObj);
+                dataSource.push(itemObj);
             });
         }
         const upLoadImgBtnStyle = {
@@ -81,7 +84,7 @@ class SkeletonChartSetModal extends Component {
             opacity: 0
         };
         return (
-            <Modal width="800px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
+            <Modal width="850px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
                 <div className="v-skeleton-chart-box">
                     <div className="v-skeleton-chart-box-left">
                         <SkeletonChart style={chartStyle} isEdit={true} deviationScaleTimes={deviationScaleTimes} features={features} imgData={backgroundImageBase64Data} animation={false}/>
@@ -97,11 +100,12 @@ class SkeletonChartSetModal extends Component {
                             <li style={{marginLeft: '8px'}}>
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleShowDimensionsSelectModalClick.bind(this)}>{lang.add}</Button>
+                                    <Button onClick={this.handleEditSelectedDimensionRow.bind(this)}>{lang.edit}</Button>
                                     <Button onClick={this.handleDeleteSelectedDimensionRow.bind(this)}>{lang.delete}</Button>
                                     <Button onClick={this.handleMoveUpClick.bind(this)}>{lang.moveUp}</Button>
                                     <Button onClick={this.handleMoveDownClick.bind(this)}>{lang.moveDown}</Button>
                                     <SkeletonChartDimensionSelectModal visible={dimensionsModalVisible} params={params} onSure={this.handleSureDimensionData.bind(this)}
-                                                                       onShowModal={this.handleShowOrHideDimensionSelectModal.bind(this)}/>
+                                                                       feature={isAddDimension ? null : selectedDimensionRow} onShowModal={this.handleShowOrHideDimensionSelectModal.bind(this)}/>
                                 </div>
                             </li>
                             <li>
@@ -191,7 +195,8 @@ class SkeletonChartSetModal extends Component {
                 components: [],
                 features: [],
                 backgroundImageBase64Data: '',
-                selectedDimensionRowKey: null
+                selectedDimensionRow: null,
+                selectedDimensionIndex: null
             });
         }
     }
@@ -214,35 +219,57 @@ class SkeletonChartSetModal extends Component {
         }
     }
 
-    handleSelectDimensionRowData(row){
+    handleEditSelectedDimensionRow(){
         this.setState({
-            selectedDimensionRowKey: row.key
+            isAddDimension: false,
+            dimensionsModalVisible: true
+        });
+    }
+
+    handleSelectDimensionRowData(row,index){
+        const {selectedDimensionRow,selectedDimensionIndex} = this.state;
+        let dimension = row,newIndex = index;
+        if(selectedDimensionRow && (selectedDimensionIndex || selectedDimensionIndex === 0)){
+            const newKey = `x_${row.pointXId}_y_${row.pointYId}`;
+            const oldKey = `x_${selectedDimensionRow.pointXId}_y_${selectedDimensionRow.pointYId}`;
+            if(newKey == oldKey && selectedDimensionIndex == index){
+                dimension = null;
+                newIndex = null;
+            }
+        }
+        this.setState({
+            selectedDimensionRow: dimension,
+            selectedDimensionIndex: newIndex
         });
     }
 
     settingRowStyle(value){
-        const {selectedDimensionRowKey} = this.state;
+        const {selectedDimensionRow} = this.state;
         let className = '';
-        if(selectedDimensionRowKey == value.key){
+        if(selectedDimensionRow && selectedDimensionRow.key == value.key){
             className = 'v-table-tr';
         }
         return className;
     }
 
     handleDeleteSelectedDimensionRow(){
-        const {selectedDimensionRowKey,features} = this.state;
-        if(!selectedDimensionRowKey){
+        const {selectedDimensionRow,features} = this.state;
+        if(!selectedDimensionRow){
             return;
         }
         const newList = [];
-        features.forEach(feature => {
-            const key = `x_${feature.pointXId}_y_${feature.pointYId}`;
-            if(selectedDimensionRowKey == key){
-                return;
-            }
-            newList.push(feature);
-        });
+        if(features && features.length){
+            features.forEach(feature => {
+                const key = `x_${feature.pointXId}_y_${feature.pointYId}`;
+                if(selectedDimensionRow.key == key){
+                    return;
+                }
+                newList.push(feature);
+            });
+        }
         this.setState({
+            selectedDimensionIndex: null,
+            selectedDimensionRow: null,
             features: newList
         });
     }
@@ -256,36 +283,45 @@ class SkeletonChartSetModal extends Component {
     }
 
     featureMoveUpOrDown(type){
-        const {features,selectedDimensionRowKey} = this.state;
-        if(selectedDimensionRowKey && features && features.length > 1){
+        const {features,selectedDimensionRow,selectedDimensionIndex} = this.state;
+        let index = selectedDimensionIndex;
+        if(selectedDimensionRow && selectedDimensionRow.key && features && features.length > 1){
             let newList = [].concat(features),featureIndex = 0;
             features.forEach((feature,index) => {
                 const key = `x_${feature.pointXId}_y_${feature.pointYId}`;
-                if(key == selectedDimensionRowKey){
+                if(key == selectedDimensionRow.key){
                     featureIndex = index;
                 }
             });
             if(type == 'up' && featureIndex){
+                index--;
                 newList[featureIndex] = features[featureIndex - 1];
                 newList[featureIndex - 1] = features[featureIndex];
             }else if(type == 'down' && featureIndex < features.length - 1){
+                index++;
                 newList[featureIndex + 1] = features[featureIndex];
                 newList[featureIndex] = features[featureIndex + 1];
             }
             this.setState({
+                selectedDimensionIndex: index,
                 features: newList
             });
         }
     }
 
     handleSureDimensionData(data){
-        const {features} = this.state;
+        const {features,selectedDimensionIndex,isAddDimension} = this.state;
         let newList = [];
         if(features && features.length){
             newList = [].concat(features);
         }
-        newList.push(data);
+        if(!isAddDimension && (selectedDimensionIndex || selectedDimensionIndex === 0)){
+            newList[selectedDimensionIndex] = data;
+        }else{
+            newList.push(data);
+        }
         this.setState({
+            selectedDimensionRow: data,
             features: newList
         });
     }
@@ -356,6 +392,7 @@ class SkeletonChartSetModal extends Component {
 
     handleShowDimensionsSelectModalClick(){
         this.setState({
+            isAddDimension: true,
             dimensionsModalVisible: true
         });
     }
@@ -405,7 +442,7 @@ class SkeletonChartSetModal extends Component {
     handleSureSkeletonChartSet(){
         const {onShowModal,onSure,lang} = this.props;
         const options = this.sureSkeletonChartSetData();
-        if(options){
+        if(!options){
             return;
         }
         if(onSure){

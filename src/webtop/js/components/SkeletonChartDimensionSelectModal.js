@@ -105,21 +105,33 @@ class SkeletonChartDimensionSelectModal extends Component {
         )
     }
 
-    componentWillReceiveProps(nextProps){
-        if(nextProps.visible != this.props.visible && nextProps.visible){
-            this.setState({
-                horizontalSetType: 'dimension',
-                verticalSetType: 'dimension',
-                horizontalFixedValue: null,
-                horizontalDimension: null,
-                horizontalDeviationValue: null,
-                horizontalDimensionModalVisible: false,
-                verticalFixedValue: null,
-                verticalDimension: null,
-                verticalDeviationValue: null,
-                verticalDimensionModalVisible: false
-            });
+    componentWillMount(){
+        const {feature} = this.props;
+        if(feature){
+            this.initPageState(feature);
         }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const isUpdateForm = (nextProps.visible != this.props.visible && nextProps.visible)
+            || nextProps.feature != this.props.feature;
+        if(isUpdateForm){
+            this.initPageState(nextProps.feature);
+        }
+    }
+
+    initPageState(data){
+        let options = data || {};
+        this.setState({
+            horizontalSetType: options.useSpecifiedValueX === true ?  'number' : 'dimension',
+            verticalSetType: options.useSpecifiedValueY === true ?  'number' : 'dimension',
+            horizontalFixedValue: options.specifiedValueX ? options.specifiedValueX : null,
+            horizontalDimension: options.pointXId ? {key:options.pointXId, name:options.displayX} : null,
+            horizontalDeviationValue: options.offsetValueX ? options.offsetValueX : null,
+            verticalFixedValue: options.specifiedValueY ? options.specifiedValueY : null,
+            verticalDimension: options.pointYId ? {key:options.pointYId, name:options.displayY} : null,
+            verticalDeviationValue: options.offsetValueX ? options.offsetValueX : null,
+        });
     }
 
     handleSureSet(){

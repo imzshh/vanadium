@@ -196,13 +196,13 @@ class SkeletonChartPage extends Component {
         });
     }
 
-    createSkeletonChart(skeletonChartData){
+    createSkeletonChart(data){
         const {lang} = this.props;
-        if(!skeletonChartData){
+        if(!data){
             return;
         }
         const options = {
-            report: skeletonChartData
+            report: data
         };
         reportApi.createReport(options).then(({request,body}) => {
             if(this.isMountedFlag){
@@ -225,7 +225,7 @@ class SkeletonChartPage extends Component {
             reportId: skeletonId,
             report: skeletonChartData
         };
-        reportApi.createReport(options).then(({request,body}) => {
+        reportApi.updateReport(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 message.success(lang.editSuccessfully);
             }
