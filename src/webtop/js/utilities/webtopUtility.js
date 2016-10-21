@@ -55,10 +55,9 @@ export function getBrownColor() {
 export function isAdminUser(appState) {
     let isAdmin = false;
     if(appState && appState.appLoaded && appState.currentUser){
-        if(appState.currentUser.name){
-            if(appState.currentUser.name == 'Administrator' || appState.currentUser.name == 'admin'){
-                isAdmin = true;
-            }
+        const account = appState.currentUser.account;
+        if (account === 'admin') {
+            isAdmin = true;
         }
     }
     return isAdmin;
