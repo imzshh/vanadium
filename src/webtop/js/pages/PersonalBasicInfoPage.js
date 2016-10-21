@@ -22,9 +22,6 @@ class PersonalBasicInfoPage extends Component {
     render(){
         const {lang} = this.props;
         const {userProfile} = this.state;
-        const marginTop = {
-            marginTop:'1em'
-        };
         const formItemLayout= {
             labelCol: { span: 7 },
             wrapperCol: { span: 16,offset:1 }
@@ -41,9 +38,9 @@ class PersonalBasicInfoPage extends Component {
                     <FormItem {...formItemLayout} label={lang.phoneNum}>
                         <Input type="text" value={userProfile ? userProfile.mobile : ''} onChange={this.handleMobileChange.bind(this)}/>
                     </FormItem>
-                    <Row style={marginTop} type="flex" justify="center">
+                    <FormItem {...formItemLayout} label={<div></div>}>
                         <Button type="primary" onClick={this.handleSureEditCurrentUserBasicInfo.bind(this)}>{lang.menuItemEdit}</Button>
-                    </Row>
+                    </FormItem>
                 </Form>
             </div>
         )
@@ -111,20 +108,7 @@ class PersonalBasicInfoPage extends Component {
             email: userProfile.email,
             mobile: userProfile.mobile
         };
-        currentUserApi.setCurrentUser({userProfile:options}).then(({request,body}) => {
-            if(this.isMountedFlag){
-                message.success(lang.editSuccessfully);
-                this.setState({
-                    userProfile: body.userProfile
-                });
-            }
-        }).then(() => {
-            this.props.loadAppInitialState();
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
-        });
+        this.props.updateCurrentUser({userProfile:options});
     }
 }
 
@@ -138,5 +122,6 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'setError',
         'loadAppInitialState',
+        'updateCurrentUser'
     ]
 });
