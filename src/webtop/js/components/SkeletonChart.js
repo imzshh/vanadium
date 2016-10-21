@@ -70,12 +70,18 @@ class SkeletonChart extends Component {
             };
             features.forEach(item => {
                 let xValue = parseFloat(item.nominalValueX);
+                if(xValue){
+                    xValue = xValue.toFixed(2);
+                }
                 if(item.offsetValueX){
-                    xValue = parseFloat(item.nominalValueX) + parseInt(item.offsetValueX,10);
+                    xValue = xValue + parseInt(item.offsetValueX,10);
                 }
                 let yValue = parseFloat(item.nominalValueY);
+                if(yValue){
+                    yValue = yValue.toFixed(2);
+                }
                 if(item.offsetValueY){
-                    yValue = parseFloat(item.nominalValueY) + parseInt(item.offsetValueY,10);
+                    yValue = yValue + parseInt(item.offsetValueY,10);
                 }
                 yAxis.push({value:[xValue,yValue],itemStyle: {lineStyle:limitStyle}});
             });
@@ -85,12 +91,12 @@ class SkeletonChart extends Component {
                 symbol: 'circle',
                 symbolSize: 6,
                 itemStyle: {
-                    lineStyle: {
-                        normal: {
-                            color: webtop.getGreenColor(),
-                            width: 1
+                    normal: {
+                        color: webtop.getGreenColor(),
+                        lineStyle:{
+                            width:1
                         }
-                    },
+                    }
                 },
                 data: yAxis
             });
@@ -131,13 +137,22 @@ class SkeletonChart extends Component {
                     });
                     if(pointYAxis.length){
                         const seriesObj = {
-                            name: xAxisLabel,
                             smooth: true,
                             type: 'line',
                             symbol: 'circle',
                             symbolSize: 6,
+                            itemStyle: {
+                                normal: {
+                                    lineStyle:{
+                                        width:1
+                                    }
+                                }
+                            },
                             data: pointYAxis
                         };
+                        if(xAxisLabel){
+                            seriesObj.name = xAxisLabel;
+                        }
                         series.push(seriesObj);
                     }
                 });
@@ -160,7 +175,6 @@ class SkeletonChart extends Component {
                 bottom: '5px',
                 containLabel: true
             },
-            calculable : true,
             xAxis: {
                 type: 'value',
                 axisTick: {

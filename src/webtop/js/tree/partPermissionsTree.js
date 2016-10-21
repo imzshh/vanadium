@@ -28,6 +28,8 @@ export let partPermissionsTree = [{
             key:'HistogramChart'
         },{
             key:'ControlChart'
+        },{
+            key: 'SkeletonChart'
         }],
         key:'DataChart'
     },

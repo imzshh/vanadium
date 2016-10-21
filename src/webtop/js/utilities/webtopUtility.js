@@ -341,6 +341,13 @@ export function getPartsSubNav(data) {
                 name: lang.monitoringPointsChart
             });
         }
+        if(isAdmin || permissions.indexOf('SkeletonChart_1') != -1){
+            partsNavList.push({
+                id: 'skeleton',
+                url: url + 'skeleton',
+                name: lang.skeletonChart
+            });
+        }
         const detailsSubNav = getDetailsSubNav(data);
         if(isAdmin || detailsSubNav && detailsSubNav.length){
             partsNavList.push({

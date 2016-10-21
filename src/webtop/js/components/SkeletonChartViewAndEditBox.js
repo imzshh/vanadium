@@ -9,7 +9,6 @@ const createForm = Form.create;
 const FormItem = Form.Item;
 
 import SkeletonChart from '../components/SkeletonChart';
-import SamplesSettingModal from '../components/SamplesSettingModal';
 import * as metricSetApi from '../apis/metricSetApi';
 
 class SkeletonChartViewAndEditBox extends Component {
