@@ -36,3 +36,26 @@ export function loadAppInitialState() {
         });
     };
 }
+
+export function updateCurrentUser(options) {
+    return dispatch => {
+        let appState = {};
+        currentUserApi.setCurrentUser(options).then(({response, body}) => {
+            let currentUser = body.userProfile;
+            if (currentUser && currentUser.id) {
+                appState.currentUser = currentUser;
+            }
+            appState.appLoaded = true;
+            dispatch({
+                type: 'changeAppState',
+                state: appState
+            });
+        }).catch(error => {
+            appState.appLoaded = true;
+            dispatch({
+                type: 'changeAppState',
+                state: appState
+            });
+        });
+    };
+}

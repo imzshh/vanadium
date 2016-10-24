@@ -45,7 +45,7 @@ class UserForm extends Component {
             },
             {
                 id: 'name',
-                label: lang.userName,
+                label: lang.fullName,
                 required: true,
                 rules: [
                     { required: true, message: lang.userNameNotNull }

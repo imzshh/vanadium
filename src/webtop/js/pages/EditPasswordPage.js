@@ -39,9 +39,9 @@ class EditPasswordForm extends Component {
                 <FormItem {...formItemLayout} label={lang.confirmPassword}>
                     <Input type="password" value={this.state.confirmPassword} onChange={this.handlerConfirmPasswordChange.bind(this)}/>
                 </FormItem>
-                <Row style={marginTop} type="flex" justify="center">
+                <FormItem {...formItemLayout} label={<div></div>}>
                     <Button type="primary" onClick={this.handlerEdit.bind(this)}>{lang.menuItemEdit}</Button>
-                </Row>
+                </FormItem>
             </Form>
         )
     }
