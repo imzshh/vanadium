@@ -145,6 +145,7 @@ class ParetoChart extends Component {
                 data: [],
                 orient: 'vertical',
                 left: 'right',
+                selectedMode: false,
             },
             grid: {
                 top: '1%',

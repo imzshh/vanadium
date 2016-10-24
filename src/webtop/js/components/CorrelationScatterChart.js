@@ -89,7 +89,8 @@ class CorrelationScatterChart extends Component {
             legend: {
                 data: legendData,
                 orient: 'horizontal',
-                left: 'center'
+                left: 'center',
+                selectedMode: false,
             },
             grid: {
                 left: '1%',

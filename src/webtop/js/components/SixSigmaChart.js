@@ -139,6 +139,7 @@ class SixSigmaChart extends Component {
             },
             legend: {
                 orient: 'horizontal',
+                selectedMode: false,
                 x: "center",
                 data: legend
             },
