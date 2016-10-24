@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,Table,Modal,Form,Spin,message} from 'antd';
 
 const confirm = Modal.confirm;
@@ -26,7 +27,7 @@ class CalibrationPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,appState} = this.props;
         const {dataSource,modalVisible,formModalType,modalData,CalibrationFormModal} = this.state;
         const tableStyle = {
             minHeight: 300,
@@ -56,14 +57,20 @@ class CalibrationPage extends Component {
             dataIndex: 'calibratedZ',
             width: 100
         }];
+        let btnDisabled = true;
+        const isAdmin = webtopUtility.isAdminUser(appState);
+        const sysPermission = webtopUtility.getSystemPermissions(appState);
+        if(isAdmin || sysPermission['DeviceMonitoring'] != 1){
+            btnDisabled = false;
+        }
         return (
             <div className='v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
-                        <Button onClick={this.handleShowAddCalibrationModal.bind(this)}>{lang.addCalibration}</Button>
-                        <Button onClick={this.handleShowEditCalibrationModal.bind(this)}>{lang.menuItemEdit}</Button>
-                        <Button onClick={this.handleDeleteSelectedCalibration.bind(this)}>{lang.delete}</Button>
+                        <Button onClick={this.handleShowAddCalibrationModal.bind(this)} disabled={btnDisabled}>{lang.addCalibration}</Button>
+                        <Button onClick={this.handleShowEditCalibrationModal.bind(this)} disabled={btnDisabled}>{lang.menuItemEdit}</Button>
+                        <Button onClick={this.handleDeleteSelectedCalibration.bind(this)} disabled={btnDisabled}>{lang.delete}</Button>
                     </div>
                 </div>
                 <div className='v-fixture-content-right' ref="tableContent">
@@ -289,7 +296,8 @@ class CalibrationPage extends Component {
 export default reduxUtility.connectComponent({
     component: CalibrationPage,
     stateProps: [
-        'lang'
+        'lang',
+        'appState'
     ],
     actionProps: [
         'setError'

@@ -296,6 +296,7 @@ export default {
     menuItemParetoChart: '排列图',
     menuItemPartPermissionManagement: '零件权限管理',
     menuItemPartSummary: '零件概览',
+    menuItemPartSummaryReport: '概览图',
     menuItemPointManagement: '测点管理',
     menuItemProcessAlarmQuery: '过程报警查询',
     menuItemProcessAlarmRules: '过程报警设置',

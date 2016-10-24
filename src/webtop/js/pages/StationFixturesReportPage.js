@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Menu,Button,Input,Modal,message} from 'antd';
 const confirm = Modal.confirm;
 import * as reportApi from '../apis/reportApi';
@@ -17,7 +18,7 @@ class StationFixturesReportPage extends Component {
     }
 
     render(){
-        const {lang,stationsReports} = this.props;
+        const {lang,stationsReports,appState} = this.props;
         const {searchValue} = this.state;
         const {stationReportId,stationId} = this.props.params;
         let showList = [],reportObj = null;
@@ -46,15 +47,20 @@ class StationFixturesReportPage extends Component {
             leftNavStyle = '';
             leftNavNoData = 'v-hide-div';
         }
-
+        let btnDisabled = true;
+        const isAdmin = webtopUtility.isAdminUser(appState);
+        const sysPermission = webtopUtility.getSystemPermissions(appState);
+        if(isAdmin || sysPermission['DeviceReport']){
+            btnDisabled = false;
+        }
         return(
             <div>
                 <div className='v-fixture-chart-left-nav'>
                     <div className="v-station-chart-add-btn">
                         <div className="v-toolbar" style={{margin: '0 2px'}}>
-                            <Button onClick={this.handleNewAddStationsChartClick.bind(this)}>{lang.newAdd}</Button>
-                            <Button onClick={this.handleEditStationsChartClick.bind(this)}>{lang.edit}</Button>
-                            <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>
+                            <Button onClick={this.handleNewAddStationsChartClick.bind(this)} disabled={btnDisabled}>{lang.newAdd}</Button>
+                            <Button onClick={this.handleEditStationsChartClick.bind(this)} disabled={btnDisabled}>{lang.edit}</Button>
+                            <Button onClick={this.handleDeleteCurrentReport.bind(this)} disabled={btnDisabled}>{lang.delete}</Button>
                         </div>
                     </div>
                     <div className="v-station-chart-search-input">
@@ -199,6 +205,7 @@ export default reduxUtility.connectComponent({
     component: StationFixturesReportPage,
     stateProps: [
         'lang',
+        'appState',
         'stationsReports'
     ],
     actionProps: [
