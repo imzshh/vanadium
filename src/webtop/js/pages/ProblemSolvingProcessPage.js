@@ -8,7 +8,8 @@ import {Card,Tree,Modal,Steps,Menu,Input,Button,Select,Icon,message} from 'antd'
 const Step = Steps.Step;
 const Option = Select.Option;
 
-import PoseProblemBox from '../components/PoseProblemBox';
+import RaiseIssueBox from '../components/RaiseIssueBox';
+import AnalyzeIssueBox from '../components/AnalyzeIssueBox';
 
 class ProblemSolvingProcessPage extends Component {
 
@@ -49,36 +50,17 @@ class ProblemSolvingProcessPage extends Component {
         }
         return (
             <div className="v-summary-charts-page">
-                <div className="v-fixture-chart-left-nav"  style={{top: '55px'}}>
-                    <div className="v-station-chart-add-btn">
-                        <div className="v-toolbar" style={{margin: '0 2px'}}>
-                            <Button onClick={this.handleAddProblemProcess.bind(this)}>{lang.newAdd}</Button>
-                            <Button onClick={this.handleEditProblemProcess.bind(this)}>{lang.edit}</Button>
-                            <Button onClick={this.handleCancelCurrentProblemProcess.bind(this)}>{lang.cancel}</Button>
-                        </div>
-                    </div>
-                    <div className="v-station-chart-search-input">
-                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
-                               onChange={this.handleSearchChanged.bind(this)}/>
-                    </div>
-                    <div className="v-station-chart-report-list">
-                        <div className={leftNavNoData}>{lang.noData}</div>
-                        <div className={leftNavStyle}>
-                            <Menu selectedKeys={[problemId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
-                                {loopMenu(showList)}
-                            </Menu>
-                        </div>
-                    </div>
-                </div>
-                <div className="v-summary-chart">
+                <div className="v-ps-process-page">
                     <Steps direction="vertical" current={1}>
-                        <Step title="Finished" description={<PoseProblemBox formData={problemDetail}/>}>
+                        <Step title={lang.raiseIssue} description={<RaiseIssueBox formData={problemDetail}/>}>
                         </Step>
-                        <Step title="In Progress" description="This is a description.">
-                            This is a description.
+                        <Step title={lang.analyzeIssue} description={<AnalyzeIssueBox formData={problemDetail}/>}>
                         </Step>
-                        <Step title="Waiting" description="This is a description.">
-                            This is a description.
+                        <Step title={lang.solveIssue} description="This is a description.">
+                        </Step>
+                        <Step title={lang.verifyIssue} description="This is a description.">
+                        </Step>
+                        <Step title={lang.returnIssue} description="This is a description.">
                         </Step>
                     </Steps>
                 </div>
@@ -88,30 +70,6 @@ class ProblemSolvingProcessPage extends Component {
 
     componentDidMount(){
 
-    }
-
-    handleAddProblemProcess(){
-
-    }
-
-    handleEditProblemProcess(){
-
-    }
-
-    handleCancelCurrentProblemProcess(){
-
-    }
-
-    handleSearchChanged(e){
-        this.setState({
-            searchValue: e.target.value
-        });
-    }
-
-    handleSelectMenuItem(item){
-        this.setState({
-            problemId: item.key
-        });
     }
 }
 

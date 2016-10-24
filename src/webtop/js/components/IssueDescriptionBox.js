@@ -23,7 +23,7 @@ class ProblemDescriptionBox extends Component {
         const {sections} = this.state;
         const divStyle = {
             width: 'auto',
-            margin: '-16px',
+            margin: '-24px',
             minHeight: '200px',
             overflow: 'auto'
         };
@@ -31,9 +31,14 @@ class ProblemDescriptionBox extends Component {
             position: 'absolute',
             top: 0,
             left: 0,
-            width: '20px',
-            height: '100%',
+            zIndex: 10,
+            width: '40px',
+            height: '46px',
             opacity: 0
+        };
+        const imgStyle = {
+            maxHeight: '200px',
+            maxWidth: '200px'
         };
         let descriptionHtml = [],bottomHtml = '';
         if(sections && sections.length){
@@ -44,15 +49,11 @@ class ProblemDescriptionBox extends Component {
                 let contentHtml = '';
                 if(section.sectionType == 'text'){
                     if(section.content) {
-                        contentHtml = <div key={'text'+ index}>
-                            <Input type="textarea" key={index} value={section.content} onChange={this.handleEditTextDescriptionChange.bind(this)}/>
-                        </div>;
+                        contentHtml = <Input key={'text'+ index} type="textarea" value={section.content} onChange={this.handleEditTextDescriptionChange.bind(this)}/>;
                     }
                 }else if(section.sectionType == 'image'){
                     if(section.imageData){
-                        contentHtml = <div key={'image'+ index}>
-                            <img src={'data:image/jpg;base64,' + section.imageData} alt=""/>
-                        </div>;
+                        contentHtml = <img key={'image'+ index} src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle}/>;
                     }
                 }else if(section.sectionType == 'file'){
                     if(section.fileId){
@@ -71,7 +72,7 @@ class ProblemDescriptionBox extends Component {
         return (
             <div>
                 <Card>
-                    <div style={divStyle}>
+                    <div style={divStyle} className="v-description-content">
                         {descriptionHtml}
                         {bottomHtml}
                     </div>
@@ -127,16 +128,20 @@ class ProblemDescriptionBox extends Component {
             return;
         }
         const {sections} = this.state;
+        console.log('sections',sections);
+        console.log('moduleObj',moduleObj);
         let newSections = [];
         if(sections && sections.length){
             newSections = [].concat(sections);
-            let section = newSections[newSections.length - 1];
-            if(section.sectionType == moduleObj.sectionType){
-                newSections[newSections.length - 1] = moduleObj;
-            }
-        }else{
-            newSections.push(moduleObj);
+            // let section = newSections[newSections.length - 1];
+            // if(section.sectionType == moduleObj.sectionType){
+            //     newSections[newSections.length - 1] = moduleObj;
+            // }
         }
+        //else{
+        //     newSections.push(moduleObj);
+        // }
+        newSections.push(moduleObj);
         this.setState({
             sections: newSections
         });

@@ -9,7 +9,7 @@ const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;
 
-import ProblemDescriptionBox from '../components/ProblemDescriptionBox';
+import IssueDescriptionBox from './IssueDescriptionBox';
 import SelectPartsTableModal from '../components/SelectPartsTableModal';
 import SelectPointsForm from '../components/SelectPointsForm';
 
@@ -40,7 +40,7 @@ class PoseProblemBox extends Component {
         });
         const formItemLayout = {
             labelCol: { span: 2 },
-            wrapperCol: { span: 18,offset: 1}
+            wrapperCol: { span: 21,offset: 1}
         };
         const dimensionColumns = [{
             title: lang.monitoring,
@@ -68,6 +68,11 @@ class PoseProblemBox extends Component {
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
+                    <FormItem {...formItemLayout} label={lang.shop}>
+                        <Select multiple placeholder={lang.pleaseSelectShop} value={shopIds} onChange={this.handleSelectShopsChange.bind(this)}>
+                            {loopSelect(shopList)}
+                        </Select>
+                    </FormItem>
                     <FormItem {...formItemLayout} label={lang.part}>
                         {
                             partIds && partIds.length ?
@@ -91,23 +96,18 @@ class PoseProblemBox extends Component {
                                           partId={partId} onSelect={this.handleSelectDimensionsChange.bind(this)}/>
                         <Button onClick={this.handleShowSelectDimensionsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.monitoring}</Button>
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.shop}>
-                        <Select multiple placeholder={lang.pleaseSelectShop} value={shopIds} onChange={this.handleSelectShopsChange.bind(this)}>
-                            {loopSelect(shopList)}
-                        </Select>
-                    </FormItem>
                     <FormItem {...formItemLayout} label={lang.type}>
                         <Select placeholder={lang.pleaseSelectType} value={issueType} onChange={this.handleSelectIssueTypeChange.bind(this)}>
                             {loopSelect(shopList)}
                         </Select>
                     </FormItem>
+                    <FormItem {...formItemLayout} label={lang.issueDescription} style={{lineHeight: 0}}>
+                        <IssueDescriptionBox data={formData ? formData.issueDescription : {}}/>
+                    </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzePerson}>
                         <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
                             {loopSelect(shopList)}
                         </Select>
-                    </FormItem>
-                    <FormItem {...formItemLayout} label={lang.problemDescription}>
-                        <ProblemDescriptionBox data={formData ? formData.issueDescription : {}}/>
                     </FormItem>
                 </Form>
             </div>

@@ -1,3 +1,9 @@
+.v-ps-process-page {
+  display: block;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
 .v-problem-process-dimensions-table {
   .ant-table-middle th, .ant-table-middle td {
     padding: 0 8px;
@@ -14,13 +20,20 @@
     position: relative;
     top: 0;
     left: 0;
-    width: 30px;
+    width: 40px;
     line-height: 30px;
     display: inline-block;
     padding: 8px;
-    color: #00B7FF;
-    font-size: 12px;
+    font-size: 14px;
     text-align: center;
     float: right;
+  }
+}
+
+.v-description-content {
+  .ant-input {
+    border: none;
+    border-radius: 0;
+    outline: none;
   }
 }
