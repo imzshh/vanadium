@@ -204,7 +204,7 @@ class QualificationRateReportChart extends Component {
                 data: yAxisGreen,
                 itemStyle: {
                     normal: {
-                        color: 'green',
+                        color: webtop.getGreenColor(),
                     }
                 }
             };
@@ -219,7 +219,7 @@ class QualificationRateReportChart extends Component {
                 data: yAxisYellow,
                 itemStyle: {
                     normal: {
-                        color: 'yellow',
+                        color: webtop.getYellowColor(),
                     }
                 }
             };
@@ -234,7 +234,7 @@ class QualificationRateReportChart extends Component {
                 data: yAxisRed,
                 itemStyle: {
                     normal: {
-                        color: 'red',
+                        color: webtop.getRedColor(),
                     }
                 }
             };
@@ -249,7 +249,7 @@ class QualificationRateReportChart extends Component {
                 data: yAxisFuchsia,
                 itemStyle: {
                     normal: {
-                        color: 'fuchsia',
+                        color: webtop.getFuchsiaColor(),
                     }
                 }
             };
@@ -264,7 +264,7 @@ class QualificationRateReportChart extends Component {
                 data: yAxisGray,
                 itemStyle: {
                     normal: {
-                        color: 'gray',
+                        color: webtop.getGrayColor(),
                     }
                 }
             };
