@@ -151,7 +151,7 @@ class CorrelationTrendChartPage extends Component {
             let id = (dimensionId.split('_'))[1];
             let name = (dimensionId.split('_'))[0];
             if(name == 'dimension'){
-                pointIds.push(id);
+                pointIds.push(parseInt(id,10));
             }
         });
         let options = {
@@ -160,12 +160,13 @@ class CorrelationTrendChartPage extends Component {
             timeTo: data.timeTo,
             codes: data.codes,
             includeMetricSet: true,
-            dimensionIds: pointIds
+            dimensionIds: pointIds,
+            diligentMode : false
         };
         if(regionId){
             options.regionId = regionId;
         }else if(partId && !regionId){
-            options.modelId = partId;
+            options.modelId = parseInt(partId,10);
         }
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
             if(this.isMountedFlag){

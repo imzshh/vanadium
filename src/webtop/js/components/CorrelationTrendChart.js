@@ -47,7 +47,9 @@ class CorrelationTrendChart extends Component {
                 legendData.push(dimension.name);
                 cycles.forEach(cycle => {
                     let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
-                    xAxis.push(cycle.code + ' / ' + date);
+                    if(isShowEmpty){
+                        xAxis.push(cycle.code + ' / ' + date);
+                    }
                     let deviationFlag = true;
                     metrics.forEach(metric => {
                         if (metric.cycleId == cycle.id) {
@@ -57,6 +59,9 @@ class CorrelationTrendChart extends Component {
                             if (dimension.id == metric.dimensionId) {
                                 if(deviationFlag){
                                     yAxis.push(metric.deviation);
+                                    if(!isShowEmpty){
+                                        xAxis.push(cycle.code + ' / ' + date);
+                                    }
                                 }else{
                                     if(isShowEmpty){
                                         yAxis.push('');
