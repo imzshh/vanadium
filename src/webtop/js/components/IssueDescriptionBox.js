@@ -9,12 +9,15 @@ const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;
 
+import uuid from 'node-uuid';
+
 class ProblemDescriptionBox extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            sections: []
+            sections: [],
+            selectedTextIndex: undefined
         };
     }
 
@@ -40,16 +43,17 @@ class ProblemDescriptionBox extends Component {
             maxHeight: '200px',
             maxWidth: '200px'
         };
-        let descriptionHtml = [],bottomHtml = '';
+        let descriptionHtml = [],bottomHtml = '',inputHtml = '';
         if(sections && sections.length){
             if(sections[sections.length - 1].sectionType != 'text'){
-                bottomHtml = <Input key="newAdd" type="textarea" onChange={this.handleAddTextDescriptionChange.bind(this)}/>;
+                bottomHtml = <Input key="newAdd" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
             }
             sections.forEach((section,index) => {
                 let contentHtml = '';
                 if(section.sectionType == 'text'){
                     if(section.content) {
-                        contentHtml = <Input key={'text'+ index} type="textarea" value={section.content} onChange={this.handleEditTextDescriptionChange.bind(this)}/>;
+                        contentHtml = <Input key={'text'+ index} autosize={true} type="textarea" value={section.content}
+                                             onChange={(e) => {this.handleTextValueChange(e,index)}}/>;
                     }
                 }else if(section.sectionType == 'image'){
                     if(section.imageData){
@@ -68,21 +72,27 @@ class ProblemDescriptionBox extends Component {
                     descriptionHtml.push(contentHtml);
                 }
             })
+        }else{
+            inputHtml = <Input key="noData" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
         }
         return (
             <div>
                 <Card>
                     <div style={divStyle} className="v-description-content">
                         {descriptionHtml}
+                        {inputHtml}
                         {bottomHtml}
                     </div>
                 </Card>
                 <ul className="v-description-edit-btn-url">
                     <li><Icon type="area-chart" /></li>
-                    <li><Icon type="file" /></li>
                     <li>
-                        <input type="file" style={imgInputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
+                        <Icon type="file" />
+                        <input type="file" style={imgInputStyle} onChange={this.handleUploadFileClick.bind(this)}/>
+                    </li>
+                    <li>
                         <Icon type="picture" />
+                        <input type="file" style={imgInputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
                     </li>
                 </ul>
             </div>
@@ -107,11 +117,25 @@ class ProblemDescriptionBox extends Component {
         }
     }
 
+    handleUploadFileClick(e){
+        const f = e.target.files[0];
+        const reg = /text\/.*/i;
+        if(f && f.type && f.type.match(reg)){
+            const fileObj = {
+                sectionType: 'file' ,
+                fileId: uuid.v1(),
+                fileName: f.name,
+                fileSize: f.size
+            };
+            this.addModuleInDescription(fileObj);
+        }
+    }
+
     handleUploadImageClick(e){
         let f = e.target.files[0];
         let reader = new FileReader();
-        let self = this,ireg = /image\/.*/i;
-        if(f.type && f.type.match(ireg)){
+        let self = this,reg = /image\/.*/i;
+        if(f && f.type && f.type.match(reg)){
             reader.onload = (function(file) {
                 return function(e) {
                     let result = this.result;
@@ -123,35 +147,44 @@ class ProblemDescriptionBox extends Component {
         }
     }
 
-    addModuleInDescription(moduleObj){
+    handleTextValueChange(e,index){
+        const textObj = {
+            sectionType: 'text',
+            content: e.target.value
+        };
+        this.addModuleInDescription(textObj,index);
+    }
+
+    addModuleInDescription(moduleObj,selectedTextIndex){
         if(!moduleObj && !moduleObj.sectionType){
             return;
         }
         const {sections} = this.state;
-        console.log('sections',sections);
-        console.log('moduleObj',moduleObj);
         let newSections = [];
         if(sections && sections.length){
             newSections = [].concat(sections);
-            // let section = newSections[newSections.length - 1];
-            // if(section.sectionType == moduleObj.sectionType){
-            //     newSections[newSections.length - 1] = moduleObj;
-            // }
+            if(selectedTextIndex || selectedTextIndex === 0){
+                newSections[selectedTextIndex] = moduleObj;
+            }else{
+                let section = newSections[newSections.length - 1];
+                if(section.sectionType == moduleObj.sectionType){
+                    newSections[newSections.length - 1] = moduleObj;
+                }else{
+                    newSections.push(moduleObj);
+                }
+            }
+        } else{
+            newSections.push(moduleObj);
         }
-        //else{
-        //     newSections.push(moduleObj);
-        // }
-        newSections.push(moduleObj);
         this.setState({
             sections: newSections
         });
     }
 
-    handleEditTextDescriptionChange(e){
-        console.log('e',e);
-    }
-
-    handleAddTextDescriptionChange(e){
+    handleAddTextDescriptionBlur(e){
+        if(!e.target.value){
+            return;
+        }
         const textObj = {
             sectionType: 'text',
             content: e.target.value
