@@ -19,12 +19,13 @@ class SkeletonChartPage extends Component {
             skeletonChartData: null,
             skeletonChartSetModalVisible: false,
             searchValue: '',
+            isAddSkeletonChart: false
         };
     }
 
     render(){
         const {lang,params} = this.props;
-        const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData} = this.state;
+        const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData,isAddSkeletonChart} = this.state;
         let skeletonId = '';
         if(params.skeletonId){
             skeletonId = params.skeletonId;
@@ -45,7 +46,7 @@ class SkeletonChartPage extends Component {
                             <Button onClick={this.handleNewAddSkeletonChartClick.bind(this)}>{lang.newAdd}</Button>
                             <Button onClick={this.handleEditCurrentSkeletonChart.bind(this)}>{lang.edit}</Button>
                             <Button onClick={this.handleDeleteCurrentSkeletonChart.bind(this)}>{lang.delete}</Button>
-                            <SkeletonChartSetModal data={skeletonChartData} visible={skeletonChartSetModalVisible} params={params}
+                            <SkeletonChartSetModal data={isAddSkeletonChart ? null : skeletonChartData} visible={skeletonChartSetModalVisible} params={params}
                                                    onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
                         </div>
                     </div>
@@ -73,7 +74,7 @@ class SkeletonChartPage extends Component {
         }
     }
 
-    componentWillReceiveProps(nextProps){
+    componentDidUpdate(nextProps){
         const {partId} = nextProps.params;
         if(partId != this.props.params.partId){
             this.getSkeletonChartReportsList();
@@ -94,13 +95,14 @@ class SkeletonChartPage extends Component {
 
     handleNewAddSkeletonChartClick(){
         this.setState({
-            skeletonChartData: null,
+            isAddSkeletonChart: true,
             skeletonChartSetModalVisible: true
         });
     }
 
     handleEditCurrentSkeletonChart(){
         this.setState({
+            isAddSkeletonChart: false,
             skeletonChartSetModalVisible: true
         });
     }
@@ -149,14 +151,14 @@ class SkeletonChartPage extends Component {
 
     pushUrl(skeletonId){
         let {shopId,partId,regionId} = this.props.params;
-        if(!skeletonId){
-            return;
-        }
         let url = `/shops/${shopId}/parts/${partId}`;
         if(regionId){
             url = url + `/regions/${regionId}`;
         }
-        url = url + `/skeleton/${skeletonId}`;
+        url = url + `/skeleton`;
+        if(skeletonId){
+            url = url + `/${skeletonId}`;
+        }
         this.context.router.push(url);
     }
 
@@ -243,6 +245,10 @@ class SkeletonChartPage extends Component {
         reportApi.deleteReportById(skeletonId).then(({request,body}) => {
             if(this.isMountedFlag){
                 message.success(lang.deletedSuccessfully);
+                this.setState({
+                    skeletonChartData: null
+                });
+                this.pushUrl();
             }
         }).then(() => {
             this.getSkeletonChartReportsList();

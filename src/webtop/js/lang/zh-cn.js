@@ -314,6 +314,7 @@ export default {
     menuItemSixSigmaDailyReport: '在线测量日报表',
     menuItemSixSigmaMonthlyReport: '在线测量月报表',
     menuItemSixSigmaWeeklyReport: '在线测量周报表',
+    menuItemSkeletonChart: '轮廓图',
     menuItemStatisticalSettings: '统计设置',
     menuItemSystemConfiguration: '系统设置',
     menuItemSystemEstimate: '资料存储',

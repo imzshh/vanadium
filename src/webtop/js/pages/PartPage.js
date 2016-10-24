@@ -94,26 +94,28 @@ class PartPage extends Component {
     }
 
     changePartIdInLocationUrl(id){
-        let {shopId} = this.props.params;
-        let {routes} = this.props;
+        const {shopId} = this.props.params;
+        const {routes,groups,appState,lang} = this.props;
         let url = `/shops/${shopId}/parts/${id}`;
+        const navList = webtop.getPartsSubNav({appState,groups,partId:id,url: url + '/',lang});
         if(routes){
             if(routes.length == 2){
-                url = url + `/pointChart`;
+                if(navList && navList.length){
+                    url = url + `/${navList[0].id}`;
+                }
             }else if(routes.length == 3){
-                let path = this.getThirdStageRoutes(routes[2].path);
-                url = url + '/' + path;
+                let path = this.getCurrentRoutePath(routes[2].path);
+                if(path){
+                    url = url + '/' + path;
+                }
             }else if(routes.length == 4){
-                let path2 = this.getThirdStageRoutes(routes[2].path);
-                if(path2 == 'pointChart'){
-                    const fourPath = routes[3].path;
-                    if(fourPath == 'new'){
-                        url = url + '/pointChart/new';
-                    }else{
-                        url = url + '/pointChart';
+                let path2 = this.getCurrentRoutePath(routes[2].path);
+                let path3 = this.getCurrentRoutePath(routes[3].path);
+                if(path2){
+                    url = url + '/' + path2;
+                    if(path3){
+                        url = url + '/' + path3;
                     }
-                }else{
-                    url = url + '/' + path2 + '/' + routes[3].path;
                 }
             }
         }
@@ -123,25 +125,27 @@ class PartPage extends Component {
     changeRegionIdInLocationUrl(newPartId,regionId){
         if(regionId){
             let {shopId} = this.props.params;
-            let {routes} = this.props;
+            const {routes,groups,appState,lang} = this.props;
             let url = `/shops/${shopId}/parts/${newPartId}/regions/${regionId}`;
+            const navList = webtop.getPartsSubNav({appState,groups,partId:newPartId,url: url + '/',lang});
             if(routes){
                 if(routes.length == 2){
-                    url = url + `/pointChart`;
+                    if(navList && navList.length){
+                        url = url + `/${navList[0].id}`;
+                    }
                 }else if(routes.length == 3){
-                    let path = this.getThirdStageRoutes(routes[2].path);
-                    url = url + '/' + path;
+                    let path = this.getCurrentRoutePath(routes[2].path);
+                    if(path){
+                        url = url + '/' + path;
+                    }
                 }else if(routes.length == 4){
-                    let path2 = this.getThirdStageRoutes(routes[2].path);
-                    if(path2 == 'pointChart'){
-                        const fourPath = routes[3].path;
-                        if(fourPath == 'new'){
-                            url = url + '/pointChart/new';
-                        }else{
-                            url = url + '/pointChart';
+                    let path2 = this.getCurrentRoutePath(routes[2].path);
+                    let path3 = this.getCurrentRoutePath(routes[3].path);
+                    if(path2){
+                        url = url + '/' + path2;
+                        if(path3){
+                            url = url + '/' + path3;
                         }
-                    }else{
-                        url = url + '/' + path2 + '/' + routes[3].path;
                     }
                 }
             }
@@ -149,17 +153,18 @@ class PartPage extends Component {
         }
     }
 
-    getThirdStageRoutes(path){
-        const {pointId} = this.props.params;
-        if(path.indexOf('points') !== -1){
-            path = 'points';
-            if(pointId){
-                path = 'points/' + pointId;
-            }
-        }else if(path.indexOf('pointChart') !== -1){
-            path = 'pointChart';
+    getCurrentRoutePath(path){
+        let newPath = path;
+        if(!newPath){
+            return newPath;
         }
-        return path;
+        if(newPath.indexOf('/') != -1){
+            const pathList = path.split('/');
+            newPath = pathList[0];
+        }else if(newPath.indexOf(':') != -1){
+            newPath = '';
+        }
+        return newPath;
     }
 }
 
