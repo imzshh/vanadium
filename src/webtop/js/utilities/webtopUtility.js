@@ -402,13 +402,6 @@ export function getPartSettingSubNav(data){
     const permission = getPartPermissionsByPartId(groups,partId);
     const partSettingNavList = [];
     if(isAdmin || permission){
-        if(isAdmin || permission['PartPermissionManagement']){
-            partSettingNavList.push({
-                url: url + 'partPermissions',
-                label: lang.permissionsManagement,
-                name: 'partPermissions'
-            });
-        }
         if(isAdmin || permission['ProductionAlarmRules'] || permission['ProcessAlarmRules']){
             partSettingNavList.push({
                 url: url + 'alarmSetting',
@@ -416,11 +409,20 @@ export function getPartSettingSubNav(data){
                 name: 'alarmSetting'
             });
         }
+
         if(isAdmin || permission['PointManagement']){
             partSettingNavList.push({
                 url: url + 'monitoringManagement',
                 label: lang.monitoringManagement,
                 name: 'monitoringManagement'
+            });
+        }
+
+        if(isAdmin || permission['PartPermissionManagement']){
+            partSettingNavList.push({
+                url: url + 'partPermissions',
+                label: lang.permissionsManagement,
+                name: 'partPermissions'
             });
         }
     }
