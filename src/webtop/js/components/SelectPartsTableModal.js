@@ -10,7 +10,8 @@ class SelectPartsTableModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            selectedKeys: []
+            selectedKeys: [],
+            selectedRows: []
         };
     }
 
@@ -57,17 +58,18 @@ class SelectPartsTableModal extends Component {
         }
     }
 
-    handlePartsChange(keys){
+    handlePartsChange(keys,rows){
         this.setState({
+            selectedRows: rows,
             selectedKeys: keys
         });
     }
 
     handleSureSelectedPart(){
         const {onShowModal,onSelect} = this.props;
-        const {selectedKeys} = this.state;
+        const {selectedKeys,selectedRows} = this.state;
         if(onSelect){
-            onSelect(selectedKeys);
+            onSelect(selectedKeys,selectedRows);
         }
         if(onShowModal){
             onShowModal(false);

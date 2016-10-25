@@ -88,12 +88,15 @@ class SelectPointsForm extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
-        const {pointsVisible} = nextProps;
+        const {pointsVisible,value} = nextProps;
         if(pointsVisible != this.props.pointsVisible && pointsVisible){
-            this.setState({
-                selectedDimensions: [],
-                selectedRows:[],
-            });
+            if(value != this.props.value){
+                const selectedKeys = this.trimDimensions(value);
+                this.setState({
+                    selectedDimensions: selectedKeys.dimensions || [],
+                    selectedRows:selectedKeys.dimensionIds || [],
+                });
+            }
         }
         if(nextProps.partId != this.props.partId){
             this.initDimensionsList(nextProps);
@@ -115,6 +118,20 @@ class SelectPointsForm extends Component {
         }else{
             this.props.listGroupsRequest();
         }
+    }
+
+    trimDimensions(list){
+        if(!list || !list.length){
+            return {};
+        }
+        let dimensionIds = [],dimensions = [];
+        list.forEach(item => {
+            if(item.id || item.id === 0){
+                dimensionIds.push(item.id);
+                dimensions.push({key:item.id,name: item.name})
+            }
+        });
+        return {dimensionIds,dimensions};
     }
 
     getModel(props) {

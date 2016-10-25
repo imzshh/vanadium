@@ -10,7 +10,7 @@ const RadioGroup = Radio.Group;
 
 import IssueDescriptionBox from './IssueDescriptionBox';
 
-class verifyIssueBox extends Component {
+class VerifyIssueBox extends Component {
 
     constructor(props){
         super(props);
@@ -72,7 +72,7 @@ class verifyIssueBox extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: verifyIssueBox,
+    component: VerifyIssueBox,
     stateProps: [
         'lang'
     ],

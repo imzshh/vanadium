@@ -57,6 +57,22 @@ String.prototype.colorRgb = function(){
     }
 };
 
+Array.prototype.isExistObj = function(key,value){
+    const array = this;
+    if(!array || array.constructor !== Array){
+        throw new Error;
+    }
+    let isExist = false;
+    if(array.length){
+        array.forEach(item => {
+            if(item[key] == value){
+                isExist = true;
+            }
+        });
+    }
+    return isExist;
+};
+
 export function connectComponent(options) {
   let mapStateToProps = function (state) {
     let props = {};
