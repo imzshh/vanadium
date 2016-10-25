@@ -4,8 +4,10 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Steps,Button,message} from 'antd';
+import {Steps,Button,Input,message} from 'antd';
 const Step = Steps.Step;
+
+import IssueProcessTable from '../components/IssueProcessTable';
 
 class PendingProcessPage extends Component {
 
@@ -13,7 +15,14 @@ class PendingProcessPage extends Component {
         const {lang} = this.props;
         return (
             <div>
-                待处理流程
+                <div className="v-search-div">
+                    <div className="v-search-input">
+                        <Input placeholder={lang.query} style={{width: 200}}/>
+                    </div>
+                </div>
+                <IssueProcessTable>
+
+                </IssueProcessTable>
             </div>
         )
     }

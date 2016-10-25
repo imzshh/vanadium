@@ -4,115 +4,12 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Modal,Menu,Input,Button,Form,DatePicker,Select,Switch,Icon,message} from 'antd';
+import {Modal,Menu,Input,Button,Form,DatePicker,Select,Table,Switch,Icon,message} from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;
-const create = Form.create;
+const confirm = Modal.confirm;
 
-class SolveIssuePlanForm extends Component {
-
-    constructor(props){
-        super(props);
-        this.state = {
-            methodValue: '',
-            stepValue: '',
-            taskValue: '',
-            impactOnProductionValue: '',
-            timeValue: undefined,
-            implementers: [],
-            completeStatus: false,
-            implementPersonId: ''
-        };
-    }
-
-    render(){
-        const {lang} = this.props;
-        const {methodValue,stepValue,impactOnProductionValue,timeValue,implementers,implementPersonId,completeStatus,taskValue} = this.state;
-        const formItemLayout = {
-            labelCol: { span: 3 },
-            wrapperCol: { span: 20,offset: 1}
-        };
-        const loopSelect = data => {
-            if(!data){
-                return null;
-            }
-            data.map((item) => {
-                return <Option key={item.id}>{item.name}</Option>;
-            })
-        };
-        return (
-            <Form form={this.props.form} horizontal>
-                <FormItem {...formItemLayout} label={lang.task}>
-                    <Input value={taskValue} disabled={completeStatus} onChange={this.handleTaskDescriptionChange.bind(this)}/>
-                </FormItem>
-                <FormItem {...formItemLayout} label={lang.method}>
-                    <Input autosize={true} value={methodValue} type="textarea" disabled={completeStatus} onChange={this.handleMethodDescriptionChange.bind(this)}/>
-                </FormItem>
-                <FormItem {...formItemLayout} label={lang.step}>
-                    <Input autosize={true} value={stepValue} type="textarea" disabled={completeStatus} onChange={this.handleStepDescriptionChange.bind(this)}/>
-                </FormItem>
-                <FormItem {...formItemLayout} label={lang.impactOnProduction}>
-                    <Input autosize={true} value={impactOnProductionValue} type="textarea" disabled={completeStatus} onChange={this.handleImpactOnProductionDescriptionChange.bind(this)}/>
-                </FormItem>
-                <FormItem {...formItemLayout} label={lang.endTime}>
-                    <DatePicker showTime value={timeValue} format='yyyy-MM-dd HH:mm:ss' disabled={completeStatus} onChange={this.handleTimeSelect.bind(this)}/>
-                </FormItem>
-                <FormItem {...formItemLayout} label={lang.implementPerson}>
-                    <Select placeholder={lang.pleaseSelectImplementPerson} value={implementPersonId} disabled={completeStatus} onChange={this.handleSelectImplementPersonIdChange.bind(this)}>
-                        {loopSelect(implementers)}
-                    </Select>
-                </FormItem>
-                <FormItem {...formItemLayout} label={lang.completed}>
-                    <Switch checked={completeStatus} onChange={this.handleCompleteStatusChange.bind(this)} />
-                </FormItem>
-            </Form>
-        )
-    }
-
-    handleTaskDescriptionChange(){
-        this.setState({
-            taskValue: e.target.value
-        });
-    }
-
-    handleMethodDescriptionChange(e){
-        this.setState({
-            methodValue: e.target.value
-        });
-    }
-
-    handleStepDescriptionChange(e){
-        this.setState({
-            stepValue: e.target.value
-        });
-    }
-
-    handleImpactOnProductionDescriptionChange(e){
-        this.setState({
-            impactOnProductionValue: e.target.value
-        });
-    }
-
-    handleTimeSelect(date,string){
-        this.setState({
-            timeValue: string || undefined
-        });
-    }
-
-    handleSelectImplementPersonIdChange(e){
-        this.setState({
-            implementPersonId: e.target.value
-        });
-    }
-
-    handleCompleteStatusChange(checked){
-        this.setState({
-            completeStatus: checked
-        });
-    }
-}
-
-
+import TaskFormModal from '../components/TaskFormModal';
 
 class SolveIssueBox extends Component {
 
@@ -120,17 +17,28 @@ class SolveIssueBox extends Component {
         super(props);
         this.state = {
             verifyPersons: [],
-            verifyPersonId: null,
-            SolveIssuePlanForm: create()(SolveIssuePlanForm)
+            tasks: [],
+            verifyPersonId: undefined,
+            taskId: null,
+            implementers: [],
+            taskModalVisible: false,
+            implementPersonId: undefined
         };
     }
 
     render(){
         const {lang,style,formData} = this.props;
-        const {verifyPersonId,verifyPersons} = this.state;
+        const {verifyPersonId,verifyPersons,taskId,tasks,taskModalVisible} = this.state;
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
+        };
+        const tableStyle = {
+            maxHeight: '200px'
+        };
+        const spanStyle = {
+            color: '#2db7f5',
+            cursor: 'hand'
         };
         const loopSelect = data => {
             if(!data){
@@ -140,10 +48,61 @@ class SolveIssueBox extends Component {
                 return <Option key={item.id}>{item.name}</Option>;
             })
         };
+        const taskColumns = [{
+            title: lang.task,
+            dataIndex: 'name',
+            width: '40%'
+        },{
+            title: lang.endTime,
+            dataIndex: 'timeValue',
+            width: '20%'
+        },{
+            title: lang.implementPerson,
+            dataIndex: 'implementPersonId',
+            width: '20%'
+        },{
+            width: '20%',
+            render:(item,data,index) => {
+                return <span>
+                    <span style={spanStyle} onClick={this.handleDeleteTaskClick.bind(this,data)}>{lang.delete}</span>
+                    <span style={spanStyle} className="ant-divider" />
+                    <span style={spanStyle} onClick={this.handleEditTaskClick.bind(this,data)}>{lang.edit}</span>
+                    <span style={spanStyle} className="ant-divider" />
+                    <span>
+                        <Switch checked={data.completeStatus || false} onChange={this.handleCompleteStatusChange.bind(this)} />
+                    </span>
+                </span>;
+            }
+        }];
+        let task = {};
+        const taskDataSource = [];
+        if(tasks && tasks.length){
+            tasks.forEach(item => {
+                if(taskId == item.id){
+                    task = item;
+                }
+                const value = item.taskValue;
+                const taskObj = {
+                    key: item.id,
+                    name: value && value.length > 20 ? value.substring(0,21) : value
+                };
+                taskDataSource.push(Object.assign({},item,taskObj));
+            })
+        }
         return (
             <div style={style}>
-                <SolveIssuePlanForm lang={lang}/>
                 <Form form={this.props.form} horizontal>
+                    <FormItem {...formItemLayout} label={lang.plan}>
+                        {
+                            tasks && tasks.length ?
+                                <div className="v-problem-process-dimensions-table">
+                                    <Table columns={taskColumns} dataSource={taskDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"
+                                           bodyStyle={tableStyle} onRowClick={this.handleSelectTasksTableRow.bind(this)} rowClassName={this.settingRowStyle.bind(this)}/>
+                                </div> : ''
+                        }
+                        <Button onClick={this.handleAddTaskClick.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.task}</Button>
+                        <TaskFormModal data={task} visible={taskModalVisible} onShowModal={this.handleShowOrHideTaskFormModal.bind(this)} onChange={this.handleTaskMesSetChange.bind(this)}/>
+                    </FormItem>
                     <FormItem {...formItemLayout} label={lang.verifyPerson}>
                         <Select placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
                             {loopSelect(verifyPersons)}
@@ -168,14 +127,114 @@ class SolveIssueBox extends Component {
         const {formData} = nowProps;
         if(formData){
             this.setState({
-                verifyPersonId: formData.verifyPersonId || null
+                verifyPersonId: formData.verifyPersonId,
+                tasks: formData.tasks || []
             });
         }
+    }
+
+    handleDeleteTaskClick(data){
+        const {tasks} = this.state;
+        let newList = [];
+        if(tasks && tasks.length){
+            newList = [].concat(tasks);
+            tasks.forEach((item,index) => {
+                if(data.id == item.id){
+                    newList.splice(index,1);
+                }
+            });
+        }
+        this.setState({
+            taskId: null,
+            tasks: newList
+        });
+    }
+
+    handleEditTaskClick(data){
+        this.setState({
+            taskId: data.key,
+            taskModalVisible: true
+        });
+    }
+
+    handleSelectTasksTableRow(data){
+        this.setState({
+            taskId: data.key,
+        });
+    }
+
+    handleAddTaskClick(){
+        this.setState({
+            taskModalVisible: true
+        });
+    }
+
+    handleShowOrHideTaskFormModal(visible){
+        this.setState({
+            taskModalVisible: visible
+        });
+    }
+
+    handleTaskMesSetChange(data){
+        const {tasks} = this.state;
+        let newList = [];
+        if(tasks && tasks.length){
+            newList = [].concat(tasks);
+            if(tasks.isExistObj('id',data.id)){
+                tasks.forEach((item,index) => {
+                    if(data.id == item.id){
+                        newList[index] = data;
+                    }
+                });
+            }else{
+                newList.push(data);
+            }
+        }else{
+            newList.push(data);
+        }
+        this.setState({
+            taskId: data.id,
+            tasks: newList
+        });
+    }
+
+    settingRowStyle(value){
+        const {taskId} = this.state;
+        let className = '';
+        if(taskId == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
     }
 
     handleSelectVerifyPersonIdChange(e){
         this.setState({
             verifyPersonId: e.target.value
+        });
+    }
+
+    handleCompleteStatusChange(checked){
+        const {tasks,taskId} = this.state;
+        let title = '确定取消已完成状态';
+        if(checked){
+            title = '确定已完成状态';
+        }
+        confirm({
+            title: title,
+            onOk:()=>{
+                if(tasks && tasks.length){
+                    const newList = [].concat(tasks);
+                    tasks.forEach((item,index) => {
+                        if(item.id == taskId){
+                            newList[index].completeStatus = checked;
+                        }
+                    });
+                    this.setState({
+                        tasks: newList
+                    });
+                }
+            },
+            onCancel() {},
         });
     }
 }

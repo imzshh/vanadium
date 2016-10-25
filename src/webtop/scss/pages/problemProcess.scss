@@ -37,3 +37,16 @@
     outline: none;
   }
 }
+
+.v-search-div {
+  position: relative;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50px;
+  .v-search-input {
+    line-height: 50px;
+    position: absolute;
+    right: 0;
+  }
+}

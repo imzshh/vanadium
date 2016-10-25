@@ -34,9 +34,14 @@ class PoseProblemBox extends Component {
         const {parts,shopIds,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible} = this.state;
         const shopList = this.getShopsOrPartsList('shop');
         const partList = this.getShopsOrPartsList('part');
-        const loopSelect = data => data.map((item) => {
-            return <Option key={item.id}>{item.name}</Option>;
-        });
+        const loopSelect = data => {
+            if(!data){
+                return null;
+            }
+            data.map((item) => {
+                return <Option key={item.id}>{item.name}</Option>;
+            });
+        };
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}

@@ -1,0 +1,140 @@
+/**
+ * Created by benyue.liu on 2016/10/25.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
+import {Modal,Input,Button,Form,DatePicker,Select,Icon,message} from 'antd';
+const FormItem = Form.Item;
+const Option = Select.Option;
+
+import uuid from 'node-uuid';
+
+class TaskFormModal extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            task: {},
+            implementers: []
+        };
+    }
+
+    render(){
+        const {lang,visible} = this.props;
+        const {task,implementers} = this.state;
+        const taskPlaceHolder = lang.method + '/'+ lang.step + '/'+ lang.impactOnProduction;
+        const formItemLayout = {
+            labelCol: { span: 4},
+            wrapperCol: { span: 17,offset: 1}
+        };
+        const loopSelect = data => {
+            if(!data){
+                return null;
+            }
+            data.map((item) => {
+                return <Option key={item.id}>{item.name}</Option>;
+            })
+        };
+        return (
+            <Modal title={lang.task} visible={visible} onOk={this.handleSureTaskFormSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+                <div className="v-modal-body-padding">
+                    <Form form={this.props.form} horizontal>
+                        <FormItem {...formItemLayout} label={lang.task}>
+                            <Input value={task.taskValue} autosize={true} placeholder={taskPlaceHolder} type="textarea" onChange={this.handleTaskDescriptionChange.bind(this)}/>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.endTime}>
+                            <DatePicker showTime value={task.timeValue} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleTimeSelect.bind(this)}/>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.implementPerson}>
+                            <Select placeholder={lang.pleaseSelectImplementPerson} value={task.implementPersonId} onChange={this.handleSelectImplementPersonIdChange.bind(this)}>
+                                {loopSelect(implementers)}
+                            </Select>
+                        </FormItem>
+                    </Form>
+                </div>
+            </Modal>
+        )
+    }
+
+    componentWillMount(){
+        const {data} = this.props;
+        if(data){
+            this.initFormData(data);
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {data,visible} = nextProps;
+        if(visible != this.props.visible && visible){
+            this.initFormData(data);
+        }
+    }
+
+    initFormData(formData){
+        this.setState({
+            task: formData || {}
+        });
+    }
+
+    handleSureTaskFormSet(){
+        const {onShowModal,onChange} = this.props;
+        const {task} = this.state;
+        if(onChange){
+            const newTask = Object.assign({},task);
+            if(!task.id){
+                newTask.id = uuid.v1();
+            }
+            onChange(newTask);
+        }
+        if(onShowModal){
+            onShowModal(false)
+        }
+    }
+
+    handleCancelModal(){
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false)
+        }
+    }
+
+    handleTaskDescriptionChange(e){
+        this.initTaskData({taskValue: e.target.value});
+    }
+
+    handleTimeSelect(date,string){
+        this.initTaskData({timeValue: string || undefined});
+    }
+
+    handleSelectImplementPersonIdChange(e){
+        this.initTaskData({implementPersonId: e.target.value});
+    }
+
+    initTaskData(data){
+        const {task} = this.state;
+        let newObj = {};
+        if(task){
+            if(data){
+                newObj = Object.assign({},task,data);
+            }
+        }else{
+            if(data){
+                newObj = Object.assign({},data);
+            }
+        }
+        if(data){
+            this.setState({
+                task: newObj
+            });
+        }
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: TaskFormModal,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: []
+});
