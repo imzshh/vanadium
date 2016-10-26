@@ -8,6 +8,7 @@ import {Card,Tree,Modal,Steps,Menu,Input,Button,Form,Select,Table,Icon,message} 
 const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;
+const confirm = Modal.confirm;
 
 import IssueDescriptionBox from './IssueDescriptionBox';
 import SelectPartsTableModal from '../components/SelectPartsTableModal';
@@ -22,6 +23,7 @@ class PoseProblemBox extends Component {
             parts: [],
             issueType: [],
             dimensions: [],
+            issueDescription: {},
             analyzePersonId: undefined,
             selectPartModalVisible: false,
             selectDimensionModalVisible: false,
@@ -31,7 +33,7 @@ class PoseProblemBox extends Component {
 
     render(){
         const {lang,style,formData} = this.props;
-        const {parts,shopIds,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible} = this.state;
+        const {parts,shopIds,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible,issueDescription} = this.state;
         const shopList = this.getShopsOrPartsList('shop');
         const partList = this.getShopsOrPartsList('part');
         const loopSelect = data => {
@@ -46,17 +48,23 @@ class PoseProblemBox extends Component {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
         };
+        const spanStyle = {
+            color: '#2db7f5',
+            cursor: 'pointer'
+        };
         const dimensionColumns = [{
             title: lang.monitoring,
-            dataIndex: 'name'
+            dataIndex: 'name',
+            width: '90%'
         },{
-            render: (item,data,index) => <span style={{color: '#2db7f5'}} onClick={this.handleDeleteDimensionClick.bind(this,data)}>{lang.delete}</span>
+            render: (item,data,index) => <span style={spanStyle} onClick={this.handleDeleteDimensionClick.bind(this,data)}>{lang.delete}</span>
         }];
         const partColumns = [{
             title: lang.part,
-            dataIndex: 'name'
+            dataIndex: 'name',
+            width: '90%'
         },{
-            render: (item,data,index) => <span style={{color: '#2db7f5'}} onClick={this.handleDeletePartClick.bind(this,data)}>{lang.delete}</span>
+            render: (item,data,index) => <span style={spanStyle} onClick={this.handleDeletePartClick.bind(this,data)}>{lang.delete}</span>
         }];
         const partDataSource = [];
         let partIds = [];
@@ -117,12 +125,15 @@ class PoseProblemBox extends Component {
                         </Select>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.issueDescription} style={{lineHeight: 0}}>
-                        <IssueDescriptionBox data={formData ? formData.issueDescription : {}}/>
+                        <IssueDescriptionBox data={issueDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzePerson}>
                         <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
                             {loopSelect(shopList)}
                         </Select>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={<div></div>}>
+                        <Button onClick={this.handleSubmitRaiseIssueFormData.bind(this)}>{lang.submit}</Button>
                     </FormItem>
                 </Form>
             </div>
@@ -147,9 +158,16 @@ class PoseProblemBox extends Component {
                 shopIds: formData.shopIds || [],
                 parts: formData.parts || [],
                 dimensions: parts.dimensions,
+                issueDescription: formData.issueDescription || {},
                 partId: parts.modelId,
             });
         }
+    }
+
+    handleSetIssueDescriptionChange(description){
+        this.setState({
+            issueDescription: description
+        });
     }
 
     settingRowStyle(value){
@@ -163,47 +181,61 @@ class PoseProblemBox extends Component {
 
 
     handleDeletePartClick(data){
-        const {parts} = this.state;
-        if(parts && parts.length){
-            let newList = [].concat(parts);
-            if(parts.length){
-                parts.forEach((part,index) => {
-                    if(data.key == part.id){
-                        newList.splice(index,1);
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureDeleteSelectedPart,
+            onOk:()=>{
+                const {parts} = this.state;
+                if(parts && parts.length){
+                    let newList = [].concat(parts);
+                    if(parts.length){
+                        parts.forEach((part,index) => {
+                            if(data.key == part.id){
+                                newList.splice(index,1);
+                            }
+                        });
                     }
-                });
-            }
-            this.setState({
-                parts: newList
-            });
-        }
+                    this.setState({
+                        parts: newList
+                    });
+                }
+            },
+            onCancel() {},
+        });
     }
 
     handleDeleteDimensionClick(data){
-        const {partId,dimensions,parts} = this.state;
-        if(partId && dimensions){
-            let newList = [].concat(dimensions);
-            if(dimensions.length){
-                dimensions.forEach((dimension,index) => {
-                    if(data.key == dimension.id){
-                        newList.splice(index,1);
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureDeleteSelectedDimension,
+            onOk:()=>{
+                const {partId,dimensions,parts} = this.state;
+                if(partId && dimensions){
+                    let newList = [].concat(dimensions);
+                    if(dimensions.length){
+                        dimensions.forEach((dimension,index) => {
+                            if(data.key == dimension.id){
+                                newList.splice(index,1);
+                            }
+                        });
                     }
-                });
-            }
-            let newParts = [];
-            if(parts && parts.length){
-                newParts = [].concat(parts);
-                newParts.forEach(part => {
-                    if(part.id == partId){
-                        part.dimensions = newList;
+                    let newParts = [];
+                    if(parts && parts.length){
+                        newParts = [].concat(parts);
+                        newParts.forEach(part => {
+                            if(part.id == partId){
+                                part.dimensions = newList;
+                            }
+                        });
                     }
-                });
-            }
-            this.setState({
-                dimensions: newList,
-                parts: newParts
-            });
-        }
+                    this.setState({
+                        dimensions: newList,
+                        parts: newParts
+                    });
+                }
+            },
+            onCancel() {},
+        });
     }
 
     getPartByPartId(parts,partId){
@@ -239,7 +271,6 @@ class PoseProblemBox extends Component {
     }
 
     handleSelectIssueTypeChange(selectedKeys){
-        console.log('issueType',selectedKeys);
         this.setState({
             issueType: selectedKeys
         });
@@ -351,6 +382,18 @@ class PoseProblemBox extends Component {
             return shopsList;
         }else{
             return [];
+        }
+    }
+
+    handleSubmitRaiseIssueFormData(){
+        const {formData,onChange} = this.props;
+        const {shopIds,parts,issueType,analyzePersonId,issueDescription} = this.state;
+        let newData = {shopIds,parts,issueType,analyzePersonId,issueDescription};
+        if(formData){
+            newData = Object.assign({},formData,newData);
+        }
+        if(onChange){
+            onChange(newData);
         }
     }
 }

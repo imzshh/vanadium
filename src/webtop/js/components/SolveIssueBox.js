@@ -10,6 +10,7 @@ const Option = Select.Option;
 const confirm = Modal.confirm;
 
 import TaskFormModal from '../components/TaskFormModal';
+import IssueDescriptionFormModal from '../components/IssueDescriptionFormModal';
 
 class SolveIssueBox extends Component {
 
@@ -17,18 +18,20 @@ class SolveIssueBox extends Component {
         super(props);
         this.state = {
             verifyPersons: [],
-            tasks: [],
+            solveTasks: [],
             verifyPersonId: undefined,
+            reasonSetModalVisible: false,
             taskId: null,
             implementers: [],
             taskModalVisible: false,
-            implementPersonId: undefined
+            executorId: undefined,
+            analyzeRejectReason: {}
         };
     }
 
     render(){
         const {lang,style,formData} = this.props;
-        const {verifyPersonId,verifyPersons,taskId,tasks,taskModalVisible} = this.state;
+        const {verifyPersonId,verifyPersons,taskId,solveTasks,taskModalVisible,reasonSetModalVisible} = this.state;
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
@@ -38,7 +41,7 @@ class SolveIssueBox extends Component {
         };
         const spanStyle = {
             color: '#2db7f5',
-            cursor: 'hand'
+            cursor: 'pointer'
         };
         const loopSelect = data => {
             if(!data){
@@ -54,30 +57,30 @@ class SolveIssueBox extends Component {
             width: '40%'
         },{
             title: lang.endTime,
-            dataIndex: 'timeValue',
+            dataIndex: 'dueTime',
             width: '20%'
         },{
             title: lang.implementPerson,
-            dataIndex: 'implementPersonId',
+            dataIndex: 'executorId',
             width: '20%'
         },{
             width: '20%',
             render:(item,data,index) => {
                 return <span>
                     <span style={spanStyle} onClick={this.handleDeleteTaskClick.bind(this,data)}>{lang.delete}</span>
-                    <span style={spanStyle} className="ant-divider" />
+                    <span className="ant-divider" />
                     <span style={spanStyle} onClick={this.handleEditTaskClick.bind(this,data)}>{lang.edit}</span>
-                    <span style={spanStyle} className="ant-divider" />
+                    <span className="ant-divider" />
                     <span>
-                        <Switch checked={data.completeStatus || false} onChange={this.handleCompleteStatusChange.bind(this)} />
+                        <Switch checked={data.state || false} onChange={(checked)=> {this.handleCompleteStatusChange(checked,data)}} />
                     </span>
                 </span>;
             }
         }];
         let task = {};
         const taskDataSource = [];
-        if(tasks && tasks.length){
-            tasks.forEach(item => {
+        if(solveTasks && solveTasks.length){
+            solveTasks.forEach(item => {
                 if(taskId == item.id){
                     task = item;
                 }
@@ -89,15 +92,16 @@ class SolveIssueBox extends Component {
                 taskDataSource.push(Object.assign({},item,taskObj));
             })
         }
+
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
                     <FormItem {...formItemLayout} label={lang.plan}>
                         {
-                            tasks && tasks.length ?
+                            solveTasks && solveTasks.length ?
                                 <div className="v-problem-process-dimensions-table">
                                     <Table columns={taskColumns} dataSource={taskDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"
-                                           bodyStyle={tableStyle} onRowClick={this.handleSelectTasksTableRow.bind(this)} rowClassName={this.settingRowStyle.bind(this)}/>
+                                           bodyStyle={tableStyle}/>
                                 </div> : ''
                         }
                         <Button onClick={this.handleAddTaskClick.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.task}</Button>
@@ -107,6 +111,13 @@ class SolveIssueBox extends Component {
                         <Select placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
                             {loopSelect(verifyPersons)}
                         </Select>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={<div></div>}>
+                        <div className="v-toolbar">
+                            <Button onClick={this.handleSubmitSolveIssueFormData.bind(this)}>{lang.submit}</Button>
+                            <Button onClick={this.handleReturnSolveIssue.bind(this)}>{lang.return}</Button>
+                            <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleAnalyzeRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
+                        </div>
                     </FormItem>
                 </Form>
             </div>
@@ -128,25 +139,51 @@ class SolveIssueBox extends Component {
         if(formData){
             this.setState({
                 verifyPersonId: formData.verifyPersonId,
-                tasks: formData.tasks || []
+                solveTasks: formData.solveTasks || [],
+                analyzeRejectReason: formData.analyzeRejectReason || {},
             });
         }
     }
 
-    handleDeleteTaskClick(data){
-        const {tasks} = this.state;
-        let newList = [];
-        if(tasks && tasks.length){
-            newList = [].concat(tasks);
-            tasks.forEach((item,index) => {
-                if(data.id == item.id){
-                    newList.splice(index,1);
-                }
-            });
-        }
+    handleAnalyzeRejectReasonSet(reasonData){
         this.setState({
-            taskId: null,
-            tasks: newList
+            analyzeRejectReason: reasonData
+        });
+    }
+
+    handleReturnSolveIssue(){
+        this.setState({
+            reasonSetModalVisible: true
+        });
+    }
+
+    handleShowOrHideReasonSetModal(visible){
+        this.setState({
+            reasonSetModalVisible: visible
+        });
+    }
+
+    handleDeleteTaskClick(data){
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureDeleteSelectedTask,
+            onOk:()=>{
+                const {solveTasks} = this.state;
+                let newList = [];
+                if(solveTasks && solveTasks.length){
+                    newList = [].concat(solveTasks);
+                    solveTasks.forEach((item,index) => {
+                        if(data.id == item.id){
+                            newList.splice(index,1);
+                        }
+                    });
+                }
+                this.setState({
+                    taskId: null,
+                    solveTasks: newList
+                });
+            },
+            onCancel() {},
         });
     }
 
@@ -157,14 +194,9 @@ class SolveIssueBox extends Component {
         });
     }
 
-    handleSelectTasksTableRow(data){
-        this.setState({
-            taskId: data.key,
-        });
-    }
-
     handleAddTaskClick(){
         this.setState({
+            taskId: null,
             taskModalVisible: true
         });
     }
@@ -176,12 +208,12 @@ class SolveIssueBox extends Component {
     }
 
     handleTaskMesSetChange(data){
-        const {tasks} = this.state;
+        const {solveTasks} = this.state;
         let newList = [];
-        if(tasks && tasks.length){
-            newList = [].concat(tasks);
-            if(tasks.isExistObj('id',data.id)){
-                tasks.forEach((item,index) => {
+        if(solveTasks && solveTasks.length){
+            newList = [].concat(solveTasks);
+            if(solveTasks.isExistObj('id',data.id)){
+                solveTasks.forEach((item,index) => {
                     if(data.id == item.id){
                         newList[index] = data;
                     }
@@ -193,18 +225,8 @@ class SolveIssueBox extends Component {
             newList.push(data);
         }
         this.setState({
-            taskId: data.id,
-            tasks: newList
+            solveTasks: newList
         });
-    }
-
-    settingRowStyle(value){
-        const {taskId} = this.state;
-        let className = '';
-        if(taskId == value.key){
-            className = 'v-table-tr';
-        }
-        return className;
     }
 
     handleSelectVerifyPersonIdChange(e){
@@ -213,29 +235,38 @@ class SolveIssueBox extends Component {
         });
     }
 
-    handleCompleteStatusChange(checked){
-        const {tasks,taskId} = this.state;
-        let title = '确定取消已完成状态';
-        if(checked){
-            title = '确定已完成状态';
-        }
+    handleCompleteStatusChange(checked,data){
+        const {lang} = this.props;
         confirm({
-            title: title,
+            title: lang.sureChangeCurrentTaskStatus,
             onOk:()=>{
-                if(tasks && tasks.length){
-                    const newList = [].concat(tasks);
-                    tasks.forEach((item,index) => {
-                        if(item.id == taskId){
-                            newList[index].completeStatus = checked;
+                const {solveTasks} = this.state;
+                if(solveTasks && solveTasks.length){
+                    const newList = [].concat(solveTasks);
+                    solveTasks.forEach((item,index) => {
+                        if(item.id == data.id){
+                            newList[index].state = checked;
                         }
                     });
                     this.setState({
-                        tasks: newList
+                        solveTasks: newList
                     });
                 }
             },
             onCancel() {},
         });
+    }
+
+    handleSubmitSolveIssueFormData(){
+        const {formData,onChange} = this.props;
+        const {verifyPersonId,solveTasks,analyzeRejectReason} = this.state;
+        let newData = {verifyPersonId,solveTasks,analyzeRejectReason};
+        if(formData){
+            newData = Object.assign({},formData,newData);
+        }
+        if(onChange){
+            onChange(newData);
+        }
     }
 }
 

@@ -41,13 +41,13 @@ class TaskFormModal extends Component {
                 <div className="v-modal-body-padding">
                     <Form form={this.props.form} horizontal>
                         <FormItem {...formItemLayout} label={lang.task}>
-                            <Input value={task.taskValue} autosize={true} placeholder={taskPlaceHolder} type="textarea" onChange={this.handleTaskDescriptionChange.bind(this)}/>
+                            <Input value={task.title} autosize={true} placeholder={taskPlaceHolder} type="textarea" onChange={this.handleTaskDescriptionChange.bind(this)}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.endTime}>
-                            <DatePicker showTime value={task.timeValue} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleTimeSelect.bind(this)}/>
+                            <DatePicker showTime value={task.dueTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleTimeSelect.bind(this)}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.implementPerson}>
-                            <Select placeholder={lang.pleaseSelectImplementPerson} value={task.implementPersonId} onChange={this.handleSelectImplementPersonIdChange.bind(this)}>
+                            <Select placeholder={lang.pleaseSelectImplementPerson} value={task.executorId} onChange={this.handleSelectImplementPersonIdChange.bind(this)}>
                                 {loopSelect(implementers)}
                             </Select>
                         </FormItem>
@@ -100,15 +100,15 @@ class TaskFormModal extends Component {
     }
 
     handleTaskDescriptionChange(e){
-        this.initTaskData({taskValue: e.target.value});
+        this.initTaskData({title: e.target.value});
     }
 
     handleTimeSelect(date,string){
-        this.initTaskData({timeValue: string || undefined});
+        this.initTaskData({dueTime: string || undefined});
     }
 
     handleSelectImplementPersonIdChange(e){
-        this.initTaskData({implementPersonId: e.target.value});
+        this.initTaskData({executorId: e.target.value});
     }
 
     initTaskData(data){

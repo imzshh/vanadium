@@ -19,16 +19,16 @@ class InitiatingProcessPage extends Component {
         super(props);
         this.state = {
             issueDetail: null,
-            reasonValue: ''
+            issueState: this.props.lang.pending
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {issueDetail,reasonValue} = this.state;
+        const {issueDetail,issueState} = this.state;
         const formItemLayout = {
-            labelCol: { span: 2 },
-            wrapperCol: { span: 21,offset: 1}
+            labelCol: { span: 3 },
+            wrapperCol: { span: 20,offset: 1}
         };
         return (
             <div>
@@ -41,28 +41,18 @@ class InitiatingProcessPage extends Component {
                     </Step>
                     <Step title={lang.verifyIssue} description={<VerifyIssueBox formData={issueDetail}/>}>
                     </Step>
-                    <Step title={lang.returnIssue} description={
-                        <Form form={this.props.form} horizontal>
-                            <FormItem {...formItemLayout} label={lang.returnReason}>
-                                <Input autosize={true} value={reasonValue} type="textarea" onChange={this.handleReasonDescriptionChange.bind(this)}/>
-                            </FormItem>
-                        </Form>
-                    }>
-                    </Step>
                 </Steps>
-
+                <Form form={this.props.form} horizontal>
+                    <FormItem {...formItemLayout} label={lang.issueState}>
+                        {issueState}
+                    </FormItem>
+                </Form>
             </div>
         )
     }
 
     componentDidMount(){
 
-    }
-
-    handleReasonDescriptionChange(e){
-        this.setState({
-            reasonValue: e.target.value
-        });
     }
 }
 

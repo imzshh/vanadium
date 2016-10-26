@@ -11,7 +11,7 @@ const Option = Select.Option;
 
 import uuid from 'node-uuid';
 
-class ProblemDescriptionBox extends Component {
+class IssueDescriptionBox extends Component {
 
     constructor(props){
         super(props);
@@ -176,9 +176,13 @@ class ProblemDescriptionBox extends Component {
         } else{
             newSections.push(moduleObj);
         }
-        this.setState({
-            sections: newSections
-        });
+        const {onChange} = this.props;
+        if(onChange){
+            onChange({sections: newSections});
+        }
+        // this.setState({
+        //     sections: newSections
+        // });
     }
 
     handleAddTextDescriptionBlur(e){
@@ -194,7 +198,7 @@ class ProblemDescriptionBox extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: ProblemDescriptionBox,
+    component: IssueDescriptionBox,
     stateProps: [
         'lang'
     ],
