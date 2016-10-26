@@ -586,6 +586,9 @@ export function parseJSV(value) {
 }
 
 export function addEventHandler(type,func){
+    if(!type || !func || typeof func !== 'function'){
+        throw new Error;
+    }
     if(window.addEventListener){
         window.addEventListener(type, func);
     }else if(window.attachEvent){
@@ -596,6 +599,9 @@ export function addEventHandler(type,func){
 }
 
 export function removeEventHandler(type, func) {
+    if(!type || !func || typeof func !== 'function'){
+        throw new Error;
+    }
     if (window.removeEventListener){
         window.removeEventListener(type, func);
     } else if (window.detachEvent){

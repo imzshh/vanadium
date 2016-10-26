@@ -30,16 +30,19 @@ class SixSigmaChart extends Component {
 
     componentDidMount(){
         this.getSixSigmaChart(this.props);
-        webtop.addEventHandler('resize', () => {
+        this.onListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
                 myChart.resize();
             }
-        });
+        };
+        webtop.addEventHandler('resize',this.onListenEvent);
     }
 
     componentWillUnmount(){
-        webtop.removeEventHandler('resize',()=>{});
+        if(this.onListenEvent && typeof this.onListenEvent === 'function'){
+            webtop.removeEventHandler('resize',this.onListenEvent);
+        }
     }
 
     componentWillReceiveProps(nextProps){

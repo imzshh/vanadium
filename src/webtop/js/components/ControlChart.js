@@ -50,7 +50,7 @@ class ControlChart extends Component {
     }
 
     componentDidMount(){
-        webtop.addEventHandler('resize',() => {
+        this.onListenEvent = () => {
             const topChart = this.topChart;
             const bottomChart = this.bottomChart;
             if(topChart){
@@ -59,7 +59,8 @@ class ControlChart extends Component {
             if(bottomChart){
                 bottomChart.resize();
             }
-        });
+        };
+        webtop.addEventHandler('resize',this.onListenEvent);
     }
 
     componentWillUpdate(nextProps) {
@@ -69,7 +70,9 @@ class ControlChart extends Component {
     }
 
     componentWillUnmount(){
-        webtop.removeEventHandler('resize',()=>{});
+        if(this.onListenEvent && typeof this.onListenEvent === 'function'){
+            webtop.removeEventHandler('resize',this.onListenEvent);
+        }
     }
 
     refreshChart(nextProps) {
