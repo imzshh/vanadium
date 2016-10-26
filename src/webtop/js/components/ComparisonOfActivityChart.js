@@ -15,13 +15,13 @@ class ComparisonOfActivityChart extends Component {
 
     componentDidMount(){
         this.setChartOption(this.props);
-        this.onListenEvent = () => {
+        this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
                 myChart.resize();
             }
         };
-        webtop.addEventHandler('resize',this.onListenEvent);
+        webtop.addEventHandler('resize',this.handleWindowResizeListenEvent);
     }
 
     componentWillUpdate(nextProps,nextState){
@@ -33,8 +33,8 @@ class ComparisonOfActivityChart extends Component {
     }
 
     componentWillUnmount(){
-        if(this.onListenEvent && typeof this.onListenEvent === 'function'){
-            webtop.removeEventHandler('resize',this.onListenEvent);
+        if(this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function'){
+            webtop.removeEventHandler('resize',this.handleWindowResizeListenEvent);
         }
     }
 

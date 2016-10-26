@@ -30,19 +30,19 @@ class SkeletonChart extends Component {
     }
 
     componentDidMount(){
-        this.onListenEvent = () => {
+        this.handleWindowResizeListenEvent = () => {
             const skeletonChart = this.skeletonChart;
             if(skeletonChart){
                 skeletonChart.resize();
             }
         };
-        webtop.addEventHandler('resize',this.onListenEvent);
+        webtop.addEventHandler('resize',this.handleWindowResizeListenEvent);
         this.setChartOptions();
     }
 
     componentWillUnmount(){
-        if(this.onListenEvent && typeof this.onListenEvent === 'function'){
-            webtop.removeEventHandler('resize',this.onListenEvent);
+        if(this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function'){
+            webtop.removeEventHandler('resize',this.handleWindowResizeListenEvent);
         }
     }
 
