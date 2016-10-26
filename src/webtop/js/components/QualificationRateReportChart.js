@@ -7,8 +7,8 @@ import echarts, {line, bar} from 'echarts';
 import {Spin,message} from 'antd';
 class QualificationRateReportChart extends Component {
     render() {
-        const {qualificationRate,lang} =this.props;
-        if(!qualificationRate){
+        const {qualityStatistics,lang} =this.props;
+        if(!qualityStatistics){
             return (
                 <div className='v-init-loading'>
                     {lang.pleaseWaitLoadingData} <Spin />
@@ -36,47 +36,32 @@ class QualificationRateReportChart extends Component {
     }
 
     shouldComponentUpdate(nextProps, nextState) {
-        return nextProps.qualificationRate != this.props.qualificationRate || (!this.props.qualificationRate) || nextProps.showType != this.props.showType;
+        return nextProps.qualityStatistics !== this.props.qualityStatistics || nextProps.showType !== this.props.showType;
     }
 
     componentDidUpdate() {
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {qualificationRate,showType,animation,queryType} =this.props;
+        const {qualityStatistics,showType,animation,reportGroupType} =this.props;
         const {isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected} =this.props.data;
-        if (!qualificationRate) {
-            return;
-        }
-        let qualificationRateReportBySample = qualificationRate [0],
-            qualificationRateReportByRegion = qualificationRate [1],
-            qualificationRateReportByPeriod = qualificationRate[2],
-            attachedStatisticsReport = qualificationRate [3],
-            errorMessage = qualificationRate[4];
-        if (errorMessage) {
-            message.error(errorMessage);
+        if (!qualityStatistics) {
             return;
         }
         let series = [],xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], yAxisFuchsia = [], yAxisGray = [],
         yMinValue = 0, yMaxValue = null, legend = [],isGreen = false, isGray = false, isRed = false, isFuchsia = false,isYellow =false,
         greenName = null,yellowName = null,redName = null,fuchsiaName = null;
-        function setRate(rate,isQueryByPeriod){
+
+        function setRate(rate) {
             let greenData = 0, yellowData = 0, redData = 0,fuchsiaData = 0, grayData = 0, total = 0;
-            let undeterminedPointsCount = 0,trendPointsCount = 0,specPointsCount = 0,rejectPointsCount = 0,outOfRejectPointsCount =0;
-            if(isQueryByPeriod){
-                    undeterminedPointsCount = rate.undeterminedPointsCount;
-                    trendPointsCount = rate.trendPointsCount;
-                    specPointsCount = rate.specPointsCount;
-                    rejectPointsCount = rate.rejectPointsCount;
-                    outOfRejectPointsCount = rate.outOfRejectPointsCount;
-                }
-                else{
-                    undeterminedPointsCount = rate.value.undeterminedPointsCount;
-                    trendPointsCount = rate.value.trendPointsCount;
-                    specPointsCount = rate.value.specPointsCount;
-                    rejectPointsCount = rate.value.rejectPointsCount;
-                    outOfRejectPointsCount = rate.value.outOfRejectPointsCount;
-                }
+            let {
+                measuredCount,
+                undeterminedCount,
+                inTrendCount,
+                inSpecCount,
+                inRejectCount
+            } = rate;
+
             if(isUndeterminedSelected){
-                grayData = undeterminedPointsCount;
+                grayData = undeterminedCount;
                 legend.push('Undetermined');
                 isGray = true;
             }
@@ -86,9 +71,9 @@ class QualificationRateReportChart extends Component {
                 greenName = '≤Spec';
                 redName = '>Spec';
                 
-                greenData = specPointsCount;
+                greenData = inSpecCount;
                 legend.push(greenName);
-                redData = rejectPointsCount +outOfRejectPointsCount - specPointsCount;
+                redData = measuredCount - inSpecCount;
                 legend.push(redName);
             }
             else if(isTrendSelected && !isRejectSelected){
@@ -98,11 +83,11 @@ class QualificationRateReportChart extends Component {
                 greenName = '≤Trend';
                 yellowName = 'Trend~Spec';
                 redName = '>Spec';
-                greenData = trendPointsCount;
+                greenData = inTrendCount;
                 legend.push(greenName);
-                yellowData = specPointsCount - trendPointsCount;
+                yellowData = inSpecCount - inTrendCount;
                 legend.push(yellowName);
-                redData = rejectPointsCount +outOfRejectPointsCount - specPointsCount;
+                redData = measuredCount - inSpecCount;
                 legend.push(redName);
             }
             else if(!isTrendSelected && isRejectSelected){
@@ -112,11 +97,11 @@ class QualificationRateReportChart extends Component {
                 greenName = '≤Spec';
                 redName = 'Spec~Reject';
                 fuchsiaName = '>Reject';
-                greenData = specPointsCount;
+                greenData = inSpecCount;
                 legend.push(greenName);
-                redData = rejectPointsCount - specPointsCount;
+                redData = inRejectCount - inSpecCount;
                 legend.push(redName);
-                fuchsiaData = outOfRejectPointsCount;
+                fuchsiaData = measuredCount - inRejectCount;
                 legend.push(fuchsiaName);
             }
             else if(isTrendSelected && isRejectSelected){
@@ -128,13 +113,13 @@ class QualificationRateReportChart extends Component {
                 yellowName = 'Trend~Spec';
                 redName = 'Spec~Reject';
                 fuchsiaName = '>Reject';
-                greenData = trendPointsCount;
+                greenData = inTrendCount;
                 legend.push(greenName);
-                yellowData = specPointsCount - trendPointsCount;
+                yellowData = inSpecCount - inTrendCount;
                 legend.push(yellowName);
-                redData = rejectPointsCount - specPointsCount;
+                redData = inRejectCount - inSpecCount;
                 legend.push(redName); 
-                fuchsiaData = outOfRejectPointsCount;
+                fuchsiaData = measuredCount - inRejectCount;
                 legend.push(fuchsiaName);
             }
             if (showType == 'number') {
@@ -164,35 +149,25 @@ class QualificationRateReportChart extends Component {
                 });
             }
         }
-        if (qualificationRateReportBySample) {
-            qualificationRateReportBySample.forEach(rate=> {
-                setRate(rate,false);
-                const sample = rate.value.sample;
-                let xAxisLabel = null;
-                if(sample){
-                    const time = sample.measuredAt;
-                    xAxisLabel = sample.code + ' / ' + time.substring(0,10) + ' '+ time.substring(11,19);
-                }
+
+        if (reportGroupType === "cycle") {
+            qualityStatistics.forEach(rate=> {
+                setRate(rate);
+                const time = rate.beginTime;
+                let xAxisLabel = rate.name + ' / ' + time.substring(0,10) + ' '+ time.substring(11,19);
                 xAxis.push(xAxisLabel);
             });
         }
-        else if (qualificationRateReportByRegion) {
-            qualificationRateReportByRegion.forEach(rate=> {
-                setRate(rate,false);
-                const region = rate.value.region;
-                let name = null;
-                if(region){
-                    name = region.name;
-                }
-                else{
-                    name = "总体";
-                }
+        else if (reportGroupType === 'region') {
+            qualityStatistics.forEach(rate=> {
+                setRate(rate);
+                let name = rate.name || "总体";
                 xAxis.push(name);
             });
-        } else if (qualificationRateReportByPeriod) {
-            qualificationRateReportByPeriod.forEach(rate=> {
-                setRate(rate,true);
-                xAxis.push(rate.formattedBeginTime);
+        } else if (reportGroupType === "period") {
+            qualityStatistics.forEach(rate=> {
+                setRate(rate);
+                xAxis.push(rate.formattedBeginTime || rate.beginTime);
             });
         }
         if (isGreen) {
@@ -271,7 +246,7 @@ class QualificationRateReportChart extends Component {
             series.push(grayObj);
         }
         let isShowXLabel = true;
-        if(queryType == 'sample'){
+        if(reportGroupType == 'cycle'){
             isShowXLabel = false;
         }        
         const option = {
