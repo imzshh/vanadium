@@ -24,7 +24,6 @@ class CorrelationMatrixPage extends Component {
         super(props);
         this.state = {
             dimensionIds: [],
-            searchValue: '',
             data: {
                 timeFrom: undefined,
                 timeTo: undefined,
@@ -42,7 +41,7 @@ class CorrelationMatrixPage extends Component {
     render(){
 
         const {lang} = this.props;
-        const {data,metricSet,dimensionIds,chartType,searchValue,isShowEmpty,correlations} = this.state;
+        const {data,metricSet,dimensionIds,chartType,isShowEmpty,correlations} = this.state;
         const {partId,regionId} = this.props.params;
         let model = this.getModel(),disabled = false,chartHtml=undefined;
         if(chartType == 'scatter'){
@@ -65,11 +64,15 @@ class CorrelationMatrixPage extends Component {
             maxHeight: 'calc(100vh - 400px)',
             overflow:'auto'
         };
+        const chartStyle = {
+            height: 'calc(100vh - 610px)',
+        };
         if(chartType == 'scatter'){
-            chartHtml = <CorrelationScatterChart data={metricSet} animation={false} dimensionIds={dimensionIds}></CorrelationScatterChart>;
+            chartStyle.width = 'calc(100vh - 610px)';
+            chartHtml = <CorrelationScatterChart style={chartStyle} data={metricSet} animation={false} dimensionIds={dimensionIds}></CorrelationScatterChart>;
         }
         else{
-            chartHtml = <CorrelationTrendChart data={metricSet} animation={false} isShowEmpty={isShowEmpty}></CorrelationTrendChart>;
+            chartHtml = <CorrelationTrendChart style={chartStyle} data={metricSet} animation={false} isShowEmpty={isShowEmpty}></CorrelationTrendChart>;
         }
         
         const exportUrl =`/export/CorrelationMatrixExport`;
@@ -77,14 +80,16 @@ class CorrelationMatrixPage extends Component {
         const exportForm = <form className="excelExportForm" action={exportUrl} method="Post">
                             <input type="hidden" name="exportDataPost" value={exportData} />
                             <Button className="exportDataButton" type="ghost" htmlType="submit">{lang.export}</Button>               
-                        </form>
+                        </form>;
         return (
             <div>
                 <div className='v-left-form' >
-                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}>
+                    </SamplesSettingCard>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={pointIds}
-                                              onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
+                                              onPointIdChange={this.getTrendDimensionIds.bind(this)}>
+                        </FeaturesMultipleTree>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -92,18 +97,19 @@ class CorrelationMatrixPage extends Component {
                         </div>
                     </div>
                 </div>
-                <div className='v-right-chart'>
-                    <Card title={cardTitleHtml} extra={exportForm}>
-                        {chartHtml}
-                    </Card>
-                    <ul className='v-point-search-ul'>
-                    <li>{lang.monitoring}：</li>
-                        <li><Input value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/></li>
-                        <li><Button onClick={this.handleQueryPoint.bind(this)}>{lang.ok}</Button></li>
-                    </ul>
-                    <PointsCorrelationTable model={model} lang={lang} selectedKeys={dimensionIds} correlations={correlations} metricSet={metricSet}
-                                            pageSize={50} chartType={chartType} onChange={this.getDimensionIds.bind(this)}></PointsCorrelationTable>
-                </div>
+                {
+                    correlations ?
+                        <div className='v-right-chart'>
+                            <div className='v-table-td'>
+                                <PointsCorrelationTable model={model} lang={lang} tableColumns={dimensionIds} correlations={correlations} metricSet={metricSet}
+                                                        pageSize={50} chartType={chartType} onChange={this.getScatterDimensionIds.bind(this)}>
+                                </PointsCorrelationTable>
+                            </div>
+                            <Card title={cardTitleHtml} extra={exportForm}>
+                                {chartHtml}
+                            </Card>
+                        </div> : ''
+                }
             </div>
         )
     }
@@ -120,24 +126,29 @@ class CorrelationMatrixPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {data} = this.state;
+        this.getDimensions(this.props);
     }
 
     componentWillReceiveProps(nextProps) {
         const {partId,regionId} = nextProps.params;
-        const {models} = nextProps;
         const isUpdate = partId != this.props.params.partId ||
                 regionId != this.props.params.regionId;
         if(isUpdate){
             this.setState({
                 dimensionIds: null
             });
+            this.getDimensions(nextProps);
         }
+    }
+
+    getDimensions(nowProps){
+        const {partId} = nowProps.params;
+        const {models} = nowProps;
         if(partId){
             const model = models.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
-                if(!dimensions){
+                if(!dimensions || !dimensions.count()){
                     this.props.getModelDetailRequest({modelId:partId});
                 }
             }
@@ -151,15 +162,6 @@ class CorrelationMatrixPage extends Component {
     handleIsShowNullValueChange(e){
         this.setState({
             isShowEmpty: e.target.checked
-        });
-    }
-
-    handleQueryPoint(){
-    }
-
-    handleSearchValueChange(e){
-        this.setState({
-            searchValue: e.target.value
         });
     }
 
@@ -234,20 +236,18 @@ class CorrelationMatrixPage extends Component {
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
-    getDimensionIds(keys){  
+    getTrendDimensionIds(keys){
         this.setState({
             dimensionIds: keys
         });
+    }
+
+    getScatterDimensionIds(keys){
+        this.setState({
+            scatterDimensionIds: keys
+        });
         const {data} = this.state;
-        let pointIds = [];
-        if(keys){
-            keys.forEach(dimensionId => {
-                if(typeof(dimensionId) != 'string'){
-                    pointIds.push(dimensionId);
-                }
-            });
-        }
-        this.listMetricsRequest(pointIds,data);
+        this.listMetricsRequest(keys,data);
     }
 
     listMetricsRequest(pointIds,data){
@@ -278,8 +278,9 @@ class CorrelationMatrixPage extends Component {
         }
         return null;
     }
+
     getExportData(){
-        const {data,metricSet,dimensionIds} = this.state;
+        const {data,scatterDimensionIds,dimensionIds,chartType} = this.state;
         const {partId,regionId} = this.props.params;
         let pointIds = [];
         if(dimensionIds){
@@ -292,6 +293,9 @@ class CorrelationMatrixPage extends Component {
                     }
                 }
             });
+        }
+        if(chartType == 'scatter'){
+            pointIds = scatterDimensionIds;
         }
         let exportData = JSON.stringify({
             "ModelId" : parseInt(partId,10),

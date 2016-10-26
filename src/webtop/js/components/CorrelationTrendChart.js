@@ -8,10 +8,14 @@ import echarts, {line, bar} from 'echarts';
 class CorrelationTrendChart extends Component {
 
     render() {
+        const {style} = this.props;
         let divStyle = {
             height: 'calc(100vh - 310px)',
             minHeight: 300
         };
+        if(style){
+            divStyle = Object.assign({},divStyle,style);
+        }
         return <div ref="container" style={divStyle}></div>
     }
 

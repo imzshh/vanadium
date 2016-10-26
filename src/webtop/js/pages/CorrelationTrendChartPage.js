@@ -85,23 +85,29 @@ class CorrelationTrendChartPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        this.getDimensions(nextProps);
     }
 
     componentWillReceiveProps(nextProps) {
         const {partId,regionId} = nextProps.params;
-        const {models} = nextProps;
         const isUpdate = partId != this.props.params.partId ||
                 regionId != this.props.params.regionId;
         if(isUpdate){
             this.setState({
                 dimensionIds: null
             });
+            this.getDimensions(nextProps);
         }
+    }
+
+    getDimensions(nowProps){
+        const {partId} = nowProps.params;
+        const {models} = nowProps;
         if(partId){
             const model = models.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
-                if(!dimensions){
+                if(!dimensions || !dimensions.count()){
                     this.props.getModelDetailRequest({modelId:partId});
                 }
             }
