@@ -166,6 +166,20 @@ export function getSystemManagementNav(data) {
                 key: 'monitoringLevels'
             });
         }
+        if(isAdmin || permission['IssueTypeManagement']){
+            systemManagementNavList.push({
+                url: '/admin/issueTypes',
+                name: lang.issueTypeManagement,
+                key: 'issueTypes'
+            });
+        }
+        if(isAdmin || permission['IssueReasonManagement']){
+            systemManagementNavList.push({
+                url: '/admin/issueReasons',
+                name: lang.issueReasonManagement,
+                key: 'issueReasons'
+            });
+        }
         if(isAdmin || permission['ShiftManagement']){
             systemManagementNavList.push({
                 url: '/admin/shiftSettings',

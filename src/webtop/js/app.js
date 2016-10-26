@@ -46,6 +46,8 @@ import FixturesIndexPage from './pages/FixturesIndexPage';
 import FixturesPage from './pages/FixturesPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
+import IssueTypeManagementPage from './pages/IssueTypeManagementPage';
+import IssueReasonManagementPage from './pages/IssueReasonManagementPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import LaunchpadPage from './pages/LaunchpadPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
@@ -171,6 +173,8 @@ class Root extends Component {
                         <Route path="departments" component={DepartmentManagementPage}/>
                         <Route path="importingFeeds" component={ImportingFeedsPage}/>
                         <Route path="monitoringLevels" component={MonitoringLevelManagementPage}/>
+                        <Route path="issueTypes" component={IssueTypeManagementPage}/>
+                        <Route path="issueReasons" component={IssueReasonManagementPage}/>
                         <Route path="shiftSettings" component={ShiftManagementPage}/>
                         <Route path="statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="systemSettings" component={SystemSettingPage}/>
