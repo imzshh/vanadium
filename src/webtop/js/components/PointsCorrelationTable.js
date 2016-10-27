@@ -34,8 +34,10 @@ class PointsCorrelationTable extends Component {
         return (
             <div>
                 {chartType == 'scatter' ?
-                    <Table columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:true,y:true}}
-                                                 pagination={pagination} size="middle"/>:
+                    <div className="v-correlation-table-tr">
+                        <Table columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:true,y:true}}
+                               pagination={pagination} size="middle"/>
+                    </div> :
                     <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:true,y:true}}
                            pagination={pagination} size="middle"/>
                 }
@@ -60,17 +62,6 @@ class PointsCorrelationTable extends Component {
     integrateData(){
         const {lang,correlations,metricSet,tableColumns,model,chartType} = this.props;
         let dataSource = [],columns = [{title: lang.pointName,dataIndex: 'name',width:100}],pointIds = [];
-        const spanStyle = {
-            display: 'inline-block',
-            height: '31px',
-            color: '#333333',
-            cursor: 'pointer',
-            lineHeight: '31px',
-            width: '120px',
-            textAlign: 'center',
-            margin: '0 0',
-            wordBreak: 'break-all'
-        };
         if(tableColumns && tableColumns.length){
             tableColumns.forEach(item => {
                 const pointId = (item.split('_'))[1];
@@ -94,7 +85,8 @@ class PointsCorrelationTable extends Component {
                             if(chartType == 'scatter'){
                                 column.render = (item,data,index) => {
                                     const dimensionIds = [parseInt(pointId,10),data.key];
-                                    return <span style={spanStyle} onClick={this.handleViewDimensionsScatter.bind(this,dimensionIds)}>{data[dataIndex]}</span>;
+                                    let marginValue = data[dataIndex] ? '-3px 0' : ' 0 0 -6px 0';
+                                    return <span className="v-table-span" style={{margin:marginValue}} onClick={this.handleViewDimensionsScatter.bind(this,dimensionIds)}>{data[dataIndex]}</span>;
                                 };
                             }
                             columns.push(column);
