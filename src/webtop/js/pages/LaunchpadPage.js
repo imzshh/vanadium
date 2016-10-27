@@ -4,7 +4,8 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Link,message} from 'react-router';
+import {Link} from 'react-router';
+import {Spin,message} from 'antd';
 
 import TopNav from '../components/TopNav';
 
@@ -18,12 +19,9 @@ class LaunchpadPage extends Component {
         <div className="v-app-wrap">
             <TopNav/>
             <div className="v-main-container"  style={{paddingTop: '100px'}}>
-                {newList && newList.length ?
-                    <ul className='v-launch-list'>
-                        {newList}
-                    </ul> :
-                    <div className="v-no-data-prompt">{lang.noData}</div>
-                }
+                <ul className='v-launch-list'>
+                    {newList && newList.length ? newList : <div className="v-no-data-prompt">{newList ? <Spin/>: lang.noData}</div>}
+                </ul> :
                 <div className="v-main-wrap">
                     {this.props.children}
                 </div>

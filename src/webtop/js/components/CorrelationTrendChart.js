@@ -8,24 +8,31 @@ import echarts, {line, bar} from 'echarts';
 class CorrelationTrendChart extends Component {
 
     render() {
+        const {style} = this.props;
         let divStyle = {
             height: 'calc(100vh - 310px)',
             minHeight: 300
         };
+        if(style){
+            divStyle = Object.assign({},divStyle,style);
+        }
         return <div ref="container" style={divStyle}></div>
     }
 
     componentDidMount(){
-        webtop.addEventHandler('resize', () => {
+        this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
                 myChart.resize();
             }
-        });
+        };
+        webtop.addEventHandler('resize',this.handleWindowResizeListenEvent);
     }
 
     componentWillUnmount(){
-        webtop.removeEventHandler('resize',()=>{});
+        if(this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function'){
+            webtop.removeEventHandler('resize',this.handleWindowResizeListenEvent);
+        }
     }
 
     componentWillUpdate(nextProps) {

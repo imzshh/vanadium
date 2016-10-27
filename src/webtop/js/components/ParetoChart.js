@@ -29,16 +29,19 @@ class ParetoChart extends Component {
 
     componentDidMount(){
         this.setChartData();
-        webtop.addEventHandler('resize', () => {
+        this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
                 myChart.resize();
             }
-        });
+        };
+        webtop.addEventHandler('resize',this.handleWindowResizeListenEvent);
     }
 
     componentWillUnmount(){
-        webtop.removeEventHandler('resize',()=>{});
+        if(this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function'){
+            webtop.removeEventHandler('resize',this.handleWindowResizeListenEvent);
+        }
     }
 
     componentDidUpdate(nextProps) {

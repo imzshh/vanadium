@@ -8,26 +8,33 @@ import echarts, {line, bar} from 'echarts';
 class CorrelationScatterChart extends Component {
 
     render() {
+        const {style} = this.props;
         let divStyle = {
             height: 'calc(100vh - 260px)',
             minHeight: 300,
             width: 'calc(100vh - 260px)',
             minWidth: 300
         };
+        if(style){
+            divStyle = Object.assign({},divStyle,style);
+        }
         return <div ref="container" style={divStyle}></div>
     }
 
     componentDidMount(){
-        webtop.addEventHandler('resize', () => {
+        this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
                 myChart.resize();
             }
-        });
+        };
+        webtop.addEventHandler('resize',this.handleWindowResizeListenEvent);
     }
 
     componentWillUnmount(){
-        webtop.removeEventHandler('resize',()=>{});
+        if(this.handleWindowResizeListenEvent && typeof this.handleWindowResizeListenEvent === 'function'){
+            webtop.removeEventHandler('resize',this.handleWindowResizeListenEvent);
+        }
     }
 
     componentWillUpdate(nextProps) {
@@ -59,16 +66,26 @@ class CorrelationScatterChart extends Component {
                             minValue = metric.deviation > minValue ? minValue : metric.deviation;
                             maxValue = metric.deviation > maxValue ? metric.deviation : maxValue;
                         }
-                        if (dimensions[0].id == metric.dimensionId) {
+                        if(dimensions.length == 2){
+                            if (dimensions[0].id == metric.dimensionId) {
+                                if(deviationFlag){
+                                    xAxis.push(metric.deviation);
+                                }
+                                deviations[0] = metric.deviation;
+                                if(metric.flag == 4 || metric.flag == 8){
+                                    limitStyle.normal.color =  webtop.getGrayColor();
+                                }
+                            } else if (dimensions[1].id == metric.dimensionId) {
+                                deviations[1] = metric.deviation;
+                                if(metric.flag == 4 || metric.flag == 8){
+                                    limitStyle.normal.color =  webtop.getGrayColor();
+                                }
+                            }
+                        }else if(dimensions.length == 1){
                             if(deviationFlag){
                                 xAxis.push(metric.deviation);
                             }
-                            deviations[0] = metric.deviation;
-                            if(metric.flag == 4 || metric.flag == 8){
-                                limitStyle.normal.color =  webtop.getGrayColor();
-                            }
-                        } else if (dimensions[1].id == metric.dimensionId) {
-                            deviations[1] = metric.deviation;
+                            deviations[0] = deviations[1] = metric.deviation;
                             if(metric.flag == 4 || metric.flag == 8){
                                 limitStyle.normal.color =  webtop.getGrayColor();
                             }
@@ -79,7 +96,11 @@ class CorrelationScatterChart extends Component {
                     yAxis.push({value:deviations,itemStyle: limitStyle});
                 }
             });
-            legendData.push(dimensions[0].name + ':' + dimensions[1].name);
+            if(dimensions.length == 1){
+                legendData.push(dimensions[0].name + ':' + dimensions[0].name);
+            }else if(dimensions.length == 2){
+                legendData.push(dimensions[0].name + ':' + dimensions[1].name);
+            }
         }
         const option = {
             animation: animation,
@@ -101,8 +122,8 @@ class CorrelationScatterChart extends Component {
             xAxis: [
                 {
                     type: 'value',
-                    min: minValue - 0.1,
-                    max: maxValue + 0.1,
+                    min: (minValue - 0.1).toFixed(1),
+                    max: (maxValue + 0.1).toFixed(1),
                     data: xAxis,
                     boundaryGap: true
                 }
@@ -110,8 +131,8 @@ class CorrelationScatterChart extends Component {
             yAxis: [
                 {
                     type: 'value',
-                    min: minValue - 0.1,
-                    max: maxValue + 0.1,
+                    min: (minValue - 0.1).toFixed(1),
+                    max: (maxValue + 0.1).toFixed(1),
                     boundaryGap: true
                 }
             ],

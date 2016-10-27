@@ -7,13 +7,9 @@ import {Table,Spin} from 'antd';
 class PointsCorrelationTable extends Component {
 
     render (){
-        const {height,selectedKeys,pageSize,correlations,metricSet,chartType} = this.props;
+        const {height,pageSize,correlations,chartType} = this.props;
         if(!correlations){
-            return (
-                <div className='v-init-loading'>
-
-                </div>
-            )
+            return null;
         }
         let bodyStyle = {
             height: 300
@@ -23,7 +19,6 @@ class PointsCorrelationTable extends Component {
         }
         const data = this.integrateData();
         const columns = data.columns;
-        const tableHtml=undefined;
         const dataSource = data.dataSource;
         let pagination = false;
         if(pageSize){
@@ -32,68 +27,77 @@ class PointsCorrelationTable extends Component {
                 total:dataSource.length
             }
         }
-        let rowSelection = null;
-        if(selectedKeys){
-            rowSelection = {
-                selectedRowKeys: selectedKeys,
-                onChange: this.handlePointsSelectChange.bind(this)
-            };
-        }
-        if(chartType == 'scatter'){
-            return (
-            <Table columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:200,y:200}}
-                       pagination={pagination} size="middle"></Table>
-            )
-        } 
-        else{
-            return (
-            <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:200,y:200}}
-                       pagination={pagination} size="middle"></Table>
-            )
-        }
-        
+        const rowSelection = {
+            onChange: this.handlePointsSelectChange.bind(this)
+        };
+
+        return (
+            <div>
+                {chartType == 'scatter' ?
+                    <Table columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:true,y:true}}
+                                                 pagination={pagination} size="middle"/>:
+                    <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:true,y:true}}
+                           pagination={pagination} size="middle"/>
+                }
+            </div>
+        )
     }
+
     handlePointsSelectChange(keys){
-        if(this.props.onChange){
-            this.props.onChange(keys);
-            }
+        const {onChange} = this.props;
+        if(onChange){
+            onChange(keys);
         }
-    getDimensionScatter(values){
-        this.setState({
-            data: values
-        });
-        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+    }
+
+    handleViewDimensionsScatter(dimensions){
+        const {onChange} = this.props;
+        if(onChange){
+            onChange(dimensions);
+        }
     }
 
     integrateData(){
-        const {lang,correlations,metricSet,selectedKeys,model} = this.props;
-        let dataSource = [],columns = [{title: lang.pointName,dataIndex: 'name',width:100}];
+        const {lang,correlations,metricSet,tableColumns,model,chartType} = this.props;
+        let dataSource = [],columns = [{title: lang.pointName,dataIndex: 'name',width:100}],pointIds = [];
+        const spanStyle = {
+            display: 'inline-block',
+            height: '31px',
+            color: '#333333',
+            cursor: 'pointer',
+            lineHeight: '31px',
+            width: '120px',
+            textAlign: 'center',
+            margin: '0 0',
+            wordBreak: 'break-all'
+        };
+        if(tableColumns && tableColumns.length){
+            tableColumns.forEach(item => {
+                const pointId = (item.split('_'))[1];
+                pointIds.push(pointId);
+            });
+        }
         if(model){
-            let pointIds=[],dimensions=[];
-            if(selectedKeys){
-                selectedKeys.forEach(dimensionId => {
-                    if(typeof(dimensionId) == 'string'){
-                        let id = (dimensionId.split('_'))[1];
-                        let name = (dimensionId.split('_'))[0];
-                        if(name == 'dimension'){
-                            pointIds.push(id);
-                        }
-                    }
-                });
-            }
-            dimensions = model.get('dimensions');
-            if(pointIds.length && dimensions){
+            const dimensions = model.get('dimensions') || [];
+            if(pointIds.length && dimensions && correlations){
                 dimensions.forEach(dimension => {
                     const dimensionId = dimension.get('id');
                     pointIds.forEach(pointId => {
-                        if(dimensionId==pointId){
+                        const dataIndex = 'dimension_' + dimensionId;
+                        if(pointId == dimensionId){
                             let column = {
                             title: dimension.get('name'),
-                            dataIndex: 'dimension_' + dimensionId,
-                            sorter: (a, b) => a['dimension_' + dimensionId] - b['dimension_' + dimensionId],
+                            dataIndex: dataIndex,
+                            sorter: (a, b) => a[dataIndex] - b[dataIndex],
                             width: 120
                             };
-                        columns.push(column);
+                            if(chartType == 'scatter'){
+                                column.render = (item,data,index) => {
+                                    const dimensionIds = [parseInt(pointId,10),data.key];
+                                    return <span style={spanStyle} onClick={this.handleViewDimensionsScatter.bind(this,dimensionIds)}>{data[dataIndex]}</span>;
+                                };
+                            }
+                            columns.push(column);
                         }
                     });
                 });
@@ -103,26 +107,28 @@ class PointsCorrelationTable extends Component {
                         key: dimensionId,
                         name: dimension.get('name')
                     };
-                correlations.forEach(correlation => {
-                    let dataIndex = null;
-                    if(correlation.dimensionId1 == dimensionId){
-                        dataIndex = 'dimension_' + correlation.dimensionId2;
-                    }else if(correlation.dimensionId2 == dimensionId){
-                        dataIndex = 'dimension_' + correlation.dimensionId1;
-                    }
-                    let value = '';
-                    if(correlation.correlation){
-                        if(correlation.correlation != 1){
-                            value = (correlation.correlation).toFixed(4);
-                        }else{
-                            value = correlation.correlation;
+                    correlations.forEach(correlation => {
+                        let dataIndex = null,pointId = null;
+                        if(correlation.dimensionId1 == dimensionId){
+                            dataIndex = 'dimension_' + correlation.dimensionId2;
+                            pointId = correlation.dimensionId2;
+                        }else if(correlation.dimensionId2 == dimensionId){
+                            dataIndex = 'dimension_' + correlation.dimensionId1;
+                            pointId = correlation.dimensionId1;
                         }
-                    }
-                    if(dataIndex){
-                        obj[dataIndex] = value;
-                    }
-                });
-                dataSource.push(obj);
+                        let value = '';
+                        if(correlation.correlation){
+                            if(correlation.correlation != 1){
+                                value = (correlation.correlation).toFixed(4);
+                            }else{
+                                value = correlation.correlation;
+                            }
+                        }
+                        if(dataIndex && pointIds.indexOf(''+ pointId) != -1){
+                            obj[dataIndex] = value;
+                        }
+                    });
+                    dataSource.push(obj);
                 });
             }
         }
