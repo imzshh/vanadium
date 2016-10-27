@@ -19,7 +19,6 @@ class AnalyzeIssueBox extends Component {
             selectedReasons: [],
             solvePersons: [],
             analyzeDescription: {},
-            raiseRejectReason: {},
             solvePersonId: undefined,
             reasonSetModalVisible: false
         };
@@ -88,16 +87,25 @@ class AnalyzeIssueBox extends Component {
             this.setState({
                 selectedReasons: formData.issueReasons || [],
                 analyzeDescription: formData.analyzeDescription || {},
-                raiseRejectReason: formData.raiseRejectReason || {},
                 solvePersonId: formData.solvePersonId,
             });
         }
     }
 
     handleRaiseRejectReasonSet(reasonData){
-        this.setState({
-            raiseRejectReason: reasonData
-        });
+        const {formData,onReturn} = this.props;
+        let newData = {
+            analyzeDescription: {},
+            solvePersonId: '',
+            raiseRejectReason: reasonData,
+            issueReasons: []
+        };
+        if(formData){
+            newData = Object.assign({},formData,newData);
+        }
+        if(onReturn){
+            onReturn(newData);
+        }
     }
 
     handleReturnAnalyzeIssue(){
@@ -132,8 +140,8 @@ class AnalyzeIssueBox extends Component {
 
     handleSubmitAnalyzeIssueFormData(){
         const {formData,onChange} = this.props;
-        const {selectedReasons,analyzeDescription,solvePersonId,raiseRejectReason} = this.state;
-        let newData = {analyzeDescription,solvePersonId,raiseRejectReason,issueReasons:selectedReasons};
+        const {selectedReasons,analyzeDescription,solvePersonId} = this.state;
+        let newData = {analyzeDescription,solvePersonId,issueReasons:selectedReasons};
         if(formData){
             newData = Object.assign({},formData,newData);
         }

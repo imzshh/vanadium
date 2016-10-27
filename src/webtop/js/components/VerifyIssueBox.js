@@ -19,7 +19,6 @@ class VerifyIssueBox extends Component {
         this.state = {
             verifyResult: lang.valid,
             verifyDescription: {},
-            solveRejectReason: {},
             reasonSetModalVisible: false
         };
     }
@@ -71,16 +70,24 @@ class VerifyIssueBox extends Component {
         if(formData){
             this.setState({
                 verifyResult: formData.verifyResult || '',
-                verifyDescription: formData.verifyDescription || {},
-                solveRejectReason: formData.solveRejectReason || {},
+                verifyDescription: formData.verifyDescription || {}
             });
         }
     }
 
     handleSolveRejectReasonSet(reasonSet){
-        this.setState({
+        const {formData,onReturn} = this.props;
+        let newData = {
+            verifyDescription: {},
+            verifyResult: '',
             solveRejectReason: reasonSet
-        });
+        };
+        if(formData){
+            newData = Object.assign({},formData,newData);
+        }
+        if(onReturn){
+            onReturn(newData);
+        }
     }
 
     handleReturnVerifyIssue(){
@@ -109,8 +116,8 @@ class VerifyIssueBox extends Component {
 
     handleSubmitVerifyIssueFormData(){
         const {formData,onChange} = this.props;
-        const {verifyDescription,verifyResult,solveRejectReason} = this.state;
-        let newData = {verifyDescription,verifyResult,solveRejectReason};
+        const {verifyDescription,verifyResult} = this.state;
+        let newData = {verifyDescription,verifyResult};
         if(formData){
             newData = Object.assign({},formData,newData);
         }

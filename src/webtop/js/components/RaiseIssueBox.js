@@ -33,7 +33,7 @@ class PoseProblemBox extends Component {
     }
 
     render(){
-        const {lang,style,formData,issueTypesOrReasons} = this.props;
+        const {lang,style,formData,issueTypesOrReasons,disable} = this.props;
         const {parts,shopIds,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible,issueDescription} = this.state;
         const shopList = this.getShopsOrPartsList('shop');
         const partList = this.getShopsOrPartsList('part');
@@ -93,8 +93,10 @@ class PoseProblemBox extends Component {
             });
         }
         let dimensionDataSource = [];
-        if(dimensions){
-            dimensionDataSource = dimensions;
+        if(dimensions && dimensions.length){
+            dimensions.forEach(item => {
+                dimensionDataSource.push({key:item.id,name:item.name});
+            });
         }
         const tableStyle = {
             maxHeight: '200px'
@@ -309,18 +311,26 @@ class PoseProblemBox extends Component {
 
     handleSelectDimensionsChange(selectedRows){
         const {parts,partId} = this.state;
-        let newParts = [];
+        let newParts = [],dimensions = [];
+        if(selectedRows && selectedRows.length){
+            selectedRows.forEach(row => {
+                dimensions.push({
+                    id: row.key,
+                    name: row.name
+                });
+            });
+        }
         if(parts && parts.length){
             newParts = [].concat(parts);
             newParts.forEach(part => {
                 if(part.id == partId){
-                    part.dimensions = selectedRows;
+                    part.dimensions = dimensions;
                 }
             });
         }
         this.setState({
             parts: newParts,
-            dimensions: selectedRows
+            dimensions: dimensions
         });
     }
 

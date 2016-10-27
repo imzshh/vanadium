@@ -18,7 +18,7 @@ class ProblemSolvingProcessPage extends Component {
         }
         return (
             <div className="v-summary-charts-page">
-                <IssueSolveNav context={this.context} current={current} params={params}/>
+                <IssueSolveNav context={this.context} current={current} routes={routes} params={params}/>
                 <div className="v-ps-process-page">
                     {this.props.children}
                 </div>

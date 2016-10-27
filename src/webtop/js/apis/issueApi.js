@@ -1,3 +1,72 @@
 /**
  * Created by benyue.liu on 2016/10/27.
  */
+import * as apiUtility from '../utilities/apiUtility';
+if (__MOCK_API__) {
+    var idSeed = 1024;
+}
+export function listIssues() {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issues: null,
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function createIssue(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issue: null,
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+
+export function viewIssue(issueId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issue: null,
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues/${issueId}`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function deleteIssue(issueId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issue: null,
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues/${issueId}`
+    };
+    return apiUtility.del(requestOptions);
+}
+

@@ -24,8 +24,7 @@ class SolveIssueBox extends Component {
             taskId: null,
             implementers: [],
             taskModalVisible: false,
-            executorId: undefined,
-            analyzeRejectReason: {}
+            executorId: undefined
         };
     }
 
@@ -142,15 +141,23 @@ class SolveIssueBox extends Component {
             this.setState({
                 verifyPersonId: formData.verifyPersonId,
                 solveTasks: formData.solveTasks || [],
-                analyzeRejectReason: formData.analyzeRejectReason || {},
             });
         }
     }
 
     handleAnalyzeRejectReasonSet(reasonData){
-        this.setState({
+        const {formData,onReturn} = this.props;
+        let newData = {
+            verifyPersonId: '',
+            solveTasks: [],
             analyzeRejectReason: reasonData
-        });
+        };
+        if(formData){
+            newData = Object.assign({},formData,newData);
+        }
+        if(onReturn){
+            onReturn(newData);
+        }
     }
 
     handleReturnSolveIssue(){
@@ -261,8 +268,8 @@ class SolveIssueBox extends Component {
 
     handleSubmitSolveIssueFormData(){
         const {formData,onChange} = this.props;
-        const {verifyPersonId,solveTasks,analyzeRejectReason} = this.state;
-        let newData = {verifyPersonId,solveTasks,analyzeRejectReason};
+        const {verifyPersonId,solveTasks} = this.state;
+        let newData = {verifyPersonId,solveTasks};
         if(formData){
             newData = Object.assign({},formData,newData);
         }

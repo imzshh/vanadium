@@ -466,7 +466,7 @@ export function getPartsSubNav(data) {
                 name: lang.monitoringPointsChart
             });
         }
-        if(isAdmin || permissions.indexOf('SkeletonChart_1') != -1){
+        if(isAdmin || permission['SkeletonChart']){
             partsNavList.push({
                 id: 'skeleton',
                 url: url + 'skeleton',
@@ -516,6 +516,47 @@ export function getPartsSubNav(data) {
         }
     }
     return partsNavList;
+}
+
+export function getPSProcessSubNav(data) {
+    if(!data){
+        return [];
+    }
+    const {appState,url,lang} = data;
+    const isAdmin = isAdminUser(appState);
+    const permission = getSystemPermissions(appState);
+    const psProcessNavList = [];
+    if(isAdmin || permission){
+        if(isAdmin || permission['IssueFeedback']){
+            psProcessNavList.push({
+                id: 'initiatingProcess',
+                url: url + 'initiatingProcess',
+                name: lang.initiateProcess
+            });
+        }
+        if(isAdmin || permission['IssueFeedback']){
+            psProcessNavList.push({
+                id: 'pendingProcess',
+                url: url + 'pendingProcess',
+                name: lang.pendingProcess
+            });
+        }
+        if(isAdmin || permission['IssueFeedback']){
+            psProcessNavList.push({
+                id: 'myProcess',
+                url:  url + 'myProcess',
+                name: lang.myProcess
+            });
+        }
+        if(isAdmin || permission['IssueQuery']){
+            psProcessNavList.push({
+                id: 'caseLibrary',
+                url:  url + 'caseLibrary',
+                name: lang.caseLibrary
+            });
+        }
+    }
+    return psProcessNavList;
 }
 
 export function getPartPermissionsByPartId(groups,partId){
