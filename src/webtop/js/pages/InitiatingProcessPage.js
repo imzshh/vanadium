@@ -23,6 +23,7 @@ class InitiatingProcessPage extends Component {
         this.state = {
             issueDetail: null,
             issueTitle: '',
+            issueId: null,
             priority: 'normal',
             dueTime: undefined,
             issueState: lang.raising
@@ -149,32 +150,32 @@ class InitiatingProcessPage extends Component {
 
     handleCreateAnalyzeIssue(data){
         const {lang} = this.props;
-        this.handleCreateIssue(data,lang.solving);
+        this.handleEditIssue(data,lang.solving);
     }
 
     handleReturnAnalyzeIssue(data){
         const {lang} = this.props;
-        this.handleCreateIssue(data,lang.analyzing);
+        this.handleEditIssue(data,lang.analyzing);
     }
 
     handleCreateSolveIssue(data){
         const {lang} = this.props;
-        this.handleCreateIssue(data,lang.verifying);
+        this.handleEditIssue(data,lang.verifying);
     }
 
     handleReturnSolveIssue(data){
         const {lang} = this.props;
-        this.handleCreateIssue(data,lang.solving);
+        this.handleEditIssue(data,lang.solving);
     }
 
     handleCreateVerifyIssue(data){
         const {lang} = this.props;
-        this.handleCreateIssue(data,lang.completed);
+        this.handleEditIssue(data,lang.completed);
     }
 
     handleReturnVerifyIssue(data){
         const {lang} = this.props;
-        this.handleCreateIssue(data,lang.verifying);
+        this.handleEditIssue(data,lang.verifying);
     }
 
     handleCreateIssue(detail,state){
@@ -187,7 +188,6 @@ class InitiatingProcessPage extends Component {
             return;
         }
         const issue= {
-            id: 0,
             title : issueTitle,
             priority : priority,
             dueTime : dueTime,
@@ -197,9 +197,45 @@ class InitiatingProcessPage extends Component {
         };
         issueApi.createIssue({issue}).then(({request,body}) => {
             if(this.isMountedFlag){
+                const issue = body.issue;
                 message.success(lang.addSuccessfully);
                 this.setState({
-                    issueState: state
+                    issueState: state,
+                    issueId: issue.id,
+                    issueDetail: detail
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    handleEditIssue(detail,state){
+        if(!detail){
+            return;
+        }
+        const {lang} = this.props;
+        const {issueTitle,priority,dueTime,issueId} = this.state;
+        if(!issueTitle || !dueTime || !issueId){
+            return;
+        }
+        const issue= {
+            id: issueId,
+            title : issueTitle,
+            priority : priority,
+            dueTime : dueTime,
+            state : state ,
+            category : "QS",
+            detail : detail
+        };
+        issueApi.editIssue({issue,issueId}).then(({request,body}) => {
+            if(this.isMountedFlag){
+                message.success(lang.addSuccessfully);
+                this.setState({
+                    issueState: state,
+                    issueDetail: detail
                 });
             }
         }).catch(err => {

@@ -54,6 +54,23 @@ export function viewIssue(issueId) {
     return apiUtility.get(requestOptions);
 }
 
+export function editIssue(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issue: null,
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues/${options.issueId}`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+
 export function deleteIssue(issueId) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
