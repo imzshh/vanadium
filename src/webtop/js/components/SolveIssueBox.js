@@ -1,0 +1,279 @@
+/**
+ * Created by benyue.liu on 2016/10/25.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
+import {Modal,Menu,Input,Button,Form,DatePicker,Select,Table,Switch,Icon,message} from 'antd';
+const FormItem = Form.Item;
+const Option = Select.Option;
+const confirm = Modal.confirm;
+
+import TaskFormModal from '../components/TaskFormModal';
+import IssueDescriptionFormModal from '../components/IssueDescriptionFormModal';
+
+class SolveIssueBox extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            verifyPersons: [],
+            solveTasks: [],
+            verifyPersonId: undefined,
+            reasonSetModalVisible: false,
+            taskId: null,
+            implementers: [],
+            taskModalVisible: false,
+            executorId: undefined,
+            analyzeRejectReason: {}
+        };
+    }
+
+    render(){
+        const {lang,style,formData} = this.props;
+        const {verifyPersonId,verifyPersons,taskId,solveTasks,taskModalVisible,reasonSetModalVisible} = this.state;
+        const formItemLayout = {
+            labelCol: { span: 2 },
+            wrapperCol: { span: 21,offset: 1}
+        };
+        const tableStyle = {
+            maxHeight: '200px'
+        };
+        const spanStyle = {
+            color: '#2db7f5',
+            cursor: 'pointer'
+        };
+        const loopSelect = data => {
+            if(!data){
+                return null;
+            }
+            data.map((item) => {
+                return <Option key={item.id}>{item.name}</Option>;
+            })
+        };
+        const taskColumns = [{
+            title: lang.task,
+            dataIndex: 'name',
+            width: '40%'
+        },{
+            title: lang.endTime,
+            dataIndex: 'dueTime',
+            width: '20%'
+        },{
+            title: lang.implementPerson,
+            dataIndex: 'executorId',
+            width: '20%'
+        },{
+            width: '20%',
+            render:(item,data,index) => {
+                return <span>
+                    <span style={spanStyle} onClick={this.handleDeleteTaskClick.bind(this,data)}>{lang.delete}</span>
+                    <span className="ant-divider" />
+                    <span style={spanStyle} onClick={this.handleEditTaskClick.bind(this,data)}>{lang.edit}</span>
+                    <span className="ant-divider" />
+                    <span>
+                        <Switch checked={data.state || false} onChange={(checked)=> {this.handleCompleteStatusChange(checked,data)}} />
+                    </span>
+                </span>;
+            }
+        }];
+        let task = {};
+        const taskDataSource = [];
+        if(solveTasks && solveTasks.length){
+            solveTasks.forEach(item => {
+                if(taskId == item.id){
+                    task = item;
+                }
+                const value = item.taskValue;
+                const taskObj = {
+                    key: item.id,
+                    name: value && value.length > 20 ? value.substring(0,21) : value
+                };
+                taskDataSource.push(Object.assign({},item,taskObj));
+            })
+        }
+
+        return (
+            <div style={style}>
+                <Form form={this.props.form} horizontal>
+                    <FormItem {...formItemLayout} label={lang.plan}>
+                        {
+                            solveTasks && solveTasks.length ?
+                                <div className="v-problem-process-dimensions-table">
+                                    <Table columns={taskColumns} dataSource={taskDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"
+                                           bodyStyle={tableStyle}/>
+                                </div> : ''
+                        }
+                        <Button onClick={this.handleAddTaskClick.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.task}</Button>
+                        <TaskFormModal data={task} visible={taskModalVisible} onShowModal={this.handleShowOrHideTaskFormModal.bind(this)} onChange={this.handleTaskMesSetChange.bind(this)}/>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.verifyPerson}>
+                        <Select placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
+                            {loopSelect(verifyPersons)}
+                        </Select>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={<div></div>}>
+                        <div className="v-toolbar">
+                            <Button onClick={this.handleSubmitSolveIssueFormData.bind(this)}>{lang.submit}</Button>
+                            <Button onClick={this.handleReturnSolveIssue.bind(this)}>{lang.return}</Button>
+                            <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleAnalyzeRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
+                        </div>
+                    </FormItem>
+                </Form>
+            </div>
+        )
+    }
+
+    componentWillMount(){
+        this.initPageSettingState(this.props);
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.formData != this.props.formData){
+            this.initPageSettingState(nextProps);
+        }
+    }
+
+    initPageSettingState(nowProps){
+        const {formData} = nowProps;
+        if(formData){
+            this.setState({
+                verifyPersonId: formData.verifyPersonId,
+                solveTasks: formData.solveTasks || [],
+                analyzeRejectReason: formData.analyzeRejectReason || {},
+            });
+        }
+    }
+
+    handleAnalyzeRejectReasonSet(reasonData){
+        this.setState({
+            analyzeRejectReason: reasonData
+        });
+    }
+
+    handleReturnSolveIssue(){
+        this.setState({
+            reasonSetModalVisible: true
+        });
+    }
+
+    handleShowOrHideReasonSetModal(visible){
+        this.setState({
+            reasonSetModalVisible: visible
+        });
+    }
+
+    handleDeleteTaskClick(data){
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureDeleteSelectedTask,
+            onOk:()=>{
+                const {solveTasks} = this.state;
+                let newList = [];
+                if(solveTasks && solveTasks.length){
+                    newList = [].concat(solveTasks);
+                    solveTasks.forEach((item,index) => {
+                        if(data.id == item.id){
+                            newList.splice(index,1);
+                        }
+                    });
+                }
+                this.setState({
+                    taskId: null,
+                    solveTasks: newList
+                });
+            },
+            onCancel() {},
+        });
+    }
+
+    handleEditTaskClick(data){
+        this.setState({
+            taskId: data.key,
+            taskModalVisible: true
+        });
+    }
+
+    handleAddTaskClick(){
+        this.setState({
+            taskId: null,
+            taskModalVisible: true
+        });
+    }
+
+    handleShowOrHideTaskFormModal(visible){
+        this.setState({
+            taskModalVisible: visible
+        });
+    }
+
+    handleTaskMesSetChange(data){
+        const {solveTasks} = this.state;
+        let newList = [];
+        if(solveTasks && solveTasks.length){
+            newList = [].concat(solveTasks);
+            if(solveTasks.isExistObj('id',data.id)){
+                solveTasks.forEach((item,index) => {
+                    if(data.id == item.id){
+                        newList[index] = data;
+                    }
+                });
+            }else{
+                newList.push(data);
+            }
+        }else{
+            newList.push(data);
+        }
+        this.setState({
+            solveTasks: newList
+        });
+    }
+
+    handleSelectVerifyPersonIdChange(e){
+        this.setState({
+            verifyPersonId: e.target.value
+        });
+    }
+
+    handleCompleteStatusChange(checked,data){
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureChangeCurrentTaskStatus,
+            onOk:()=>{
+                const {solveTasks} = this.state;
+                if(solveTasks && solveTasks.length){
+                    const newList = [].concat(solveTasks);
+                    solveTasks.forEach((item,index) => {
+                        if(item.id == data.id){
+                            newList[index].state = checked;
+                        }
+                    });
+                    this.setState({
+                        solveTasks: newList
+                    });
+                }
+            },
+            onCancel() {},
+        });
+    }
+
+    handleSubmitSolveIssueFormData(){
+        const {formData,onChange} = this.props;
+        const {verifyPersonId,solveTasks,analyzeRejectReason} = this.state;
+        let newData = {verifyPersonId,solveTasks,analyzeRejectReason};
+        if(formData){
+            newData = Object.assign({},formData,newData);
+        }
+        if(onChange){
+            onChange(newData);
+        }
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: SolveIssueBox,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: []
+});

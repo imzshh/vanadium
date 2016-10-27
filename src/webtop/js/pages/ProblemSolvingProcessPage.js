@@ -1,0 +1,47 @@
+/**
+ * Created by benyue.liu on 2016/10/19.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
+import {Button,message} from 'antd';
+
+import IssueSolveNav from '../components/IssueSolveNav';
+
+class ProblemSolvingProcessPage extends Component {
+
+    render(){
+        const {lang,params,routes} = this.props;
+        let current = '';
+        if(routes && routes[2]){
+            current = routes[2].path;
+        }
+        return (
+            <div className="v-summary-charts-page">
+                <IssueSolveNav context={this.context} current={current} params={params}/>
+                <div className="v-ps-process-page">
+                    {this.props.children}
+                </div>
+            </div>
+        )
+    }
+
+    componentDidMount(){
+
+    }
+}
+
+ProblemSolvingProcessPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
+export default reduxUtility.connectComponent({
+    component: ProblemSolvingProcessPage,
+    stateProps: [
+        'lang',
+        'models',
+        'groups'
+    ],
+    actionProps: [
+    ]
+});

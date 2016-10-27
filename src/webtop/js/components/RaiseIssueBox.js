@@ -1,0 +1,411 @@
+/**
+ * Created by benyue.liu on 2016/10/19.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
+import {Card,Tree,Modal,Steps,Menu,Input,Button,Form,Select,Table,Icon,message} from 'antd';
+const Step = Steps.Step;
+const FormItem = Form.Item;
+const Option = Select.Option;
+const confirm = Modal.confirm;
+
+import IssueDescriptionBox from './IssueDescriptionBox';
+import SelectPartsTableModal from '../components/SelectPartsTableModal';
+import SelectPointsForm from '../components/SelectPointsForm';
+
+class PoseProblemBox extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            shopIds: [],
+            parts: [],
+            issueType: [],
+            dimensions: [],
+            issueDescription: {},
+            analyzePersonId: undefined,
+            selectPartModalVisible: false,
+            selectDimensionModalVisible: false,
+            partId: '',
+        };
+    }
+
+    render(){
+        const {lang,style,formData} = this.props;
+        const {parts,shopIds,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible,issueDescription} = this.state;
+        const shopList = this.getShopsOrPartsList('shop');
+        const partList = this.getShopsOrPartsList('part');
+        const loopSelect = data => {
+            if(!data){
+                return null;
+            }
+            data.map((item) => {
+                return <Option key={item.id}>{item.name}</Option>;
+            });
+        };
+        const formItemLayout = {
+            labelCol: { span: 2 },
+            wrapperCol: { span: 21,offset: 1}
+        };
+        const spanStyle = {
+            color: '#2db7f5',
+            cursor: 'pointer'
+        };
+        const dimensionColumns = [{
+            title: lang.monitoring,
+            dataIndex: 'name',
+            width: '90%'
+        },{
+            render: (item,data,index) => <span style={spanStyle} onClick={this.handleDeleteDimensionClick.bind(this,data)}>{lang.delete}</span>
+        }];
+        const partColumns = [{
+            title: lang.part,
+            dataIndex: 'name',
+            width: '90%'
+        },{
+            render: (item,data,index) => <span style={spanStyle} onClick={this.handleDeletePartClick.bind(this,data)}>{lang.delete}</span>
+        }];
+        const partDataSource = [];
+        let partIds = [];
+        if(partList){
+            partList.forEach(part => {
+                if(parts && parts.length){
+                    partIds = [];
+                    parts.forEach(item => {
+                        partIds.push(item.id);
+                        if(item.id == part.id){
+                            partDataSource.push(part);
+                        }
+                    });
+                }
+            });
+        }
+        let dimensionDataSource = [];
+        if(dimensions){
+            dimensionDataSource = dimensions;
+        }
+        const tableStyle = {
+            maxHeight: '200px'
+        };
+        return (
+            <div style={style}>
+                <Form form={this.props.form} horizontal>
+                    <FormItem {...formItemLayout} label={lang.shop}>
+                        <Select multiple placeholder={lang.pleaseSelectShop} value={shopIds} onChange={this.handleSelectShopsChange.bind(this)}>
+                            {loopSelect(shopList)}
+                        </Select>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.part}>
+                        {
+                            parts && parts.length ?
+                                <div className="v-problem-process-dimensions-table">
+                                    <Table columns={partColumns} dataSource={partDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"
+                                            bodyStyle={tableStyle} onRowClick={this.handleSelectPartsTableRow.bind(this)} rowClassName={this.settingRowStyle.bind(this)}/>
+                                </div> : ''
+                        }
+                        <Button onClick={this.handleShowSelectPartsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.part}</Button>
+                        <SelectPartsTableModal data={partList} value={partIds} visible={selectPartModalVisible} onSelect={this.handleSelectPartsChange.bind(this)}
+                                               onShowModal={this.handleCancelSelectPartsModal.bind(this)}/>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.monitoring}>
+                        {
+                            dimensions && dimensions.length ?
+                                <div className="v-problem-process-dimensions-table">
+                                    <Table columns={dimensionColumns} bodyStyle={tableStyle} dataSource={dimensionDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"/>
+                                </div> : ''
+                        }
+                        <SelectPointsForm pointsVisible={selectDimensionModalVisible} lang={lang} value={dimensions} onShowModal={this.handleCancelSelectDimensionsModal.bind(this)}
+                                          partId={partId} onSelect={this.handleSelectDimensionsChange.bind(this)}/>
+                        <Button onClick={this.handleShowSelectDimensionsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.monitoring}</Button>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.type}>
+                        <Select placeholder={lang.pleaseSelectType} value={issueType} onChange={this.handleSelectIssueTypeChange.bind(this)}>
+                            {loopSelect(shopList)}
+                        </Select>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.issueDescription} style={{lineHeight: 0}}>
+                        <IssueDescriptionBox data={issueDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.analyzePerson}>
+                        <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
+                            {loopSelect(shopList)}
+                        </Select>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={<div></div>}>
+                        <Button onClick={this.handleSubmitRaiseIssueFormData.bind(this)}>{lang.submit}</Button>
+                    </FormItem>
+                </Form>
+            </div>
+        )
+    }
+
+    componentWillMount(){
+        this.initPageSettingState(this.props);
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.formData != this.props.formData){
+            this.initPageSettingState(nextProps);
+        }
+    }
+
+    initPageSettingState(nowProps){
+        const {formData} = nowProps;
+        if(formData){
+            const parts = this.getPartByPartId(formData.parts);
+            this.setState({
+                shopIds: formData.shopIds || [],
+                parts: formData.parts || [],
+                dimensions: parts.dimensions,
+                issueDescription: formData.issueDescription || {},
+                partId: parts.modelId,
+            });
+        }
+    }
+
+    handleSetIssueDescriptionChange(description){
+        this.setState({
+            issueDescription: description
+        });
+    }
+
+    settingRowStyle(value){
+        const {partId} = this.state;
+        let className = '';
+        if(partId == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
+    }
+
+
+    handleDeletePartClick(data){
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureDeleteSelectedPart,
+            onOk:()=>{
+                const {parts} = this.state;
+                if(parts && parts.length){
+                    let newList = [].concat(parts);
+                    if(parts.length){
+                        parts.forEach((part,index) => {
+                            if(data.key == part.id){
+                                newList.splice(index,1);
+                            }
+                        });
+                    }
+                    this.setState({
+                        parts: newList
+                    });
+                }
+            },
+            onCancel() {},
+        });
+    }
+
+    handleDeleteDimensionClick(data){
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureDeleteSelectedDimension,
+            onOk:()=>{
+                const {partId,dimensions,parts} = this.state;
+                if(partId && dimensions){
+                    let newList = [].concat(dimensions);
+                    if(dimensions.length){
+                        dimensions.forEach((dimension,index) => {
+                            if(data.key == dimension.id){
+                                newList.splice(index,1);
+                            }
+                        });
+                    }
+                    let newParts = [];
+                    if(parts && parts.length){
+                        newParts = [].concat(parts);
+                        newParts.forEach(part => {
+                            if(part.id == partId){
+                                part.dimensions = newList;
+                            }
+                        });
+                    }
+                    this.setState({
+                        dimensions: newList,
+                        parts: newParts
+                    });
+                }
+            },
+            onCancel() {},
+        });
+    }
+
+    getPartByPartId(parts,partId){
+        let dimensions = [],modelId = partId;
+        if(parts && parts.length){
+            if(partId){
+                parts.forEach(part => {
+                    if(part.id == partId){
+                        dimensions = part.dimensions;
+                    }
+                });
+            }else{
+                modelId = parts[0].id;
+                dimensions = parts[0].dimensions;
+            }
+        }
+        return {dimensions,modelId};
+    }
+
+    handleSelectAnalyzePersonIdChange(selectedKeys){
+        this.setState({
+            analyzePersonId: selectedKeys
+        });
+    }
+
+    handleSelectPartsTableRow(row){
+        const {parts} = this.state;
+        const part = this.getPartByPartId(parts,row.key);
+        this.setState({
+            partId: row.key,
+            dimensions: part.dimensions
+        });
+    }
+
+    handleSelectIssueTypeChange(selectedKeys){
+        this.setState({
+            issueType: selectedKeys
+        });
+    }
+
+    handleShowSelectDimensionsModal(){
+        this.setState({
+            selectDimensionModalVisible: true
+        });
+    }
+
+    handleCancelSelectDimensionsModal(visible){
+        this.setState({
+            selectDimensionModalVisible: visible
+        });
+    }
+
+    handleSelectDimensionsChange(selectedRows){
+        const {parts,partId} = this.state;
+        let newParts = [];
+        if(parts && parts.length){
+            newParts = [].concat(parts);
+            newParts.forEach(part => {
+                if(part.id == partId){
+                    part.dimensions = selectedRows;
+                }
+            });
+        }
+        this.setState({
+            parts: newParts,
+            dimensions: selectedRows
+        });
+    }
+
+    handleSelectPartsChange(values){
+        const {parts} = this.state;
+        let newList = [];
+        if(values && values.length){
+            values.forEach(value => {
+                if(parts && parts.length){
+                    newList = [].concat(parts);
+                    const isExist = parts.isExistObj('id',value);
+                    if(!isExist){
+                        newList.push({id: value});
+                    }
+                }else{
+                    newList.push({id: value});
+                }
+            });
+        }
+        this.setState({
+            parts: newList
+        });
+    }
+
+    handleShowSelectPartsModal(){
+        this.setState({
+            selectPartModalVisible: true
+        });
+    }
+
+    handleCancelSelectPartsModal(visible){
+        this.setState({
+            selectPartModalVisible: visible
+        });
+    }
+
+    handleSelectShopsChange(values){
+        this.setState({
+            shopIds: values
+        });
+    }
+
+    getShopsOrPartsList(groupType){
+        const {groups} = this.props;
+        if(!groups || !groups.count()){
+            return [];
+        }
+        const partsList = [],shopsList = [];
+        function trimParts(groups,groupType) {
+            groups.forEach(group => {
+                const type = group.get('type'),
+                    id = group.get('id'),
+                    code = group.get('code'),
+                    subGroups = group.get('subGroups');
+                if(type == 'shop' && groupType == 'shop'){
+                    shopsList.push({
+                        key: id,
+                        id: id,
+                        name: code
+                    });
+                }else if(type == 'part' && groupType == 'part'){
+                    partsList.push({
+                        key: id,
+                        id: id,
+                        name: code
+                    });
+                    return;
+                }
+                if(subGroups){
+                    trimParts(subGroups,groupType);
+                }
+            });
+        }
+        trimParts(groups,groupType);
+        if(groupType == 'part'){
+            return partsList;
+        }else if(groupType == 'shop'){
+            return shopsList;
+        }else{
+            return [];
+        }
+    }
+
+    handleSubmitRaiseIssueFormData(){
+        const {formData,onChange} = this.props;
+        const {shopIds,parts,issueType,analyzePersonId,issueDescription} = this.state;
+        let newData = {shopIds,parts,issueType,analyzePersonId,issueDescription};
+        if(formData){
+            newData = Object.assign({},formData,newData);
+        }
+        if(onChange){
+            onChange(newData);
+        }
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: PoseProblemBox,
+    stateProps: [
+        'lang',
+        'models',
+        'groups'
+    ],
+    actionProps: [
+        'getModelDetailRequest'
+    ]
+});

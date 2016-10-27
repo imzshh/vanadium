@@ -133,6 +133,7 @@ class CpPpReportChart extends Component {
             legend: {
                 data: [barName + '<1', '1≤' + barName + '<1.33', barName + '≥1.33'],
                 orient: 'horizontal',
+                selectedMode: false,
                 left: 'center'
             },
             grid: {

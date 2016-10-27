@@ -90,6 +90,7 @@ class CorrelationTrendChart extends Component {
             legend: {
                 data: legendData,
                 orient: 'horizontal',
+                selectedMode: false,
                 left: 'center'
             },
             grid: {

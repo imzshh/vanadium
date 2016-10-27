@@ -22,6 +22,7 @@ import AlarmEventsPage from './pages/AlarmEventsPage';
 import AlarmSettingPage from './pages/AlarmSettingPage';
 import BatchPartPermissionsPage from './pages/BatchPartPermissionsPage';
 import CalibrationPage from './pages/CalibrationPage';
+import CaseLibraryPage from './pages/CaseLibraryPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
 import ControlChartPage from './pages/ControlChartPage';
@@ -44,6 +45,7 @@ import EditStationChartPage from './pages/EditStationChartPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
 import FixturesIndexPage from './pages/FixturesIndexPage';
 import FixturesPage from './pages/FixturesPage';
+import InitiatingProcessPage from './pages/InitiatingProcessPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import IssueTypeManagementPage from './pages/IssueTypeManagementPage';
@@ -52,18 +54,21 @@ import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import LaunchpadPage from './pages/LaunchpadPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
+import MyProcessPage from './pages/MyProcessPage';
 import OnlineUsersPage from './pages/OnlineUsersPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
 import PartIndexPage from './pages/PartIndexPage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
+import PendingProcessPage from './pages/PendingProcessPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PointChartReportPage from './pages/PointChartReportPage';
 import PointChartPage from './pages/PointChartPage';
 import PointsDetailsPage from './pages/PointsDetailsPage';
 import PointsIndexPage from './pages/PointsIndexPage';
+import ProblemSolvingProcessPage from './pages/ProblemSolvingProcessPage';
 import ProductQualityPage from './pages/ProductQualityPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
@@ -103,6 +108,12 @@ class Root extends Component {
                 <Router ref="router" history={hashHistory}>
                     <Route path="/" component={LaunchpadPage}/>
                     <Route path="/shops/:shopId" component={WebtopApp}>
+                        <Route path="PSProcess" component={ProblemSolvingProcessPage}>
+                            <Route path="caseLibrary" component={CaseLibraryPage}/>
+                            <Route path="initiatingProcess" component={InitiatingProcessPage}/>
+                            <Route path="myProcess" component={MyProcessPage}/>
+                            <Route path="pendingProcess" component={PendingProcessPage}/>
+                        </Route>
                         <Route path="summary" component={SummaryChartsPage}>
                             <Route path="new" component={EditSummaryChartPage}/>
                             <Route path=":reportId" component={ViewSummaryChartPage}/>
