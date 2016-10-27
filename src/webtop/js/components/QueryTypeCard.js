@@ -12,9 +12,9 @@ class QueryTypeCard extends Component {
 
     render(){
         const {lang,data} = this.props;
-        let value = 'sample';
-        if(data && data.queryType){
-            value = data.queryType;
+        let value = 'cycle';
+        if(data && data.reportGroupType){
+            value = data.reportGroupType;
         }
         let disabled = false;
         if(data && data.regionDisabled){
@@ -24,7 +24,7 @@ class QueryTypeCard extends Component {
             <Card title={lang.selectQueryType}>
                 <div className="v-form-center">
                     <RadioGroup onChange={this.handleQueryTypeChanged.bind(this)} value={value}>
-                        <RadioButton key="sample" value='sample'>{lang.sample}</RadioButton>
+                        <RadioButton key="cycle" value='cycle'>{lang.sample}</RadioButton>
                         <RadioButton key="region" value='region'>{lang.region}</RadioButton>
                         <RadioButton key="period" value='period'>{lang.time} </RadioButton>
                     </RadioGroup>

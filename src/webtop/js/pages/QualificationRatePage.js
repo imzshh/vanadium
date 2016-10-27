@@ -21,7 +21,7 @@ class QualificationRatePage extends Component {
         super();
         this.state = {
             isLoading : false,
-            queryType: 'sample',
+            reportGroupType: 'cycle',
             data: {
                 isTrendSelected: true,
                 isSpecSelected: true,
@@ -39,15 +39,15 @@ class QualificationRatePage extends Component {
                 codes: '',
                 limit: 50
             },
-            qualificationRate : []
+            qualityStatistics : []
         };
     }
 
     render() {
         const {lang, regionFeatures} = this.props;
-        const {sampleFormData,queryType,data,showType,regionDisabled, qualificationRate} = this.state;
+        const {sampleFormData,reportGroupType,data,showType,regionDisabled, qualityStatistics} = this.state;
         let queryTypeData = {
-            queryType: queryType,
+            reportGroupType: reportGroupType,
             regionDisabled: regionDisabled
         };
         let children = [];
@@ -57,15 +57,15 @@ class QualificationRatePage extends Component {
             });
         }
         let cardHtml = <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>;
-        if(queryType == 'period'){
+        if(reportGroupType == 'period'){
             cardHtml = <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}></DateCondtionSettingCard>;
         }
         const cardSwitchHtml = <ShowFormatterCard data={showType} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         const exportUrl =`/export/QualificationRateExport?ModelId=${partId}&RegionId=${regionId}&TimeFrom=${sampleFormData.timeFrom}
-        &TimeTo=${sampleFormData.tomeTo}&Codes=${sampleFormData.codes}&Limit=${sampleFormData.limit}&PeriodDate=${data.periodDate}
-        &QueryType=${queryType}&Period=${data.period}&IsTrendSelected=${data.isTrendSelected}&IsSpecSelected=${data.isSpecSelected}
+        &TimeTo=${sampleFormData.tomeTo}&Codes=${sampleFormData.codes}&Limit=${sampleFormData.limit}&beginTime=${data.periodDate}
+        &reportGroupType=${reportGroupType}&reportDurationType=${data.period}&IsTrendSelected=${data.isTrendSelected}&IsSpecSelected=${data.isSpecSelected}
         &IsRejectSelected=${data.isRejectSelected}&IsOutofRejectSelected=${data.isOutofRejectSelected}&IsUndeterminedSelected=${data.isUndeterminedSelected}`;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
@@ -82,7 +82,7 @@ class QualificationRatePage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card title={cardSwitchHtml} extra={cardButtonHtml}>
-                        <QualificationRateReportChart lang={lang} animation={false} qualificationRate={qualificationRate} data={data} showType={showType} queryType={queryType}></QualificationRateReportChart>
+                        <QualificationRateReportChart lang={lang} animation={false} reportGroupType={reportGroupType} qualityStatistics={qualityStatistics} data={data} showType={showType} reportGroupType={reportGroupType}></QualificationRateReportChart>
                     </Card>
                 </div>
             </div>
@@ -102,7 +102,7 @@ class QualificationRatePage extends Component {
             }
             if(data){
                 this.setState({
-                    queryType: data.queryType,
+                    reportGroupType: data.reportGroupType,
                     data: data.data,
                     regionDisabled: data.regionDisabled,
                     showType:data.showType
@@ -149,13 +149,13 @@ class QualificationRatePage extends Component {
 
     getShowFormatterValue(e){
         let value = e.target.value;
-        let {data,regionDisabled,queryType} = this.state;
+        let {data,regionDisabled,reportGroupType} = this.state;
         this.setState({
             showType: value
         });
         let options = {
             data: data,
-            queryType: queryType,
+            reportGroupType: reportGroupType,
             regionDisabled: regionDisabled,
             showType: value
         };
@@ -166,11 +166,11 @@ class QualificationRatePage extends Component {
         let value = e.target.value;
         let {data,regionDisabled,showType} = this.state;
         this.setState({
-            queryType: value
+            reportGroupType: value
         });
         let options = {
             data: data,
-            queryType: value,
+            reportGroupType: value,
             regionDisabled: regionDisabled,
             showType: showType
         };
@@ -187,10 +187,10 @@ class QualificationRatePage extends Component {
         this.setState({
             data: data
         });
-        let {queryType,regionDisabled,showType} = this.state;
+        let {reportGroupType,regionDisabled,showType} = this.state;
         let options = {
             data: data,
-            queryType: queryType,
+            reportGroupType: reportGroupType,
             regionDisabled: regionDisabled,
             showType: showType
         };
@@ -211,7 +211,7 @@ class QualificationRatePage extends Component {
     _handleQuery(nowProps,nowState) {
         const {partId,regionId} = nowProps.params;
         const {sampleFormData,data} = this.state;
-        const {queryType} = nowState;
+        const {reportGroupType} = nowState;
         if(!partId){
             message.error(nowProps.lang.pleaseSelectRelevantDevice);
             return;
@@ -221,11 +221,11 @@ class QualificationRatePage extends Component {
             periodDate = new Date(periodDate)
         }
         var options = {
-            queryType: queryType,
+            reportGroupType: reportGroupType,
             limit: sampleFormData.limit,
             codes: sampleFormData.codes,
-            periodDate: periodDate,
-            period: data.period,
+            beginTime: periodDate,
+            reportDurationType: data.period,
             modelId: partId,
             regionId: regionId,
             isTrendSelected: data.isTrendSelected,
@@ -252,6 +252,7 @@ class QualificationRatePage extends Component {
         qualificationApi.getQualificationRate(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
+                    qualityStatistics: body.qualityStatistics,
                     qualificationRate: [body.qualificationRateReportBySample, body.qualificationRateReportByRegion, body.qualificationRateReportByPeriod, body.attachedStatisticsReport, body.errorMessage],
                     isLoading : false
                 });
