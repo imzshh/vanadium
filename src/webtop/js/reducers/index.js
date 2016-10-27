@@ -30,6 +30,9 @@ export const groups = reducerUtility.createDataTableReducer(groupHandlers);
 import importingFeedsHandlers from './importingFeedsHandlers';
 export const importFeedList = reducerUtility.createReducer(null, importingFeedsHandlers);
 
+import listHandlers from './listHandlers';
+export const issueTypesOrReasons = reducerUtility.createReducer([], listHandlers);
+
 import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
 

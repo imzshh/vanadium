@@ -106,6 +106,13 @@ export function getFirstNav(data){
             name: lang.fixture
         });
     }
+    if(isAdmin || sysPermission['IssueFeedback']){
+        firstNav.push({
+            id: 'PSProcess',
+            url: `/shops/${shopId}/PSProcess`,
+            name: lang.psProcess
+        });
+    }
     return firstNav;
 }
 

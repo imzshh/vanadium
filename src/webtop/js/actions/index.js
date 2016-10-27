@@ -18,6 +18,7 @@ exportModule(require('./featuresActions'));
 exportModule(require('./fixtureActions'));
 exportModule(require('./groupActions'));
 exportModule(require('./importingFeedsActions'));
+exportModule(require('./listActions'));
 exportModule(require('./modelActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./reportActions'));

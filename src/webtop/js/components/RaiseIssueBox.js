@@ -13,6 +13,7 @@ const confirm = Modal.confirm;
 import IssueDescriptionBox from './IssueDescriptionBox';
 import SelectPartsTableModal from '../components/SelectPartsTableModal';
 import SelectPointsForm from '../components/SelectPointsForm';
+import listApi from '../apis/listApi';
 
 class PoseProblemBox extends Component {
 
@@ -32,17 +33,27 @@ class PoseProblemBox extends Component {
     }
 
     render(){
-        const {lang,style,formData} = this.props;
+        const {lang,style,formData,issueTypesOrReasons} = this.props;
         const {parts,shopIds,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible,issueDescription} = this.state;
         const shopList = this.getShopsOrPartsList('shop');
         const partList = this.getShopsOrPartsList('part');
-        const loopSelect = data => {
-            if(!data){
-                return null;
-            }
-            data.map((item) => {
-                return <Option key={item.id}>{item.name}</Option>;
+        let issueTypes = [];
+        if(issueTypesOrReasons && issueTypesOrReasons.length){
+            issueTypesOrReasons.forEach(item => {
+                if(item.code == 'issueTypes'){
+                    issueTypes = item.items;
+                }
             });
+        }
+        const loopSelect = data => {
+            const optionHtml = [];
+            if(!data){
+                return optionHtml;
+            }
+            data.forEach(item => {
+                optionHtml.push(<Option key={item.id} value={item.name}>{item.name}</Option>);
+            });
+            return optionHtml;
         };
         const formItemLayout = {
             labelCol: { span: 2 },
@@ -121,7 +132,7 @@ class PoseProblemBox extends Component {
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.type}>
                         <Select placeholder={lang.pleaseSelectType} value={issueType} onChange={this.handleSelectIssueTypeChange.bind(this)}>
-                            {loopSelect(shopList)}
+                            {loopSelect(issueTypes)}
                         </Select>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.issueDescription} style={{lineHeight: 0}}>
@@ -129,7 +140,7 @@ class PoseProblemBox extends Component {
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzePerson}>
                         <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
-                            {loopSelect(shopList)}
+                            {loopSelect([])}
                         </Select>
                     </FormItem>
                     <FormItem {...formItemLayout} label={<div></div>}>
@@ -142,6 +153,14 @@ class PoseProblemBox extends Component {
 
     componentWillMount(){
         this.initPageSettingState(this.props);
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     componentWillReceiveProps(nextProps){
@@ -403,9 +422,12 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'models',
-        'groups'
+        'groups',
+        'issueTypesOrReasons'
     ],
     actionProps: [
-        'getModelDetailRequest'
+        'setError',
+        'getModelDetailRequest',
+        'listIssueTypesOrReasonsRequest'
     ]
 });

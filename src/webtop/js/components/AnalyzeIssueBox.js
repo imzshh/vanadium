@@ -16,7 +16,6 @@ class AnalyzeIssueBox extends Component {
     constructor(props){
         super(props);
         this.state = {
-            issueReasons: [],
             selectedReasons: [],
             solvePersons: [],
             analyzeDescription: {},
@@ -28,14 +27,23 @@ class AnalyzeIssueBox extends Component {
 
     render(){
         const {lang,style,formData} = this.props;
-        const {issueReasons,selectedReasons,solvePersonId,solvePersons,analyzeDescription,reasonSetModalVisible} = this.state;
-        const loopSelect = data => data.map((item) => {
-            return <Option key={item.id}>{item.name}</Option>;
-        });
+        const {selectedReasons,solvePersonId,solvePersons,analyzeDescription,reasonSetModalVisible} = this.state;
+        const loopSelect = data => {
+            const optionHtml = [];
+            if(!data){
+                return optionHtml;
+            }
+            data.map((item) => {
+                optionHtml.push(<Option key={item.id} value={item.name}>{item.name}</Option>);
+            });
+            return optionHtml;
+
+        };
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
         };
+        const {issueReasons} = this.getIssueReasons();
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
@@ -133,12 +141,27 @@ class AnalyzeIssueBox extends Component {
             onChange(newData);
         }
     }
+
+    getIssueReasons(){
+        const {issueTypesOrReasons} = this.props;
+        let issueReasons = [],listId = null;
+        if(issueTypesOrReasons && issueTypesOrReasons.length){
+            issueTypesOrReasons.forEach(item => {
+                if(item.code == 'issueReasons'){
+                    issueReasons = item.items;
+                    listId = item.id;
+                }
+            });
+        }
+        return {issueReasons,listId};
+    }
 }
 
 export default reduxUtility.connectComponent({
     component: AnalyzeIssueBox,
     stateProps: [
-        'lang'
+        'lang',
+        'issueTypesOrReasons'
     ],
     actionProps: []
 });

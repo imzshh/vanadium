@@ -52,7 +52,14 @@ class InitiatingProcessPage extends Component {
     }
 
     componentDidMount(){
+        this.getIssueTypesOrReasonsRequest();
+    }
 
+    getIssueTypesOrReasonsRequest(){
+        const {issueTypesOrReasons} = this.props;
+        if(!issueTypesOrReasons || !issueTypesOrReasons.length){
+            this.props.listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
+        }
     }
 }
 
@@ -61,8 +68,10 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'models',
-        'groups'
+        'groups',
+        'issueTypesOrReasons'
     ],
     actionProps: [
+        'listIssueTypesOrReasonsRequest'
     ]
 });

@@ -44,12 +44,14 @@ class SolveIssueBox extends Component {
             cursor: 'pointer'
         };
         const loopSelect = data => {
+            const optionHtml = [];
             if(!data){
-                return null;
+                return optionHtml;
             }
             data.map((item) => {
-                return <Option key={item.id}>{item.name}</Option>;
-            })
+                optionHtml.push(<Option key={item.id} value={item.name}>{item.name}</Option>);
+            });
+            return optionHtml;
         };
         const taskColumns = [{
             title: lang.task,
