@@ -18,7 +18,7 @@ export function listRegions(partId) {
         });
     }
     var requestOptions = {
-        endPoint: `/regions`,
+        endPoint: `/dcas/regions`,
         body:partId
     };
     return apiUtility.get(requestOptions);
@@ -35,7 +35,7 @@ export function editRegion(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/regions/${options.regionId}`,
+        endPoint: `/dcas/regions/${options.regionId}`,
         body:options
     };
     return apiUtility.post(requestOptions);
@@ -52,7 +52,7 @@ export function addRegion(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/regions`,
+        endPoint: `/dcas/regions`,
         body:options
     };
     return apiUtility.post(requestOptions);
@@ -67,7 +67,7 @@ export function deleteRegion(regionId) {
         });
     }
     var requestOptions = {
-        endPoint: `/regions/${regionId}`
+        endPoint: `/dcas/regions/${regionId}`
     };
     return apiUtility.del(requestOptions);
 }
