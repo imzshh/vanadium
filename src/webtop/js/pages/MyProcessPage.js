@@ -54,21 +54,17 @@ class MyProcessPage extends Component {
     }
 
     getMyIssueList() {
-        const {appState} = this.props;
-        if(appState && appState.appLoaded && appState.currentUser){
-            const userId = appState.currentUser.id;
-            issueApi.listMyIssue(userId).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        issues: body.issues
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                }
-            });
-        }
+        issueApi.listMyIssue().then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    issues: body.issues
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
     }
 }
 

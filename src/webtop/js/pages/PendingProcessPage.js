@@ -53,21 +53,17 @@ class PendingProcessPage extends Component {
     }
 
     getPendingIssueList() {
-        const {appState} = this.props;
-        if(appState && appState.appLoaded && appState.currentUser){
-            const userId = appState.currentUser.id;
-            issueApi.listPendingIssue(userId).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        issues: body.issues
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    this.props.setError(err);
-                }
-            });
-        }
+        issueApi.listPendingIssue().then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    issues: body.issues
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
     }
 }
 
