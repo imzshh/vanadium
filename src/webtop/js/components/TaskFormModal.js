@@ -15,14 +15,13 @@ class TaskFormModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            task: {},
-            implementers: []
+            task: {}
         };
     }
 
     render(){
-        const {lang,visible} = this.props;
-        const {task,implementers} = this.state;
+        const {lang,visible,users} = this.props;
+        const {task} = this.state;
         const taskPlaceHolder = lang.method + '/'+ lang.step + '/'+ lang.impactOnProduction;
         const formItemLayout = {
             labelCol: { span: 4},
@@ -36,6 +35,16 @@ class TaskFormModal extends Component {
                 return <Option key={item.id}>{item.name}</Option>;
             })
         };
+        const implementers = [];
+        if(users && users.count()){
+            users.map(user => {
+                const item = {
+                    id: user.get('id'),
+                    name: user.get('login')
+                };
+                implementers.push(item);
+            });
+        }
         return (
             <Modal title={lang.task} visible={visible} onOk={this.handleSureTaskFormSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
@@ -134,7 +143,8 @@ class TaskFormModal extends Component {
 export default reduxUtility.connectComponent({
     component: TaskFormModal,
     stateProps: [
-        'lang'
+        'lang',
+        'users'
     ],
     actionProps: []
 });

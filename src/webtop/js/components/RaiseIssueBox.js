@@ -33,7 +33,7 @@ class PoseProblemBox extends Component {
     }
 
     render(){
-        const {lang,style,formData,issueTypesOrReasons,disable} = this.props;
+        const {lang,style,issueTypesOrReasons,isEdit,users} = this.props;
         const {parts,shopIds,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible,issueDescription} = this.state;
         const shopList = this.getShopsOrPartsList('shop');
         const partList = this.getShopsOrPartsList('part');
@@ -45,19 +45,28 @@ class PoseProblemBox extends Component {
                 }
             });
         }
-        const loopSelect = data => {
+        const loopSelect = (data,getType) => {
             const optionHtml = [];
             if(!data){
                 return optionHtml;
             }
             data.forEach(item => {
-                optionHtml.push(<Option key={item.id} value={item.name}>{item.name}</Option>);
+                let value = item.id;
+                if(getType == 'id'){
+                    value = item.id;
+                }else if(getType == 'name'){
+                    value = item.name;
+                }
+                optionHtml.push(<Option key={item.id} value={value}>{item.name}</Option>);
             });
             return optionHtml;
         };
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
+        };
+        const tableStyle = {
+            maxHeight: '200px'
         };
         const spanStyle = {
             color: '#2db7f5',
@@ -67,16 +76,20 @@ class PoseProblemBox extends Component {
             title: lang.monitoring,
             dataIndex: 'name',
             width: '90%'
-        },{
-            render: (item,data,index) => <span style={spanStyle} onClick={this.handleDeleteDimensionClick.bind(this,data)}>{lang.delete}</span>
         }];
         const partColumns = [{
             title: lang.part,
             dataIndex: 'name',
             width: '90%'
-        },{
-            render: (item,data,index) => <span style={spanStyle} onClick={this.handleDeletePartClick.bind(this,data)}>{lang.delete}</span>
         }];
+        if(isEdit){
+            dimensionColumns.push({
+                render: (item,data,index) => <span style={spanStyle} onClick={this.handleDeleteDimensionClick.bind(this,data)}>{lang.delete}</span>
+            });
+            partColumns.push({
+                render: (item,data,index) => <span style={spanStyle} onClick={this.handleDeletePartClick.bind(this,data)}>{lang.delete}</span>
+            });
+        }
         const partDataSource = [];
         let partIds = [];
         if(partList){
@@ -92,22 +105,42 @@ class PoseProblemBox extends Component {
                 }
             });
         }
-        let dimensionDataSource = [];
+        const analyzePersons = [];
+        let dimensionDataSource = [],analyzePersonName = '',shopNames = [];
         if(dimensions && dimensions.length){
             dimensions.forEach(item => {
                 dimensionDataSource.push({key:item.id,name:item.name});
             });
         }
-        const tableStyle = {
-            maxHeight: '200px'
-        };
+        if(users && users.count()){
+            users.map(user => {
+                if(!isEdit && analyzePersonId == user.get('id')){
+                    analyzePersonName =  user.get('login');
+                }
+                const item = {
+                    id: user.get('id'),
+                    name: user.get('login')
+                };
+                analyzePersons.push(item);
+            });
+        }
+        if(!isEdit && shopList && shopList.length){
+            shopList.forEach(shopItem => {
+                if(shopIds && shopIds.indexOf(shopItem.id) != -1){
+                    shopNames.push(shopItem.name);
+                }
+            });
+        }
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
                     <FormItem {...formItemLayout} label={lang.shop}>
-                        <Select multiple placeholder={lang.pleaseSelectShop} value={shopIds} onChange={this.handleSelectShopsChange.bind(this)}>
-                            {loopSelect(shopList)}
-                        </Select>
+                        {
+                            isEdit ?
+                                <Select multiple placeholder={lang.pleaseSelectShop} value={shopIds} onChange={this.handleSelectShopsChange.bind(this)}>
+                                    {loopSelect(shopList,'id')}
+                                </Select> : <div>{shopNames.join(',')}</div>
+                        }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.part}>
                         {
@@ -117,9 +150,15 @@ class PoseProblemBox extends Component {
                                             bodyStyle={tableStyle} onRowClick={this.handleSelectPartsTableRow.bind(this)} rowClassName={this.settingRowStyle.bind(this)}/>
                                 </div> : ''
                         }
-                        <Button onClick={this.handleShowSelectPartsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.part}</Button>
-                        <SelectPartsTableModal data={partList} value={partIds} visible={selectPartModalVisible} onSelect={this.handleSelectPartsChange.bind(this)}
-                                               onShowModal={this.handleCancelSelectPartsModal.bind(this)}/>
+                        {
+                            isEdit ?
+                                <div>
+                                    <Button onClick={this.handleShowSelectPartsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.part}</Button>
+                                    <SelectPartsTableModal data={partList} value={partIds} visible={selectPartModalVisible} onSelect={this.handleSelectPartsChange.bind(this)}
+                                                           onShowModal={this.handleCancelSelectPartsModal.bind(this)}/>
+                                </div> : ''
+                        }
+
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.monitoring}>
                         {
@@ -128,26 +167,40 @@ class PoseProblemBox extends Component {
                                     <Table columns={dimensionColumns} bodyStyle={tableStyle} dataSource={dimensionDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"/>
                                 </div> : ''
                         }
-                        <SelectPointsForm pointsVisible={selectDimensionModalVisible} lang={lang} value={dimensions} onShowModal={this.handleCancelSelectDimensionsModal.bind(this)}
-                                          partId={partId} onSelect={this.handleSelectDimensionsChange.bind(this)}/>
-                        <Button onClick={this.handleShowSelectDimensionsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.monitoring}</Button>
+                        {
+                            isEdit ?
+                                <div>
+                                    <SelectPointsForm pointsVisible={selectDimensionModalVisible} lang={lang} value={dimensions} onShowModal={this.handleCancelSelectDimensionsModal.bind(this)}
+                                                      partId={partId} onSelect={this.handleSelectDimensionsChange.bind(this)}/>
+                                    <Button onClick={this.handleShowSelectDimensionsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.monitoring}</Button>
+                                </div> : ''
+                        }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.type}>
-                        <Select placeholder={lang.pleaseSelectType} value={issueType} onChange={this.handleSelectIssueTypeChange.bind(this)}>
-                            {loopSelect(issueTypes)}
-                        </Select>
+                        {
+                            isEdit ?
+                                <Select placeholder={lang.pleaseSelectType} value={issueType} onChange={this.handleSelectIssueTypeChange.bind(this)}>
+                                    {loopSelect(issueTypes,'name')}
+                                </Select> : <div>{issueType}</div>
+                        }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.issueDescription} style={{lineHeight: 0}}>
                         <IssueDescriptionBox data={issueDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzePerson}>
-                        <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
-                            {loopSelect([])}
-                        </Select>
+                        {
+                            isEdit ?
+                                <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
+                                    {loopSelect(analyzePersons,'id')}
+                                </Select> : <div>{analyzePersonName}</div>
+                        }
                     </FormItem>
-                    <FormItem {...formItemLayout} label={<div></div>}>
-                        <Button onClick={this.handleSubmitRaiseIssueFormData.bind(this)}>{lang.submit}</Button>
-                    </FormItem>
+                    {
+                        isEdit ?
+                            <FormItem {...formItemLayout} label={<div></div>}>
+                                <Button onClick={this.handleSubmitRaiseIssueFormData.bind(this)}>{lang.submit}</Button>
+                            </FormItem> : ''
+                    }
                 </Form>
             </div>
         )
@@ -433,6 +486,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'models',
         'groups',
+        'users',
         'issueTypesOrReasons'
     ],
     actionProps: [

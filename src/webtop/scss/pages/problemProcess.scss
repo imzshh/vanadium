@@ -50,3 +50,16 @@
     right: 0;
   }
 }
+
+.v-show-array-ul {
+  li {
+    display: inline-block;
+    min-height: 32px;
+    &::after {
+      content: ',';
+    }
+    &:last-child::after {
+      content: '';
+    }
+  }
+}

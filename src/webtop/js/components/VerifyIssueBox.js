@@ -24,7 +24,7 @@ class VerifyIssueBox extends Component {
     }
 
     render(){
-        const {lang,style,formData} = this.props;
+        const {lang,style,isEdit} = this.props;
         const {verifyResult,verifyDescription,reasonSetModalVisible} = this.state;
         const formItemLayout = {
             labelCol: { span: 2 },
@@ -34,7 +34,7 @@ class VerifyIssueBox extends Component {
             <div style={style}>
                 <Form form={this.props.form} horizontal>
                     <FormItem {...formItemLayout} label={lang.verifyResult}>
-                        <RadioGroup onChange={this.handleSelectVerifyResultChange.bind(this)} value={verifyResult}>
+                        <RadioGroup onChange={this.handleSelectVerifyResultChange.bind(this)} disabled={!isEdit} value={verifyResult}>
                             <Radio key="valid" value={lang.valid}>{lang.valid}</Radio>
                             <Radio key="partlyValid" value={lang.partlyValid}>{lang.partlyValid}</Radio>
                             <Radio key="invalid" value={lang.invalid}>{lang.invalid}</Radio>
@@ -43,13 +43,16 @@ class VerifyIssueBox extends Component {
                     <FormItem {...formItemLayout} label={lang.verifyDescription} style={{lineHeight: 0}}>
                         <IssueDescriptionBox data={verifyDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
                     </FormItem>
-                    <FormItem {...formItemLayout} label={<div></div>}>
-                        <div className="v-toolbar">
-                            <Button onClick={this.handleSubmitVerifyIssueFormData.bind(this)}>{lang.submit}</Button>
-                            <Button onClick={this.handleReturnVerifyIssue.bind(this)}>{lang.return}</Button>
-                            <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleSolveRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
-                        </div>
-                    </FormItem>
+                    {
+                        isEdit ?
+                            <FormItem {...formItemLayout} label={<div></div>}>
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleSubmitVerifyIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button onClick={this.handleReturnVerifyIssue.bind(this)}>{lang.return}</Button>
+                                    <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleSolveRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
+                                </div>
+                            </FormItem> : ''
+                    }
                 </Form>
             </div>
         )

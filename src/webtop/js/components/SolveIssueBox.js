@@ -17,7 +17,6 @@ class SolveIssueBox extends Component {
     constructor(props){
         super(props);
         this.state = {
-            verifyPersons: [],
             solveTasks: [],
             verifyPersonId: undefined,
             reasonSetModalVisible: false,
@@ -29,8 +28,8 @@ class SolveIssueBox extends Component {
     }
 
     render(){
-        const {lang,style,formData} = this.props;
-        const {verifyPersonId,verifyPersons,taskId,solveTasks,taskModalVisible,reasonSetModalVisible} = this.state;
+        const {lang,style,users,isEdit} = this.props;
+        const {verifyPersonId,taskId,solveTasks,taskModalVisible,reasonSetModalVisible} = this.state;
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
@@ -64,10 +63,12 @@ class SolveIssueBox extends Component {
             title: lang.implementPerson,
             dataIndex: 'executorId',
             width: '20%'
-        },{
-            width: '20%',
-            render:(item,data,index) => {
-                return <span>
+        }];
+        if(isEdit){
+            taskColumns.push({
+                width: '20%',
+                render:(item,data,index) => {
+                    return <span>
                     <span style={spanStyle} onClick={this.handleDeleteTaskClick.bind(this,data)}>{lang.delete}</span>
                     <span className="ant-divider" />
                     <span style={spanStyle} onClick={this.handleEditTaskClick.bind(this,data)}>{lang.edit}</span>
@@ -76,8 +77,9 @@ class SolveIssueBox extends Component {
                         <Switch checked={data.state || false} onChange={(checked)=> {this.handleCompleteStatusChange(checked,data)}} />
                     </span>
                 </span>;
-            }
-        }];
+                }
+            });
+        }
         let task = {};
         const taskDataSource = [];
         if(solveTasks && solveTasks.length){
@@ -93,7 +95,20 @@ class SolveIssueBox extends Component {
                 taskDataSource.push(Object.assign({},item,taskObj));
             })
         }
-
+        const verifyPersons = [];
+        let verifyPersonName = '';
+        if(users && users.count()){
+            users.map(user => {
+                if(!isEdit && verifyPersonId == user.get('id')){
+                    verifyPersonName = user.get('login');
+                }
+                const item = {
+                    id: user.get('id'),
+                    name: user.get('login')
+                };
+                verifyPersons.push(item);
+            });
+        }
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
@@ -105,21 +120,32 @@ class SolveIssueBox extends Component {
                                            bodyStyle={tableStyle}/>
                                 </div> : ''
                         }
-                        <Button onClick={this.handleAddTaskClick.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.task}</Button>
-                        <TaskFormModal data={task} visible={taskModalVisible} onShowModal={this.handleShowOrHideTaskFormModal.bind(this)} onChange={this.handleTaskMesSetChange.bind(this)}/>
+                        {
+                            isEdit ?
+                                <div>
+                                    <Button onClick={this.handleAddTaskClick.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.task}</Button>
+                                    <TaskFormModal data={task} visible={taskModalVisible} onShowModal={this.handleShowOrHideTaskFormModal.bind(this)} onChange={this.handleTaskMesSetChange.bind(this)}/>
+                                </div> : ''
+                        }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.verifyPerson}>
-                        <Select placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
-                            {loopSelect(verifyPersons)}
-                        </Select>
+                        {
+                            isEdit ?
+                                <Select placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
+                                    {loopSelect(verifyPersons)}
+                                </Select> : <div>{verifyPersonName}</div>
+                        }
                     </FormItem>
-                    <FormItem {...formItemLayout} label={<div></div>}>
-                        <div className="v-toolbar">
-                            <Button onClick={this.handleSubmitSolveIssueFormData.bind(this)}>{lang.submit}</Button>
-                            <Button onClick={this.handleReturnSolveIssue.bind(this)}>{lang.return}</Button>
-                            <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleAnalyzeRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
-                        </div>
-                    </FormItem>
+                    {
+                        isEdit ?
+                            <FormItem {...formItemLayout} label={<div></div>}>
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleSubmitSolveIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button onClick={this.handleReturnSolveIssue.bind(this)}>{lang.return}</Button>
+                                    <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleAnalyzeRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
+                                </div>
+                            </FormItem> : ''
+                    }
                 </Form>
             </div>
         )
@@ -282,7 +308,8 @@ class SolveIssueBox extends Component {
 export default reduxUtility.connectComponent({
     component: SolveIssueBox,
     stateProps: [
-        'lang'
+        'lang',
+        'users'
     ],
     actionProps: []
 });

@@ -78,40 +78,39 @@ class InitiatingProcessPage extends Component {
                 <Steps direction="vertical" current={current}>
                     {
                         current >= 0 ?
-                            <Step title={lang.raiseIssue} description={<RaiseIssueBox formData={issueDetail} onChange={this.handleCreateRaiseIssue.bind(this)}/>}>
+                            <Step title={lang.raiseIssue} description={<RaiseIssueBox formData={issueDetail} isEdit={!(current > 0)} onChange={this.handleCreateRaiseIssue.bind(this)}/>}>
                             </Step> : []
                     }
                     {
                         current >= 1 ?
-                            <Step title={lang.analyzeIssue} description={<AnalyzeIssueBox formData={issueDetail} onChange={this.handleCreateAnalyzeIssue.bind(this)}
+                            <Step title={lang.analyzeIssue} description={<AnalyzeIssueBox formData={issueDetail} isEdit={!(current > 1)} onChange={this.handleCreateAnalyzeIssue.bind(this)}
                                                                                           onReturn={this.handleReturnAnalyzeIssue.bind(this)}/>}>
                             </Step> : []
                     }
                     {
                         current >= 2 ?
-                            <Step title={lang.solveIssue} description={<SolveIssueBox formData={issueDetail} onChange={this.handleCreateSolveIssue.bind(this)}/>}
+                            <Step title={lang.solveIssue} description={<SolveIssueBox formData={issueDetail} isEdit={!(current > 2)} onChange={this.handleCreateSolveIssue.bind(this)}/>}
                                   onReturn={this.handleReturnSolveIssue.bind(this)}>
                             </Step> : []
                     }
                     {
                         current >= 3 ?
-                            <Step title={lang.verifyIssue} description={<VerifyIssueBox formData={issueDetail} onChange={this.handleCreateVerifyIssue.bind(this)}/>}
+                            <Step title={lang.verifyIssue} description={<VerifyIssueBox formData={issueDetail} isEdit={!(current > 3)} onChange={this.handleCreateVerifyIssue.bind(this)}/>}
                                   onReturn={this.handleReturnVerifyIssue.bind(this)}>
                             </Step> : []
                     }
                 </Steps>
-                <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={lang.issueState}>
-                        {issueState}
-                    </FormItem>
-                </Form>
             </div>
         )
     }
 
     componentDidMount(){
+        const {users,userListDataRequest} = this.props;
         this.isMountedFlag = true;
         this.getIssueTypesOrReasonsRequest();
+        if(!users.count()){
+            userListDataRequest();
+        }
     }
 
     componentWillUnmount(){
@@ -155,7 +154,7 @@ class InitiatingProcessPage extends Component {
 
     handleReturnAnalyzeIssue(data){
         const {lang} = this.props;
-        this.handleEditIssue(data,lang.analyzing);
+        this.handleEditIssue(data,lang.raising);
     }
 
     handleCreateSolveIssue(data){
@@ -165,7 +164,7 @@ class InitiatingProcessPage extends Component {
 
     handleReturnSolveIssue(data){
         const {lang} = this.props;
-        this.handleEditIssue(data,lang.solving);
+        this.handleEditIssue(data,lang.analyzing);
     }
 
     handleCreateVerifyIssue(data){
@@ -175,7 +174,7 @@ class InitiatingProcessPage extends Component {
 
     handleReturnVerifyIssue(data){
         const {lang} = this.props;
-        this.handleEditIssue(data,lang.verifying);
+        this.handleEditIssue(data,lang.solving);
     }
 
     handleCreateIssue(detail,state){
@@ -232,7 +231,7 @@ class InitiatingProcessPage extends Component {
         };
         issueApi.editIssue({issue,issueId}).then(({request,body}) => {
             if(this.isMountedFlag){
-                message.success(lang.addSuccessfully);
+                message.success(lang.editSuccessfully);
                 this.setState({
                     issueState: state,
                     issueDetail: detail
@@ -252,10 +251,12 @@ export default reduxUtility.connectComponent({
         'lang',
         'models',
         'groups',
+        'users',
         'issueTypesOrReasons'
     ],
     actionProps: [
         'setError',
-        'listIssueTypesOrReasonsRequest'
+        'listIssueTypesOrReasonsRequest',
+        'userListDataRequest'
     ]
 });

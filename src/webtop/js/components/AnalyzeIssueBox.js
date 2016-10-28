@@ -17,7 +17,6 @@ class AnalyzeIssueBox extends Component {
         super(props);
         this.state = {
             selectedReasons: [],
-            solvePersons: [],
             analyzeDescription: {},
             solvePersonId: undefined,
             reasonSetModalVisible: false
@@ -25,15 +24,21 @@ class AnalyzeIssueBox extends Component {
     }
 
     render(){
-        const {lang,style,formData} = this.props;
-        const {selectedReasons,solvePersonId,solvePersons,analyzeDescription,reasonSetModalVisible} = this.state;
-        const loopSelect = data => {
+        const {lang,style,users,isEdit} = this.props;
+        const {selectedReasons,solvePersonId,analyzeDescription,reasonSetModalVisible} = this.state;
+        const loopSelect = (data,getType) => {
             const optionHtml = [];
             if(!data){
                 return optionHtml;
             }
             data.map((item) => {
-                optionHtml.push(<Option key={item.id} value={item.name}>{item.name}</Option>);
+                let value = item.id;
+                if(getType == 'id'){
+                    value = item.id;
+                }else if(getType == 'name'){
+                    value = item.name;
+                }
+                optionHtml.push(<Option key={item.id} value={value}>{item.name}</Option>);
             });
             return optionHtml;
 
@@ -43,29 +48,52 @@ class AnalyzeIssueBox extends Component {
             wrapperCol: { span: 21,offset: 1}
         };
         const {issueReasons} = this.getIssueReasons();
+        const solvePersons = [];
+        let solvePersonName = '';
+        if(users && users.count()){
+            users.map(user => {
+                if(!isEdit && solvePersonId == user.get('id')){
+                    solvePersonName = user.get('login');
+                }
+                const item = {
+                    id: user.get('id'),
+                    name: user.get('login')
+                };
+                solvePersons.push(item);
+            });
+        }
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
                     <FormItem {...formItemLayout} label={lang.issueReason}>
-                        <Select multiple placeholder={lang.pleaseSelectReasons} value={selectedReasons} onChange={this.handleSelectIssueReasonsChange.bind(this)}>
-                            {loopSelect(issueReasons)}
-                        </Select>
+                        {
+                            isEdit ?
+                                <Select multiple placeholder={lang.pleaseSelectReasons} value={selectedReasons} onChange={this.handleSelectIssueReasonsChange.bind(this)}>
+                                    {loopSelect(issueReasons,'name')}
+                                </Select> : <div>{selectedReasons.join(',')}</div>
+                        }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzeDescription} style={{lineHeight: 0}}>
                         <IssueDescriptionBox data={analyzeDescription} onChange={this.handleSetAnalyzeDescriptionChange.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.solvePerson}>
-                        <Select placeholder={lang.pleaseSelectSolvePerson} value={solvePersonId} onChange={this.handleSelectSolvePersonIdChange.bind(this)}>
-                            {loopSelect(solvePersons)}
-                        </Select>
+                        {
+                            isEdit ?
+                                <Select placeholder={lang.pleaseSelectSolvePerson} value={solvePersonId} onChange={this.handleSelectSolvePersonIdChange.bind(this)}>
+                                    {loopSelect(solvePersons,'id')}
+                                </Select> : <div>{solvePersonName}</div>
+                        }
                     </FormItem>
-                    <FormItem {...formItemLayout} label={<div></div>}>
-                        <div className="v-toolbar">
-                            <Button onClick={this.handleSubmitAnalyzeIssueFormData.bind(this)}>{lang.submit}</Button>
-                            <Button onClick={this.handleReturnAnalyzeIssue.bind(this)}>{lang.return}</Button>
-                            <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleRaiseRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
-                        </div>
-                    </FormItem>
+                    {
+                        isEdit ?
+                            <FormItem {...formItemLayout} label={<div></div>}>
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleSubmitAnalyzeIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button onClick={this.handleReturnAnalyzeIssue.bind(this)}>{lang.return}</Button>
+                                    <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleRaiseRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
+                                </div>
+                            </FormItem> : ''
+                    }
                 </Form>
             </div>
         )
@@ -169,6 +197,7 @@ export default reduxUtility.connectComponent({
     component: AnalyzeIssueBox,
     stateProps: [
         'lang',
+        'users',
         'issueTypesOrReasons'
     ],
     actionProps: []
