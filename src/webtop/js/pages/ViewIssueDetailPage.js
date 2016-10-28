@@ -1,0 +1,222 @@
+/**
+ * Created by benyue.liu on 2016/10/28.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
+import {Steps,Button,Form,Input,DatePicker,Select,message} from 'antd';
+const Step = Steps.Step;
+const FormItem = Form.Item;
+const Option = Select.Option;
+
+import RaiseIssueBox from '../components/RaiseIssueBox';
+import AnalyzeIssueBox from '../components/AnalyzeIssueBox';
+import VerifyIssueBox from '../components/VerifyIssueBox';
+import SolveIssueBox from '../components/SolveIssueBox';
+import * as issueApi from '../apis/issueApi';
+
+class ViewIssueDetailPage extends Component {
+
+    constructor(props){
+        super(props);
+        const {lang} = this.props;
+        this.state = {
+            issueDetail: null,
+            issueTitle: '',
+            priority: 2,
+            dueTime: undefined,
+            issueState: 1
+        };
+    }
+
+    render(){
+        const {lang} = this.props;
+        const {issueDetail,issueState,issueTitle,dueTime,priority} = this.state;
+        const formItemLayout = {
+            labelCol: { span: 3 },
+            wrapperCol: { span: 20,offset: 1}
+        };
+        let current = 0;
+        switch (issueState){
+            case 1:
+                current = 0;
+                break;
+            case 2:
+                current = 1;
+                break;
+            case 4:
+                current = 2;
+                break;
+            case 8:
+                current = 3;
+                break;
+            case 16:
+                current = 4;
+                break;
+            default:
+                current = 0;
+                break;
+        }
+        return (
+            <div style={{paddingTop: '10px'}}>
+                <Form form={this.props.form} horizontal>
+                    <FormItem {...formItemLayout} label={lang.title}>
+                        <Input value={issueTitle} onChange={this.handleSetIssueTitleChange.bind(this)}/>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.completedAt}>
+                        <DatePicker showTime value={dueTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleSetCompleteTimeChange.bind(this)}/>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.priority}>
+                        <Select value={priority} onChange={this.handleSelectSetPriorityChange.bind(this)}>
+                            <Option key="low" value={1}>{lang.low}</Option>
+                            <Option key="normal" value={2}>{lang.normal}</Option>
+                            <Option key="high" value={4}>{lang.high}</Option>
+                        </Select>
+                    </FormItem>
+                </Form>
+                <Steps direction="vertical" current={current}>
+                    {
+                        current >= 0 ?
+                            <Step title={lang.raiseIssue} description={<RaiseIssueBox formData={issueDetail} isEdit={!(current > 0)} onChange={this.handleCreateRaiseIssue.bind(this)}/>}>
+                            </Step> : []
+                    }
+                    {
+                        current >= 1 ?
+                            <Step title={lang.analyzeIssue} description={<AnalyzeIssueBox formData={issueDetail} isEdit={!(current > 1)} onChange={this.handleCreateAnalyzeIssue.bind(this)}
+                                                                                          onReturn={this.handleReturnAnalyzeIssue.bind(this)}/>}>
+                            </Step> : []
+                    }
+                    {
+                        current >= 2 ?
+                            <Step title={lang.solveIssue} description={<SolveIssueBox formData={issueDetail} isEdit={!(current > 2)} onChange={this.handleCreateSolveIssue.bind(this)}/>}
+                                  onReturn={this.handleReturnSolveIssue.bind(this)}>
+                            </Step> : []
+                    }
+                    {
+                        current >= 3 ?
+                            <Step title={lang.verifyIssue} description={<VerifyIssueBox formData={issueDetail} isEdit={!(current > 3)} onChange={this.handleCreateVerifyIssue.bind(this)}/>}
+                                  onReturn={this.handleReturnVerifyIssue.bind(this)}>
+                            </Step> : []
+                    }
+                </Steps>
+            </div>
+        )
+    }
+
+    componentDidMount(){
+        const {users,userListDataRequest} = this.props;
+        this.isMountedFlag = true;
+        this.getIssueTypesOrReasonsRequest();
+        if(!users.count()){
+            userListDataRequest();
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    handleSetIssueTitleChange(e){
+        this.setState({
+            issueTitle: e.target.value
+        });
+    }
+
+    handleSetCompleteTimeChange(date,string){
+        this.setState({
+            dueTime: string || undefined
+        });
+    }
+
+    handleSelectSetPriorityChange(key){
+        this.setState({
+            priority: key
+        });
+    }
+
+    getIssueTypesOrReasonsRequest(){
+        const {issueTypesOrReasons,listIssueTypesOrReasonsRequest} = this.props;
+        if(!issueTypesOrReasons || !issueTypesOrReasons.length){
+            listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
+        }
+    }
+
+    handleCreateRaiseIssue(data){
+        this.handleEditIssue(data,2);
+    }
+
+    handleCreateAnalyzeIssue(data){
+        this.handleEditIssue(data,4);
+    }
+
+    handleReturnAnalyzeIssue(data){
+        this.handleEditIssue(data,1);
+    }
+
+    handleCreateSolveIssue(data){
+        this.handleEditIssue(data,8);
+    }
+
+    handleReturnSolveIssue(data){
+        this.handleEditIssue(data,2);
+    }
+
+    handleCreateVerifyIssue(data){
+        this.handleEditIssue(data,16);
+    }
+
+    handleReturnVerifyIssue(data){
+        this.handleEditIssue(data,4);
+    }
+
+    handleEditIssue(detail,state){
+        if(!detail){
+            return;
+        }
+        const {lang} = this.props;
+        const {issueId} = this.props.params;
+        const {issueTitle,priority,dueTime} = this.state;
+        if(!issueTitle || !dueTime || !issueId){
+            return;
+        }
+        const issue= {
+            id: issueId,
+            title : issueTitle,
+            priority : priority,
+            dueTime : dueTime,
+            state : state ,
+            category : "QS",
+            detail : detail
+        };
+        issueApi.editIssue({issue,issueId}).then(({request,body}) => {
+            if(this.isMountedFlag){
+                message.success(lang.editSuccessfully);
+                this.setState({
+                    issueState: state,
+                    issueDetail: detail
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: ViewIssueDetailPage,
+    stateProps: [
+        'lang',
+        'appState',
+        'models',
+        'groups',
+        'users',
+        'issueTypesOrReasons'
+    ],
+    actionProps: [
+        'setError',
+        'listIssueTypesOrReasonsRequest',
+        'userListDataRequest'
+    ]
+});

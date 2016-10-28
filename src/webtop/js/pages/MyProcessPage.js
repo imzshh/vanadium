@@ -40,7 +40,7 @@ class MyProcessPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getPendingIssueList();
+        this.getMyIssueList();
     }
 
     componentWillUnmount(){
@@ -53,7 +53,7 @@ class MyProcessPage extends Component {
         });
     }
 
-    getPendingIssueList() {
+    getMyIssueList() {
         const {appState} = this.props;
         if(appState && appState.appLoaded && appState.currentUser){
             const userId = appState.currentUser.id;

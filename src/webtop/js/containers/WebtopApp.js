@@ -1,5 +1,6 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Link} from 'react-router';
 import {Col, Row, message} from 'antd';
 
@@ -27,12 +28,15 @@ class WebtopApp extends Component {
     }
 
     componentWillMount() {
-        const {appState,children,routes} = this.props;
+        const {appState,children,routes,groups,lang} = this.props;
         const {router} = this.context;
 
         if(!routes[1]){
             const {shopId} = this.props.params;
-            router.push(`/shops/${shopId}/index`);
+            const firstNav = webtopUtility.getFirstNav({appState,groups,shopId,lang});
+            if(firstNav && firstNav.length){
+                router.push(firstNav[0].url);
+            }
         }
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {

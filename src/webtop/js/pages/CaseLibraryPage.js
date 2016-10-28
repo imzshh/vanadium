@@ -39,7 +39,7 @@ class CaseLibraryPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getIssueList();
+        this.getIssueLibraryList();
     }
 
     componentWillUnmount(){
@@ -52,7 +52,7 @@ class CaseLibraryPage extends Component {
         });
     }
 
-    getIssueList() {
+    getIssueLibraryList() {
         issueApi.listIssueLibrary().then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
