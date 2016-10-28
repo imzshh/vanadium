@@ -22,7 +22,7 @@ class CaseLibraryPage extends Component {
 
     render(){
         const {lang} = this.props;
-        const {searchValue} = this.state;
+        const {searchValue,issues} = this.state;
         return (
             <div>
                 <div className="v-search-div">
@@ -30,7 +30,7 @@ class CaseLibraryPage extends Component {
                         <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
                     </div>
                 </div>
-                <IssueProcessTable>
+                <IssueProcessTable data={issues}>
 
                 </IssueProcessTable>
             </div>
@@ -53,7 +53,7 @@ class CaseLibraryPage extends Component {
     }
 
     getIssueLibraryList() {
-        issueApi.listIssueLibrary().then(({request,body}) => {
+        issueApi.listArchivedIssue().then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     issues: body.issues

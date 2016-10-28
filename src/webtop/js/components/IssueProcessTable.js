@@ -3,6 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as typeUtility from '../utilities/typeUtility';
+import * as jsonUtility from '../utilities/jsonUtility';
 import {Table,Spin,Input} from 'antd';
 
 class IssueProcessTable extends Component {
@@ -10,12 +12,13 @@ class IssueProcessTable extends Component {
     constructor(props){
         super(props);
         this.state = {
-
+            dataSource: []
         };
     }
 
     render(){
         const {lang,style} = this.props;
+        const {dataSource} = this.state;
         let tableStyle = {
             height: 400
         };
@@ -24,7 +27,7 @@ class IssueProcessTable extends Component {
         }
         const columns = [{
             title: lang.title,
-            dataIndex: 'name'
+            dataIndex: 'title'
         },{
             title: lang.type,
             dataIndex: 'type'
@@ -32,11 +35,11 @@ class IssueProcessTable extends Component {
             title: lang.state,
             dataIndex: 'state'
         },{
-            title: lang.carType,
-            dataIndex: 'model'
+            title: lang.part,
+            dataIndex: 'part'
         },{
-            title: lang.site,
-            dataIndex: 'site'
+            title: lang.shop,
+            dataIndex: 'shop'
         },{
             title: lang.raisePerson,
             dataIndex: 'raisePerson'
@@ -50,7 +53,7 @@ class IssueProcessTable extends Component {
             title: lang.verifyPerson,
             dataIndex: 'verifyPerson'
         }];
-        const dataSource = [];
+
         return (
             <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:true,y:true}} pagination={false}>
 
@@ -76,17 +79,96 @@ class IssueProcessTable extends Component {
         let dataSource = [];
         if(data && data.length){
             data.forEach(item => {
-                dataSource.push();
+                const issueObj = {
+                    key: item.id,
+                    title: item.title,
+                    state: item.state,
+                };
+                let detail = item.detail;
+                if (detail && typeUtility.isString(detail)) {
+                    detail = jsonUtility.parse(detail);
+                }
+                if(detail){
+                    const {partNames,shopName} = this.getShopNameAndPartNamesByIds(detail.shopId,detail.parts);
+                    issueObj.raisePerson = this.getOperatorNameByUserId(detail.raisePersonId);
+                    issueObj.analyzePerson = this.getOperatorNameByUserId(detail.analyzePersonId);
+                    issueObj.solvePerson = this.getOperatorNameByUserId(detail.solvePersonId);
+                    issueObj.verifyPerson = this.getOperatorNameByUserId(detail.verifyPersonId);
+                    issueObj.type = detail.issueType;
+                    issueObj.shop = shopName;
+                    issueObj.part = partNames.join(',');
+                }
+                dataSource.push(issueObj);
             });
         }
-        return dataSource;
+        this.setState({
+            dataSource: dataSource
+        });
+    }
+
+    getIssueType(){
+
+    }
+
+    getOperatorNameByUserId(userId){
+        const {users} = this.props;
+        let operatorName = '';
+        if(userId && users && users.count()){
+            users.map(user => {
+                if(userId == user.get('id')){
+                    operatorName = user.get('account');
+                }
+            });
+        }
+        return operatorName;
+    }
+
+    getShopNameAndPartNamesByIds(shopId,parts){
+        const {groups} = this.props;
+        if(!groups || !groups.count()){
+            return [];
+        }
+        let partNames = [],shopName = '',self = this;
+        function trimParts(groups) {
+            groups.forEach(group => {
+                const type = group.get('type'),
+                    id = group.get('id'),
+                    subGroups = group.get('subGroups');
+                if(type == 'shop' && shopId == id){
+                    shopName = group.get('code');
+                }
+                if(type == 'part' && self.isExistPart(parts,id)){
+                    partNames.push(group.get('code'));
+                }
+                if(subGroups){
+                    trimParts(subGroups);
+                }
+            });
+        }
+        trimParts(groups);
+        return {partNames,shopName};
+    }
+
+    isExistPart(parts,partId){
+        let isExist = false;
+        if(!parts || !parts.length || !partId){
+            return isExist;
+        }
+        parts.forEach(part => {
+            if(part.id == partId){
+                isExist = true;
+            }
+        });
+        return isExist;
     }
 }
 
 export default reduxUtility.connectComponent({
     component: IssueProcessTable,
     stateProps: [
-        'lang'
+        'lang',
+        'users',
+        'groups'
     ],
     actionProps: [
     ]

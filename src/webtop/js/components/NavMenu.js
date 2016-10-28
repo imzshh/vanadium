@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu} from 'antd';
+import {Menu,Badge} from 'antd';
 
 class NavMenu extends Component {
 
@@ -12,7 +12,11 @@ class NavMenu extends Component {
         let menus = [];
         if(data && data.length){
             data.forEach(item => {
-                let menuHtml = <Menu.Item key={item.id}>{item.name}</Menu.Item>;
+                let title = item.name;
+                if(item.id == 'issueList'){
+                    title = <Badge count={0} overflowCount={10}>{item.name}</Badge>;
+                }
+                let menuHtml = <Menu.Item key={item.id}>{title}</Menu.Item>;
                 menus.push(menuHtml);
             });
         }

@@ -100,11 +100,11 @@ class SolveIssueBox extends Component {
         if(users && users.count()){
             users.map(user => {
                 if(!isEdit && verifyPersonId == user.get('id')){
-                    verifyPersonName = user.get('login');
+                    verifyPersonName = user.get('account');
                 }
                 const item = {
                     id: user.get('id'),
-                    name: user.get('login')
+                    name: user.get('account')
                 };
                 verifyPersons.push(item);
             });

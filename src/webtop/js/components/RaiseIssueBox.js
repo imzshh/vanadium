@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Card,Tree,Modal,Steps,Menu,Input,Button,Form,Select,Table,Icon,message} from 'antd';
+import {Card,Tree,Modal,Steps,DatePicker,Menu,Input,Button,Form,Select,Table,Icon,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;
@@ -20,11 +20,13 @@ class PoseProblemBox extends Component {
     constructor(props){
         super(props);
         this.state = {
-            shopIds: [],
+            shopId: undefined,
             parts: [],
             issueType: [],
             dimensions: [],
             issueDescription: {},
+            occurrenceTime: undefined,
+            vehicleModel: null,
             analyzePersonId: undefined,
             selectPartModalVisible: false,
             selectDimensionModalVisible: false,
@@ -34,7 +36,8 @@ class PoseProblemBox extends Component {
 
     render(){
         const {lang,style,issueTypesOrReasons,isEdit,users} = this.props;
-        const {parts,shopIds,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible,issueDescription} = this.state;
+        const {parts,shopId,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible,
+                vehicleModel,issueDescription,occurrenceTime} = this.state;
         const shopList = this.getShopsOrPartsList('shop');
         const partList = this.getShopsOrPartsList('part');
         let issueTypes = [];
@@ -106,7 +109,7 @@ class PoseProblemBox extends Component {
             });
         }
         const analyzePersons = [];
-        let dimensionDataSource = [],analyzePersonName = '',shopNames = [];
+        let dimensionDataSource = [],analyzePersonName = '',shopName = '';
         if(dimensions && dimensions.length){
             dimensions.forEach(item => {
                 dimensionDataSource.push({key:item.id,name:item.name});
@@ -115,31 +118,45 @@ class PoseProblemBox extends Component {
         if(users && users.count()){
             users.map(user => {
                 if(!isEdit && analyzePersonId == user.get('id')){
-                    analyzePersonName =  user.get('login');
+                    analyzePersonName =  user.get('account');
                 }
                 const item = {
                     id: user.get('id'),
-                    name: user.get('login')
+                    name: user.get('account')
                 };
                 analyzePersons.push(item);
             });
         }
         if(!isEdit && shopList && shopList.length){
             shopList.forEach(shopItem => {
-                if(shopIds && shopIds.indexOf(shopItem.id) != -1){
-                    shopNames.push(shopItem.name);
+                if(shopId == shopItem.id){
+                    shopName = shopItem.name;
                 }
             });
         }
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
+                    <FormItem {...formItemLayout} label={lang.occurrenceTime} required>
+                        {
+                            isEdit ?
+                                <DatePicker showTime value={occurrenceTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleSetOccurrenceTimeChange.bind(this)}/>
+                                : <div>{occurrenceTime}</div>
+                        }
+                    </FormItem>
                     <FormItem {...formItemLayout} label={lang.shop}>
                         {
                             isEdit ?
-                                <Select multiple placeholder={lang.pleaseSelectShop} value={shopIds} onChange={this.handleSelectShopsChange.bind(this)}>
+                                <Select placeholder={lang.pleaseSelectShop} value={shopId} onChange={this.handleSelectShopsChange.bind(this)}>
                                     {loopSelect(shopList,'id')}
-                                </Select> : <div>{shopNames.join(',')}</div>
+                                </Select> : <div>{shopName}</div>
+                        }
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.vehicleModel} required>
+                        {
+                            isEdit ?
+                                <Input value={vehicleModel} placeholder={lang.vehicleModel} onChange={this.handleSetVehicleModelChange.bind(this)}/>
+                                : <div>{vehicleModel}</div>
                         }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.part}>
@@ -176,7 +193,7 @@ class PoseProblemBox extends Component {
                                 </div> : ''
                         }
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.type}>
+                    <FormItem {...formItemLayout} label={lang.type} required>
                         {
                             isEdit ?
                                 <Select placeholder={lang.pleaseSelectType} value={issueType} onChange={this.handleSelectIssueTypeChange.bind(this)}>
@@ -187,7 +204,7 @@ class PoseProblemBox extends Component {
                     <FormItem {...formItemLayout} label={lang.issueDescription} style={{lineHeight: 0}}>
                         <IssueDescriptionBox data={issueDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.analyzePerson}>
+                    <FormItem {...formItemLayout} label={lang.analyzePerson} required>
                         {
                             isEdit ?
                                 <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
@@ -229,13 +246,27 @@ class PoseProblemBox extends Component {
         if(formData){
             const parts = this.getPartByPartId(formData.parts);
             this.setState({
-                shopIds: formData.shopIds || [],
+                shopId: formData.shopId || undefined,
                 parts: formData.parts || [],
+                occurrenceTime: formData.occurrenceTime || undefined,
+                vehicleModel: formData.vehicleModel || null,
                 dimensions: parts.dimensions,
                 issueDescription: formData.issueDescription || {},
                 partId: parts.modelId,
             });
         }
+    }
+
+    handleSetVehicleModelChange(e){
+        this.setState({
+            vehicleModel: e.target.value
+        });
+    }
+
+    handleSetOccurrenceTimeChange(date,string){
+        this.setState({
+            occurrenceTime: string || undefined
+        });
     }
 
     handleSetIssueDescriptionChange(description){
@@ -422,7 +453,7 @@ class PoseProblemBox extends Component {
 
     handleSelectShopsChange(values){
         this.setState({
-            shopIds: values
+            shopId: values
         });
     }
 
@@ -469,8 +500,8 @@ class PoseProblemBox extends Component {
 
     handleSubmitRaiseIssueFormData(){
         const {formData,onChange} = this.props;
-        const {shopIds,parts,issueType,analyzePersonId,issueDescription} = this.state;
-        let newData = {shopIds,parts,issueType,analyzePersonId,issueDescription};
+        const {shopId,parts,issueType,analyzePersonId,issueDescription} = this.state;
+        let newData = {shopId,parts,issueType,analyzePersonId,issueDescription};
         if(formData){
             newData = Object.assign({},formData,newData);
         }

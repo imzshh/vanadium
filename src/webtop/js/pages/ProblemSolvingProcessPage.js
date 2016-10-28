@@ -27,7 +27,10 @@ class ProblemSolvingProcessPage extends Component {
     }
 
     componentDidMount(){
-
+        const {users,userListDataRequest} = this.props;
+        if(!users.count()){
+            userListDataRequest()
+        }
     }
 }
 
@@ -39,9 +42,10 @@ export default reduxUtility.connectComponent({
     component: ProblemSolvingProcessPage,
     stateProps: [
         'lang',
-        'models',
+        'users',
         'groups'
     ],
     actionProps: [
+        'userListDataRequest'
     ]
 });

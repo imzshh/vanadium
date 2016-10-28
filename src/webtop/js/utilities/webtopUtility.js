@@ -492,7 +492,6 @@ export function getPartsSubNav(data) {
         const samplesSubNav = getSamplesSubNav(data);
         if(isAdmin || samplesSubNav && samplesSubNav.length){
             partsNavList.push({
-                key: 'samples',
                 id: 'samples',
                 url:  url + 'samples',
                 name: lang.sample
@@ -536,16 +535,9 @@ export function getPSProcessSubNav(data) {
         }
         if(isAdmin || permission['IssueFeedback']){
             psProcessNavList.push({
-                id: 'pendingProcess',
-                url: url + 'pendingProcess',
-                name: lang.pendingProcess
-            });
-        }
-        if(isAdmin || permission['IssueFeedback']){
-            psProcessNavList.push({
-                id: 'myProcess',
-                url:  url + 'myProcess',
-                name: lang.myProcess
+                id: 'issueList',
+                url:  url + 'issueList',
+                name: lang.issueList
             });
         }
         if(isAdmin || permission['IssueQuery']){
@@ -557,6 +549,40 @@ export function getPSProcessSubNav(data) {
         }
     }
     return psProcessNavList;
+}
+
+export function getIssueListSubNav(data) {
+    if(!data){
+        return [];
+    }
+    const {appState,url,lang} = data;
+    const isAdmin = isAdminUser(appState);
+    const permission = getSystemPermissions(appState);
+    const issueListNav = [];
+    if(isAdmin || permission){
+        if(isAdmin || permission['IssueFeedback']){
+            issueListNav.push({
+                name: 'pendingProcess',
+                url: url + 'pendingProcess',
+                label: lang.pendingProcess
+            });
+        }
+        if(isAdmin || permission['IssueFeedback']){
+            issueListNav.push({
+                name: 'myProcess',
+                url:  url + 'myProcess',
+                label: lang.myProcess
+            });
+        }
+        if(isAdmin || permission['IssueQuery']){
+            issueListNav.push({
+                name: 'allIssueProcess',
+                url:  url + 'allIssueProcess',
+                label: lang.allIssueProcess
+            });
+        }
+    }
+    return issueListNav;
 }
 
 export function getPartPermissionsByPartId(groups,partId){

@@ -52,7 +52,7 @@ class BatchPartPermissionsPage extends Component {
         users.map(user => {
             const item = {
                 key: user.get('id'),
-                login: user.get('login')
+                login: user.get('account')
             };
             dataSource.push(item);
         });

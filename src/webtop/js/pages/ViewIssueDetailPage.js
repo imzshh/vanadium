@@ -38,19 +38,19 @@ class ViewIssueDetailPage extends Component {
         };
         let current = 0;
         switch (issueState){
-            case 1:
+            case 1 || 2:
                 current = 0;
                 break;
-            case 2:
+            case 4 || 8:
                 current = 1;
                 break;
-            case 4:
+            case 16 || 32:
                 current = 2;
                 break;
-            case 8:
+            case 64 || 128:
                 current = 3;
                 break;
-            case 16:
+            case 254:
                 current = 4;
                 break;
             default:
@@ -142,31 +142,47 @@ class ViewIssueDetailPage extends Component {
     }
 
     handleCreateRaiseIssue(data){
+        this.handleEditIssue(data,4);
+    }
+
+    handleSaveRaiseIssueDraft(data){
         this.handleEditIssue(data,2);
     }
 
     handleCreateAnalyzeIssue(data){
-        this.handleEditIssue(data,4);
-    }
-
-    handleReturnAnalyzeIssue(data){
-        this.handleEditIssue(data,1);
-    }
-
-    handleCreateSolveIssue(data){
-        this.handleEditIssue(data,8);
-    }
-
-    handleReturnSolveIssue(data){
-        this.handleEditIssue(data,2);
-    }
-
-    handleCreateVerifyIssue(data){
         this.handleEditIssue(data,16);
     }
 
+    handleSaveAnalyzeIssueDraft(data){
+        this.handleEditIssue(data,8);
+    }
+
+    handleReturnAnalyzeIssue(data){
+        this.handleEditIssue(data,2);
+    }
+
+    handleCreateSolveIssue(data){
+        this.handleEditIssue(data,64);
+    }
+
+    handleSaveSolveIssueDraft(data){
+        this.handleEditIssue(data,32);
+    }
+
+    handleReturnSolveIssue(data){
+        this.handleEditIssue(data,8);
+    }
+
+    handleCreateVerifyIssue(data){
+        this.handleEditIssue(data,256);
+    }
+
+    handleSaveVerifyIssueDraft(data){
+        this.handleEditIssue(data,128);
+    }
+
     handleReturnVerifyIssue(data){
-        this.handleEditIssue(data,4);
+        this.handleEditIssue(data,32);
     }
 
     handleEditIssue(detail,state){

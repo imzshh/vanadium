@@ -53,11 +53,11 @@ class AnalyzeIssueBox extends Component {
         if(users && users.count()){
             users.map(user => {
                 if(!isEdit && solvePersonId == user.get('id')){
-                    solvePersonName = user.get('login');
+                    solvePersonName = user.get('account');
                 }
                 const item = {
                     id: user.get('id'),
-                    name: user.get('login')
+                    name: user.get('account')
                 };
                 solvePersons.push(item);
             });

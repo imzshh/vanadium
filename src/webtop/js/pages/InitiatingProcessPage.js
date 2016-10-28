@@ -17,7 +17,7 @@ class InitiatingProcessPage extends Component {
         super(props);
         this.state = {
             issueDetail: null,
-            issueTitle: '',
+            issueTitle: null,
             priority: 2,
             dueTime: undefined
         };
@@ -33,8 +33,8 @@ class InitiatingProcessPage extends Component {
         return (
             <div style={{paddingTop: '10px'}}>
                 <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={lang.title}>
-                        <Input value={issueTitle} onChange={this.handleSetIssueTitleChange.bind(this)}/>
+                    <FormItem required {...formItemLayout} label={lang.title}>
+                        <Input value={issueTitle} placeholder={lang.title} onChange={this.handleSetIssueTitleChange.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.completedAt}>
                         <DatePicker showTime value={dueTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleSetCompleteTimeChange.bind(this)}/>

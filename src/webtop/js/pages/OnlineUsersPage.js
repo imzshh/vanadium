@@ -22,7 +22,7 @@ class OnlineUsersPage extends Component {
         const {onlineUsers} = this.state;
         const columns = [{
             title: lang.userName,
-            dataIndex: 'login',
+            dataIndex: 'account',
             width: 100,
         },{
             title: lang.last + lang.accessTime,
@@ -93,7 +93,7 @@ class OnlineUsersPage extends Component {
         const {selectedUser} = this.state;
         if(selectedUser){
             confirm({
-                title: lang.sureLogoutOnlineUser(selectedUser.login),
+                title: lang.sureLogoutOnlineUser(selectedUser.account),
                 onOk:() => {
                     onlineUsersApi.deleteOnlineUser(selectedUser.tokenId).then(({request,body}) => {
                         if(this.isMountedFlag){

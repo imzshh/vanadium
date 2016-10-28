@@ -22,7 +22,7 @@ class PendingProcessPage extends Component {
 
     render(){
         const {lang} = this.props;
-        const {searchValue} = this.state;
+        const {searchValue,issues} = this.state;
         return (
             <div>
                 <div className="v-search-div">
@@ -30,7 +30,7 @@ class PendingProcessPage extends Component {
                         <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
                     </div>
                 </div>
-                <IssueProcessTable>
+                <IssueProcessTable data={issues}>
 
                 </IssueProcessTable>
             </div>

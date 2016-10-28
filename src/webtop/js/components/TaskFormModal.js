@@ -40,7 +40,7 @@ class TaskFormModal extends Component {
             users.map(user => {
                 const item = {
                     id: user.get('id'),
-                    name: user.get('login')
+                    name: user.get('account')
                 };
                 implementers.push(item);
             });

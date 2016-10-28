@@ -145,7 +145,7 @@ export function listMyIssue() {
     return apiUtility.get(requestOptions);
 }
 
-export function listIssueLibrary() {
+export function listArchivedIssue() {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
@@ -156,8 +156,25 @@ export function listIssueLibrary() {
         });
     }
     var requestOptions = {
-        endPoint: `/qs/issues/library`
+        endPoint: `/qs/issues/archived`
     };
     return apiUtility.get(requestOptions);
 }
+
+export function listUncompletedIssue() {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issues: [],
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues/uncompleted`
+    };
+    return apiUtility.get(requestOptions);
+}
+
 
