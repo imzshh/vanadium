@@ -8,13 +8,15 @@ import {Steps,Button,Input,message} from 'antd';
 const Step = Steps.Step;
 
 import IssueProcessTable from '../components/IssueProcessTable';
+import * as issueApi from '../apis/issueApi';
 
 class PendingProcessPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            searchValue: ''
+            searchValue: '',
+            issues: null
         };
     }
 
@@ -35,10 +37,37 @@ class PendingProcessPage extends Component {
         )
     }
 
+    componentDidMount(){
+        this.isMountedFlag = true;
+        this.getPendingIssueList();
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleSearchValueChange(e){
         this.setState({
             searchValue: e.target.value
         });
+    }
+
+    getPendingIssueList() {
+        const {appState} = this.props;
+        if(appState && appState.appLoaded && appState.currentUser){
+            const userId = appState.currentUser.id;
+            issueApi.listPendingIssue(userId).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        issues: body.issues
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.props.setError(err);
+                }
+            });
+        }
     }
 }
 
@@ -46,7 +75,9 @@ export default reduxUtility.connectComponent({
     component: PendingProcessPage,
     stateProps: [
         'lang',
+        'appState'
     ],
     actionProps: [
+        'setError'
     ]
 });

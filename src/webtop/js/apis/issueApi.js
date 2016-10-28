@@ -87,3 +87,51 @@ export function deleteIssue(issueId) {
     return apiUtility.del(requestOptions);
 }
 
+export function listPendingIssue(userId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issues: [],
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues/pending/${userId}`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function listMyIssue(userId) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issues: [],
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues/my/${userId}`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function listIssueLibrary() {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issues: [],
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues/library`
+    };
+    return apiUtility.get(requestOptions);
+}
+

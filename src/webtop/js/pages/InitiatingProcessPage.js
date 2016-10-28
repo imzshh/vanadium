@@ -177,38 +177,41 @@ class InitiatingProcessPage extends Component {
         this.handleEditIssue(data,lang.solving);
     }
 
-    handleCreateIssue(detail,state){
-        if(!detail){
+    handleCreateIssue(detail,state) {
+        if (!detail) {
             return;
         }
-        const {lang} = this.props;
-        const {issueTitle,priority,dueTime} = this.state;
-        if(!issueTitle || !dueTime){
+        const {lang, appState} = this.props;
+        const {issueTitle, priority, dueTime} = this.state;
+        if (!issueTitle || !dueTime) {
             return;
         }
-        const issue= {
-            title : issueTitle,
-            priority : priority,
-            dueTime : dueTime,
-            state : state ,
-            category : "QS",
-            detail : detail
-        };
-        issueApi.createIssue({issue}).then(({request,body}) => {
-            if(this.isMountedFlag){
-                const issue = body.issue;
-                message.success(lang.addSuccessfully);
-                this.setState({
-                    issueState: state,
-                    issueId: issue.id,
-                    issueDetail: detail
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
-        });
+        if (appState && appState.appLoaded && appState.currentUser) {
+            const newDetail = Object.assign({}, detail, {raisePersonId: appState.currentUser.id});
+            const issue = {
+                title: issueTitle,
+                priority: priority,
+                dueTime: dueTime,
+                state: state,
+                category: "QS",
+                detail: newDetail
+            };
+            issueApi.createIssue({issue}).then(({request, body}) => {
+                if (this.isMountedFlag) {
+                    const issue = body.issue;
+                    message.success(lang.addSuccessfully);
+                    this.setState({
+                        issueState: state,
+                        issueId: issue.id,
+                        issueDetail: detail
+                    });
+                }
+            }).catch(err => {
+                if (this.isMountedFlag) {
+                    this.props.setError(err);
+                }
+            });
+        }
     }
 
     handleEditIssue(detail,state){
@@ -249,6 +252,7 @@ export default reduxUtility.connectComponent({
     component: InitiatingProcessPage,
     stateProps: [
         'lang',
+        'appState',
         'models',
         'groups',
         'users',
