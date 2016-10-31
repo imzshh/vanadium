@@ -58,7 +58,7 @@ class SigninPage extends Component {
         const {lang} = this.props;
 
         return (
-            <div className="v-mini-page">
+            <div className="v-signin-page">
                 <div className="v-signin-form-container">
                     <h2>{lang.login}</h2>
                     <SigninForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)}/>
