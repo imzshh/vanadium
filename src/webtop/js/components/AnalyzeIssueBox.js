@@ -89,6 +89,7 @@ class AnalyzeIssueBox extends Component {
                             <FormItem {...formItemLayout} label={<div></div>}>
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleSubmitAnalyzeIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button onClick={this.handleSaveAnalyzeIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
                                     <Button onClick={this.handleReturnAnalyzeIssue.bind(this)}>{lang.return}</Button>
                                     <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleRaiseRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
                                 </div>
@@ -167,15 +168,29 @@ class AnalyzeIssueBox extends Component {
     }
 
     handleSubmitAnalyzeIssueFormData(){
-        const {formData,onChange} = this.props;
+        const {onChange} = this.props;
+        if(onChange){
+            const issue = this.trimAnalyzeIssue();
+            onChange(issue);
+        }
+    }
+
+    handleSaveAnalyzeIssueFormDataDraft(){
+        const {onSave} = this.props;
+        if(onSave){
+            const issue = this.trimAnalyzeIssue();
+            onSave(issue);
+        }
+    }
+
+    trimAnalyzeIssue(){
+        const {formData} = this.props;
         const {selectedReasons,analyzeDescription,solvePersonId} = this.state;
         let newData = {analyzeDescription,solvePersonId,issueReasons:selectedReasons};
         if(formData){
             newData = Object.assign({},formData,newData);
         }
-        if(onChange){
-            onChange(newData);
-        }
+        return newData;
     }
 
     getIssueReasons(){

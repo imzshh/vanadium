@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Steps,Button,Form,Input,DatePicker,Select,message} from 'antd';
+import {Steps,Button,Form,Input,DatePicker,Select,Icon,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;
@@ -24,6 +24,10 @@ class ViewIssueDetailPage extends Component {
             issueDetail: null,
             issueTitle: '',
             priority: 2,
+            isShowRaiseIssueFormFlag: true,
+            isShowAnalyzeIssueFormFlag: true,
+            isShowSolveIssueFormFlag: true,
+            isShowVerifyIssueFormFlag: true,
             dueTime: undefined,
             issueState: 1
         };
@@ -31,10 +35,18 @@ class ViewIssueDetailPage extends Component {
 
     render(){
         const {lang} = this.props;
-        const {issueDetail,issueState,issueTitle,dueTime,priority} = this.state;
+        const {issueDetail,issueState,issueTitle,dueTime,priority,isShowRaiseIssueFormFlag,
+                isShowAnalyzeIssueFormFlag,isShowSolveIssueFormFlag,isShowVerifyIssueFormFlag} = this.state;
         const formItemLayout = {
             labelCol: { span: 3 },
             wrapperCol: { span: 20,offset: 1}
+        };
+        const spanStyle = {
+            cursor: 'pointer'
+        };
+        const iconStyle = {
+            marginLeft: '8px',
+            fontSize: '10px'
         };
         let current = 0;
         switch (issueState){
@@ -77,25 +89,34 @@ class ViewIssueDetailPage extends Component {
                 <Steps direction="vertical" current={current}>
                     {
                         current >= 0 ?
-                            <Step title={lang.raiseIssue} description={<RaiseIssueBox formData={issueDetail} isEdit={!(current > 0)} onChange={this.handleCreateRaiseIssue.bind(this)}/>}>
+                            <Step title={<span style={spanStyle} onClick={this.handleShowOrHideRaiseIssueFormClick.bind(this)}>
+                                                {lang.raiseIssue}<Icon type={isShowRaiseIssueFormFlag ? "caret-down" : "caret-right"} style={iconStyle}/></span>}
+                                  description={isShowRaiseIssueFormFlag ? <RaiseIssueBox formData={issueDetail} isEdit={!(current > 0)} onChange={this.handleCreateRaiseIssue.bind(this)}
+                                                                                          onSave={this.handleSaveRaiseIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
                     {
                         current >= 1 ?
-                            <Step title={lang.analyzeIssue} description={<AnalyzeIssueBox formData={issueDetail} isEdit={!(current > 1)} onChange={this.handleCreateAnalyzeIssue.bind(this)}
-                                                                                          onReturn={this.handleReturnAnalyzeIssue.bind(this)}/>}>
+                            <Step title={<span style={spanStyle} onClick={this.handleShowOrHideAnalyzeIssueFormClick.bind(this)}>
+                                                {lang.analyzeIssue}<Icon type={isShowAnalyzeIssueFormFlag ? "caret-down" : "caret-right"} style={iconStyle}/></span>}
+                                  description={isShowAnalyzeIssueFormFlag ? <AnalyzeIssueBox formData={issueDetail} isEdit={!(current > 1)} onChange={this.handleCreateAnalyzeIssue.bind(this)}
+                                                                                onReturn={this.handleReturnAnalyzeIssue.bind(this)} onSave={this.handleSaveAnalyzeIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
                     {
                         current >= 2 ?
-                            <Step title={lang.solveIssue} description={<SolveIssueBox formData={issueDetail} isEdit={!(current > 2)} onChange={this.handleCreateSolveIssue.bind(this)}/>}
-                                  onReturn={this.handleReturnSolveIssue.bind(this)}>
+                            <Step title={<span style={spanStyle} onClick={this.handleShowOrHideSolveIssueFormClick.bind(this)}>
+                                                {lang.solveIssue}<Icon type={isShowSolveIssueFormFlag ? "caret-down" : "caret-right"} style={iconStyle}/></span>}
+                                  description={isShowSolveIssueFormFlag ? <SolveIssueBox formData={issueDetail} isEdit={!(current > 2)} onChange={this.handleCreateSolveIssue.bind(this)}
+                                                                                onReturn={this.handleReturnSolveIssue.bind(this)} onSave={this.handleSaveSolveIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
                     {
                         current >= 3 ?
-                            <Step title={lang.verifyIssue} description={<VerifyIssueBox formData={issueDetail} isEdit={!(current > 3)} onChange={this.handleCreateVerifyIssue.bind(this)}/>}
-                                  onReturn={this.handleReturnVerifyIssue.bind(this)}>
+                            <Step title={<span style={spanStyle} onClick={this.handleShowOrHideVerifyIssueFormClick.bind(this)}>
+                                                {lang.verifyIssue}<Icon type={isShowVerifyIssueFormFlag ? "caret-down" : "caret-right"} style={iconStyle}/></span>}
+                                  description={isShowVerifyIssueFormFlag ? <VerifyIssueBox formData={issueDetail} isEdit={!(current > 3)} onChange={this.handleCreateVerifyIssue.bind(this)}
+                                                                                onReturn={this.handleReturnVerifyIssue.bind(this)} onSave={this.handleSaveVerifyIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
                 </Steps>
@@ -115,6 +136,34 @@ class ViewIssueDetailPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleShowOrHideRaiseIssueFormClick(){
+        const {isShowRaiseIssueFormFlag} = this.state;
+        this.setState({
+            isShowRaiseIssueFormFlag: !isShowRaiseIssueFormFlag
+        });
+    }
+
+    handleShowOrHideAnalyzeIssueFormClick(){
+        const {isShowAnalyzeIssueFormFlag} = this.state;
+        this.setState({
+            isShowAnalyzeIssueFormFlag: !isShowAnalyzeIssueFormFlag
+        });
+    }
+
+    handleShowOrHideSolveIssueFormClick(){
+        const {isShowSolveIssueFormFlag} = this.state;
+        this.setState({
+            isShowSolveIssueFormFlag: !isShowSolveIssueFormFlag
+        });
+    }
+
+    handleShowOrHideVerifyIssueFormClick(){
+        const {isShowVerifyIssueFormFlag} = this.state;
+        this.setState({
+            isShowVerifyIssueFormFlag: !isShowVerifyIssueFormFlag
+        });
     }
 
     handleSetIssueTitleChange(e){
@@ -205,7 +254,6 @@ class ViewIssueDetailPage extends Component {
             category : "QS",
             detail : detail
         };
-        console.log('issue',issue);
         issueApi.editIssue({issue,issueId}).then(({request,body}) => {
             if(this.isMountedFlag){
                 message.success(lang.editSuccessfully);
@@ -231,7 +279,6 @@ class ViewIssueDetailPage extends Component {
                 if(time){
                     dueTime = time.substring(0,10) + ' ' + time.substring(11,19);
                 }
-                console.log(issue,'000');
                 this.setState({
                     issueTitle: issue.title,
                     priority: issue.priority,

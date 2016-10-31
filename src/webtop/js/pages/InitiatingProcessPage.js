@@ -3,6 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as typeUtility from '../utilities/typeUtility';
+import * as jsonUtility from '../utilities/jsonUtility';
 import {Steps,Button,Form,Input,DatePicker,Select,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
@@ -19,6 +21,7 @@ class InitiatingProcessPage extends Component {
             issueDetail: null,
             issueTitle: null,
             priority: 2,
+            issues: null,
             dueTime: undefined
         };
     }
@@ -48,7 +51,8 @@ class InitiatingProcessPage extends Component {
                     </FormItem>
                 </Form>
                 <Steps direction="vertical" current={0}>
-                    <Step title={lang.raiseIssue} description={<RaiseIssueBox formData={issueDetail} isEdit={true} onChange={this.handleCreateRaiseIssue.bind(this)}/>}>
+                    <Step title={lang.raiseIssue} description={<RaiseIssueBox formData={issueDetail} isEdit={true} onChange={this.handleCreateRaiseIssue.bind(this)}
+                                                                              onSave={this.handleSaveIssueDraft.bind(this)}/>}>
                     </Step>
                 </Steps>
             </div>
@@ -58,6 +62,7 @@ class InitiatingProcessPage extends Component {
     componentDidMount(){
         const {users,userListDataRequest} = this.props;
         this.isMountedFlag = true;
+        this.getAboutMeIssueList();
         this.getIssueTypesOrReasonsRequest();
         if(!users.count()){
             userListDataRequest();
@@ -93,8 +98,12 @@ class InitiatingProcessPage extends Component {
         }
     }
 
-    handleCreateRaiseIssue(data){
+    handleSaveIssueDraft(data){
         this.handleCreateIssue(data,2);
+    }
+
+    handleCreateRaiseIssue(data){
+        this.handleCreateIssue(data,4);
     }
 
     handleCreateIssue(detail,state) {
@@ -120,11 +129,49 @@ class InitiatingProcessPage extends Component {
             issueApi.createIssue({issue}).then(({request, body}) => {
                 if (this.isMountedFlag) {
                     message.success(lang.addSuccessfully);
-                    this.context.router.push(`/shops/${shopId}/PSProcess/pendingProcess`);
+                    this.context.router.push(`/shops/${shopId}/PSProcess/issueList/aboutMeProcess`);
                 }
             }).catch(err => {
                 if (this.isMountedFlag) {
                     this.props.setError(err);
+                }
+            });
+        }
+    }
+
+    getAboutMeIssueList() {
+        issueApi.listPendingIssue().then(({request,body}) => {
+            if(this.isMountedFlag){
+                const issues = body.issues;
+                this.initFormData(issues);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    initFormData(issues){
+        if(issues && issues.length){
+            let isContinueFlag = true;
+            issues.forEach(item => {
+                if(isContinueFlag && (item.state == 2 || item == 1)){
+                    isContinueFlag = false;
+                    const time = item.dueTime;
+                    let dueTime = undefined,detail = item.detail;
+                    if(time){
+                        dueTime = time.substring(0,10) + ' ' + time.substring(11,19);
+                    }
+                    if (detail && typeUtility.isString(detail)) {
+                        detail = jsonUtility.parse(detail);
+                    }
+                    this.setState({
+                        issueDetail: detail,
+                        issueTitle: item.title,
+                        priority: item.priority,
+                        dueTime: dueTime
+                    });
                 }
             });
         }

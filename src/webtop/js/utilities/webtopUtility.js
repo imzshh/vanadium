@@ -562,16 +562,16 @@ export function getIssueListSubNav(data) {
     if(isAdmin || permission){
         if(isAdmin || permission['IssueFeedback']){
             issueListNav.push({
-                name: 'pendingProcess',
-                url: url + 'pendingProcess',
-                label: lang.pendingProcess
+                name: 'aboutMeProcess',
+                url: url + 'aboutMeProcess',
+                label: lang.aboutMe
             });
         }
         if(isAdmin || permission['IssueFeedback']){
             issueListNav.push({
                 name: 'myProcess',
                 url:  url + 'myProcess',
-                label: lang.myProcess
+                label: lang.myTask
             });
         }
         if(isAdmin || permission['IssueQuery']){

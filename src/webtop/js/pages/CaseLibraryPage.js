@@ -23,6 +23,10 @@ class CaseLibraryPage extends Component {
     render(){
         const {lang} = this.props;
         const {searchValue,issues} = this.state;
+        const tableStyle = {
+            height: `calc(100vh - 210px)`,
+            minHeight: 300
+        };
         return (
             <div>
                 <div className="v-search-div">
@@ -30,7 +34,7 @@ class CaseLibraryPage extends Component {
                         <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
                     </div>
                 </div>
-                <IssueProcessTable data={issues} onRowClick={this.handleGetRowData.bind(this)}>
+                <IssueProcessTable data={issues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)}>
 
                 </IssueProcessTable>
             </div>

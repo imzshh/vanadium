@@ -141,6 +141,7 @@ class SolveIssueBox extends Component {
                             <FormItem {...formItemLayout} label={<div></div>}>
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleSubmitSolveIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button onClick={this.handleSaveSolveIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
                                     <Button onClick={this.handleReturnSolveIssue.bind(this)}>{lang.return}</Button>
                                     <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleAnalyzeRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
                                 </div>
@@ -293,15 +294,29 @@ class SolveIssueBox extends Component {
     }
 
     handleSubmitSolveIssueFormData(){
-        const {formData,onChange} = this.props;
+        const {onChange} = this.props;
+        if(onChange){
+            const issue = this.trimSolveIssue();
+            onChange(issue);
+        }
+    }
+
+    handleSaveSolveIssueFormDataDraft(){
+        const {onSave} = this.props;
+        if(onSave){
+            const issue = this.trimSolveIssue();
+            onSave(issue);
+        }
+    }
+
+    trimSolveIssue(){
+        const {formData} = this.props;
         const {verifyPersonId,solveTasks} = this.state;
         let newData = {verifyPersonId,solveTasks};
         if(formData){
             newData = Object.assign({},formData,newData);
         }
-        if(onChange){
-            onChange(newData);
-        }
+        return newData;
     }
 }
 

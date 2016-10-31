@@ -215,7 +215,10 @@ class PoseProblemBox extends Component {
                     {
                         isEdit ?
                             <FormItem {...formItemLayout} label={<div></div>}>
-                                <Button onClick={this.handleSubmitRaiseIssueFormData.bind(this)}>{lang.submit}</Button>
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleSubmitRaiseIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button onClick={this.handleSaveRaiseIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
+                                </div>
                             </FormItem> : ''
                     }
                 </Form>
@@ -499,15 +502,29 @@ class PoseProblemBox extends Component {
     }
 
     handleSubmitRaiseIssueFormData(){
-        const {formData,onChange} = this.props;
+        const {onChange} = this.props;
+        if(onChange){
+            const issue = this.trimRaiseIssue();
+            onChange(issue);
+        }
+    }
+
+    handleSaveRaiseIssueFormDataDraft(){
+        const {onSave} = this.props;
+        if(onSave){
+            const issue = this.trimRaiseIssue();
+            onSave(issue);
+        }
+    }
+
+    trimRaiseIssue(){
+        const {formData} = this.props;
         const {shopId,parts,issueType,analyzePersonId,issueDescription} = this.state;
         let newData = {shopId,parts,issueType,analyzePersonId,issueDescription};
         if(formData){
             newData = Object.assign({},formData,newData);
         }
-        if(onChange){
-            onChange(newData);
-        }
+        return newData;
     }
 }
 

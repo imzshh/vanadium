@@ -15,15 +15,17 @@ class MyProcessPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            searchValue: '',
-            issues: null
+            searchValue: ''
         };
     }
 
     render(){
-        const {lang} = this.props;
-        const {searchValue,issues} = this.state;
-
+        const {lang,myIssues} = this.props;
+        const {searchValue} = this.state;
+        const tableStyle = {
+            height: `calc(100vh - 250px)`,
+            minHeight: 300
+        };
         return (
             <div>
                 <div className="v-search-div">
@@ -31,7 +33,7 @@ class MyProcessPage extends Component {
                         <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
                     </div>
                 </div>
-                <IssueProcessTable data={issues} onRowClick={this.handleGetRowData.bind(this)}>
+                <IssueProcessTable data={myIssues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)} cancel={true}>
 
                 </IssueProcessTable>
             </div>
@@ -40,7 +42,10 @@ class MyProcessPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getMyIssueList();
+        const {myIssues,listMyIssuesRequest} = this.props;
+        if(!myIssues || !myIssues.length){
+            listMyIssuesRequest();
+        }
     }
 
     componentWillUnmount(){
@@ -61,19 +66,19 @@ class MyProcessPage extends Component {
         });
     }
 
-    getMyIssueList() {
-        issueApi.listMyIssue().then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    issues: body.issues
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
-        });
-    }
+    // getMyIssueList() {
+    //     issueApi.listMyIssue().then(({request,body}) => {
+    //         if(this.isMountedFlag){
+    //             this.setState({
+    //                 issues: body.issues
+    //             });
+    //         }
+    //     }).catch(err => {
+    //         if(this.isMountedFlag){
+    //             this.props.setError(err);
+    //         }
+    //     });
+    // }
 }
 
 MyProcessPage.contextTypes = {
@@ -84,9 +89,11 @@ export default reduxUtility.connectComponent({
     component: MyProcessPage,
     stateProps: [
         'lang',
-        'appState'
+        'appState',
+        'myIssues'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listMyIssuesRequest'
     ]
 });

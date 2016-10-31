@@ -5,7 +5,11 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as typeUtility from '../utilities/typeUtility';
 import * as jsonUtility from '../utilities/jsonUtility';
-import {Table,Spin,Input} from 'antd';
+import {Table,Spin,Tooltip,Input,Modal,message} from 'antd';
+
+const confirm = Modal.confirm;
+
+import * as issueApi from '../apis/issueApi';
 
 class IssueProcessTable extends Component {
 
@@ -18,46 +22,79 @@ class IssueProcessTable extends Component {
     }
 
     render(){
-        const {lang,style} = this.props;
+        const {lang,style,cancel} = this.props;
         const {dataSource} = this.state;
         let tableStyle = {
             height: 400
+        };
+        const spanStyle = {
+            color: '#2db7f5',
+            cursor: 'pointer'
         };
         if(style && style instanceof Object){
             tableStyle = Object.assign({},tableStyle,style);
         }
         const columns = [{
             title: lang.title,
-            dataIndex: 'title'
+            dataIndex: 'title',
+            render: (item,data,index) => {
+                return <Tooltip title={data.title}>
+                    <span className="v-text-overflow">{data.title}</span>
+                </Tooltip>;
+            },
+            width: cancel ? '10%': '15%'
         },{
             title: lang.type,
-            dataIndex: 'type'
+            dataIndex: 'type',
+            width: '10%'
         },{
             title: lang.state,
-            dataIndex: 'state'
+            dataIndex: 'state',
+            width: '10%'
         },{
             title: lang.part,
-            dataIndex: 'part'
+            dataIndex: 'part',
+            render: (item,data,index) => {
+                return <Tooltip title={data.part}>
+                    <span className="v-text-overflow">{data.part}</span>
+                </Tooltip>;
+            },
+            width: cancel ? '10%': '15%'
         },{
             title: lang.shop,
-            dataIndex: 'shop'
+            dataIndex: 'shop',
+            width: '10%'
         },{
             title: lang.raisePerson,
-            dataIndex: 'raisePerson'
+            dataIndex: 'raisePerson',
+            width: '10%'
         },{
             title: lang.analyzePerson,
-            dataIndex: 'analyzePerson'
+            dataIndex: 'analyzePerson',
+            width: '10%'
         },{
             title: lang.solvePerson,
-            dataIndex: 'solvePerson'
+            dataIndex: 'solvePerson',
+            width: '10%'
         },{
             title: lang.verifyPerson,
-            dataIndex: 'verifyPerson'
+            dataIndex: 'verifyPerson',
+            width: '10%'
         }];
-
+        if(cancel){
+            columns.push({
+                render: (item,data,index) => {
+                    return <span>
+                    <span style={spanStyle} onClick={this.handleCancelIssueProcessClick.bind(this,data)}>{lang.cancel}</span>
+                    <span className="ant-divider" />
+                    <span style={spanStyle} onClick={this.handleEditIssueProcessClick.bind(this,data)}>{lang.view}</span>
+                </span>;
+                },
+            });
+        }
         return (
             <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:true,y:true}} pagination={false}
-                   rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectRow.bind(this)}>
+                   rowClassName={this.settingRowStyle.bind(this)}>
 
             </Table>
         )
@@ -68,6 +105,14 @@ class IssueProcessTable extends Component {
         if(data){
             this.initTableDataSource(data);
         }
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     componentWillReceiveProps(nextProps){
@@ -84,7 +129,7 @@ class IssueProcessTable extends Component {
                 const issueObj = {
                     key: item.id,
                     title: item.title,
-                    state: item.state,
+                    state: this.setStateDescribe(item.state)
                 };
                 let detail = item.detail;
                 if (detail && typeUtility.isString(detail)) {
@@ -108,11 +153,30 @@ class IssueProcessTable extends Component {
         });
     }
 
-    getIssueType(){
-
+    handleCancelIssueProcessClick(data){
+        const {lang} = this.props;
+        let title = data.title + '...';
+        if(data.title && data.title.length > 5){
+            title = data.title.substring(0,5) + '...';
+        }
+        confirm({
+            title: lang.sureCancelIssue(title),
+            onOk:() => {
+                issueApi.deleteIssue(data.key).then(({request,body}) => {
+                    if(this.isMountedFlag){
+                        message.success(lang.cancelSuccessfully);
+                    }
+                }).catch(err => {
+                    if(this.isMountedFlag){
+                        this.props.setError(err);
+                    }
+                });
+            },
+            onCancel() {},
+        });
     }
 
-    handleSelectRow(data){
+    handleEditIssueProcessClick(data){
         const {onRowClick} = this.props;
         this.setState({
             selectedKey: data.key
@@ -183,6 +247,50 @@ class IssueProcessTable extends Component {
         });
         return isExist;
     }
+
+    setStateDescribe(state){
+        const {lang} = this.props;
+        let stateDescribe = lang.waitRaise;
+        switch (state){
+            case 1:
+                stateDescribe = lang.waitRaise;
+                break;
+            case 2:
+                stateDescribe = lang.raising;
+                break;
+            case 4:
+                stateDescribe = lang.waitAnalyze;
+                break;
+            case 8:
+                stateDescribe = lang.analyzing;
+                break;
+            case 16:
+                stateDescribe = lang.waitSolve;
+                break;
+            case 32:
+                stateDescribe = lang.solving;
+                break;
+            case 64:
+                stateDescribe = lang.waitVerify;
+                break;
+            case 128:
+                stateDescribe = lang.verifying;
+                break;
+            case 256:
+                stateDescribe = lang.completed;
+                break;
+            case 512:
+                stateDescribe = lang.archived;
+                break;
+            case 1024:
+                stateDescribe = lang.canceled;
+                break;
+            default:
+                stateDescribe = lang.waitRaise;
+                break;
+        }
+        return stateDescribe;
+    }
 }
 
 export default reduxUtility.connectComponent({
@@ -193,5 +301,6 @@ export default reduxUtility.connectComponent({
         'groups'
     ],
     actionProps: [
+        'setError'
     ]
 });

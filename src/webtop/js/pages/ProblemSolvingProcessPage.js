@@ -11,10 +11,13 @@ import IssueSolveNav from '../components/IssueSolveNav';
 class ProblemSolvingProcessPage extends Component {
 
     render(){
-        const {lang,params,routes} = this.props;
+        const {lang,params,routes,users} = this.props;
         let current = '';
         if(routes && routes[2]){
             current = routes[2].path;
+        }
+        if(!users.count()){
+            return null;
         }
         return (
             <div className="v-summary-charts-page">
@@ -29,7 +32,7 @@ class ProblemSolvingProcessPage extends Component {
     componentDidMount(){
         const {users,userListDataRequest} = this.props;
         if(!users.count()){
-            userListDataRequest()
+            userListDataRequest();
         }
     }
 }

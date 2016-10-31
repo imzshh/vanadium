@@ -16,6 +16,7 @@ import {
 import configureStore from './store/configureStore';
 
 // Page的引用，按照字母顺序排序
+import AboutMeProcessPage from './pages/AboutMeProcessPage';
 import ActivityManagementPage from './pages/ActivityManagementPage';
 import AdjustmentPage from './pages/AdjustmentPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
@@ -63,7 +64,6 @@ import ParetoReportPage from './pages/ParetoReportPage';
 import PartIndexPage from './pages/PartIndexPage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
-import PendingProcessPage from './pages/PendingProcessPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PointChartReportPage from './pages/PointChartReportPage';
@@ -118,8 +118,8 @@ class Root extends Component {
                                 <Route path="myProcess/:issueId" component={ViewIssueDetailPage}/>
                                 <Route path="allIssueProcess" component={AllIssueProcessPage}/>
                                 <Route path="allIssueProcess/:issueId" component={ViewIssueDetailPage}/>
-                                <Route path="pendingProcess" component={PendingProcessPage}/>
-                                <Route path="pendingProcess/:issueId" component={ViewIssueDetailPage}/>
+                                <Route path="aboutMeProcess" component={AboutMeProcessPage}/>
+                                <Route path="aboutMeProcess/:issueId" component={ViewIssueDetailPage}/>
                             </Route>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
                         </Route>

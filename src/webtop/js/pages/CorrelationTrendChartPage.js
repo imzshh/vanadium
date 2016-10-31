@@ -85,7 +85,7 @@ class CorrelationTrendChartPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getDimensions(nextProps);
+        this.getDimensions(this.props);
     }
 
     componentWillReceiveProps(nextProps) {

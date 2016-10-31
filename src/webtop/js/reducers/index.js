@@ -36,6 +36,9 @@ export const issueTypesOrReasons = reducerUtility.createReducer([], listHandlers
 import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
 
+import issueHandlers from './issueHandlers';
+export const myIssues = reducerUtility.createReducer([], issueHandlers);
+
 import regionHandlers from './regionHandlers';
 export const regions = reducerUtility.createDataTableReducer(regionHandlers);
 

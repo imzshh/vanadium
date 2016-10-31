@@ -7,21 +7,6 @@ import * as jsonUtility from '../utilities/jsonUtility.js';
 if (__MOCK_API__) {
     var idSeed = 1024;
 }
-export function listIssues() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issues: null,
-                }
-            });
-        });
-    }
-    var requestOptions = {
-        endPoint: `/qs/issues`
-    };
-    return apiUtility.get(requestOptions);
-}
 
 export function createIssue(options) {
     if (__MOCK_API__) {
