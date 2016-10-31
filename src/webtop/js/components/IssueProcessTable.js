@@ -12,7 +12,8 @@ class IssueProcessTable extends Component {
     constructor(props){
         super(props);
         this.state = {
-            dataSource: []
+            dataSource: [],
+            selectedKey: ''
         };
     }
 
@@ -55,7 +56,8 @@ class IssueProcessTable extends Component {
         }];
 
         return (
-            <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:true,y:true}} pagination={false}>
+            <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:true,y:true}} pagination={false}
+                   rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectRow.bind(this)}>
 
             </Table>
         )
@@ -108,6 +110,26 @@ class IssueProcessTable extends Component {
 
     getIssueType(){
 
+    }
+
+    handleSelectRow(data){
+        const {onRowClick} = this.props;
+        this.setState({
+            selectedKey: data.key
+        },() => {
+            if(onRowClick){
+                onRowClick(data);
+            }
+        });
+    }
+
+    settingRowStyle(value){
+        const {selectedKey} = this.state;
+        let className = '';
+        if(selectedKey == value.key){
+            className = 'v-table-tr';
+        }
+        return className;
     }
 
     getOperatorNameByUserId(userId){

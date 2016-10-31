@@ -31,7 +31,7 @@ class MyProcessPage extends Component {
                         <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
                     </div>
                 </div>
-                <IssueProcessTable data={issues}>
+                <IssueProcessTable data={issues} onRowClick={this.handleGetRowData.bind(this)}>
 
                 </IssueProcessTable>
             </div>
@@ -45,6 +45,14 @@ class MyProcessPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleGetRowData(data){
+        if(data && data.key){
+            const {shopId} = this.props.params;
+            const url = `/shops/${shopId}/PSProcess/issueList/myProcess/${data.key}`;
+            this.context.router.push(url);
+        }
     }
 
     handleSearchValueChange(e){
@@ -67,6 +75,10 @@ class MyProcessPage extends Component {
         });
     }
 }
+
+MyProcessPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: MyProcessPage,

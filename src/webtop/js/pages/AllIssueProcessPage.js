@@ -31,7 +31,7 @@ class AllIssueProcessPage extends Component {
                         <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
                     </div>
                 </div>
-                <IssueProcessTable data={issues}>
+                <IssueProcessTable data={issues} onRowClick={this.handleGetRowData.bind(this)}>
 
                 </IssueProcessTable>
             </div>
@@ -53,6 +53,14 @@ class AllIssueProcessPage extends Component {
         });
     }
 
+    handleGetRowData(data){
+        if(data && data.key){
+            const {shopId} = this.props.params;
+            const url = `/shops/${shopId}/PSProcess/issueList/allIssueProcess/${data.key}`;
+            this.context.router.push(url);
+        }
+    }
+
     getMyIssueList() {
         issueApi.listUncompletedIssue().then(({request,body}) => {
             if(this.isMountedFlag){
@@ -67,6 +75,10 @@ class AllIssueProcessPage extends Component {
         });
     }
 }
+
+AllIssueProcessPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: AllIssueProcessPage,

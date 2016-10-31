@@ -30,7 +30,7 @@ class PendingProcessPage extends Component {
                         <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
                     </div>
                 </div>
-                <IssueProcessTable data={issues}>
+                <IssueProcessTable data={issues} onRowClick={this.handleGetRowData.bind(this)}>
 
                 </IssueProcessTable>
             </div>
@@ -52,6 +52,14 @@ class PendingProcessPage extends Component {
         });
     }
 
+    handleGetRowData(data){
+        if(data && data.key){
+            const {shopId} = this.props.params;
+            const url = `/shops/${shopId}/PSProcess/issueList/pendingProcess/${data.key}`;
+            this.context.router.push(url);
+        }
+    }
+
     getPendingIssueList() {
         issueApi.listPendingIssue().then(({request,body}) => {
             if(this.isMountedFlag){
@@ -66,6 +74,10 @@ class PendingProcessPage extends Component {
         });
     }
 }
+
+PendingProcessPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: PendingProcessPage,

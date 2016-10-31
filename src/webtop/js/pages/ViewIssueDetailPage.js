@@ -107,6 +107,7 @@ class ViewIssueDetailPage extends Component {
         const {users,userListDataRequest} = this.props;
         this.isMountedFlag = true;
         this.getIssueTypesOrReasonsRequest();
+        this.getIssueProcessDetailByIssueId();
         if(!users.count()){
             userListDataRequest();
         }
@@ -204,12 +205,39 @@ class ViewIssueDetailPage extends Component {
             category : "QS",
             detail : detail
         };
+        console.log('issue',issue);
         issueApi.editIssue({issue,issueId}).then(({request,body}) => {
             if(this.isMountedFlag){
                 message.success(lang.editSuccessfully);
                 this.setState({
                     issueState: state,
                     issueDetail: detail
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    getIssueProcessDetailByIssueId(){
+        const {issueId} = this.props.params;
+        issueApi.viewIssue(issueId).then(({request,body}) => {
+            if(this.isMountedFlag){
+                const issue = body.issue;
+                const time = issue.dueTime;
+                let dueTime = undefined;
+                if(time){
+                    dueTime = time.substring(0,10) + ' ' + time.substring(11,19);
+                }
+                console.log(issue,'000');
+                this.setState({
+                    issueTitle: issue.title,
+                    priority: issue.priority,
+                    dueTime: dueTime,
+                    issueState: issue.state,
+                    issueDetail: issue.detail
                 });
             }
         }).catch(err => {

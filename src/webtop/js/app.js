@@ -94,6 +94,7 @@ import SystemSettingPage from './pages/SystemSettingPage';
 import TendencyPage from './pages/TendencyPage';
 import TendencyReportPage from './pages/TendencyReportPage';
 import UserManagementPage from './pages/UserManagementPage';
+import ViewIssueDetailPage from './pages/ViewIssueDetailPage';
 import ViewPointChartPage from './pages/ViewPointChartPage';
 import ViewStationChartPage from './pages/ViewStationChartPage';
 import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
@@ -114,8 +115,11 @@ class Root extends Component {
                             <Route path="caseLibrary" component={CaseLibraryPage}/>
                             <Route path="issueList" component={IssueListPage}>
                                 <Route path="myProcess" component={MyProcessPage}/>
+                                <Route path="myProcess/:issueId" component={ViewIssueDetailPage}/>
                                 <Route path="allIssueProcess" component={AllIssueProcessPage}/>
+                                <Route path="allIssueProcess/:issueId" component={ViewIssueDetailPage}/>
                                 <Route path="pendingProcess" component={PendingProcessPage}/>
+                                <Route path="pendingProcess/:issueId" component={ViewIssueDetailPage}/>
                             </Route>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
                         </Route>
