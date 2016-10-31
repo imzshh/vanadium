@@ -3,12 +3,9 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
-import {Steps,Button,Input,message} from 'antd';
-const Step = Steps.Step;
+import {Button,Input,message} from 'antd';
 
 import IssueProcessTable from '../components/IssueProcessTable';
-import * as issueApi from '../apis/issueApi';
 
 class MyProcessPage extends Component {
 
@@ -65,20 +62,6 @@ class MyProcessPage extends Component {
             searchValue: e.target.value
         });
     }
-
-    // getMyIssueList() {
-    //     issueApi.listMyIssue().then(({request,body}) => {
-    //         if(this.isMountedFlag){
-    //             this.setState({
-    //                 issues: body.issues
-    //             });
-    //         }
-    //     }).catch(err => {
-    //         if(this.isMountedFlag){
-    //             this.props.setError(err);
-    //         }
-    //     });
-    // }
 }
 
 MyProcessPage.contextTypes = {

@@ -17,19 +17,15 @@ class IssueProcessTable extends Component {
         super(props);
         this.state = {
             dataSource: [],
-            selectedKey: ''
+            filteredInfo: null
         };
     }
 
     render(){
-        const {lang,style,cancel} = this.props;
-        const {dataSource} = this.state;
+        const {lang,style} = this.props;
+        const {dataSource,filteredInfo} = this.state;
         let tableStyle = {
             height: 400
-        };
-        const spanStyle = {
-            color: '#2db7f5',
-            cursor: 'pointer'
         };
         if(style && style instanceof Object){
             tableStyle = Object.assign({},tableStyle,style);
@@ -42,7 +38,7 @@ class IssueProcessTable extends Component {
                     <span className="v-text-overflow">{data.title}</span>
                 </Tooltip>;
             },
-            width: cancel ? '10%': '15%'
+            width: '15%'
         },{
             title: lang.type,
             dataIndex: 'type',
@@ -59,7 +55,7 @@ class IssueProcessTable extends Component {
                     <span className="v-text-overflow">{data.part}</span>
                 </Tooltip>;
             },
-            width: cancel ? '10%': '15%'
+            width: '15%'
         },{
             title: lang.shop,
             dataIndex: 'shop',
@@ -81,20 +77,9 @@ class IssueProcessTable extends Component {
             dataIndex: 'verifyPerson',
             width: '10%'
         }];
-        if(cancel){
-            columns.push({
-                render: (item,data,index) => {
-                    return <span>
-                    <span style={spanStyle} onClick={this.handleCancelIssueProcessClick.bind(this,data)}>{lang.cancel}</span>
-                    <span className="ant-divider" />
-                    <span style={spanStyle} onClick={this.handleEditIssueProcessClick.bind(this,data)}>{lang.view}</span>
-                </span>;
-                },
-            });
-        }
         return (
             <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:true,y:true}} pagination={false}
-                   rowClassName={this.settingRowStyle.bind(this)}>
+                onChange={this.handleFilteredValueChange.bind(this)} onRowClick={this.handleSelectIssueProcessClick.bind(this)}>
 
             </Table>
         )
@@ -153,47 +138,17 @@ class IssueProcessTable extends Component {
         });
     }
 
-    handleCancelIssueProcessClick(data){
-        const {lang} = this.props;
-        let title = data.title + '...';
-        if(data.title && data.title.length > 5){
-            title = data.title.substring(0,5) + '...';
-        }
-        confirm({
-            title: lang.sureCancelIssue(title),
-            onOk:() => {
-                issueApi.deleteIssue(data.key).then(({request,body}) => {
-                    if(this.isMountedFlag){
-                        message.success(lang.cancelSuccessfully);
-                    }
-                }).catch(err => {
-                    if(this.isMountedFlag){
-                        this.props.setError(err);
-                    }
-                });
-            },
-            onCancel() {},
-        });
-    }
-
-    handleEditIssueProcessClick(data){
+    handleSelectIssueProcessClick(data){
         const {onRowClick} = this.props;
-        this.setState({
-            selectedKey: data.key
-        },() => {
-            if(onRowClick){
-                onRowClick(data);
-            }
-        });
+        if(onRowClick){
+            onRowClick(data);
+        }
     }
 
-    settingRowStyle(value){
-        const {selectedKey} = this.state;
-        let className = '';
-        if(selectedKey == value.key){
-            className = 'v-table-tr';
-        }
-        return className;
+    handleFilteredValueChange(pagination, filters, sorter){
+        this.setState({
+            filteredInfo: filters
+        });
     }
 
     getOperatorNameByUserId(userId){
@@ -298,6 +253,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'users',
+        'appState',
         'groups'
     ],
     actionProps: [

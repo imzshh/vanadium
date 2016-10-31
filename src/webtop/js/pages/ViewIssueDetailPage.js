@@ -50,16 +50,28 @@ class ViewIssueDetailPage extends Component {
         };
         let current = 0;
         switch (issueState){
-            case 1 || 2:
+            case 1:
                 current = 0;
                 break;
-            case 4 || 8:
+            case 2:
+                current = 0;
+                break;
+            case 4:
                 current = 1;
                 break;
-            case 16 || 32:
+            case 8:
+                current = 1;
+                break;
+            case 16:
                 current = 2;
                 break;
-            case 64 || 128:
+            case 32:
+                current = 2;
+                break;
+            case 64:
+                current = 3;
+                break;
+            case 128:
                 current = 3;
                 break;
             case 254:
@@ -69,6 +81,8 @@ class ViewIssueDetailPage extends Component {
                 current = 0;
                 break;
         }
+
+        const readOnly = this.isMyIssueProcess(issueState,issueDetail);
         return (
             <div style={{paddingTop: '10px'}}>
                 <Form form={this.props.form} horizontal>
@@ -91,7 +105,7 @@ class ViewIssueDetailPage extends Component {
                         current >= 0 ?
                             <Step title={<span style={spanStyle} onClick={this.handleShowOrHideRaiseIssueFormClick.bind(this)}>
                                                 {lang.raiseIssue}<Icon type={isShowRaiseIssueFormFlag ? "caret-down" : "caret-right"} style={iconStyle}/></span>}
-                                  description={isShowRaiseIssueFormFlag ? <RaiseIssueBox formData={issueDetail} isEdit={!(current > 0)} onChange={this.handleCreateRaiseIssue.bind(this)}
+                                  description={isShowRaiseIssueFormFlag ? <RaiseIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 0)} onChange={this.handleCreateRaiseIssue.bind(this)}
                                                                                           onSave={this.handleSaveRaiseIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
@@ -99,7 +113,7 @@ class ViewIssueDetailPage extends Component {
                         current >= 1 ?
                             <Step title={<span style={spanStyle} onClick={this.handleShowOrHideAnalyzeIssueFormClick.bind(this)}>
                                                 {lang.analyzeIssue}<Icon type={isShowAnalyzeIssueFormFlag ? "caret-down" : "caret-right"} style={iconStyle}/></span>}
-                                  description={isShowAnalyzeIssueFormFlag ? <AnalyzeIssueBox formData={issueDetail} isEdit={!(current > 1)} onChange={this.handleCreateAnalyzeIssue.bind(this)}
+                                  description={isShowAnalyzeIssueFormFlag ? <AnalyzeIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 1)} onChange={this.handleCreateAnalyzeIssue.bind(this)}
                                                                                 onReturn={this.handleReturnAnalyzeIssue.bind(this)} onSave={this.handleSaveAnalyzeIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
@@ -107,7 +121,7 @@ class ViewIssueDetailPage extends Component {
                         current >= 2 ?
                             <Step title={<span style={spanStyle} onClick={this.handleShowOrHideSolveIssueFormClick.bind(this)}>
                                                 {lang.solveIssue}<Icon type={isShowSolveIssueFormFlag ? "caret-down" : "caret-right"} style={iconStyle}/></span>}
-                                  description={isShowSolveIssueFormFlag ? <SolveIssueBox formData={issueDetail} isEdit={!(current > 2)} onChange={this.handleCreateSolveIssue.bind(this)}
+                                  description={isShowSolveIssueFormFlag ? <SolveIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 2)} onChange={this.handleCreateSolveIssue.bind(this)}
                                                                                 onReturn={this.handleReturnSolveIssue.bind(this)} onSave={this.handleSaveSolveIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
@@ -115,7 +129,7 @@ class ViewIssueDetailPage extends Component {
                         current >= 3 ?
                             <Step title={<span style={spanStyle} onClick={this.handleShowOrHideVerifyIssueFormClick.bind(this)}>
                                                 {lang.verifyIssue}<Icon type={isShowVerifyIssueFormFlag ? "caret-down" : "caret-right"} style={iconStyle}/></span>}
-                                  description={isShowVerifyIssueFormFlag ? <VerifyIssueBox formData={issueDetail} isEdit={!(current > 3)} onChange={this.handleCreateVerifyIssue.bind(this)}
+                                  description={isShowVerifyIssueFormFlag ? <VerifyIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 3)} onChange={this.handleCreateVerifyIssue.bind(this)}
                                                                                 onReturn={this.handleReturnVerifyIssue.bind(this)} onSave={this.handleSaveVerifyIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
@@ -136,6 +150,27 @@ class ViewIssueDetailPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    isMyIssueProcess(state,detail){
+        const {appState} = this.props;
+        let readOnly = true;
+        if(!detail){
+            return readOnly;
+        }
+        if(appState && appState.appLoaded && appState.currentUser){
+            const accountId = appState.currentUser.id;
+            if ((state == 1 || state == 2) && accountId == detail.raisePersonId) {
+                readOnly = false;
+            }else if((state == 4 || state == 8) && accountId == detail.analyzePersonId){
+                readOnly = false;
+            }else if((state == 16 || state == 32) && accountId == detail.solvePersonId){
+                readOnly = false;
+            }else if((state == 64 || state == 128) && accountId == detail.verifyPersonId){
+                readOnly = false;
+            }
+        }
+        return readOnly;
     }
 
     handleShowOrHideRaiseIssueFormClick(){
@@ -291,6 +326,29 @@ class ViewIssueDetailPage extends Component {
             if(this.isMountedFlag){
                 this.props.setError(err);
             }
+        });
+    }
+
+    handleCancelIssueProcessClick(data){
+        const {lang} = this.props;
+        let title = data.title + '...';
+        if(data.title && data.title.length > 5){
+            title = data.title.substring(0,5) + '...';
+        }
+        confirm({
+            title: lang.sureCancelIssue(title),
+            onOk:() => {
+                issueApi.deleteIssue(data.key).then(({request,body}) => {
+                    if(this.isMountedFlag){
+                        message.success(lang.cancelSuccessfully);
+                    }
+                }).catch(err => {
+                    if(this.isMountedFlag){
+                        this.props.setError(err);
+                    }
+                });
+            },
+            onCancel() {},
         });
     }
 }
