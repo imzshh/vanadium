@@ -112,7 +112,7 @@ class SolveIssueBox extends Component {
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={lang.plan}>
+                    <FormItem required {...formItemLayout} label={lang.plan}>
                         {
                             solveTasks && solveTasks.length ?
                                 <div className="v-problem-process-dimensions-table">
@@ -131,7 +131,7 @@ class SolveIssueBox extends Component {
                     <FormItem {...formItemLayout} label={lang.verifyPerson}>
                         {
                             isEdit ?
-                                <Select placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
+                                <Select required placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
                                     {loopSelect(verifyPersons)}
                                 </Select> : <div>{verifyPersonName}</div>
                         }
@@ -294,7 +294,16 @@ class SolveIssueBox extends Component {
     }
 
     handleSubmitSolveIssueFormData(){
-        const {onChange} = this.props;
+        const {onChange,lang} = this.props;
+        const {verifyPersonId,solveTasks} = this.state;
+        if(!solveTasks || !solveTasks.length){
+            message.error(lang.taskNotNull);
+            return;
+        }
+        if(!verifyPersonId){
+            message.error(lang.verifyPersonNotNull);
+            return;
+        }
         if(onChange){
             const issue = this.trimSolveIssue();
             onChange(issue);

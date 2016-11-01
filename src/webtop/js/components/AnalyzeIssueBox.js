@@ -65,7 +65,7 @@ class AnalyzeIssueBox extends Component {
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={lang.issueReason}>
+                    <FormItem required {...formItemLayout} label={lang.issueReason}>
                         {
                             isEdit ?
                                 <Select multiple placeholder={lang.pleaseSelectReasons} value={selectedReasons} onChange={this.handleSelectIssueReasonsChange.bind(this)}>
@@ -76,7 +76,7 @@ class AnalyzeIssueBox extends Component {
                     <FormItem {...formItemLayout} label={lang.analyzeDescription} style={{lineHeight: 0}}>
                         <IssueDescriptionBox data={analyzeDescription} onChange={this.handleSetAnalyzeDescriptionChange.bind(this)}/>
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.solvePerson}>
+                    <FormItem required {...formItemLayout} label={lang.solvePerson}>
                         {
                             isEdit ?
                                 <Select placeholder={lang.pleaseSelectSolvePerson} value={solvePersonId} onChange={this.handleSelectSolvePersonIdChange.bind(this)}>
@@ -168,7 +168,16 @@ class AnalyzeIssueBox extends Component {
     }
 
     handleSubmitAnalyzeIssueFormData(){
-        const {onChange} = this.props;
+        const {onChange,lang} = this.props;
+        const {selectedReasons,solvePersonId} = this.state;
+        if(!selectedReasons || !selectedReasons.length){
+            message.error(lang.issueReasonNotNull);
+            return;
+        }
+        if(!solvePersonId){
+            message.error(lang.solvePersonNotNull);
+            return;
+        }
         if(onChange){
             const issue = this.trimAnalyzeIssue();
             onChange(issue);

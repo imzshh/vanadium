@@ -113,7 +113,8 @@ class InitiatingProcessPage extends Component {
         const {lang,appState} = this.props;
         const {shopId} = this.props.params;
         const {issueTitle, priority, dueTime} = this.state;
-        if (!issueTitle || !dueTime) {
+        if(!issueTitle){
+            message.error(lang.issueTitleNotNull);
             return;
         }
         if (appState && appState.appLoaded && appState.currentUser) {

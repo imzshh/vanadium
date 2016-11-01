@@ -502,7 +502,24 @@ class PoseProblemBox extends Component {
     }
 
     handleSubmitRaiseIssueFormData(){
-        const {onChange} = this.props;
+        const {onChange,lang} = this.props;
+        const {issueType,analyzePersonId,occurrenceTime,vehicleModel} = this.state;
+        if(!occurrenceTime){
+            message.error(lang.occurrenceTimeNotNull);
+            return;
+        }
+        if(!vehicleModel){
+            message.error(lang.vehicleModelNotNull);
+            return;
+        }
+        if(!issueType){
+            message.error(lang.issueTypeNotNull);
+            return;
+        }
+        if(!analyzePersonId){
+            message.error(lang.analyzePersonNotNull);
+            return;
+        }
         if(onChange){
             const issue = this.trimRaiseIssue();
             onChange(issue);
@@ -519,8 +536,8 @@ class PoseProblemBox extends Component {
 
     trimRaiseIssue(){
         const {formData} = this.props;
-        const {shopId,parts,issueType,analyzePersonId,issueDescription} = this.state;
-        let newData = {shopId,parts,issueType,analyzePersonId,issueDescription};
+        const {shopId,parts,issueType,analyzePersonId,issueDescription,occurrenceTime,vehicleModel} = this.state;
+        let newData = {shopId,parts,issueType,analyzePersonId,issueDescription,occurrenceTime,vehicleModel};
         if(formData){
             newData = Object.assign({},formData,newData);
         }

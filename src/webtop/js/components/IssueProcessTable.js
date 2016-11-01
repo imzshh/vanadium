@@ -7,8 +7,6 @@ import * as typeUtility from '../utilities/typeUtility';
 import * as jsonUtility from '../utilities/jsonUtility';
 import {Table,Spin,Tooltip,Input,Modal,message} from 'antd';
 
-const confirm = Modal.confirm;
-
 import * as issueApi from '../apis/issueApi';
 
 class IssueProcessTable extends Component {

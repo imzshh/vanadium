@@ -4,10 +4,11 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Steps,Button,Form,Input,DatePicker,Select,Icon,message} from 'antd';
+import {Steps,Button,Form,Input,Modal,DatePicker,Select,Icon,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;
+const confirm = Modal.confirm;
 
 import RaiseIssueBox from '../components/RaiseIssueBox';
 import AnalyzeIssueBox from '../components/AnalyzeIssueBox';
@@ -86,7 +87,7 @@ class ViewIssueDetailPage extends Component {
         return (
             <div style={{paddingTop: '10px'}}>
                 <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={lang.title}>
+                    <FormItem required {...formItemLayout} label={lang.title}>
                         <Input value={issueTitle} onChange={this.handleSetIssueTitleChange.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.completedAt}>
@@ -134,6 +135,11 @@ class ViewIssueDetailPage extends Component {
                             </Step> : []
                     }
                 </Steps>
+                <Form form={this.props.form} horizontal>
+                    <FormItem {...formItemLayout} label={<div></div>}>
+                        <Button style={{color: 'red'}} onClick={this.handleCancelIssueProcessClick.bind(this)}>{lang.cancel}</Button>
+                    </FormItem>
+                </Form>
             </div>
         )
     }
@@ -277,7 +283,12 @@ class ViewIssueDetailPage extends Component {
         const {lang} = this.props;
         const {issueId} = this.props.params;
         const {issueTitle,priority,dueTime} = this.state;
-        if(!issueTitle || !dueTime || !issueId){
+        if(!issueTitle){
+            message.error(lang.issueTitleNotNull);
+            return;
+        }
+        if(!issueId){
+            message.error(lang.issueProcessNotExist);
             return;
         }
         const issue= {
@@ -329,16 +340,21 @@ class ViewIssueDetailPage extends Component {
         });
     }
 
-    handleCancelIssueProcessClick(data){
+    handleCancelIssueProcessClick(){
         const {lang} = this.props;
-        let title = data.title + '...';
-        if(data.title && data.title.length > 5){
-            title = data.title.substring(0,5) + '...';
+        const {issueId} = this.props.params;
+        if(!issueId){
+            return;
+        }
+        const {issueTitle} = this.state;
+        let title = issueTitle + '...';
+        if(issueTitle && issueTitle.length > 5){
+            title = issueTitle.substring(0,5) + '...';
         }
         confirm({
             title: lang.sureCancelIssue(title),
             onOk:() => {
-                issueApi.deleteIssue(data.key).then(({request,body}) => {
+                issueApi.deleteIssue(issueId).then(({request,body}) => {
                     if(this.isMountedFlag){
                         message.success(lang.cancelSuccessfully);
                     }
