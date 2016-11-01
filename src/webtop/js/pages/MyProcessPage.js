@@ -39,10 +39,8 @@ class MyProcessPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {myIssues,listMyIssuesRequest} = this.props;
-        if(!myIssues || !myIssues.length){
-            listMyIssuesRequest();
-        }
+        const {listMyIssuesRequest} = this.props;
+        listMyIssuesRequest();
     }
 
     componentWillUnmount(){

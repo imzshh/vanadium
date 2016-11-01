@@ -60,4 +60,8 @@ body > div:nth-child(12) > div {
   @include modalInputZIndex(12);
 }
 
+.ant-message {
+  z-index: 1200;
+}
+
 

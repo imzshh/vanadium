@@ -11,22 +11,34 @@
 }
 
 .v-description-edit-btn-url {
+  position: relative;
+  top: 0;
+  left: 0;
   display: inline-block;
   width: 100%;
   height: 46px;
   border: 1px solid #d9d9d9;
   border-top:none;
   li {
-    position: relative;
-    top: 0;
-    left: 0;
+    position: absolute;
     width: 40px;
     line-height: 30px;
     display: inline-block;
     padding: 8px;
     font-size: 14px;
     text-align: center;
-    float: right;
+    &:nth-child(1){
+      right: 0;
+      z-index: 30;
+    }
+    &:nth-child(2){
+      right: 40px;
+      z-index: 20;
+    }
+    &:nth-child(3){
+      right: 80px;
+      z-index: 10;
+    }
   }
 }
 
@@ -63,3 +75,27 @@
     }
   }
 }
+
+.v-modal-mask {
+  position: fixed;
+  overflow: auto;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1020;
+  box-sizing: border-box;
+  background-color: rgba(55, 55, 55, 0.6);
+  height: 100%;
+}
+
+.v-modal-content {
+  text-align: center;
+  width: 100%;
+  height: 100%;
+}
+
+.v-modal-content img{
+  vertical-align: middle;
+}
+

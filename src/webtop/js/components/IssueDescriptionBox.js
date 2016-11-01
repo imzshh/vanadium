@@ -10,6 +10,7 @@ const FormItem = Form.Item;
 const Option = Select.Option;
 
 import uuid from 'node-uuid';
+import ViewImageOriginalModal from './ViewImageOriginalModal';
 
 class IssueDescriptionBox extends Component {
 
@@ -17,13 +18,15 @@ class IssueDescriptionBox extends Component {
         super(props);
         this.state = {
             sections: [],
+            viewImageModalVisible: false,
+            viewImageData: null,
             selectedTextIndex: undefined
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {sections} = this.state;
+        const {sections,viewImageModalVisible,viewImageData} = this.state;
         const divStyle = {
             width: 'auto',
             margin: '-24px',
@@ -57,7 +60,9 @@ class IssueDescriptionBox extends Component {
                     }
                 }else if(section.sectionType == 'image'){
                     if(section.imageData){
-                        contentHtml = <img key={'image'+ index} src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle}/>;
+                        contentHtml = <img key={'image'+ index} src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle} onClick={(e) => {
+                            this.handleViewImageOriginalClick(e,section.imageData);
+                        }}/>;
                     }
                 }else if(section.sectionType == 'file'){
                     if(section.fileId){
@@ -82,6 +87,7 @@ class IssueDescriptionBox extends Component {
                         {descriptionHtml}
                         {inputHtml}
                         {bottomHtml}
+                        <ViewImageOriginalModal image={viewImageData} visible={viewImageModalVisible} onShowModal={this.handleCloseViewImageOriginalModal.bind(this)}/>
                     </div>
                 </Card>
                 <ul className="v-description-edit-btn-url">
@@ -115,6 +121,24 @@ class IssueDescriptionBox extends Component {
                 sections: data ? data.sections || [] : []
             });
         }
+    }
+
+    handleViewImageOriginalClick(e,image){
+        e = e || window.event;
+        e.stopPropagation();
+        if(image){
+            this.setState({
+                viewImageModalVisible: true,
+                viewImageData: image
+            });
+        }
+    }
+
+    handleCloseViewImageOriginalModal(visible){
+        this.setState({
+            viewImageModalVisible: visible,
+            viewImageData: null
+        });
     }
 
     handleUploadFileClick(e){
