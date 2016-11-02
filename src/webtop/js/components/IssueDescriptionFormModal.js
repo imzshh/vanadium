@@ -10,6 +10,8 @@ const FormItem = Form.Item;
 const Option = Select.Option;
 
 import uuid from 'node-uuid';
+import ChartDescriptionBox from './ChartDescriptionBox';
+import SetDescriptionChartModal from './SetDescriptionChartModal';
 
 class IssueDescriptionFormModal extends Component {
 
@@ -17,13 +19,14 @@ class IssueDescriptionFormModal extends Component {
         super(props);
         this.state = {
             sections: [],
-            selectedTextIndex: undefined
+            selectedTextIndex: undefined,
+            setChartModalVisible: false
         };
     }
 
     render(){
         const {lang,visible} = this.props;
-        const {sections} = this.state;
+        const {sections,setChartModalVisible} = this.state;
         const divStyle = {
             width: 'auto',
             margin: '-24px',
@@ -66,7 +69,14 @@ class IssueDescriptionFormModal extends Component {
                         </div>;
                     }
                 }else if(section.sectionType == 'chart'){
-
+                    const style = {
+                        height: 200,
+                        width: 200
+                    };
+                    const chartSet = Object.assign({},section.chartSet,{tooltip: false});
+                    if(section.metricSet){
+                        contentHtml = <ChartDescriptionBox key={'chart'+ index} style={style} data={section.metricSet} chartSet={chartSet} animation={false}/>;
+                    }
                 }
                 if(contentHtml){
                     descriptionHtml.push(contentHtml);
@@ -85,7 +95,10 @@ class IssueDescriptionFormModal extends Component {
                     </div>
                 </Card>
                 <ul className="v-description-edit-btn-url">
-                    <li><Icon type="area-chart" /></li>
+                    <li onClick={this.handleShowChartModalClick.bind(this)}>
+                        <Icon type="area-chart" />
+                        <SetDescriptionChartModal visible={setChartModalVisible} onChange={this.handleGetChartSetData.bind(this)} onShowModal={this.handleShowOrHideChartModal.bind(this)}/>
+                    </li>
                     <li>
                         <Icon type="file" />
                         <input type="file" style={imgInputStyle} onChange={this.handleUploadFileClick.bind(this)}/>
@@ -115,6 +128,28 @@ class IssueDescriptionFormModal extends Component {
                 sections: data ? data.sections || [] : []
             });
         }
+    }
+
+    handleShowChartModalClick(){
+        this.setState({
+            setChartModalVisible: true
+        })
+    }
+
+    handleShowOrHideChartModal(visible){
+        this.setState({
+            setChartModalVisible: visible
+        });
+    }
+
+    handleGetChartSetData(data){
+        const chartObj = {
+            sectionType: 'chart' ,
+            chartId: uuid.v1(),
+            metricSet: data.metricSet,
+            chartSet: data.chartSet
+        };
+        this.addModuleInDescription(chartObj);
     }
 
     handleUploadFileClick(e){
