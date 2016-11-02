@@ -38,8 +38,7 @@ class PoseProblemBox extends Component {
         const {lang,style,issueTypesOrReasons,isEdit,users} = this.props;
         const {parts,shopId,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible,
                 vehicleModel,issueDescription,occurrenceTime} = this.state;
-        const shopList = this.getShopsOrPartsList('shop');
-        const partList = this.getShopsOrPartsList('part');
+        const {shopList,partList} = this.getShopsOrPartsList();
         let issueTypes = [];
         if(issueTypesOrReasons && issueTypesOrReasons.length){
             issueTypesOrReasons.forEach(item => {
@@ -460,45 +459,38 @@ class PoseProblemBox extends Component {
         });
     }
 
-    getShopsOrPartsList(groupType){
+    getShopsOrPartsList(){
         const {groups} = this.props;
         if(!groups || !groups.count()){
             return [];
         }
         const partsList = [],shopsList = [];
-        function trimParts(groups,groupType) {
+        function trimParts(groups) {
             groups.forEach(group => {
                 const type = group.get('type'),
                     id = group.get('id'),
                     code = group.get('code'),
                     subGroups = group.get('subGroups');
-                if(type == 'shop' && groupType == 'shop'){
+                if(type == 'shop'){
                     shopsList.push({
                         key: id,
                         id: id,
                         name: code
                     });
-                }else if(type == 'part' && groupType == 'part'){
+                }else if(type == 'part'){
                     partsList.push({
                         key: id,
                         id: id,
                         name: code
                     });
-                    return;
                 }
                 if(subGroups){
-                    trimParts(subGroups,groupType);
+                    trimParts(subGroups);
                 }
             });
         }
-        trimParts(groups,groupType);
-        if(groupType == 'part'){
-            return partsList;
-        }else if(groupType == 'shop'){
-            return shopsList;
-        }else{
-            return [];
-        }
+        trimParts(groups);
+        return {shopsList,partsList};
     }
 
     handleSubmitRaiseIssueFormData(){

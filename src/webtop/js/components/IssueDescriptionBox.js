@@ -11,6 +11,9 @@ const Option = Select.Option;
 
 import uuid from 'node-uuid';
 import ViewImageOriginalModal from './ViewImageOriginalModal';
+import SetDescriptionChartModal from './SetDescriptionChartModal';
+import ChartDescriptionBox from './ChartDescriptionBox';
+import ViewBigChartModal from './ViewBigChartModal';
 
 class IssueDescriptionBox extends Component {
 
@@ -19,14 +22,18 @@ class IssueDescriptionBox extends Component {
         this.state = {
             sections: [],
             viewImageModalVisible: false,
+            viewChartModalVisible: false,
+            setChartModalVisible: false,
             viewImageData: null,
+            viewChartData: null,
             selectedTextIndex: undefined
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {sections,viewImageModalVisible,viewImageData} = this.state;
+        const {sections,viewImageModalVisible,viewImageData,setChartModalVisible,viewChartData,viewChartModalVisible} = this.state;
+
         const divStyle = {
             width: 'auto',
             margin: '-24px',
@@ -71,7 +78,15 @@ class IssueDescriptionBox extends Component {
                         </div>;
                     }
                 }else if(section.sectionType == 'chart'){
-
+                    const style = {
+                        height: 200,
+                        width: 200
+                    };
+                    const chartSet = Object.assign({},section.chartSet,{tooltip: false});
+                    if(section.metricSet){
+                        contentHtml = <ChartDescriptionBox key={'chart'+ index} style={style} data={section.metricSet} chartSet={chartSet} animation={false}
+                                                           onClick={this.handleViewBigChartClick.bind(this)}/>;
+                    }
                 }
                 if(contentHtml){
                     descriptionHtml.push(contentHtml);
@@ -88,10 +103,14 @@ class IssueDescriptionBox extends Component {
                         {inputHtml}
                         {bottomHtml}
                         <ViewImageOriginalModal image={viewImageData} visible={viewImageModalVisible} onShowModal={this.handleCloseViewImageOriginalModal.bind(this)}/>
+                        <ViewBigChartModal data={viewChartData} visible={viewChartModalVisible} onShowModal={this.handleCloseViewChartModal.bind(this)}/>
                     </div>
                 </Card>
                 <ul className="v-description-edit-btn-url">
-                    <li><Icon type="area-chart" /></li>
+                    <li onClick={this.handleShowChartModalClick.bind(this)}>
+                        <Icon type="area-chart" />
+                        <SetDescriptionChartModal visible={setChartModalVisible} onChange={this.handleGetChartSetData.bind(this)} onShowModal={this.handleShowOrHideChartModal.bind(this)}/>
+                    </li>
                     <li>
                         <Icon type="file" />
                         <input type="file" style={imgInputStyle} onChange={this.handleUploadFileClick.bind(this)}/>
@@ -121,6 +140,42 @@ class IssueDescriptionBox extends Component {
                 sections: data ? data.sections || [] : []
             });
         }
+    }
+
+    handleGetChartSetData(data){
+        const chartObj = {
+            sectionType: 'chart' ,
+            chartId: uuid.v1(),
+            metricSet: data.metricSet,
+            chartSet: data.chartSet
+        };
+        this.addModuleInDescription(chartObj);
+    }
+
+    handleViewBigChartClick(data){
+        this.setState({
+            viewChartModalVisible: true,
+            viewChartData: data
+        });
+    }
+
+    handleCloseViewChartModal(visible){
+        this.setState({
+            viewChartModalVisible: visible,
+            viewChartData: null
+        });
+    }
+
+    handleShowChartModalClick(){
+        this.setState({
+            setChartModalVisible: true
+        })
+    }
+
+    handleShowOrHideChartModal(visible){
+        this.setState({
+            setChartModalVisible: visible
+        });
     }
 
     handleViewImageOriginalClick(e,image){
@@ -204,9 +259,9 @@ class IssueDescriptionBox extends Component {
         if(onChange){
             onChange({sections: newSections});
         }
-        // this.setState({
-        //     sections: newSections
-        // });
+        this.setState({
+            sections: newSections
+        });
     }
 
     handleAddTextDescriptionBlur(e){
