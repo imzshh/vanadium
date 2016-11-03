@@ -22,6 +22,7 @@ class InitiatingProcessPage extends Component {
             issueTitle: null,
             priority: 2,
             issues: null,
+            issueId: null,
             dueTime: undefined
         };
     }
@@ -112,7 +113,7 @@ class InitiatingProcessPage extends Component {
         }
         const {lang,appState} = this.props;
         const {shopId} = this.props.params;
-        const {issueTitle, priority, dueTime} = this.state;
+        const {issueTitle, priority, dueTime,issueId} = this.state;
         if(!issueTitle){
             message.error(lang.issueTitleNotNull,10);
             return;
@@ -127,16 +128,30 @@ class InitiatingProcessPage extends Component {
                 category: "QS",
                 detail: newDetail
             };
-            issueApi.createIssue({issue}).then(({request, body}) => {
-                if (this.isMountedFlag) {
-                    message.success(lang.addSuccessfully);
-                    this.context.router.push(`/shops/${shopId}/PSProcess/issueList/aboutMeProcess`);
-                }
-            }).catch(err => {
-                if (this.isMountedFlag) {
-                    this.props.setError(err);
-                }
-            });
+            if(issueId){
+                issue.id = issueId;
+                issueApi.editIssue({issue,issueId}).then(({request,body}) => {
+                    if(this.isMountedFlag){
+                        message.success(lang.addSuccessfully);
+                        this.context.router.push(`/shops/${shopId}/PSProcess/issueList/aboutMeProcess`);
+                    }
+                }).catch(err => {
+                    if(this.isMountedFlag){
+                        this.props.setError(err);
+                    }
+                });
+            }else{
+                issueApi.createIssue({issue}).then(({request, body}) => {
+                    if (this.isMountedFlag) {
+                        message.success(lang.addSuccessfully);
+                        this.context.router.push(`/shops/${shopId}/PSProcess/issueList/aboutMeProcess`);
+                    }
+                }).catch(err => {
+                    if (this.isMountedFlag) {
+                        this.props.setError(err);
+                    }
+                });
+            }
         }
     }
 
@@ -170,6 +185,7 @@ class InitiatingProcessPage extends Component {
                     this.setState({
                         issueDetail: detail,
                         issueTitle: item.title,
+                        issueId: item.id,
                         priority: item.priority,
                         dueTime: dueTime
                     });

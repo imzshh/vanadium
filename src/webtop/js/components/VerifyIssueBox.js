@@ -41,7 +41,7 @@ class VerifyIssueBox extends Component {
                         </RadioGroup>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.verifyDescription} style={{lineHeight: 0}}>
-                        <IssueDescriptionBox data={verifyDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
+                        <IssueDescriptionBox isEdit={isEdit} data={verifyDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
                     </FormItem>
                     {
                         isEdit ?

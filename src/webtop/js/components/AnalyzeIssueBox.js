@@ -74,7 +74,7 @@ class AnalyzeIssueBox extends Component {
                         }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzeDescription} style={{lineHeight: 0}}>
-                        <IssueDescriptionBox data={analyzeDescription} onChange={this.handleSetAnalyzeDescriptionChange.bind(this)}/>
+                        <IssueDescriptionBox data={analyzeDescription} isEdit={isEdit} onChange={this.handleSetAnalyzeDescriptionChange.bind(this)}/>
                     </FormItem>
                     <FormItem required {...formItemLayout} label={lang.solvePerson}>
                         {

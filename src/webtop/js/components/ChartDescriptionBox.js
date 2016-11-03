@@ -45,20 +45,224 @@ class ChartDescriptionBox extends Component {
     handleViewChartClick(e){
         e = e || window.event;
         e.stopPropagation();
-        const {data,onClick,chartSet} = this.props;
+        const {data,onClick,chartSet,chartId} = this.props;
         if(data && onClick){
-            onClick({metricSet:data,chartSet});
+            onClick({metricSet:data,chartSet,chartId});
         }
     }
 
     setChart(){
+        const {chartSet} = this.props;
+        const {type} = chartSet || {};
+        if(type == 'histogram'){
+            this.setHistogramChart();
+        }else if(type == 'control'){
+            this.setControlChart();
+        }else{
+            this.setTendencyChart();
+        }
+    }
+
+    setHistogramChart(){
+        const {data,lang,animation,chartSet} =this.props;
+        if (data) {
+            const {type,tooltip} = chartSet || {};
+            if(type != 'histogram'){
+                return;
+            }
+            const myChart = echarts.init(this.refs.container);
+            let xAxis = [], yAxis = [];
+            if(data.length){
+                data.forEach(value=> {
+                    xAxis.push(value.text);
+                    yAxis.push({value: value.value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
+                });
+            }
+            const option = {
+                animation: animation,
+                tooltip: {
+                    trigger: 'axis',
+                    show: tooltip
+                },
+                grid: {
+                    top: '5px',
+                    left: '25px',
+                    right: '5px',
+                    bottom: '5px'
+                },
+                xAxis:[{
+                    type: 'category',
+                    data: xAxis,
+                    show: false
+                }],
+                yAxis:[{
+                    type: 'value',
+                    min: 0
+                }],
+                series: [
+                    {
+                        name: lang.amount,
+                        type: 'bar',
+                        stack: 'report',
+                        data: yAxis,
+                    },
+                ]
+            };
+            myChart.setOption(option);
+        }
+    }
+
+    setControlChart(){
+        const {data,lang,animation,chartSet} = this.props;
+        const {type,tooltip} = chartSet || {};
+        if(!data || type != 'control'){
+            return;
+        }
+        const topChart = echarts.init(this.refs.container);
+        let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
+            yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
+        let topSubGroups = [],bottomSubGroups = [];
+        if(data && data.length){
+            let tCenter = (data[0].lowerLimit + data[0].upperLimit)/2 ;
+            topSubGroups = data[0].subGroups;
+            if(!topSubGroups){
+                return;
+            }
+            topTitle = data[0].controlChartMode;
+            topSubGroups.forEach(group => {
+                let topXName = lang.subGroupCode + ":" + group.name;
+                topSubGroupCode.push(topXName);
+                topCenter.push(tCenter ? parseFloat(tCenter).toFixed(2) : tCenter);
+                topLowerLimit.push(data[0].lowerLimit ? parseFloat(data[0].lowerLimit).toFixed(2) : data[0].lowerLimit);
+                topUpperLimit.push(data[0].upperLimit ? parseFloat(data[0].upperLimit).toFixed(2) : data[0].upperLimit);
+                let topColor = webtop.getGreenColor();
+                if(data[0].lowerLimit > group.value || data[0].upperLimit < group.value){
+                    topColor = webtop.getRedColor();
+                }
+                yTopAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: topColor}}});
+            });
+
+            bottomSubGroups = data[1].subGroups;
+            if(!bottomSubGroups){
+                return;
+            }
+            bottomTitle = data[1].controlChartMode;
+            let bCenter = (data[1].lowerLimit + data[1].upperLimit)/2 ;
+            bottomSubGroups.forEach(group => {
+                let bottomXName = lang.subGroupCode + ":" + group.name;
+                bottomSubGroupCode.push(bottomXName);
+                bottomCenter.push(bCenter ? parseFloat(bCenter).toFixed(2) : bCenter);
+                bottomLowerLimit.push(data[1].lowerLimit ? parseFloat(data[1].lowerLimit).toFixed(2) : data[1].lowerLimit);
+                bottomUpperLimit.push(data[1].upperLimit ? parseFloat(data[1].upperLimit).toFixed(2) : data[1].upperLimit);
+                let bottomColor = webtop.getGreenColor();
+                if(data[1].lowerLimit > group.value || data[1].upperLimit < group.value){
+                    bottomColor = webtop.getRedColor();
+                }
+                yBottomAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: bottomColor}}});
+            });
+        }
+
+        let limitStyle = {
+            color: webtop.getRedColor(),
+            lineStyle:{width:1}
+        };
+
+        let topOption = {
+            animation: animation,
+            tooltip: {
+                trigger: 'axis',
+                show: tooltip
+            },
+            grid: {
+                top: '5px',
+                left: '25px',
+                right: '5px',
+                bottom: '5px'
+            },
+            xAxis: {
+                type: 'category',
+                show: false,
+                data: topSubGroupCode
+            },
+            yAxis:{
+                type: 'value'
+            },
+            series: [
+                {
+                    name: lang.centreLine,
+                    type: 'line',
+                    symbol: 'none',
+                    symbolSize: 0,
+                    data:topCenter,
+                    itemStyle: {normal: {color: webtop.getGreyishColor(),lineStyle:{width:1}}}
+                },{
+                    name: lang.upperControlLimit,
+                    type: 'line',
+                    symbol: 'none',
+                    symbolSize: 0,
+                    data:topUpperLimit,
+                    itemStyle: {normal: limitStyle}
+                },{
+                    name: lang.lowerControlLimit,
+                    type: 'line',
+                    symbol: 'none',
+                    symbolSize: 0,
+                    data:topLowerLimit,
+                    itemStyle: {normal: limitStyle}
+                },{
+                    name: topTitle,
+                    type: 'line',
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    showAllSymbol:true,
+                    data:yTopAxis,
+                    itemStyle: {normal: {color: webtop.getGrayColor(),lineStyle:{width:1}}}
+                },{
+                    name:  lang.centreLine,
+                    type: 'line',
+                    symbol: 'none',
+                    symbolSize: 0,
+                    data:bottomCenter,
+                    itemStyle: {normal: {color: webtop.getGreyishColor(),lineStyle:{width:1}}}
+                },{
+                    name: lang.upperControlLimit,
+                    type: 'line',
+                    symbol: 'none',
+                    symbolSize: 0,
+                    data:bottomUpperLimit,
+                    itemStyle: {normal: limitStyle}
+                },{
+                    name:lang.lowerControlLimit,
+                    type: 'line',
+                    symbol: 'none',
+                    symbolSize: 0,
+                    data:bottomLowerLimit,
+                    itemStyle: {normal: limitStyle}
+                },{
+                    name: bottomTitle,
+                    type: 'line',
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    showAllSymbol:true,
+                    data: yBottomAxis,
+                    itemStyle: {normal: {color: webtop.getGrayColor(),lineStyle:{width:1}}}
+                }
+            ]
+        };
+        topChart.setOption(topOption);
+    }
+
+    setTendencyChart(){
         const {data,animation,chartSet} = this.props;
-        const {chartType,isShowNullValue,tooltip} = chartSet || {};
+        const {chartType,isShowNullValue,tooltip,type} = chartSet || {};
         if(data){
+            if(type != 'tendency'){
+                return;
+            }
             let series = [],xAxis = [],isShowChart = false,lines = [],chartLineLength = 0;
             let ur = '', lr = '', ut = '', lt = '', us = '', ls = '';
             const {dimensions,cycles,metrics} = data;
-            if(!cycles.length || !metrics.length){
+            if(!cycles || !cycles.length || !metrics || !metrics.length){
                 return;
             }
             dimensions.forEach(dimension => {
@@ -156,6 +360,7 @@ class ChartDescriptionBox extends Component {
                 });
                 chartLineLength = yAxis.length > chartLineLength ? yAxis.length : chartLineLength;
                 let obj = {
+                    name: dimension.name,
                     type: 'bar',
                     data: yAxis
                 };
@@ -191,25 +396,18 @@ class ChartDescriptionBox extends Component {
                     show: tooltip
                 },
                 grid: {
-                    top: '0',
-                    left: '0',
-                    right: '0',
-                    bottom: '0'
+                    top: '5px',
+                    left: '25px',
+                    right: '5px',
+                    bottom: '5px'
                 },
                 xAxis: {
                     type: 'category',
-                    show:false,
-                    axisLabel: {
-                        margin:0
-                    },
+                    show: false,
                     data:xAxis
                 },
                 yAxis: {
-                    type: 'value',
-                    show: false,
-                    axisLabel: {
-                        margin:0
-                    }
+                    type: 'value'
                 },
                 series: series
             };

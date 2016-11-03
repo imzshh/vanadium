@@ -110,3 +110,19 @@
   background-color: #FFFFFF;
 }
 
+.v-ul-inline-block {
+  li{
+    display: inline-block;
+    &:not(:first-child){
+      margin-left: 8px;
+    }
+  }
+}
+
+.v-ul-height {
+  height: 50px;
+  >li{
+    line-height: 50px;
+  }
+}
+

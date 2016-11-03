@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Button,Form,Select,Checkbox,Radio,Input,message} from 'antd';
+import {Modal,Button,Form,Select,Checkbox,InputNumber,Radio,Input,message} from 'antd';
 
 const Option = Select.Option;
 const RadioGroup = Radio.Group;
@@ -13,6 +13,8 @@ import SelectPointsForm from './SelectPointsForm';
 import SamplesSettingModal from './SamplesSettingModal';
 import ChartDescriptionBox from '../components/ChartDescriptionBox';
 import * as metricSetApi from '../apis/metricSetApi';
+import * as histogramApi from  '../apis/histogramApi';
+import * as controlChartApi from '../apis/controlChartApi';
 
 class SetDescriptionChartModal extends Component {
 
@@ -28,16 +30,21 @@ class SetDescriptionChartModal extends Component {
                 limit: 50
             },
             chartType: 'line',
+            subGroupCapacity: 5,
+            controlChartModes: "Average-Range",
             isShowNullValue: false,
             dimensionIds: null,
             modelId: undefined,
-            metricSet: null
+            chart: 'tendency',
+            metricSet: null,
+            chartSet: null
         };
     }
 
     render(){
-        const {lang,visible} = this.props;
-        const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,modelId,metricSet,chartType,isShowNullValue} = this.state;
+        const {lang,visible,isEdit} = this.props;
+        const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,modelId,metricSet,chartType,isShowNullValue,chart,
+                subGroupCapacity,controlChartModes,chartSet} = this.state;
         const parts = this.getPartsList();
         const loopOption = data => {
             if(!data){
@@ -49,47 +56,99 @@ class SetDescriptionChartModal extends Component {
             });
             return optionsHtml;
         };
-        const chartSet = {
-            chartType: chartType,
-            isShowNullValue: isShowNullValue,
-            tooltip: true
-        };
-        const titleHtml = <div>
-            <div style={{display: 'inline-block'}}>
-                <Select value={modelId} placeholder={lang.selectPart} onChange={this.handleSelectPartIdChange.bind(this)} style={{marginRight: '8px',width: '120px'}}>
+        const charts = [{
+            key: 'tendency',
+            name: lang.tendencyChart
+        },{
+            key: 'histogram',
+            name: lang.histogramChart
+        },{
+            key: 'control',
+            name: lang.controlChart
+        }];
+        const titleHtml = <ul className="v-ul-inline-block">
+            <li>
+                <Select value={chart} placeholder={lang.chart} onChange={this.handleSelectChartChange.bind(this)} style={{width: '120px'}}>
+                    {loopOption(charts)}
+                </Select>
+            </li>
+            <li>
+                <Select value={modelId} placeholder={lang.part} onChange={this.handleSelectPartIdChange.bind(this)} style={{width: '120px'}}>
                     {loopOption(parts)}
                 </Select>
-            </div>
-            <div className="v-toolbar" style={{display: 'inline-block'}}>
-                <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
-                <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
-                <SelectPointsForm pointsVisible={selectPointsModalVisible} partId={modelId} onSelectPoints={this.handleSelectedPointsOk.bind(this)}
-                                  onShowModal={this.handleShowOrHideSelectPointsModal.bind(this)} />
-                <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
-                                     onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleShowOrHideSampleSetModal.bind(this)}/>
-            </div>
-            <div style={{display: 'inline-block',marginLeft: '8px'}}>
-                <RadioGroup value={chartType}
-                            onChange={this.handleChartTypeChanged.bind(this)}>
-                    <RadioButton key="line" value='line'>{lang.line}</RadioButton>
-                    <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
-                </RadioGroup>
-            </div>
-            <div style={{display: 'inline-block',marginLeft: '8px'}}>
-                <Checkbox defaultChecked={isShowNullValue}
-                          onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
-            </div>
+            </li>
+        </ul>;
+        const footerBtn = <div className="v-toolbar">
+            <Button type="primary" onClick={this.handleSettingChartOk.bind(this)}>{lang.ok}</Button>
+            <Button onClick={this.handleSettingCancel.bind(this)}>{lang.cancel}</Button>
         </div>;
-
         return (
-            <Modal title={titleHtml} visible={visible} onOk={this.handleSettingChartOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)} width="650px">
+            <Modal title={isEdit ? titleHtml : ''} visible={visible} footer={isEdit ? footerBtn : ''} width="650px" onCancel={this.handleSettingCancel.bind(this)}>
+                {
+                    isEdit ?
+                    <ul className="v-ul-inline-block v-ul-height" style={{paddingLeft: '16px'}}>
+                        <li className="v-toolbar">
+                            <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
+                            <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
+                            <SelectPointsForm pointsVisible={selectPointsModalVisible} partId={modelId} onSelectPoints={this.handleSelectedPointsOk.bind(this)}
+                                              onShowModal={this.handleShowOrHideSelectPointsModal.bind(this)} />
+                            <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
+                                                 onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleShowOrHideSampleSetModal.bind(this)}/>
+                        </li>
+                         {
+                             chart == 'control' ?
+                                 <li>
+                                     <Select value={controlChartModes} onChange={this.handleSelectControlChartModesChange.bind(this)}>
+                                         <Option value="Average-Range">{lang.averageAndRange}</Option>
+                                         <Option value="Average-StandardDeviation">{lang.averageAndStandardDeviation}</Option>
+                                         <Option value="Individual-MovingRange">{lang.individualMovingRange}</Option>
+                                     </Select>
+                                 </li> : ''
+                         }
+                        {
+                            chart == 'control' ?
+                                <li>
+                                    <InputNumber value={subGroupCapacity} onChange={this.handleSubGroupCapacityChange.bind(this)}/>
+                                </li> : ''
+                        }
+                        {
+                             chart == 'tendency' ?
+                                 <li>
+                                     <RadioGroup value={chartType}
+                                                 onChange={this.handleChartTypeChanged.bind(this)}>
+                                         <RadioButton key="line" value='line'>{lang.line}</RadioButton>
+                                         <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
+                                     </RadioGroup>
+                                 </li> : ''
+                         }
+                         {
+                             chart == 'tendency' ?
+                             <li>
+                                 <Checkbox defaultChecked={isShowNullValue}
+                                           onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
+                             </li> : ''
+                         }
+                    </ul> : ''
+                }
                 <ChartDescriptionBox data={metricSet} chartSet={chartSet} animation={false}/>
             </Modal>
         )
     }
 
+    componentWillMount(){
+        const {data} = this.props;
+        this.initComponent(data);
+    }
+
     componentDidMount(){
         this.isMountedFlag = true;
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {data} = nextProps;
+        if(data != this.props.data){
+            this.initComponent(data);
+        }
     }
 
     componentWillUnmount(){
@@ -97,20 +156,65 @@ class SetDescriptionChartModal extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {sampleForm,dimensionIds} = this.state;
+        const {sampleForm,dimensionIds,chart} = this.state;
         const isUpdateComponent = sampleForm != nextState.sampleForm ||
-            dimensionIds != nextState.dimensionIds;
+            dimensionIds != nextState.dimensionIds ||
+            (chart != nextState.chart && dimensionIds && dimensionIds.length && sampleForm);
         if(isUpdateComponent){
+            this.requestChartData(chart);
+        }
+    }
+
+    initComponent(data){
+        if(data){
+            const {metricSet,chartSet} = data;
+            const {type} = chartSet || {};
+            this.setState({
+                chart: type || 'tendency',
+                chartSet: chartSet,
+                metricSet: metricSet || null
+            });
+        }
+    }
+
+    requestChartData(chart){
+        if(chart == 'histogram'){
+            this.getHistogramDataRequest();
+        }else if(chart == 'control'){
+            this.getControlChartsDataRequest();
+        }else{
             this.listMetricsRequest();
         }
     }
 
+    handleSubGroupCapacityChange(value){
+        this.setState({
+            subGroupCapacity: value
+        });
+    }
+
+    handleSelectControlChartModesChange(value){
+        this.setState({
+            controlChartModes: value
+        });
+    }
+
     handleChartTypeChanged(e) {
-        this.setState({chartType: e.target.value});
+        this.setState({
+            chartType: e.target.value
+        });
     }
 
     handleShowNullValueChanged(e) {
-        this.setState({isShowNullValue: e.target.checked});
+        this.setState({
+            isShowNullValue: e.target.checked
+        });
+    }
+
+    handleSelectChartChange(value){
+        this.setState({
+            chart: value
+        });
     }
 
     handleSelectPartIdChange(value){
@@ -162,11 +266,11 @@ class SetDescriptionChartModal extends Component {
     }
 
     handleSettingChartOk(){
-        const {onChange,onShowModal} = this.props;
-        const {metricSet,chartType,isShowNullValue} = this.state;
+        const {onChange,onShowModal,chartId} = this.props;
+        const {metricSet,chartType,isShowNullValue,chart} = this.state;
         if(onChange && metricSet){
-            const chartSet = {chartType,isShowNullValue};
-            onChange({metricSet,chartSet});
+            const chartSet = {chartType,isShowNullValue,type:chart};
+            onChange({metricSet,chartSet,chartId: chartId});
         }
         if(onShowModal){
             onShowModal(false);
@@ -210,7 +314,7 @@ class SetDescriptionChartModal extends Component {
 
     listMetricsRequest(){
         const {setError,lang} = this.props;
-        const {dimensionIds,sampleForm} = this.state;
+        const {dimensionIds,sampleForm,chartType,isShowNullValue} = this.state;
         if(!dimensionIds || !dimensionIds.length){
             message.error(lang.noPointSelect);
             return;
@@ -225,13 +329,86 @@ class SetDescriptionChartModal extends Component {
         };
         metricSetApi.getMetricSet(options).then(({request,body}) => {
             if(this.isMountedFlag){
+                const chartSet = {
+                    chartType: chartType,
+                    isShowNullValue: isShowNullValue,
+                    type: 'tendency',
+                    tooltip: true
+                };
                 this.setState({
+                    chartSet: chartSet,
                     metricSet: body.metricSet,
                 });
             }
         }).catch(err => {
             if(this.isMountedFlag){
                 setError(err);
+            }
+        });
+    }
+
+    getHistogramDataRequest(){
+        const {lang} = this.props;
+        const {sampleForm,dimensionIds} = this.state;
+        if(!dimensionIds || !dimensionIds.length){
+            message.error(lang.noPointSelect);
+            return;
+        }
+        const options = {
+            timeFrom: sampleForm.timeFrom,
+            timeTo: sampleForm.timeTo,
+            codes: sampleForm.codes,
+            limit: sampleForm.limit,
+            dimensionId: dimensionIds[0]
+        };
+        histogramApi.getHistogramData(options).then(({response, body}) => {
+            if(this.isMountedFlag){
+                const chartSet = {
+                    type: 'histogram',
+                    tooltip: true
+                };
+                this.setState({
+                    chartSet: chartSet,
+                    metricSet: body.histogram,
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    getControlChartsDataRequest(){
+        const {lang} = this.props;
+        const {sampleForm,dimensionIds,controlChartModes,subGroupCapacity} = this.state;
+        if(!dimensionIds || !dimensionIds.length){
+            message.error(lang.noPointSelect);
+            return;
+        }
+        const options = {
+            measuredAtFrom: sampleForm.timeFrom,
+            measuredAtTo: sampleForm.timeTo,
+            codes: sampleForm.codes,
+            limit: sampleForm.limit,
+            controlChartModes: controlChartModes,
+            subGroupCapacity: subGroupCapacity,
+            dimensionId: dimensionIds[0]
+        };
+        controlChartApi.getControlChartsData(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                const chartSet = {
+                    type: 'control',
+                    tooltip: true
+                };
+                this.setState({
+                    chartSet: chartSet,
+                    metricSet: body.controlCharts,
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
             }
         });
     }

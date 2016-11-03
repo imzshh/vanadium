@@ -135,11 +135,14 @@ class ViewIssueDetailPage extends Component {
                             </Step> : []
                     }
                 </Steps>
-                <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={<div></div>}>
-                        <Button style={{color: 'red'}} onClick={this.handleCancelIssueProcessClick.bind(this)}>{lang.cancel}</Button>
-                    </FormItem>
-                </Form>
+                {
+                    readOnly ? '' :
+                        <Form form={this.props.form} horizontal>
+                            <FormItem {...formItemLayout} label={<div></div>}>
+                                <Button style={{color: 'red'}} onClick={this.handleCancelIssueProcessClick.bind(this)}>{lang.cancel}</Button>
+                            </FormItem>
+                        </Form>
+                }
             </div>
         )
     }

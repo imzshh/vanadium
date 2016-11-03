@@ -201,7 +201,7 @@ class PoseProblemBox extends Component {
                         }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.issueDescription} style={{lineHeight: 0}}>
-                        <IssueDescriptionBox data={issueDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
+                        <IssueDescriptionBox isEdit={isEdit} data={issueDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzePerson} required>
                         {
@@ -252,6 +252,8 @@ class PoseProblemBox extends Component {
                 parts: formData.parts || [],
                 occurrenceTime: formData.occurrenceTime || undefined,
                 vehicleModel: formData.vehicleModel || null,
+                analyzePersonId: formData.analyzePersonId || null,
+                issueType: formData.issueType || null,
                 dimensions: parts.dimensions,
                 issueDescription: formData.issueDescription || {},
                 partId: parts.modelId,

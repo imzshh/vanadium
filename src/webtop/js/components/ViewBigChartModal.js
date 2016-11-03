@@ -21,10 +21,11 @@ class ViewBigChartModal extends Component {
             width: "500px",
             height: "400px",
         };
+        const setting = Object.assign({},chartSet,{tooltip: true});
         return (
             <div className="v-modal-mask" onClick={this.handleCancel.bind(this)} style={{display:display}}>
                 <div className="v-modal-content">
-                    <ChartDescriptionBox style={style} data={metricSet} chartSet={chartSet} animation={false}/>
+                    <ChartDescriptionBox style={style} data={metricSet} chartSet={setting} animation={false}/>
                 </div>
             </div>
         )
