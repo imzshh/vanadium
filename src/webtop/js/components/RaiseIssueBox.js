@@ -464,7 +464,7 @@ class PoseProblemBox extends Component {
         if(!groups || !groups.count()){
             return [];
         }
-        const partsList = [],shopsList = [];
+        const partList = [],shopList = [];
         function trimParts(groups) {
             groups.forEach(group => {
                 const type = group.get('type'),
@@ -472,13 +472,13 @@ class PoseProblemBox extends Component {
                     code = group.get('code'),
                     subGroups = group.get('subGroups');
                 if(type == 'shop'){
-                    shopsList.push({
+                    shopList.push({
                         key: id,
                         id: id,
                         name: code
                     });
                 }else if(type == 'part'){
-                    partsList.push({
+                    partList.push({
                         key: id,
                         id: id,
                         name: code
@@ -490,7 +490,7 @@ class PoseProblemBox extends Component {
             });
         }
         trimParts(groups);
-        return {shopsList,partsList};
+        return {shopList,partList};
     }
 
     handleSubmitRaiseIssueFormData(){
