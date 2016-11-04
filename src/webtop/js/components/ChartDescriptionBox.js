@@ -47,7 +47,8 @@ class ChartDescriptionBox extends Component {
         e.stopPropagation();
         const {data,onClick,chartSet,chartId} = this.props;
         if(data && onClick){
-            onClick({metricSet:data,chartSet,chartId});
+            const newChartSet = chartSet ? Object.assign({},chartSet,{tooltip: true}) : {tooltip: true};
+            onClick({metricSet:data,chartSet:newChartSet,chartId});
         }
     }
 

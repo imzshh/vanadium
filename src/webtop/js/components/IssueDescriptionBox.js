@@ -56,7 +56,8 @@ class IssueDescriptionBox extends Component {
         let descriptionHtml = [],bottomHtml = '',inputHtml = '';
         if(sections && sections.length){
             if(isEdit && sections[sections.length - 1].sectionType != 'text'){
-                bottomHtml = <Input key="newAdd" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
+                // bottomHtml = <Input key="newAdd" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
+                bottomHtml = <p contentEditable="true" key="newAdd" style={{width: '100%',minHeight:'50px'}} ></p>;
             }
             sections.forEach((section,index) => {
                 let contentHtml = '';
@@ -83,6 +84,7 @@ class IssueDescriptionBox extends Component {
                     }
                 }else if(section.sectionType == 'chart'){
                     const style = {
+                        display: 'inline-block',
                         height: 200,
                         width: 200
                     };
@@ -108,9 +110,9 @@ class IssueDescriptionBox extends Component {
                         {descriptionHtml}
                         {inputHtml}
                         {bottomHtml}
-                        <ViewImageOriginalModal image={viewImageData} visible={viewImageModalVisible} onShowModal={this.handleCloseViewImageOriginalModal.bind(this)}/>
-                        <SetDescriptionChartModal isEdit={isEdit} data={viewChartData} visible={viewChartModalVisible} onChange={this.handleReSetChartData.bind(this)} onShowModal={this.handleCloseViewChartModal.bind(this)}/>
                     </div>
+                    <ViewImageOriginalModal image={viewImageData} visible={viewImageModalVisible} onShowModal={this.handleCloseViewImageOriginalModal.bind(this)}/>
+                    <SetDescriptionChartModal isEdit={isEdit} data={viewChartData} visible={viewChartModalVisible} onChange={this.handleReSetChartData.bind(this)} onShowModal={this.handleCloseViewChartModal.bind(this)}/>
                 </Card>
                 {
                     isEdit ?
@@ -265,7 +267,7 @@ class IssueDescriptionBox extends Component {
                 newSections[selectedTextIndex] = moduleObj;
             }else{
                 let section = newSections[newSections.length - 1];
-                if(section.sectionType == moduleObj.sectionType){
+                if(section.sectionType == moduleObj.sectionType && section.sectionType == 'text'){
                     newSections[newSections.length - 1] = moduleObj;
                 }else{
                     newSections.push(moduleObj);
