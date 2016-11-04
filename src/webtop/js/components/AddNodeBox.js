@@ -34,7 +34,7 @@ class AddNodeBox extends Component {
     }
 
     render(){
-        const {lang,isDrag,shopId,data} = this.props;
+        const {lang,isDrag,shopId,data,subNode} = this.props;
         const {nodeStyle,isShowNodeMovePoint,imgData,nodeData,settingNodeModalVisible,SettingSummaryNodeModal,zIndex} = this.state;
         let newStyle = this.trimDragDivStyle(nodeStyle);
         let movePointsStyle = 'v-hide-div',deleteDivStyle = 'v-hide-div';
@@ -50,10 +50,13 @@ class AddNodeBox extends Component {
             right: 0,
             height: `${nodeStyle.height - 60}px`
         };
-        let title = '',subNodeHtml = '';
+        let title = '',subNodeHtml = '',titleStyle = 'v-no-node-component-title';
         if(nodeData){
             title = nodeData.title;
             if(nodeData.targetType == 'Node'){
+                if(subNode && subNode.length){
+                    titleStyle = 'v-node-component-title';
+                }
                 subNodeHtml = <div className="v-setting-children-node">
                     <span onClick={this.handleSettingSubNodeClick.bind(this)}>{lang.settingSubNode}</span>
                 </div>;
@@ -68,7 +71,7 @@ class AddNodeBox extends Component {
         return (
             <div style={newStyle} tabIndex="1" onBlur={this.handleComponentBlur.bind(this)}>
                 <div className="v-component-overflow-hidden">
-                    <div className="v-node-component-title"><span onClick={this.handleViewSubNodeClick.bind(this)}>{title}</span></div>
+                    <div className={titleStyle} onClick={this.handleViewSubNodeClick.bind(this)}><span>{title}</span></div>
                     {subNodeHtml}
                     <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={`${nodeStyle.height - 60}px`} draggable={isDrag} style={subDivStyle}
                          onDragStart={this.handleNodeDragStart.bind(this)} onMouseMove={this.handleNodeDragEnd.bind(this)}

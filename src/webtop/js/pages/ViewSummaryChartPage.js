@@ -40,6 +40,7 @@ class ViewSummaryChartPage extends Component {
                         top: component.top,
                         width: component.width,
                         height: component.height,
+                        backgroundColor: '#FFFFFF',
                         border: '1px solid #cccccc'
                     };
                     const summaryHtml = <PartSummaryControl style={summaryStyle} config={config} key={component.id} subData={component.subComponents} parentId={component.masterComponentId}

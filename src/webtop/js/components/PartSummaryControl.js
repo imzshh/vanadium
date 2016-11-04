@@ -15,7 +15,7 @@ class PartSummaryControl extends Component {
     }
 
     render() {
-        let {style, config,lang} = this.props;
+        let {style, config,lang,subData} = this.props;
         const {summaryStatistics} = this.state;
         if (!config) {
             config = {};
@@ -45,6 +45,7 @@ class PartSummaryControl extends Component {
         };
         const labelStyle = {
             display: 'block',
+            padding: '5px',
             height: '20px',
             lineHeight: '20px',
             width: style.width - 2,
@@ -161,7 +162,7 @@ class PartSummaryControl extends Component {
                         });
                     }
                     if(value){
-                        newStyle.height = newStyle.height + 20;
+                        newStyle.height = newStyle.height + 30;
                         let amountHtml = <div style={divStyle} key='4'>
                             <label style={labelStyle}>{lang.alarmCount}：{value}</label>
                         </div>;
@@ -181,10 +182,22 @@ class PartSummaryControl extends Component {
         if(config.imageData){
             imgHtml = <img src={'data:image/jpg;base64,' + config.imageData} alt="" width={`${style.width - 2}px`} height={`${style.height - 55}px`} style={imgStyle}/>;
         }
+        let titleSpanStyle = {
+            display: 'inline-block'
+        };
+        if(subData && subData.length){
+            titleSpanStyle = {
+                display: 'inline-block',
+                color: '#2db7f5',
+                textDecoration: 'underline'
+            };
+        }
         return (
             <div style={newStyle}>
-                <div style={titleStyle}><span onClick={this.handleViewSubNode.bind(this)} style={{display: 'inline-block',textDecoration: 'underline'}}>{config.title}</span></div>
-                {imgHtml}
+                <div onClick={this.handleViewSubNode.bind(this)} style={{cursor: 'pointer'}}>
+                    <div style={titleStyle} ><span style={titleSpanStyle}>{config.title}</span></div>
+                    {imgHtml}
+                </div>
                 <div style={bottomStyle}>
                     {statisticsHtml}
                 </div>

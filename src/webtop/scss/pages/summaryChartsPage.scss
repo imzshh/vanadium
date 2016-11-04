@@ -39,10 +39,22 @@ $chart-item-gap: 10px;
     height: 25px;
     line-height: 25px;
     text-align: center;
+    cursor: pointer;
     span {
         display: inline-block;
+        color: #2db7f5;
         text-decoration: underline;
-        cursor: hand;
+    }
+}
+
+.v-no-node-component-title {
+    @extend .v-absolute-no-bottom;
+    z-index: 5;
+    height: 25px;
+    line-height: 25px;
+    text-align: center;
+    span {
+        display: inline-block;
     }
 }
 
