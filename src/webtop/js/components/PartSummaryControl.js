@@ -184,17 +184,20 @@ class PartSummaryControl extends Component {
         }
         let titleSpanStyle = {
             display: 'inline-block'
-        };
+        },pointerStyle = {};
         if(subData && subData.length){
             titleSpanStyle = {
                 display: 'inline-block',
                 color: '#2db7f5',
                 textDecoration: 'underline'
             };
+            pointerStyle = {
+                cursor: 'pointer'
+            };
         }
         return (
             <div style={newStyle}>
-                <div onClick={this.handleViewSubNode.bind(this)} style={{cursor: 'pointer'}}>
+                <div onClick={this.handleViewSubNode.bind(this)} style={pointerStyle}>
                     <div style={titleStyle} ><span style={titleSpanStyle}>{config.title}</span></div>
                     {imgHtml}
                 </div>

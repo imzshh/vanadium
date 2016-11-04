@@ -18,6 +18,7 @@ class ViewSummaryChartPage extends Component {
         this.state = {
             reportTitle: '',
             components: null,
+            disabledBtn: true,
             masterComponentId: null,
             currentComponents: null
         };
@@ -25,7 +26,7 @@ class ViewSummaryChartPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {components,currentComponents,reportTitle} = this.state;
+        const {components,currentComponents,reportTitle,masterComponentId,disabledBtn} = this.state;
         if (!components || !components.length) {
             return null;
         }
@@ -72,7 +73,7 @@ class ViewSummaryChartPage extends Component {
                         <li><Input value={reportTitle} disabled={true}/></li>
                     </ul>
                     <div className='v-toolbar' style={{marginLeft: '250px'}}>
-                        <Button onClick={this.handleBackUpLevel.bind(this)}>{lang.backSuperior}</Button>
+                        <Button onClick={this.handleBackUpLevel.bind(this)} disabled={disabledBtn}>{lang.backSuperior}</Button>
                     </div>
                 </div>
                 <div className="v-summary-chart-content">
@@ -127,11 +128,12 @@ class ViewSummaryChartPage extends Component {
             }
             data.forEach(item => {
                 const subComponents = item.subComponents;
-                let isContinue = true,masterId = null,currentComponents = [];
+                let isContinue = true,masterId = null,currentComponents = [],disabledBtn = true;
                 if(item.id == masterComponentId && item.componentType == 'PartSummary'){
                     const config = item.componentConfig;
                     if(config.targetType == 'Node'){
                         isContinue = false;
+                        disabledBtn = false;
                         currentComponents = item.subComponents;
                         if(parentComponent){
                             masterId = parentComponent.id;
@@ -148,6 +150,7 @@ class ViewSummaryChartPage extends Component {
                     loop(subComponents,item);
                 }else{
                     this.setState({
+                        disabledBtn: disabledBtn,
                         currentComponents: currentComponents,
                         masterComponentId: masterId
                     });
@@ -160,6 +163,7 @@ class ViewSummaryChartPage extends Component {
     handleViewSubNodeOfCurrentNode(subData,parentId){
         this.setState({
             masterComponentId: parentId,
+            disabledBtn: false,
             currentComponents: subData
         });
     }
@@ -177,6 +181,7 @@ class ViewSummaryChartPage extends Component {
                 const reportDetail = report.detail;
                 this.setState({
                     reportTitle: report.name,
+                    disabledBtn: true,
                     components: this.initViewSummaryChartData(reportDetail.components),
                     currentComponents: reportDetail.components
                 });
