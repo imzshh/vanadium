@@ -51,9 +51,11 @@ class NavMenu extends Component {
     }
 
     componentDidMount(){
-        const {myIssues,listMyIssuesRequest} = this.props;
-        if(!myIssues || !myIssues.length){
-            listMyIssuesRequest();
+        const {myIssues,listMyIssuesRequest,routes} = this.props;
+        if(routes && routes.length > 1 && routes[1].path.indexOf('PSProcess') != -1){
+            if(!myIssues || !myIssues.length){
+                listMyIssuesRequest();
+            }
         }
     }
 
