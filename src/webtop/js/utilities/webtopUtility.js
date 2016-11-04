@@ -56,7 +56,8 @@ export function isAdminUser(appState) {
     let isAdmin = false;
     if(appState && appState.appLoaded && appState.currentUser){
         const account = appState.currentUser.account;
-        if (account === 'admin') {
+        const login = appState.currentUser.login;
+        if (account === 'admin' || login === 'admin') {
             isAdmin = true;
         }
     }

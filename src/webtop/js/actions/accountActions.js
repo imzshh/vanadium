@@ -5,9 +5,18 @@ export function signinRequest(options, callback) {
     return dispatch => {
         accountApi.signin(options).then(({response, body}) => {
             webtopUtility.setAccessToken(body.accessToken);
+            // dispatch({
+            //     type: 'changeAppState',
+            //     state: {currentUser: body.user}
+            // });
+            let appState = {},currentUser = body.user;
+            if (currentUser && currentUser.id) {
+                appState.currentUser = currentUser;
+            }
+            appState.appLoaded = true;
             dispatch({
                 type: 'changeAppState',
-                state: {currentUser: body.user}
+                state: appState
             });
             callback();
         }).catch(error => {

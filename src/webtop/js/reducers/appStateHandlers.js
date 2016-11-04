@@ -7,6 +7,10 @@ const handlers = {
     changeAppState(state, action) {
         return objectUtility.assign({}, state, action.state);
     },
+
+    signoutSuccess() {
+        return new DataTable();
+    }
 };
 
 export default handlers;
