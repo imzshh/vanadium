@@ -134,7 +134,7 @@ class DataGridPage extends Component {
                 </div>
                 <div className='v-right-chart-content'>
                     <div className={dataGridTableHtmlStyle}>
-                        <Table dataSource={dataSource} scroll={{x:200,y:200}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
+                        <Table dataSource={dataSource} scroll={{x:true,y:true}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
                                columns={columns} bordered/>
                     </div>
                     <div className={spinHtmlStyle}>

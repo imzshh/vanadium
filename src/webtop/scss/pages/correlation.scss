@@ -80,3 +80,22 @@
     }
   }
 }
+
+.v-correlation-table-tr {
+  tr:hover{
+    background-color: #FFFFFF;
+  }
+}
+
+.v-table-span {
+  display: inline-block;
+  height: 35px;
+  cursor: pointer;
+  line-height: 35px;
+  width: 120px;
+  text-align: center;
+  word-break: break-all;
+  &:hover {
+    background-color: #dfeff9;
+  }
+}

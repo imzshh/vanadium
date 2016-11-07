@@ -128,9 +128,11 @@
     word-break: break-all;
   }
   td {
-    height: 31px;
+    height: 35px;
+    color: #333333;
     text-align: center;
     padding: 0 0;
+    box-sizing: border-box;
     word-break: break-all;
   }
 }

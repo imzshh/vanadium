@@ -18,7 +18,7 @@ class ProductQualityTable extends Component {
             dataSource = tableData.dataSource;
         }
         return (
-            <Table columns={columns} size='middle' bodyStyle={style} useFixedHeader={true} dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}></Table>
+            <Table columns={columns} size='middle' bodyStyle={style} useFixedHeader={true} dataSource={dataSource} scroll={{x:true,y:true}} pagination={false}></Table>
         )
     }
 
@@ -155,12 +155,11 @@ class ProductQualityTable extends Component {
                         render: (text,record,index) => {
                             let spanStyle = {
                                 display: 'inline-block',
-                                height: '31px',
-                                color: '#333333',
-                                lineHeight: '31px',
+                                height: '35px',
+                                lineHeight: '35px',
                                 width: '140px',
                                 textAlign: 'center',
-                                margin: '0 0',
+                                margin: 0,
                                 wordBreak: 'break-all'
                             };
                             if(text == undefined || text == 'undefined'){
