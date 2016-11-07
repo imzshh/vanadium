@@ -89,8 +89,13 @@ class IssueDescriptionBox extends Component {
                     };
                     const chartSet = Object.assign({},section.chartSet,{tooltip: false});
                     if(section.metricSet){
-                        contentHtml = <ChartDescriptionBox key={'chart_'+ index} index={index} style={style} chartId={section.chartId} data={section.metricSet} chartSet={chartSet} animation={false}
-                                                 onClick={this.handleViewBigChartClick.bind(this)}/>;
+                        contentHtml = <div className="v-delete-section-div">
+                            <div className="v-delete-btn">
+                                <Icon type="close"/>
+                            </div>
+                            <ChartDescriptionBox key={'chart_'+ index} index={index} style={style} chartId={section.chartId} data={section.metricSet} chartSet={chartSet} animation={false}
+                                                 onClick={this.handleViewBigChartClick.bind(this)}/>
+                            </div>;
                     }
                 }
                 if(contentHtml){

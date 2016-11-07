@@ -17,14 +17,13 @@ class ContentEditBox extends Component {
 
     componentDidMount(){
         const {id} = this.props;
-        const eleObj = document.getElementById('content'+ id);
-        console.log('eleObj',eleObj);
+        const eleObj = document.getElementById('content');
         eleObj.innerHTML = eleObj.getAttribute('data-value');
     }
 
     componentDidUpdate(){
         const {id} = this.props;
-        const eleObj = document.getElementById('content'+ id);
+        const eleObj = document.getElementById('content');
         console.log('eleObj22',eleObj);
         eleObj.innerHTML = eleObj.getAttribute('data-value');
     }
