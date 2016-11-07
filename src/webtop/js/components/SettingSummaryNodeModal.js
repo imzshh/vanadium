@@ -113,9 +113,9 @@ class SettingSummaryNodeModal extends Component {
                         </Form.Item>
                         <Form.Item  {...formItemLayout} label={lang.sampleSet}>
                             <RadioGroup {...getFieldProps('querySamplePeriod',{initialValue: querySamplesOption.querySamplePeriod || 2})}>
-                                <Radio style={radioStyle} key={2} value={2}>{lang.theShiftBefore}</Radio>
-                                <Radio style={radioStyle} key={4} value={4}>{lang.theDayBefore}</Radio>
-                                <Radio style={radioStyle} key={8} value={8}>{lang.theWeekBefore}</Radio>
+                                <Radio style={radioStyle} key={2} value={2}>{lang.previousShift }</Radio>
+                                <Radio style={radioStyle} key={4} value={4}>{lang.previousWorkDay}</Radio>
+                                <Radio style={radioStyle} key={8} value={8}>{lang.previousWorkWeek}</Radio>
                             </RadioGroup>
                         </Form.Item>
                     </Form>
