@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Card,Tree,Modal,Steps,Menu,Input,Button,Form,Select,Table,Icon,message} from 'antd';
+import {Card,Tree,Modal,Steps,Menu,Input,Icon,Button,Form,Select,Table,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;
@@ -13,7 +13,7 @@ import uuid from 'node-uuid';
 import ViewImageOriginalModal from './ViewImageOriginalModal';
 import SetDescriptionChartModal from './SetDescriptionChartModal';
 import ChartDescriptionBox from './ChartDescriptionBox';
-import ViewBigChartModal from './ViewBigChartModal';
+import ContentEditBox from './ContentEditBox';
 
 class IssueDescriptionBox extends Component {
 
@@ -26,7 +26,8 @@ class IssueDescriptionBox extends Component {
             setChartModalVisible: false,
             viewImageData: null,
             viewChartData: null,
-            selectedTextIndex: undefined
+            selectedIndex: undefined,
+            insertIndex: undefined
         };
     }
 
@@ -56,51 +57,52 @@ class IssueDescriptionBox extends Component {
         let descriptionHtml = [],bottomHtml = '',inputHtml = '';
         if(sections && sections.length){
             if(isEdit && sections[sections.length - 1].sectionType != 'text'){
-                // bottomHtml = <Input key="newAdd" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
-                bottomHtml = <p contentEditable="true" key="newAdd" style={{width: '100%',minHeight:'50px'}} ></p>;
+                bottomHtml = <ContentEditBox key='newAdd' id='newAdd' onChange={(data) => this.handleAddTextDescriptionBlur(data)}/>;
             }
             sections.forEach((section,index) => {
                 let contentHtml = '';
                 if(section.sectionType == 'text'){
                     if(section.content) {
                         if(isEdit){
-                            contentHtml = <Input key={'text'+ index} autosize={true} type="textarea" value={section.content}
-                                                 onChange={(e) => {this.handleTextValueChange(e,index)}}/>;
+                            contentHtml = <ContentEditBox key={'text_'+ index} value={section.content} id={'text_'+ index}
+                                                 onChange={(data) => this.handleTextValueChange(data,index)}/>;
                         }else{
-                            contentHtml = <div key={'text'+ index}>{section.content}</div>;
+                            contentHtml = <div key={'text_'+ index}>{section.content}</div>;
                         }
                     }
                 }else if(section.sectionType == 'image'){
                     if(section.imageData){
-                        contentHtml = <img key={'image'+ index} src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle} onClick={(e) => {
+                        contentHtml = <img key={'image_'+ index} src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle} onClick={(e) => {
                             this.handleViewImageOriginalClick(e,section.imageData);
                         }}/>;
                     }
                 }else if(section.sectionType == 'file'){
                     if(section.fileId){
-                        contentHtml = <div key={'file'+ index}>
+                        contentHtml = <div key={'file_'+ index}>
                             {section.fileName}({section.fileSize})
                         </div>;
                     }
                 }else if(section.sectionType == 'chart'){
                     const style = {
-                        display: 'inline-block',
                         height: 200,
                         width: 200
                     };
                     const chartSet = Object.assign({},section.chartSet,{tooltip: false});
                     if(section.metricSet){
-                        contentHtml = <ChartDescriptionBox key={'chart'+ index} style={style} chartId={section.chartId} data={section.metricSet} chartSet={chartSet} animation={false}
-                                                               onClick={this.handleViewBigChartClick.bind(this)}/>;
+                        contentHtml = <ChartDescriptionBox key={'chart_'+ index} index={index} style={style} chartId={section.chartId} data={section.metricSet} chartSet={chartSet} animation={false}
+                                                 onClick={this.handleViewBigChartClick.bind(this)}/>;
                     }
                 }
                 if(contentHtml){
+                    if(isEdit && section.sectionType != 'text'){
+                        descriptionHtml.push(<ContentEditBox id={'insert_'+ index} key={'insert_'+ index} onChange={(data) => this.handleInsertDescriptionBlur(data,index)}/>);
+                    }
                     descriptionHtml.push(contentHtml);
                 }
             })
         }else{
             if(isEdit){
-                inputHtml = <Input key="noData" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
+                inputHtml = <ContentEditBox key='noData' id="noData" onChange={(data) => this.handleAddTextDescriptionBlur(data)}/>;
             }
         }
         return (
@@ -154,13 +156,14 @@ class IssueDescriptionBox extends Component {
     }
 
     handleReSetChartData(data){
+        const {selectedIndex} = this.state;
         const chartObj = {
             sectionType: 'chart' ,
             chartId: data.chartId,
             metricSet: data.metricSet,
             chartSet: data.chartSet
         };
-        this.addModuleInDescription(chartObj);
+        this.addModuleInDescription(chartObj,selectedIndex);
     }
 
     handleGetChartSetData(data){
@@ -176,13 +179,15 @@ class IssueDescriptionBox extends Component {
     handleViewBigChartClick(data){
         this.setState({
             viewChartModalVisible: true,
-            viewChartData: data
+            selectedIndex: data.index,
+            viewChartData: data.chartData
         });
     }
 
     handleCloseViewChartModal(visible){
         this.setState({
             viewChartModalVisible: visible,
+            selectedIndex: null,
             viewChartData: null
         });
     }
@@ -247,15 +252,11 @@ class IssueDescriptionBox extends Component {
         }
     }
 
-    handleTextValueChange(e,index){
-        const textObj = {
-            sectionType: 'text',
-            content: e.target.value
-        };
+    handleTextValueChange(textObj,index){
         this.addModuleInDescription(textObj,index);
     }
 
-    addModuleInDescription(moduleObj,selectedTextIndex){
+    addModuleInDescription(moduleObj,selectedIndex){
         if(!moduleObj && !moduleObj.sectionType){
             return;
         }
@@ -263,8 +264,8 @@ class IssueDescriptionBox extends Component {
         let newSections = [];
         if(sections && sections.length){
             newSections = [].concat(sections);
-            if(selectedTextIndex || selectedTextIndex === 0){
-                newSections[selectedTextIndex] = moduleObj;
+            if(selectedIndex || selectedIndex === 0){
+                newSections[selectedIndex] = moduleObj;
             }else{
                 let section = newSections[newSections.length - 1];
                 if(section.sectionType == moduleObj.sectionType && section.sectionType == 'text'){
@@ -285,15 +286,22 @@ class IssueDescriptionBox extends Component {
         });
     }
 
-    handleAddTextDescriptionBlur(e){
-        if(!e.target.value){
-            return;
+    handleAddTextDescriptionBlur(textObj){
+        if(textObj){
+            this.addModuleInDescription(textObj);
         }
-        const textObj = {
-            sectionType: 'text',
-            content: e.target.value
-        };
-        this.addModuleInDescription(textObj);
+    }
+
+    handleInsertDescriptionClick(data,index){
+        this.setState({
+            insertIndex: index
+        });
+    }
+
+    handleInsertDescriptionBlur(data,index){
+        this.setState({
+            insertIndex: index
+        });
     }
 }
 

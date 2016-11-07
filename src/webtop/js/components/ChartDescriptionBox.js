@@ -45,10 +45,17 @@ class ChartDescriptionBox extends Component {
     handleViewChartClick(e){
         e = e || window.event;
         e.stopPropagation();
-        const {data,onClick,chartSet,chartId} = this.props;
+        const {data,onClick,chartSet,chartId,index} = this.props;
         if(data && onClick){
             const newChartSet = chartSet ? Object.assign({},chartSet,{tooltip: true}) : {tooltip: true};
-            onClick({metricSet:data,chartSet:newChartSet,chartId});
+            onClick({
+                chartData:{
+                    metricSet:data,
+                    chartSet:newChartSet,
+                    chartId
+                },
+                index,
+            });
         }
     }
 

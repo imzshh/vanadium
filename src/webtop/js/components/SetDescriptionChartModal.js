@@ -266,11 +266,15 @@ class SetDescriptionChartModal extends Component {
     }
 
     handleSettingChartOk(){
-        const {onChange,onShowModal,chartId} = this.props;
+        const {onChange,onShowModal,data} = this.props;
         const {metricSet,chartType,isShowNullValue,chart} = this.state;
         if(onChange && metricSet){
             const chartSet = {chartType,isShowNullValue,type:chart};
-            onChange({metricSet,chartSet,chartId: chartId});
+            let setData = {metricSet,chartSet};
+            if(data){
+                setData = Object.assign({},data,{metricSet,chartSet});
+            }
+            onChange(setData);
         }
         if(onShowModal){
             onShowModal(false);

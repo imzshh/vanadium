@@ -12,6 +12,7 @@ const Option = Select.Option;
 import uuid from 'node-uuid';
 import ChartDescriptionBox from './ChartDescriptionBox';
 import SetDescriptionChartModal from './SetDescriptionChartModal';
+import ContentEditBox from './ContentEditBox';
 
 class IssueDescriptionFormModal extends Component {
 
@@ -49,14 +50,17 @@ class IssueDescriptionFormModal extends Component {
         let descriptionHtml = [],bottomHtml = '',inputHtml = '';
         if(sections && sections.length){
             if(sections[sections.length - 1].sectionType != 'text'){
-                bottomHtml = <Input key="newAdd" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
+                bottomHtml = <ContentEditBox key='newAdd' onChange={(data) => this.handleAddTextDescriptionBlur(data)}/>;
+                // bottomHtml = <Input key="newAdd" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
             }
             sections.forEach((section,index) => {
                 let contentHtml = '';
                 if(section.sectionType == 'text'){
                     if(section.content) {
-                        contentHtml = <Input key={'text'+ index} autosize={true} type="textarea" value={section.content}
-                                             onChange={(e) => {this.handleTextValueChange(e,index)}}/>;
+                        // contentHtml = <Input key={'text'+ index} autosize={true} type="textarea" value={section.content}
+                        //                      onChange={(e) => {this.handleTextValueChange(e,index)}}/>;
+                        <ContentEditBox key={'text_'+ index} value={section.content}
+                                        onChange={(data) => this.handleTextValueChange(data,index)}/>;
                     }
                 }else if(section.sectionType == 'image'){
                     if(section.imageData){
@@ -182,15 +186,11 @@ class IssueDescriptionFormModal extends Component {
         }
     }
 
-    handleTextValueChange(e,index){
-        const textObj = {
-            sectionType: 'text',
-            content: e.target.value
-        };
+    handleTextValueChange(textObj,index){
         this.addModuleInDescription(textObj,index);
     }
 
-    addModuleInDescription(moduleObj,selectedTextIndex){
+    addModuleInDescription(moduleObj,selectedIndex){
         if(!moduleObj && !moduleObj.sectionType){
             return;
         }
@@ -198,7 +198,7 @@ class IssueDescriptionFormModal extends Component {
         let newSections = [];
         if(sections && sections.length){
             newSections = [].concat(sections);
-            if(selectedTextIndex || selectedTextIndex === 0){
+            if(selectedIndex || selectedIndex === 0){
                 newSections[selectedTextIndex] = moduleObj;
             }else{
                 let section = newSections[newSections.length - 1];
@@ -216,15 +216,10 @@ class IssueDescriptionFormModal extends Component {
         });
     }
 
-    handleAddTextDescriptionBlur(e){
-        if(!e.target.value){
-            return;
+    handleAddTextDescriptionBlur(textObj){
+        if(textObj){
+            this.addModuleInDescription(textObj);
         }
-        const textObj = {
-            sectionType: 'text',
-            content: e.target.value
-        };
-        this.addModuleInDescription(textObj);
     }
 
     handleSureReturnReasonSet(){
