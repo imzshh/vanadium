@@ -3,222 +3,34 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
-import {Card,Tree,Modal,Steps,Menu,Input,Button,Form,Select,Table,Icon,message} from 'antd';
-const Step = Steps.Step;
-const FormItem = Form.Item;
-const Option = Select.Option;
+import {Card,Modal,Input,Button,Select,Icon,message} from 'antd';
 
-import uuid from 'node-uuid';
-import ChartDescriptionBox from './ChartDescriptionBox';
-import SetDescriptionChartModal from './SetDescriptionChartModal';
-import ContentEditBox from './ContentEditBox';
+import IssueDescriptionBox from './IssueDescriptionBox';
 
 class IssueDescriptionFormModal extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            sections: [],
-            selectedTextIndex: undefined,
-            setChartModalVisible: false
+            sections: []
         };
     }
 
     render(){
         const {lang,visible} = this.props;
-        const {sections,setChartModalVisible} = this.state;
-        const divStyle = {
-            width: 'auto',
-            margin: '-24px',
-            minHeight: '200px',
-            overflow: 'auto'
-        };
-        const imgInputStyle = {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            zIndex: 10,
-            width: '40px',
-            height: '46px',
-            opacity: 0
-        };
-        const imgStyle = {
-            maxHeight: '200px',
-            maxWidth: '200px'
-        };
-        let descriptionHtml = [],bottomHtml = '',inputHtml = '';
-        if(sections && sections.length){
-            if(sections[sections.length - 1].sectionType != 'text'){
-                bottomHtml = <ContentEditBox key='newAdd' onChange={(data) => this.handleAddTextDescriptionBlur(data)}/>;
-                // bottomHtml = <Input key="newAdd" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
-            }
-            sections.forEach((section,index) => {
-                let contentHtml = '';
-                if(section.sectionType == 'text'){
-                    if(section.content) {
-                        // contentHtml = <Input key={'text'+ index} autosize={true} type="textarea" value={section.content}
-                        //                      onChange={(e) => {this.handleTextValueChange(e,index)}}/>;
-                        <ContentEditBox key={'text_'+ index} value={section.content}
-                                        onChange={(data) => this.handleTextValueChange(data,index)}/>;
-                    }
-                }else if(section.sectionType == 'image'){
-                    if(section.imageData){
-                        contentHtml = <img key={'image'+ index} src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle}/>;
-                    }
-                }else if(section.sectionType == 'file'){
-                    if(section.fileId){
-                        contentHtml = <div key={'file'+ index}>
-                            {section.fileName}({section.fileSize})
-                        </div>;
-                    }
-                }else if(section.sectionType == 'chart'){
-                    const style = {
-                        height: 200,
-                        width: 200
-                    };
-                    const chartSet = Object.assign({},section.chartSet,{tooltip: false});
-                    if(section.metricSet){
-                        contentHtml = <ChartDescriptionBox key={'chart'+ index} style={style} data={section.metricSet} chartSet={chartSet} animation={false}/>;
-                    }
-                }
-                if(contentHtml){
-                    descriptionHtml.push(contentHtml);
-                }
-            })
-        }else{
-            inputHtml = <Input key="noData" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
-        }
+        const {sections} = this.state;
         return (
             <Modal title={lang.returnReason} visible={visible} onOk={this.handleSureReturnReasonSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
-                <Card>
-                    <div style={divStyle} className="v-description-content">
-                        {descriptionHtml}
-                        {inputHtml}
-                        {bottomHtml}
-                    </div>
-                </Card>
-                <ul className="v-description-edit-btn-url">
-                    <li onClick={this.handleShowChartModalClick.bind(this)}>
-                        <Icon type="area-chart" />
-                        <SetDescriptionChartModal visible={setChartModalVisible} onChange={this.handleGetChartSetData.bind(this)} onShowModal={this.handleShowOrHideChartModal.bind(this)}/>
-                    </li>
-                    <li>
-                        <Icon type="file" />
-                        <input type="file" style={imgInputStyle} onChange={this.handleUploadFileClick.bind(this)}/>
-                    </li>
-                    <li>
-                        <Icon type="picture" />
-                        <input type="file" style={imgInputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
-                    </li>
-                </ul>
+                <IssueDescriptionBox onChange={this.handleSetIssueDescriptionChange.bind(this)} isEdit={true} data={{sections}} style={{height: '500px'}} textStyle="v-p-content-noForm"/>
             </Modal>
         )
     }
 
-    componentWillMount(){
-        const {data} = this.props;
+    handleSetIssueDescriptionChange(data){
         if(data){
             this.setState({
                 sections: data.sections || []
             });
-        }
-    }
-
-    componentWillReceiveProps(nextProps){
-        const {data} = nextProps;
-        if(data != this.props.data){
-            this.setState({
-                sections: data ? data.sections || [] : []
-            });
-        }
-    }
-
-    handleShowChartModalClick(){
-        this.setState({
-            setChartModalVisible: true
-        })
-    }
-
-    handleShowOrHideChartModal(visible){
-        this.setState({
-            setChartModalVisible: visible
-        });
-    }
-
-    handleGetChartSetData(data){
-        const chartObj = {
-            sectionType: 'chart' ,
-            chartId: uuid.v1(),
-            metricSet: data.metricSet,
-            chartSet: data.chartSet
-        };
-        this.addModuleInDescription(chartObj);
-    }
-
-    handleUploadFileClick(e){
-        const f = e.target.files[0];
-        const reg = /text\/.*/i;
-        if(f && f.type && f.type.match(reg)){
-            const fileObj = {
-                sectionType: 'file' ,
-                fileId: uuid.v1(),
-                fileName: f.name,
-                fileSize: f.size
-            };
-            this.addModuleInDescription(fileObj);
-        }
-    }
-
-    handleUploadImageClick(e){
-        let f = e.target.files[0];
-        let reader = new FileReader();
-        let self = this,reg = /image\/.*/i;
-        if(f && f.type && f.type.match(reg)){
-            reader.onload = (function(file) {
-                return function(e) {
-                    let result = this.result;
-                    let data = result.substring(result.indexOf('base64,') + 7);
-                    self.addModuleInDescription({sectionType:'image',imageData: data});
-                };
-            })(f);
-            reader.readAsDataURL(f);
-        }
-    }
-
-    handleTextValueChange(textObj,index){
-        this.addModuleInDescription(textObj,index);
-    }
-
-    addModuleInDescription(moduleObj,selectedIndex){
-        if(!moduleObj && !moduleObj.sectionType){
-            return;
-        }
-        const {sections} = this.state;
-        let newSections = [];
-        if(sections && sections.length){
-            newSections = [].concat(sections);
-            if(selectedIndex || selectedIndex === 0){
-                newSections[selectedTextIndex] = moduleObj;
-            }else{
-                let section = newSections[newSections.length - 1];
-                if(section.sectionType == moduleObj.sectionType){
-                    newSections[newSections.length - 1] = moduleObj;
-                }else{
-                    newSections.push(moduleObj);
-                }
-            }
-        } else{
-            newSections.push(moduleObj);
-        }
-        this.setState({
-            sections: newSections
-        });
-    }
-
-    handleAddTextDescriptionBlur(textObj){
-        if(textObj){
-            this.addModuleInDescription(textObj);
         }
     }
 

@@ -2,30 +2,45 @@
  * Created by benyue.liu on 2016/11/7.
  */
 import React, {Component, PropTypes} from 'react';
+import ReactDOM from 'react-dom';
+import uuid from 'node-uuid';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 class ContentEditBox extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            id: 'content'+ uuid.v1()
+        }
+    }
+
     render() {
-        const {lang,value} = this.props;
+        const {lang,value,style,className,editable} = this.props;
+        const {id} = this.state;
+        let pStyle = {};
+        if(style && typeof style === 'object'){
+            pStyle = Object.assign({},pStyle,style);
+        }
         return (
-            <p data-value={value} id='content' contentEditable="true" className="v-p-content"
+            <p data-value={value} ref={id} contentEditable={editable} style={pStyle} className={className}
                onBlur={(e) => {this.handleTextValueChange(e)}}>
             </p>
         )
     }
 
     componentDidMount(){
-        const {id} = this.props;
-        const eleObj = document.getElementById('content');
+        const {id} = this.state;
+        const eleObj = ReactDOM.findDOMNode(this.refs[id]);
         eleObj.innerHTML = eleObj.getAttribute('data-value');
     }
 
-    componentDidUpdate(){
-        const {id} = this.props;
-        const eleObj = document.getElementById('content');
-        console.log('eleObj22',eleObj);
-        eleObj.innerHTML = eleObj.getAttribute('data-value');
+    componentDidUpdate(nextProps){
+        if(nextProps.value != this.props.value){
+            const {id} = this.state;
+            const eleObj = ReactDOM.findDOMNode(this.refs[id]);
+            eleObj.innerHTML = eleObj.getAttribute('data-value');
+        }
     }
 
 
