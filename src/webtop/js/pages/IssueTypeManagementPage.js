@@ -14,7 +14,7 @@ class IssueTypeManagementPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            listItems: [],
+            listItem: {},
             visible: false,
             listItemValue: '',
             isLoading : true,
@@ -24,7 +24,7 @@ class IssueTypeManagementPage extends Component {
 
     render(){
         let {lang} = this.props;
-        let {listItems,visible,listItemValue,modelTitle} = this.state;
+        let {visible,listItemValue,modelTitle} = this.state;
         const formItemLayout = {
             labelCol: { span: 6},
             wrapperCol: { span: 13 ,offset:1}
@@ -34,12 +34,10 @@ class IssueTypeManagementPage extends Component {
             dataIndex: 'name',
             width:300
         }];
-        if(listItems && listItems.length){
-            const {issueTypes} = this.getIssueTypes();
-            issueTypes.forEach(level => {
-                level.key = level.id;
-            });
-        }
+        const {issueTypes} = this.getIssueTypes();
+        issueTypes.forEach(level => {
+            level.key = level.id;
+        });
         return (
             <div className="v-setting-page">
                 <div className="v-setting-tools">
@@ -48,15 +46,17 @@ class IssueTypeManagementPage extends Component {
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Modal title={modelTitle} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                        <Form form={this.props.form} horizontal >
-                            <FormItem label={lang.name} {...formItemLayout}>
-                                <Input value={listItemValue} type="text" onChange={this.handleInputChange.bind(this)}/>
-                            </FormItem>
-                        </Form>
+                        <div className="v-modal-body-padding">
+                            <Form form={this.props.form} horizontal >
+                                <FormItem label={lang.name} {...formItemLayout}>
+                                    <Input value={listItemValue} type="text" onChange={this.handleInputChange.bind(this)}/>
+                                </FormItem>
+                            </Form>
+                        </div>
                     </Modal>
                 </div>
                 <div className='v-table'>
-                    <Table  onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={listItems} loading={this.state.isLoading} columns={columns} size='middle' pagination={false} bordered></Table>
+                    <Table  onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={issueTypes} loading={!issueTypes} columns={columns} size='middle' pagination={false} bordered></Table>
                 </div>
             </div>
         )
@@ -100,7 +100,7 @@ class IssueTypeManagementPage extends Component {
     }
 
     handleDeleteClick(){
-        let {lang} = this.props;
+        let {lang,listIssueTypesOrReasonsRequest} = this.props;
         let {listItem} = this.state;
         if(listItem.key){
             confirm({
@@ -110,11 +110,11 @@ class IssueTypeManagementPage extends Component {
                         if(this.isMountedFlag){
                             message.success(lang.deletedSuccessfully);
                             this.setState({
-                                listItems: []
+                                listItem: null
                             });
                         }
                     }).then(() => {
-                        this.getIssueTypesRequest();
+                        listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
                     }).catch(err => {
                         this.props.setError(err);
                     });
@@ -140,7 +140,7 @@ class IssueTypeManagementPage extends Component {
     }
 
     handleOk(){
-        let {lang} = this.props;
+        let {lang,listIssueTypesOrReasonsRequest} = this.props;
         let {listItem ,listItemValue} = this.state;
         let options = {};
         if(listItem.key){
@@ -160,7 +160,7 @@ class IssueTypeManagementPage extends Component {
                     });
                 }
             }).then(() => {
-                this.getIssueTypesRequest();
+                listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -181,7 +181,7 @@ class IssueTypeManagementPage extends Component {
                     });
                 }
             }).then(() => {
-                this.getIssueTypesRequest();
+                listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
             }).catch(err => {
                 this.props.setError(err);
             });

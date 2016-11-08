@@ -28,12 +28,14 @@ class TaskFormModal extends Component {
             wrapperCol: { span: 17,offset: 1}
         };
         const loopSelect = data => {
+            const optionHtml = [];
             if(!data){
-                return null;
+                return optionHtml;
             }
             data.map((item) => {
-                return <Option key={item.id}>{item.name}</Option>;
-            })
+                optionHtml.push(<Option key={item.id} value={item.id}>{item.name}</Option>);
+            });
+            return optionHtml;
         };
         const implementers = [];
         if(users && users.count()){
@@ -55,7 +57,7 @@ class TaskFormModal extends Component {
                         <FormItem {...formItemLayout} label={lang.endTime}>
                             <DatePicker showTime value={task.dueTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleTimeSelect.bind(this)}/>
                         </FormItem>
-                        <FormItem {...formItemLayout} label={lang.implementPerson}>
+                        <FormItem {...formItemLayout} label={lang.implementPerson} required>
                             <Select placeholder={lang.pleaseSelectImplementPerson} value={task.executorId} onChange={this.handleSelectImplementPersonIdChange.bind(this)}>
                                 {loopSelect(implementers)}
                             </Select>
@@ -87,8 +89,12 @@ class TaskFormModal extends Component {
     }
 
     handleSureTaskFormSet(){
-        const {onShowModal,onChange} = this.props;
+        const {onShowModal,onChange,lang} = this.props;
         const {task} = this.state;
+        if(!task || !task.executorId){
+            message.error(lang.implementPersonNotNull);
+            return;
+        }
         if(onChange){
             const newTask = Object.assign({},task);
             if(!task.id){
@@ -116,8 +122,8 @@ class TaskFormModal extends Component {
         this.initTaskData({dueTime: string || undefined});
     }
 
-    handleSelectImplementPersonIdChange(e){
-        this.initTaskData({executorId: e.target.value});
+    handleSelectImplementPersonIdChange(value){
+        this.initTaskData({executorId: value});
     }
 
     initTaskData(data){

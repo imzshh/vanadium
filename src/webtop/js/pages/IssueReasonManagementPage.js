@@ -24,8 +24,7 @@ class IssueReasonManagementPage extends Component {
 
     render(){
         let {lang} = this.props;
-        let {listItem,visible,listItemValue,modelTitle} = this.state;
-        let listItems = [];
+        let {visible,listItemValue,modelTitle} = this.state;
         const formItemLayout = {
             labelCol: { span: 6},
             wrapperCol: { span: 13 ,offset:1}
@@ -47,15 +46,17 @@ class IssueReasonManagementPage extends Component {
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Modal title={modelTitle} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                        <Form form={this.props.form} horizontal >
-                            <FormItem label={lang.name} {...formItemLayout}>
-                                <Input value={listItemValue} type="text" onChange={this.handleInputChange.bind(this)}/>
-                            </FormItem>
-                        </Form>
+                        <div className="v-modal-body-padding">
+                            <Form form={this.props.form} horizontal >
+                                <FormItem label={lang.name} {...formItemLayout}>
+                                    <Input value={listItemValue} type="text" onChange={this.handleInputChange.bind(this)}/>
+                                </FormItem>
+                            </Form>
+                        </div>
                     </Modal>
                 </div>
                 <div className='v-table'>
-                    <Table onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={listItems} columns={columns} loading={this.state.isLoading} size='middle' pagination={false} bordered></Table>
+                    <Table onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={issueReasons} columns={columns} loading={!issueReasons} size='middle' pagination={false} bordered></Table>
                 </div>
             </div>
         )
@@ -99,7 +100,7 @@ class IssueReasonManagementPage extends Component {
     }
 
     handleDeleteClick(){
-        let {lang} = this.props;
+        let {lang,listIssueTypesOrReasonsRequest} = this.props;
         let {listItem} = this.state;
         if(listItem.key){
             confirm({
@@ -113,7 +114,7 @@ class IssueReasonManagementPage extends Component {
                             });
                         }
                     }).then(() => {
-                        this.getIssueReasonsRequest();
+                        listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
                     }).catch(err => {
                         this.props.setError(err);
                     });
@@ -137,7 +138,7 @@ class IssueReasonManagementPage extends Component {
     }
 
     handleOk(){
-        let {lang} = this.props;
+        let {lang,listIssueTypesOrReasonsRequest} = this.props;
         let {listItem ,listItemValue} = this.state;
         let options = {};
         if(listItem.key){
@@ -157,7 +158,7 @@ class IssueReasonManagementPage extends Component {
                     });
                 }
             }).then(() => {
-                this.getIssueReasonsRequest();
+                listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -178,7 +179,7 @@ class IssueReasonManagementPage extends Component {
                     });
                 }
             }).then(() => {
-                this.getIssueReasonsRequest();
+                listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
             }).catch(err => {
                 this.props.setError(err);
             });

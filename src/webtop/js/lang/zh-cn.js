@@ -249,6 +249,7 @@ export default {
     immediate: '即',
     impactOnProduction: '对生产的影响',
     implementPerson: '实施人',
+    implementPersonNotNull: '实施人不能为空',
     importingFeedManagement: '导入设置',
     importSuccessfully: '导入成功',
     in: '中',

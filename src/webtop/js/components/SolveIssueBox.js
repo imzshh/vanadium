@@ -47,13 +47,13 @@ class SolveIssueBox extends Component {
                 return optionHtml;
             }
             data.map((item) => {
-                optionHtml.push(<Option key={item.id} value={item.name}>{item.name}</Option>);
+                optionHtml.push(<Option key={item.id} value={item.id}>{item.name}</Option>);
             });
             return optionHtml;
         };
         const taskColumns = [{
             title: lang.task,
-            dataIndex: 'name',
+            dataIndex: 'title',
             width: '40%'
         },{
             title: lang.endTime,
@@ -128,7 +128,7 @@ class SolveIssueBox extends Component {
                                 </div> : ''
                         }
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.verifyPerson}>
+                    <FormItem {...formItemLayout} label={lang.verifyPerson} required>
                         {
                             isEdit ?
                                 <Select required placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
@@ -265,9 +265,9 @@ class SolveIssueBox extends Component {
         });
     }
 
-    handleSelectVerifyPersonIdChange(e){
+    handleSelectVerifyPersonIdChange(value){
         this.setState({
-            verifyPersonId: e.target.value
+            verifyPersonId: value
         });
     }
 
