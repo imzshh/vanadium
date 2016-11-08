@@ -11,7 +11,8 @@ const RadioButton = Radio.Button;
 
 import SelectPointsForm from './SelectPointsForm';
 import SamplesSettingModal from './SamplesSettingModal';
-import ChartDescriptionBox from '../components/ChartDescriptionBox';
+import ChartDescriptionBox from './ChartDescriptionBox';
+import SkeletonChartSetModal from './SkeletonChartSetModal';
 import * as metricSetApi from '../apis/metricSetApi';
 import * as histogramApi from  '../apis/histogramApi';
 import * as controlChartApi from '../apis/controlChartApi';
@@ -23,6 +24,7 @@ class SetDescriptionChartModal extends Component {
         this.state = {
             selectPointsModalVisible: false,
             sampleSetModalVisible: false,
+            skeletonChartSetModalVisible: false,
             sampleForm:{
                 timeFrom: undefined,
                 timeTo: undefined,
@@ -37,14 +39,15 @@ class SetDescriptionChartModal extends Component {
             modelId: undefined,
             chart: 'tendency',
             metricSet: null,
-            chartSet: null
+            chartSet: null,
+            title: undefined
         };
     }
 
     render(){
         const {lang,visible,isEdit} = this.props;
         const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,modelId,metricSet,chartType,isShowNullValue,chart,
-                subGroupCapacity,controlChartModes,chartSet} = this.state;
+                subGroupCapacity,controlChartModes,chartSet,title,skeletonChartSetModalVisible} = this.state;
         const parts = this.getPartsList();
         const loopOption = data => {
             if(!data){
@@ -65,35 +68,72 @@ class SetDescriptionChartModal extends Component {
         },{
             key: 'control',
             name: lang.controlChart
+        },{
+            key: 'skeleton',
+            name: lang.skeletonChart
+        },{
+            key: 'qualificationRate',
+            name: lang.percentageOfPassReport
+        },{
+            key: 'sixSigma',
+            name: lang.sixSigmaReport
+        },{
+            key: 'cpCpk',
+            name: lang.cpCpkReport
+        },{
+            key: 'cii',
+            name: lang.ciiReport
+        },{
+            key: 'pareto',
+            name: lang.paretoChart
+        },{
+            key: 'correlationTrendChart',
+            name: lang.correlationTrendChart
         }];
         const titleHtml = <ul className="v-ul-inline-block">
             <li>
-                <Select value={chart} placeholder={lang.chart} onChange={this.handleSelectChartChange.bind(this)} style={{width: '120px'}}>
-                    {loopOption(charts)}
-                </Select>
+                <Input value={title} placeholder={lang.title} disabled={!isEdit} onChange={this.handleSetChartTitleChange.bind(this)}/>
             </li>
-            <li>
-                <Select value={modelId} placeholder={lang.part} onChange={this.handleSelectPartIdChange.bind(this)} style={{width: '120px'}}>
-                    {loopOption(parts)}
-                </Select>
-            </li>
+            {
+                isEdit ? <li>
+                    <Select value={chart} placeholder={lang.chart} onChange={this.handleSelectChartChange.bind(this)} style={{width: '120px'}}>
+                        {loopOption(charts)}
+                    </Select>
+                </li> : ''
+            }
+            {
+                isEdit ? <li>
+                    <Select value={modelId} placeholder={lang.part} onChange={this.handleSelectPartIdChange.bind(this)} style={{width: '120px'}}>
+                        {loopOption(parts)}
+                    </Select>
+                </li> : ''
+            }
         </ul>;
         const footerBtn = <div className="v-toolbar">
             <Button type="primary" onClick={this.handleSettingChartOk.bind(this)}>{lang.ok}</Button>
             <Button onClick={this.handleSettingCancel.bind(this)}>{lang.cancel}</Button>
         </div>;
         return (
-            <Modal title={isEdit ? titleHtml : ''} visible={visible} footer={isEdit ? footerBtn : ''} width="650px" onCancel={this.handleSettingCancel.bind(this)}>
+            <Modal title={titleHtml} visible={visible} footer={isEdit ? footerBtn : ''} width="650px" onCancel={this.handleSettingCancel.bind(this)}>
                 {
                     isEdit ?
                     <ul className="v-ul-inline-block v-ul-height" style={{paddingLeft: '16px'}}>
                         <li className="v-toolbar">
-                            <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
+                            {
+                                chart != 'skeleton' ?
+                                    <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button> : ''
+                            }
                             <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
+                            {
+                                chart == 'skeleton' ?
+                                    <Button onClick={this.handleShowSetSkeletonChartModalClick.bind(this)}>{lang.skeletonChartEdit}</Button> : ''
+                            }
                             <SelectPointsForm pointsVisible={selectPointsModalVisible} partId={modelId} onSelectPoints={this.handleSelectedPointsOk.bind(this)}
                                               onShowModal={this.handleShowOrHideSelectPointsModal.bind(this)} />
                             <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                                  onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleShowOrHideSampleSetModal.bind(this)}/>
+                            <SkeletonChartSetModal visible={skeletonChartSetModalVisible} params={{partId: modelId}}
+                                                   onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
                         </li>
                          {
                              chart == 'control' ?
@@ -167,14 +207,38 @@ class SetDescriptionChartModal extends Component {
 
     initComponent(data){
         if(data){
-            const {metricSet,chartSet} = data;
+            const {metricSet,chartSet,title,modelId} = data;
             const {type} = chartSet || {};
             this.setState({
                 chart: type || 'tendency',
                 chartSet: chartSet,
+                title: title,
+                modelId: modelId,
                 metricSet: metricSet || null
             });
         }
+    }
+
+    handleSureSkeletonChartSet(data){
+        this.getMetricSetDataRequest(data);
+    }
+
+    handleShowSetSkeletonChartModalClick(){
+        this.setState({
+            skeletonChartSetModalVisible: true
+        });
+    }
+
+    handleShowOrHideSkeletonChartSetModal(visible){
+        this.setState({
+            skeletonChartSetModalVisible: visible
+        });
+    }
+
+    handleSetChartTitleChange(e){
+        this.setState({
+            title: e.target.value
+        });
     }
 
     requestChartData(chart){
@@ -266,13 +330,16 @@ class SetDescriptionChartModal extends Component {
     }
 
     handleSettingChartOk(){
-        const {onChange,onShowModal,data} = this.props;
-        const {metricSet,chartType,isShowNullValue,chart} = this.state;
+        const {onChange,onShowModal,data,lang} = this.props;
+        const {metricSet,title,modelId,chartSet} = this.state;
+        if(!title){
+            message.error(lang.titleNotNull);
+            return;
+        }
         if(onChange && metricSet){
-            const chartSet = {chartType,isShowNullValue,type:chart};
-            let setData = {metricSet,chartSet};
+            let setData = {metricSet,chartSet,title,modelId};
             if(data){
-                setData = Object.assign({},data,{metricSet,chartSet});
+                setData = Object.assign({},data,setData);
             }
             onChange(setData);
         }
@@ -408,6 +475,56 @@ class SetDescriptionChartModal extends Component {
                 this.setState({
                     chartSet: chartSet,
                     metricSet: body.controlCharts,
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    getMetricSetDataRequest(data){
+        if(!data){
+            return;
+        }
+        const {sampleForm} = this.state;
+        const pointIds = [];
+        const components = data.detail.components;
+        const config = components[0].componentConfig;
+        const features = config ? config.features : [];
+        const backgroundImageBase64Data = config ? config.backgroundImageBase64Data : '';
+        const deviationScaleTimes = config ? config.deviationScaleTimes : 100;
+        if(features && features.length){
+            features.forEach(feature => {
+                pointIds.push(feature.pointXId);
+                pointIds.push(feature.pointYId);
+            });
+        }
+        if(!pointIds || !pointIds.length){
+            return;
+        }
+        let options = {
+            timeFrom: sampleForm.timeFrom,
+            timeTo: sampleForm.timeTo,
+            codes: sampleForm.codes,
+            limit: sampleForm.limit,
+            dimensionIds: pointIds,
+            includeDimensionStatistic: true
+        };
+        metricSetApi.getMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                const chartSet = {
+                    type: 'skeleton',
+                    backgroundImageBase64Data: backgroundImageBase64Data,
+                    features: features,
+                    deviationScaleTimes: deviationScaleTimes,
+                    tooltip: true
+                };
+                this.setState({
+                    chartSet: chartSet,
+                    title: data.name,
+                    metricSet: body.metricSet
                 });
             }
         }).catch(err => {

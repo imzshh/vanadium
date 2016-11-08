@@ -6,11 +6,16 @@ import echarts, {line, bar} from 'echarts';
 import * as webtop from '../utilities/webtopUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {message,Dropdown,Menu} from 'antd';
+import SkeletonChart from './SkeletonChart';
 
 class ChartDescriptionBox extends Component {
 
     render(){
-        const {style,lang} = this.props;
+        const {style,lang,chartSet} = this.props;
+        const {type} = chartSet || {};
+        if(type == 'skeleton'){
+            return this.setSkeletonChart();
+        }
         let chartStyle = {
             height:400
         };
@@ -69,6 +74,24 @@ class ChartDescriptionBox extends Component {
         }else{
             this.setTendencyChart();
         }
+    }
+
+    setSkeletonChart(){
+        const {data,style,animation,chartSet} =this.props;
+        let skeletonChartStyle = {
+            position: 'relative',
+            top: 0,
+            left: 0,
+            width: '100%',
+            cursor: 'pointer',
+            height: 500
+        };
+        if(style){
+            skeletonChartStyle = Object.assign({}, skeletonChartStyle, style);
+        }
+        return <SkeletonChart style={skeletonChartStyle} isEdit={false} deviationScaleTimes={chartSet.deviationScaleTimes || 100} metricSet={data}
+                              features={chartSet.features || []} imgData={chartSet.backgroundImageBase64Data || ''} animation={animation} chartSet={chartSet}
+                              onClick={this.handleViewChartClick.bind(this)}/>
     }
 
     setHistogramChart(){

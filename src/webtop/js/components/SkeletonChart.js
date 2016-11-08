@@ -22,7 +22,7 @@ class SkeletonChart extends Component {
         };
         const opacity = imgData ? 100 : 0;
         return (
-            <div style={parentStyle}>
+            <div style={parentStyle} onClick={this.handleViewChartClick.bind(this)}>
                 <img src={`data:image/jpg;base64,${imgData ? imgData : ''}`} alt="" width={style.width} height={style.height} style={{opacity:opacity}}/>
                 <div ref="container" style={chartStyle}></div>
             </div>
@@ -59,9 +59,16 @@ class SkeletonChart extends Component {
         }
     }
 
+    handleViewChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
+    }
+
     setChartOptions(){
         const skeletonChart = this.skeletonChart = echarts.init(this.refs.container);
-        const {features,animation,metricSet,deviationScaleTimes} = this.props;
+        const {features,animation,metricSet,deviationScaleTimes,chartSet} = this.props;
 
         let yAxis = [],series = [];
         if(features){
@@ -166,6 +173,7 @@ class SkeletonChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
+                show: chartSet ? chartSet.tooltip : true,
                 axisPointer:{
                     show: false,
                     type : 'cross'
