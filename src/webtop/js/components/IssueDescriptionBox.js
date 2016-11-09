@@ -114,12 +114,12 @@ class IssueDescriptionBox extends Component {
                                 <div className="v-delete-btn" onClick={this.handleDeleteCurrentSection.bind(this,index)}>
                                     <Icon type="cross"/>
                                 </div>
-                                <ChartDescriptionBox index={index} style={style} chartId={section.chartId} data={section.metricSet} chartSet={chartSet} animation={false}
+                                <ChartDescriptionBox index={index} style={style} chartId={section.chartId} data={section.chartData} chartSet={chartSet} animation={false}
                                                      onClick={this.handleViewBigChartClick.bind(this)}/>
                             </div>;
                         }else{
                             contentHtml = <div style={divPaddingStyle} key={'chart_'+ index}>
-                                <ChartDescriptionBox index={index} style={style} chartId={section.chartId} data={section.metricSet} chartSet={chartSet} animation={false}
+                                <ChartDescriptionBox index={index} style={style} chartId={section.chartId} data={section.chartData} chartSet={chartSet} animation={false}
                                                      onClick={this.handleViewBigChartClick.bind(this)}/>
                             </div>;
                         }
@@ -150,7 +150,7 @@ class IssueDescriptionBox extends Component {
         }else{
             if(isEdit){
                 const editBoxStyle = {
-                    height: '480px',
+                    maxHeight: '480px',
                     padding: '0 8px'
                 };
                 inputHtml = <div>

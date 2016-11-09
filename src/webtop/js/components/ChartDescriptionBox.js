@@ -15,6 +15,8 @@ class ChartDescriptionBox extends Component {
         const {type} = chartSet || {};
         if(type == 'skeleton'){
             return this.setSkeletonChart();
+        }else if(type == 'qualificationRate'){
+            return this.setQualificationRateChart();
         }
         let chartStyle = {
             height:400
@@ -92,6 +94,17 @@ class ChartDescriptionBox extends Component {
         return <SkeletonChart style={skeletonChartStyle} isEdit={false} deviationScaleTimes={chartSet.deviationScaleTimes || 100} metricSet={data}
                               features={chartSet.features || []} imgData={chartSet.backgroundImageBase64Data || ''} animation={animation} chartSet={chartSet}
                               onClick={this.handleViewChartClick.bind(this)}/>
+    }
+
+    setQualificationRateChart(){
+        const {lang,chartSet,data,animation} = this.props;
+        let showType = 'number',reportGroupType = 'cycle';
+        if(chartSet){
+            showType = chartSet.showType;
+            reportGroupType = chartSet.reportGroupType;
+        }
+        return <QualificationRateReportChart lang={lang} animation={animation} reportGroupType={reportGroupType} qualityStatistics={data} data={chartSet}
+                                             showType={showType} onClick={this.handleViewChartClick.bind(this)}/>
     }
 
     setHistogramChart(){

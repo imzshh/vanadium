@@ -78,10 +78,11 @@ class AddDescriptionMessageBox extends Component {
         const chartObj = {
             sectionType: 'chart' ,
             chartId: data.chartId || uuid.v1(),
-            metricSet: data.metricSet,
+            chartData: data.chartData,
             chartSet: data.chartSet
         };
         if(onSet){
+            console.log('chartObj',chartObj);
             onSet(chartObj);
         }
     }

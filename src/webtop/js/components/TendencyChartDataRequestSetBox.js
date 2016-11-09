@@ -1,0 +1,196 @@
+/**
+ * Created by benyue.liu on 2016/11/9.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Button,message} from 'antd';
+import SelectPointsForm from './SelectPointsForm';
+import SamplesSettingModal from './SamplesSettingModal';
+import TendencyChartFormModal from './TendencyChartFormModal';
+import * as metricSetApi from '../apis/metricSetApi';
+
+class TendencyChartDataRequestSetBox extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            selectPointsModalVisible: false,
+            sampleSetModalVisible: false,
+            tendencyChartFormModalVisible: false,
+            sampleForm: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
+            dimensionIds: null,
+            metricSet: null,
+            tendencyChartSet: {
+                chartType: 'line',
+                isShowNullValue: false
+            }
+        }
+    }
+
+    render(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,tendencyChartFormModalVisible} = this.state;
+        return (
+            <ul className="v-ul-inline-block v-ul-height">
+                <li className="v-toolbar">
+                    <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
+                    <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
+                    <Button onClick={this.handleShowSetTendencyChartModalClick.bind(this)}>{lang.tendencyChartSet}</Button>
+                    <SelectPointsForm pointsVisible={selectPointsModalVisible} partId={modelId} onSelectPoints={this.handleSelectedPointsOk.bind(this)}
+                                      onShowModal={this.handleHideSelectPointsModal.bind(this)} />
+                    <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
+                                         onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
+                    <TendencyChartFormModal visible={tendencyChartFormModalVisible} onChange={this.handleGetTendencyChartSetFormData.bind(this)}
+                                            onShowModal={this.handleHideTendencyChartFormModal.bind(this)}/>
+                </li>
+            </ul>
+        )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentDidUpdate(nextProps,nextState){
+        const {sampleForm,dimensionIds,tendencyChartSet,metricSet} = this.state;
+        const isUpdateDom = sampleForm != nextState.sampleForm ||
+            dimensionIds != nextState.dimensionIds;
+        if(isUpdateDom){
+            this.getTendencyDataRequest();
+        }
+        if(tendencyChartSet != nextState.tendencyChartSet){
+            const {onSubmit} = this.props;
+            if(onSubmit){
+                onSubmit({
+                    data: metricSet,
+                    chartSet: tendencyChartSet
+                });
+            }
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    handleShowSetTendencyChartModalClick(){
+        this.setState({
+            tendencyChartFormModalVisible: true
+        });
+    }
+
+    handleHideTendencyChartFormModal(visible){
+        this.setState({
+            tendencyChartFormModalVisible: visible
+        });
+    }
+
+    handleGetTendencyChartSetFormData(tendencyChartSet){
+        this.setState({
+            tendencyChartSet: tendencyChartSet
+        });
+    }
+
+    handleSelectedPointsOk(keys){
+        this.setState({
+            dimensionIds: keys
+        });
+    }
+
+    handleHideSelectPointsModal(visible){
+        this.setState({
+            selectPointsModalVisible: visible
+        });
+    }
+
+    handleShowSelectPointsModalClick(e){
+        const {modelId} = this.props.params;
+        if(!modelId){
+            const {lang} = this.props;
+            message.error(lang.noSelectedPart);
+            return;
+        }
+        this.setState({
+            selectPointsModalVisible: true
+        });
+    }
+
+    handleShowSetSampleModalClick(){
+        this.setState({
+            sampleSetModalVisible: true
+        });
+    }
+
+    handleGetSampleFormData(data){
+        this.setState({
+            sampleForm: data
+        });
+    }
+
+    handleHideSampleSetModal(visible){
+        this.setState({
+            sampleSetModalVisible: visible
+        });
+    }
+
+    setRequestArguments(){
+        const {lang} = this.props;
+        const {sampleForm,dimensionIds} = this.state;
+        if(!dimensionIds || !dimensionIds.length){
+            message.error(lang.noPointSelect);
+            return;
+        }
+        const options = {
+            timeFrom: sampleForm.timeFrom,
+            timeTo: sampleForm.timeTo,
+            codes: sampleForm.codes,
+            limit: sampleForm.limit,
+            dimensionId: dimensionIds,
+            includeDimensionStatistic: true
+        };
+        return options;
+    }
+
+    getTendencyDataRequest(){
+        const options = this.setRequestArguments();
+        if(!options){
+            return;
+        }
+        metricSetApi.getMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                const {onSubmit} = this.props;
+                const {tendencyChartSet} = this.state;
+                this.setState({
+                    metricSet: body.metricSet,
+                },() => {
+                    if(onSubmit){
+                        onSubmit({
+                            metricSet: body.metricSet,
+                            chartSet: tendencyChartSet
+                        });
+                    }
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: TendencyChartDataRequestSetBox,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

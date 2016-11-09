@@ -1,0 +1,222 @@
+/**
+ * Created by benyue.liu on 2016/11/9.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Button,message} from 'antd';
+import TimeConditionSetFormModal from './TimeConditionSetFormModal';
+import SixSigmaChartFormModal from './SixSigmaChartFormModal';
+import * as sixSigmaApi from '../apis/sixSigmaApi';
+
+class SixSigmaChartDataRequestSetBox extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            timeConditionModalVisible: false,
+            sixSigmaModalVisible: false,
+            timeCondition: {
+                statisticPeriodType: 2,
+                showType: 1,
+                timeFrom: undefined,
+                timeTo: undefined,
+                subTimeFrom: undefined,
+                subTimeTo: undefined,
+            },
+            sixSigmaSetData: {
+                showFormatter: 'number',
+                sixSigmaSpec: 3,
+                sixSigmaReject: 4
+            }
+        }
+    }
+
+    render(){
+        const {lang} = this.props;
+        const {timeConditionModalVisible,sixSigmaModalVisible} = this.state;
+        return (
+            <ul className="v-ul-inline-block v-ul-height">
+                <li className="v-toolbar">
+                    <Button onClick={this.handleShowSetTimeConditionModalClick.bind(this)}>{lang.timeConditionSet}</Button>
+                    <Button onClick={this.handleShowSetSixSigmaModalClick.bind(this)}>{lang.cpCpkSet}</Button>
+                    <TimeConditionSetFormModal visible={timeConditionModalVisible} onChange={this.getTimeConditionSetDataChange.bind(this)}
+                                               onShowModal={this.handleHideSetTimeConditionModalClick.bind(this)}/>
+                    <SixSigmaChartFormModal visible={sixSigmaModalVisible} onChange={this.getSixSigmaSetDataChange.bind(this)} onShowModal={this.handleHideSetSixSigmaModalClick.bind(this)}/>
+                </li>
+            </ul>
+        )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentDidUpdate(nextProps,nextState){
+        const {modelId} = this.props.params;
+        const {timeCondition,sixSigmaSetData,chartsData,subChartsData} = this.state;
+        const isUpdateDom = timeCondition != nextState.timeCondition ||
+            sixSigmaSetData != nextState.sixSigmaSetData ||
+            (nextProps.params && modelId != nextProps.params.modelId);
+        if(isUpdateDom){
+            this.getSixSigmasData();
+        }
+        const isUpdateData = chartsData != nextState.chartsData ||
+            subChartsData != nextState.subChartsData;
+        if(isUpdateData){
+            const {onSubmit} = this.props;
+            if(onSubmit){
+                onSubmit({
+                    chartsData: chartsData,
+                    subChartsData: subChartsData
+                });
+            }
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    handleShowSetSixSigmaModalClick() {
+        this.setState({
+            sixSigmaModalVisible: true
+        });
+    }
+
+    handleHideSetSixSigmaModalClick(visible){
+        this.setState({
+            sixSigmaModalVisible: visible
+        });
+    }
+
+    handleShowSetTimeConditionModalClick(){
+        this.setState({
+            timeConditionModalVisible: true
+        });
+    }
+
+    handleHideSetTimeConditionModalClick(visible){
+        this.setState({
+            timeConditionModalVisible: visible
+        });
+    }
+
+    getTimeConditionSetDataChange(timeCondition){
+        this.setState({
+            timeCondition: timeCondition
+        });
+    }
+
+    getSixSigmaSetDataChange(sixSigmaSetData){
+        this.setState({
+            sixSigmaSetData: sixSigmaSetData
+        });
+    }
+
+    setRequestArguments(){
+        const {modelId} = this.props.params;
+        if(!modelId){
+            const {lang} = this.props;
+            message.error(lang.noSelectedPart);
+            return;
+        }
+        const {sixSigmaSetData,timeCondition} = this.state;
+        const {sixSigmaSpec,sixSigmaReject} = sixSigmaSetData;
+        const {statisticPeriodType,showType,timeFrom,timeTo} = timeCondition;
+        let type = statisticPeriodType;
+        if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
+            type = showType;
+        }
+        const options = {
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            modelId: modelId,
+            statisticPeriodType: type,
+            sixSigmaSpec : sixSigmaSpec,
+            sixSigmaReject : sixSigmaReject
+        };
+        return options;
+    }
+
+    setSubRequestArguments(){
+        const {modelId} = this.props.params;
+        if(!modelId){
+            const {lang} = this.props;
+            message.error(lang.noSelectedPart);
+            return;
+        }
+        const {sixSigmaSetData,timeCondition} = this.state;
+        const {sixSigmaSpec,sixSigmaReject} = sixSigmaSetData;
+        const {statisticPeriodType,timeFrom,timeTo,subTimeFrom,subTimeTo} = timeCondition;
+        let subType = 2;
+        if(statisticPeriodType == 2 || statisticPeriodType == 'daily' || timeFrom == timeTo){
+            subType = 1;
+        }
+        const options = {
+            timeFrom: subTimeFrom,
+            timeTo: subTimeTo,
+            modelId: modelId,
+            statisticPeriodType: subType,
+            sixSigmaSpec : sixSigmaSpec,
+            sixSigmaReject : sixSigmaReject
+        };
+        return options;
+    }
+
+    getSixSigmasData(nowState){
+        const options = this.setRequestArguments();
+        if(!options){
+            return;
+        }
+        const {timeCondition} = this.state;
+        const {statisticPeriodType,timeFrom,timeTo} = timeCondition;
+        sixSigmaApi.getSixSigmasData(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    chartsData: body.series
+                });
+                if(statisticPeriodType == 16){
+                    this.setState({
+                        subChartsData:null
+                    });
+                }
+            }
+        }).then(() => {
+            if(statisticPeriodType != 16 || timeFrom == timeTo){
+                this.getSubSixSigmasData();
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    getSubSixSigmasData(){
+        const subOptions = this.setSubRequestArguments();
+        if(!subOptions){
+            return;
+        }
+        sixSigmaApi.getSixSigmasData(subOptions).then(({response,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    subChartsData: body.series
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: SixSigmaChartDataRequestSetBox,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

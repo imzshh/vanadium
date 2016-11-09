@@ -31,7 +31,7 @@ class DateCondtionSettingCard extends Component {
             lineHeight: '30px'
         };
         return (
-            <Card title={lang.queryCondtionByDate}>
+            <Card title={lang.queryConditionByDate}>
                 <Form form={this.props.form} horizontal>
                     <FormItem label={lang.dateSelect} {...formItemLayout}>
                         <DatePicker value={periodDate} onChange={this.handleDateSelectChanged.bind(this)}/><br/>

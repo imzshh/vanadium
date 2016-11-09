@@ -386,6 +386,12 @@ class PoseProblemBox extends Component {
     }
 
     handleShowSelectDimensionsModal(){
+        const {lang} = this.props;
+        const {partId} = this.state;
+        if(!partId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             selectDimensionModalVisible: true
         });

@@ -1,0 +1,183 @@
+/**
+ * Created by benyue.liu on 2016/11/9.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Button,message} from 'antd';
+import SelectPointsForm from './SelectPointsForm';
+import SamplesSettingModal from './SamplesSettingModal';
+import ControlChartFormModal from './ControlChartFormModal';
+import * as controlChartApi from '../apis/controlChartApi';
+
+class ControlChartDataRequestSetBox extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            selectPointsModalVisible: false,
+            sampleSetModalVisible: false,
+            controlChartFormModalVisible: false,
+            sampleForm: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
+            dimensionIds: null,
+            controlChartSet: {
+                controlChartModes: 'Average-Range',
+                subGroupCapacity: false
+            }
+        }
+    }
+
+    render(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,controlChartFormModalVisible} = this.state;
+        return (
+            <ul className="v-ul-inline-block v-ul-height">
+                <li className="v-toolbar">
+                    <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
+                    <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
+                    <Button onClick={this.handleShowSetControlChartModalClick.bind(this)}>{lang.controlChartSet}</Button>
+                    <SelectPointsForm pointsVisible={selectPointsModalVisible} partId={modelId} onSelectPoints={this.handleSelectedPointsOk.bind(this)}
+                                      onShowModal={this.handleHideSelectPointsModal.bind(this)} />
+                    <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
+                                         onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
+                    <ControlChartFormModal visible={controlChartFormModalVisible} onChange={this.handleGetControlChartSetFormData.bind(this)}
+                                           onShowModal={this.handleHideControlChartFormModal.bind(this)}/>
+                </li>
+            </ul>
+        )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentDidUpdate(nextProps,nextState){
+        const {sampleForm,dimensionIds,controlChartSet} = this.state;
+        const isUpdateDom = sampleForm != nextState.sampleForm ||
+            dimensionIds != nextState.dimensionIds ||
+            controlChartSet != nextState.controlChartSet;
+        if(isUpdateDom){
+            this.getControlDataRequest();
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    handleShowSetControlChartModalClick(){
+        this.setState({
+            controlChartFormModalVisible: true
+        });
+    }
+
+    handleHideControlChartFormModal(visible){
+        this.setState({
+            controlChartFormModalVisible: visible
+        });
+    }
+
+    handleGetControlChartSetFormData(controlChartSet){
+        this.setState({
+            controlChartSet: controlChartSet
+        });
+    }
+
+    handleSelectedPointsOk(keys){
+        this.setState({
+            dimensionIds: keys
+        });
+    }
+
+    handleHideSelectPointsModal(visible){
+        this.setState({
+            selectPointsModalVisible: visible
+        });
+    }
+
+    handleShowSelectPointsModalClick(e){
+        const {modelId} = this.props.params;
+        if(!modelId){
+            const {lang} = this.props;
+            message.error(lang.noSelectedPart);
+            return;
+        }
+        this.setState({
+            selectPointsModalVisible: true
+        });
+    }
+
+    handleShowSetSampleModalClick(){
+        this.setState({
+            sampleSetModalVisible: true
+        });
+    }
+
+    handleGetSampleFormData(data){
+        this.setState({
+            sampleForm: data
+        });
+    }
+
+    handleHideSampleSetModal(visible){
+        this.setState({
+            sampleSetModalVisible: visible
+        });
+    }
+
+    setRequestArguments(){
+        const {lang} = this.props;
+        const {sampleForm,dimensionIds,controlChartSet} = this.state;
+        if(!dimensionIds || !dimensionIds.length){
+            message.error(lang.noPointSelect);
+            return;
+        }
+        const {controlChartModes,subGroupCapacity} = controlChartSet;
+        const options = {
+            measuredAtFrom: sampleForm.timeFrom,
+            measuredAtTo: sampleForm.timeTo,
+            codes: sampleForm.codes,
+            limit: sampleForm.limit,
+            controlChartModes: controlChartModes,
+            subGroupCapacity: subGroupCapacity,
+            dimensionId: dimensionIds[0]
+        };
+        return options;
+    }
+
+    getControlDataRequest(){
+        const options = this.setRequestArguments();
+        if(!options){
+            return;
+        }
+        controlChartApi.getControlChartsData(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                const {onSubmit} = this.props;
+                if(onSubmit){
+                    onSubmit({
+                        controlCharts: body.controlCharts
+                    })
+                }
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: ControlChartDataRequestSetBox,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

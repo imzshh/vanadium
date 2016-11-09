@@ -6,39 +6,24 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Modal,Button,Form,Select,Checkbox,InputNumber,Radio,Input,message} from 'antd';
 
 const Option = Select.Option;
-const RadioGroup = Radio.Group;
-const RadioButton = Radio.Button;
 
-import SelectPointsForm from './SelectPointsForm';
-import SamplesSettingModal from './SamplesSettingModal';
 import ChartDescriptionBox from './ChartDescriptionBox';
-import SkeletonChartSetModal from './SkeletonChartSetModal';
-import * as metricSetApi from '../apis/metricSetApi';
-import * as histogramApi from  '../apis/histogramApi';
-import * as controlChartApi from '../apis/controlChartApi';
+import TendencyChartDataRequestSetBox from './TendencyChartDataRequestSetBox';
+import HistogramChartDataRequestSetBox from './HistogramChartDataRequestSetBox';
+import ControlChartDataRequestSetBox from './ControlChartDataRequestSetBox';
+import SkeletonChartDataRequestSetBox from './SkeletonChartDataRequestSetBox';
+import QualificationRateChartDataRequestSetBox from './QualificationRateChartDataRequestSetBox';
+import SixSigmaChartDataRequestSetBox from './SixSigmaChartDataRequestSetBox';
+import CpCpkChartDataRequestSetBox from './CpCpkChartDataRequestSetBox';
 
 class SetDescriptionChartModal extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            selectPointsModalVisible: false,
-            sampleSetModalVisible: false,
-            skeletonChartSetModalVisible: false,
-            sampleForm:{
-                timeFrom: undefined,
-                timeTo: undefined,
-                codes: '',
-                limit: 50
-            },
-            chartType: 'line',
-            subGroupCapacity: 5,
-            controlChartModes: "Average-Range",
-            isShowNullValue: false,
-            dimensionIds: null,
             modelId: undefined,
             chart: 'tendency',
-            metricSet: null,
+            chartData: null,
             chartSet: null,
             title: undefined
         };
@@ -46,8 +31,7 @@ class SetDescriptionChartModal extends Component {
 
     render(){
         const {lang,visible,isEdit} = this.props;
-        const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,modelId,metricSet,chartType,isShowNullValue,chart,
-                subGroupCapacity,controlChartModes,chartSet,title,skeletonChartSetModalVisible} = this.state;
+        const {modelId,chartData,chart,chartSet,title} = this.state;
         const parts = this.getPartsList();
         const loopOption = data => {
             if(!data){
@@ -90,6 +74,32 @@ class SetDescriptionChartModal extends Component {
             key: 'correlationTrendChart',
             name: lang.correlationTrendChart
         }];
+
+        let setChartFormHtml = '';
+        const params = {modelId};
+        switch (chart){
+            case 'tendency':
+                setChartFormHtml = <TendencyChartDataRequestSetBox params={params} onSubmit={this.handleGetTendencyChartData.bind(this)}/>;
+                break;
+            case 'histogram':
+                setChartFormHtml = <HistogramChartDataRequestSetBox params={params} onSubmit={this.handleGetHistogramChartData.bind(this)}/>;
+                break;
+            case 'control':
+                setChartFormHtml = <ControlChartDataRequestSetBox params={params} onSubmit={this.handleGetControlChartData.bind(this)}/>;
+                break;
+            case 'skeleton':
+                setChartFormHtml = <SkeletonChartDataRequestSetBox params={params} onSubmit={this.handleGetSkeletonChartData.bind(this)}/>;
+                break;
+            case 'qualificationRate':
+                setChartFormHtml = <QualificationRateChartDataRequestSetBox params={params} onSubmit={this.handleGetQualificationRateChartData.bind(this)}/>;
+                break;
+            case 'sixSigma':
+                setChartFormHtml = <SixSigmaChartDataRequestSetBox params={params} onSubmit={this.handleGetSixSigmaChartData.bind(this)}/>;
+                break;
+            case 'cpCpk':
+                setChartFormHtml = <CpCpkChartDataRequestSetBox params={params} onSubmit={this.handleGetCpCpkChartData.bind(this)}/>;
+                break;
+        }
         const titleHtml = <ul className="v-ul-inline-block">
             <li>
                 <Input value={title} placeholder={lang.title} disabled={!isEdit} onChange={this.handleSetChartTitleChange.bind(this)}/>
@@ -113,64 +123,16 @@ class SetDescriptionChartModal extends Component {
             <Button type="primary" onClick={this.handleSettingChartOk.bind(this)}>{lang.ok}</Button>
             <Button onClick={this.handleSettingCancel.bind(this)}>{lang.cancel}</Button>
         </div>;
+
         return (
             <Modal title={titleHtml} visible={visible} footer={isEdit ? footerBtn : ''} width="650px" onCancel={this.handleSettingCancel.bind(this)}>
                 {
                     isEdit ?
-                    <ul className="v-ul-inline-block v-ul-height" style={{paddingLeft: '16px'}}>
-                        <li className="v-toolbar">
-                            {
-                                chart != 'skeleton' ?
-                                    <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button> : ''
-                            }
-                            <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
-                            {
-                                chart == 'skeleton' ?
-                                    <Button onClick={this.handleShowSetSkeletonChartModalClick.bind(this)}>{lang.skeletonChartEdit}</Button> : ''
-                            }
-                            <SelectPointsForm pointsVisible={selectPointsModalVisible} partId={modelId} onSelectPoints={this.handleSelectedPointsOk.bind(this)}
-                                              onShowModal={this.handleShowOrHideSelectPointsModal.bind(this)} />
-                            <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
-                                                 onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleShowOrHideSampleSetModal.bind(this)}/>
-                            <SkeletonChartSetModal visible={skeletonChartSetModalVisible} params={{partId: modelId}}
-                                                   onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
-                        </li>
-                         {
-                             chart == 'control' ?
-                                 <li>
-                                     <Select value={controlChartModes} onChange={this.handleSelectControlChartModesChange.bind(this)}>
-                                         <Option value="Average-Range">{lang.averageAndRange}</Option>
-                                         <Option value="Average-StandardDeviation">{lang.averageAndStandardDeviation}</Option>
-                                         <Option value="Individual-MovingRange">{lang.individualMovingRange}</Option>
-                                     </Select>
-                                 </li> : ''
-                         }
-                        {
-                            chart == 'control' ?
-                                <li>
-                                    <InputNumber value={subGroupCapacity} onChange={this.handleSubGroupCapacityChange.bind(this)}/>
-                                </li> : ''
-                        }
-                        {
-                             chart == 'tendency' ?
-                                 <li>
-                                     <RadioGroup value={chartType}
-                                                 onChange={this.handleChartTypeChanged.bind(this)}>
-                                         <RadioButton key="line" value='line'>{lang.line}</RadioButton>
-                                         <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
-                                     </RadioGroup>
-                                 </li> : ''
-                         }
-                         {
-                             chart == 'tendency' ?
-                             <li>
-                                 <Checkbox defaultChecked={isShowNullValue}
-                                           onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
-                             </li> : ''
-                         }
-                    </ul> : ''
+                        <div style={{paddingLeft: '16px'}}>
+                            {setChartFormHtml}
+                        </div> : ''
                 }
-                <ChartDescriptionBox data={metricSet} chartSet={chartSet} animation={false}/>
+                <ChartDescriptionBox data={chartData} chartSet={chartSet} animation={false}/>
             </Modal>
         )
     }
@@ -185,8 +147,8 @@ class SetDescriptionChartModal extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const {data} = nextProps;
-        if(data != this.props.data){
+        const {data,visible} = nextProps;
+        if(visible != this.props.visible && visible){
             this.initComponent(data);
         }
     }
@@ -195,44 +157,18 @@ class SetDescriptionChartModal extends Component {
         this.isMountedFlag = false;
     }
 
-    componentDidUpdate(nextProps,nextState){
-        const {sampleForm,dimensionIds,chart} = this.state;
-        const isUpdateComponent = sampleForm != nextState.sampleForm ||
-            dimensionIds != nextState.dimensionIds ||
-            (chart != nextState.chart && dimensionIds && dimensionIds.length && sampleForm);
-        if(isUpdateComponent){
-            this.requestChartData(chart);
-        }
-    }
-
     initComponent(data){
         if(data){
-            const {metricSet,chartSet,title,modelId} = data;
-            const {type} = chartSet || {};
-            this.setState({
-                chart: type || 'tendency',
-                chartSet: chartSet,
-                title: title,
-                modelId: modelId,
-                metricSet: metricSet || null
-            });
+            // const {chartData,chartSet,title,modelId} = data;
+            // const {type} = chartSet || {};
+            // this.setState({
+            //     chart: type || 'tendency',
+            //     chartSet: chartSet,
+            //     title: title,
+            //     modelId: modelId,
+            //     chartData: chartData || null
+            // });
         }
-    }
-
-    handleSureSkeletonChartSet(data){
-        this.getMetricSetDataRequest(data);
-    }
-
-    handleShowSetSkeletonChartModalClick(){
-        this.setState({
-            skeletonChartSetModalVisible: true
-        });
-    }
-
-    handleShowOrHideSkeletonChartSetModal(visible){
-        this.setState({
-            skeletonChartSetModalVisible: visible
-        });
     }
 
     handleSetChartTitleChange(e){
@@ -241,37 +177,104 @@ class SetDescriptionChartModal extends Component {
         });
     }
 
-    requestChartData(chart){
-        if(chart == 'histogram'){
-            this.getHistogramDataRequest();
-        }else if(chart == 'control'){
-            this.getControlChartsDataRequest();
-        }else{
-            this.listMetricsRequest();
+    handleGetTendencyChartData(data){
+        let chartSet = {
+            type: 'tendency',
+            tooltip: true
+        };
+        if(data.chartSet){
+            chartSet = Object.assign({},data.chartSet,chartSet);
         }
-    }
-
-    handleSubGroupCapacityChange(value){
         this.setState({
-            subGroupCapacity: value
+            chartData: data.metricSet,
+            chartSet: chartSet
         });
     }
 
-    handleSelectControlChartModesChange(value){
+    handleGetHistogramChartData(data){
+        let chartSet = {
+            type: 'histogram',
+            tooltip: true
+        };
+        if(data.chartSet){
+            chartSet = Object.assign({},data.chartSet,chartSet);
+        }
         this.setState({
-            controlChartModes: value
+            chartData: data.histogram,
+            chartSet: chartSet
         });
     }
 
-    handleChartTypeChanged(e) {
+    handleGetControlChartData(data){
+        let chartSet = {
+            type: 'control',
+            tooltip: true
+        };
+        if(data.chartSet){
+            chartSet = Object.assign({},data.chartSet,chartSet);
+        }
         this.setState({
-            chartType: e.target.value
+            chartData: data.controlCharts,
+            chartSet: chartSet
         });
     }
 
-    handleShowNullValueChanged(e) {
+    handleGetSkeletonChartData(data){
+        let chartSet = {
+            type: 'skeleton',
+            tooltip: true
+        };
+        if(data.chartSet){
+            chartSet = Object.assign({},data.chartSet,chartSet);
+        }
         this.setState({
-            isShowNullValue: e.target.checked
+            chartData: data.metricSet,
+            chartSet: chartSet
+        });
+    }
+
+    handleGetQualificationRateChartData(data){
+        let chartSet = {
+            type: 'qualificationRate',
+            tooltip: true
+        };
+        if(data.chartSet){
+            chartSet = Object.assign({},data.chartSet,chartSet);
+        }
+        this.setState({
+            chartData: data.metricSet,
+            chartSet: chartSet
+        });
+    }
+
+    handleGetSixSigmaChartData(data){
+        let chartSet = {
+            type: 'sixSigma',
+            tooltip: true
+        };
+        if(data.chartSet){
+            chartSet = Object.assign({},data.chartSet,chartSet);
+        }
+        this.setState({
+            chartData: {
+                subChartsData: data.subChartsData,
+                chartsData: data.chartsData
+            },
+            chartSet: chartSet
+        });
+    }
+
+    handleGetCpCpkChartData(data){
+        let chartSet = {
+            type: 'cpCpk',
+            tooltip: true
+        };
+        if(data.chartSet){
+            chartSet = Object.assign({},data.chartSet,chartSet);
+        }
+        this.setState({
+            chartData: data.reportChartData,
+            chartSet: chartSet
         });
     }
 
@@ -287,60 +290,20 @@ class SetDescriptionChartModal extends Component {
         });
     }
 
-    handleSelectedPointsOk(keys){
-        this.setState({
-            dimensionIds: keys
-        })
-    }
-
-    handleShowOrHideSelectPointsModal(visible){
-        this.setState({
-            selectPointsModalVisible: visible
-        });
-    }
-
-    handleShowSelectPointsModalClick(e){
-        const {modelId} = this.state;
-        if(!modelId){
-            const {lang} = this.props;
-            message.error(lang.noSelectedPart);
-            return;
-        }
-        this.setState({
-            selectPointsModalVisible: true
-        });
-    }
-
-    handleShowSetSampleModalClick(){
-        this.setState({
-            sampleSetModalVisible: true
-        });
-    }
-
-    handleGetSampleFormData(data){
-        this.setState({
-            sampleForm: data
-        });
-    }
-
-    handleShowOrHideSampleSetModal(visible){
-        this.setState({
-            sampleSetModalVisible: visible
-        });
-    }
-
     handleSettingChartOk(){
         const {onChange,onShowModal,data,lang} = this.props;
-        const {metricSet,title,modelId,chartSet} = this.state;
+        const {chartData,title,modelId,chartSet} = this.state;
         if(!title){
             message.error(lang.titleNotNull);
             return;
         }
-        if(onChange && metricSet){
-            let setData = {metricSet,chartSet,title,modelId};
+        console.log('chartData',chartData);
+        if(onChange && chartData){
+            let setData = {chartData,chartSet,title,modelId};
             if(data){
                 setData = Object.assign({},data,setData);
             }
+            console.log('setData',setData);
             onChange(setData);
         }
         if(onShowModal){
@@ -381,157 +344,6 @@ class SetDescriptionChartModal extends Component {
         }
         trimParts(groups);
         return partsList;
-    }
-
-    listMetricsRequest(){
-        const {setError,lang} = this.props;
-        const {dimensionIds,sampleForm,chartType,isShowNullValue} = this.state;
-        if(!dimensionIds || !dimensionIds.length){
-            message.error(lang.noPointSelect);
-            return;
-        }
-        const options = {
-            timeFrom: sampleForm.timeFrom,
-            timeTo: sampleForm.timeTo,
-            codes: sampleForm.codes,
-            limit: sampleForm.limit,
-            dimensionIds: dimensionIds,
-            includeDimensionStatistic: true
-        };
-        metricSetApi.getMetricSet(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                const chartSet = {
-                    chartType: chartType,
-                    isShowNullValue: isShowNullValue,
-                    type: 'tendency',
-                    tooltip: true
-                };
-                this.setState({
-                    chartSet: chartSet,
-                    metricSet: body.metricSet,
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                setError(err);
-            }
-        });
-    }
-
-    getHistogramDataRequest(){
-        const {lang} = this.props;
-        const {sampleForm,dimensionIds} = this.state;
-        if(!dimensionIds || !dimensionIds.length){
-            message.error(lang.noPointSelect);
-            return;
-        }
-        const options = {
-            timeFrom: sampleForm.timeFrom,
-            timeTo: sampleForm.timeTo,
-            codes: sampleForm.codes,
-            limit: sampleForm.limit,
-            dimensionId: dimensionIds[0]
-        };
-        histogramApi.getHistogramData(options).then(({response, body}) => {
-            if(this.isMountedFlag){
-                const chartSet = {
-                    type: 'histogram',
-                    tooltip: true
-                };
-                this.setState({
-                    chartSet: chartSet,
-                    metricSet: body.histogram,
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
-        });
-    }
-
-    getControlChartsDataRequest(){
-        const {lang} = this.props;
-        const {sampleForm,dimensionIds,controlChartModes,subGroupCapacity} = this.state;
-        if(!dimensionIds || !dimensionIds.length){
-            message.error(lang.noPointSelect);
-            return;
-        }
-        const options = {
-            measuredAtFrom: sampleForm.timeFrom,
-            measuredAtTo: sampleForm.timeTo,
-            codes: sampleForm.codes,
-            limit: sampleForm.limit,
-            controlChartModes: controlChartModes,
-            subGroupCapacity: subGroupCapacity,
-            dimensionId: dimensionIds[0]
-        };
-        controlChartApi.getControlChartsData(options).then(({response,body}) => {
-            if(this.isMountedFlag){
-                const chartSet = {
-                    type: 'control',
-                    tooltip: true
-                };
-                this.setState({
-                    chartSet: chartSet,
-                    metricSet: body.controlCharts,
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
-        });
-    }
-
-    getMetricSetDataRequest(data){
-        if(!data){
-            return;
-        }
-        const {sampleForm} = this.state;
-        const pointIds = [];
-        const components = data.detail.components;
-        const config = components[0].componentConfig;
-        const features = config ? config.features : [];
-        const backgroundImageBase64Data = config ? config.backgroundImageBase64Data : '';
-        const deviationScaleTimes = config ? config.deviationScaleTimes : 100;
-        if(features && features.length){
-            features.forEach(feature => {
-                pointIds.push(feature.pointXId);
-                pointIds.push(feature.pointYId);
-            });
-        }
-        if(!pointIds || !pointIds.length){
-            return;
-        }
-        let options = {
-            timeFrom: sampleForm.timeFrom,
-            timeTo: sampleForm.timeTo,
-            codes: sampleForm.codes,
-            limit: sampleForm.limit,
-            dimensionIds: pointIds,
-            includeDimensionStatistic: true
-        };
-        metricSetApi.getMetricSet(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                const chartSet = {
-                    type: 'skeleton',
-                    backgroundImageBase64Data: backgroundImageBase64Data,
-                    features: features,
-                    deviationScaleTimes: deviationScaleTimes,
-                    tooltip: true
-                };
-                this.setState({
-                    chartSet: chartSet,
-                    title: data.name,
-                    metricSet: body.metricSet
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
-        });
     }
 }
 

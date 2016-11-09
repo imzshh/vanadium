@@ -7,18 +7,21 @@ import echarts, {line, bar} from 'echarts';
 import {Spin,message} from 'antd';
 class QualificationRateReportChart extends Component {
     render() {
-        const {qualityStatistics,lang} =this.props;
+        const {qualityStatistics,lang,style} =this.props;
         if(!qualityStatistics){
             return (
-                <div className='v-init-loading'>
+                <div className='v-init-loading' onClick={this.handleViewChartDataClick.bind(this)}>
                     {lang.pleaseWaitLoadingData} <Spin />
                 </div>
             )
         }
-        const divHeight = {
+        let divHeight = {
             height:  'calc(100vh - 260px)',
             minHeight: 300
         };
+        if(style){
+            divHeight = Object.assign({},divHeight,style);
+        }
         return <div ref="container" style={divHeight}></div>
     }
 
@@ -45,7 +48,7 @@ class QualificationRateReportChart extends Component {
     componentDidUpdate() {
         const myChart = this.myChart = echarts.init(this.refs.container);
         const {qualityStatistics,showType,animation,reportGroupType} =this.props;
-        const {isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected} =this.props.data;
+        const {isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected,tooltip} =this.props.data;
         if (!qualityStatistics) {
             return;
         }
@@ -255,7 +258,8 @@ class QualificationRateReportChart extends Component {
         const option = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                show: tooltip === undefined ? true : tooltip
             },
             legend: {
                 data: legend,
@@ -287,6 +291,13 @@ class QualificationRateReportChart extends Component {
             series: series
         };
         myChart.setOption(option);
+    }
+
+    handleViewChartDataClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
     }
 }
 module.exports = QualificationRateReportChart;

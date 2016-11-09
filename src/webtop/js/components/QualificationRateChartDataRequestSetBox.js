@@ -1,0 +1,162 @@
+/**
+ * Created by benyue.liu on 2016/11/9.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Button,message} from 'antd';
+import SamplesSettingModal from './SamplesSettingModal';
+import QualificationRateFormModal from './QualificationRateFormModal';
+import * as qualificationApi from '../apis/qualificationRateApi';
+
+class QualificationRateChartDataRequestSetBox extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            sampleSetModalVisible: false,
+            qualificationRateFormModalVisible: false,
+            sampleForm: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
+            qualificationRateChartSet: null
+        }
+    }
+
+    render(){
+        const {lang} = this.props;
+        const {sampleSetModalVisible,sampleForm,qualificationRateFormModalVisible} = this.state;
+        return (
+            <ul className="v-ul-inline-block v-ul-height">
+                <li className="v-toolbar">
+                    <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
+                    <Button onClick={this.handleShowSetQualificationRateChartModalClick.bind(this)}>{lang.percentageOfPassSet}</Button>
+                    <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
+                                         onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
+                    <QualificationRateFormModal visible={qualificationRateFormModalVisible} onShowModal={this.handleHideSetQualificationRateChartModalClick.bind(this)}
+                                                onChange={this.handleSureQualificationRateChartSet.bind(this)}/>
+                </li>
+            </ul>
+        )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentDidUpdate(nextProps,nextState){
+        const {sampleForm,qualificationRateChartSet} = this.state;
+        const isUpdateDom = sampleForm != nextState.sampleForm ||
+            qualificationRateChartSet != nextState.qualificationRateChartSet;
+        if(isUpdateDom){
+            this.getTendencyDataRequest();
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    handleSureQualificationRateChartSet(data){
+        this.setState({
+            qualificationRateChartSet: data
+        });
+    }
+
+    handleShowSetQualificationRateChartModalClick(){
+        this.setState({
+            qualificationRateFormModalVisible: true
+        });
+    }
+
+    handleHideSetQualificationRateChartModalClick(visible){
+        this.setState({
+            qualificationRateFormModalVisible: visible
+        });
+    }
+
+    handleShowSetSampleModalClick(){
+        this.setState({
+            sampleSetModalVisible: true
+        });
+    }
+
+    handleGetSampleFormData(data){
+        this.setState({
+            sampleForm: data
+        });
+    }
+
+    handleHideSampleSetModal(visible){
+        this.setState({
+            sampleSetModalVisible: visible
+        });
+    }
+
+    setRequestArguments(){
+        const {lang} = this.props;
+        const {sampleForm,qualificationRateChartSet} = this.state;
+        if(!qualificationRateChartSet){
+            return;
+        }
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.pleaseSelectRelevantDevice);
+            return;
+        }
+        let periodDate = qualificationRateChartSet.periodDate;
+        if(periodDate){
+            periodDate = new Date(periodDate)
+        }
+        const options = {
+            reportGroupType: qualificationRateChartSet.reportGroupType,
+            limit: sampleForm.limit,
+            codes: sampleForm.codes,
+            beginTime: periodDate,
+            reportDurationType: qualificationRateChartSet.period,
+            modelId: modelId,
+            isTrendSelected: qualificationRateChartSet.isTrendSelected,
+            isSpecSelected: qualificationRateChartSet.isSpecSelected,
+            isRejectSelected: qualificationRateChartSet.isRejectSelected,
+            isUndeterminedSelected: qualificationRateChartSet.isUndeterminedSelected,
+            timeFrom: sampleForm.timeFrom,
+            timeTo: sampleForm.timeTo
+        };
+        return options;
+    }
+
+    getQualificationRateRequest() {
+        const options = this.setRequestArguments();
+        if(!options){
+            return;
+        }
+        console.log(options);
+        return;
+        qualificationApi.getQualificationRate(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                const {onSubmit} = this.props;
+                if(onSubmit){
+                    onSubmit({
+                        metricSet: body.qualityStatistics
+                    });
+                }
+            }
+        }).catch(err => {
+            if(this.isMountedFlag) {
+                this.props.setError(err);
+            }
+        })
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: QualificationRateChartDataRequestSetBox,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

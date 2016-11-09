@@ -1,0 +1,87 @@
+/**
+ * Created by benyue.liu on 2016/11/9.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Button,Form,Modal,InputNumber,Select,message} from 'antd';
+
+const Option = Select.Option;
+
+class ControlChartFormModal extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            controlChartModes: 'Average-Range',
+            subGroupCapacity: false
+        }
+    }
+
+    render(){
+        const {lang,visible} = this.props;
+        const {subGroupCapacity,controlChartModes} = this.state;
+        const formItemLayout = {
+            labelCol: { span: 7 },
+            wrapperCol: { span: 12,offset: 1}
+        };
+        return (
+            <Modal title={lang.controlChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+                <div className="v-modal-body-padding">
+                    <Form form={this.props.form} horizontal>
+                        <Form.Item {...formItemLayout} label={lang.controlChartModel}>
+                            <Select value={controlChartModes} onChange={this.handleSelectControlChartModesChange.bind(this)}>
+                                <Option value="Average-Range">{lang.averageAndRange}</Option>
+                                <Option value="Average-StandardDeviation">{lang.averageAndStandardDeviation}</Option>
+                                <Option value="Individual-MovingRange">{lang.individualMovingRange}</Option>
+                            </Select>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.subGroupCapacity}>
+                            <InputNumber value={subGroupCapacity} onChange={this.handleSubGroupCapacityChange.bind(this)}/>
+                        </Form.Item>
+                    </Form>
+                </div>
+            </Modal>
+        )
+    }
+
+    handleSubGroupCapacityChange(value){
+        this.setState({
+            subGroupCapacity: value
+        });
+    }
+
+    handleSelectControlChartModesChange(value){
+        this.setState({
+            controlChartModes: value
+        });
+    }
+
+    handleSureFormData(){
+        const {onChange,onShowModal} = this.props;
+        if(onChange){
+            const {subGroupCapacity,controlChartModes} = this.state;
+            const options = {subGroupCapacity,controlChartModes};
+            onChange(options);
+        }
+        if(onShowModal){
+            onShowModal(false);
+        }
+    }
+
+    handleCancelModal(){
+        const {onShowModal} = this.props;
+        if(onShowModal){
+            onShowModal(false);
+        }
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: ControlChartFormModal,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});
