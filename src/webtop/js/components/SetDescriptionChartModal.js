@@ -22,7 +22,7 @@ class SetDescriptionChartModal extends Component {
         super(props);
         this.state = {
             modelId: undefined,
-            chart: 'tendency',
+            chartType: 'tendency',
             chartData: null,
             chartSet: null,
             title: undefined
@@ -31,7 +31,7 @@ class SetDescriptionChartModal extends Component {
 
     render(){
         const {lang,visible,isEdit} = this.props;
-        const {modelId,chartData,chart,chartSet,title} = this.state;
+        const {modelId,chartData,chartType,chartSet,title} = this.state;
         const parts = this.getPartsList();
         const loopOption = data => {
             if(!data){
@@ -43,7 +43,7 @@ class SetDescriptionChartModal extends Component {
             });
             return optionsHtml;
         };
-        const charts = [{
+        const chartTypes = [{
             key: 'tendency',
             name: lang.tendencyChart
         },{
@@ -77,7 +77,7 @@ class SetDescriptionChartModal extends Component {
 
         let setChartFormHtml = '';
         const params = {modelId};
-        switch (chart){
+        switch (chartType){
             case 'tendency':
                 setChartFormHtml = <TendencyChartDataRequestSetBox params={params} onSubmit={this.handleGetTendencyChartData.bind(this)}/>;
                 break;
@@ -106,8 +106,8 @@ class SetDescriptionChartModal extends Component {
             </li>
             {
                 isEdit ? <li>
-                    <Select value={chart} placeholder={lang.chart} onChange={this.handleSelectChartChange.bind(this)} style={{width: '120px'}}>
-                        {loopOption(charts)}
+                    <Select value={chartType} placeholder={lang.chart} onChange={this.handleSelectChartChange.bind(this)} style={{width: '120px'}}>
+                        {loopOption(chartTypes)}
                     </Select>
                 </li> : ''
             }
@@ -132,7 +132,7 @@ class SetDescriptionChartModal extends Component {
                             {setChartFormHtml}
                         </div> : ''
                 }
-                <ChartDescriptionBox data={chartData} chartSet={chartSet} animation={false}/>
+                <ChartDescriptionBox data={{chartData}} chartSet={chartSet} animation={false}/>
             </Modal>
         )
     }
@@ -159,15 +159,16 @@ class SetDescriptionChartModal extends Component {
 
     initComponent(data){
         if(data){
-            // const {chartData,chartSet,title,modelId} = data;
-            // const {type} = chartSet || {};
-            // this.setState({
-            //     chart: type || 'tendency',
-            //     chartSet: chartSet,
-            //     title: title,
-            //     modelId: modelId,
-            //     chartData: chartData || null
-            // });
+            console.log('data',data);
+            const {chartData,chartSet,title,modelId} = data;
+            const {type} = chartSet || {};
+            this.setState({
+                chartType: type || 'tendency',
+                chartSet: chartSet,
+                title: title,
+                modelId: modelId,
+                chartData: chartData || null
+            });
         }
     }
 
@@ -280,7 +281,7 @@ class SetDescriptionChartModal extends Component {
 
     handleSelectChartChange(value){
         this.setState({
-            chart: value
+            chartType: value
         });
     }
 
@@ -292,18 +293,16 @@ class SetDescriptionChartModal extends Component {
 
     handleSettingChartOk(){
         const {onChange,onShowModal,data,lang} = this.props;
-        const {chartData,title,modelId,chartSet} = this.state;
+        const {chartData,title,modelId,chartSet,chartType} = this.state;
         if(!title){
             message.error(lang.titleNotNull);
             return;
         }
-        console.log('chartData',chartData);
         if(onChange && chartData){
-            let setData = {chartData,chartSet,title,modelId};
+            let setData = {chartData,chartSet,title,modelId,chartType};
             if(data){
                 setData = Object.assign({},data,setData);
             }
-            console.log('setData',setData);
             onChange(setData);
         }
         if(onShowModal){

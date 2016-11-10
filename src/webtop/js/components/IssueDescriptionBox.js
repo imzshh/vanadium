@@ -108,19 +108,25 @@ class IssueDescriptionBox extends Component {
                         width: 200
                     };
                     const chartSet = Object.assign({},section.chartSet,{tooltip: false});
-                    if(section.metricSet){
+                    if(section.chartData){
                         if(isEdit){
                             contentHtml = <div className="v-delete-section-div" key={'chart_'+ index}>
                                 <div className="v-delete-btn" onClick={this.handleDeleteCurrentSection.bind(this,index)}>
                                     <Icon type="cross"/>
                                 </div>
-                                <ChartDescriptionBox index={index} style={style} chartId={section.chartId} data={section.chartData} chartSet={chartSet} animation={false}
+                                <ChartDescriptionBox index={index} style={style} data={section} chartSet={chartSet} animation={false}
                                                      onClick={this.handleViewBigChartClick.bind(this)}/>
+                                <div style={{height: '30px',lineHeight: '30px'}}>
+                                    {section.title}
+                                </div>
                             </div>;
                         }else{
                             contentHtml = <div style={divPaddingStyle} key={'chart_'+ index}>
-                                <ChartDescriptionBox index={index} style={style} chartId={section.chartId} data={section.chartData} chartSet={chartSet} animation={false}
+                                <ChartDescriptionBox index={index} style={style} data={section} chartSet={chartSet} animation={false}
                                                      onClick={this.handleViewBigChartClick.bind(this)}/>
+                                <div style={{height: '30px',lineHeight: '30px'}}>
+                                    {section.title}
+                                </div>
                             </div>;
                         }
                     }
@@ -216,8 +222,11 @@ class IssueDescriptionBox extends Component {
         const chartObj = {
             sectionType: 'chart' ,
             chartId: data.chartId,
-            metricSet: data.metricSet,
-            chartSet: data.chartSet
+            chartData: data.chartData,
+            chartSet: data.chartSet,
+            title: data.title,
+            modelId: data.modelId,
+            chartType: data.chartType
         };
         this.addModuleInDescription(chartObj,selectedIndex);
     }

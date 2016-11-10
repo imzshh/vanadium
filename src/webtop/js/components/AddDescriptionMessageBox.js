@@ -79,10 +79,12 @@ class AddDescriptionMessageBox extends Component {
             sectionType: 'chart' ,
             chartId: data.chartId || uuid.v1(),
             chartData: data.chartData,
-            chartSet: data.chartSet
+            chartSet: data.chartSet,
+            title: data.title,
+            modelId: data.modelId,
+            chartType: data.chartType
         };
         if(onSet){
-            console.log('chartObj',chartObj);
             onSet(chartObj);
         }
     }

@@ -68,7 +68,7 @@ class TendencyChartDataRequestSetBox extends Component {
             const {onSubmit} = this.props;
             if(onSubmit){
                 onSubmit({
-                    data: metricSet,
+                    metricSet: metricSet,
                     chartSet: tendencyChartSet
                 });
             }

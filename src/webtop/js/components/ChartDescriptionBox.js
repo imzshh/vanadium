@@ -52,15 +52,12 @@ class ChartDescriptionBox extends Component {
     handleViewChartClick(e){
         e = e || window.event;
         e.stopPropagation();
-        const {data,onClick,chartSet,chartId,index} = this.props;
+        const {data,onClick,chartSet,index} = this.props;
         if(data && onClick){
             const newChartSet = chartSet ? Object.assign({},chartSet,{tooltip: true}) : {tooltip: true};
+            const newData = Object.assign({},data,{chartSet:newChartSet});
             onClick({
-                chartData:{
-                    metricSet:data,
-                    chartSet:newChartSet,
-                    chartId
-                },
+                chartData:newData,
                 index,
             });
         }
@@ -80,6 +77,7 @@ class ChartDescriptionBox extends Component {
 
     setSkeletonChart(){
         const {data,style,animation,chartSet} =this.props;
+        const {chartData} = data;
         let skeletonChartStyle = {
             position: 'relative',
             top: 0,
@@ -91,33 +89,35 @@ class ChartDescriptionBox extends Component {
         if(style){
             skeletonChartStyle = Object.assign({}, skeletonChartStyle, style);
         }
-        return <SkeletonChart style={skeletonChartStyle} isEdit={false} deviationScaleTimes={chartSet.deviationScaleTimes || 100} metricSet={data}
+        return <SkeletonChart style={skeletonChartStyle} isEdit={false} deviationScaleTimes={chartSet.deviationScaleTimes || 100} metricSet={chartData}
                               features={chartSet.features || []} imgData={chartSet.backgroundImageBase64Data || ''} animation={animation} chartSet={chartSet}
                               onClick={this.handleViewChartClick.bind(this)}/>
     }
 
     setQualificationRateChart(){
         const {lang,chartSet,data,animation} = this.props;
+        const {chartData} = data;
         let showType = 'number',reportGroupType = 'cycle';
         if(chartSet){
             showType = chartSet.showType;
             reportGroupType = chartSet.reportGroupType;
         }
-        return <QualificationRateReportChart lang={lang} animation={animation} reportGroupType={reportGroupType} qualityStatistics={data} data={chartSet}
+        return <QualificationRateReportChart lang={lang} animation={animation} reportGroupType={reportGroupType} qualityStatistics={chartData} data={chartSet}
                                              showType={showType} onClick={this.handleViewChartClick.bind(this)}/>
     }
 
     setHistogramChart(){
         const {data,lang,animation,chartSet} =this.props;
         if (data) {
+            const {chartData} = data;
             const {type,tooltip} = chartSet || {};
             if(type != 'histogram'){
                 return;
             }
             const myChart = echarts.init(this.refs.container);
             let xAxis = [], yAxis = [];
-            if(data.length){
-                data.forEach(value=> {
+            if(chartData && chartData.length){
+                chartData.forEach(value=> {
                     xAxis.push(value.text);
                     yAxis.push({value: value.value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
                 });
@@ -162,44 +162,45 @@ class ChartDescriptionBox extends Component {
         if(!data || type != 'control'){
             return;
         }
+        const {chartData} = data;
         const topChart = echarts.init(this.refs.container);
         let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
             yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
         let topSubGroups = [],bottomSubGroups = [];
-        if(data && data.length){
-            let tCenter = (data[0].lowerLimit + data[0].upperLimit)/2 ;
-            topSubGroups = data[0].subGroups;
+        if(chartData && chartData.length){
+            let tCenter = (chartData[0].lowerLimit + chartData[0].upperLimit)/2 ;
+            topSubGroups = chartData[0].subGroups;
             if(!topSubGroups){
                 return;
             }
-            topTitle = data[0].controlChartMode;
+            topTitle = chartData[0].controlChartMode;
             topSubGroups.forEach(group => {
                 let topXName = lang.subGroupCode + ":" + group.name;
                 topSubGroupCode.push(topXName);
                 topCenter.push(tCenter ? parseFloat(tCenter).toFixed(2) : tCenter);
-                topLowerLimit.push(data[0].lowerLimit ? parseFloat(data[0].lowerLimit).toFixed(2) : data[0].lowerLimit);
-                topUpperLimit.push(data[0].upperLimit ? parseFloat(data[0].upperLimit).toFixed(2) : data[0].upperLimit);
+                topLowerLimit.push(chartData[0].lowerLimit ? parseFloat(chartData[0].lowerLimit).toFixed(2) : chartData[0].lowerLimit);
+                topUpperLimit.push(chartData[0].upperLimit ? parseFloat(chartData[0].upperLimit).toFixed(2) : chartData[0].upperLimit);
                 let topColor = webtop.getGreenColor();
-                if(data[0].lowerLimit > group.value || data[0].upperLimit < group.value){
+                if(chartData[0].lowerLimit > group.value || chartData[0].upperLimit < group.value){
                     topColor = webtop.getRedColor();
                 }
                 yTopAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: topColor}}});
             });
 
-            bottomSubGroups = data[1].subGroups;
+            bottomSubGroups = chartData[1].subGroups;
             if(!bottomSubGroups){
                 return;
             }
-            bottomTitle = data[1].controlChartMode;
-            let bCenter = (data[1].lowerLimit + data[1].upperLimit)/2 ;
+            bottomTitle = chartData[1].controlChartMode;
+            let bCenter = (chartData[1].lowerLimit + chartData[1].upperLimit)/2 ;
             bottomSubGroups.forEach(group => {
                 let bottomXName = lang.subGroupCode + ":" + group.name;
                 bottomSubGroupCode.push(bottomXName);
                 bottomCenter.push(bCenter ? parseFloat(bCenter).toFixed(2) : bCenter);
-                bottomLowerLimit.push(data[1].lowerLimit ? parseFloat(data[1].lowerLimit).toFixed(2) : data[1].lowerLimit);
-                bottomUpperLimit.push(data[1].upperLimit ? parseFloat(data[1].upperLimit).toFixed(2) : data[1].upperLimit);
+                bottomLowerLimit.push(chartData[1].lowerLimit ? parseFloat(chartData[1].lowerLimit).toFixed(2) : chartData[1].lowerLimit);
+                bottomUpperLimit.push(chartData[1].upperLimit ? parseFloat(chartData[1].upperLimit).toFixed(2) : chartData[1].upperLimit);
                 let bottomColor = webtop.getGreenColor();
-                if(data[1].lowerLimit > group.value || data[1].upperLimit < group.value){
+                if(chartData[1].lowerLimit > group.value || chartData[1].upperLimit < group.value){
                     bottomColor = webtop.getRedColor();
                 }
                 yBottomAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: bottomColor}}});
@@ -300,12 +301,16 @@ class ChartDescriptionBox extends Component {
         const {data,animation,chartSet} = this.props;
         const {chartType,isShowNullValue,tooltip,type} = chartSet || {};
         if(data){
+            const {chartData} = data;
+            if(!chartData){
+                return;
+            }
             if(type != 'tendency'){
                 return;
             }
             let series = [],xAxis = [],isShowChart = false,lines = [],chartLineLength = 0;
             let ur = '', lr = '', ut = '', lt = '', us = '', ls = '';
-            const {dimensions,cycles,metrics} = data;
+            const {dimensions,cycles,metrics} = chartData;
             if(!cycles || !cycles.length || !metrics || !metrics.length){
                 return;
             }
