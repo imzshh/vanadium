@@ -85,6 +85,12 @@ class HistogramChartDataRequestSetBox extends Component {
     }
 
     handleShowSetSampleModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             sampleSetModalVisible: true
         });

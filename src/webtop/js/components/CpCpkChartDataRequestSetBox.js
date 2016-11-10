@@ -24,7 +24,8 @@ class CpCpkChartDataRequestSetBox extends Component {
             cpCpkSetData: {
                 reportStatType: '0',
                 directionSelected: ['x','y','z'],
-                showFormatter: 'number'
+                showFormatter: 'number',
+                isLabel: true
             }
         }
     }
@@ -63,6 +64,12 @@ class CpCpkChartDataRequestSetBox extends Component {
     }
 
     handleShowSetCpCpkModalClick() {
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             cpCpkModalVisible: true
         });
@@ -75,6 +82,12 @@ class CpCpkChartDataRequestSetBox extends Component {
     }
 
     handleShowSetTimeConditionModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             timeConditionModalVisible: true
         });
@@ -140,8 +153,15 @@ class CpCpkChartDataRequestSetBox extends Component {
         cpPpApi.listcPPpReport(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 const {onSubmit} = this.props;
+                const {isLabel} = this.state.cpCpkSetData;
+                const chartSet = {
+                    stackedBarDisplayType: options.stackedBarDisplayType,
+                    reportStatType: options.reportStatType,
+                    isLabel: isLabel
+                };
                 if(onSubmit){
                     onSubmit({
+                        chartSet: chartSet,
                         reportChartData: body.commonChartDataList
                     });
                 }

@@ -15,10 +15,18 @@ class CIIChart extends Component {
         if(style){
             divStyle = style;
         }
-        return <div ref="container" style={divStyle}></div>
+        return <div ref="container" style={divStyle} onClick={this.handleViewCIIChartClick.bind(this)}></div>
+    }
+
+    handleViewCIIChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
     }
 
     componentDidMount(){
+        this.setChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
@@ -34,36 +42,40 @@ class CIIChart extends Component {
         }
     }
 
-    shouldComponentUpdate(nextProps, nextState) {
-        return (nextProps.ciiStatistics != this.props.ciiStatistics && nextProps.ciiStatistics != undefined) || nextProps.targetLineValue != this.props.targetLineValue;
+    componentDidUpdate(nextProps) {
+        const isUpdateChart = nextProps.ciiStatistics != this.props.ciiStatistics ||
+            nextProps.targetLineValue != this.props.targetLineValue;
+        if(isUpdateChart){
+            this.setChart();
+        }
     }
 
-    componentDidUpdate() {
+    setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {ciiStatistics, targetLineValue, lang, getClickedStatisticBeginTime,animation} =this.props;
-        if (!ciiStatistics) {
-            return;
-        }
+        const {ciiStatistics, targetLineValue, lang, getClickedStatisticBeginTime,animation,chartSet} =this.props;
         let xAxis = [], yAxis = [], targetLineYAxis = [];
-        ciiStatistics.forEach(ciiStatistic=> {
-            let date = ciiStatistic.beginTime.substring(0,10) + ' ' + ciiStatistic.beginTime.substring(11,19);
-            xAxis.push(date);
-            let ciiValue =  0;
-            if (ciiStatistic.value) {
-                ciiValue = ciiStatistic.value.toFixed(2);
-            }
-            let colorVal = webtop.getGreenColor();
-            if(ciiValue>targetLineValue){
-                colorVal = webtop.getRedColor();
-            }
-            yAxis.push({value: ciiValue, itemStyle: {normal: {color: colorVal}}});
-            targetLineYAxis.push(targetLineValue);
-        });
+        if (ciiStatistics) {
+            ciiStatistics.forEach(ciiStatistic=> {
+                let date = ciiStatistic.beginTime.substring(0,10) + ' ' + ciiStatistic.beginTime.substring(11,19);
+                xAxis.push(date);
+                let ciiValue =  0;
+                if (ciiStatistic.value) {
+                    ciiValue = ciiStatistic.value.toFixed(2);
+                }
+                let colorVal = webtop.getGreenColor();
+                if(ciiValue>targetLineValue){
+                    colorVal = webtop.getRedColor();
+                }
+                yAxis.push({value: ciiValue, itemStyle: {normal: {color: colorVal}}});
+                targetLineYAxis.push(targetLineValue);
+            });
+        }
 
         const option = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
             },
             legend: {
                 data: [],
@@ -114,10 +126,11 @@ class CIIChart extends Component {
         };
 
         myChart.setOption(option);
-        myChart.on('click', function (params) {
-            getClickedStatisticBeginTime(params)
-        });
+        if(getClickedStatisticBeginTime){
+            myChart.on('click', function (params) {
+                getClickedStatisticBeginTime(params)
+            });
+        }
     }
-
 }
 module.exports = CIIChart;

@@ -67,6 +67,12 @@ class SkeletonChartDataRequestSetBox extends Component {
     }
 
     handleShowSetSkeletonChartModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             skeletonChartSetModalVisible: true
         });
@@ -79,6 +85,12 @@ class SkeletonChartDataRequestSetBox extends Component {
     }
 
     handleShowSetSampleModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             sampleSetModalVisible: true
         });

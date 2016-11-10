@@ -30,6 +30,7 @@ class SkeletonChart extends Component {
     }
 
     componentDidMount(){
+        this.setChartOptions();
         this.handleWindowResizeListenEvent = () => {
             const skeletonChart = this.skeletonChart;
             if(skeletonChart){

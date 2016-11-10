@@ -38,7 +38,7 @@ class SixSigmaChartDataRequestSetBox extends Component {
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
                     <Button onClick={this.handleShowSetTimeConditionModalClick.bind(this)}>{lang.timeConditionSet}</Button>
-                    <Button onClick={this.handleShowSetSixSigmaModalClick.bind(this)}>{lang.cpCpkSet}</Button>
+                    <Button onClick={this.handleShowSetSixSigmaModalClick.bind(this)}>{lang.sixSigmaSet}</Button>
                     <TimeConditionSetFormModal visible={timeConditionModalVisible} onChange={this.getTimeConditionSetDataChange.bind(this)}
                                                onShowModal={this.handleHideSetTimeConditionModalClick.bind(this)}/>
                     <SixSigmaChartFormModal visible={sixSigmaModalVisible} onChange={this.getSixSigmaSetDataChange.bind(this)} onShowModal={this.handleHideSetSixSigmaModalClick.bind(this)}/>
@@ -64,8 +64,16 @@ class SixSigmaChartDataRequestSetBox extends Component {
             subChartsData != nextState.subChartsData;
         if(isUpdateData){
             const {onSubmit} = this.props;
+            const chartSet = {
+                statisticPeriodType: timeCondition.statisticPeriodType,
+                showType: timeCondition.showType,
+                showFormatter: sixSigmaSetData.showFormatter,
+                sixSigmaSpec: sixSigmaSetData.sixSigmaSpec,
+                sixSigmaReject: sixSigmaSetData.sixSigmaReject,
+            };
             if(onSubmit){
                 onSubmit({
+                    chartSet,
                     chartsData: chartsData,
                     subChartsData: subChartsData
                 });
@@ -78,6 +86,12 @@ class SixSigmaChartDataRequestSetBox extends Component {
     }
 
     handleShowSetSixSigmaModalClick() {
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             sixSigmaModalVisible: true
         });
@@ -90,6 +104,12 @@ class SixSigmaChartDataRequestSetBox extends Component {
     }
 
     handleShowSetTimeConditionModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             timeConditionModalVisible: true
         });
@@ -127,6 +147,9 @@ class SixSigmaChartDataRequestSetBox extends Component {
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             type = showType;
         }
+        if(!timeTo){
+            return;
+        }
         const options = {
             timeFrom: timeFrom,
             timeTo: timeTo,
@@ -151,6 +174,9 @@ class SixSigmaChartDataRequestSetBox extends Component {
         let subType = 2;
         if(statisticPeriodType == 2 || statisticPeriodType == 'daily' || timeFrom == timeTo){
             subType = 1;
+        }
+        if(!subTimeTo){
+            return;
         }
         const options = {
             timeFrom: subTimeFrom,

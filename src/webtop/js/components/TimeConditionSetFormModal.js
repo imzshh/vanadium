@@ -3,10 +3,12 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Modal,InputNumber,Radio,Checkbox,Input,DatePicker,message} from 'antd';
+import DateTime from '../utilities/DateTime'
+import {Button,Form,Modal,InputNumber,Radio,Checkbox,Select,Input,DatePicker,message} from 'antd';
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
+const Option = Select.Option;
 
 class TimeConditionSetFormModal extends Component {
 
@@ -42,19 +44,19 @@ class TimeConditionSetFormModal extends Component {
                             </RadioGroup>
                         </Form.Item>
                         {
-                            statisticPeriodType == 'any' ?
+                            statisticPeriodType == 16 ?
                                 <Form.Item {...formItemLayout} label={lang.beginTime}>
                                     <DatePicker format="yyyy-MM-dd" value={timeFrom} onChange={this.handleStartTimeChange.bind(this)}/>
                                 </Form.Item> : ''
                         }
                         {
-                            statisticPeriodType == 'any' ?
+                            statisticPeriodType == 16 ?
                                 <Form.Item {...formItemLayout} label={lang.endTime}>
                                     <DatePicker format="yyyy-MM-dd" value={timeTo} onChange={this.handleEndTimeChange.bind(this)}/>
                                 </Form.Item> : ''
                         }
                         {
-                            statisticPeriodType == 'any' ?
+                            statisticPeriodType == 16 ?
                                 <Form.Item {...formItemLayout} label={lang.showType}>
                                     <Select value={showType} onChange={this.handleShowTypeChange.bind(this)}>
                                         <Option key="hourly" value={1}>{lang.hourly}</Option>
@@ -65,7 +67,7 @@ class TimeConditionSetFormModal extends Component {
                                 </Form.Item>  : ''
                         }
                         {
-                            statisticPeriodType != 'any' ?
+                            statisticPeriodType != 16 ?
                                 <Form.Item {...formItemLayout} label={lang.timeSelect}>
                                     <DatePicker format="yyyy-MM-dd" value={timeTo} onChange={this.handleEndTimeChange.bind(this)}/>
                                 </Form.Item> : ''
@@ -121,12 +123,13 @@ class TimeConditionSetFormModal extends Component {
             subTimeFrom = dateTime.subTimeFrom;
         }
         let formData = {
+            statisticPeriodType:statisticPeriodType,
             timeFrom: startTime,
             timeTo: endTime,
             subTimeTo: subTimeTo,
             subTimeFrom: subTimeFrom
         };
-        if(statisticPeriodType == 16 || type == 'any'){
+        if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             formData.showType = showType;
         }else{
             formData.showType = 1;

@@ -105,6 +105,7 @@ class IssueDescriptionBox extends Component {
                 }else if(section.sectionType == 'chart'){
                     const style = {
                         height: 200,
+                        minHeight: 200,
                         width: 200
                     };
                     const chartSet = Object.assign({},section.chartSet,{tooltip: false});
@@ -116,7 +117,7 @@ class IssueDescriptionBox extends Component {
                                 </div>
                                 <ChartDescriptionBox index={index} style={style} data={section} chartSet={chartSet} animation={false}
                                                      onClick={this.handleViewBigChartClick.bind(this)}/>
-                                <div style={{height: '30px',lineHeight: '30px'}}>
+                                <div className="v-chart-title-div">
                                     {section.title}
                                 </div>
                             </div>;
@@ -124,7 +125,7 @@ class IssueDescriptionBox extends Component {
                             contentHtml = <div style={divPaddingStyle} key={'chart_'+ index}>
                                 <ChartDescriptionBox index={index} style={style} data={section} chartSet={chartSet} animation={false}
                                                      onClick={this.handleViewBigChartClick.bind(this)}/>
-                                <div style={{height: '30px',lineHeight: '30px'}}>
+                                <div className="v-chart-title-div">
                                     {section.title}
                                 </div>
                             </div>;

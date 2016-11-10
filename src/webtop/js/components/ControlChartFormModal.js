@@ -13,7 +13,7 @@ class ControlChartFormModal extends Component {
         super(props);
         this.state = {
             controlChartModes: 'Average-Range',
-            subGroupCapacity: false
+            subGroupCapacity: 5
         }
     }
 

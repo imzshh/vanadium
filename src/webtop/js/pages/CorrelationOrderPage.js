@@ -79,8 +79,8 @@ class CorrelationOrderPage extends Component {
             topNum = topN;
         }
         const treeStyle = {
-            minHeight: 'calc(100vh - 460px)',
-            maxHeight: 'calc(100vh - 400px)',
+            minHeight: 'calc(100vh - 580px)',
+            maxHeight: 'calc(100vh - 520px)',
             overflow:'auto'
         };
         const exportUrl =`/export/CorrelationOrderExport`;
@@ -142,6 +142,17 @@ class CorrelationOrderPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        const {partId} = this.props.params;
+        const {models,getModelDetailRequest} = this.props;
+        if(partId){
+            const model = models.getById(partId);
+            if(model){
+                const dimensions = model.get('dimensions');
+                if(!dimensions){
+                    getModelDetailRequest({modelId:partId});
+                }
+            }
+        }
     }
 
     componentWillUpdate(nextProps) {

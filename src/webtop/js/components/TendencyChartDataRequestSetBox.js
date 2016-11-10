@@ -27,6 +27,7 @@ class TendencyChartDataRequestSetBox extends Component {
             metricSet: null,
             tendencyChartSet: {
                 chartType: 'line',
+                valueType: 'deviation',
                 isShowNullValue: false
             }
         }
@@ -80,6 +81,12 @@ class TendencyChartDataRequestSetBox extends Component {
     }
 
     handleShowSetTendencyChartModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             tendencyChartFormModalVisible: true
         });
@@ -122,6 +129,12 @@ class TendencyChartDataRequestSetBox extends Component {
     }
 
     handleShowSetSampleModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             sampleSetModalVisible: true
         });
@@ -146,12 +159,13 @@ class TendencyChartDataRequestSetBox extends Component {
             message.error(lang.noPointSelect);
             return;
         }
+        const dimensionId = dimensionIds[0];
         const options = {
             timeFrom: sampleForm.timeFrom,
             timeTo: sampleForm.timeTo,
             codes: sampleForm.codes,
             limit: sampleForm.limit,
-            dimensionId: dimensionIds,
+            dimensionIds: [dimensionId],
             includeDimensionStatistic: true
         };
         return options;

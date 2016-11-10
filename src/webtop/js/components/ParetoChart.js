@@ -17,14 +17,14 @@ class ParetoChart extends Component {
         if(style){
             containerStyle = style;
         }
-        if(!paretoItems && isSpin){
-            return (
-                <div className='v-init-loading' style={containerStyle}>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
-        }
-        return <div ref="container" style={containerStyle}></div>
+        {/*if(!paretoItems && isSpin){*/}
+        //     return (
+        //         <div className='v-init-loading' style={containerStyle}>
+        //             {lang.pleaseWaitLoadingData} <Spin />
+        //         </div>
+        //     )
+        // }
+        return <div ref="container" style={containerStyle} onClick={this.handleViewParetoChartClick.bind(this)}></div>
     }
 
     componentDidMount(){
@@ -50,6 +50,13 @@ class ParetoChart extends Component {
         }
     }
 
+    handleViewParetoChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
+    }
+
     getBaseLineValue(paretoSetting, paretoStatType) {
         var baseLineNames = {
             Average: 'avgLine',
@@ -68,9 +75,6 @@ class ParetoChart extends Component {
 
     setChartData(){
         const {paretoItems, paretoSetting, chartType,animation,lang} =this.props;
-        if(!paretoItems){
-            return;
-        }
         const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
         if (paretoItems) {
@@ -142,7 +146,8 @@ class ParetoChart extends Component {
         const option = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                show: paretoSetting.tooltip === undefined ? true : paretoSetting.tooltip
             },
             legend: {
                 data: [],

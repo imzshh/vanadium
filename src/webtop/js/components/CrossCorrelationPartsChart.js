@@ -16,6 +16,7 @@ class CrossCorrelationPartsChart extends Component {
     }
 
     componentDidMount(){
+        this.setChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
@@ -31,14 +32,19 @@ class CrossCorrelationPartsChart extends Component {
         }
     }
 
-    componentWillUpdate(nextProps) {
-        const {data,animation,isShowEmpty,chartType,correlationDimensions} = nextProps;
-        let isUpdateChart = correlationDimensions != this.props.correlationDimensions ||
-            chartType != this.props.chartType ||
-            isShowEmpty != this.props.isShowEmpty;
-        if (!isUpdateChart) {
-            return;
+    componentDidUpdate(nextProps) {
+        const {isShowEmpty,chartType,correlationDimensions,data} = this.props;
+        let isUpdateChart = correlationDimensions != nextProps.correlationDimensions ||
+            chartType != nextProps.chartType ||
+            data != nextProps.data ||
+            isShowEmpty != nextProps.isShowEmpty;
+        if (isUpdateChart) {
+            this.setChart();
         }
+    }
+
+    setChart(){
+        const {data,animation,isShowEmpty,chartType,correlationDimensions} = this.props;
         const myChart = this.myChart = echarts.init(this.refs.container);
         let series = [],legendData = [],xAxis = [];
         if (data) {
@@ -132,7 +138,6 @@ class CrossCorrelationPartsChart extends Component {
 
         myChart.setOption(option);
     }
-
 }
 
 module.exports = CrossCorrelationPartsChart;

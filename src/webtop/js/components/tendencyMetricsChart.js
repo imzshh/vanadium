@@ -8,7 +8,7 @@ import {Spin} from 'antd';
 
 class TendencyMetricChart extends Component {
     render() {
-        const {metricSet,lang} = this.props;
+        const {metricSet,lang,style} = this.props;
         if(!metricSet){
             return (
                 <div className='v-init-loading'>
@@ -16,14 +16,25 @@ class TendencyMetricChart extends Component {
                 </div>
             )
         }
-        const containerStyle = {
+        let containerStyle = {
             height: 'calc(100vh - 337px)',
             minHeight: 300
         };
-        return <div ref="container" style={containerStyle}></div>
+        if(style){
+            containerStyle = Object.assign({},containerStyle,style);
+        }
+        return <div ref="container" style={containerStyle} onClick={this.handleViewTendencyMetricChartClick.bind(this)}></div>
+    }
+
+    handleViewTendencyMetricChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
     }
 
     componentDidMount(){
+        this.setChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
@@ -39,15 +50,18 @@ class TendencyMetricChart extends Component {
         }
     }
 
-    shouldComponentUpdate(nextProps, nextState) {
-        return nextProps.metricSet != this.props.metricSet
+    componentDidUpdate(nextProps) {
+        const isUpdateChart = nextProps.metricSet != this.props.metricSet
             || nextProps.chartType != this.props.chartType
             || nextProps.valueType != this.props.valueType
             || nextProps.isShowNullValue != this.props.isShowNullValue;
+        if(isUpdateChart){
+            this.setChart();
+        }
     }
 
-    componentDidUpdate(nextProps) {
-        const {metricSet, chartType, valueType, isShowNullValue, lang,animation} = this.props;
+    setChart(){
+        const {metricSet, chartType, valueType, isShowNullValue, lang,animation,chartSet} = this.props;
         const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
         let title = lang.deviation,maxValue = null,minValue = null;
@@ -232,6 +246,7 @@ class TendencyMetricChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
+                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
             },
             grid: {
                 top: '1%',

@@ -27,22 +27,22 @@ class SixSigmaChartFormModal extends Component {
             wrapperCol: { span: 12,offset: 1}
         };
         return (
-            <Modal title={lang.percentageOfPassSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <Modal title={lang.sixSigmaSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form form={this.props.form} horizontal>
                         <Form.Item {...formItemLayout} label={lang.threshold}>
-                            <div className='sixSigmaLimit-form1'><div className="sixSigmaLimit-form-green"></div>
+                            <span className="v-span-one">
                                 <InputNumber step={0.01} value={sixSigmaSpec} onChange={this.getSetSpecValueChange.bind(this)}/>
-                                > 6σ</div>
+                                > 6σ
+                            </span>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={<div></div>}>
-                            <div className="sixSigmaLimit-form2"><div className="sixSigmaLimit-form-orange">
-                            </div>  {sixSigmaReject} >6σ ≥ {sixSigmaSpec}</div>
+                            <span className="v-span-two">{sixSigmaReject} >6σ ≥ {sixSigmaSpec}</span>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={<div></div>}>
-                            <div className="sixSigmaLimit-form3"> <div className="sixSigmaLimit-form-red"></div>
+                            <span className="v-span-three">
                                 6σ ≥
-                                <InputNumber className="sixSigmaLimit-form3-input" step={0.01} value={sixSigmaReject} onChange={this.getSetRejectValueChange.bind(this)} /></div>
+                                <InputNumber className="sixSigmaLimit-form3-input" step={0.01} value={sixSigmaReject} onChange={this.getSetRejectValueChange.bind(this)} /></span>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.showFormatter}>
                             <RadioGroup value={showFormatter} onChange={this.handleShowTypeChanged.bind(this)}>

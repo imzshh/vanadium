@@ -1,0 +1,180 @@
+/**
+ * Created by benyue.liu on 2016/11/10.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Button,Checkbox,message} from 'antd';
+import SelectPointsForm from './SelectPointsForm';
+import SamplesSettingModal from './SamplesSettingModal';
+import * as correlationApi from '../apis/correlationApi';
+
+class CorrelationTrendChartDataRequestSetBox extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            selectPointsModalVisible: false,
+            sampleSetModalVisible: false,
+            sampleForm: {
+                timeFrom: undefined,
+                timeTo: undefined,
+                codes: '',
+                limit: 50
+            },
+            dimensionIds: null,
+            isShowEmpty: true
+        }
+    }
+
+    render(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,isShowEmpty} = this.state;
+        return (
+            <ul className="v-ul-inline-block v-ul-height">
+                <li className="v-toolbar">
+                    <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
+                    <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
+                    <SelectPointsForm pointsVisible={selectPointsModalVisible} partId={modelId} onSelectPoints={this.handleSelectedPointsOk.bind(this)}
+                                      onShowModal={this.handleHideSelectPointsModal.bind(this)} />
+                    <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
+                                         onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
+                </li>
+                <li>
+                    <Checkbox checked={isShowEmpty} onChange={this.handleIsShowNullValueChange.bind(this)}>{lang.isShowNullValue}</Checkbox>
+                </li>
+            </ul>
+        )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentDidUpdate(nextProps,nextState){
+        const {sampleForm,dimensionIds} = this.state;
+        const isUpdateDom = sampleForm != nextState.sampleForm ||
+            dimensionIds != nextState.dimensionIds;
+        if(isUpdateDom){
+            this.getCorrelationTendencyDataRequest();
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    handleSelectedPointsOk(keys){
+        this.setState({
+            dimensionIds: keys
+        });
+    }
+
+    handleHideSelectPointsModal(visible){
+        this.setState({
+            selectPointsModalVisible: visible
+        });
+    }
+
+    handleShowSelectPointsModalClick(e){
+        const {modelId} = this.props.params;
+        if(!modelId){
+            const {lang} = this.props;
+            message.error(lang.noSelectedPart);
+            return;
+        }
+        this.setState({
+            selectPointsModalVisible: true
+        });
+    }
+
+    handleShowSetSampleModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
+        this.setState({
+            sampleSetModalVisible: true
+        });
+    }
+
+    handleGetSampleFormData(data){
+        this.setState({
+            sampleForm: data
+        });
+    }
+
+    handleHideSampleSetModal(visible){
+        this.setState({
+            sampleSetModalVisible: visible
+        });
+    }
+
+    handleIsShowNullValueChange(e){
+        this.setState({
+            isShowEmpty: e.target.checked
+        });
+    }
+
+    setRequestArguments(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        const {sampleForm,dimensionIds} = this.state;
+        if(!dimensionIds || !dimensionIds.length){
+            message.error(lang.noPointSelect);
+            return;
+        }
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
+        const options = {
+            timeFrom: sampleForm.timeFrom,
+            timeTo: sampleForm.timeTo,
+            codes: sampleForm.codes,
+            limit: sampleForm.limit,
+            dimensionId: dimensionIds,
+            modelId: modelId,
+            includeMetricSet: true,
+            diligentMode : false
+        };
+        return options;
+    }
+
+    getCorrelationTendencyDataRequest(){
+        const options = this.setRequestArguments();
+        if(!options){
+            return;
+        }
+        correlationApi.getCorrelationMatrixData(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                const {onSubmit} = this.props;
+                const {isShowEmpty} = this.state;
+                if(onSubmit){
+                    onSubmit({
+                        metricSet: body.metricSet,
+                        chartSet: {
+                            isShowEmpty,
+                        }
+                    });
+                }
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: CorrelationTrendChartDataRequestSetBox,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

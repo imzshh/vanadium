@@ -26,7 +26,7 @@ class ControlChartDataRequestSetBox extends Component {
             dimensionIds: null,
             controlChartSet: {
                 controlChartModes: 'Average-Range',
-                subGroupCapacity: false
+                subGroupCapacity: 5
             }
         }
     }
@@ -71,6 +71,12 @@ class ControlChartDataRequestSetBox extends Component {
     }
 
     handleShowSetControlChartModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             controlChartFormModalVisible: true
         });
@@ -113,6 +119,12 @@ class ControlChartDataRequestSetBox extends Component {
     }
 
     handleShowSetSampleModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             sampleSetModalVisible: true
         });
@@ -158,8 +170,11 @@ class ControlChartDataRequestSetBox extends Component {
         controlChartApi.getControlChartsData(options).then(({response,body}) => {
             if(this.isMountedFlag){
                 const {onSubmit} = this.props;
+                const {modelId} = this.props.params;
+                const chartSet = Object.assign({},options,{modelId});
                 if(onSubmit){
                     onSubmit({
+                        chartSet: chartSet,
                         controlCharts: body.controlCharts
                     })
                 }

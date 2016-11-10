@@ -13,7 +13,7 @@ Number.prototype.toPercent = function(){
 class SixSigmaChart extends Component {
 
     render(){
-        const {data,lang} = this.props;
+        const {data,lang,style} = this.props;
         if(!data){
             return (
                 <div className='v-init-loading'>
@@ -21,15 +21,18 @@ class SixSigmaChart extends Component {
                 </div>
             )
         }
-        const divHeight = {
+        let divHeight = {
             height:  'calc(100vh - 260px)',
             minHeight: 300
         };
-        return <div ref="sixSigma" style={divHeight}></div>
+        if(style){
+            divHeight = Object.assign({},divHeight,style);
+        }
+        return <div ref="sixSigma" style={divHeight} onClick={this.handleViewSixSigmaChartClick.bind(this)}></div>
     }
 
     componentDidMount(){
-        this.getSixSigmaChart(this.props);
+        this.getSixSigmaChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
@@ -45,21 +48,27 @@ class SixSigmaChart extends Component {
         }
     }
 
-    componentWillReceiveProps(nextProps){
+    componentDidUpdate(nextProps){
         let {statisticPeriodType} = nextProps;
         let isUpdate = nextProps.subData != this.props.subData ||
             nextProps.showFormatter != this.props.showFormatter;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             isUpdate = nextProps.data != this.props.data || isUpdate;
         }
-        if(!isUpdate){
-            return;
+        if(isUpdate){
+            this.getSixSigmaChart();
         }
-        this.getSixSigmaChart(nextProps);
     }
 
-    getSixSigmaChart(nowProps){
-        let {data,subData,showFormatter,showType,lang,animation,sixSigmaSpec,sixSigmaReject} = nowProps;
+    handleViewSixSigmaChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
+    }
+
+    getSixSigmaChart(){
+        let {data,subData,showFormatter,showType,lang,animation,sixSigmaSpec,sixSigmaReject,chartSet} = this.props;
         const myChart = this.myChart = echarts.init(this.refs.sixSigma);
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '6%';
         if(data){
@@ -138,7 +147,8 @@ class SixSigmaChart extends Component {
         let option = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
             },
             legend: {
                 orient: 'horizontal',

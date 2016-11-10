@@ -289,13 +289,10 @@ class ParetoPage extends Component {
                 });
             }
         }).catch(err => {
-            this.props.setError(err);
             if(this.isMountedFlag){
-                this.setState({isLoading : true});
+                this.setState({isLoading : false});
+                this.props.setError(err);
             }
-            this.setState({
-                    isLoading : false
-                });
         });
     }
 

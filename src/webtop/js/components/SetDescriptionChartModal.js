@@ -15,6 +15,9 @@ import SkeletonChartDataRequestSetBox from './SkeletonChartDataRequestSetBox';
 import QualificationRateChartDataRequestSetBox from './QualificationRateChartDataRequestSetBox';
 import SixSigmaChartDataRequestSetBox from './SixSigmaChartDataRequestSetBox';
 import CpCpkChartDataRequestSetBox from './CpCpkChartDataRequestSetBox';
+import CiiChartDataRequestSetBox from './CiiChartDataRequestSetBox';
+import ParetoChartDataRequestSetBox from './ParetoChartDataRequestSetBox';
+import CorrelationTrendChartDataRequestSetBox from './CorrelationTrendChartDataRequestSetBox';
 
 class SetDescriptionChartModal extends Component {
 
@@ -99,6 +102,15 @@ class SetDescriptionChartModal extends Component {
             case 'cpCpk':
                 setChartFormHtml = <CpCpkChartDataRequestSetBox params={params} onSubmit={this.handleGetCpCpkChartData.bind(this)}/>;
                 break;
+            case 'cii':
+                setChartFormHtml = <CiiChartDataRequestSetBox params={params} onSubmit={this.handleGetCiiChartData.bind(this)}/>;
+                break;
+            case 'pareto':
+                setChartFormHtml = <ParetoChartDataRequestSetBox params={params} onSubmit={this.handleGetParetoChartData.bind(this)}/>;
+                break;
+            case 'correlationTrendChart':
+                setChartFormHtml = <CorrelationTrendChartDataRequestSetBox params={params} onSubmit={this.handleGetCorrelationTrendChartData.bind(this)}/>;
+                break;
         }
         const titleHtml = <ul className="v-ul-inline-block">
             <li>
@@ -159,7 +171,6 @@ class SetDescriptionChartModal extends Component {
 
     initComponent(data){
         if(data){
-            console.log('data',data);
             const {chartData,chartSet,title,modelId} = data;
             const {type} = chartSet || {};
             this.setState({
@@ -275,6 +286,48 @@ class SetDescriptionChartModal extends Component {
         }
         this.setState({
             chartData: data.reportChartData,
+            chartSet: chartSet
+        });
+    }
+
+    handleGetCiiChartData(data){
+        let chartSet = {
+            type: 'cii',
+            tooltip: true
+        };
+        if(data.chartSet){
+            chartSet = Object.assign({},data.chartSet,chartSet);
+        }
+        this.setState({
+            chartData: data.ciiStatistics,
+            chartSet: chartSet
+        });
+    }
+
+    handleGetParetoChartData(data){
+        let chartSet = {
+            type: 'pareto',
+            tooltip: true
+        };
+        if(data.chartSet){
+            chartSet = Object.assign({},data.chartSet,chartSet);
+        }
+        this.setState({
+            chartData: data.paretoItems,
+            chartSet: chartSet
+        });
+    }
+
+    handleGetCorrelationTrendChartData(data){
+        let chartSet = {
+            type: 'correlationTrendChart',
+            tooltip: true
+        };
+        if(data.chartSet){
+            chartSet = Object.assign({},data.chartSet,chartSet);
+        }
+        this.setState({
+            chartData: data.metricSet,
             chartSet: chartSet
         });
     }

@@ -16,10 +16,18 @@ class CorrelationTrendChart extends Component {
         if(style){
             divStyle = Object.assign({},divStyle,style);
         }
-        return <div ref="container" style={divStyle}></div>
+        return <div ref="container" style={divStyle} onClick={this.handleViewCorrelationTrendChartClick.bind(this)}></div>
+    }
+
+    handleViewCorrelationTrendChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
     }
 
     componentDidMount(){
+        this.setChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
@@ -35,13 +43,17 @@ class CorrelationTrendChart extends Component {
         }
     }
 
-    componentWillUpdate(nextProps) {
-        const {data,animation,isShowEmpty} = nextProps;
-        let isUpdateChart = data != this.props.data ||
-                            isShowEmpty != this.props.isShowEmpty;
-        if (!isUpdateChart) {
-            return;
+    componentDidUpdate(nextProps) {
+        const {data,isShowEmpty} = this.props;
+        let isUpdateChart = data != nextProps.data ||
+            isShowEmpty != nextProps.isShowEmpty;
+        if (isUpdateChart) {
+            this.setChart();
         }
+    }
+
+    setChart(){
+        const {data,animation,isShowEmpty,chartSet} = this.props;
         const myChart = this.myChart = echarts.init(this.refs.container);
         let series = [],legendData = [],xAxis = [];
         if (data) {
@@ -92,7 +104,8 @@ class CorrelationTrendChart extends Component {
         const option = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
             },
             legend: {
                 data: legendData,
@@ -123,7 +136,6 @@ class CorrelationTrendChart extends Component {
 
         myChart.setOption(option);
     }
-
 }
 
 module.exports = CorrelationTrendChart;

@@ -14,13 +14,14 @@ class TendencyChartFormModal extends Component {
         super(props);
         this.state = {
             chartType: 'line',
+            valueType: 'deviation',
             isShowNullValue: false
         }
     }
 
     render(){
         const {lang,visible} = this.props;
-        const {isShowNullValue,chartType} = this.state;
+        const {isShowNullValue,chartType,valueType} = this.state;
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 12,offset: 1}
@@ -34,6 +35,13 @@ class TendencyChartFormModal extends Component {
                                         onChange={this.handleChartTypeChanged.bind(this)}>
                                 <RadioButton key="line" value='line'>{lang.line}</RadioButton>
                                 <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
+                            </RadioGroup>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.showValue}>
+                            <RadioGroup value={valueType}
+                                        onChange={this.handleValueTypeChanged.bind(this)}>
+                                <RadioButton key="a" value='deviation'>{lang.deviation}</RadioButton>
+                                <RadioButton key="b" value='measured'>{lang.measured}</RadioButton>
                             </RadioGroup>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.isShowNullValue}>
@@ -58,11 +66,17 @@ class TendencyChartFormModal extends Component {
         });
     }
 
+    handleValueTypeChanged(e) {
+        this.setState({
+            valueType: e.target.value
+        });
+    }
+
     handleSureFormData(){
         const {onChange,onShowModal} = this.props;
         if(onChange){
-            const {isShowNullValue,chartType} = this.state;
-            const options = {isShowNullValue,chartType};
+            const {isShowNullValue,chartType,valueType} = this.state;
+            const options = {isShowNullValue,chartType,valueType};
             onChange(options);
         }
         if(onShowModal){

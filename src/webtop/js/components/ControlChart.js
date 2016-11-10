@@ -9,7 +9,7 @@ import * as webtop from '../utilities/webtopUtility';
 class ControlChart extends Component {
 
     render(){
-        let {data,lang} = this.props;
+        let {data,lang,style,cancelCard} = this.props;
         if(!data){
             return (
                 <div className='v-init-loading'>
@@ -29,27 +29,55 @@ class ControlChart extends Component {
                 bottomTitle = lang.movingRangeControlChart;
                 }
         }
-        const heightDiv = {
+        let heightDiv = {
             height: 'calc((100vh - 310px)/2)',
             minHeight: 200
+        };
+        if(style){
+            heightDiv = Object.assign({},heightDiv,style);
+        }
+        const placeholderDiv = {
+            display: 'inline-block',
+            height: '10px',
+            width: '10px'
         };
         const exportUrl =`/export/ControlChartExport?PartId=${this.props.partId}&PointId=${this.props.pointId}&subGroupCapacity=${this.props.subGroupCapacity}
         &ControlMode=${this.props.controlChartModes}&Codes=${this.props.sampleSettings.codes}
         &Limit=${this.props.sampleSettings.limit}&timeFrom=${this.props.sampleSettings.timeFrom}&timeTo=${this.props.sampleSettings.timeTo}`;
         const topHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
-            <div>
-                <Card title={topTitle} extra={topHtml}>
-                    <div ref="topChart" style={heightDiv}></div>
-                </Card>
-                <Card title={bottomTitle} style={{marginTop: 10}}>
-                    <div ref="bottomChart" style={heightDiv}></div>
-                </Card>
+            <div onClick={this.handleViewControlChartClick.bind(this)}>
+                {
+                    cancelCard ?
+                        <div ref="topChart" style={heightDiv}></div> :
+                        <Card title={topTitle} extra={topHtml}>
+                            <div ref="topChart" style={heightDiv}></div>
+                        </Card>
+                }
+                {
+                    cancelCard ?
+                        <div style={placeholderDiv}></div> : ''
+                }
+                {
+                    cancelCard ?
+                        <div ref="bottomChart" style={heightDiv}></div> :
+                        <Card title={bottomTitle} style={{marginTop: 10}}>
+                            <div ref="bottomChart" style={heightDiv}></div>
+                        </Card>
+                }
             </div>
         )
     }
 
+    handleViewControlChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
+    }
+
     componentDidMount(){
+        this.refreshChart();
         this.handleWindowResizeListenEvent = () => {
             const topChart = this.topChart;
             const bottomChart = this.bottomChart;
@@ -63,9 +91,9 @@ class ControlChart extends Component {
         webtop.addEventHandler('resize',this.handleWindowResizeListenEvent);
     }
 
-    componentWillUpdate(nextProps) {
+    componentDidUpdate(nextProps) {
         if (nextProps.data != this.props.data) {
-            this.refreshChart(nextProps);
+            this.refreshChart();
         }
     }
 
@@ -75,8 +103,8 @@ class ControlChart extends Component {
         }
     }
 
-    refreshChart(nextProps) {
-        const {data,lang,onDbClick,animation} = nextProps;
+    refreshChart() {
+        const {data,lang,onDbClick,animation,chartSet} = this.props;
         const topChart = this.topChart = echarts.init(this.refs.topChart);
         const bottomChart = this.bottomChart = echarts.init(this.refs.bottomChart);
         let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
@@ -124,7 +152,8 @@ class ControlChart extends Component {
         let topOption = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
             },
             grid: {
                 top: '1%',
@@ -178,7 +207,8 @@ class ControlChart extends Component {
         let BottomOption = {
             animation: animation,
             tooltip:{
-                trigger: 'axis'
+                trigger: 'axis',
+                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
             },
             grid:{
                 top: '1%',
@@ -229,31 +259,36 @@ class ControlChart extends Component {
             ]
         };
         topChart.setOption(topOption);
-        topChart.on("click",function(value){
-            let arrayIndex = value.dataIndex;
-            topSubGroups.forEach((group,index) => {
-                if(arrayIndex == index){
-                    let obj = {
-                        visible: true,
-                        subGroup: group
-                    };
-                    onDbClick(obj);
-                }
-            });
-        });
         bottomChart.setOption(BottomOption);
-        bottomChart.on("click",function(value){
-            let arrayIndex = value.dataIndex;
-            bottomSubGroups.forEach((group,index) => {
-                if(arrayIndex == index){
-                    let obj = {
-                        visible: true,
-                        subGroup: group
-                    };
-                    onDbClick(obj);
-                }
+        if(chartSet && chartSet.tooltip !== undefined){
+            return;
+        }
+        if(onDbClick){
+            topChart.on("click",function(value){
+                let arrayIndex = value.dataIndex;
+                topSubGroups.forEach((group,index) => {
+                    if(arrayIndex == index){
+                        let obj = {
+                            visible: true,
+                            subGroup: group
+                        };
+                        onDbClick(obj);
+                    }
+                });
             });
-        });
+            bottomChart.on("click",function(value){
+                let arrayIndex = value.dataIndex;
+                bottomSubGroups.forEach((group,index) => {
+                    if(arrayIndex == index){
+                        let obj = {
+                            visible: true,
+                            subGroup: group
+                        };
+                        onDbClick(obj);
+                    }
+                });
+            });
+        }
     }
 }
 

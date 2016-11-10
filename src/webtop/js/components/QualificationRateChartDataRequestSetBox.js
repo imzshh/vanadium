@@ -66,6 +66,12 @@ class QualificationRateChartDataRequestSetBox extends Component {
     }
 
     handleShowSetQualificationRateChartModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             qualificationRateFormModalVisible: true
         });
@@ -78,6 +84,12 @@ class QualificationRateChartDataRequestSetBox extends Component {
     }
 
     handleShowSetSampleModalClick(){
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
         this.setState({
             sampleSetModalVisible: true
         });
