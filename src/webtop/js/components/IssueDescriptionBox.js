@@ -119,7 +119,7 @@ class IssueDescriptionBox extends Component {
                                     <ChartDescriptionBox index={index} style={style} data={section} chartSet={chartSet} animation={false}
                                                          onClick={this.handleViewBigChartClick.bind(this)}/>
                                     <div className="v-chart-title-div" style={{width: 400,margin: '0 auto'}}>
-                                        {section.title}
+                                        {section.title || section.temporaryTitle}
                                     </div>
                             </div>;
                         }else{
@@ -127,7 +127,7 @@ class IssueDescriptionBox extends Component {
                                 <ChartDescriptionBox index={index} style={style} data={section} chartSet={chartSet} animation={false}
                                                      onClick={this.handleViewBigChartClick.bind(this)}/>
                                 <div className="v-chart-title-div" style={{width: 400,margin: '0 auto'}}>
-                                    {section.title}
+                                    {section.title || section.temporaryTitle}
                                 </div>
                             </div>;
                         }
@@ -227,6 +227,7 @@ class IssueDescriptionBox extends Component {
             chartData: data.chartData,
             chartSet: data.chartSet,
             title: data.title,
+            temporaryTitle: data.temporaryTitle,
             modelId: data.modelId,
             chartType: data.chartType
         };

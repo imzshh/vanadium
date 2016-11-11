@@ -44,6 +44,17 @@ class ControlChartFormModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {formData} = this.props;
+        if(formData){
+            const {controlChartModes,subGroupCapacity} = formData;
+            this.setState({
+                controlChartModes: controlChartModes || 'Average-Range',
+                subGroupCapacity: subGroupCapacity || subGroupCapacity === 0 || 5
+            });
+        }
+    }
+
     handleSubGroupCapacityChange(value){
         this.setState({
             subGroupCapacity: value

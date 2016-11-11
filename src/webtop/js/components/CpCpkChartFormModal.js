@@ -61,6 +61,19 @@ class CpCpkChartFormModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {formData} = this.props;
+        if(formData){
+            const {showFormatter,reportStatType,directionSelected,isLabel} = formData;
+            this.setState({
+                showFormatter: showFormatter || 'number',
+                reportStatType: reportStatType || '0',
+                directionSelected: directionSelected || ['x','y','z'],
+                isLabel: isLabel === undefined ? true : isLabel
+            });
+        }
+    }
+
     handleIsShowBarLabelChange(e){
         this.setState({
             isLabel: e.target.checked

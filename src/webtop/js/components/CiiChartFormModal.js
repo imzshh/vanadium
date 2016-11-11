@@ -59,6 +59,19 @@ class CiiChartFormModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {formData} = this.props;
+        if(formData){
+            const {timeFrom,timeTo,statisticPeriodType,targetLineValue} = formData;
+            this.setState({
+                timeFrom: timeFrom || undefined,
+                timeTo: timeTo || undefined,
+                statisticPeriodType: statisticPeriodType || 1,
+                targetLineValue: targetLineValue || 3
+            });
+        }
+    }
+
     handleReportTypeChanged(e) {
         this.setState({
             statisticPeriodType: e.target.value

@@ -54,6 +54,18 @@ class TendencyChartFormModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {formData} = this.props;
+        if(formData){
+            const {chartType,valueType,isShowNullValue} = formData;
+            this.setState({
+                chartType: chartType || 'line',
+                valueType: valueType || 'deviation',
+                isShowNullValue: isShowNullValue !== undefined ? isShowNullValue : false
+            });
+        }
+    }
+
     handleChartTypeChanged(e) {
         this.setState({
             chartType: e.target.value

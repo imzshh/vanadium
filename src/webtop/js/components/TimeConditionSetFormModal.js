@@ -78,6 +78,21 @@ class TimeConditionSetFormModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {formData} = this.props;
+        if(formData){
+            const {statisticPeriodType,timeFrom,timeTo,subTimeFrom,subTimeTo,showType} = formData;
+            this.setState({
+                statisticPeriodType: statisticPeriodType || 2,
+                timeFrom: timeFrom || undefined,
+                timeTo: timeTo || undefined,
+                subTimeFrom: subTimeFrom || undefined,
+                subTimeTo: subTimeTo || undefined,
+                showType: showType || 1
+            });
+        }
+    }
+
     handleTimeTypeChanged(e){
         this.setState({
             statisticPeriodType: e.target.value

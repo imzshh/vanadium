@@ -28,7 +28,7 @@ class SkeletonChartDataRequestSetBox extends Component {
     render(){
         const {lang} = this.props;
         const {modelId} = this.props.params;
-        const {sampleSetModalVisible,sampleForm,skeletonChartSetModalVisible} = this.state;
+        const {sampleSetModalVisible,sampleForm,skeletonChartSetModalVisible,skeletonChartSet} = this.state;
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
@@ -36,11 +36,16 @@ class SkeletonChartDataRequestSetBox extends Component {
                     <Button onClick={this.handleShowSetSkeletonChartModalClick.bind(this)}>{lang.skeletonChartEdit}</Button>
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
-                    <SkeletonChartSetModal visible={skeletonChartSetModalVisible} params={{partId: modelId}}
+                    <SkeletonChartSetModal visible={skeletonChartSetModalVisible} params={{partId: modelId}} data={skeletonChartSet}
                                            onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
                 </li>
             </ul>
         )
+    }
+
+    componentWillMount(){
+        const {chartSet} = this.props;
+        this.initStateSet(chartSet);
     }
 
     componentDidMount(){
@@ -58,6 +63,21 @@ class SkeletonChartDataRequestSetBox extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initStateSet(chartSet){
+        if(chartSet){
+            const {skeletonChartSet,timeFrom,timeTo,codes,limit} = chartSet;
+            this.setState({
+                skeletonChartSet: skeletonChartSet,
+                sampleForm: {
+                    timeFrom: timeFrom || undefined,
+                    timeTo: timeTo || undefined,
+                    codes: codes || '',
+                    limit: limit || 50,
+                }
+            });
+        }
     }
 
     handleSureSkeletonChartSet(data){
@@ -138,16 +158,24 @@ class SkeletonChartDataRequestSetBox extends Component {
         };
         metricSetApi.getMetricSet(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                const chartSet = {
+                let newChartSet = {
+                    timeFrom: sampleForm.timeFrom,
+                    timeTo: sampleForm.timeTo,
+                    codes: sampleForm.codes,
+                    limit: sampleForm.limit,
                     backgroundImageBase64Data: backgroundImageBase64Data,
                     features: features,
                     deviationScaleTimes: deviationScaleTimes,
-                    title: skeletonChartSet.name
+                    title: skeletonChartSet.name,
+                    skeletonChartSet: skeletonChartSet
                 };
-                const {onSubmit} = this.props;
+                const {onSubmit,chartSet} = this.props;
+                if(chartSet){
+                    newChartSet = Object.assign({},chartSet,newChartSet);
+                }
                 if(onSubmit){
                     onSubmit({
-                        chartSet: chartSet,
+                        chartSet: newChartSet,
                         metricSet: body.metricSet
                     });
                 }

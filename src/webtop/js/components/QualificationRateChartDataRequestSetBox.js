@@ -27,7 +27,7 @@ class QualificationRateChartDataRequestSetBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {sampleSetModalVisible,sampleForm,qualificationRateFormModalVisible} = this.state;
+        const {sampleSetModalVisible,sampleForm,qualificationRateFormModalVisible,qualificationRateChartSet} = this.state;
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
@@ -36,10 +36,15 @@ class QualificationRateChartDataRequestSetBox extends Component {
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
                     <QualificationRateFormModal visible={qualificationRateFormModalVisible} onShowModal={this.handleHideSetQualificationRateChartModalClick.bind(this)}
-                                                onChange={this.handleSureQualificationRateChartSet.bind(this)}/>
+                                                formData={qualificationRateChartSet} onChange={this.handleSureQualificationRateChartSet.bind(this)}/>
                 </li>
             </ul>
         )
+    }
+
+    componentWillMount(){
+        const {chartSet} = this.props;
+        this.initStateSet(chartSet);
     }
 
     componentDidMount(){
@@ -57,6 +62,31 @@ class QualificationRateChartDataRequestSetBox extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initStateSet(chartSet){
+        if(chartSet){
+            const {timeFrom,timeTo,codes,limit,reportGroupType,isTrendSelected,isRejectSelected,
+                isSpecSelected,isUndeterminedSelected,period,showType,periodDate} = chartSet;
+            this.setState({
+                sampleForm: {
+                    timeFrom: timeFrom || undefined,
+                    timeTo: timeTo || undefined,
+                    codes: codes || '',
+                    limit: limit || 50
+                },
+                qualificationRateChartSet: {
+                    reportGroupType,
+                    isTrendSelected,
+                    isRejectSelected,
+                    isSpecSelected,
+                    isUndeterminedSelected,
+                    period,
+                    showType,
+                    periodDate
+                }
+            });
+        }
     }
 
     handleSureQualificationRateChartSet(data){
@@ -144,13 +174,20 @@ class QualificationRateChartDataRequestSetBox extends Component {
         if(!options){
             return;
         }
-        console.log(options);
-        return;
         qualificationApi.getQualificationRate(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                const {onSubmit} = this.props;
+                const {onSubmit,chartSet} = this.props;
+                const {sampleForm,qualificationRateChartSet} = this.state;
+                let newChartSet = Object.assign({},sampleForm,qualificationRateChartSet,{
+                    reportDurationType: options.reportDurationType,
+                    beginTime: options.beginTime,
+                });
+                if(chartSet){
+                    newChartSet = Object.assign({},chartSet,newChartSet);
+                }
                 if(onSubmit){
                     onSubmit({
+                        chartSet: newChartSet,
                         metricSet: body.qualityStatistics
                     });
                 }

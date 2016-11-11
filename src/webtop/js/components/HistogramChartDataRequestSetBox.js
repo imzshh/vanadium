@@ -43,6 +43,11 @@ class HistogramChartDataRequestSetBox extends Component {
         )
     }
 
+    componentWillMount(){
+        const {chartSet} = this.props;
+        this.initStateSet(chartSet);
+    }
+
     componentDidMount(){
         this.isMountedFlag = true;
     }
@@ -58,6 +63,21 @@ class HistogramChartDataRequestSetBox extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initStateSet(chartSet){
+        if(chartSet){
+            const {timeFrom,timeTo,codes,limit,dimensionId} = chartSet;
+            this.setState({
+                sampleForm: {
+                    timeFrom: timeFrom || undefined,
+                    timeTo: timeTo || undefined,
+                    codes: codes || '',
+                    limit: limit || 50
+                },
+                dimensionIds: dimensionId ? [dimensionId] : null
+            });
+        }
     }
 
     handleSelectedPointsOk(keys){
@@ -132,9 +152,14 @@ class HistogramChartDataRequestSetBox extends Component {
         }
         histogramApi.getHistogramData(options).then(({response, body}) => {
             if(this.isMountedFlag){
-                const {onSubmit} = this.props;
+                const {onSubmit,chartSet} = this.props;
+                let newChartSet = Object.assign({},options);
+                if(chartSet){
+                    newChartSet = Object.assign({},chartSet,options);
+                }
                 if(onSubmit){
                     onSubmit({
+                        chartSet: newChartSet,
                         histogram: body.histogram
                     });
                 }

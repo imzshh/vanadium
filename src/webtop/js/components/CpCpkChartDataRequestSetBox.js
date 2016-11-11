@@ -20,6 +20,8 @@ class CpCpkChartDataRequestSetBox extends Component {
                 showType: 1,
                 timeFrom: undefined,
                 timeTo: undefined,
+                subTimeFrom: undefined,
+                subTimeTo: undefined
             },
             cpCpkSetData: {
                 reportStatType: '0',
@@ -32,18 +34,24 @@ class CpCpkChartDataRequestSetBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {timeConditionModalVisible,cpCpkModalVisible} = this.state;
+        const {timeConditionModalVisible,timeCondition,cpCpkSetData,cpCpkModalVisible} = this.state;
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
                     <Button onClick={this.handleShowSetTimeConditionModalClick.bind(this)}>{lang.timeConditionSet}</Button>
                     <Button onClick={this.handleShowSetCpCpkModalClick.bind(this)}>{lang.cpCpkSet}</Button>
                     <TimeConditionSetFormModal visible={timeConditionModalVisible} onChange={this.getTimeConditionSetDataChange.bind(this)}
-                                               onShowModal={this.handleHideSetTimeConditionModalClick.bind(this)}/>
-                    <CpCpkChartFormModal visible={cpCpkModalVisible} onChange={this.getCpCpkSetDataChange.bind(this)} onShowModal={this.handleHideSetCpCpkModalClick.bind(this)}/>
+                                               formData={timeCondition} onShowModal={this.handleHideSetTimeConditionModalClick.bind(this)}/>
+                    <CpCpkChartFormModal visible={cpCpkModalVisible} formData={cpCpkSetData} onChange={this.getCpCpkSetDataChange.bind(this)}
+                                         onShowModal={this.handleHideSetCpCpkModalClick.bind(this)}/>
                 </li>
             </ul>
         )
+    }
+
+    componentWillMount(){
+        const {chartSet} = this.props;
+        this.initStateSet(chartSet);
     }
 
     componentDidMount(){
@@ -61,6 +69,29 @@ class CpCpkChartDataRequestSetBox extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initStateSet(chartSet){
+        if(chartSet){
+            const {showFormatter,reportStatType,directionSelected,isLabel,statisticPeriodType,
+                    showType,timeFrom,timeTo,subTimeFrom,subTimeTo} = chartSet;
+            this.setState({
+                timeCondition: {
+                    statisticPeriodType: statisticPeriodType,
+                    showType: showType,
+                    timeFrom: timeFrom,
+                    timeTo: timeTo,
+                    subTimeFrom,
+                    subTimeTo
+                },
+                cpCpkSetData: {
+                    reportStatType: reportStatType,
+                    directionSelected: directionSelected,
+                    showFormatter: showFormatter,
+                    isLabel: isLabel
+                }
+            });
+        }
     }
 
     handleShowSetCpCpkModalClick() {
@@ -152,16 +183,19 @@ class CpCpkChartDataRequestSetBox extends Component {
         }
         cpPpApi.listcPPpReport(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                const {onSubmit} = this.props;
-                const {isLabel} = this.state.cpCpkSetData;
-                const chartSet = {
+                const {onSubmit,chartSet} = this.props;
+                const {cpCpkSetData,timeCondition} = this.state;
+                let newChartSet = Object.assign({},cpCpkSetData,timeCondition,{
                     stackedBarDisplayType: options.stackedBarDisplayType,
-                    reportStatType: options.reportStatType,
-                    isLabel: isLabel
-                };
+                    reportDurationType: options.reportDurationType,
+                    dimensionCategories: options.dimensionCategories
+                });
+                if(chartSet){
+                    newChartSet = Object.assign({},chartSet,newChartSet);
+                }
                 if(onSubmit){
                     onSubmit({
-                        chartSet: chartSet,
+                        chartSet: newChartSet,
                         reportChartData: body.commonChartDataList
                     });
                 }

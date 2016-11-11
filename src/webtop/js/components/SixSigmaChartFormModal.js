@@ -56,6 +56,18 @@ class SixSigmaChartFormModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {formData} = this.props;
+        if(formData){
+            const {showFormatter,sixSigmaReject,sixSigmaSpec} = formData;
+            this.setState({
+                showFormatter: showFormatter || 'number',
+                sixSigmaReject: sixSigmaReject || 4,
+                sixSigmaSpec: sixSigmaSpec || 3
+            });
+        }
+    }
+
     getSetSpecValueChange(value){
         this.setState({
             sixSigmaSpec: value

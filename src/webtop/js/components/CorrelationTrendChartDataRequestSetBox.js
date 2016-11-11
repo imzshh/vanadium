@@ -47,6 +47,11 @@ class CorrelationTrendChartDataRequestSetBox extends Component {
         )
     }
 
+    componentWillMount(){
+        const {chartSet} = this.props;
+        this.initStateSet(chartSet);
+    }
+
     componentDidMount(){
         this.isMountedFlag = true;
     }
@@ -62,6 +67,22 @@ class CorrelationTrendChartDataRequestSetBox extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initStateSet(chartSet){
+        if(chartSet){
+            const {timeFrom,timeTo,codes,limit,dimensionIds,isShowEmpty} = chartSet;
+            this.setState({
+                sampleForm: {
+                    timeFrom: timeFrom,
+                    timeTo: timeTo,
+                    codes: codes,
+                    limit: limit,
+                },
+                dimensionIds: dimensionIds,
+                isShowEmpty: isShowEmpty
+            });
+        }
     }
 
     handleSelectedPointsOk(keys){
@@ -135,7 +156,7 @@ class CorrelationTrendChartDataRequestSetBox extends Component {
             timeTo: sampleForm.timeTo,
             codes: sampleForm.codes,
             limit: sampleForm.limit,
-            dimensionId: dimensionIds,
+            dimensionIds: dimensionIds,
             modelId: modelId,
             includeMetricSet: true,
             diligentMode : false
@@ -150,14 +171,16 @@ class CorrelationTrendChartDataRequestSetBox extends Component {
         }
         correlationApi.getCorrelationMatrixData(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                const {onSubmit} = this.props;
+                const {onSubmit,chartSet} = this.props;
                 const {isShowEmpty} = this.state;
+                let newChartSet = Object.assign({},options,{isShowEmpty});
+                if(chartSet){
+                    newChartSet = Object.assign({},chartSet,options,{isShowEmpty});
+                }
                 if(onSubmit){
                     onSubmit({
                         metricSet: body.metricSet,
-                        chartSet: {
-                            isShowEmpty,
-                        }
+                        chartSet: newChartSet
                     });
                 }
             }

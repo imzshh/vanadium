@@ -20,16 +20,21 @@ class CiiChartDataRequestSetBox extends Component {
     render(){
         const {lang} = this.props;
         const {modelId} = this.props.params;
-        const {ciiFormModalVisible} = this.state;
+        const {ciiFormModalVisible,ciiChartSet} = this.state;
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
                     <Button onClick={this.handleShowSetCiiChartModalClick.bind(this)}>{lang.ciiChartSet}</Button>
-                    <CiiChartFormModal visible={ciiFormModalVisible} partId={modelId} onChange={this.handleSureCiiFormSetData.bind(this)}
+                    <CiiChartFormModal visible={ciiFormModalVisible} formData={ciiChartSet} onChange={this.handleSureCiiFormSetData.bind(this)}
                                       onShowModal={this.handleHideSetCiiChartModal.bind(this)} />
                 </li>
             </ul>
         )
+    }
+
+    componentWillMount(){
+        const {chartSet} = this.props;
+        this.initStateSet(chartSet);
     }
 
     componentDidMount(){
@@ -45,6 +50,20 @@ class CiiChartDataRequestSetBox extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initStateSet(chartSet){
+        if(chartSet){
+            const {timeFrom,timeTo,statisticPeriodType,targetLineValue} = chartSet;
+            this.setState({
+                ciiChartSet: {
+                    timeFrom,
+                    timeTo,
+                    statisticPeriodType,
+                    targetLineValue
+                }
+            });
+        }
     }
 
     handleShowSetCiiChartModalClick(){
@@ -104,13 +123,15 @@ class CiiChartDataRequestSetBox extends Component {
         }
         ciiApi.getCiiReport(options).then(({response, body}) => {
             if(this.isMountedFlag){
-                const {onSubmit} = this.props;
-                const {targetLineValue} = this.state.ciiChartSet;
+                const {onSubmit,chartSet} = this.props;
+                const {ciiChartSet} = this.state;
+                let newChartSet = Object.assign({},ciiChartSet);
+                if(chartSet){
+                    newChartSet = Object.assign({},chartSet,ciiChartSet);
+                }
                 if(onSubmit){
                     onSubmit({
-                        chartSet: {
-                            targetLineValue: targetLineValue
-                        },
+                        chartSet: newChartSet,
                         ciiStatistics: body.statistics
                     });
                 }

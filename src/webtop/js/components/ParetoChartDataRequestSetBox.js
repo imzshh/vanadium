@@ -28,7 +28,7 @@ class ParetoChartDataRequestSetBox extends Component {
     render(){
         const {lang} = this.props;
         const {modelId} = this.props.params;
-        const {paretoChartFormModalVisible,sampleSetModalVisible,sampleForm} = this.state;
+        const {paretoChartFormModalVisible,sampleSetModalVisible,sampleForm,paretoChartSet} = this.state;
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
@@ -37,10 +37,15 @@ class ParetoChartDataRequestSetBox extends Component {
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
                     <ParetoChartFormModal visible={paretoChartFormModalVisible} onChange={this.handleGetParetoChartSetFormData.bind(this)}
-                                            onShowModal={this.handleHideParetoChartFormModal.bind(this)}/>
+                                            formData={paretoChartSet} onShowModal={this.handleHideParetoChartFormModal.bind(this)}/>
                 </li>
             </ul>
         )
+    }
+
+    componentWillMount(){
+        const {chartSet} = this.props;
+        this.initStateSet(chartSet);
     }
 
     componentDidMount(){
@@ -58,6 +63,33 @@ class ParetoChartDataRequestSetBox extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initStateSet(chartSet){
+        if(chartSet){
+            const {statisticType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine,
+                    timeFrom,timeTo,codes,limit} = chartSet;
+            this.setState({
+                sampleForm: {
+                    timeFrom: timeFrom || undefined,
+                    timeTo: timeTo || undefined,
+                    codes: codes || '',
+                    limit: limit || 50
+                },
+                paretoChartSet: {
+                    statisticType: statisticType,
+                    displayLine: displayLine,
+                    avgLine:avgLine,
+                    rangeLine: rangeLine,
+                    sigmaLine: sigmaLine,
+                    sixSigmaLine: sixSigmaLine,
+                    cpLine: cpLine,
+                    cpkLine: cpkLine,
+                    specLine: specLine,
+                    orderByDesc: orderByDesc
+                }
+            });
+        }
     }
 
     handleShowSetParetoChartModalClick(){
@@ -148,12 +180,16 @@ class ParetoChartDataRequestSetBox extends Component {
         }
         paretoApi.getParetoReport(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                const {onSubmit} = this.props;
-                const {paretoChartSet} = this.state;
+                const {onSubmit,chartSet} = this.props;
+                const {paretoChartSet,sampleForm} = this.state;
+                let newChartSet = Object.assign({},paretoChartSet,sampleForm,{statType: options.statType});
+                if(chartSet){
+                    newChartSet = Object.assign({},chartSet,newChartSet);
+                }
                 if(onSubmit){
                     onSubmit({
                         paretoItems: body.paretoItems,
-                        chartSet: paretoChartSet
+                        chartSet: newChartSet
                     });
                 }
             }

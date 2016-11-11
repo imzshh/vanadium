@@ -36,7 +36,7 @@ class TendencyChartDataRequestSetBox extends Component {
     render(){
         const {lang} = this.props;
         const {modelId} = this.props.params;
-        const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,tendencyChartFormModalVisible} = this.state;
+        const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,tendencyChartFormModalVisible,tendencyChartSet} = this.state;
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
@@ -48,10 +48,15 @@ class TendencyChartDataRequestSetBox extends Component {
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
                     <TendencyChartFormModal visible={tendencyChartFormModalVisible} onChange={this.handleGetTendencyChartSetFormData.bind(this)}
-                                            onShowModal={this.handleHideTendencyChartFormModal.bind(this)}/>
+                                            formData={tendencyChartSet} onShowModal={this.handleHideTendencyChartFormModal.bind(this)}/>
                 </li>
             </ul>
         )
+    }
+
+    componentWillMount(){
+        const {chartSet,chartData} = this.props;
+        this.initStateSet(chartSet,chartData);
     }
 
     componentDidMount(){
@@ -66,11 +71,15 @@ class TendencyChartDataRequestSetBox extends Component {
             this.getTendencyDataRequest();
         }
         if(tendencyChartSet != nextState.tendencyChartSet){
-            const {onSubmit} = this.props;
+            const {onSubmit,chartSet} = this.props;
+            let newChartSet = Object.assign({},sampleForm,tendencyChartSet,{dimensionIds: dimensionIds});
+            if(chartSet){
+                newChartSet = Object.assign({},chartSet,newChartSet);
+            }
             if(onSubmit){
                 onSubmit({
                     metricSet: metricSet,
-                    chartSet: tendencyChartSet
+                    chartSet: newChartSet
                 });
             }
         }
@@ -78,6 +87,27 @@ class TendencyChartDataRequestSetBox extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initStateSet(chartSet,chartData){
+        if(chartSet){
+            const {timeFrom,timeTo,codes,limit,chartType,valueType,isShowNullValue,dimensionIds} = chartSet;
+            this.setState({
+                sampleForm: {
+                    timeFrom: timeFrom || undefined,
+                    timeTo: timeTo || undefined,
+                    codes: codes || '',
+                    limit: limit || 50
+                },
+                dimensionIds: dimensionIds,
+                metricSet: chartData,
+                tendencyChartSet: {
+                    chartType,
+                    valueType,
+                    isShowNullValue
+                }
+            });
+        }
     }
 
     handleShowSetTendencyChartModalClick(){
@@ -178,15 +208,19 @@ class TendencyChartDataRequestSetBox extends Component {
         }
         metricSetApi.getMetricSet(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                const {onSubmit} = this.props;
-                const {tendencyChartSet} = this.state;
+                const {onSubmit,chartSet} = this.props;
+                const {tendencyChartSet,sampleForm} = this.state;
+                let newChartSet = Object.assign({},tendencyChartSet,sampleForm,{dimensionIds: options.dimensionIds});
+                if(chartSet){
+                    newChartSet = Object.assign({},chartSet,newChartSet);
+                }
                 this.setState({
                     metricSet: body.metricSet,
                 },() => {
                     if(onSubmit){
                         onSubmit({
                             metricSet: body.metricSet,
-                            chartSet: tendencyChartSet
+                            chartSet: newChartSet
                         });
                     }
                 });

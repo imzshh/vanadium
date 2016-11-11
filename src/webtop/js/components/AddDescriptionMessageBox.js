@@ -81,6 +81,7 @@ class AddDescriptionMessageBox extends Component {
             chartData: data.chartData,
             chartSet: data.chartSet,
             title: data.title,
+            temporaryTitle: data.temporaryTitle,
             modelId: data.modelId,
             chartType: data.chartType
         };

@@ -28,13 +28,14 @@ class SetDescriptionChartModal extends Component {
             chartType: 'tendency',
             chartData: null,
             chartSet: null,
+            isEditChartType: true,
             title: undefined
         };
     }
 
     render(){
         const {lang,visible,isEdit} = this.props;
-        const {modelId,chartData,chartType,chartSet,title} = this.state;
+        const {modelId,chartData,chartType,chartSet,title,isEditChartType} = this.state;
         const parts = this.getPartsList();
         const loopOption = data => {
             if(!data){
@@ -82,43 +83,40 @@ class SetDescriptionChartModal extends Component {
         const params = {modelId};
         switch (chartType){
             case 'tendency':
-                setChartFormHtml = <TendencyChartDataRequestSetBox params={params} onSubmit={this.handleGetTendencyChartData.bind(this)}/>;
+                setChartFormHtml = <TendencyChartDataRequestSetBox params={params} chartData={chartData} chartSet={chartSet} onSubmit={this.handleGetTendencyChartData.bind(this)}/>;
                 break;
             case 'histogram':
-                setChartFormHtml = <HistogramChartDataRequestSetBox params={params} onSubmit={this.handleGetHistogramChartData.bind(this)}/>;
+                setChartFormHtml = <HistogramChartDataRequestSetBox params={params} chartSet={chartSet} onSubmit={this.handleGetHistogramChartData.bind(this)}/>;
                 break;
             case 'control':
-                setChartFormHtml = <ControlChartDataRequestSetBox params={params} onSubmit={this.handleGetControlChartData.bind(this)}/>;
+                setChartFormHtml = <ControlChartDataRequestSetBox params={params} chartSet={chartSet} onSubmit={this.handleGetControlChartData.bind(this)}/>;
                 break;
             case 'skeleton':
-                setChartFormHtml = <SkeletonChartDataRequestSetBox params={params} onSubmit={this.handleGetSkeletonChartData.bind(this)}/>;
+                setChartFormHtml = <SkeletonChartDataRequestSetBox params={params} chartSet={chartSet} onSubmit={this.handleGetSkeletonChartData.bind(this)}/>;
                 break;
             case 'qualificationRate':
-                setChartFormHtml = <QualificationRateChartDataRequestSetBox params={params} onSubmit={this.handleGetQualificationRateChartData.bind(this)}/>;
+                setChartFormHtml = <QualificationRateChartDataRequestSetBox params={params} chartSet={chartSet} onSubmit={this.handleGetQualificationRateChartData.bind(this)}/>;
                 break;
             case 'sixSigma':
-                setChartFormHtml = <SixSigmaChartDataRequestSetBox params={params} onSubmit={this.handleGetSixSigmaChartData.bind(this)}/>;
+                setChartFormHtml = <SixSigmaChartDataRequestSetBox params={params} chartData={chartData} chartSet={chartSet} onSubmit={this.handleGetSixSigmaChartData.bind(this)}/>;
                 break;
             case 'cpCpk':
-                setChartFormHtml = <CpCpkChartDataRequestSetBox params={params} onSubmit={this.handleGetCpCpkChartData.bind(this)}/>;
+                setChartFormHtml = <CpCpkChartDataRequestSetBox params={params} chartSet={chartSet} onSubmit={this.handleGetCpCpkChartData.bind(this)}/>;
                 break;
             case 'cii':
-                setChartFormHtml = <CiiChartDataRequestSetBox params={params} onSubmit={this.handleGetCiiChartData.bind(this)}/>;
+                setChartFormHtml = <CiiChartDataRequestSetBox params={params} chartSet={chartSet} onSubmit={this.handleGetCiiChartData.bind(this)}/>;
                 break;
             case 'pareto':
-                setChartFormHtml = <ParetoChartDataRequestSetBox params={params} onSubmit={this.handleGetParetoChartData.bind(this)}/>;
+                setChartFormHtml = <ParetoChartDataRequestSetBox params={params} chartSet={chartSet} onSubmit={this.handleGetParetoChartData.bind(this)}/>;
                 break;
             case 'correlationTrendChart':
-                setChartFormHtml = <CorrelationTrendChartDataRequestSetBox params={params} onSubmit={this.handleGetCorrelationTrendChartData.bind(this)}/>;
+                setChartFormHtml = <CorrelationTrendChartDataRequestSetBox params={params} chartSet={chartSet} onSubmit={this.handleGetCorrelationTrendChartData.bind(this)}/>;
                 break;
         }
         const titleHtml = <ul className="v-ul-inline-block">
-            <li>
-                <Input value={title} placeholder={lang.title} disabled={!isEdit} onChange={this.handleSetChartTitleChange.bind(this)}/>
-            </li>
             {
                 isEdit ? <li>
-                    <Select value={chartType} placeholder={lang.chart} onChange={this.handleSelectChartChange.bind(this)} style={{width: '120px'}}>
+                    <Select value={chartType} placeholder={lang.chart} disabled={!isEditChartType} onChange={this.handleSelectChartChange.bind(this)} style={{width: '120px'}}>
                         {loopOption(chartTypes)}
                     </Select>
                 </li> : ''
@@ -130,7 +128,14 @@ class SetDescriptionChartModal extends Component {
                     </Select>
                 </li> : ''
             }
+            <li>
+                {
+                    isEdit ?
+                        <Input value={title} placeholder={lang.title} onChange={this.handleSetChartTitleChange.bind(this)}/> : title
+                }
+            </li>
         </ul>;
+
         const footerBtn = <div className="v-toolbar">
             <Button type="primary" onClick={this.handleSettingChartOk.bind(this)}>{lang.ok}</Button>
             <Button onClick={this.handleSettingCancel.bind(this)}>{lang.cancel}</Button>
@@ -175,6 +180,7 @@ class SetDescriptionChartModal extends Component {
             const {type} = chartSet || {};
             this.setState({
                 chartType: type || 'tendency',
+                isEditChartType: false,
                 chartSet: chartSet,
                 title: title,
                 modelId: modelId,
@@ -241,6 +247,7 @@ class SetDescriptionChartModal extends Component {
         }
         this.setState({
             chartData: data.metricSet,
+            title: chartSet.title,
             chartSet: chartSet
         });
     }
@@ -349,12 +356,11 @@ class SetDescriptionChartModal extends Component {
     handleSettingChartOk(){
         const {onChange,onShowModal,data,lang} = this.props;
         const {chartData,title,modelId,chartSet,chartType} = this.state;
-        if(!title){
-            message.error(lang.titleNotNull);
-            return;
-        }
         if(onChange && chartData){
             let setData = {chartData,chartSet,title,modelId,chartType};
+            if(!title){
+                setData.temporaryTitle = this.reSetChartTitleByType(title,chartType);
+            }
             if(data){
                 setData = Object.assign({},data,setData);
             }
@@ -370,6 +376,50 @@ class SetDescriptionChartModal extends Component {
         if(onShowModal){
             onShowModal(false);
         }
+    }
+
+    reSetChartTitleByType(title,chartType){
+        const {lang} = this.props;
+        let newTitle = title;
+        if(!title){
+            let name = '';
+            switch (chartType){
+                case 'tendency':
+                    name = lang.tendencyChart;
+                    break;
+                case 'histogram':
+                    name = lang.histogramChart;
+                    break;
+                case 'control':
+                    name = lang.controlChart;
+                    break;
+                case 'skeleton':
+                    name = lang.skeletonChart;
+                    break;
+                case 'qualificationRate':
+                    name = lang.percentageOfPassReport;
+                    break;
+                case 'sixSigma':
+                    name = lang.sixSigmaReport;
+                    break;
+                case 'cpCpk':
+                    name = lang.cpCpkReport;
+                    break;
+                case 'cii':
+                    name = lang.ciiReport;
+                    break;
+                case 'pareto':
+                    name = lang.paretoChart;
+                    break;
+                case 'correlationTrendChart':
+                    name = lang.correlationTrendChart;
+                    break;
+            }
+            if(name){
+                newTitle = name + ': ' + (new Date()).getTime();
+            }
+        }
+        return newTitle;
     }
 
     getPartsList(){

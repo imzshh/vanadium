@@ -89,6 +89,25 @@ class ParetoChartFormModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {formData} = this.props;
+        if(formData){
+            const {statisticType,orderByDesc,displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = formData;
+            this.setState({
+                statisticType: statisticType || 'Average',
+                displayLine: displayLine || 5,
+                avgLine: avgLine || 0.2,
+                rangeLine: rangeLine || 0.2,
+                sigmaLine: sigmaLine || 0.2,
+                sixSigmaLine: sixSigmaLine || 1.33,
+                cpLine: cpLine || 3,
+                cpkLine: cpkLine || 3,
+                specLine: specLine || 0,
+                orderByDesc: orderByDesc !== undefined ? orderByDesc : true
+            });
+        }
+    }
+
     handleChartTypeChanged(e){
         this.setState({
             statisticType: e.target.value

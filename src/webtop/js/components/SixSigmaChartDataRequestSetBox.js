@@ -33,18 +33,24 @@ class SixSigmaChartDataRequestSetBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {timeConditionModalVisible,sixSigmaModalVisible} = this.state;
+        const {timeConditionModalVisible,timeCondition,sixSigmaModalVisible,sixSigmaSetData} = this.state;
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
                     <Button onClick={this.handleShowSetTimeConditionModalClick.bind(this)}>{lang.timeConditionSet}</Button>
                     <Button onClick={this.handleShowSetSixSigmaModalClick.bind(this)}>{lang.sixSigmaSet}</Button>
                     <TimeConditionSetFormModal visible={timeConditionModalVisible} onChange={this.getTimeConditionSetDataChange.bind(this)}
-                                               onShowModal={this.handleHideSetTimeConditionModalClick.bind(this)}/>
-                    <SixSigmaChartFormModal visible={sixSigmaModalVisible} onChange={this.getSixSigmaSetDataChange.bind(this)} onShowModal={this.handleHideSetSixSigmaModalClick.bind(this)}/>
+                                               formData={timeCondition} onShowModal={this.handleHideSetTimeConditionModalClick.bind(this)}/>
+                    <SixSigmaChartFormModal visible={sixSigmaModalVisible} onChange={this.getSixSigmaSetDataChange.bind(this)}
+                                            formData={sixSigmaSetData} onShowModal={this.handleHideSetSixSigmaModalClick.bind(this)}/>
                 </li>
             </ul>
         )
+    }
+
+    componentWillMount(){
+        const {chartSet,chartData} = this.props;
+        this.initStateSet(chartSet,chartData);
     }
 
     componentDidMount(){
@@ -63,17 +69,15 @@ class SixSigmaChartDataRequestSetBox extends Component {
         const isUpdateData = chartsData != nextState.chartsData ||
             subChartsData != nextState.subChartsData;
         if(isUpdateData){
-            const {onSubmit} = this.props;
-            const chartSet = {
-                statisticPeriodType: timeCondition.statisticPeriodType,
-                showType: timeCondition.showType,
-                showFormatter: sixSigmaSetData.showFormatter,
-                sixSigmaSpec: sixSigmaSetData.sixSigmaSpec,
-                sixSigmaReject: sixSigmaSetData.sixSigmaReject,
-            };
+            const {onSubmit,chartSet} = this.props;
+            let newChartSet = Object.assign({},timeCondition,sixSigmaSetData);
+            if(chartSet){
+                newChartSet = Object.assign({},chartSet,newChartSet);
+            }
+
             if(onSubmit){
                 onSubmit({
-                    chartSet,
+                    chartSet: newChartSet,
                     chartsData: chartsData,
                     subChartsData: subChartsData
                 });
@@ -83,6 +87,31 @@ class SixSigmaChartDataRequestSetBox extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initStateSet(chartSet,chartData){
+        if(chartSet){
+            const {statisticPeriodType,showType,timeFrom,timeTo,subTimeFrom,subTimeTo,
+                    showFormatter,sixSigmaSpec,sixSigmaReject} = chartSet;
+            const {chartsData,subChartsData} = chartData || {};
+            this.setState({
+                chartsData,
+                subChartsData,
+                timeCondition: {
+                    statisticPeriodType,
+                    showType,
+                    timeFrom,
+                    timeTo,
+                    subTimeFrom,
+                    subTimeTo,
+                },
+                sixSigmaSetData: {
+                    showFormatter,
+                    sixSigmaSpec,
+                    sixSigmaReject
+                }
+            });
+        }
     }
 
     handleShowSetSixSigmaModalClick() {

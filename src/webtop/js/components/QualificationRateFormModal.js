@@ -86,6 +86,24 @@ class QualificationRateFormModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {formData} = this.props;
+        if(formData){
+            const {reportGroupType,isTrendSelected,isRejectSelected,isSpecSelected,isUndeterminedSelected,
+                    period,showType,periodDate} = formData;
+            this.setState({
+                reportGroupType: reportGroupType || 'cycle',
+                isTrendSelected: isTrendSelected !== undefined ? isTrendSelected : false,
+                isRejectSelected: isRejectSelected !== undefined ? isRejectSelected : false,
+                isSpecSelected: isSpecSelected !== undefined ? isSpecSelected : true,
+                isUndeterminedSelected: isUndeterminedSelected !== undefined ? isUndeterminedSelected : false,
+                period: period || '2',
+                showType: showType || 'number',
+                periodDate: periodDate || undefined
+            });
+        }
+    }
+
     handleShowTypeChanged(e){
         this.setState({
             showType: e.target.value

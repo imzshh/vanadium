@@ -34,7 +34,7 @@ class ControlChartDataRequestSetBox extends Component {
     render(){
         const {lang} = this.props;
         const {modelId} = this.props.params;
-        const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,controlChartFormModalVisible} = this.state;
+        const {selectPointsModalVisible,sampleSetModalVisible,sampleForm,controlChartFormModalVisible,controlChartSet} = this.state;
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
@@ -46,10 +46,15 @@ class ControlChartDataRequestSetBox extends Component {
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
                     <ControlChartFormModal visible={controlChartFormModalVisible} onChange={this.handleGetControlChartSetFormData.bind(this)}
-                                           onShowModal={this.handleHideControlChartFormModal.bind(this)}/>
+                                           formData={controlChartSet} onShowModal={this.handleHideControlChartFormModal.bind(this)}/>
                 </li>
             </ul>
         )
+    }
+
+    componentWillMount(){
+        const {chartSet} = this.props;
+        this.initStateSet(chartSet);
     }
 
     componentDidMount(){
@@ -68,6 +73,25 @@ class ControlChartDataRequestSetBox extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    initStateSet(chartSet){
+        if(chartSet){
+            const {measuredAtFrom,measuredAtTo,codes,limit,controlChartModes,subGroupCapacity,dimensionId} = chartSet;
+            this.setState({
+                sampleForm: {
+                    timeFrom: measuredAtFrom || undefined,
+                    timeTo: measuredAtTo || undefined,
+                    codes: codes || '',
+                    limit: limit || 50
+                },
+                dimensionIds: dimensionId ? [dimensionId] : null,
+                controlChartSet: {
+                    controlChartModes: controlChartModes,
+                    subGroupCapacity: subGroupCapacity
+                }
+            });
+        }
     }
 
     handleShowSetControlChartModalClick(){
@@ -169,12 +193,15 @@ class ControlChartDataRequestSetBox extends Component {
         }
         controlChartApi.getControlChartsData(options).then(({response,body}) => {
             if(this.isMountedFlag){
-                const {onSubmit} = this.props;
+                const {onSubmit,chartSet} = this.props;
                 const {modelId} = this.props.params;
-                const chartSet = Object.assign({},options,{modelId});
+                let newChartSet = Object.assign({},options,{modelId});
+                if(chartSet){
+                    newChartSet = Object.assign({},chartSet,options,{modelId});
+                }
                 if(onSubmit){
                     onSubmit({
-                        chartSet: chartSet,
+                        chartSet: newChartSet,
                         controlCharts: body.controlCharts
                     })
                 }

@@ -20,7 +20,7 @@ import {
     Card,
     Select, message
 } from 'antd';
-import CpPpReportChart from '../components/cpPpReportChart';
+import CpPpReportChart from '../components/CpPpReportChart';
 import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
 import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
 import ExportAction from '../actions/exportActions';
