@@ -44,6 +44,13 @@ class SixSigmaChartPage extends Component {
             timeTo: timeTo,
             showType: showType
         };
+        const chartSet = {
+            showFormatter: showFormatter,
+            showType: type,
+            statisticPeriodType: statisticPeriodType,
+            sixSigmaSpec: sixSigmaSpec,
+            sixSigmaReject: sixSigmaReject
+        };
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         const exportUrl =`/export/SixSigmaChartExport?PartId=${partId}&statisticPeriodType=${statisticPeriodType}&showType=${showType}&SubTimeTo=${subTimeTo}&SubTimeFrom=${subTimeFrom}&timeTo=${timeTo}&Timefrom=${timeFrom}&SixSigmaSpec=${sixSigmaSpec}&SixSigmaReject=${sixSigmaReject}`;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
@@ -69,8 +76,7 @@ class SixSigmaChartPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card title={cardSwitchHtml} extra={cardButtonHtml}> 
-                        <SixSigmaChart lang={lang} data={chartsData} subData={subChartsData} showFormatter={showFormatter} showType={type}
-                                       animation={false} statisticPeriodType={statisticPeriodType} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject}/>
+                        <SixSigmaChart chartData={chartsData} subChartData={subChartsData} chartSet={chartSet} animation={false}/>
                     </Card>
                 </div>
             </div>

@@ -94,9 +94,9 @@ class ChartDescriptionBox extends Component {
     }
 
     setSixSigmaChart(){
-        const {data,style,animation,chartSet,lang} =this.props;
+        const {data,style,animation,chartSet} =this.props;
         const {chartData} = data || {};
-        const {showFormatter,statisticPeriodType,showType,sixSigmaSpec,sixSigmaReject,showXAxis} = chartSet || {};
+        const {statisticPeriodType,showType,showXAxis} = chartSet || {};
         let chartStyle = {
             position: 'relative',
             top: 0,
@@ -115,6 +115,10 @@ class ChartDescriptionBox extends Component {
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             type = showType;
         }
+        let newChartSet = {showType: type};
+        if(chartSet){
+            newChartSet = Object.assign({},chartSet,{showType: type});
+        }
         let grid = {
             top: '5%',
             left: '1%',
@@ -131,9 +135,8 @@ class ChartDescriptionBox extends Component {
                 containLabel: true
             };
         }
-        return <SixSigmaChart lang={lang} data={chartData.chartsData} subData={chartData.subChartsData} showFormatter={showFormatter} showType={type} style={chartStyle}
-                              animation={animation} statisticPeriodType={statisticPeriodType} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject} chartSet={chartSet}
-                              grid={grid} onClick={this.handleViewChartClick.bind(this)}/>;
+        return <SixSigmaChart chartData={chartData.chartsData} subChartData={chartData.subChartsData} style={chartStyle}
+                              animation={animation} chartSet={newChartSet} grid={grid} onClick={this.handleViewChartClick.bind(this)}/>;
     }
 
     setCorrelationTrendChart(){

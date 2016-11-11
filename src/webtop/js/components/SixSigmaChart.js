@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Spin} from 'antd';
 
@@ -13,13 +14,15 @@ Number.prototype.toPercent = function(){
 class SixSigmaChart extends Component {
 
     render(){
-        const {data,lang,style} = this.props;
-        if(!data){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
+        const {chartData,lang,style,isSpin} = this.props;
+        if(isSpin){
+            if(!chartData){
+                return (
+                    <div className='v-init-loading'>
+                        {lang.pleaseWaitLoadingData} <Spin />
+                    </div>
+                )
+            }
         }
         let divHeight = {
             height:  'calc(100vh - 260px)',
@@ -49,11 +52,13 @@ class SixSigmaChart extends Component {
     }
 
     componentDidUpdate(nextProps){
-        let {statisticPeriodType} = nextProps;
-        let isUpdate = nextProps.subData != this.props.subData ||
-            nextProps.showFormatter != this.props.showFormatter;
+        const {chartSet,subChartData,chartData} = this.props;
+        const {statisticPeriodType,showFormatter} = chartSet || {};
+        const nextChartSet = nextProps.chartSet || {};
+        let isUpdate = nextProps.subChartData != subChartData ||
+            nextChartSet.showFormatter != showFormatter;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
-            isUpdate = nextProps.data != this.props.data || isUpdate;
+            isUpdate = nextProps.chartData != chartData || isUpdate;
         }
         if(isUpdate){
             this.getSixSigmaChart();
@@ -68,11 +73,12 @@ class SixSigmaChart extends Component {
     }
 
     getSixSigmaChart(){
-        let {data,subData,showFormatter,showType,lang,animation,sixSigmaSpec,sixSigmaReject,chartSet,grid} = this.props;
+        const {chartData,subChartData,lang,animation,chartSet,grid} = this.props;
+        const {showFormatter,showType,sixSigmaSpec,sixSigmaReject} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.sixSigma);
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '6%';
-        if(data){
-            data.forEach((menu,index) => {
+        if(chartData){
+            chartData.forEach((menu,index) => {
                 legend.push(menu.name);
                 let items = menu.items;
                 let yAxis = [];
@@ -93,8 +99,8 @@ class SixSigmaChart extends Component {
                     }
                     yAxis.push(item.value);
                 });
-                if(subData){
-                    subData.forEach((subMenu,subIndex) => {
+                if(subChartData){
+                    subChartData.forEach((subMenu,subIndex) => {
                         if(index == subIndex){
                             let subItems = subMenu.items;
                             subItems.forEach(subItem => {
@@ -255,4 +261,12 @@ class SixSigmaChart extends Component {
     }
 }
 
-module.exports = SixSigmaChart;
+export default reduxUtility.connectComponent({
+    component: SixSigmaChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});
