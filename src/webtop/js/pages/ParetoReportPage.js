@@ -41,14 +41,14 @@ class ParetoPage extends Component {
             cpkLine: location.query.cpkLine,
             displayline: location.query.displayline,
             specLine: location.query.specLine,
+            orderByDesc: this.state.orderByDesc,
+            statisticType: this.state.chartType
         };
 
         return <div>
             <Row>
                 <Col span="24">
-                    <ParetoChart paretoItems={this.state.paretoItems} chartType={this.state.chartType}
-                                 paretoSetting={paretoSetting} lang={lang}
-                                 orderByDesc={this.state.orderByDesc}></ParetoChart>
+                    <ParetoChart chartData={this.state.paretoItems} chartSet={paretoSetting}/>
                 </Col>
             </Row>
         </div>

@@ -71,6 +71,8 @@ class CIIPage extends Component {
             cpkLine: getUserSettingValue(userSettings, "cpkLine", 3),
             displayLine: getUserSettingValue(userSettings, "displayLine", 5),
             specLine: getUserSettingValue(userSettings, "specLine", 0),
+            statisticType: "SixSigma",
+            orderByDesc: "true"
         };
         if(displayLine){
             paretoSetting = {displayLine: displayLine};
@@ -127,11 +129,10 @@ class CIIPage extends Component {
                 <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
                     <CiiChart ciiStatistics={this.state.ciiStatistics} lang={lang} animation={false} style={chartStyle}
                               targetLineValue={this.state.targetLineValue}
-                              getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}></CiiChart>
+                              getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}/>
                 </Card>
                 <Card title={lang.paretoChart} style={{marginTop: '8px'}}>
-                    <ParetoChart paretoItems={this.state.paretoItems} style={chartStyle} chartType="SixSigma" paretoSetting={paretoSetting}
-                                 orderByDesc="true" lang={lang}></ParetoChart>
+                    <ParetoChart chartData={this.state.paretoItems} style={chartStyle} chartSet={paretoSetting}/>
                 </Card>
             </div>
         </div>

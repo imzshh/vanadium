@@ -9,7 +9,7 @@ import {Spin} from 'antd';
 
 class ParetoChart extends Component {
     render() {
-        const {paretoItems,isSpin,lang, style} =this.props;
+        const {chartData,isSpin,lang, style} =this.props;
         let containerStyle = {
             height: 'calc(100vh - 265px)',
             minHeight: 300
@@ -17,7 +17,7 @@ class ParetoChart extends Component {
         if(style){
             containerStyle = style;
         }
-        {/*if(!paretoItems && isSpin){*/}
+        {/*if(!chartData && isSpin){*/}
         //     return (
         //         <div className='v-init-loading' style={containerStyle}>
         //             {lang.pleaseWaitLoadingData} <Spin />
@@ -45,7 +45,7 @@ class ParetoChart extends Component {
     }
 
     componentDidUpdate(nextProps) {
-        if (this.props.paretoItems != nextProps.paretoItems) {
+        if (this.props.chartData != nextProps.chartData) {
             this.setChartData();
         }
     }
@@ -57,7 +57,7 @@ class ParetoChart extends Component {
         }
     }
 
-    getBaseLineValue(paretoSetting, paretoStatType) {
+    getBaseLineValue(chartSet, paretoStatType) {
         var baseLineNames = {
             Average: 'avgLine',
             Range: 'rangeLine',
@@ -70,18 +70,19 @@ class ParetoChart extends Component {
             SPEC: 'specLine',
         };
 
-        return paretoSetting[baseLineNames[paretoStatType]];
+        return chartSet[baseLineNames[paretoStatType]];
     }
 
     setChartData(){
-        const {paretoItems, paretoSetting, chartType,animation,lang} =this.props;
+        const {chartData,animation,lang,chartSet} =this.props;
+        const {statisticType,tooltip,orderByDesc} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
-        if (paretoItems) {
-            let dataPointList = paretoItems;
-            let baseLineValue = this.getBaseLineValue(paretoSetting, chartType);
+        if (chartData) {
+            let dataPointList = chartData;
+            let baseLineValue = this.getBaseLineValue(chartSet, statisticType);
             let totalCount = dataPointList.length, index = 0;
-            let splitIndex = Math.ceil(totalCount * paretoSetting.displayLine / 100);
+            let splitIndex = Math.ceil(totalCount * chartSet.displayLine / 100);
             dataPointList.forEach(data=> {
                 let value = parseFloat(data.value).toFixed(2);
                 yLowBaseLineValue.push(-baseLineValue);
@@ -90,13 +91,13 @@ class ParetoChart extends Component {
                 if (splitIndex == index) {
                     yAxis.push({value: value, itemStyle: {normal: {color: webtop.getBlackColor()}}});
                 } else {
-                    if (chartType == "Average") {
+                    if (statisticType == "Average") {
                         if (Math.abs(value) <= baseLineValue) {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
                         } else {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
                         }
-                    } else if (chartType == "Range" || chartType == "Sigma" || chartType == "SixSigma") {
+                    } else if (statisticType == "Range" || statisticType == "Sigma" || statisticType == "SixSigma") {
                         yMinValue = 0;
                         // 极差值、标准差的值越小越好
                         if (value <= baseLineValue) {
@@ -105,9 +106,9 @@ class ParetoChart extends Component {
                         else {
                             yAxis.push({value: value, itemStyle: {normal: {color: webtop.getRedColor()}}});
                         }
-                    } else if (chartType == "CP" || chartType == "CPK" || chartType == "SPEC" || chartType == "PP" || chartType == "PPK") {
+                    } else if (statisticType == "CP" || statisticType == "CPK" || statisticType == "SPEC" || statisticType == "PP" || statisticType == "PPK") {
                         yMinValue = 0;
-                        if(chartType == "CPK" || chartType == "PPK"){
+                        if(statisticType == "CPK" || statisticType == "PPK"){
                             yMinValue = null;
                         }
                         // CP、CPK的值越大越好
@@ -123,23 +124,23 @@ class ParetoChart extends Component {
             });
         }
         let title = "";
-        if (chartType == "Average") {
+        if (statisticType == "Average") {
             title = lang.average;
-        } else if (chartType == "Range") {
+        } else if (statisticType == "Range") {
             title = lang.rangeValue;
-        } else if (chartType == "Sigma") {
+        } else if (statisticType == "Sigma") {
             title = lang.sigmaValue;
-        } else if (chartType == "SixSigma") {
+        } else if (statisticType == "SixSigma") {
             title = lang.sixSigma;
-        } else if (chartType == "CP") {
+        } else if (statisticType == "CP") {
             title = lang.cpValue;
-        } else if (chartType == "PP") {
+        } else if (statisticType == "PP") {
             title = lang.ppValue;
-        } else if (chartType == "CPK") {
+        } else if (statisticType == "CPK") {
             title = lang.cpkValue;
-        } else if (chartType == "PPK") {
+        } else if (statisticType == "PPK") {
             title = lang.ppkValue;
-        } else if (chartType == "SPEC") {
+        } else if (statisticType == "SPEC") {
             title = lang.percentageOfPass;
         }
 
@@ -147,7 +148,7 @@ class ParetoChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: paretoSetting.tooltip === undefined ? true : paretoSetting.tooltip
+                show: tooltip === undefined ? true : tooltip
             },
             legend: {
                 data: [],
@@ -177,7 +178,7 @@ class ParetoChart extends Component {
             ],
             series: [
                 {
-                    name: chartType,
+                    name: statisticType,
                     type: 'bar',
                     stack: 'report',
                     data: yAxis,

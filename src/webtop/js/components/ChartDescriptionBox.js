@@ -163,7 +163,6 @@ class ChartDescriptionBox extends Component {
     setParetoChart(){
         const {data,style,animation,chartSet,lang} =this.props;
         const {chartData} = data || {};
-        const {orderByDesc,statisticType} = chartSet || {};
         let chartStyle = {
             position: 'relative',
             top: 0,
@@ -179,9 +178,8 @@ class ChartDescriptionBox extends Component {
             return this.setNoDataDom();
         }
 
-        return <ParetoChart paretoItems={chartData} chartType={statisticType} isSpin={true} style={chartStyle}
-                         paretoSetting={chartSet} lang={lang} animation={animation}
-                         orderByDesc={orderByDesc} onClick={this.handleViewChartClick.bind(this)}/>;
+        return <ParetoChart chartData={chartData} style={chartStyle}
+                            chartSet={chartSet} animation={animation} onClick={this.handleViewChartClick.bind(this)}/>;
     }
 
     setCiiChart(){

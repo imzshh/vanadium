@@ -95,7 +95,9 @@ class ParetoPage extends Component {
             cpLine: cpLine,
             cpkLine: cpkLine,
             specLine: specLine,
-            displayLine: displayLine
+            displayLine: displayLine,
+            statisticType: chartType,
+            orderByDesc: orderByDesc
         };
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
@@ -134,9 +136,7 @@ class ParetoPage extends Component {
 
                 <div className='v-right-chart'>
                     <Card title={<div></div>} extra={cardButtonHtml}>
-                        <ParetoChart paretoItems={this.state.paretoItems} chartType={data.chartType} isSpin={true}
-                                     paretoSetting={paretoSetting} lang={lang} animation={false}
-                                     orderByDesc={data.orderByDesc}></ParetoChart>
+                        <ParetoChart chartData={this.state.paretoItems} chartSet={paretoSetting} animation={false}/>
                     </Card>
                 </div>
         </div>
