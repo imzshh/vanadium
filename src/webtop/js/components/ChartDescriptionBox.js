@@ -244,7 +244,6 @@ class ChartDescriptionBox extends Component {
     setSkeletonChart(){
         const {data,style,animation,chartSet} =this.props;
         const {chartData} = data  || {};
-        const {deviationScaleTimes,backgroundImageBase64Data,features} = chartSet || {};
         if(!chartData){
             return this.setNoDataDom();
         }
@@ -259,8 +258,7 @@ class ChartDescriptionBox extends Component {
         if(style){
             skeletonChartStyle = Object.assign({}, skeletonChartStyle, style);
         }
-        return <SkeletonChart style={skeletonChartStyle} isEdit={false} deviationScaleTimes={deviationScaleTimes || 100} metricSet={chartData}
-                              features={features || []} imgData={backgroundImageBase64Data || ''} animation={animation} chartSet={chartSet}
+        return <SkeletonChart style={skeletonChartStyle} isEdit={false} chartData={chartData} animation={animation} chartSet={chartSet}
                               onClick={this.handleViewChartClick.bind(this)}/>
     }
 

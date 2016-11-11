@@ -53,6 +53,11 @@ class SkeletonChartViewAndEditBox extends Component {
             labelCol: { span: 6 },
             wrapperCol: { span: 15,offset:1}
         };
+        const chartSet = {
+            deviationScaleTimes,
+            features,
+            backgroundImageBase64Data
+         };
         return (
             <div>
                 <div className='v-pointchart-content-top-tool'>
@@ -85,7 +90,7 @@ class SkeletonChartViewAndEditBox extends Component {
                     </div>
                 </div>
                 <div className="v-pointchart-content-chart">
-                    <SkeletonChart style={skeletonChartStyle} isEdit={false} deviationScaleTimes={deviationScaleTimes} metricSet={metricSet} features={features} imgData={backgroundImageBase64Data} animation={false}/>
+                    <SkeletonChart style={skeletonChartStyle} isEdit={false} chartSet={chartSet} chartData={metricSet} animation={false}/>
                 </div>
             </div>
         )
