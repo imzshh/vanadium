@@ -47,12 +47,15 @@ class TaskFormModal extends Component {
                 implementers.push(item);
             });
         }
+        const InputStyle = {
+            height: '200px'
+        };
         return (
             <Modal title={lang.task} visible={visible} onOk={this.handleSureTaskFormSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form form={this.props.form} horizontal>
                         <FormItem {...formItemLayout} label={lang.task}>
-                            <Input value={task.title} autosize={true} placeholder={taskPlaceHolder} type="textarea" onChange={this.handleTaskDescriptionChange.bind(this)}/>
+                            <Input value={task.title} autosize={true} style={InputStyle} placeholder={taskPlaceHolder} type="textarea" onChange={this.handleTaskDescriptionChange.bind(this)}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.endTime}>
                             <DatePicker showTime value={task.dueTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleTimeSelect.bind(this)}/>

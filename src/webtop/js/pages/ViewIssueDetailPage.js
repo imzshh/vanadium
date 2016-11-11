@@ -139,7 +139,7 @@ class ViewIssueDetailPage extends Component {
                     readOnly ? '' :
                         <Form form={this.props.form} horizontal>
                             <FormItem {...formItemLayout} label={<div></div>}>
-                                <Button style={{color: 'red'}} onClick={this.handleCancelIssueProcessClick.bind(this)}>{lang.cancel}</Button>
+                                <Button style={{color: 'red'}} onClick={this.handleCancelIssueProcessClick.bind(this)}>{lang.cancelProcess}</Button>
                             </FormItem>
                         </Form>
                 }

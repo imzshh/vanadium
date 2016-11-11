@@ -95,6 +95,7 @@ export default {
     calibratedZ: '标定值Z向',
     cancel: '取消',
     canceled: '已取消',
+    cancelProcess: '取消流程',
     cancelRelated: '取消关联',
     cancelRelatedDimension: '取消关联测点',
     cancelRelatedPart: '取消关联零件',
