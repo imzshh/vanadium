@@ -263,18 +263,24 @@ class ChartDescriptionBox extends Component {
     }
 
     setQualificationRateChart(){
-        const {lang,chartSet,data,animation} = this.props;
+        const {chartSet,data,animation,style} = this.props;
         const {chartData} = data  || {};
         if(!chartData){
             return this.setNoDataDom();
         }
-        let showType = 'number',reportGroupType = 'cycle';
-        if(chartSet){
-            showType = chartSet.showType;
-            reportGroupType = chartSet.reportGroupType;
+        let chartStyle = {
+            position: 'relative',
+            top: 0,
+            left: 0,
+            width: '100%',
+            cursor: 'pointer',
+            height: 500
+        };
+        if(style){
+            chartStyle = Object.assign({}, chartStyle, style);
         }
-        return <QualificationRateReportChart lang={lang} animation={animation} reportGroupType={reportGroupType} qualityStatistics={chartData} data={chartSet}
-                                             showType={showType} onClick={this.handleViewChartClick.bind(this)}/>
+        return <QualificationRateReportChart animation={animation} chartData={chartData} chartSet={chartSet}
+                                            style={chartStyle} onClick={this.handleViewChartClick.bind(this)}/>
     }
 
     setHistogramChart(){

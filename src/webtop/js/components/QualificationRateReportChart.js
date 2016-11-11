@@ -2,19 +2,20 @@
  * Created by jianglei on 2016/4/14.
  */
 import React, {Component, ProTypes} from  'react';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
 import {Spin,message} from 'antd';
 class QualificationRateReportChart extends Component {
     render() {
-        const {qualityStatistics,lang,style} =this.props;
-        if(!qualityStatistics){
-            return (
-                <div className='v-init-loading' onClick={this.handleViewChartDataClick.bind(this)}>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
-        }
+        const {chartData,lang,style,isSpin} =this.props;
+        // if(!chartData && isSpin){
+        //     return (
+        //         <div className='v-init-loading'>
+        //             {lang.pleaseWaitLoadingData} <Spin />
+        //         </div>
+        //     )
+        // }
         let divHeight = {
             height:  'calc(100vh - 260px)',
             minHeight: 300
@@ -22,7 +23,7 @@ class QualificationRateReportChart extends Component {
         if(style){
             divHeight = Object.assign({},divHeight,style);
         }
-        return <div ref="container" style={divHeight}></div>
+        return <div ref="container" style={divHeight} onClick={this.handleViewChartDataClick.bind(this)}></div>
     }
 
     componentDidMount(){
@@ -43,7 +44,10 @@ class QualificationRateReportChart extends Component {
     }
 
     componentDidUpdate(nextProps, nextState) {
-        const isUpdateChart = nextProps.qualityStatistics != this.props.qualityStatistics || nextProps.showType != this.props.showType;
+        const {chartData,chartSet} = this.props;
+        const {showType} = chartSet || {};
+        const nextChartSet = nextProps.chartSet || {};
+        const isUpdateChart = nextProps.chartData != chartData || nextChartSet.showType != showType;
         if(isUpdateChart) {
             this.setChart();
         }
@@ -58,12 +62,12 @@ class QualificationRateReportChart extends Component {
 
     setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {qualityStatistics,showType,animation,reportGroupType} =this.props;
-        const {isTrendSelected, isSpecSelected, isRejectSelected, isOutofRejectSelected, isUndeterminedSelected,tooltip} =this.props.data;
+        const {chartData,animation,chartSet} = this.props;
+        const {showType = 'number',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,isUndeterminedSelected,tooltip} = chartSet || {};
         let series = [],xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], yAxisFuchsia = [], yAxisGray = [],
             yMinValue = 0, yMaxValue = null, legend = [],isGreen = false, isGray = false, isRed = false, isFuchsia = false,isYellow =false,
             greenName = null,yellowName = null,redName = null,fuchsiaName = null;
-        if (qualityStatistics) {
+        if (chartData) {
             function setRate(rate) {
                 let greenData = 0, yellowData = 0, redData = 0,fuchsiaData = 0, grayData = 0, total = 0;
                 let {
@@ -165,7 +169,7 @@ class QualificationRateReportChart extends Component {
             }
 
             if (reportGroupType === "cycle") {
-                qualityStatistics.forEach(rate=> {
+                chartData.forEach(rate=> {
                     setRate(rate);
                     const time = rate.beginTime;
                     let xAxisLabel = rate.name + ' / ' + time.substring(0,10) + ' '+ time.substring(11,19);
@@ -173,13 +177,13 @@ class QualificationRateReportChart extends Component {
                 });
             }
             else if (reportGroupType === 'region') {
-                qualityStatistics.forEach(rate=> {
+                chartData.forEach(rate=> {
                     setRate(rate);
                     let name = rate.name || "总体";
                     xAxis.push(name);
                 });
             } else if (reportGroupType === "period") {
-                qualityStatistics.forEach(rate=> {
+                chartData.forEach(rate=> {
                     setRate(rate);
                     xAxis.push(rate.formattedBeginTime || rate.beginTime);
                 });
@@ -302,4 +306,13 @@ class QualificationRateReportChart extends Component {
         myChart.setOption(option);
     }
 }
-module.exports = QualificationRateReportChart;
+
+export default reduxUtility.connectComponent({
+    component: QualificationRateReportChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});
