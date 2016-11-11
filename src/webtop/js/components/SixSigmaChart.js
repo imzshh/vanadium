@@ -15,15 +15,15 @@ class SixSigmaChart extends Component {
 
     render(){
         const {chartData,lang,style,isSpin} = this.props;
-        if(isSpin){
-            if(!chartData){
-                return (
-                    <div className='v-init-loading'>
-                        {lang.pleaseWaitLoadingData} <Spin />
-                    </div>
-                )
-            }
-        }
+        // if(isSpin){
+        //     if(!chartData){
+        //         return (
+        //             <div className='v-init-loading'>
+        //                 {lang.pleaseWaitLoadingData} <Spin />
+        //             </div>
+        //         )
+        //     }
+        // }
         let divHeight = {
             height:  'calc(100vh - 260px)',
             minHeight: 300
@@ -74,7 +74,7 @@ class SixSigmaChart extends Component {
 
     getSixSigmaChart(){
         const {chartData,subChartData,lang,animation,chartSet,grid} = this.props;
-        const {showFormatter,showType,sixSigmaSpec,sixSigmaReject} = chartSet || {};
+        const {showFormatter,showType,sixSigmaSpec,sixSigmaReject,showXAxis,tooltip} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.sixSigma);
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '6%';
         if(chartData){
@@ -163,7 +163,7 @@ class SixSigmaChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
+                show: tooltip !== undefined ? tooltip : true
             },
             legend: {
                 orient: 'horizontal',
@@ -174,7 +174,7 @@ class SixSigmaChart extends Component {
             grid: optionGrid,
             xAxis: {
                 type: 'category',
-                show: chartSet && chartSet.showXAxis !== undefined ? chartSet.showXAxis : true,
+                show: showXAxis !== undefined ? showXAxis : true,
                 axisLabel:{
                     rotate: 65,
                     interval: 0,

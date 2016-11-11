@@ -127,8 +127,8 @@ class CIIPage extends Component {
             </div>
             <div className='v-right-chart'>
                 <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
-                    <CiiChart ciiStatistics={this.state.ciiStatistics} lang={lang} animation={false} style={chartStyle}
-                              targetLineValue={this.state.targetLineValue}
+                    <CiiChart chartData={this.state.ciiStatistics} animation={false} style={chartStyle}
+                              chartSet={{targetLineValue:this.state.targetLineValue}}
                               getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}/>
                 </Card>
                 <Card title={lang.paretoChart} style={{marginTop: '8px'}}>

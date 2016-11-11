@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
 class CIIChart extends Component {
@@ -43,8 +44,11 @@ class CIIChart extends Component {
     }
 
     componentDidUpdate(nextProps) {
-        const isUpdateChart = nextProps.ciiStatistics != this.props.ciiStatistics ||
-            nextProps.targetLineValue != this.props.targetLineValue;
+        const {chartData,chartSet} = this.props;
+        const {targetLineValue} = chartSet || {};
+        const nextChartSet = nextProps.chartSet || {};
+        const isUpdateChart = nextProps.chartData != chartData ||
+            nextChartSet.targetLineValue != targetLineValue;
         if(isUpdateChart){
             this.setChart();
         }
@@ -52,10 +56,11 @@ class CIIChart extends Component {
 
     setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {ciiStatistics, targetLineValue, lang, getClickedStatisticBeginTime,animation,chartSet} =this.props;
+        const {chartData,lang,getClickedStatisticBeginTime,animation,chartSet} =this.props;
+        const {targetLineValue,tooltip} = chartSet || {};
         let xAxis = [], yAxis = [], targetLineYAxis = [];
-        if (ciiStatistics) {
-            ciiStatistics.forEach(ciiStatistic=> {
+        if (chartData) {
+            chartData.forEach(ciiStatistic=> {
                 let date = ciiStatistic.beginTime.substring(0,10) + ' ' + ciiStatistic.beginTime.substring(11,19);
                 xAxis.push(date);
                 let ciiValue =  0;
@@ -75,7 +80,7 @@ class CIIChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
+                show: tooltip !== undefined ? tooltip : true
             },
             legend: {
                 data: [],
@@ -133,4 +138,13 @@ class CIIChart extends Component {
         }
     }
 }
-module.exports = CIIChart;
+
+export default reduxUtility.connectComponent({
+    component: CIIChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

@@ -185,7 +185,6 @@ class ChartDescriptionBox extends Component {
     setCiiChart(){
         const {data,style,animation,chartSet,lang} =this.props;
         const {chartData} = data  || {};
-        const {targetLineValue} = chartSet || {};
         let chartStyle = {
             position: 'relative',
             top: 0,
@@ -200,8 +199,8 @@ class ChartDescriptionBox extends Component {
         if(!chartData || !chartData.length){
             return this.setNoDataDom();
         }
-        return <CiiChart ciiStatistics={chartData} lang={lang} animation={animation} style={chartStyle} targetLineValue={targetLineValue}
-                         chartSet={chartSet} onClick={this.handleViewChartClick.bind(this)}/>;
+        return <CiiChart chartData={chartData} animation={animation} style={chartStyle} chartSet={chartSet}
+                         onClick={this.handleViewChartClick.bind(this)}/>;
     }
 
     setCpCpkChart(){
