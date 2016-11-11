@@ -14,7 +14,7 @@ import SixSigmaChart from './SixSigmaChart';
 import SkeletonChart from './SkeletonChart';
 import CiiChart from './CiiChart';
 import ParetoChart from './ParetoChart';
-import TendencyMetricChart from './tendencyMetricsChart';
+import TendencyMetricChart from './TendencyMetricsChart';
 
 class ChartDescriptionBox extends Component {
 
@@ -65,7 +65,7 @@ class ChartDescriptionBox extends Component {
         e.stopPropagation();
         const {data,onClick,chartSet,index} = this.props;
         if(data && onClick){
-            const newChartSet = chartSet ? Object.assign({},chartSet,{tooltip: true}) : {tooltip: true};
+            const newChartSet = chartSet ? Object.assign({},chartSet,{tooltip: true,showXAxis: true}) : {tooltip: true,showXAxis:true};
             const newData = Object.assign({},data,{chartSet:newChartSet});
             onClick({
                 chartData:newData,
@@ -96,14 +96,14 @@ class ChartDescriptionBox extends Component {
     setSixSigmaChart(){
         const {data,style,animation,chartSet,lang} =this.props;
         const {chartData} = data || {};
-        const {showFormatter,statisticPeriodType,showType,sixSigmaSpec,sixSigmaReject} = chartSet || {};
+        const {showFormatter,statisticPeriodType,showType,sixSigmaSpec,sixSigmaReject,showXAxis} = chartSet || {};
         let chartStyle = {
             position: 'relative',
             top: 0,
             left: 0,
             width: '100%',
             cursor: 'pointer',
-            height: 400
+            height: 600
         };
         if(style){
             chartStyle = Object.assign({}, chartStyle, style);
@@ -115,9 +115,25 @@ class ChartDescriptionBox extends Component {
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             type = showType;
         }
+        let grid = {
+            top: '5%',
+            left: '1%',
+            right: '1%',
+            bottom: '18%',
+            containLabel: true
+        };
+        if(showXAxis !== undefined && !showXAxis){
+            grid = {
+                top: '15%',
+                left: '1%',
+                right: '1%',
+                bottom: '0',
+                containLabel: true
+            };
+        }
         return <SixSigmaChart lang={lang} data={chartData.chartsData} subData={chartData.subChartsData} showFormatter={showFormatter} showType={type} style={chartStyle}
                               animation={animation} statisticPeriodType={statisticPeriodType} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject} chartSet={chartSet}
-                              onClick={this.handleViewChartClick.bind(this)}/>;
+                              grid={grid} onClick={this.handleViewChartClick.bind(this)}/>;
     }
 
     setCorrelationTrendChart(){
@@ -191,7 +207,7 @@ class ChartDescriptionBox extends Component {
     setCpCpkChart(){
         const {data,style,animation,chartSet,lang} =this.props;
         const {chartData} = data  || {};
-        const {reportStatType,isLabel,stackedBarDisplayType} = chartSet || {};
+        const {reportStatType,isLabel,stackedBarDisplayType,showXAxis} = chartSet || {};
         let chartStyle = {
             position: 'relative',
             top: 0,
@@ -206,8 +222,24 @@ class ChartDescriptionBox extends Component {
         if(!chartData){
             return this.setNoDataDom();
         }
+        let grid = {
+            top: '8%',
+            left: '1%',
+            right: '1%',
+            bottom: '1.5%',
+            containLabel: true
+        };
+        if(showXAxis !== undefined && !showXAxis){
+            grid = {
+                top: '15%',
+                left: '1%',
+                right: '1%',
+                bottom: '1.5%',
+                containLabel: true
+            };
+        }
         return <CpPpReportChart reportChartData={chartData} animation={animation} reportStatType={reportStatType} isLabel={isLabel} style={chartStyle}
-                                stackedBarDisplayType={stackedBarDisplayType} lang={lang} onClick={this.handleViewChartClick.bind(this)}/>;
+                                grid={grid} chartSet={chartSet} stackedBarDisplayType={stackedBarDisplayType} lang={lang} onClick={this.handleViewChartClick.bind(this)}/>;
     }
 
     setSkeletonChart(){
@@ -311,7 +343,7 @@ class ChartDescriptionBox extends Component {
         if(style){
             tendencyChartStyle = Object.assign({}, tendencyChartStyle, style);
         }
-        return <TendencyMetricChart metricSet={chartData} chartType={chartType} valueType={valueType} style={tendencyChartStyle}
+        return <TendencyMetricChart metricSet={chartData} chartType={chartType} valueType={valueType} style={tendencyChartStyle} chartSet={chartSet}
             lang={lang} animation={animation} isShowNullValue={isShowNullValue} onClick={this.handleViewChartClick.bind(this)}/>
     }
 }

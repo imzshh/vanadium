@@ -21,7 +21,7 @@ class IssueDescriptionFormModal extends Component {
         const {sections} = this.state;
         return (
             <Modal title={lang.returnReason} visible={visible} onOk={this.handleSureReturnReasonSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
-                <IssueDescriptionBox onChange={this.handleSetIssueDescriptionChange.bind(this)} isEdit={true} data={{sections}} style={{height: '500px'}} textStyle="v-p-content-noForm"/>
+                <IssueDescriptionBox onChange={this.handleSetIssueDescriptionChange.bind(this)} isEdit={true} data={{sections}} style={{height: '500px',overflow: 'auto'}} textStyle="v-p-content-noForm"/>
             </Modal>
         )
     }

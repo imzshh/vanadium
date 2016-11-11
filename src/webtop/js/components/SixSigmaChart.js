@@ -68,7 +68,7 @@ class SixSigmaChart extends Component {
     }
 
     getSixSigmaChart(){
-        let {data,subData,showFormatter,showType,lang,animation,sixSigmaSpec,sixSigmaReject,chartSet} = this.props;
+        let {data,subData,showFormatter,showType,lang,animation,sixSigmaSpec,sixSigmaReject,chartSet,grid} = this.props;
         const myChart = this.myChart = echarts.init(this.refs.sixSigma);
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '6%';
         if(data){
@@ -144,6 +144,15 @@ class SixSigmaChart extends Component {
             }
         }
 
+        let optionGrid = {
+            left: '1%',
+            right: '1%',
+            bottom: bottomMargin,
+            containLabel: true
+        };
+        if(grid){
+            optionGrid = Object.assign({},optionGrid,grid);
+        }
         let option = {
             animation: animation,
             tooltip: {
@@ -156,14 +165,10 @@ class SixSigmaChart extends Component {
                 x: "center",
                 data: legend
             },
-            grid: {
-                left: '1%',
-                right: '1%',
-                bottom: bottomMargin,
-                containLabel: true
-            },
+            grid: optionGrid,
             xAxis: {
                 type: 'category',
+                show: chartSet && chartSet.showXAxis !== undefined ? chartSet.showXAxis : true,
                 axisLabel:{
                     rotate: 65,
                     interval: 0,

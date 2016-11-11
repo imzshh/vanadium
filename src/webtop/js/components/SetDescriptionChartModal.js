@@ -262,6 +262,7 @@ class SetDescriptionChartModal extends Component {
     handleGetSixSigmaChartData(data){
         let chartSet = {
             type: 'sixSigma',
+            showXAxis: true,
             tooltip: true
         };
         if(data.chartSet){
@@ -279,6 +280,7 @@ class SetDescriptionChartModal extends Component {
     handleGetCpCpkChartData(data){
         let chartSet = {
             type: 'cpCpk',
+            showXAxis: true,
             tooltip: true
         };
         if(data.chartSet){

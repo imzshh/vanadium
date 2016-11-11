@@ -63,7 +63,7 @@ class CpPpReportChart extends Component {
 
     setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {reportChartData, reportStatType, stackedBarDisplayType,animation,isLabel,chartSet} =this.props;
+        const {reportChartData, reportStatType, stackedBarDisplayType,animation,isLabel,chartSet,grid} =this.props;
         let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [],yMinValue = null,yMaxValue = null, barName;
         if (reportStatType == 0) {
             barName = 'CP';
@@ -145,7 +145,15 @@ class CpPpReportChart extends Component {
                 });
             });
         }
-
+        let optionGrid = {
+            left: '1%',
+            right: '1%',
+            bottom: '1%',
+            containLabel: true
+        };
+        if(grid){
+            optionGrid = Object.assign({},optionGrid,grid);
+        }
         const option = {
             animation: animation,
             tooltip: {
@@ -158,16 +166,12 @@ class CpPpReportChart extends Component {
                 selectedMode: false,
                 left: 'center'
             },
-            grid: {
-                left: '1%',
-                right: '1%',
-                bottom: '1%',
-                containLabel: true
-            },
+            grid: optionGrid,
             xAxis: [
                 {
                     type: 'category',
                     data: xAxis,
+                    show: chartSet && chartSet.showXAxis !== undefined ? chartSet.showXAxis : true
                 }
             ],
             yAxis: [
