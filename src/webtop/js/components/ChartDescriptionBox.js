@@ -142,7 +142,6 @@ class ChartDescriptionBox extends Component {
     setCorrelationTrendChart(){
         const {data,style,animation,chartSet,lang} =this.props;
         const {chartData} = data || {};
-        const {isShowEmpty} = chartSet || {};
         let chartStyle = {
             position: 'relative',
             top: 0,
@@ -157,7 +156,7 @@ class ChartDescriptionBox extends Component {
         if(!chartData){
             return this.setNoDataDom();
         }
-        return <CorrelationTrendChart data={chartData} style={chartStyle} animation={animation} isShowEmpty={isShowEmpty} chartSet={chartSet}
+        return <CorrelationTrendChart chartData={chartData} style={chartStyle} animation={animation} chartSet={chartSet}
                                       onClick={this.handleViewChartClick.bind(this)}/>;
     }
 

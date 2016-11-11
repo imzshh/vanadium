@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-7-11.
  */
 import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
 
@@ -44,20 +45,23 @@ class CorrelationTrendChart extends Component {
     }
 
     componentDidUpdate(nextProps) {
-        const {data,isShowEmpty} = this.props;
-        let isUpdateChart = data != nextProps.data ||
-            isShowEmpty != nextProps.isShowEmpty;
+        const {chartData,chartSet} = this.props;
+        const {isShowEmpty} = chartSet || {};
+        const nextChartSet = nextProps.chartSet || {};
+        let isUpdateChart = chartData != nextProps.chartData ||
+            isShowEmpty != nextChartSet.isShowEmpty;
         if (isUpdateChart) {
             this.setChart();
         }
     }
 
     setChart(){
-        const {data,animation,isShowEmpty,chartSet} = this.props;
+        const {chartData,animation,chartSet} = this.props;
+        const {isShowEmpty,tooltip} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.container);
         let series = [],legendData = [],xAxis = [];
-        if (data) {
-            const {dimensions,cycles,metrics} = data;
+        if (chartData) {
+            const {dimensions,cycles,metrics} = chartData;
             if(!cycles.length || !metrics.length){
                 return;
             }
@@ -105,7 +109,7 @@ class CorrelationTrendChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
+                show: tooltip !== undefined ? tooltip : true
             },
             legend: {
                 data: legendData,
@@ -138,4 +142,12 @@ class CorrelationTrendChart extends Component {
     }
 }
 
-module.exports = CorrelationTrendChart;
+export default reduxUtility.connectComponent({
+    component: CorrelationTrendChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

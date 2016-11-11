@@ -69,10 +69,10 @@ class CorrelationMatrixPage extends Component {
         };
         if(chartType == 'scatter'){
             chartStyle.width = 'calc(100vh - 610px)';
-            chartHtml = <CorrelationScatterChart style={chartStyle} data={metricSet} animation={false} dimensionIds={dimensionIds}></CorrelationScatterChart>;
+            chartHtml = <CorrelationScatterChart style={chartStyle} data={metricSet} animation={false} dimensionIds={dimensionIds}/>;
         }
         else{
-            chartHtml = <CorrelationTrendChart style={chartStyle} data={metricSet} animation={false} isShowEmpty={isShowEmpty}></CorrelationTrendChart>;
+            chartHtml = <CorrelationTrendChart style={chartStyle} chartData={metricSet} animation={false} chartSet={{isShowEmpty}}/>;
         }
         
         const exportUrl =`/export/CorrelationMatrixExport`;
