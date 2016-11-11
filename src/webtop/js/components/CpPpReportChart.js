@@ -2,6 +2,7 @@
  * Created by jianglei on 2016/4/6.
  */
 import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
 import {Spin} from 'antd';
@@ -9,8 +10,8 @@ import {Spin} from 'antd';
 class CpPpReportChart extends Component {
 
     render() {
-        const {reportChartData,lang,style} =this.props;
-        // if(!reportChartData){
+        const {chartData,lang,style,isSpin} =this.props;
+        // if(!chartData && isSpin){
         //     return (
         //         <div className='v-init-loading'>
         //             {lang.pleaseWaitLoadingData} <Spin />
@@ -52,10 +53,12 @@ class CpPpReportChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const {reportChartData, stackedBarDisplayType,isLabel} =this.props;
-        const isUpdateChart = reportChartData != nextProps.reportChartData ||
-            stackedBarDisplayType != nextProps.stackedBarDisplayType ||
-            isLabel != nextProps.isLabel;
+        const {chartData,chartSet} =this.props;
+        const {stackedBarDisplayType,isLabel} = chartSet || {};
+        const nextChartSet = nextProps.chartSet;
+        const isUpdateChart = chartData != nextProps.chartData ||
+            stackedBarDisplayType != nextChartSet.stackedBarDisplayType ||
+            isLabel != nextChartSet.isLabel;
         if(isUpdateChart){
             this.setChart();
         }
@@ -63,7 +66,8 @@ class CpPpReportChart extends Component {
 
     setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {reportChartData, reportStatType, stackedBarDisplayType,animation,isLabel,chartSet,grid} =this.props;
+        const {chartData,animation,chartSet,grid} = this.props;
+        const {reportStatType,stackedBarDisplayType,isLabel,tooltip,showXAxis} = chartSet || {};
         let xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [],yMinValue = null,yMaxValue = null, barName;
         if (reportStatType == 0) {
             barName = 'CP';
@@ -74,8 +78,8 @@ class CpPpReportChart extends Component {
         } else if (reportStatType == 3) {
             barName = 'PPK';
         }
-        if(reportChartData){
-            reportChartData.forEach(row=> {
+        if(chartData){
+            chartData.forEach(row=> {
                 let isShowGreenLabel = true, isShowYellowLabel = true, isShowRedLabel = true, valueGreen = row.valueGreen,
                     valueYellow = row.valueYellow, valueRed = row.valueRed, total = valueGreen + valueYellow + valueRed, lableFormatter;
 
@@ -158,7 +162,7 @@ class CpPpReportChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
+                show: tooltip !== undefined ? tooltip : true
             },
             legend: {
                 data: [barName + '<1', '1≤' + barName + '<1.33', barName + '≥1.33'],
@@ -171,7 +175,7 @@ class CpPpReportChart extends Component {
                 {
                     type: 'category',
                     data: xAxis,
-                    show: chartSet && chartSet.showXAxis !== undefined ? chartSet.showXAxis : true
+                    show: showXAxis !== undefined ? showXAxis : true
                 }
             ],
             yAxis: [
@@ -221,4 +225,13 @@ class CpPpReportChart extends Component {
         myChart.setOption(option);
     }
 }
-module.exports = CpPpReportChart;
+
+export default reduxUtility.connectComponent({
+    component: CpPpReportChart,
+    stateProps: [
+        'lang',
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

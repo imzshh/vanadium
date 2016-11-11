@@ -61,6 +61,11 @@ class CpPpPage extends Component {
             timeTo: timeTo,
             showType: statisticPeriodType
         };
+        const chartSet = {
+            reportStatType: reportStatType,
+            isLabel: isLabel,
+            stackedBarDisplayType: stackedBarDisplayType
+        };
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         const exportUrl =`/export/CpPpExport?TimeFrom=${timeFrom}&timeTo=${timeTo}&StatisticPeriodType=${statisticPeriodType}&ReportDurationType=${reportDurationType}&StackedBarDisplayType=${stackedBarDisplayType}&ReportStatType=${reportStatType}&DirectionSelected=${directionSelected}&RegionId=${regionId}&PartId=${partId}&RegionId=${regionId}`
@@ -109,10 +114,7 @@ class CpPpPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card title={cardSwitchHtml} extra={cardButtonHtml}>
-                        <CpPpReportChart reportChartData={reportChartData} animation={false}
-                                         reportStatType={reportStatType} isLabel={isLabel}
-                                         stackedBarDisplayType={stackedBarDisplayType} lang={lang}>
-                        </CpPpReportChart>
+                        <CpPpReportChart chartData={reportChartData} animation={false} chartSet={chartSet}/>
                     </Card>
                 </div>
             </div>

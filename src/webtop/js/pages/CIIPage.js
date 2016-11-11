@@ -34,6 +34,9 @@ const RadioButton = Radio.Button;
 const FormItem = Form.Item;
 
 function getUserSettingValue(userSettings, settingName, defaultValue) {
+    if(!userSettings){
+        return null;
+    }
     const setting = userSettings.getById(settingName);
     if (!setting) {
         return defaultValue;

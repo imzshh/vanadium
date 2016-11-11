@@ -237,8 +237,8 @@ class ChartDescriptionBox extends Component {
                 containLabel: true
             };
         }
-        return <CpPpReportChart reportChartData={chartData} animation={animation} reportStatType={reportStatType} isLabel={isLabel} style={chartStyle}
-                                grid={grid} chartSet={chartSet} stackedBarDisplayType={stackedBarDisplayType} lang={lang} onClick={this.handleViewChartClick.bind(this)}/>;
+        return <CpPpReportChart chartData={chartData} animation={animation} style={chartStyle}
+                                grid={grid} chartSet={chartSet} onClick={this.handleViewChartClick.bind(this)}/>;
     }
 
     setSkeletonChart(){
