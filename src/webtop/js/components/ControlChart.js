@@ -4,28 +4,29 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
 import {Card,Spin} from 'antd';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
 class ControlChart extends Component {
 
     render(){
-        let {data,lang,style,cancelCard} = this.props;
-        if(!data){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
-        }
+        let {chartData,lang,style,cancelCard,isSpin,chartSet} = this.props;
+        // if(!chartData && isSpin){
+        //     return (
+        //         <div className='v-init-loading'>
+        //             {lang.pleaseWaitLoadingData} <Spin />
+        //         </div>
+        //     )
+        // }
         let topTitle = lang.averageControlChart;
         let bottomTitle = lang.rangeControlChart;
-        if(data&&data.length == 2){
-            if(data[0].controlChartMode == "Individual"){
+        if(chartData && chartData.length == 2){
+            if(chartData[0].controlChartMode == "Individual"){
                 topTitle = lang.IndividualControlChart;
                 }
-            if(data[1].controlChartMode == "StandardDeviation"){
+            if(chartData[1].controlChartMode == "StandardDeviation"){
                 bottomTitle = lang.sigmaControlChart;
-                }else if(data[1].controlChartMode == "MovingRange"){
+                }else if(chartData[1].controlChartMode == "MovingRange"){
                 bottomTitle = lang.movingRangeControlChart;
                 }
         }
@@ -41,9 +42,10 @@ class ControlChart extends Component {
             height: '10px',
             width: '10px'
         };
-        const exportUrl =`/export/ControlChartExport?PartId=${this.props.partId}&PointId=${this.props.pointId}&subGroupCapacity=${this.props.subGroupCapacity}
-        &ControlMode=${this.props.controlChartModes}&Codes=${this.props.sampleSettings.codes}
-        &Limit=${this.props.sampleSettings.limit}&timeFrom=${this.props.sampleSettings.timeFrom}&timeTo=${this.props.sampleSettings.timeTo}`;
+        const {timeFrom,timeTo,limit,codes,modelId,dimensionId,subGroupCapacity,controlChartModes} = chartSet || {};
+        const exportUrl =`/export/ControlChartExport?PartId=${modelId}&PointId=${dimensionId}&subGroupCapacity=${subGroupCapacity}
+        &ControlMode=${controlChartModes}&Codes=${codes}
+        &Limit=${limit}&timeFrom=${timeFrom}&timeTo=${timeTo}`;
         const topHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
             <div onClick={this.handleViewControlChartClick.bind(this)}>
@@ -92,7 +94,7 @@ class ControlChart extends Component {
     }
 
     componentDidUpdate(nextProps) {
-        if (nextProps.data != this.props.data) {
+        if (nextProps.chartData != this.props.chartData) {
             this.refreshChart();
         }
     }
@@ -104,40 +106,41 @@ class ControlChart extends Component {
     }
 
     refreshChart() {
-        const {data,lang,onDbClick,animation,chartSet} = this.props;
+        const {chartData,lang,onDbClick,animation,chartSet} = this.props;
+        const {tooltip} = chartSet || {};
         const topChart = this.topChart = echarts.init(this.refs.topChart);
         const bottomChart = this.bottomChart = echarts.init(this.refs.bottomChart);
         let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
             yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
         let topSubGroups = [],bottomSubGroups = [];
-        if(data && data.length){
-            let tCenter = (data[0].lowerLimit + data[0].upperLimit)/2 ;
-            topSubGroups = data[0].subGroups;
-            topTitle = data[0].controlChartMode;
+        if(chartData && chartData.length){
+            let tCenter = (chartData[0].lowerLimit + chartData[0].upperLimit)/2 ;
+            topSubGroups = chartData[0].subGroups;
+            topTitle = chartData[0].controlChartMode;
             topSubGroups.forEach(group => {
                 let xName = lang.subGroupCode + ":" + group.name;
                 topSubGroupCode.push(xName);
                 topCenter.push(tCenter ? parseFloat(tCenter).toFixed(2) : tCenter);
-                topLowerLimit.push(data[0].lowerLimit ? parseFloat(data[0].lowerLimit).toFixed(2) : data[0].lowerLimit);
-                topUpperLimit.push(data[0].upperLimit ? parseFloat(data[0].upperLimit).toFixed(2) : data[0].upperLimit);
+                topLowerLimit.push(chartData[0].lowerLimit ? parseFloat(chartData[0].lowerLimit).toFixed(2) : chartData[0].lowerLimit);
+                topUpperLimit.push(chartData[0].upperLimit ? parseFloat(chartData[0].upperLimit).toFixed(2) : chartData[0].upperLimit);
                 let topColor = webtop.getGreenColor();
-                if(data[0].lowerLimit > group.value || data[0].upperLimit < group.value){
+                if(chartData[0].lowerLimit > group.value || chartData[0].upperLimit < group.value){
                     topColor = webtop.getRedColor();
                 }
                 yTopAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: topColor}}});
             });
 
-            bottomSubGroups = data[1].subGroups;
-            bottomTitle = data[1].controlChartMode;
-            let bCenter = (data[1].lowerLimit + data[1].upperLimit)/2 ;
+            bottomSubGroups = chartData[1].subGroups;
+            bottomTitle = chartData[1].controlChartMode;
+            let bCenter = (chartData[1].lowerLimit + chartData[1].upperLimit)/2 ;
             bottomSubGroups.forEach(group => {
                 let xname = lang.subGroupCode + ":" + group.name;
                 bottomSubGroupCode.push(xname);
                 bottomCenter.push(bCenter ? parseFloat(bCenter).toFixed(2) : bCenter);
-                bottomLowerLimit.push(data[1].lowerLimit ? parseFloat(data[1].lowerLimit).toFixed(2) : data[1].lowerLimit);
-                bottomUpperLimit.push(data[1].upperLimit ? parseFloat(data[1].upperLimit).toFixed(2) : data[1].upperLimit);
+                bottomLowerLimit.push(chartData[1].lowerLimit ? parseFloat(chartData[1].lowerLimit).toFixed(2) : chartData[1].lowerLimit);
+                bottomUpperLimit.push(chartData[1].upperLimit ? parseFloat(chartData[1].upperLimit).toFixed(2) : chartData[1].upperLimit);
                 let bottomColor = webtop.getGreenColor();
-                if(data[1].lowerLimit > group.value || data[1].upperLimit < group.value){
+                if(chartData[1].lowerLimit > group.value || chartData[1].upperLimit < group.value){
                     bottomColor = webtop.getRedColor();
                 }
                 yBottomAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: bottomColor}}});
@@ -153,7 +156,7 @@ class ControlChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
+                show: tooltip !== undefined ? tooltip : true
             },
             grid: {
                 top: '1%',
@@ -208,7 +211,7 @@ class ControlChart extends Component {
             animation: animation,
             tooltip:{
                 trigger: 'axis',
-                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
+                show: tooltip !== undefined ? tooltip : true
             },
             grid:{
                 top: '1%',
@@ -260,7 +263,7 @@ class ControlChart extends Component {
         };
         topChart.setOption(topOption);
         bottomChart.setOption(BottomOption);
-        if(chartSet && chartSet.tooltip !== undefined){
+        if(tooltip !== undefined){
             return;
         }
         if(onDbClick){
@@ -292,4 +295,12 @@ class ControlChart extends Component {
     }
 }
 
-module.exports = ControlChart;
+export default reduxUtility.connectComponent({
+    component: ControlChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

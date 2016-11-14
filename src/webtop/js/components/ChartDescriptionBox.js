@@ -305,9 +305,8 @@ class ChartDescriptionBox extends Component {
     }
 
     setControlChart(){
-        const {data,style,animation,chartSet,lang} =this.props;
+        const {data,style,animation} =this.props;
         const {chartData} = data  || {};
-        const {timeFrom,timeTo,codes,limit,controlChartModes,subGroupCapacity,modelId,dimensionId} = chartSet || {};
         if(!chartData){
             return this.setNoDataDom();
         }
@@ -322,9 +321,7 @@ class ChartDescriptionBox extends Component {
         if(style){
             controlChartStyle = Object.assign({}, controlChartStyle, style);
         }
-        const sampleSettings = {timeFrom,timeTo,codes,limit};
-        return <ControlChart pointId={dimensionId}  partId={modelId} controlChartModes={controlChartModes} subGroupCapacity={subGroupCapacity}
-                             cancelCard={true} style={controlChartStyle} sampleSettings={sampleSettings} lang={lang} data={chartData}
+        return <ControlChart cancelCard={true} style={controlChartStyle} chartData={chartData}
                              animation={animation} onClick={this.handleViewChartClick.bind(this)}/>;
     }
 
