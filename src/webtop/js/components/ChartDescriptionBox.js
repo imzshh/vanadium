@@ -174,7 +174,7 @@ class ChartDescriptionBox extends Component {
         if(style){
             chartStyle = Object.assign({}, chartStyle, style);
         }
-        if(!chartData || !chartData.length){
+        if(!chartData){
             return this.setNoDataDom();
         }
 
@@ -196,7 +196,7 @@ class ChartDescriptionBox extends Component {
         if(style){
             chartStyle = Object.assign({}, chartStyle, style);
         }
-        if(!chartData || !chartData.length){
+        if(!chartData){
             return this.setNoDataDom();
         }
         return <CiiChart chartData={chartData} animation={animation} style={chartStyle} chartSet={chartSet}

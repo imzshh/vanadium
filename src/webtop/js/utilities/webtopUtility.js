@@ -271,19 +271,27 @@ export function getDetailsSubNav(data) {
                 name: 'pareto'
             });
         }
-        if(!isAdmin && permission['MemoManagement']){
-            if(permission['MemoManagement'] == 1){
-                detailsNavList.push({
-                    url: url + 'activityManagement/view',
-                    label: lang.activity,
-                    name: 'activityManagement'
-                });
-            }else{
+        if(isAdmin || permission['MemoManagement']){
+            if(isAdmin){
                 detailsNavList.push({
                     url: url + 'activityManagement',
                     label: lang.activity,
                     name: 'activityManagement'
                 });
+            }else {
+                if(permission['MemoManagement'] == 1){
+                    detailsNavList.push({
+                        url: url + 'activityManagement/view',
+                        label: lang.activity,
+                        name: 'activityManagement'
+                    });
+                }else{
+                    detailsNavList.push({
+                        url: url + 'activityManagement',
+                        label: lang.activity,
+                        name: 'activityManagement'
+                    });
+                }
             }
         }
         if(isAdmin || permission['ProductionAlarmQuery'] || permission['ProcessAlarmQuery'] ||

@@ -254,7 +254,7 @@ class TendencyMetricChart extends Component {
                 show: tooltip !== undefined ? tooltip : true
             },
             grid: {
-                top: '1%',
+                top: '10px',
                 left: '1%',
                 right: '1%',
                 bottom: '1%',
