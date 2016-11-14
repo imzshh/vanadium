@@ -125,6 +125,24 @@ class AddDescriptionMessageBox extends Component {
             reader.readAsDataURL(f);
         }
     }
+
+    upLoadFile(target){
+        if(window.FormData){
+            const {lang} = this.props;
+            const formData = new FormData();
+            formData.append('upload', target.files[0]);
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', '/');
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    message.success(lang.uploadSuccess);
+                }else {
+                    message.error(lang.uploadFail);
+                }
+            };
+            xhr.send(formData);
+        }
+    }
 }
 
 export default reduxUtility.connectComponent({

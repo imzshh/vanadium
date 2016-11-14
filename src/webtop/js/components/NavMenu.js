@@ -18,7 +18,9 @@ class NavMenu extends Component {
                     if(myIssues){
                         issueCount = myIssues.length;
                     }
-                    title = <Badge count={issueCount} overflowCount={10}>{item.name}</Badge>;
+                    title = <div>
+                            {item.name}<Badge count={issueCount} overflowCount={10} style={{marginTop: '-3px'}}/>
+                        </div>;
                 }
                 let menuHtml = <Menu.Item key={item.id}>{title}</Menu.Item>;
                 menus.push(menuHtml);
