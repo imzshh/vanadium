@@ -184,7 +184,7 @@ class SkeletonChart extends Component {
                 },
             },
             grid: {
-                top: '5px',
+                top: '10px',
                 left: '5px',
                 right: '5px',
                 bottom: '5px',

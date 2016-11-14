@@ -159,7 +159,7 @@ class ControlChart extends Component {
                 show: tooltip !== undefined ? tooltip : true
             },
             grid: {
-                top: '1%',
+                top: '10px',
                 left: '0.5%',
                 right: '0.5%',
                 bottom: '0.5%',
@@ -214,7 +214,7 @@ class ControlChart extends Component {
                 show: tooltip !== undefined ? tooltip : true
             },
             grid:{
-                top: '1%',
+                top: '10px',
                 left: '0.5%',
                 right: '0.5%',
                 bottom: '0.5%',

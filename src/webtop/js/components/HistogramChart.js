@@ -83,7 +83,7 @@ class HistogramChart extends Component {
                 selectedMode: false,
             },
             grid: {
-                top: '1%',
+                top: '10px',
                 left: '1%',
                 right: '1%',
                 bottom: '1%',
