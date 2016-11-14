@@ -326,9 +326,8 @@ class ChartDescriptionBox extends Component {
     }
 
     setTendencyChart(){
-        const {data,style,animation,chartSet,lang} =this.props;
+        const {data,style,animation,chartSet} =this.props;
         const {chartData} = data  || {};
-        const {chartType,valueType,isShowNullValue} = chartSet || {};
         if(!chartData){
             return this.setNoDataDom();
         }
@@ -343,8 +342,8 @@ class ChartDescriptionBox extends Component {
         if(style){
             tendencyChartStyle = Object.assign({}, tendencyChartStyle, style);
         }
-        return <TendencyMetricChart metricSet={chartData} chartType={chartType} valueType={valueType} style={tendencyChartStyle} chartSet={chartSet}
-            lang={lang} animation={animation} isShowNullValue={isShowNullValue} onClick={this.handleViewChartClick.bind(this)}/>
+        return <TendencyMetricChart chartData={chartData} style={tendencyChartStyle} chartSet={chartSet}
+                                animation={animation} onClick={this.handleViewChartClick.bind(this)}/>
     }
 }
 

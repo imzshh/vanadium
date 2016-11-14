@@ -2,20 +2,21 @@
  * Created by jianglei on 2016/3/31.
  */
 import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
 import {Spin} from 'antd';
 
 class TendencyMetricChart extends Component {
     render() {
-        const {metricSet,lang,style} = this.props;
-        if(!metricSet){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
-        }
+        const {chartData,isSpin,lang,style} = this.props;
+        // if(!chartData && isSpin){
+        //     return (
+        //         <div className='v-init-loading'>
+        //             {lang.pleaseWaitLoadingData} <Spin />
+        //         </div>
+        //     )
+        // }
         let containerStyle = {
             height: 'calc(100vh - 337px)',
             minHeight: 300
@@ -51,22 +52,26 @@ class TendencyMetricChart extends Component {
     }
 
     componentDidUpdate(nextProps) {
-        const isUpdateChart = nextProps.metricSet != this.props.metricSet
-            || nextProps.chartType != this.props.chartType
-            || nextProps.valueType != this.props.valueType
-            || nextProps.isShowNullValue != this.props.isShowNullValue;
+        const {chartData,chartSet} = this.props;
+        const {chartType,valueType,isShowNullValue} = chartSet || {};
+        const nextChartSet = nextProps.chartSet || {};
+        const isUpdateChart = nextProps.chartData != chartData
+            || nextChartSet.chartType != chartType
+            || nextChartSet.valueType != valueType
+            || nextChartSet.isShowNullValue != isShowNullValue;
         if(isUpdateChart){
             this.setChart();
         }
     }
 
     setChart(){
-        const {metricSet, chartType, valueType, isShowNullValue, lang,animation,chartSet} = this.props;
+        const {chartData,lang,animation,chartSet} = this.props;
+        const {chartType, valueType, isShowNullValue,tooltip} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
         let title = lang.deviation,maxValue = null,minValue = null;
-        if(metricSet){
-            const {metrics,dimensions,cycles} = metricSet;
+        if(chartData){
+            const {metrics,dimensions,cycles} = chartData;
             if(metrics && dimensions){
                 dimensions.forEach(dimension => {
                     const {statistic,tolerances} = dimension;
@@ -246,7 +251,7 @@ class TendencyMetricChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
+                show: tooltip !== undefined ? tooltip : true
             },
             grid: {
                 top: '1%',
@@ -322,4 +327,13 @@ class TendencyMetricChart extends Component {
         myChart.setOption(option);
     }
 }
-module.exports = TendencyMetricChart;
+
+export default reduxUtility.connectComponent({
+    component: TendencyMetricChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});
