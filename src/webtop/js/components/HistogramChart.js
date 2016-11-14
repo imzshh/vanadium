@@ -3,13 +3,14 @@
  */
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Spin} from 'antd';
 
 class HistogramChart extends Component {
     render() {
-        const {histogramData,lang,style} =this.props;
-        // if(!histogramData){
+        const {chartData,lang,style,isSpin} =this.props;
+        // if(!chartData && isSpin){
         //     return (
         //         <div className='v-init-loading'>
         //             {lang.pleaseWaitLoadingData} <Spin />
@@ -51,7 +52,7 @@ class HistogramChart extends Component {
     }
 
     componentDidUpdate(nextProps) {
-        const isUpdateChart = nextProps.histogramData != this.props.histogramData;
+        const isUpdateChart = nextProps.chartData != this.props.chartData;
         if(isUpdateChart){
             this.setChart();
         }
@@ -59,10 +60,11 @@ class HistogramChart extends Component {
 
     setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {histogramData, lang,animation,chartSet} =this.props;
+        const {chartData,lang,animation,chartSet} =this.props;
+        const {tooltip} = chartSet || {};
         let xAxis = [], yAxis = [];
-        if (histogramData) {
-            histogramData.forEach(value=> {
+        if (chartData) {
+            chartData.forEach(value=> {
                 xAxis.push(value.text);
                 yAxis.push({value: value.value, itemStyle: {normal: {color: webtop.getGreenColor()}}});
             });
@@ -72,7 +74,7 @@ class HistogramChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
-                show: chartSet && chartSet.tooltip !== undefined ? chartSet.tooltip : true
+                show: tooltip !== undefined ? tooltip : true
             },
             legend: {
                 data: [],
@@ -115,4 +117,13 @@ class HistogramChart extends Component {
     }
 
 }
-module.exports = HistogramChart;
+
+export default reduxUtility.connectComponent({
+    component: HistogramChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

@@ -300,7 +300,7 @@ class ChartDescriptionBox extends Component {
         if(style){
             histogramChartStyle = Object.assign({}, histogramChartStyle, style);
         }
-        return <HistogramChart histogramData={chartData} animation={animation} lang={lang} chartSet={chartSet}
+        return <HistogramChart chartData={chartData} animation={animation} chartSet={chartSet}
                                style={histogramChartStyle} onClick={this.handleViewChartClick.bind(this)}/>;
     }
 
