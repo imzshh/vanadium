@@ -30,6 +30,7 @@ class PoseProblemBox extends Component {
             analyzePersonId: undefined,
             selectPartModalVisible: false,
             selectDimensionModalVisible: false,
+            raiseRejectReason: null,
             partId: '',
         };
     }
@@ -37,7 +38,7 @@ class PoseProblemBox extends Component {
     render(){
         const {lang,style,issueTypesOrReasons,isEdit,users} = this.props;
         const {parts,shopId,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible,
-                vehicleModel,issueDescription,occurrenceTime} = this.state;
+                vehicleModel,issueDescription,occurrenceTime,raiseRejectReason} = this.state;
         const {shopList,partList} = this.getShopsOrPartsList();
         let issueTypes = [];
         if(issueTypesOrReasons && issueTypesOrReasons.length){
@@ -212,6 +213,12 @@ class PoseProblemBox extends Component {
                         }
                     </FormItem>
                     {
+                        raiseRejectReason ?
+                            <FormItem {...formItemLayout} label={lang.returnReason} style={{lineHeight: 0}}>
+                                <IssueDescriptionBox isEdit={false} data={raiseRejectReason}/>
+                            </FormItem> : ''
+                    }
+                    {
                         isEdit ?
                             <FormItem {...formItemLayout} label={<div></div>}>
                                 <div className="v-toolbar">
@@ -249,6 +256,7 @@ class PoseProblemBox extends Component {
             const parts = this.getPartByPartId(formData.parts);
             this.setState({
                 shopId: formData.shopId || undefined,
+                raiseRejectReason: formData.raiseRejectReason,
                 parts: formData.parts || [],
                 occurrenceTime: formData.occurrenceTime || undefined,
                 vehicleModel: formData.vehicleModel || null,
@@ -522,7 +530,8 @@ class PoseProblemBox extends Component {
         }
         if(onChange){
             const issue = this.trimRaiseIssue();
-            onChange(issue);
+            const raiseIssue = Object.assign({},issue,{raiseRejectReason: null});
+            onChange(raiseIssue);
         }
     }
 

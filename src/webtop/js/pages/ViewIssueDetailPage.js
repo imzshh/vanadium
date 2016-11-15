@@ -200,13 +200,13 @@ class ViewIssueDetailPage extends Component {
                 newData = {
                     verifyPersonId: '',
                     solveTasks: [],
-                    analyzeRejectReason: reasonData
+                    analyzeRejectReason: reasonSet
                 };
             }else if(returnToState == 2){
                 newData = {
-                    analyzeDescription: {},
+                    analyzeDescription: null,
                     solvePersonId: '',
-                    raiseRejectReason: reasonData,
+                    raiseRejectReason: reasonSet,
                     issueReasons: []
                 };
             }
@@ -357,7 +357,11 @@ class ViewIssueDetailPage extends Component {
         };
         issueApi.editIssue({issue,issueId}).then(({request,body}) => {
             if(this.isMountedFlag){
-                message.success(lang.editSuccessfully);
+                let promptMes = lang.editSuccessfully;
+                if(state == 2 || state == 8 || state == 32){
+                    promptMes = lang.returnSuccessfully;
+                }
+                message.success(promptMes);
                 this.setState({
                     issueState: state,
                     issueDetail: detail

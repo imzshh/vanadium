@@ -530,6 +530,7 @@ export default {
     relevantPoints:'相关测点',
     resetPasswordSuccessfully: '重置密码成功',
     return: '退回',
+    returnSuccessfully: '退回成功',
     returnIssue: '问题退回',
     returnReason: '退回原因',
     saicCmmRtf:'SAIC-CMM-RTF',

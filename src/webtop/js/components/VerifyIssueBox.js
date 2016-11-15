@@ -31,7 +31,7 @@ class VerifyIssueBox extends Component {
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={lang.verifyResult}>
+                    <FormItem {...formItemLayout} label={lang.verifyResult} required>
                         <RadioGroup onChange={this.handleSelectVerifyResultChange.bind(this)} disabled={!isEdit} value={verifyResult}>
                             <Radio key="valid" value={lang.valid}>{lang.valid}</Radio>
                             <Radio key="partlyValid" value={lang.partlyValid}>{lang.partlyValid}</Radio>

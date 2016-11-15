@@ -9,7 +9,8 @@ const FormItem = Form.Item;
 const Option = Select.Option;
 const confirm = Modal.confirm;
 
-import TaskFormModal from '../components/TaskFormModal';
+import TaskFormModal from './TaskFormModal';
+import IssueDescriptionBox from './IssueDescriptionBox';
 
 class SolveIssueBox extends Component {
 
@@ -21,13 +22,14 @@ class SolveIssueBox extends Component {
             taskId: null,
             implementers: [],
             taskModalVisible: false,
+            solveRejectReason: null,
             executorId: undefined
         };
     }
 
     render(){
         const {lang,style,users,isEdit} = this.props;
-        const {verifyPersonId,taskId,solveTasks,taskModalVisible} = this.state;
+        const {verifyPersonId,taskId,solveTasks,taskModalVisible,solveRejectReason} = this.state;
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
@@ -140,6 +142,12 @@ class SolveIssueBox extends Component {
                         }
                     </FormItem>
                     {
+                        solveRejectReason ?
+                            <FormItem {...formItemLayout} label={lang.returnReason} style={{lineHeight: 0}}>
+                                <IssueDescriptionBox isEdit={false} data={solveRejectReason}/>
+                            </FormItem> : ''
+                    }
+                    {
                         isEdit ?
                             <FormItem {...formItemLayout} label={<div></div>}>
                                 <div className="v-toolbar">
@@ -169,6 +177,7 @@ class SolveIssueBox extends Component {
         if(formData){
             this.setState({
                 verifyPersonId: formData.verifyPersonId,
+                solveRejectReason: formData.solveRejectReason,
                 solveTasks: formData.solveTasks || [],
             });
         }
@@ -293,7 +302,8 @@ class SolveIssueBox extends Component {
         }
         if(onChange){
             const issue = this.trimSolveIssue();
-            onChange(issue);
+            const solveIssue = Object.assign({},issue,{solveRejectReason: null});
+            onChange(solveIssue);
         }
     }
 

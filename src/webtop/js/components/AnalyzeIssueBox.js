@@ -17,13 +17,14 @@ class AnalyzeIssueBox extends Component {
         this.state = {
             selectedReasons: [],
             analyzeDescription: {},
+            analyzeRejectReason: null,
             solvePersonId: undefined
         };
     }
 
     render(){
         const {lang,style,users,isEdit} = this.props;
-        const {selectedReasons,solvePersonId,analyzeDescription} = this.state;
+        const {selectedReasons,solvePersonId,analyzeDescription,analyzeRejectReason} = this.state;
         const loopSelect = (data,getType) => {
             const optionHtml = [];
             if(!data){
@@ -83,6 +84,12 @@ class AnalyzeIssueBox extends Component {
                         }
                     </FormItem>
                     {
+                        analyzeRejectReason ?
+                            <FormItem {...formItemLayout} label={lang.returnReason} style={{lineHeight: 0}}>
+                                <IssueDescriptionBox isEdit={false} data={analyzeRejectReason}/>
+                            </FormItem> : ''
+                    }
+                    {
                         isEdit ?
                             <FormItem {...formItemLayout} label={<div></div>}>
                                 <div className="v-toolbar">
@@ -112,6 +119,7 @@ class AnalyzeIssueBox extends Component {
         if(formData){
             this.setState({
                 selectedReasons: formData.issueReasons || [],
+                analyzeRejectReason: formData.analyzeRejectReason,
                 analyzeDescription: formData.analyzeDescription || {},
                 solvePersonId: formData.solvePersonId,
             });
@@ -156,7 +164,8 @@ class AnalyzeIssueBox extends Component {
         }
         if(onChange){
             const issue = this.trimAnalyzeIssue();
-            onChange(issue);
+            const analyzeIssue = Object.assign({},issue,{analyzeRejectReason: null});
+            onChange(analyzeIssue);
         }
     }
 
