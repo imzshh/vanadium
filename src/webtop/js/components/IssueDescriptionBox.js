@@ -93,12 +93,12 @@ class IssueDescriptionBox extends Component {
                                     <Icon type="cross"/>
                                 </div>
                                 <div>
-                                    {section.fileName}({section.fileSize})
+                                    {section.fileName} ( {section.fileSize} )
                                 </div>
                             </div>;
                         }else{
                             contentHtml = <div key={'file_'+ index} style={divPaddingStyle}>
-                                {section.fileName}({section.fileSize})
+                                {section.fileName} ( {section.fileSize} )
                             </div>;
                         }
                     }

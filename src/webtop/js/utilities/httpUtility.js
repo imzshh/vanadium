@@ -168,7 +168,6 @@ function doRequest(options, resolve, reject) {
     if (options.method === 'GET' || !options.data) {
         xhr.send('');
     }else if(options.method === 'UPLOAD' && options.data){
-        xhr.setRequestHeader('content-type', 'multipart/form-data');
         let formData = new FormData();
         for (var key in options.data) {
             formData.append(key, options.data[key]);

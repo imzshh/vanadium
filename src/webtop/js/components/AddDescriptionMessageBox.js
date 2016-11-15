@@ -51,6 +51,14 @@ class AddDescriptionMessageBox extends Component {
         )
     }
 
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
     handleShowChartModalClick(){
         this.setState({
             setChartModalVisible: true
@@ -92,21 +100,10 @@ class AddDescriptionMessageBox extends Component {
     }
 
     handleUploadFileClick(e){
-        const {onSet} = this.props;
         const f = e.target.files[0];
         const reg = /text\/.*/i;
-        this.upLoadFile(e.target);
-        return;
         if(f && f.type && f.type.match(reg)){
-            const fileObj = {
-                sectionType: 'file' ,
-                fileId: uuid.v1(),
-                fileName: f.name,
-                fileSize: f.size
-            };
-            if(onSet){
-                onSet(fileObj);
-            }
+            this.upLoadFile(e.target);
         }
     }
 
@@ -133,16 +130,61 @@ class AddDescriptionMessageBox extends Component {
         if(!target.files[0]){
             return;
         }
-        const {setError} = this.props;
+        const file = target.files[0];
+        const {setError,onSet,lang} = this.props;
         const options = {
-            file: target.files[0],
-            parentId: 5
+            file: file,
+            fileName: uuid.v1() + file.name,
+            title: file.name,
+            parentId: 4
         };
         uploadApi.uploadFile(options).then(({request,body}) => {
-            console.log('file',body);
+            if(this.isMountedFlag){
+                message.success(lang.uploadSuccess);
+                const obj = body.file;
+                if(obj){
+                    const size = this.setFileSizeToString(obj.size);
+                    const fileObj = {
+                        sectionType: 'file',
+                        extName: obj.extName,
+                        repositoryId: obj.repositoryId,
+                        parentId: obj.parentId,
+                        state: obj.state,
+                        fileId: obj.id,
+                        fileName: obj.name,
+                        fileSize: size
+                    };
+                    if(onSet){
+                        onSet(fileObj);
+                    }
+                }
+            }
         }).catch(err => {
-            setError(err);
+            if(this.isMountedFlag){
+                message.success(lang.uploadFail);
+                setError(err);
+            }
         });
+    }
+
+    setFileSizeToString(fileSize){
+        let size = '';
+        if(fileSize){
+            if(typeof fileSize === 'string'){
+                fileSize = parseInt(fileSize,10);
+            }
+            const kMaxValue = 1024*1024,mMaxValue = 1024*1024*1024;
+            if( 1024 >= fileSize && fileSize > 0 ){
+                size = fileSize + 'B';
+            }else if(1024 < fileSize &&  fileSize <= kMaxValue){
+                size = Math.ceil( fileSize/1024 ) + 'K';
+            }else if(mMaxValue >= fileSize && fileSize > kMaxValue){
+                size = Math.ceil( fileSize/kMaxValue ) + 'M';
+            }else if(fileSize > mMaxValue){
+                size = Math.ceil( fileSize/mMaxValue ) + 'G';
+            }
+        }
+        return size;
     }
 }
 
