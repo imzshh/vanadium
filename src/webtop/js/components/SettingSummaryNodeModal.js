@@ -3,8 +3,9 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Button,Form,Input,InputNumber,DatePicker,Checkbox,Select,message} from 'antd';
+import {Modal,Button,Form,Input,InputNumber,DatePicker,Checkbox,Radio,Select,message} from 'antd';
 const Option = Select.Option;
+const RadioGroup = Radio.Group;
 
 import SelectPartOrRegionModal from '../components/SelectPartOrRegionModal';
 
@@ -80,6 +81,11 @@ class SettingSummaryNodeModal extends Component {
             selectedType = 'region';
             current = `region_${regionId}`;
         }
+        const radioStyle = {
+            display: 'block',
+            height: '30px',
+            lineHeight: '30px',
+        };
         return (
             <Modal title={lang.summarySetting} visible={visible} onOk={this.handleSummarySettingOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
@@ -105,10 +111,12 @@ class SettingSummaryNodeModal extends Component {
                             <Checkbox style={checkboxStyle} {...getFieldProps('cpkChecked',{valuePropName: 'checked',initialValue: cpkChecked})}>CPK</Checkbox>
                             <Checkbox style={checkboxStyle} {...getFieldProps('alarmCountChecked',{valuePropName: 'checked',initialValue: alarmCountChecked})}>{lang.alarmCount}</Checkbox>
                         </Form.Item>
-                        <Form.Item  {...formItemLayout} label={lang.samplesCount}>
-                            {lang.nearest}
-                            <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} {...getFieldProps('limit',{initialValue: querySamplesOption.limit || 50})}/>
-                            {lang.samplesEnd}
+                        <Form.Item  {...formItemLayout} label={lang.sampleSet}>
+                            <RadioGroup {...getFieldProps('querySamplePeriod',{initialValue: querySamplesOption.querySamplePeriod || 2})}>
+                                <Radio style={radioStyle} key={2} value={2}>{lang.previousShift }</Radio>
+                                <Radio style={radioStyle} key={4} value={4}>{lang.previousWorkDay}</Radio>
+                                <Radio style={radioStyle} key={8} value={8}>{lang.previousWorkWeek}</Radio>
+                            </RadioGroup>
                         </Form.Item>
                     </Form>
                 </div>
@@ -205,7 +213,7 @@ class SettingSummaryNodeModal extends Component {
             targetId: targetId,
             targetType: values.targetType,
             querySamplesOption: {
-                limit: values.limit
+                querySamplePeriod: values.querySamplePeriod
             }
         };
         if(values.qualifiedChecked){
