@@ -4,13 +4,12 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Modal,Menu,Input,Button,Form,DatePicker,Select,Table,Switch,Icon,message} from 'antd';
+import {Modal,Menu,Input,Button,Form,DatePicker,Select,Table,Switch,Tooltip,Icon,message} from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;
 const confirm = Modal.confirm;
 
 import TaskFormModal from '../components/TaskFormModal';
-import IssueDescriptionFormModal from '../components/IssueDescriptionFormModal';
 
 class SolveIssueBox extends Component {
 
@@ -19,7 +18,6 @@ class SolveIssueBox extends Component {
         this.state = {
             solveTasks: [],
             verifyPersonId: undefined,
-            reasonSetModalVisible: false,
             taskId: null,
             implementers: [],
             taskModalVisible: false,
@@ -29,7 +27,7 @@ class SolveIssueBox extends Component {
 
     render(){
         const {lang,style,users,isEdit} = this.props;
-        const {verifyPersonId,taskId,solveTasks,taskModalVisible,reasonSetModalVisible} = this.state;
+        const {verifyPersonId,taskId,solveTasks,taskModalVisible} = this.state;
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
@@ -54,6 +52,11 @@ class SolveIssueBox extends Component {
         const taskColumns = [{
             title: lang.task,
             dataIndex: 'title',
+            render: (item,data,index)=> {
+                return <Tooltip title={data.title}>
+                    <span className="v-text-overflow">{data.title}</span>
+                </Tooltip>;
+            },
             width: '40%'
         },{
             title: lang.endTime,
@@ -116,7 +119,7 @@ class SolveIssueBox extends Component {
                         {
                             solveTasks && solveTasks.length ?
                                 <div className="v-problem-process-dimensions-table">
-                                    <Table columns={taskColumns} dataSource={taskDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"
+                                    <Table columns={taskColumns} dataSource={taskDataSource} scroll={{x:true,y:true}} pagination={false} size="middle"
                                            bodyStyle={tableStyle}/>
                                 </div> : ''
                         }
@@ -143,7 +146,6 @@ class SolveIssueBox extends Component {
                                     <Button onClick={this.handleSubmitSolveIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveSolveIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
                                     <Button onClick={this.handleReturnSolveIssue.bind(this)}>{lang.return}</Button>
-                                    <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleAnalyzeRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
                                 </div>
                             </FormItem> : ''
                     }
@@ -172,31 +174,11 @@ class SolveIssueBox extends Component {
         }
     }
 
-    handleAnalyzeRejectReasonSet(reasonData){
-        const {formData,onReturn} = this.props;
-        let newData = {
-            verifyPersonId: '',
-            solveTasks: [],
-            analyzeRejectReason: reasonData
-        };
-        if(formData){
-            newData = Object.assign({},formData,newData);
-        }
-        if(onReturn){
-            onReturn(newData);
-        }
-    }
-
     handleReturnSolveIssue(){
-        this.setState({
-            reasonSetModalVisible: true
-        });
-    }
-
-    handleShowOrHideReasonSetModal(visible){
-        this.setState({
-            reasonSetModalVisible: visible
-        });
+        const {onReturn} = this.props;
+        if(onReturn){
+            onReturn();
+        }
     }
 
     handleDeleteTaskClick(data){
@@ -304,6 +286,11 @@ class SolveIssueBox extends Component {
             message.error(lang.verifyPersonNotNull);
             return;
         }
+        const isFinishedAllTask = this.isFinishedTasks();
+        if(!isFinishedAllTask) {
+            message.error(lang.noFinishedAllTask);
+            return;
+        }
         if(onChange){
             const issue = this.trimSolveIssue();
             onChange(issue);
@@ -326,6 +313,19 @@ class SolveIssueBox extends Component {
             newData = Object.assign({},formData,newData);
         }
         return newData;
+    }
+
+    isFinishedTasks(){
+        let isFinished = true;
+        const {solveTasks} = this.state;
+        if(solveTasks && solveTasks.length){
+            solveTasks.forEach(task => {
+                if(!task.state){
+                    isFinished = false;
+                }
+            });
+        }
+        return isFinished;
     }
 }
 

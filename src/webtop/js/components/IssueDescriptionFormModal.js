@@ -38,7 +38,7 @@ class IssueDescriptionFormModal extends Component {
         const {onChange,onShowModal} = this.props;
         const {sections} = this.state;
         if(onChange){
-            onChange({sections});
+            onChange({sections:sections});
         }
         if(onShowModal){
             onShowModal(false);

@@ -118,7 +118,12 @@ class AddDescriptionMessageBox extends Component {
                     let result = this.result;
                     let data = result.substring(result.indexOf('base64,') + 7);
                     if(onSet){
-                        onSet({sectionType:'image',imageData: data,imageId: uuid.v1()});
+                        onSet({
+                            sectionType:'image',
+                            imageData: data,
+                            title: f.name,
+                            imageId: uuid.v1()
+                        });
                     }
                 };
             })(f);

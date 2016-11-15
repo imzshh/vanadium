@@ -9,7 +9,6 @@ const FormItem = Form.Item;
 const Option = Select.Option;
 
 import IssueDescriptionBox from './IssueDescriptionBox';
-import IssueDescriptionFormModal from './IssueDescriptionFormModal';
 
 class AnalyzeIssueBox extends Component {
 
@@ -18,14 +17,13 @@ class AnalyzeIssueBox extends Component {
         this.state = {
             selectedReasons: [],
             analyzeDescription: {},
-            solvePersonId: undefined,
-            reasonSetModalVisible: false
+            solvePersonId: undefined
         };
     }
 
     render(){
         const {lang,style,users,isEdit} = this.props;
-        const {selectedReasons,solvePersonId,analyzeDescription,reasonSetModalVisible} = this.state;
+        const {selectedReasons,solvePersonId,analyzeDescription} = this.state;
         const loopSelect = (data,getType) => {
             const optionHtml = [];
             if(!data){
@@ -91,7 +89,6 @@ class AnalyzeIssueBox extends Component {
                                     <Button onClick={this.handleSubmitAnalyzeIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveAnalyzeIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
                                     <Button onClick={this.handleReturnAnalyzeIssue.bind(this)}>{lang.return}</Button>
-                                    <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleRaiseRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
                                 </div>
                             </FormItem> : ''
                     }
@@ -121,32 +118,11 @@ class AnalyzeIssueBox extends Component {
         }
     }
 
-    handleRaiseRejectReasonSet(reasonData){
-        const {formData,onReturn} = this.props;
-        let newData = {
-            analyzeDescription: {},
-            solvePersonId: '',
-            raiseRejectReason: reasonData,
-            issueReasons: []
-        };
-        if(formData){
-            newData = Object.assign({},formData,newData);
-        }
-        if(onReturn){
-            onReturn(newData);
-        }
-    }
-
     handleReturnAnalyzeIssue(){
-        this.setState({
-            reasonSetModalVisible: true
-        });
-    }
-
-    handleShowOrHideReasonSetModal(visible){
-        this.setState({
-            reasonSetModalVisible: visible
-        });
+        const {onReturn} = this.props;
+        if(onReturn){
+            onReturn();
+        }
     }
 
     handleSelectSolvePersonIdChange(selectedKeys){

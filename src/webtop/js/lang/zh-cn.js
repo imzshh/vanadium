@@ -393,6 +393,7 @@ export default {
     noData: '暂无数据',
     node: '节点',
     noDepartment: '无部门',
+    noFinishedAllTask: '未所有任务',
     noFixturesData: '暂无基准数据',
     noLogin: '未登录',
     normal: '正常',

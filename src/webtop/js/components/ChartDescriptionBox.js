@@ -305,7 +305,7 @@ class ChartDescriptionBox extends Component {
     }
 
     setControlChart(){
-        const {data,style,animation} =this.props;
+        const {data,style,animation,chartSet} =this.props;
         const {chartData} = data  || {};
         if(!chartData){
             return this.setNoDataDom();
@@ -321,7 +321,7 @@ class ChartDescriptionBox extends Component {
         if(style){
             controlChartStyle = Object.assign({}, controlChartStyle, style);
         }
-        return <ControlChart cancelCard={true} style={controlChartStyle} chartData={chartData}
+        return <ControlChart cancelCard={true} style={controlChartStyle} chartData={chartData} chartSet={chartSet}
                              animation={animation} onClick={this.handleViewChartClick.bind(this)}/>;
     }
 

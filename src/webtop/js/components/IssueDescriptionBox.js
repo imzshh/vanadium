@@ -43,6 +43,10 @@ class IssueDescriptionBox extends Component {
             maxWidth: '200px',
             marginBottom: '-12px'
         };
+        const divTextAlignStyle = {
+            textAlign: 'center',
+            padding: '0 8px'
+        };
         const divPaddingStyle = {
             padding: '0 8px'
         };
@@ -73,16 +77,30 @@ class IssueDescriptionBox extends Component {
                                 <div className="v-delete-btn" onClick={this.handleDeleteCurrentSection.bind(this,index)}>
                                     <Icon type="cross"/>
                                 </div>
-                                <img src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle} onClick={(e) => {
-                                    this.handleViewImageOriginalClick(e,section.imageData);
-                                }}/>
+                                <div style={divTextAlignStyle}>
+                                    <img src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle} onClick={(e) => {
+                                        this.handleViewImageOriginalClick(e,section.imageData);
+                                    }}/>
+                                    {
+                                        section.title ?
+                                            <div className="v-chart-title-div" style={{width: 200,margin: '0 auto'}}>
+                                                {section.title || section.temporaryTitle}
+                                            </div> : ''
+                                    }
+                                </div>
                             </div>;
                         }else{
-                            contentHtml = <div style={divPaddingStyle} key={'image_'+ index}>
+                            contentHtml = <div style={divTextAlignStyle} key={'image_'+ index}>
                                 <img src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle} onClick={(e) => {
                                     this.handleViewImageOriginalClick(e,section.imageData);
                                 }}/>
-                                </div>;
+                                {
+                                    section.title ?
+                                        <div className="v-chart-title-div" style={{width: 200,margin: '0 auto'}}>
+                                            {section.title || section.temporaryTitle}
+                                        </div> : ''
+                                }
+                            </div>;
                         }
                     }
                 }else if(section.sectionType == 'file'){
@@ -103,7 +121,7 @@ class IssueDescriptionBox extends Component {
                         }
                     }
                 }else if(section.sectionType == 'chart'){
-                    const style = {
+                    const chartStyle = {
                         height: 200,
                         minHeight: 200,
                         width: 400,
@@ -116,7 +134,7 @@ class IssueDescriptionBox extends Component {
                                 <div className="v-delete-btn" onClick={this.handleDeleteCurrentSection.bind(this,index)}>
                                     <Icon type="cross"/>
                                 </div>
-                                    <ChartDescriptionBox index={index} style={style} data={section} chartSet={chartSet} animation={false}
+                                    <ChartDescriptionBox index={index} style={chartStyle} data={section} chartSet={chartSet} animation={false}
                                                          onClick={this.handleViewBigChartClick.bind(this)}/>
                                     <div className="v-chart-title-div" style={{width: 400,margin: '0 auto'}}>
                                         {section.title || section.temporaryTitle}
@@ -124,7 +142,7 @@ class IssueDescriptionBox extends Component {
                             </div>;
                         }else{
                             contentHtml = <div style={divPaddingStyle} key={'chart_'+ index}>
-                                <ChartDescriptionBox index={index} style={style} data={section} chartSet={chartSet} animation={false}
+                                <ChartDescriptionBox index={index} style={chartStyle} data={section} chartSet={chartSet} animation={false}
                                                      onClick={this.handleViewBigChartClick.bind(this)}/>
                                 <div className="v-chart-title-div" style={{width: 400,margin: '0 auto'}}>
                                     {section.title || section.temporaryTitle}

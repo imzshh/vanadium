@@ -9,7 +9,6 @@ const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
 
 import IssueDescriptionBox from './IssueDescriptionBox';
-import IssueDescriptionFormModal from './IssueDescriptionFormModal';
 
 class VerifyIssueBox extends Component {
 
@@ -18,14 +17,13 @@ class VerifyIssueBox extends Component {
         const {lang} = this.props;
         this.state = {
             verifyResult: lang.valid,
-            verifyDescription: {},
-            reasonSetModalVisible: false
+            verifyDescription: {}
         };
     }
 
     render(){
         const {lang,style,isEdit} = this.props;
-        const {verifyResult,verifyDescription,reasonSetModalVisible} = this.state;
+        const {verifyResult,verifyDescription} = this.state;
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
@@ -50,7 +48,6 @@ class VerifyIssueBox extends Component {
                                     <Button onClick={this.handleSubmitVerifyIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveVerifyIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
                                     <Button onClick={this.handleReturnVerifyIssue.bind(this)}>{lang.return}</Button>
-                                    <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleSolveRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
                                 </div>
                             </FormItem> : ''
                     }
@@ -79,31 +76,11 @@ class VerifyIssueBox extends Component {
         }
     }
 
-    handleSolveRejectReasonSet(reasonSet){
-        const {formData,onReturn} = this.props;
-        let newData = {
-            verifyDescription: {},
-            verifyResult: '',
-            solveRejectReason: reasonSet
-        };
-        if(formData){
-            newData = Object.assign({},formData,newData);
-        }
-        if(onReturn){
-            onReturn(newData);
-        }
-    }
-
     handleReturnVerifyIssue(){
-        this.setState({
-            reasonSetModalVisible: true
-        });
-    }
-
-    handleShowOrHideReasonSetModal(visible){
-        this.setState({
-            reasonSetModalVisible: visible
-        });
+        const {onReturn} = this.props;
+        if(onReturn){
+            onReturn();
+        }
     }
 
     handleSelectVerifyResultChange(e){

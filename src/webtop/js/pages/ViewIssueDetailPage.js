@@ -14,6 +14,7 @@ import RaiseIssueBox from '../components/RaiseIssueBox';
 import AnalyzeIssueBox from '../components/AnalyzeIssueBox';
 import VerifyIssueBox from '../components/VerifyIssueBox';
 import SolveIssueBox from '../components/SolveIssueBox';
+import IssueDescriptionFormModal from '../components/IssueDescriptionFormModal';
 import * as issueApi from '../apis/issueApi';
 
 class ViewIssueDetailPage extends Component {
@@ -29,14 +30,16 @@ class ViewIssueDetailPage extends Component {
             isShowAnalyzeIssueFormFlag: true,
             isShowSolveIssueFormFlag: true,
             isShowVerifyIssueFormFlag: true,
+            reasonSetModalVisible: false,
             dueTime: undefined,
-            issueState: 1
+            issueState: 1,
+            returnToState: null
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {issueDetail,issueState,issueTitle,dueTime,priority,isShowRaiseIssueFormFlag,
+        const {issueDetail,issueState,issueTitle,dueTime,priority,isShowRaiseIssueFormFlag,reasonSetModalVisible,
                 isShowAnalyzeIssueFormFlag,isShowSolveIssueFormFlag,isShowVerifyIssueFormFlag} = this.state;
         const formItemLayout = {
             labelCol: { span: 3 },
@@ -75,7 +78,7 @@ class ViewIssueDetailPage extends Component {
             case 128:
                 current = 3;
                 break;
-            case 254:
+            case 256:
                 current = 4;
                 break;
             default:
@@ -143,6 +146,7 @@ class ViewIssueDetailPage extends Component {
                             </FormItem>
                         </Form>
                 }
+                <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleIssueRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
             </div>
         )
     }
@@ -180,6 +184,45 @@ class ViewIssueDetailPage extends Component {
             }
         }
         return readOnly;
+    }
+
+    handleIssueRejectReasonSet(reasonSet){
+        const {issueDetail,returnToState} = this.state;
+        if(returnToState){
+            let newData = null;
+            if(returnToState == 32){
+                newData = {
+                    verifyDescription: null,
+                    verifyResult: null,
+                    solveRejectReason: reasonSet
+                };
+            }else if(returnToState == 8){
+                newData = {
+                    verifyPersonId: '',
+                    solveTasks: [],
+                    analyzeRejectReason: reasonData
+                };
+            }else if(returnToState == 2){
+                newData = {
+                    analyzeDescription: {},
+                    solvePersonId: '',
+                    raiseRejectReason: reasonData,
+                    issueReasons: []
+                };
+            }
+            if(issueDetail){
+                newData = Object.assign({},issueDetail,newData);
+            }
+            if(newData){
+                this.handleEditIssue(newData,returnToState);
+            }
+        }
+    }
+
+    handleShowOrHideReasonSetModal(visible){
+        this.setState({
+            reasonSetModalVisible: visible
+        });
     }
 
     handleShowOrHideRaiseIssueFormClick(){
@@ -251,8 +294,11 @@ class ViewIssueDetailPage extends Component {
         this.handleEditIssue(data,8);
     }
 
-    handleReturnAnalyzeIssue(data){
-        this.handleEditIssue(data,2);
+    handleReturnAnalyzeIssue(){
+        this.setState({
+            returnToState: 2,
+            reasonSetModalVisible: true
+        });
     }
 
     handleCreateSolveIssue(data){
@@ -263,8 +309,11 @@ class ViewIssueDetailPage extends Component {
         this.handleEditIssue(data,32);
     }
 
-    handleReturnSolveIssue(data){
-        this.handleEditIssue(data,8);
+    handleReturnSolveIssue(){
+        this.setState({
+            returnToState: 8,
+            reasonSetModalVisible: true
+        });
     }
 
     handleCreateVerifyIssue(data){
@@ -275,8 +324,11 @@ class ViewIssueDetailPage extends Component {
         this.handleEditIssue(data,128);
     }
 
-    handleReturnVerifyIssue(data){
-        this.handleEditIssue(data,32);
+    handleReturnVerifyIssue(){
+        this.setState({
+            returnToState: 32,
+            reasonSetModalVisible: true
+        });
     }
 
     handleEditIssue(detail,state){

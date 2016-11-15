@@ -15,7 +15,7 @@ class ParetoChart extends Component {
             minHeight: 300
         };
         if(style){
-            containerStyle = style;
+            containerStyle = Object.assign({},containerStyle,style);
         }
         {/*if(!chartData && isSpin){*/}
         //     return (
@@ -157,7 +157,7 @@ class ParetoChart extends Component {
                 selectedMode: false,
             },
             grid: {
-                top: '1%',
+                top: '10px',
                 left: '1%',
                 right: '1%',
                 bottom: '1%',
