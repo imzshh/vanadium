@@ -103,6 +103,9 @@ function doRequest(options, resolve, reject) {
         requestMethod = 'POST';
         options.headers['X-HTTP-Method-Override'] = options.method;
     }
+    if(options.method === 'UPLOAD'){
+        requestMethod = 'POST';
+    }
 
     if (url.indexOf('?') === -1) {
         url += '?';
@@ -139,7 +142,9 @@ function doRequest(options, resolve, reject) {
         options.password);
 
     var dataType = options.dataType || 'json';
-    xhr.setRequestHeader('content-type', definedContentTypes[dataType]);
+    if(options.method !== 'UPLOAD'){
+        xhr.setRequestHeader('content-type', definedContentTypes[dataType]);
+    }
 
     var headers = options.headers;
     if (headers) {
@@ -162,7 +167,14 @@ function doRequest(options, resolve, reject) {
 
     if (options.method === 'GET' || !options.data) {
         xhr.send('');
-    } else {
+    }else if(options.method === 'UPLOAD' && options.data){
+        xhr.setRequestHeader('content-type', 'multipart/form-data');
+        let formData = new FormData();
+        for (var key in options.data) {
+            formData.append(key, options.data[key]);
+        }
+        xhr.send(formData);
+    }else {
         var body = serializeToBody(options.data, dataType);
         xhr.send(body);
     }
@@ -187,3 +199,4 @@ export const get = generateRequestFunction('GET');
 export const post = generateRequestFunction('POST');
 export const put = generateRequestFunction('PUT');
 export const del = generateRequestFunction('DELETE');
+export const upload = generateRequestFunction('UPLOAD');

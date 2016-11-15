@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Card,Modal,Input,Icon,Button,message} from 'antd';
 import uuid from 'node-uuid';
 import SetDescriptionChartModal from './SetDescriptionChartModal';
+import * as uploadApi from '../apis/uploadApi';
 
 class AddDescriptionMessageBox extends Component {
 
@@ -94,6 +95,8 @@ class AddDescriptionMessageBox extends Component {
         const {onSet} = this.props;
         const f = e.target.files[0];
         const reg = /text\/.*/i;
+        this.upLoadFile(e.target);
+        return;
         if(f && f.type && f.type.match(reg)){
             const fileObj = {
                 sectionType: 'file' ,
@@ -127,21 +130,19 @@ class AddDescriptionMessageBox extends Component {
     }
 
     upLoadFile(target){
-        if(window.FormData){
-            const {lang} = this.props;
-            const formData = new FormData();
-            formData.append('upload', target.files[0]);
-            var xhr = new XMLHttpRequest();
-            xhr.open('POST', '/');
-            xhr.onload = function () {
-                if (xhr.status === 200) {
-                    message.success(lang.uploadSuccess);
-                }else {
-                    message.error(lang.uploadFail);
-                }
-            };
-            xhr.send(formData);
+        if(!target.files[0]){
+            return;
         }
+        const {setError} = this.props;
+        const options = {
+            file: target.files[0],
+            parentId: 5
+        };
+        uploadApi.uploadFile(options).then(({request,body}) => {
+            console.log('file',body);
+        }).catch(err => {
+            setError(err);
+        });
     }
 }
 

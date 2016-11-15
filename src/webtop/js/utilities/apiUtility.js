@@ -96,3 +96,12 @@ export function del(options) {
     var requestOptions = apiOptionToRequestOption('del', options);
     return doApiRequest(requestOptions);
 }
+
+export function upload(options) {
+    var requestOptions = {
+        method: 'upload',
+        url: options.endPoint,
+        data: options.body
+    };
+    return doApiRequest(requestOptions);
+}
