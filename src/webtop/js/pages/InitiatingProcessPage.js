@@ -35,7 +35,7 @@ class InitiatingProcessPage extends Component {
             wrapperCol: { span: 20,offset: 1}
         };
         return (
-            <div style={{paddingTop: '10px'}}>
+            <div style={{paddingTop: '10px'}} className="v-ps-form-content">
                 <Form form={this.props.form} horizontal>
                     <FormItem required {...formItemLayout} label={lang.title}>
                         <Input value={issueTitle} placeholder={lang.title} onChange={this.handleSetIssueTitleChange.bind(this)}/>

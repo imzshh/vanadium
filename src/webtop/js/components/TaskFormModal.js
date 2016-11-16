@@ -20,7 +20,7 @@ class TaskFormModal extends Component {
     }
 
     render(){
-        const {lang,visible,users} = this.props;
+        const {lang,visible,users,disabled} = this.props;
         const {task} = this.state;
         const taskPlaceHolder = lang.method + '/'+ lang.step + '/'+ lang.impactOnProduction;
         const formItemLayout = {
@@ -50,20 +50,35 @@ class TaskFormModal extends Component {
         const InputStyle = {
             height: '200px'
         };
+        let footerBtn = <div className="v-toolbar">
+            <Button onClick={this.handleCancelModal.bind(this)}>{lang.cancel}</Button>
+            <Button type="primary" onClick={this.handleSureTaskFormSet.bind(this)}>{lang.ok}</Button>
+        </div>;
+        if(disabled){
+            footerBtn = '';
+        }
         return (
-            <Modal title={lang.task} visible={visible} onOk={this.handleSureTaskFormSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <Modal title={lang.task} visible={visible} onCancel={this.handleCancelModal.bind(this)} footer={footerBtn}>
                 <div className="v-modal-body-padding">
                     <Form form={this.props.form} horizontal>
                         <FormItem {...formItemLayout} label={lang.task}>
-                            <Input value={task.title} autosize={true} style={InputStyle} placeholder={taskPlaceHolder} type="textarea" onChange={this.handleTaskDescriptionChange.bind(this)}/>
+                            <Input value={task.title} autosize={true} disabled={disabled} style={InputStyle} placeholder={taskPlaceHolder} type="textarea"
+                                   onChange={this.handleTaskDescriptionChange.bind(this)}/>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.startTime}>
+                            <DatePicker showTime value={task.startTime} disabled={disabled} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleStartTimeSelect.bind(this)}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.endTime}>
-                            <DatePicker showTime value={task.dueTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleTimeSelect.bind(this)}/>
+                            <DatePicker showTime value={task.endTime} disabled={disabled} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleEndTimeSelect.bind(this)}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.implementPerson} required>
-                            <Select placeholder={lang.pleaseSelectImplementPerson} value={task.executorId} onChange={this.handleSelectImplementPersonIdChange.bind(this)}>
+                            <Select placeholder={lang.pleaseSelectImplementPerson} disabled={disabled} value={task.executorId} onChange={this.handleSelectImplementPersonIdChange.bind(this)}>
                                 {loopSelect(implementers)}
                             </Select>
+                        </FormItem>
+                        <FormItem {...formItemLayout} label={lang.remarks}>
+                            <Input value={task.remarks} autosize={true} style={InputStyle} disabled={disabled} placeholder={lang.remarks} type="textarea"
+                                   onChange={this.handleRemarksDescriptionChange.bind(this)}/>
                         </FormItem>
                     </Form>
                 </div>
@@ -121,8 +136,34 @@ class TaskFormModal extends Component {
         this.initTaskData({title: e.target.value});
     }
 
-    handleTimeSelect(date,string){
-        this.initTaskData({dueTime: string || undefined});
+    handleRemarksDescriptionChange(e){
+        this.initTaskData({remarks: e.target.value});
+    }
+
+    handleStartTimeSelect(date,string){
+        const {task} = this.state;
+        if(task && task.endTime){
+            let endDate = new Date(task.endTime);
+            if(date > endDate){
+                const {lang} = this.props;
+                message.error(lang.startTimeNotGreaterThanEndTime);
+                return;
+            }
+        }
+        this.initTaskData({startTime: string || undefined});
+    }
+
+    handleEndTimeSelect(date,string){
+        const {task} = this.state;
+        if(task && task.startTime){
+            let startDate = new Date(task.startTime);
+            if(date < startDate){
+                const {lang} = this.props;
+                message.error(lang.endTimeNotLessThanStartTime);
+                return;
+            }
+        }
+        this.initTaskData({endTime: string || undefined});
     }
 
     handleSelectImplementPersonIdChange(value){

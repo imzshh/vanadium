@@ -101,10 +101,12 @@ class AddDescriptionMessageBox extends Component {
 
     handleUploadFileClick(e){
         const f = e.target.files[0];
-        const reg = /text\/.*/i;
-        if(f && f.type && f.type.match(reg)){
-            this.upLoadFile(e.target);
+        if(!f){
+            const {lang} = this.props;
+            message.error(lang.noSelectedUpLoadFile);
+            return;
         }
+        this.upLoadFile(e.target);
     }
 
     handleUploadImageClick(e){
@@ -139,7 +141,7 @@ class AddDescriptionMessageBox extends Component {
         const {setError,onSet,lang} = this.props;
         const options = {
             file: file,
-            fileName: uuid.v1() + file.name,
+            fileName: uuid.v1() + '_' + file.name,
             title: file.name,
             parentId: 4
         };
@@ -156,7 +158,7 @@ class AddDescriptionMessageBox extends Component {
                         parentId: obj.parentId,
                         state: obj.state,
                         fileId: obj.id,
-                        fileName: obj.name,
+                        fileName: obj.title,
                         fileSize: size
                     };
                     if(onSet){

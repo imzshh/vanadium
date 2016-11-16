@@ -7,9 +7,15 @@
   overflow: auto;
 }
 
-.v-ps-content {
+.v-ps-form-content {
   display: block;
   max-width: 800px;
+  margin: 0 auto;
+}
+
+.v-ps-table-content {
+  display: block;
+  max-width: 1300px;
   margin: 0 auto;
 }
 

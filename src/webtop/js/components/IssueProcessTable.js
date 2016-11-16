@@ -36,15 +36,15 @@ class IssueProcessTable extends Component {
                     <span className="v-text-overflow">{data.title}</span>
                 </Tooltip>;
             },
-            width: '15%'
+            width: '200px'
         },{
             title: lang.type,
             dataIndex: 'type',
-            width: '10%'
+            width: '80px'
         },{
             title: lang.state,
             dataIndex: 'state',
-            width: '10%'
+            width: '80px'
         },{
             title: lang.part,
             dataIndex: 'part',
@@ -53,30 +53,42 @@ class IssueProcessTable extends Component {
                     <span className="v-text-overflow">{data.part}</span>
                 </Tooltip>;
             },
-            width: '15%'
+            width: '90px'
         },{
             title: lang.shop,
             dataIndex: 'shop',
-            width: '10%'
+            width: '80px'
         },{
             title: lang.raisePerson,
             dataIndex: 'raisePerson',
-            width: '10%'
+            width: '80px'
         },{
             title: lang.analyzePerson,
             dataIndex: 'analyzePerson',
-            width: '10%'
+            width: '80px'
         },{
             title: lang.solvePerson,
             dataIndex: 'solvePerson',
-            width: '10%'
+            width: '80px'
         },{
             title: lang.verifyPerson,
             dataIndex: 'verifyPerson',
-            width: '10%'
+            width: '80px'
+        },{
+            title: lang.raiseTime,
+            dataIndex: 'raiseIssueTime',
+            width: '150px'
+        },{
+            title: lang.updateTime,
+            dataIndex: 'updateIssueTime',
+            width: '150px'
+        },{
+            title: lang.completedAt,
+            dataIndex: 'finishIssueTime',
+            width: '150px'
         }];
         return (
-            <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:true,y:true}} pagination={false}
+            <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:100,y:100}} pagination={false}
                 onChange={this.handleFilteredValueChange.bind(this)} onRowClick={this.handleSelectIssueProcessClick.bind(this)}>
 
             </Table>
@@ -124,6 +136,9 @@ class IssueProcessTable extends Component {
                     issueObj.analyzePerson = this.getOperatorNameByUserId(detail.analyzePersonId);
                     issueObj.solvePerson = this.getOperatorNameByUserId(detail.solvePersonId);
                     issueObj.verifyPerson = this.getOperatorNameByUserId(detail.verifyPersonId);
+                    issueObj.raiseIssueTime = detail.raiseIssueTime;
+                    issueObj.finishIssueTime = detail.finishIssueTime;
+                    issueObj.updateIssueTime = detail.updateIssueTime;
                     issueObj.type = detail.issueType;
                     issueObj.shop = shopName;
                     issueObj.part = partNames.join(',');

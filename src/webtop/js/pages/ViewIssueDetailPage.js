@@ -14,6 +14,7 @@ import RaiseIssueBox from '../components/RaiseIssueBox';
 import AnalyzeIssueBox from '../components/AnalyzeIssueBox';
 import VerifyIssueBox from '../components/VerifyIssueBox';
 import SolveIssueBox from '../components/SolveIssueBox';
+import IssueDescriptionBox from '../components/IssueDescriptionBox';
 import IssueDescriptionFormModal from '../components/IssueDescriptionFormModal';
 import * as issueApi from '../apis/issueApi';
 
@@ -87,22 +88,72 @@ class ViewIssueDetailPage extends Component {
         }
 
         const readOnly = this.isMyIssueProcess(issueState,issueDetail);
+        let priorityTitle = lang.normal;
+        switch (priority){
+            case 1:
+                priorityTitle = lang.low;
+                break;
+            case 2:
+                priorityTitle = lang.normal;
+                break;
+            case 4:
+                priorityTitle = lang.high;
+                break;
+        }
+        let rejectReason = null,rejectTime = null;
+        if(issueDetail){
+            if(issueDetail.raiseRejectReason){
+                rejectReason = issueDetail.raiseRejectReason;
+                rejectTime = issueDetail.raiseRejectTime;
+            }
+            if(issueDetail.analyzeRejectReason){
+                rejectReason = issueDetail.analyzeRejectReason;
+                rejectTime = issueDetail.analyzeRejectTime;
+            }
+            if(issueDetail.solveRejectReason){
+                rejectReason = issueDetail.solveRejectReason;
+                rejectTime = issueDetail.solveRejectTime;
+            }
+        }
         return (
-            <div style={{paddingTop: '10px'}}>
+            <div style={{paddingTop: '10px'}} className="v-ps-form-content">
                 <Form form={this.props.form} horizontal>
                     <FormItem required {...formItemLayout} label={lang.title}>
-                        <Input value={issueTitle} onChange={this.handleSetIssueTitleChange.bind(this)}/>
+                        {
+                            current == 0 ?
+                                <Input value={issueTitle} onChange={this.handleSetIssueTitleChange.bind(this)}/> :
+                                issueTitle
+                        }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.completedAt}>
-                        <DatePicker showTime value={dueTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleSetCompleteTimeChange.bind(this)}/>
+                        {
+                            current == 0 ?
+                                <DatePicker showTime value={dueTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleSetCompleteTimeChange.bind(this)}/> :
+                                dueTime
+                        }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.priority}>
-                        <Select value={priority} onChange={this.handleSelectSetPriorityChange.bind(this)}>
-                            <Option key="low" value={1}>{lang.low}</Option>
-                            <Option key="normal" value={2}>{lang.normal}</Option>
-                            <Option key="high" value={4}>{lang.high}</Option>
-                        </Select>
+                        {
+                            current == 0 ?
+                                <Select value={priority} onChange={this.handleSelectSetPriorityChange.bind(this)}>
+                                    <Option key="low" value={1}>{lang.low}</Option>
+                                    <Option key="normal" value={2}>{lang.normal}</Option>
+                                    <Option key="high" value={4}>{lang.high}</Option>
+                                </Select> : priorityTitle
+                        }
                     </FormItem>
+                    {
+                        rejectTime ?
+                            <FormItem {...formItemLayout} label={lang.returnTime}>
+                                {rejectTime}
+                            </FormItem> : ''
+                    }
+                    {
+                        rejectReason && rejectReason.sections && rejectReason.sections.length ?
+                            <FormItem {...formItemLayout} label={lang.returnReason} style={{lineHeight: 0}}>
+                                <IssueDescriptionBox isEdit={false} style={{backgroundColor: '#FFFFE7'}} data={rejectReason}/>
+                            </FormItem> : ''
+                    }
                 </Form>
                 <Steps direction="vertical" current={current}>
                     {
@@ -190,26 +241,31 @@ class ViewIssueDetailPage extends Component {
         const {issueDetail,returnToState} = this.state;
         if(returnToState){
             let newData = null;
+            const currentTime = this.getCurrentDateString();
             if(returnToState == 32){
                 newData = {
                     verifyDescription: null,
                     verifyResult: null,
-                    solveRejectReason: reasonSet
+                    solveRejectReason: reasonSet,
+                    solveRejectTime: currentTime
                 };
             }else if(returnToState == 8){
                 newData = {
                     verifyPersonId: '',
                     solveTasks: [],
-                    analyzeRejectReason: reasonSet
+                    analyzeRejectReason: reasonSet,
+                    analyzeRejectTime: currentTime
                 };
             }else if(returnToState == 2){
                 newData = {
                     analyzeDescription: null,
                     solvePersonId: '',
                     raiseRejectReason: reasonSet,
+                    raiseRejectTime: currentTime,
                     issueReasons: []
                 };
             }
+
             if(issueDetail){
                 newData = Object.assign({},issueDetail,newData);
             }
@@ -346,6 +402,14 @@ class ViewIssueDetailPage extends Component {
             message.error(lang.issueProcessNotExist);
             return;
         }
+        const currentTime = this.getCurrentDateString();
+        if(!detail.raiseIssueTime && (state == 1 || state == 2)){
+            detail.raiseIssueTime = currentTime;
+        }else if(state == 256){
+            detail.finishIssueTime = currentTime;
+        }else{
+            detail.updateIssueTime = currentTime;
+        }
         const issue= {
             id: issueId,
             title : issueTitle,
@@ -425,6 +489,55 @@ class ViewIssueDetailPage extends Component {
             },
             onCancel() {},
         });
+    }
+
+    getCurrentDateString(){
+        const date = new Date();
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1 < 10 ? '0' + (date.getMonth() + 1): (date.getMonth() + 1);
+        const day = date.getDate() < 10 ? '0' + date.getDate() : date.getDate();
+        const hours = date.getHours() < 10 ? '0' + date.getHours() : date.getHours();
+        const minutes = date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes();
+        const second = date.getSeconds() < 10 ? '0' + date.getSeconds() : date.getSeconds();
+        return `${year}-${month}-${day} ${hours}:${minutes}:${second}`;
+    }
+
+    submitSuccessPromptByIssueState(issueState){
+        const {lang} = this.props;
+        let promptMes = lang.editSuccessfully;
+         switch (issueState){
+             case 1:
+                 promptMes = lang.returnSuccessfully;
+                 break;
+             case 2:
+                 promptMes = lang.returnSuccessfully;
+                 break;
+             case 4:
+                 promptMes = lang.submitSuccessfully;
+                 break;
+             case 8:
+                 promptMes = lang.returnSuccessfully;
+                 break;
+             case 16:
+                 promptMes = lang.returnSuccessfully;
+                 break;
+             case 32:
+                 promptMes = lang.returnSuccessfully;
+                 break;
+             case 64:
+                 promptMes = lang.returnSuccessfully;
+                 break;
+             case 128:
+                 promptMes = lang.returnSuccessfully;
+                 break;
+             case 256:
+                 promptMes = lang.returnSuccessfully;
+                 break;
+             default:
+                 promptMes = lang.returnSuccessfully;
+                 break;
+         }
+         return promptMes;
     }
 }
 

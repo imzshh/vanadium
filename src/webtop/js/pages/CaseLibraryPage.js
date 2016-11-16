@@ -28,7 +28,7 @@ class CaseLibraryPage extends Component {
             minHeight: 300
         };
         return (
-            <div>
+            <div className="v-ps-table-content">
                 <div className="v-search-div">
                     <div className="v-search-input">
                         <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
