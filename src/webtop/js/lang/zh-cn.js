@@ -433,6 +433,7 @@ export default {
     pleaseWaitLoadingData: '请稍候，数据正在加载中',
     pleaseSelectAnalyzePerson: '请选择分析人员',
     pleaseSelectDate: '请选择日期',
+    pleaseSelectTime:"请选择时间",
     pleaseSelectImplementPerson: '请选择实施人员',
     pleaseSelectPart:'请选择零件',
     pleaseSelectPoints:'请选择测点',

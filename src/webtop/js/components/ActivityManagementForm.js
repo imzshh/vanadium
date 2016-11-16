@@ -25,7 +25,7 @@ class ActivityManagementForm extends Component {
             label: lang.title
         },{
             id: 'createdAt',
-            label: lang.createdAt,
+            label: lang.time,
             controlType: DatePicker,
             controlPropsMapper: (controlProps, data) => {
                 controlProps.format = "yyyy-MM-dd HH:mm:ss";
@@ -37,7 +37,7 @@ class ActivityManagementForm extends Component {
             label: lang.nextSampleCode
         },{
             id: 'targets',
-            label: lang.level,
+            label: lang.relevantPoints,
             controlType: ActivityTargetsFormControl,
             valuePropName: 'targets',
             trigger: 'onTargetsChange',
@@ -77,18 +77,41 @@ class ActivityManagementForm extends Component {
     }
 
     handleSave(values){
-        let {activity} = this.props;
+        let {lang, activity} = this.props;
         let modelId = this.props.partId;
         if(!modelId){
             return null;
         }
+        if(!values.createdAt)
+        {
+            message.error(lang.pleaseSelectTime);
+            return null;
+        }
         let targets = values.targets;
-        if(!targets || !targets.length || targets[0].type == "Part"){
+        let exitTargetTypeIsPart = false;
+        
+        if(targets){
+            targets.forEach(item => {
+                if(item.type == "Part"){
+                    exitTargetTypeIsPart = true;
+                }
+            });
+
+            if(!exitTargetTypeIsPart){
+                let obj = {
+                    type: "Part",
+                    id: modelId
+                }
+                targets.push(obj);
+            }
+        }
+        else{
             targets = [{
                 type: "Part",
                 id: modelId
-            }]
+            }];
         }
+
         let options = {
             modelId: modelId,
             activity: {
