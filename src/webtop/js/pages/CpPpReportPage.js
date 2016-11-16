@@ -19,7 +19,7 @@ import {
     Checkbox,
     Select, message
 } from 'antd';
-import CpPpReportChart from '../components/cpPpReportChart';
+import CpPpReportChart from '../components/CpPpReportChart';
 
 const Panel = Collapse.Panel;
 const RadioGroup = Radio.Group;
