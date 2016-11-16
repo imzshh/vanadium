@@ -94,9 +94,11 @@ class ActivityManagementForm extends Component {
             activity: {
                 title: values.title || '',
                 createdAt: values.createdAt || '',
-                nextSampleCode: values.nextSampleCode || '',
-                content: values.content || '',
-                targets: targets
+                targets: targets,
+                detail : {
+                    content: values.content || '',
+                    nextSampleCode: values.nextSampleCode || '',
+                }
             }
         };
         if(activity.key){
