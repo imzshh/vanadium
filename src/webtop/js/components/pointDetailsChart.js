@@ -165,13 +165,24 @@ class PointDetailsChart extends Component {
         </div>
     }
 
-    componentWillUpdate(nextProps,nextState) {
-        const {data,chartType,animation,pointId,isShowNullValue,settings,position} = nextProps;
-        let isUpdateChart = data != this.props.data ||
-            isShowNullValue != this.props.isShowNullValue ||
-            settings != this.props.settings ||
-            chartType != this.props.chartType;
-        if(isUpdateChart && data){
+    componentDidMount() {
+        this.setChart();
+    }
+
+    componentDidUpdate(nextProps,nextState) {
+        const {data,chartType,isShowNullValue,settings} = this.props;
+        const isUpdateChart = data != nextProps.data ||
+            isShowNullValue != nextProps.isShowNullValue ||
+            settings != nextProps.settings ||
+            chartType != nextProps.chartType;
+        if(isUpdateChart){
+            this.setChart();
+        }
+    }
+
+    setChart(){
+        const {data,chartType,animation,pointId,isShowNullValue,settings,position} = this.props;
+        if(data){
             let series = [],xAxis = [],pointName = '',isShowChart = false;
             const {dimensions,cycles,metrics} = data;
             if(!cycles.length || !metrics.length){

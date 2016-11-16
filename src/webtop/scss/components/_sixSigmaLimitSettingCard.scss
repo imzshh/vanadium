@@ -47,3 +47,36 @@
     margin-left:5px;
     margin-bottom:4px;
 }
+
+.v-span-one::before{
+    content: '';
+    position: relative;
+    top: 2px;
+    display: inline-block;
+    background-color:#00B050;
+    width: 15px;
+    height: 15px;
+    margin-right: 8px;
+}
+
+.v-span-two::before{
+    content: '';
+    position: relative;
+    top: 2px;
+    display: inline-block;
+    background-color:#FAC200;
+    width: 15px;
+    height: 15px;
+    margin-right: 8px;
+}
+
+.v-span-three::before{
+    content: '';
+    position: relative;
+    top: 2px;
+    display: inline-block;
+    background-color:#FF0000;
+    width: 15px;
+    height: 15px;
+    margin-right: 8px;
+}

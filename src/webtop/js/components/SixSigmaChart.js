@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Spin} from 'antd';
 
@@ -13,23 +14,28 @@ Number.prototype.toPercent = function(){
 class SixSigmaChart extends Component {
 
     render(){
-        const {data,lang} = this.props;
-        if(!data){
-            return (
-                <div className='v-init-loading'>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
-        }
-        const divHeight = {
+        const {chartData,lang,style,isSpin} = this.props;
+        // if(isSpin){
+        //     if(!chartData){
+        //         return (
+        //             <div className='v-init-loading'>
+        //                 {lang.pleaseWaitLoadingData} <Spin />
+        //             </div>
+        //         )
+        //     }
+        // }
+        let divHeight = {
             height:  'calc(100vh - 260px)',
             minHeight: 300
         };
-        return <div ref="sixSigma" style={divHeight}></div>
+        if(style){
+            divHeight = Object.assign({},divHeight,style);
+        }
+        return <div ref="sixSigma" style={divHeight} onClick={this.handleViewSixSigmaChartClick.bind(this)}></div>
     }
 
     componentDidMount(){
-        this.getSixSigmaChart(this.props);
+        this.getSixSigmaChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
@@ -45,25 +51,34 @@ class SixSigmaChart extends Component {
         }
     }
 
-    componentWillReceiveProps(nextProps){
-        let {statisticPeriodType} = nextProps;
-        let isUpdate = nextProps.subData != this.props.subData ||
-            nextProps.showFormatter != this.props.showFormatter;
+    componentDidUpdate(nextProps){
+        const {chartSet,subChartData,chartData} = this.props;
+        const {statisticPeriodType,showFormatter} = chartSet || {};
+        const nextChartSet = nextProps.chartSet || {};
+        let isUpdate = nextProps.subChartData != subChartData ||
+            nextChartSet.showFormatter != showFormatter;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
-            isUpdate = nextProps.data != this.props.data || isUpdate;
+            isUpdate = nextProps.chartData != chartData || isUpdate;
         }
-        if(!isUpdate){
-            return;
+        if(isUpdate){
+            this.getSixSigmaChart();
         }
-        this.getSixSigmaChart(nextProps);
     }
 
-    getSixSigmaChart(nowProps){
-        let {data,subData,showFormatter,showType,lang,animation,sixSigmaSpec,sixSigmaReject} = nowProps;
+    handleViewSixSigmaChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
+    }
+
+    getSixSigmaChart(){
+        const {chartData,subChartData,lang,animation,chartSet,grid} = this.props;
+        const {showFormatter,showType,sixSigmaSpec,sixSigmaReject,showXAxis,tooltip} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.sixSigma);
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '6%';
-        if(data){
-            data.forEach((menu,index) => {
+        if(chartData){
+            chartData.forEach((menu,index) => {
                 legend.push(menu.name);
                 let items = menu.items;
                 let yAxis = [];
@@ -84,8 +99,8 @@ class SixSigmaChart extends Component {
                     }
                     yAxis.push(item.value);
                 });
-                if(subData){
-                    subData.forEach((subMenu,subIndex) => {
+                if(subChartData){
+                    subChartData.forEach((subMenu,subIndex) => {
                         if(index == subIndex){
                             let subItems = subMenu.items;
                             subItems.forEach(subItem => {
@@ -135,10 +150,20 @@ class SixSigmaChart extends Component {
             }
         }
 
+        let optionGrid = {
+            left: '1%',
+            right: '1%',
+            bottom: bottomMargin,
+            containLabel: true
+        };
+        if(grid){
+            optionGrid = Object.assign({},optionGrid,grid);
+        }
         let option = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                show: tooltip !== undefined ? tooltip : true
             },
             legend: {
                 orient: 'horizontal',
@@ -146,14 +171,10 @@ class SixSigmaChart extends Component {
                 x: "center",
                 data: legend
             },
-            grid: {
-                left: '1%',
-                right: '1%',
-                bottom: bottomMargin,
-                containLabel: true
-            },
+            grid: optionGrid,
             xAxis: {
                 type: 'category',
+                show: showXAxis !== undefined ? showXAxis : true,
                 axisLabel:{
                     rotate: 65,
                     interval: 0,
@@ -240,4 +261,12 @@ class SixSigmaChart extends Component {
     }
 }
 
-module.exports = SixSigmaChart;
+export default reduxUtility.connectComponent({
+    component: SixSigmaChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

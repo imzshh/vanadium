@@ -15,38 +15,52 @@ class TaskFormModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            task: {},
-            implementers: []
+            task: {}
         };
     }
 
     render(){
-        const {lang,visible} = this.props;
-        const {task,implementers} = this.state;
+        const {lang,visible,users} = this.props;
+        const {task} = this.state;
         const taskPlaceHolder = lang.method + '/'+ lang.step + '/'+ lang.impactOnProduction;
         const formItemLayout = {
             labelCol: { span: 4},
             wrapperCol: { span: 17,offset: 1}
         };
         const loopSelect = data => {
+            const optionHtml = [];
             if(!data){
-                return null;
+                return optionHtml;
             }
             data.map((item) => {
-                return <Option key={item.id}>{item.name}</Option>;
-            })
+                optionHtml.push(<Option key={item.id} value={item.id}>{item.name}</Option>);
+            });
+            return optionHtml;
+        };
+        const implementers = [];
+        if(users && users.count()){
+            users.map(user => {
+                const item = {
+                    id: user.get('id'),
+                    name: user.get('account')
+                };
+                implementers.push(item);
+            });
+        }
+        const InputStyle = {
+            height: '200px'
         };
         return (
             <Modal title={lang.task} visible={visible} onOk={this.handleSureTaskFormSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form form={this.props.form} horizontal>
                         <FormItem {...formItemLayout} label={lang.task}>
-                            <Input value={task.title} autosize={true} placeholder={taskPlaceHolder} type="textarea" onChange={this.handleTaskDescriptionChange.bind(this)}/>
+                            <Input value={task.title} autosize={true} style={InputStyle} placeholder={taskPlaceHolder} type="textarea" onChange={this.handleTaskDescriptionChange.bind(this)}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.endTime}>
                             <DatePicker showTime value={task.dueTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleTimeSelect.bind(this)}/>
                         </FormItem>
-                        <FormItem {...formItemLayout} label={lang.implementPerson}>
+                        <FormItem {...formItemLayout} label={lang.implementPerson} required>
                             <Select placeholder={lang.pleaseSelectImplementPerson} value={task.executorId} onChange={this.handleSelectImplementPersonIdChange.bind(this)}>
                                 {loopSelect(implementers)}
                             </Select>
@@ -78,8 +92,12 @@ class TaskFormModal extends Component {
     }
 
     handleSureTaskFormSet(){
-        const {onShowModal,onChange} = this.props;
+        const {onShowModal,onChange,lang} = this.props;
         const {task} = this.state;
+        if(!task || !task.executorId){
+            message.error(lang.implementPersonNotNull);
+            return;
+        }
         if(onChange){
             const newTask = Object.assign({},task);
             if(!task.id){
@@ -107,8 +125,8 @@ class TaskFormModal extends Component {
         this.initTaskData({dueTime: string || undefined});
     }
 
-    handleSelectImplementPersonIdChange(e){
-        this.initTaskData({executorId: e.target.value});
+    handleSelectImplementPersonIdChange(value){
+        this.initTaskData({executorId: value});
     }
 
     initTaskData(data){
@@ -134,7 +152,8 @@ class TaskFormModal extends Component {
 export default reduxUtility.connectComponent({
     component: TaskFormModal,
     stateProps: [
-        'lang'
+        'lang',
+        'users'
     ],
     actionProps: []
 });

@@ -36,11 +36,16 @@ class TendencyPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {sampleFormData,tendencyMetrics} = this.state;
+        const {sampleFormData,tendencyMetrics,chartType,valueType,isShowNullValue} = this.state;
         let statistics = [];
         if(tendencyMetrics.dimensions){
             statistics = this.trimStatisticsData(tendencyMetrics.dimensions);
         }
+        const chartSet = {
+            chartType: chartType,
+            valueType: valueType,
+            isShowNullValue: isShowNullValue
+        };
         const switchHtml = <Form inline>
             <FormItem label={<span>{lang.chartType}：</span>}>
                 <RadioGroup value={this.state.chartType}
@@ -77,10 +82,7 @@ class TendencyPage extends Component {
                 </div>
                 <div className='v-points-chart-content'>
                     <Card title={switchHtml} extra={cardButtonHtml}>
-                        <TendencyMetricChart
-                            metricSet={tendencyMetrics} chartType={this.state.chartType} valueType={this.state.valueType}
-                            lang={lang} animation={false}
-                            isShowNullValue={this.state.isShowNullValue}></TendencyMetricChart>
+                        <TendencyMetricChart chartData={tendencyMetrics} chartSet={chartSet} animation={false}/>
                     </Card>
                     <TendencyMetricGrid
                         statistics={statistics} valueType={this.state.valueType}

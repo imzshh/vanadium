@@ -9,56 +9,96 @@ const FormItem = Form.Item;
 const Option = Select.Option;
 
 import IssueDescriptionBox from './IssueDescriptionBox';
-import IssueDescriptionFormModal from './IssueDescriptionFormModal';
 
 class AnalyzeIssueBox extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            issueReasons: [],
             selectedReasons: [],
-            solvePersons: [],
             analyzeDescription: {},
-            raiseRejectReason: {},
-            solvePersonId: undefined,
-            reasonSetModalVisible: false
+            analyzeRejectReason: null,
+            solvePersonId: undefined
         };
     }
 
     render(){
-        const {lang,style,formData} = this.props;
-        const {issueReasons,selectedReasons,solvePersonId,solvePersons,analyzeDescription,reasonSetModalVisible} = this.state;
-        const loopSelect = data => data.map((item) => {
-            return <Option key={item.id}>{item.name}</Option>;
-        });
+        const {lang,style,users,isEdit} = this.props;
+        const {selectedReasons,solvePersonId,analyzeDescription,analyzeRejectReason} = this.state;
+        const loopSelect = (data,getType) => {
+            const optionHtml = [];
+            if(!data){
+                return optionHtml;
+            }
+            data.map((item) => {
+                let value = item.id;
+                if(getType == 'id'){
+                    value = item.id;
+                }else if(getType == 'name'){
+                    value = item.name;
+                }
+                optionHtml.push(<Option key={item.id} value={value}>{item.name}</Option>);
+            });
+            return optionHtml;
+
+        };
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
         };
+        const {issueReasons} = this.getIssueReasons();
+        const solvePersons = [];
+        let solvePersonName = '';
+        if(users && users.count()){
+            users.map(user => {
+                if(!isEdit && solvePersonId == user.get('id')){
+                    solvePersonName = user.get('account');
+                }
+                const item = {
+                    id: user.get('id'),
+                    name: user.get('account')
+                };
+                solvePersons.push(item);
+            });
+        }
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={lang.issueReason}>
-                        <Select multiple placeholder={lang.pleaseSelectReasons} value={selectedReasons} onChange={this.handleSelectIssueReasonsChange.bind(this)}>
-                            {loopSelect(issueReasons)}
-                        </Select>
+                    <FormItem required {...formItemLayout} label={lang.issueReason}>
+                        {
+                            isEdit ?
+                                <Select multiple placeholder={lang.pleaseSelectReasons} value={selectedReasons} onChange={this.handleSelectIssueReasonsChange.bind(this)}>
+                                    {loopSelect(issueReasons,'name')}
+                                </Select> : <div>{selectedReasons.join(',')}</div>
+                        }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzeDescription} style={{lineHeight: 0}}>
-                        <IssueDescriptionBox data={analyzeDescription} onChange={this.handleSetAnalyzeDescriptionChange.bind(this)}/>
+                        <IssueDescriptionBox data={analyzeDescription} isEdit={isEdit} onChange={this.handleSetAnalyzeDescriptionChange.bind(this)}/>
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.solvePerson}>
-                        <Select placeholder={lang.pleaseSelectSolvePerson} value={solvePersonId} onChange={this.handleSelectSolvePersonIdChange.bind(this)}>
-                            {loopSelect(solvePersons)}
-                        </Select>
+                    <FormItem required {...formItemLayout} label={lang.solvePerson}>
+                        {
+                            isEdit ?
+                                <Select placeholder={lang.pleaseSelectSolvePerson} value={solvePersonId} onChange={this.handleSelectSolvePersonIdChange.bind(this)}>
+                                    {loopSelect(solvePersons,'id')}
+                                </Select> : <div>{solvePersonName}</div>
+                        }
                     </FormItem>
-                    <FormItem {...formItemLayout} label={<div></div>}>
-                        <div className="v-toolbar">
-                            <Button onClick={this.handleSubmitAnalyzeIssueFormData.bind(this)}>{lang.submit}</Button>
-                            <Button onClick={this.handleReturnAnalyzeIssue.bind(this)}>{lang.return}</Button>
-                            <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleRaiseRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
-                        </div>
-                    </FormItem>
+                    {
+                        analyzeRejectReason ?
+                            <FormItem {...formItemLayout} label={lang.returnReason} style={{lineHeight: 0}}>
+                                <IssueDescriptionBox isEdit={false} data={analyzeRejectReason}/>
+                            </FormItem> : ''
+                    }
+                    {
+                        isEdit ?
+                            <FormItem {...formItemLayout} label={<div></div>}>
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleSubmitAnalyzeIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button onClick={this.handleSaveAnalyzeIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
+                                    <Button onClick={this.handleReturnAnalyzeIssue.bind(this)}>{lang.return}</Button>
+                                </div>
+                            </FormItem> : ''
+                    }
                 </Form>
             </div>
         )
@@ -79,29 +119,18 @@ class AnalyzeIssueBox extends Component {
         if(formData){
             this.setState({
                 selectedReasons: formData.issueReasons || [],
+                analyzeRejectReason: formData.analyzeRejectReason,
                 analyzeDescription: formData.analyzeDescription || {},
-                raiseRejectReason: formData.raiseRejectReason || {},
                 solvePersonId: formData.solvePersonId,
             });
         }
     }
 
-    handleRaiseRejectReasonSet(reasonData){
-        this.setState({
-            raiseRejectReason: reasonData
-        });
-    }
-
     handleReturnAnalyzeIssue(){
-        this.setState({
-            reasonSetModalVisible: true
-        });
-    }
-
-    handleShowOrHideReasonSetModal(visible){
-        this.setState({
-            reasonSetModalVisible: visible
-        });
+        const {onReturn} = this.props;
+        if(onReturn){
+            onReturn();
+        }
     }
 
     handleSelectSolvePersonIdChange(selectedKeys){
@@ -123,22 +152,62 @@ class AnalyzeIssueBox extends Component {
     }
 
     handleSubmitAnalyzeIssueFormData(){
-        const {formData,onChange} = this.props;
-        const {selectedReasons,analyzeDescription,solvePersonId,raiseRejectReason} = this.state;
-        let newData = {analyzeDescription,solvePersonId,raiseRejectReason,issueReasons:selectedReasons};
+        const {onChange,lang} = this.props;
+        const {selectedReasons,solvePersonId} = this.state;
+        if(!selectedReasons || !selectedReasons.length){
+            message.error(lang.issueReasonNotNull);
+            return;
+        }
+        if(!solvePersonId){
+            message.error(lang.solvePersonNotNull);
+            return;
+        }
+        if(onChange){
+            const issue = this.trimAnalyzeIssue();
+            const analyzeIssue = Object.assign({},issue,{analyzeRejectReason: null});
+            onChange(analyzeIssue);
+        }
+    }
+
+    handleSaveAnalyzeIssueFormDataDraft(){
+        const {onSave} = this.props;
+        if(onSave){
+            const issue = this.trimAnalyzeIssue();
+            onSave(issue);
+        }
+    }
+
+    trimAnalyzeIssue(){
+        const {formData} = this.props;
+        const {selectedReasons,analyzeDescription,solvePersonId} = this.state;
+        let newData = {analyzeDescription,solvePersonId,issueReasons:selectedReasons};
         if(formData){
             newData = Object.assign({},formData,newData);
         }
-        if(onChange){
-            onChange(newData);
+        return newData;
+    }
+
+    getIssueReasons(){
+        const {issueTypesOrReasons} = this.props;
+        let issueReasons = [],listId = null;
+        if(issueTypesOrReasons && issueTypesOrReasons.length){
+            issueTypesOrReasons.forEach(item => {
+                if(item.code == 'issueReasons'){
+                    issueReasons = item.items;
+                    listId = item.id;
+                }
+            });
         }
+        return {issueReasons,listId};
     }
 }
 
 export default reduxUtility.connectComponent({
     component: AnalyzeIssueBox,
     stateProps: [
-        'lang'
+        'lang',
+        'users',
+        'issueTypesOrReasons'
     ],
     actionProps: []
 });

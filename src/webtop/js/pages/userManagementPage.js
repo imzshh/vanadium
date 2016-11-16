@@ -144,7 +144,7 @@ class UserManagementPage extends Component {
         }
 
         const loopMenu = data => data.map((item) => {
-            return <MenuItem key={item.get('id')}>{item.get('name')}</MenuItem>;
+            return <MenuItem key={item.get('id')}>{item.get('account')}</MenuItem>;
         });
 
         return (
@@ -155,14 +155,16 @@ class UserManagementPage extends Component {
                     <Button onClick={this.handlerDelClick.bind(this)}>{lang.delete}</Button>
                     <Modal title={lang.setPassword} visible={this.state.setPwdVisible}
                            onOk={this.handlerResetPwdSureClick.bind(this)} onCancel={this.handlerResetPwdCancel.bind(this)}>
-                        <Row type="flex" justify="center">
-                            <Col span='4'>{lang.newPassword}</Col>
-                            <Col span='12'><Input type="password" value={this.state.newPassword} onChange={this.handlerChangeNewPwd.bind(this)}/></Col>
-                        </Row>
-                        <Row type="flex" justify="center" style={{marginTop:'0.5em'}}>
-                            <Col span='4'>{lang.confirmPassword}</Col>
-                            <Col span='12'><Input type="password" value={this.state.rePassword} onChange={this.handlerChangeRePwd.bind(this)}/></Col>
-                        </Row>
+                        <div className="v-modal-body-padding">
+                            <Row type="flex" justify="center">
+                                <Col span='4'>{lang.newPassword}</Col>
+                                <Col span='12'><Input type="password" value={this.state.newPassword} onChange={this.handlerChangeNewPwd.bind(this)}/></Col>
+                            </Row>
+                            <Row type="flex" justify="center" style={{marginTop:'0.5em'}}>
+                                <Col span='4'>{lang.confirmPassword}</Col>
+                                <Col span='12'><Input type="password" value={this.state.rePassword} onChange={this.handlerChangeRePwd.bind(this)}/></Col>
+                            </Row>
+                        </div>
                     </Modal>
                     <Modal title={lang.confirm} visible={this.state.delVisible}
                            onOk={this.handlerDelSureClick.bind(this)} onCancel={this.handleDelCancel.bind(this)}>
@@ -182,8 +184,11 @@ class UserManagementPage extends Component {
     }
 
     componentWillMount() {
-        this.props.userListDataRequest();
-        this.props.departmentsListRequest();
+        const {users,userListDataRequest,departmentsListRequest} = this.props;
+        if(!users.count()){
+            userListDataRequest();
+        }
+        departmentsListRequest();
     }
 
     componentWillUpdate(nextProps, nextState) {

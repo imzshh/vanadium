@@ -8,19 +8,25 @@ import {Steps,Button,Input,message} from 'antd';
 const Step = Steps.Step;
 
 import IssueProcessTable from '../components/IssueProcessTable';
+import * as issueApi from '../apis/issueApi';
 
 class CaseLibraryPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            searchValue: ''
+            searchValue: '',
+            issues: null
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {searchValue} = this.state;
+        const {searchValue,issues} = this.state;
+        const tableStyle = {
+            height: `calc(100vh - 210px)`,
+            minHeight: 300
+        };
         return (
             <div>
                 <div className="v-search-div">
@@ -28,11 +34,20 @@ class CaseLibraryPage extends Component {
                         <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
                     </div>
                 </div>
-                <IssueProcessTable>
+                <IssueProcessTable data={issues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)}>
 
                 </IssueProcessTable>
             </div>
         )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+        this.getIssueLibraryList();
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleSearchValueChange(e){
@@ -40,13 +55,41 @@ class CaseLibraryPage extends Component {
             searchValue: e.target.value
         });
     }
+
+    handleGetRowData(data){
+        if(data && data.key){
+            const {shopId} = this.props.params;
+            const url = `/shops/${shopId}/PSProcess/caseLibrary/${data.key}`;
+            this.context.router.push(url);
+        }
+    }
+
+    getIssueLibraryList() {
+        issueApi.listArchivedIssue().then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    issues: body.issues
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
 }
+
+CaseLibraryPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: CaseLibraryPage,
     stateProps: [
         'lang',
+        'appState'
     ],
     actionProps: [
+        'setError'
     ]
 });

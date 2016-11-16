@@ -4,34 +4,32 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Modal,Menu,Input,Button,Form,DatePicker,Select,Table,Switch,Icon,message} from 'antd';
+import {Modal,Menu,Input,Button,Form,DatePicker,Select,Table,Switch,Tooltip,Icon,message} from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;
 const confirm = Modal.confirm;
 
-import TaskFormModal from '../components/TaskFormModal';
-import IssueDescriptionFormModal from '../components/IssueDescriptionFormModal';
+import TaskFormModal from './TaskFormModal';
+import IssueDescriptionBox from './IssueDescriptionBox';
 
 class SolveIssueBox extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            verifyPersons: [],
             solveTasks: [],
             verifyPersonId: undefined,
-            reasonSetModalVisible: false,
             taskId: null,
             implementers: [],
             taskModalVisible: false,
-            executorId: undefined,
-            analyzeRejectReason: {}
+            solveRejectReason: null,
+            executorId: undefined
         };
     }
 
     render(){
-        const {lang,style,formData} = this.props;
-        const {verifyPersonId,verifyPersons,taskId,solveTasks,taskModalVisible,reasonSetModalVisible} = this.state;
+        const {lang,style,users,isEdit} = this.props;
+        const {verifyPersonId,taskId,solveTasks,taskModalVisible,solveRejectReason} = this.state;
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
@@ -44,16 +42,23 @@ class SolveIssueBox extends Component {
             cursor: 'pointer'
         };
         const loopSelect = data => {
+            const optionHtml = [];
             if(!data){
-                return null;
+                return optionHtml;
             }
             data.map((item) => {
-                return <Option key={item.id}>{item.name}</Option>;
-            })
+                optionHtml.push(<Option key={item.id} value={item.id}>{item.name}</Option>);
+            });
+            return optionHtml;
         };
         const taskColumns = [{
             title: lang.task,
-            dataIndex: 'name',
+            dataIndex: 'title',
+            render: (item,data,index)=> {
+                return <Tooltip title={data.title}>
+                    <span className="v-text-overflow">{data.title}</span>
+                </Tooltip>;
+            },
             width: '40%'
         },{
             title: lang.endTime,
@@ -63,10 +68,12 @@ class SolveIssueBox extends Component {
             title: lang.implementPerson,
             dataIndex: 'executorId',
             width: '20%'
-        },{
-            width: '20%',
-            render:(item,data,index) => {
-                return <span>
+        }];
+        if(isEdit){
+            taskColumns.push({
+                width: '20%',
+                render:(item,data,index) => {
+                    return <span>
                     <span style={spanStyle} onClick={this.handleDeleteTaskClick.bind(this,data)}>{lang.delete}</span>
                     <span className="ant-divider" />
                     <span style={spanStyle} onClick={this.handleEditTaskClick.bind(this,data)}>{lang.edit}</span>
@@ -75,8 +82,9 @@ class SolveIssueBox extends Component {
                         <Switch checked={data.state || false} onChange={(checked)=> {this.handleCompleteStatusChange(checked,data)}} />
                     </span>
                 </span>;
-            }
-        }];
+                }
+            });
+        }
         let task = {};
         const taskDataSource = [];
         if(solveTasks && solveTasks.length){
@@ -92,33 +100,63 @@ class SolveIssueBox extends Component {
                 taskDataSource.push(Object.assign({},item,taskObj));
             })
         }
-
+        const verifyPersons = [];
+        let verifyPersonName = '';
+        if(users && users.count()){
+            users.map(user => {
+                if(!isEdit && verifyPersonId == user.get('id')){
+                    verifyPersonName = user.get('account');
+                }
+                const item = {
+                    id: user.get('id'),
+                    name: user.get('account')
+                };
+                verifyPersons.push(item);
+            });
+        }
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={lang.plan}>
+                    <FormItem required {...formItemLayout} label={lang.plan}>
                         {
                             solveTasks && solveTasks.length ?
                                 <div className="v-problem-process-dimensions-table">
-                                    <Table columns={taskColumns} dataSource={taskDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"
+                                    <Table columns={taskColumns} dataSource={taskDataSource} scroll={{x:true,y:true}} pagination={false} size="middle"
                                            bodyStyle={tableStyle}/>
                                 </div> : ''
                         }
-                        <Button onClick={this.handleAddTaskClick.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.task}</Button>
-                        <TaskFormModal data={task} visible={taskModalVisible} onShowModal={this.handleShowOrHideTaskFormModal.bind(this)} onChange={this.handleTaskMesSetChange.bind(this)}/>
+                        {
+                            isEdit ?
+                                <div>
+                                    <Button onClick={this.handleAddTaskClick.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.task}</Button>
+                                    <TaskFormModal data={task} visible={taskModalVisible} onShowModal={this.handleShowOrHideTaskFormModal.bind(this)} onChange={this.handleTaskMesSetChange.bind(this)}/>
+                                </div> : ''
+                        }
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.verifyPerson}>
-                        <Select placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
-                            {loopSelect(verifyPersons)}
-                        </Select>
+                    <FormItem {...formItemLayout} label={lang.verifyPerson} required>
+                        {
+                            isEdit ?
+                                <Select required placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
+                                    {loopSelect(verifyPersons)}
+                                </Select> : <div>{verifyPersonName}</div>
+                        }
                     </FormItem>
-                    <FormItem {...formItemLayout} label={<div></div>}>
-                        <div className="v-toolbar">
-                            <Button onClick={this.handleSubmitSolveIssueFormData.bind(this)}>{lang.submit}</Button>
-                            <Button onClick={this.handleReturnSolveIssue.bind(this)}>{lang.return}</Button>
-                            <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleAnalyzeRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
-                        </div>
-                    </FormItem>
+                    {
+                        solveRejectReason ?
+                            <FormItem {...formItemLayout} label={lang.returnReason} style={{lineHeight: 0}}>
+                                <IssueDescriptionBox isEdit={false} data={solveRejectReason}/>
+                            </FormItem> : ''
+                    }
+                    {
+                        isEdit ?
+                            <FormItem {...formItemLayout} label={<div></div>}>
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleSubmitSolveIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button onClick={this.handleSaveSolveIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
+                                    <Button onClick={this.handleReturnSolveIssue.bind(this)}>{lang.return}</Button>
+                                </div>
+                            </FormItem> : ''
+                    }
                 </Form>
             </div>
         )
@@ -139,28 +177,17 @@ class SolveIssueBox extends Component {
         if(formData){
             this.setState({
                 verifyPersonId: formData.verifyPersonId,
+                solveRejectReason: formData.solveRejectReason,
                 solveTasks: formData.solveTasks || [],
-                analyzeRejectReason: formData.analyzeRejectReason || {},
             });
         }
     }
 
-    handleAnalyzeRejectReasonSet(reasonData){
-        this.setState({
-            analyzeRejectReason: reasonData
-        });
-    }
-
     handleReturnSolveIssue(){
-        this.setState({
-            reasonSetModalVisible: true
-        });
-    }
-
-    handleShowOrHideReasonSetModal(visible){
-        this.setState({
-            reasonSetModalVisible: visible
-        });
+        const {onReturn} = this.props;
+        if(onReturn){
+            onReturn();
+        }
     }
 
     handleDeleteTaskClick(data){
@@ -229,9 +256,9 @@ class SolveIssueBox extends Component {
         });
     }
 
-    handleSelectVerifyPersonIdChange(e){
+    handleSelectVerifyPersonIdChange(value){
         this.setState({
-            verifyPersonId: e.target.value
+            verifyPersonId: value
         });
     }
 
@@ -258,22 +285,65 @@ class SolveIssueBox extends Component {
     }
 
     handleSubmitSolveIssueFormData(){
-        const {formData,onChange} = this.props;
-        const {verifyPersonId,solveTasks,analyzeRejectReason} = this.state;
-        let newData = {verifyPersonId,solveTasks,analyzeRejectReason};
+        const {onChange,lang} = this.props;
+        const {verifyPersonId,solveTasks} = this.state;
+        if(!solveTasks || !solveTasks.length){
+            message.error(lang.taskNotNull);
+            return;
+        }
+        if(!verifyPersonId){
+            message.error(lang.verifyPersonNotNull);
+            return;
+        }
+        const isFinishedAllTask = this.isFinishedTasks();
+        if(!isFinishedAllTask) {
+            message.error(lang.noFinishedAllTask);
+            return;
+        }
+        if(onChange){
+            const issue = this.trimSolveIssue();
+            const solveIssue = Object.assign({},issue,{solveRejectReason: null});
+            onChange(solveIssue);
+        }
+    }
+
+    handleSaveSolveIssueFormDataDraft(){
+        const {onSave} = this.props;
+        if(onSave){
+            const issue = this.trimSolveIssue();
+            onSave(issue);
+        }
+    }
+
+    trimSolveIssue(){
+        const {formData} = this.props;
+        const {verifyPersonId,solveTasks} = this.state;
+        let newData = {verifyPersonId,solveTasks};
         if(formData){
             newData = Object.assign({},formData,newData);
         }
-        if(onChange){
-            onChange(newData);
+        return newData;
+    }
+
+    isFinishedTasks(){
+        let isFinished = true;
+        const {solveTasks} = this.state;
+        if(solveTasks && solveTasks.length){
+            solveTasks.forEach(task => {
+                if(!task.state){
+                    isFinished = false;
+                }
+            });
         }
+        return isFinished;
     }
 }
 
 export default reduxUtility.connectComponent({
     component: SolveIssueBox,
     stateProps: [
-        'lang'
+        'lang',
+        'users'
     ],
     actionProps: []
 });

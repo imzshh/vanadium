@@ -16,10 +16,12 @@ import {
 import configureStore from './store/configureStore';
 
 // Page的引用，按照字母顺序排序
+import AboutMeProcessPage from './pages/AboutMeProcessPage';
 import ActivityManagementPage from './pages/ActivityManagementPage';
 import AdjustmentPage from './pages/AdjustmentPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
 import AlarmSettingPage from './pages/AlarmSettingPage';
+import AllIssueProcessPage from './pages/AllIssueProcessPage';
 import BatchPartPermissionsPage from './pages/BatchPartPermissionsPage';
 import CalibrationPage from './pages/CalibrationPage';
 import CaseLibraryPage from './pages/CaseLibraryPage';
@@ -46,6 +48,7 @@ import EditSummaryChartPage from './pages/EditSummaryChartPage';
 import FixturesIndexPage from './pages/FixturesIndexPage';
 import FixturesPage from './pages/FixturesPage';
 import InitiatingProcessPage from './pages/InitiatingProcessPage';
+import IssueListPage from './pages/IssueListPage';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import IssueTypeManagementPage from './pages/IssueTypeManagementPage';
@@ -61,7 +64,6 @@ import ParetoReportPage from './pages/ParetoReportPage';
 import PartIndexPage from './pages/PartIndexPage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
-import PendingProcessPage from './pages/PendingProcessPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PointChartReportPage from './pages/PointChartReportPage';
@@ -92,6 +94,7 @@ import SystemSettingPage from './pages/SystemSettingPage';
 import TendencyPage from './pages/TendencyPage';
 import TendencyReportPage from './pages/TendencyReportPage';
 import UserManagementPage from './pages/UserManagementPage';
+import ViewIssueDetailPage from './pages/ViewIssueDetailPage';
 import ViewPointChartPage from './pages/ViewPointChartPage';
 import ViewStationChartPage from './pages/ViewStationChartPage';
 import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
@@ -110,9 +113,15 @@ class Root extends Component {
                     <Route path="/shops/:shopId" component={WebtopApp}>
                         <Route path="PSProcess" component={ProblemSolvingProcessPage}>
                             <Route path="caseLibrary" component={CaseLibraryPage}/>
+                            <Route path="issueList" component={IssueListPage}>
+                                <Route path="myProcess" component={MyProcessPage}/>
+                                <Route path="myProcess/:issueId" component={ViewIssueDetailPage}/>
+                                <Route path="allIssueProcess" component={AllIssueProcessPage}/>
+                                <Route path="allIssueProcess/:issueId" component={ViewIssueDetailPage}/>
+                                <Route path="aboutMeProcess" component={AboutMeProcessPage}/>
+                                <Route path="aboutMeProcess/:issueId" component={ViewIssueDetailPage}/>
+                            </Route>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
-                            <Route path="myProcess" component={MyProcessPage}/>
-                            <Route path="pendingProcess" component={PendingProcessPage}/>
                         </Route>
                         <Route path="summary" component={SummaryChartsPage}>
                             <Route path="new" component={EditSummaryChartPage}/>

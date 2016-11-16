@@ -14,7 +14,6 @@ class IssueReasonManagementPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            itemList: {},
             listItem: {},
             visible: false,
             listItemValue: '',
@@ -25,8 +24,7 @@ class IssueReasonManagementPage extends Component {
 
     render(){
         let {lang} = this.props;
-        let {itemList,listItem,visible,listItemValue,modelTitle} = this.state;
-        let listItems = [];
+        let {visible,listItemValue,modelTitle} = this.state;
         const formItemLayout = {
             labelCol: { span: 6},
             wrapperCol: { span: 13 ,offset:1}
@@ -36,12 +34,10 @@ class IssueReasonManagementPage extends Component {
             dataIndex: 'name',
             width:300
         }];
-        if(itemList.items){
-            listItems = itemList.items;
-            itemList.items.forEach(level => {
-                level.key = level.id;
-            });
-        }
+        const {issueReasons} = this.getIssueReasons();
+        issueReasons.forEach(level => {
+            level.key = level.id;
+        });
         return (
             <div className="v-setting-page">
                 <div className="v-setting-tools">
@@ -50,15 +46,17 @@ class IssueReasonManagementPage extends Component {
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Modal title={modelTitle} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                        <Form form={this.props.form} horizontal >
-                            <FormItem label={lang.name} {...formItemLayout}>
-                                <Input value={listItemValue} type="text" onChange={this.handleInputChange.bind(this)}/>
-                            </FormItem>
-                        </Form>
+                        <div className="v-modal-body-padding">
+                            <Form form={this.props.form} horizontal >
+                                <FormItem label={lang.name} {...formItemLayout}>
+                                    <Input value={listItemValue} type="text" onChange={this.handleInputChange.bind(this)}/>
+                                </FormItem>
+                            </Form>
+                        </div>
                     </Modal>
                 </div>
                 <div className='v-table'>
-                    <Table onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={listItems} columns={columns} loading={this.state.isLoading} size='middle' pagination={false} bordered></Table>
+                    <Table onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={issueReasons} columns={columns} loading={!issueReasons} size='middle' pagination={false} bordered></Table>
                 </div>
             </div>
         )
@@ -66,7 +64,7 @@ class IssueReasonManagementPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.handleLists();
+        this.getIssueReasonsRequest();
     }
 
     componentWillUnmount(){
@@ -76,22 +74,6 @@ class IssueReasonManagementPage extends Component {
     handleInputChange(e){
         this.setState({
             listItemValue: e.target.value
-        });
-    }
-
-    handleLists(){
-        lists("issueReasons").then(({response,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    itemList: body.itemList,
-                    isLoading : false
-                });
-            }
-        }).catch(err => {
-            this.setState({
-                isLoading : false
-            });
-            this.props.setError(err);
         });
     }
 
@@ -118,7 +100,7 @@ class IssueReasonManagementPage extends Component {
     }
 
     handleDeleteClick(){
-        let {lang} = this.props;
+        let {lang,listIssueTypesOrReasonsRequest} = this.props;
         let {listItem} = this.state;
         if(listItem.key){
             confirm({
@@ -132,7 +114,7 @@ class IssueReasonManagementPage extends Component {
                             });
                         }
                     }).then(() => {
-                        this.handleLists();
+                        listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
                     }).catch(err => {
                         this.props.setError(err);
                     });
@@ -156,8 +138,8 @@ class IssueReasonManagementPage extends Component {
     }
 
     handleOk(){
-        let {lang} = this.props;
-        let {itemList,listItem ,listItemValue} = this.state;
+        let {lang,listIssueTypesOrReasonsRequest} = this.props;
+        let {listItem ,listItemValue} = this.state;
         let options = {};
         if(listItem.key){
             options = {
@@ -176,14 +158,15 @@ class IssueReasonManagementPage extends Component {
                     });
                 }
             }).then(() => {
-                this.handleLists();
+                listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
             }).catch(err => {
                 this.props.setError(err);
             });
         }else{
+            const {listId} = this.getIssueReasons();
             options = {
                 listItem : {
-                    listId : itemList.id,
+                    listId : listId,
                     code: listItemValue,
                     name: listItemValue
                 }
@@ -196,7 +179,7 @@ class IssueReasonManagementPage extends Component {
                     });
                 }
             }).then(() => {
-                this.handleLists();
+                listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -208,14 +191,37 @@ class IssueReasonManagementPage extends Component {
             visible: false
         });
     }
+
+    getIssueReasonsRequest(){
+        const {issueTypesOrReasons,listIssueTypesOrReasonsRequest} = this.props;
+        if(!issueTypesOrReasons || !issueTypesOrReasons.length){
+            listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
+        }
+    }
+
+    getIssueReasons(){
+        const {issueTypesOrReasons} = this.props;
+        let issueReasons = [],listId = null;
+        if(issueTypesOrReasons && issueTypesOrReasons.length){
+            issueTypesOrReasons.forEach(item => {
+                if(item.code == 'issueReasons'){
+                    issueReasons = item.items;
+                    listId = item.id;
+                }
+            });
+        }
+        return {issueReasons,listId};
+    }
 }
 
 export default reduxUtility.connectComponent({
     component: IssueReasonManagementPage,
     stateProps: [
-        'lang'
+        'lang',
+        'issueTypesOrReasons'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listIssueTypesOrReasonsRequest'
     ]
 });

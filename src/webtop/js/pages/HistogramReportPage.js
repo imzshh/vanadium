@@ -33,7 +33,7 @@ class HistogramPage extends Component {
         return <div>
             <Row>
                 <Col span="24">
-                    <HistogramChart histogramData={this.state.histogramData}></HistogramChart>
+                    <HistogramChart chartData={this.state.histogramData}></HistogramChart>
                 </Col>
             </Row>
         </div>

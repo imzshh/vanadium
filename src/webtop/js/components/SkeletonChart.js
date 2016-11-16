@@ -10,7 +10,8 @@ import * as webtop from '../utilities/webtopUtility';
 class SkeletonChart extends Component {
 
     render(){
-        const {lang,style,imgData,data} = this.props;
+        const {lang,style,chartData,chartSet} = this.props;
+        const {backgroundImageBase64Data} = chartSet || {};
         const parentStyle = Object.assign({},style);
         const chartStyle = {
             position: 'absolute',
@@ -20,16 +21,17 @@ class SkeletonChart extends Component {
             bottom: 0,
             width: '100%'
         };
-        const opacity = imgData ? 100 : 0;
+        const opacity = backgroundImageBase64Data ? 100 : 0;
         return (
-            <div style={parentStyle}>
-                <img src={`data:image/jpg;base64,${imgData ? imgData : ''}`} alt="" width={style.width} height={style.height} style={{opacity:opacity}}/>
+            <div style={parentStyle} onClick={this.handleViewChartClick.bind(this)}>
+                <img src={`data:image/jpg;base64,${backgroundImageBase64Data ? backgroundImageBase64Data : ''}`} alt="" width={style.width} height={style.height} style={{opacity:opacity}}/>
                 <div ref="container" style={chartStyle}></div>
             </div>
         )
     }
 
     componentDidMount(){
+        this.setChartOptions();
         this.handleWindowResizeListenEvent = () => {
             const skeletonChart = this.skeletonChart;
             if(skeletonChart){
@@ -47,22 +49,31 @@ class SkeletonChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {features,metricSet,isEdit} = this.props;
+        const {chartData,isEdit,chartSet} = this.props;
         if(isEdit){
-            if(nextProps.features != features){
+            const {features} = chartSet || {};
+            const nextChartSet = nextProps.chartSet || {};
+            if(nextChartSet.features != features){
                 this.setChartOptions();
             }
         }else{
-            if(nextProps.metricSet != metricSet && metricSet){
+            if(nextProps.chartData != chartData && chartData){
                 this.setChartOptions();
             }
         }
     }
 
+    handleViewChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
+    }
+
     setChartOptions(){
         const skeletonChart = this.skeletonChart = echarts.init(this.refs.container);
-        const {features,animation,metricSet,deviationScaleTimes} = this.props;
-
+        const {animation,chartData,chartSet} = this.props;
+        const {features,deviationScaleTimes = 100,tooltip} = chartSet || {};
         let yAxis = [],series = [];
         if(features){
             let limitStyle = {
@@ -103,8 +114,8 @@ class SkeletonChart extends Component {
                 },
                 data: yAxis
             });
-            if(metricSet){
-                const {dimensions,cycles,metrics} = metricSet;
+            if(chartData){
+                const {dimensions,cycles,metrics} = chartData;
                 cycles.forEach(cycle => {
                     let pointYAxis = [];
                     let xAxisLabel = cycle.code + ' / ' + cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
@@ -166,13 +177,14 @@ class SkeletonChart extends Component {
             animation: animation,
             tooltip: {
                 trigger: 'axis',
+                show: tooltip !== undefined ? tooltip : true,
                 axisPointer:{
                     show: false,
                     type : 'cross'
                 },
             },
             grid: {
-                top: '5px',
+                top: '10px',
                 left: '5px',
                 right: '5px',
                 bottom: '5px',

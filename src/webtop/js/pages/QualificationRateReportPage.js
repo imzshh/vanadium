@@ -28,6 +28,15 @@ const RadioGroup = Radio.Group;
 class QualificationRateReportPage extends Component {
     render() {
         const {currentUser, appState, lang, regionFeatures, qualificationRate} = this.props;
+        const {isTrendSelected,isSpecSelected,isRejectSelected,isOutofRejectSelected,isUndeterminedSelected,showType} = this.state;
+        const chartSet = {
+            isTrendSelected,
+            isSpecSelected,
+            isRejectSelected,
+            isOutofRejectSelected,
+            isUndeterminedSelected,
+            showType
+        };
         let children = [];
         if (regionFeatures) {
             regionFeatures[1].forEach(code=> {
@@ -38,14 +47,7 @@ class QualificationRateReportPage extends Component {
             <div>
                 <Row>
                     <Col span="24">
-                        <QualificationRateReportChart
-                            qualificationRate={qualificationRate}
-                            isTrendSelected={this.state.isTrendSelected}
-                            isSpecSelected={this.state.isSpecSelected}
-                            isRejectSelected={this.state.isRejectSelected}
-                            isOutofRejectSelected={this.state.isOutofRejectSelected}
-                            isUndeterminedSelected={this.state.isUndeterminedSelected}
-                            showType={this.state.showType}></QualificationRateReportChart>
+                        <QualificationRateReportChart chartData={qualificationRate} chartSet={chartSet}/>
                     </Col>
                 </Row>
             </div>

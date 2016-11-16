@@ -12,9 +12,9 @@ class CorrelationMatrixChart extends Component {
 
     render() {
         const {animation,data,chartType,isShowEmpty} = this.props;
-        let chartHtml = <CorrelationTrendChart data={data} animation={animation} isShowEmpty={isShowEmpty}></CorrelationTrendChart>;
+        let chartHtml = <CorrelationTrendChart chartData={data} animation={animation} chartSet={{isShowEmpty}}/>;
         if(chartType == 'scatter'){
-            chartHtml = <CorrelationScatterChart data={data} animation={animation}></CorrelationScatterChart>;
+            chartHtml = <CorrelationScatterChart data={data} animation={animation}/>;
         }
         return <div>
             {chartHtml}

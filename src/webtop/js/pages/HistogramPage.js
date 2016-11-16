@@ -47,7 +47,7 @@ class HistogramPage extends Component {
                 </div>
                 <div className='v-points-chart-content'>
                     <Card title={<div></div>} extra={cardButtonHtml}>
-                        <HistogramChart histogramData={histogramData} animation={false} lang={lang}></HistogramChart>
+                        <HistogramChart chartData={histogramData} animation={false}></HistogramChart>
                     </Card>
                 </div>
             </div>

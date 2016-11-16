@@ -9,7 +9,6 @@ const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
 
 import IssueDescriptionBox from './IssueDescriptionBox';
-import IssueDescriptionFormModal from './IssueDescriptionFormModal';
 
 class VerifyIssueBox extends Component {
 
@@ -18,15 +17,13 @@ class VerifyIssueBox extends Component {
         const {lang} = this.props;
         this.state = {
             verifyResult: lang.valid,
-            verifyDescription: {},
-            solveRejectReason: {},
-            reasonSetModalVisible: false
+            verifyDescription: {}
         };
     }
 
     render(){
-        const {lang,style,formData} = this.props;
-        const {verifyResult,verifyDescription,reasonSetModalVisible} = this.state;
+        const {lang,style,isEdit} = this.props;
+        const {verifyResult,verifyDescription} = this.state;
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
@@ -34,23 +31,26 @@ class VerifyIssueBox extends Component {
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
-                    <FormItem {...formItemLayout} label={lang.verifyResult}>
-                        <RadioGroup onChange={this.handleSelectVerifyResultChange.bind(this)} value={verifyResult}>
+                    <FormItem {...formItemLayout} label={lang.verifyResult} required>
+                        <RadioGroup onChange={this.handleSelectVerifyResultChange.bind(this)} disabled={!isEdit} value={verifyResult}>
                             <Radio key="valid" value={lang.valid}>{lang.valid}</Radio>
                             <Radio key="partlyValid" value={lang.partlyValid}>{lang.partlyValid}</Radio>
                             <Radio key="invalid" value={lang.invalid}>{lang.invalid}</Radio>
                         </RadioGroup>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.verifyDescription} style={{lineHeight: 0}}>
-                        <IssueDescriptionBox data={verifyDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
+                        <IssueDescriptionBox isEdit={isEdit} data={verifyDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
                     </FormItem>
-                    <FormItem {...formItemLayout} label={<div></div>}>
-                        <div className="v-toolbar">
-                            <Button onClick={this.handleSubmitVerifyIssueFormData.bind(this)}>{lang.submit}</Button>
-                            <Button onClick={this.handleReturnVerifyIssue.bind(this)}>{lang.return}</Button>
-                            <IssueDescriptionFormModal visible={reasonSetModalVisible} onChange={this.handleSolveRejectReasonSet.bind(this)} onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
-                        </div>
-                    </FormItem>
+                    {
+                        isEdit ?
+                            <FormItem {...formItemLayout} label={<div></div>}>
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleSubmitVerifyIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button onClick={this.handleSaveVerifyIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
+                                    <Button onClick={this.handleReturnVerifyIssue.bind(this)}>{lang.return}</Button>
+                                </div>
+                            </FormItem> : ''
+                    }
                 </Form>
             </div>
         )
@@ -71,28 +71,16 @@ class VerifyIssueBox extends Component {
         if(formData){
             this.setState({
                 verifyResult: formData.verifyResult || '',
-                verifyDescription: formData.verifyDescription || {},
-                solveRejectReason: formData.solveRejectReason || {},
+                verifyDescription: formData.verifyDescription || {}
             });
         }
     }
 
-    handleSolveRejectReasonSet(reasonSet){
-        this.setState({
-            solveRejectReason: reasonSet
-        });
-    }
-
     handleReturnVerifyIssue(){
-        this.setState({
-            reasonSetModalVisible: true
-        });
-    }
-
-    handleShowOrHideReasonSetModal(visible){
-        this.setState({
-            reasonSetModalVisible: visible
-        });
+        const {onReturn} = this.props;
+        if(onReturn){
+            onReturn();
+        }
     }
 
     handleSelectVerifyResultChange(e){
@@ -108,15 +96,29 @@ class VerifyIssueBox extends Component {
     }
 
     handleSubmitVerifyIssueFormData(){
-        const {formData,onChange} = this.props;
-        const {verifyDescription,verifyResult,solveRejectReason} = this.state;
-        let newData = {verifyDescription,verifyResult,solveRejectReason};
+        const {onChange} = this.props;
+        if(onChange){
+            const issue = this.trimVerifyIssue();
+            onChange(issue);
+        }
+    }
+
+    handleSaveVerifyIssueFormDataDraft(){
+        const {onSave} = this.props;
+        if(onSave){
+            const issue = this.trimVerifyIssue();
+            onSave(issue);
+        }
+    }
+
+    trimVerifyIssue(){
+        const {formData} = this.props;
+        const {verifyDescription,verifyResult} = this.state;
+        let newData = {verifyDescription,verifyResult};
         if(formData){
             newData = Object.assign({},formData,newData);
         }
-        if(onChange){
-            onChange(newData);
-        }
+        return newData;
     }
 }
 

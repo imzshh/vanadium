@@ -12,13 +12,13 @@ export function lists(code) {
         return new Promise((resolve) => {
             resolve({
                 body: {
-                    itemList: []
+                    lists: null
                 }
             });
         });
     }
     var requestOptions = {
-        endPoint: `/lists/${code}`
+        endPoint: `/lists?codes=${code}`
     };
     return apiUtility.get(requestOptions);
 }

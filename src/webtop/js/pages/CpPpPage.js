@@ -20,7 +20,7 @@ import {
     Card,
     Select, message
 } from 'antd';
-import CpPpReportChart from '../components/cpPpReportChart';
+import CpPpReportChart from '../components/CpPpReportChart';
 import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
 import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
 import ExportAction from '../actions/exportActions';
@@ -60,6 +60,11 @@ class CpPpPage extends Component {
             timeFrom: timeFrom,
             timeTo: timeTo,
             showType: statisticPeriodType
+        };
+        const chartSet = {
+            reportStatType: reportStatType,
+            isLabel: isLabel,
+            stackedBarDisplayType: stackedBarDisplayType
         };
         let regionId = this.props.params["regionId"] ? this.props.params["regionId"] : 0;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
@@ -109,10 +114,7 @@ class CpPpPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card title={cardSwitchHtml} extra={cardButtonHtml}>
-                        <CpPpReportChart reportChartData={reportChartData} animation={false}
-                                         reportStatType={reportStatType} isLabel={isLabel}
-                                         stackedBarDisplayType={stackedBarDisplayType} lang={lang}>
-                        </CpPpReportChart>
+                        <CpPpReportChart chartData={reportChartData} animation={false} chartSet={chartSet}/>
                     </Card>
                 </div>
             </div>
