@@ -26,9 +26,9 @@ class PartPermissionsPage extends Component {
         const userList = [];
         if(partPermissionList && partPermissionList.length){
             partPermissionList.forEach(permission => {
-                let userItem = <Menu.Item key={permission.userId}>{permission.login}</Menu.Item>;
+                let userItem = <Menu.Item key={permission.userId}>{permission.account}</Menu.Item>;
                 if(searchValue){
-                    let login = (permission.login).toUpperCase();
+                    let login = (permission.account).toUpperCase();
                     let valueUp = searchValue.toUpperCase();
                     if(login.indexOf(valueUp) == -1 && userId != permission.userId){
                         userItem = null;

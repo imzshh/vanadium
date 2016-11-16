@@ -3,9 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
-import {Steps,Button,Input,message} from 'antd';
-const Step = Steps.Step;
+import {Button,Input,message} from 'antd';
 
 import IssueProcessTable from '../components/IssueProcessTable';
 
@@ -19,9 +17,12 @@ class MyProcessPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,myIssues} = this.props;
         const {searchValue} = this.state;
-
+        const tableStyle = {
+            height: `calc(100vh - 250px)`,
+            minHeight: 300
+        };
         return (
             <div>
                 <div className="v-search-div">
@@ -29,11 +30,29 @@ class MyProcessPage extends Component {
                         <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
                     </div>
                 </div>
-                <IssueProcessTable>
+                <IssueProcessTable data={myIssues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)} cancel={true}>
 
                 </IssueProcessTable>
             </div>
         )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+        const {listMyIssuesRequest} = this.props;
+        listMyIssuesRequest();
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    handleGetRowData(data){
+        if(data && data.key){
+            const {shopId} = this.props.params;
+            const url = `/shops/${shopId}/PSProcess/issueList/myProcess/${data.key}`;
+            this.context.router.push(url);
+        }
     }
 
     handleSearchValueChange(e){
@@ -43,11 +62,19 @@ class MyProcessPage extends Component {
     }
 }
 
+MyProcessPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
 export default reduxUtility.connectComponent({
     component: MyProcessPage,
     stateProps: [
         'lang',
+        'appState',
+        'myIssues'
     ],
     actionProps: [
+        'setError',
+        'listMyIssuesRequest'
     ]
 });

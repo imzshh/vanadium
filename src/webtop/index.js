@@ -2,7 +2,7 @@ System.transpiler='babel';
 System.config({
     baseURL: '/node_modules',
     map: {
-        antd: 'antd/dist/antd.js',
+        antd: '/vendors/antd/antd.js',
         'babel-polyfill': 'babel-polyfill/dist/polyfill.js',
         echarts: 'echarts/dist/echarts.js',
         history: 'history/umd/History.js',

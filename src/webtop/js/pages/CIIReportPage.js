@@ -49,8 +49,8 @@ class CIIReportPage extends Component {
         return <div>
             <Row>
                 <Col span="24">
-                    <CiiChart ciiData={this.state.ciiData} lang={lang}
-                              targetLineValue={location.query.targetLineValue}></CiiChart>
+                    <CiiChart chartData={this.state.ciiData}
+                              chartSet={{targetLineValue:location.query.targetLineValue}}/>
                 </Col>
             </Row>
         </div>

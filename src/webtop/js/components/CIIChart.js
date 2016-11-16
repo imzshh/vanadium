@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 
 class CIIChart extends Component {
@@ -15,10 +16,18 @@ class CIIChart extends Component {
         if(style){
             divStyle = style;
         }
-        return <div ref="container" style={divStyle}></div>
+        return <div ref="container" style={divStyle} onClick={this.handleViewCIIChartClick.bind(this)}></div>
+    }
+
+    handleViewCIIChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
     }
 
     componentDidMount(){
+        this.setChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
@@ -34,36 +43,44 @@ class CIIChart extends Component {
         }
     }
 
-    shouldComponentUpdate(nextProps, nextState) {
-        return (nextProps.ciiStatistics != this.props.ciiStatistics && nextProps.ciiStatistics != undefined) || nextProps.targetLineValue != this.props.targetLineValue;
+    componentDidUpdate(nextProps) {
+        const {chartData,chartSet} = this.props;
+        const {targetLineValue} = chartSet || {};
+        const nextChartSet = nextProps.chartSet || {};
+        const isUpdateChart = nextProps.chartData != chartData ||
+            nextChartSet.targetLineValue != targetLineValue;
+        if(isUpdateChart){
+            this.setChart();
+        }
     }
 
-    componentDidUpdate() {
+    setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {ciiStatistics, targetLineValue, lang, getClickedStatisticBeginTime,animation} =this.props;
-        if (!ciiStatistics) {
-            return;
-        }
+        const {chartData,lang,getClickedStatisticBeginTime,animation,chartSet} =this.props;
+        const {targetLineValue,tooltip} = chartSet || {};
         let xAxis = [], yAxis = [], targetLineYAxis = [];
-        ciiStatistics.forEach(ciiStatistic=> {
-            let date = ciiStatistic.beginTime.substring(0,10) + ' ' + ciiStatistic.beginTime.substring(11,19);
-            xAxis.push(date);
-            let ciiValue =  0;
-            if (ciiStatistic.value) {
-                ciiValue = ciiStatistic.value.toFixed(2);
-            }
-            let colorVal = webtop.getGreenColor();
-            if(ciiValue>targetLineValue){
-                colorVal = webtop.getRedColor();
-            }
-            yAxis.push({value: ciiValue, itemStyle: {normal: {color: colorVal}}});
-            targetLineYAxis.push(targetLineValue);
-        });
+        if (chartData) {
+            chartData.forEach(ciiStatistic=> {
+                let date = ciiStatistic.beginTime.substring(0,10) + ' ' + ciiStatistic.beginTime.substring(11,19);
+                xAxis.push(date);
+                let ciiValue =  0;
+                if (ciiStatistic.value) {
+                    ciiValue = ciiStatistic.value.toFixed(2);
+                }
+                let colorVal = webtop.getGreenColor();
+                if(ciiValue>targetLineValue){
+                    colorVal = webtop.getRedColor();
+                }
+                yAxis.push({value: ciiValue, itemStyle: {normal: {color: colorVal}}});
+                targetLineYAxis.push(targetLineValue);
+            });
+        }
 
         const option = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                show: tooltip !== undefined ? tooltip : true
             },
             legend: {
                 data: [],
@@ -72,7 +89,7 @@ class CIIChart extends Component {
                 selectedMode: false,
             },
             grid: {
-                top: '1%',
+                top: '10px',
                 left: '1%',
                 right: '1%',
                 bottom: '1%',
@@ -114,10 +131,20 @@ class CIIChart extends Component {
         };
 
         myChart.setOption(option);
-        myChart.on('click', function (params) {
-            getClickedStatisticBeginTime(params)
-        });
+        if(getClickedStatisticBeginTime){
+            myChart.on('click', function (params) {
+                getClickedStatisticBeginTime(params)
+            });
+        }
     }
-
 }
-module.exports = CIIChart;
+
+export default reduxUtility.connectComponent({
+    component: CIIChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

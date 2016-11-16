@@ -135,10 +135,10 @@
 
 .v-three-level-menu {
   @extend .v-fixed-left-right;
-  z-index: 100;
+  z-index: 90;
   top: 105px;
   height: 40px;
-  background-color: rgba(16, 21, 24, 0.03);
+  background-color: #FCFAFB;
   >li {
     font-size: 14px;
     border-bottom: none !important;

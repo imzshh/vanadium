@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-7-11.
  */
 import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import echarts, {line, bar} from 'echarts';
 
@@ -16,10 +17,18 @@ class CorrelationTrendChart extends Component {
         if(style){
             divStyle = Object.assign({},divStyle,style);
         }
-        return <div ref="container" style={divStyle}></div>
+        return <div ref="container" style={divStyle} onClick={this.handleViewCorrelationTrendChartClick.bind(this)}></div>
+    }
+
+    handleViewCorrelationTrendChartClick(e){
+        const {onClick} = this.props;
+        if(onClick){
+            onClick(e);
+        }
     }
 
     componentDidMount(){
+        this.setChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
@@ -35,17 +44,24 @@ class CorrelationTrendChart extends Component {
         }
     }
 
-    componentWillUpdate(nextProps) {
-        const {data,animation,isShowEmpty} = nextProps;
-        let isUpdateChart = data != this.props.data ||
-                            isShowEmpty != this.props.isShowEmpty;
-        if (!isUpdateChart) {
-            return;
+    componentDidUpdate(nextProps) {
+        const {chartData,chartSet} = this.props;
+        const {isShowEmpty} = chartSet || {};
+        const nextChartSet = nextProps.chartSet || {};
+        let isUpdateChart = chartData != nextProps.chartData ||
+            isShowEmpty != nextChartSet.isShowEmpty;
+        if (isUpdateChart) {
+            this.setChart();
         }
+    }
+
+    setChart(){
+        const {chartData,animation,chartSet} = this.props;
+        const {isShowEmpty,tooltip} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.container);
         let series = [],legendData = [],xAxis = [];
-        if (data) {
-            const {dimensions,cycles,metrics} = data;
+        if (chartData) {
+            const {dimensions,cycles,metrics} = chartData;
             if(!cycles.length || !metrics.length){
                 return;
             }
@@ -92,7 +108,8 @@ class CorrelationTrendChart extends Component {
         const option = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                show: tooltip !== undefined ? tooltip : true
             },
             legend: {
                 data: legendData,
@@ -123,7 +140,14 @@ class CorrelationTrendChart extends Component {
 
         myChart.setOption(option);
     }
-
 }
 
-module.exports = CorrelationTrendChart;
+export default reduxUtility.connectComponent({
+    component: CorrelationTrendChart,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

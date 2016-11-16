@@ -14,7 +14,7 @@ class ComparisonOfActivityChart extends Component {
     }
 
     componentDidMount(){
-        this.setChartOption(this.props);
+        this.setChartOption();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
@@ -24,11 +24,11 @@ class ComparisonOfActivityChart extends Component {
         webtop.addEventHandler('resize',this.handleWindowResizeListenEvent);
     }
 
-    componentWillUpdate(nextProps,nextState){
+    componentDidUpdate(nextProps,nextState){
         let isUpdateChart = nextProps.data != this.props.data ||
             nextProps.chartType == this.props.chartType;
         if(isUpdateChart){
-            this.setChartOption(nextProps);
+            this.setChartOption();
         }
     }
 
@@ -38,9 +38,9 @@ class ComparisonOfActivityChart extends Component {
         }
     }
 
-    setChartOption(nowProps){
+    setChartOption(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {animation,data,chartType} = nowProps;
+        const {animation,data,chartType} = this.props;
         let series = [],xAxis = [],isActivity = false,activityAddFlag = false;
         if (data) {
             const {activity,metricSet} = data;
@@ -241,19 +241,20 @@ class ComparisonOfActivityChart extends Component {
         };
 
         myChart.setOption(option);
-        myChart.on("click",function(value){
-            if(value.seriesType == 'line'){
-                if(nowProps.onClick){
+        const {onClick} = this.props;
+        if(onClick){
+            myChart.on("click",function(value){
+                if(value.seriesType == 'line'){
                     let obj = {
                         visible: true
                     };
                     if(data){
                         obj.activity = data.activity;
                     }
-                    nowProps.onClick(obj);
+                    onClick(obj);
                 }
-            }
-        });
+            });
+        }
     }
 }
 

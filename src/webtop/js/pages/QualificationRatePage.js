@@ -56,6 +56,10 @@ class QualificationRatePage extends Component {
                 children.push(<Option key={code}>{code}</Option>);
             });
         }
+        let chartSet = {reportGroupType,showType};
+        if(data){
+            chartSet = Object.assign({},data,{reportGroupType,showType});
+        }
         let cardHtml = <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>;
         if(reportGroupType == 'period'){
             cardHtml = <DateCondtionSettingCard data={data} onChange={this.getDateCondtionValue.bind(this)}></DateCondtionSettingCard>;
@@ -82,7 +86,7 @@ class QualificationRatePage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card title={cardSwitchHtml} extra={cardButtonHtml}>
-                        <QualificationRateReportChart lang={lang} animation={false} reportGroupType={reportGroupType} qualityStatistics={qualityStatistics} data={data} showType={showType} reportGroupType={reportGroupType}></QualificationRateReportChart>
+                        <QualificationRateReportChart animation={false}  chartData={qualityStatistics} chartSet={chartSet}/>
                     </Card>
                 </div>
             </div>

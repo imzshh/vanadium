@@ -4,39 +4,20 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Icon} from 'antd';
 
 import NavMenu from '../components/NavMenu';
 
-function getNavData(url,lang){
-    return [{
-        id: 'initiatingProcess',
-        url: url + 'initiatingProcess',
-        name: lang.initiateProcess
-    },{
-        id: 'pendingProcess',
-        url: url + 'pendingProcess',
-        name: lang.pendingProcess
-    },{
-        id: 'myProcess',
-        url:  url + 'myProcess',
-        name: lang.myProcess
-    },{
-        id: 'caseLibrary',
-        url:  url + 'caseLibrary',
-        name: lang.caseLibrary
-    }];
-}
-
 class IssueSolveNav extends Component {
 
     render() {
-        const {lang,current,context} = this.props;
-        let url = this.getUrl() + '/';
-        let data = getNavData(url,lang);
+        const {lang,current,context,routes,appState} = this.props;
+        let url = this.getUrl();
+        const data = webtopUtility.getPSProcessSubNav({appState,url,lang});
         let selectKey = current;
         if(data && data.length){
-            selectKey = data[0].id;
+            selectKey = current || data[0].id;
             data.forEach(item => {
                 if(current.indexOf(item.id) != -1){
                     selectKey = item.id;
@@ -46,7 +27,7 @@ class IssueSolveNav extends Component {
         return (
             <div className='v-two-level-menu'>
                 <div className='v-middle-menu'>
-                    <NavMenu data={data} current={selectKey} context={context}></NavMenu>
+                    <NavMenu data={data} current={selectKey} context={context} routes={routes} routeLevel={1}></NavMenu>
                 </div>
             </div>
         )
@@ -54,9 +35,9 @@ class IssueSolveNav extends Component {
 
     getUrl(){
         const {shopId} = this.props.params;
-        let url = `/shops`;
+        let url = `/shops/`;
         if(shopId){
-            url = url + `/${shopId}/PSProcess`
+            url = url + `${shopId}/PSProcess/`
         }
         return url;
     }
@@ -65,7 +46,9 @@ class IssueSolveNav extends Component {
 export default reduxUtility.connectComponent({
     component: IssueSolveNav,
     stateProps: [
-        'lang'
+        'lang',
+        'appState',
+        'groups'
     ],
     actionProps: [
     ]

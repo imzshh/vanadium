@@ -19,7 +19,7 @@ import {
     Checkbox,
     Select, message
 } from 'antd';
-import CpPpReportChart from '../components/cpPpReportChart';
+import CpPpReportChart from '../components/CpPpReportChart';
 
 const Panel = Collapse.Panel;
 const RadioGroup = Radio.Group;
@@ -28,13 +28,16 @@ const TreeNode = Tree.TreeNode;
 class CpPpPage extends Component {
     render() {
         const {currentUser, appState, lang, reportChartData} = this.props;
+        const {reportIndexes,displayType} = this.state;
+        const chartSet = {
+            reportIndexes,
+            displayType
+        };
         return (
             <div >
                 <Row>
                     <Col span="24">
-                        <CpPpReportChart reportChartData={reportChartData}
-                                         reportIndexes={this.state.reportIndexes}
-                                         displayType={this.state.displayType} lang={lang}></CpPpReportChart>
+                        <CpPpReportChart chartData={reportChartData} chartSet={chartSet} />
                     </Col>
                 </Row>
             </div>

@@ -3,13 +3,12 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
-import {Card,Tree,Modal,Steps,Menu,Input,Button,Form,Select,Table,Icon,message} from 'antd';
-const Step = Steps.Step;
-const FormItem = Form.Item;
-const Option = Select.Option;
-
-import uuid from 'node-uuid';
+import {Card,Modal,Input,Icon,Button,Select,message} from 'antd';
+import ViewImageOriginalModal from './ViewImageOriginalModal';
+import SetDescriptionChartModal from './SetDescriptionChartModal';
+import ChartDescriptionBox from './ChartDescriptionBox';
+import ContentEditBox from './ContentEditBox';
+import AddDescriptionMessageBox from './AddDescriptionMessageBox';
 
 class IssueDescriptionBox extends Component {
 
@@ -17,84 +16,193 @@ class IssueDescriptionBox extends Component {
         super(props);
         this.state = {
             sections: [],
-            selectedTextIndex: undefined
+            viewImageModalVisible: false,
+            viewChartModalVisible: false,
+            viewImageData: null,
+            viewChartData: null,
+            selectedIndex: undefined,
+            insertIndex: undefined
         };
     }
 
     render(){
-        const {lang} = this.props;
-        const {sections} = this.state;
+        const {lang,isEdit,style,textStyle} = this.props;
+        const {sections,viewImageModalVisible,viewImageData,viewChartData,viewChartModalVisible} = this.state;
+        let textClassName = 'v-p-content';
+        if(textStyle){
+            textClassName = textStyle;
+        }
         const divStyle = {
             width: 'auto',
             margin: '-24px',
             minHeight: '200px',
-            overflow: 'auto'
-        };
-        const imgInputStyle = {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            zIndex: 10,
-            width: '40px',
-            height: '46px',
-            opacity: 0
+            overflow: 'hidden'
         };
         const imgStyle = {
             maxHeight: '200px',
-            maxWidth: '200px'
+            maxWidth: '200px',
+            marginBottom: '-12px'
         };
-        let descriptionHtml = [],bottomHtml = '',inputHtml = '';
+        const divTextAlignStyle = {
+            textAlign: 'center',
+            padding: '0 8px'
+        };
+        const divPaddingStyle = {
+            padding: '0 8px'
+        };
+        let descriptionHtml = [],inputHtml = '';
         if(sections && sections.length){
-            if(sections[sections.length - 1].sectionType != 'text'){
-                bottomHtml = <Input key="newAdd" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
-            }
             sections.forEach((section,index) => {
                 let contentHtml = '';
                 if(section.sectionType == 'text'){
-                    if(section.content) {
-                        contentHtml = <Input key={'text'+ index} autosize={true} type="textarea" value={section.content}
-                                             onChange={(e) => {this.handleTextValueChange(e,index)}}/>;
+                    if(isEdit){
+                        contentHtml = <div className="v-view-section-div" key={'text_'+ index}>
+                            <div className="v-delete-btn" onClick={this.handleDeleteCurrentSection.bind(this,index)}>
+                                <Icon type="cross"/>
+                            </div>
+                            <ContentEditBox value={section.content} id={'text_'+ index} className={textClassName} editable={true}
+                                            onChange={(data) => this.handleTextValueChange(data,index)}/>
+                        </div>;
+                    }else{
+                        if(section.content) {
+                            contentHtml = <div style={divPaddingStyle} key={'text_'+ index}>
+                                <ContentEditBox value={section.content} id={'text_'+ index}/>
+                            </div>;
+                        }
                     }
                 }else if(section.sectionType == 'image'){
                     if(section.imageData){
-                        contentHtml = <img key={'image'+ index} src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle}/>;
+                        if(isEdit){
+                            contentHtml = <div className="v-view-section-div" key={'image_'+ index}>
+                                <div className="v-delete-btn" onClick={this.handleDeleteCurrentSection.bind(this,index)}>
+                                    <Icon type="cross"/>
+                                </div>
+                                <div style={divTextAlignStyle}>
+                                    <img src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle} onClick={(e) => {
+                                        this.handleViewImageOriginalClick(e,section.imageData);
+                                    }}/>
+                                    {
+                                        section.title ?
+                                            <div className="v-chart-title-div" style={{width: 200,margin: '0 auto'}}>
+                                                {section.title || section.temporaryTitle}
+                                            </div> : ''
+                                    }
+                                </div>
+                            </div>;
+                        }else{
+                            contentHtml = <div style={divTextAlignStyle} key={'image_'+ index}>
+                                <img src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle} onClick={(e) => {
+                                    this.handleViewImageOriginalClick(e,section.imageData);
+                                }}/>
+                                {
+                                    section.title ?
+                                        <div className="v-chart-title-div" style={{width: 200,margin: '0 auto'}}>
+                                            {section.title || section.temporaryTitle}
+                                        </div> : ''
+                                }
+                            </div>;
+                        }
                     }
                 }else if(section.sectionType == 'file'){
                     if(section.fileId){
-                        contentHtml = <div key={'file'+ index}>
-                            {section.fileName}({section.fileSize})
-                        </div>;
+                        if(isEdit){
+                            contentHtml = <div className="v-view-section-div" key={'file_'+ index}>
+                                <div className="v-delete-btn" onClick={this.handleDeleteCurrentSection.bind(this,index)}>
+                                    <Icon type="cross"/>
+                                </div>
+                                <div>
+                                    {section.fileName} ( {section.fileSize} )
+                                </div>
+                            </div>;
+                        }else{
+                            contentHtml = <div key={'file_'+ index} style={divPaddingStyle}>
+                                {section.fileName} ( {section.fileSize} )
+                            </div>;
+                        }
                     }
                 }else if(section.sectionType == 'chart'){
-
+                    const chartStyle = {
+                        height: 200,
+                        minHeight: 200,
+                        width: 400,
+                        margin: '0 auto'
+                    };
+                    const chartSet = Object.assign({},section.chartSet,{tooltip: false,showXAxis: false});
+                    if(section.chartData){
+                        if(isEdit){
+                            contentHtml = <div className="v-view-section-div" key={'chart_'+ index}>
+                                <div className="v-delete-btn" onClick={this.handleDeleteCurrentSection.bind(this,index)}>
+                                    <Icon type="cross"/>
+                                </div>
+                                    <ChartDescriptionBox index={index} style={chartStyle} data={section} chartSet={chartSet} animation={false}
+                                                         onClick={this.handleViewBigChartClick.bind(this)}/>
+                                    <div className="v-chart-title-div" style={{width: 400,margin: '0 auto'}}>
+                                        {section.title || section.temporaryTitle}
+                                    </div>
+                            </div>;
+                        }else{
+                            contentHtml = <div style={divPaddingStyle} key={'chart_'+ index}>
+                                <ChartDescriptionBox index={index} style={chartStyle} data={section} chartSet={chartSet} animation={false}
+                                                     onClick={this.handleViewBigChartClick.bind(this)}/>
+                                <div className="v-chart-title-div" style={{width: 400,margin: '0 auto'}}>
+                                    {section.title || section.temporaryTitle}
+                                </div>
+                            </div>;
+                        }
+                    }
                 }
                 if(contentHtml){
+                    let editEmpty = <div key={'empty'+ index} style={{height: '20px'}}></div>;
+                    if(isEdit){
+                        editEmpty = <div className="v-description-empty-div" key={'empty'+ index}>
+                            <div className="v-add-description-btn-ul">
+                                <AddDescriptionMessageBox onSet={(data) => {this.handleBottomAddDescriptionMessageSet(data,index)}}/>
+                            </div>
+                        </div>;
+                    }
+                    descriptionHtml.push(editEmpty);
                     descriptionHtml.push(contentHtml);
                 }
-            })
+            });
+            let bottomEmptyHtml = <div key={'empty'+ sections.length} style={{height: '20px'}}></div>;
+            if(isEdit){
+                bottomEmptyHtml = <div className="v-description-empty-div" key={'empty'+ sections.length} style={{height: '40px'}}>
+                    <div className="v-add-description-btn-ul">
+                        <AddDescriptionMessageBox onSet={(data) => {this.handleBottomAddDescriptionMessageSet(data,sections.length)}}/>
+                    </div>
+                </div>;
+            }
+            descriptionHtml.push(bottomEmptyHtml);
         }else{
-            inputHtml = <Input key="noData" autosize={true} type="textarea" onBlur={this.handleAddTextDescriptionBlur.bind(this)}/>;
+            if(isEdit){
+                const editBoxStyle = {
+                    maxHeight: '480px',
+                    padding: '0 8px'
+                };
+                inputHtml = <div>
+                    <div className="v-description-empty-div" key='noData'>
+                        <div className="v-add-description-btn-ul">
+                            <AddDescriptionMessageBox onSet={(data) => {this.handleBottomAddDescriptionMessageSet(data,0)}}/>
+                        </div>
+                    </div>
+                    <ContentEditBox onChange={(data) => this.handleAddTextDescriptionBlur(data,0)} style={editBoxStyle} className={textClassName} editable={true}/>
+                </div>;
+            }
+        }
+        let cardBodyStyle = {};
+        if(style){
+            cardBodyStyle = Object.assign({},cardBodyStyle,style);
         }
         return (
             <div>
-                <Card>
+                <Card bodyStyle={cardBodyStyle}>
                     <div style={divStyle} className="v-description-content">
                         {descriptionHtml}
                         {inputHtml}
-                        {bottomHtml}
                     </div>
+                    <ViewImageOriginalModal image={viewImageData} visible={viewImageModalVisible} onShowModal={this.handleCloseViewImageOriginalModal.bind(this)}/>
+                    <SetDescriptionChartModal isEdit={isEdit} data={viewChartData} visible={viewChartModalVisible} onChange={this.handleReSetChartData.bind(this)} onShowModal={this.handleCloseViewChartModal.bind(this)}/>
                 </Card>
-                <ul className="v-description-edit-btn-url">
-                    <li><Icon type="area-chart" /></li>
-                    <li>
-                        <Icon type="file" />
-                        <input type="file" style={imgInputStyle} onChange={this.handleUploadFileClick.bind(this)}/>
-                    </li>
-                    <li>
-                        <Icon type="picture" />
-                        <input type="file" style={imgInputStyle} onChange={this.handleUploadImageClick.bind(this)}/>
-                    </li>
-                </ul>
             </div>
         )
     }
@@ -117,45 +225,76 @@ class IssueDescriptionBox extends Component {
         }
     }
 
-    handleUploadFileClick(e){
-        const f = e.target.files[0];
-        const reg = /text\/.*/i;
-        if(f && f.type && f.type.match(reg)){
-            const fileObj = {
-                sectionType: 'file' ,
-                fileId: uuid.v1(),
-                fileName: f.name,
-                fileSize: f.size
-            };
-            this.addModuleInDescription(fileObj);
+    handleDeleteCurrentSection(index){
+        const {sections} = this.state;
+        if(sections && sections.length){
+            const newList = [].concat(sections);
+            newList.splice(index,1);
+            const {onChange} = this.props;
+            if(onChange){
+                onChange({sections: newList});
+            }
         }
     }
 
-    handleUploadImageClick(e){
-        let f = e.target.files[0];
-        let reader = new FileReader();
-        let self = this,reg = /image\/.*/i;
-        if(f && f.type && f.type.match(reg)){
-            reader.onload = (function(file) {
-                return function(e) {
-                    let result = this.result;
-                    let data = result.substring(result.indexOf('base64,') + 7);
-                    self.addModuleInDescription({sectionType:'image',imageData: data});
-                };
-            })(f);
-            reader.readAsDataURL(f);
-        }
-    }
-
-    handleTextValueChange(e,index){
-        const textObj = {
-            sectionType: 'text',
-            content: e.target.value
+    handleReSetChartData(data){
+        const {selectedIndex} = this.state;
+        const chartObj = {
+            sectionType: 'chart' ,
+            chartId: data.chartId,
+            chartData: data.chartData,
+            chartSet: data.chartSet,
+            title: data.title,
+            temporaryTitle: data.temporaryTitle,
+            modelId: data.modelId,
+            chartType: data.chartType
         };
+        this.addModuleInDescription(chartObj,selectedIndex);
+    }
+
+    handleViewBigChartClick(data){
+        this.setState({
+            viewChartModalVisible: true,
+            selectedIndex: data.index,
+            viewChartData: data.chartData
+        });
+    }
+
+    handleCloseViewChartModal(visible){
+        this.setState({
+            viewChartModalVisible: visible,
+            selectedIndex: null,
+            viewChartData: null
+        });
+    }
+
+    handleViewImageOriginalClick(e,image){
+        e = e || window.event;
+        e.stopPropagation();
+        if(image){
+            this.setState({
+                viewImageModalVisible: true,
+                viewImageData: image
+            });
+        }
+    }
+
+    handleCloseViewImageOriginalModal(visible){
+        this.setState({
+            viewImageModalVisible: visible,
+            viewImageData: null
+        });
+    }
+
+    handleBottomAddDescriptionMessageSet(data,index){
+        this.insertDescriptionSet(data,index)
+    }
+
+    handleTextValueChange(textObj,index){
         this.addModuleInDescription(textObj,index);
     }
 
-    addModuleInDescription(moduleObj,selectedTextIndex){
+    addModuleInDescription(moduleObj,selectedIndex){
         if(!moduleObj && !moduleObj.sectionType){
             return;
         }
@@ -163,15 +302,10 @@ class IssueDescriptionBox extends Component {
         let newSections = [];
         if(sections && sections.length){
             newSections = [].concat(sections);
-            if(selectedTextIndex || selectedTextIndex === 0){
-                newSections[selectedTextIndex] = moduleObj;
+            if(selectedIndex || selectedIndex === 0){
+                newSections[selectedIndex] = moduleObj;
             }else{
-                let section = newSections[newSections.length - 1];
-                if(section.sectionType == moduleObj.sectionType){
-                    newSections[newSections.length - 1] = moduleObj;
-                }else{
-                    newSections.push(moduleObj);
-                }
+                newSections.push(moduleObj);
             }
         } else{
             newSections.push(moduleObj);
@@ -180,20 +314,37 @@ class IssueDescriptionBox extends Component {
         if(onChange){
             onChange({sections: newSections});
         }
-        // this.setState({
-        //     sections: newSections
-        // });
     }
 
-    handleAddTextDescriptionBlur(e){
-        if(!e.target.value){
+    handleAddTextDescriptionBlur(textObj){
+        if(textObj){
+            this.addModuleInDescription(textObj);
+        }
+    }
+
+    insertDescriptionSet(data,index){
+        if(!data && !data.sectionType){
             return;
         }
-        const textObj = {
-            sectionType: 'text',
-            content: e.target.value
-        };
-        this.addModuleInDescription(textObj);
+        const {sections} = this.state;
+        let newSections = [];
+        if(sections && sections.length){
+            sections.forEach((item,sectionIndex) => {
+                if(sectionIndex == index){
+                    newSections.push(data);
+                }
+                newSections.push(item);
+            });
+            if(index == sections.length){
+                newSections.push(data);
+            }
+        }else{
+            newSections.push(data);
+        }
+        const {onChange} = this.props;
+        if(onChange){
+            onChange({sections: newSections});
+        }
     }
 }
 

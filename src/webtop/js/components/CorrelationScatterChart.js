@@ -22,6 +22,7 @@ class CorrelationScatterChart extends Component {
     }
 
     componentDidMount(){
+        this.setChart();
         this.handleWindowResizeListenEvent = () => {
             const myChart = this.myChart;
             if(myChart){
@@ -37,12 +38,15 @@ class CorrelationScatterChart extends Component {
         }
     }
 
-    componentWillUpdate(nextProps) {
-        if (nextProps.data == this.props.data) {
-            return;
+    componentDidUpdate(nextProps) {
+        if (nextProps.data != this.props.data) {
+            this.setChart();
         }
+    }
+
+    setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {data,animation} = nextProps;
+        const {data,animation} = this.props;
         let yAxis = [],legendData = [],xAxis = [],minValue = 0,maxValue = 0;
         if (data) {
             const {dimensions,cycles,metrics} = data;

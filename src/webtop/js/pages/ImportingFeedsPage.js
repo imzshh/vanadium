@@ -56,7 +56,7 @@ class ImportingFeedsForm extends Component {
             },
             {
                 id: 'defaultModelCode',
-                label: lang.carType
+                label: lang.vehicleModel
             },
             {
                 id: 'defaultPartCode',

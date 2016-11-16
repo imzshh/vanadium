@@ -3,19 +3,25 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Table,Spin,Input} from 'antd';
+import * as typeUtility from '../utilities/typeUtility';
+import * as jsonUtility from '../utilities/jsonUtility';
+import {Table,Spin,Tooltip,Input,Modal,message} from 'antd';
+
+import * as issueApi from '../apis/issueApi';
 
 class IssueProcessTable extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-
+            dataSource: [],
+            filteredInfo: null
         };
     }
 
     render(){
         const {lang,style} = this.props;
+        const {dataSource,filteredInfo} = this.state;
         let tableStyle = {
             height: 400
         };
@@ -24,35 +30,54 @@ class IssueProcessTable extends Component {
         }
         const columns = [{
             title: lang.title,
-            dataIndex: 'name'
+            dataIndex: 'title',
+            render: (item,data,index) => {
+                return <Tooltip title={data.title}>
+                    <span className="v-text-overflow">{data.title}</span>
+                </Tooltip>;
+            },
+            width: '15%'
         },{
             title: lang.type,
-            dataIndex: 'type'
+            dataIndex: 'type',
+            width: '10%'
         },{
             title: lang.state,
-            dataIndex: 'state'
+            dataIndex: 'state',
+            width: '10%'
         },{
-            title: lang.carType,
-            dataIndex: 'model'
+            title: lang.part,
+            dataIndex: 'part',
+            render: (item,data,index) => {
+                return <Tooltip title={data.part}>
+                    <span className="v-text-overflow">{data.part}</span>
+                </Tooltip>;
+            },
+            width: '15%'
         },{
-            title: lang.site,
-            dataIndex: 'site'
+            title: lang.shop,
+            dataIndex: 'shop',
+            width: '10%'
         },{
             title: lang.raisePerson,
-            dataIndex: 'raisePerson'
+            dataIndex: 'raisePerson',
+            width: '10%'
         },{
             title: lang.analyzePerson,
-            dataIndex: 'analyzePerson'
+            dataIndex: 'analyzePerson',
+            width: '10%'
         },{
             title: lang.solvePerson,
-            dataIndex: 'solvePerson'
+            dataIndex: 'solvePerson',
+            width: '10%'
         },{
             title: lang.verifyPerson,
-            dataIndex: 'verifyPerson'
+            dataIndex: 'verifyPerson',
+            width: '10%'
         }];
-        const dataSource = [];
         return (
-            <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:true,y:true}} pagination={false}>
+            <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:true,y:true}} pagination={false}
+                onChange={this.handleFilteredValueChange.bind(this)} onRowClick={this.handleSelectIssueProcessClick.bind(this)}>
 
             </Table>
         )
@@ -63,6 +88,14 @@ class IssueProcessTable extends Component {
         if(data){
             this.initTableDataSource(data);
         }
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     componentWillReceiveProps(nextProps){
@@ -76,18 +109,152 @@ class IssueProcessTable extends Component {
         let dataSource = [];
         if(data && data.length){
             data.forEach(item => {
-                dataSource.push();
+                const issueObj = {
+                    key: item.id,
+                    title: item.title,
+                    state: this.setStateDescribe(item.state)
+                };
+                let detail = item.detail;
+                if (detail && typeUtility.isString(detail)) {
+                    detail = jsonUtility.parse(detail);
+                }
+                if(detail){
+                    const {partNames,shopName} = this.getShopNameAndPartNamesByIds(detail.shopId,detail.parts);
+                    issueObj.raisePerson = this.getOperatorNameByUserId(detail.raisePersonId);
+                    issueObj.analyzePerson = this.getOperatorNameByUserId(detail.analyzePersonId);
+                    issueObj.solvePerson = this.getOperatorNameByUserId(detail.solvePersonId);
+                    issueObj.verifyPerson = this.getOperatorNameByUserId(detail.verifyPersonId);
+                    issueObj.type = detail.issueType;
+                    issueObj.shop = shopName;
+                    issueObj.part = partNames.join(',');
+                }
+                dataSource.push(issueObj);
             });
         }
-        return dataSource;
+        this.setState({
+            dataSource: dataSource
+        });
+    }
+
+    handleSelectIssueProcessClick(data){
+        const {onRowClick} = this.props;
+        if(onRowClick){
+            onRowClick(data);
+        }
+    }
+
+    handleFilteredValueChange(pagination, filters, sorter){
+        this.setState({
+            filteredInfo: filters
+        });
+    }
+
+    getOperatorNameByUserId(userId){
+        const {users} = this.props;
+        let operatorName = '';
+        if(userId && users && users.count()){
+            users.map(user => {
+                if(userId == user.get('id')){
+                    operatorName = user.get('account');
+                }
+            });
+        }
+        return operatorName;
+    }
+
+    getShopNameAndPartNamesByIds(shopId,parts){
+        const {groups} = this.props;
+        if(!groups || !groups.count()){
+            return [];
+        }
+        let partNames = [],shopName = '',self = this;
+        function trimParts(groups) {
+            groups.forEach(group => {
+                const type = group.get('type'),
+                    id = group.get('id'),
+                    subGroups = group.get('subGroups');
+                if(type == 'shop' && shopId == id){
+                    shopName = group.get('code');
+                }
+                if(type == 'part' && self.isExistPart(parts,id)){
+                    partNames.push(group.get('code'));
+                }
+                if(subGroups){
+                    trimParts(subGroups);
+                }
+            });
+        }
+        trimParts(groups);
+        return {partNames,shopName};
+    }
+
+    isExistPart(parts,partId){
+        let isExist = false;
+        if(!parts || !parts.length || !partId){
+            return isExist;
+        }
+        parts.forEach(part => {
+            if(part.id == partId){
+                isExist = true;
+            }
+        });
+        return isExist;
+    }
+
+    setStateDescribe(state){
+        const {lang} = this.props;
+        let stateDescribe = lang.waitRaise;
+        switch (state){
+            case 1:
+                stateDescribe = lang.waitRaise;
+                break;
+            case 2:
+                stateDescribe = lang.raising;
+                break;
+            case 4:
+                stateDescribe = lang.waitAnalyze;
+                break;
+            case 8:
+                stateDescribe = lang.analyzing;
+                break;
+            case 16:
+                stateDescribe = lang.waitSolve;
+                break;
+            case 32:
+                stateDescribe = lang.solving;
+                break;
+            case 64:
+                stateDescribe = lang.waitVerify;
+                break;
+            case 128:
+                stateDescribe = lang.verifying;
+                break;
+            case 256:
+                stateDescribe = lang.completed;
+                break;
+            case 512:
+                stateDescribe = lang.archived;
+                break;
+            case 1024:
+                stateDescribe = lang.canceled;
+                break;
+            default:
+                stateDescribe = lang.waitRaise;
+                break;
+        }
+        return stateDescribe;
     }
 }
 
 export default reduxUtility.connectComponent({
     component: IssueProcessTable,
     stateProps: [
-        'lang'
+        'lang',
+        'users',
+        'appState',
+        'groups'
     ],
     actionProps: [
+        'setError'
     ]
 });

@@ -83,11 +83,16 @@ class SkeletonChartSetModal extends Component {
             width: '280px',
             opacity: 0
         };
+        const chartSet = {
+            deviationScaleTimes,
+            features,
+            backgroundImageBase64Data
+        };
         return (
             <Modal width="850px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
                 <div className="v-skeleton-chart-box">
                     <div className="v-skeleton-chart-box-left">
-                        <SkeletonChart style={chartStyle} isEdit={true} deviationScaleTimes={deviationScaleTimes} features={features} imgData={backgroundImageBase64Data} animation={false}/>
+                        <SkeletonChart style={chartStyle} isEdit={true} chartSet={chartSet} animation={false}/>
                     </div>
                     <div className="v-skeleton-chart-box-right-form">
                         <ul className="v-skeleton-form-ul">

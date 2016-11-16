@@ -52,10 +52,10 @@ class CorrelationTrendChartPage extends Component {
         return (
             <div>
                 <div className='v-left-form' >
-                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={pointIds}
-                                              onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
+                                              onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -65,9 +65,9 @@ class CorrelationTrendChartPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card title={cardTitleHtml} extra={cardButtonHtml}>
-                        <CorrelationTrendChart data={metricSet} animation={false} isShowEmpty={isShowEmpty}></CorrelationTrendChart>
+                        <CorrelationTrendChart chartData={metricSet} animation={false} chartSet={{isShowEmpty}}/>
                     </Card>
-                    <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet}></PointsCorrelationTable>
+                    <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet}/>
                 </div>
             </div>
         )
@@ -85,7 +85,7 @@ class CorrelationTrendChartPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getDimensions(nextProps);
+        this.getDimensions(this.props);
     }
 
     componentWillReceiveProps(nextProps) {

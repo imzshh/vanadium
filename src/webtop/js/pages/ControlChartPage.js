@@ -75,6 +75,15 @@ class ControlChartPage extends Component {
         }];
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let pointId = this.props.params["pointId"] ? this.props.params["pointId"] : 0;
+        let chartSet = {
+            modelId: partId,
+            dimensionId: pointId,
+            controlChartModes: controlChartModes,
+            subGroupCapacity: subGroupCapacity
+        };
+        if(sampleSettings){
+            chartSet = Object.assign({},chartSet,sampleSettings);
+        }
         return (
             <div>
                 <div className='v-points-form'>
@@ -89,8 +98,7 @@ class ControlChartPage extends Component {
                     </div>
                 </div>
                 <div className='v-points-chart-content'>
-                    <ControlChart pointId={pointId}  partId={partId} controlChartModes={controlChartModes} subGroupCapacity={subGroupCapacity}
-                                  sampleSettings={sampleSettings} lang={lang} data={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
+                    <ControlChart chartSet={chartSet} chartData={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
                 </div>
 
                 <Modal title={<div style={{height: 12}}></div>} footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>

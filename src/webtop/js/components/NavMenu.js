@@ -3,16 +3,26 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu} from 'antd';
+import {Menu,Badge} from 'antd';
 
 class NavMenu extends Component {
 
     render(){
-        let {data,current} = this.props;
+        let {data,current,myIssues} = this.props;
         let menus = [];
         if(data && data.length){
             data.forEach(item => {
-                let menuHtml = <Menu.Item key={item.id}>{item.name}</Menu.Item>;
+                let title = item.name;
+                if(item.id == 'issueList'){
+                    let issueCount = 0;
+                    if(myIssues){
+                        issueCount = myIssues.length;
+                    }
+                    title = <div>
+                            {item.name}<Badge count={issueCount} overflowCount={10} style={{marginTop: '-3px'}}/>
+                        </div>;
+                }
+                let menuHtml = <Menu.Item key={item.id}>{title}</Menu.Item>;
                 menus.push(menuHtml);
             });
         }
@@ -42,6 +52,15 @@ class NavMenu extends Component {
         }
     }
 
+    componentDidMount(){
+        const {myIssues,listMyIssuesRequest,routes} = this.props;
+        if(routes && routes.length > 1 && routes[1].path.indexOf('PSProcess') != -1){
+            if(!myIssues || !myIssues.length){
+                listMyIssuesRequest();
+            }
+        }
+    }
+
     handleMenuClick(e){
         const {data,context,current} = this.props;
         if(current == e.key){
@@ -62,9 +81,11 @@ class NavMenu extends Component {
 export default reduxUtility.connectComponent({
     component: NavMenu,
     stateProps: [
-        'lang'
+        'lang',
+        'myIssues'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listMyIssuesRequest'
     ]
 });
