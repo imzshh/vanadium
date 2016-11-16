@@ -232,3 +232,10 @@
   font-weight: 600;
   text-align: center;
 }
+
+.v-download-a {
+  color: #333333;
+  &:hover{
+    color: #2db7f5;
+  }
+}

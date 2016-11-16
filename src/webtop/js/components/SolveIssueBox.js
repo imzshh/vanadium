@@ -241,7 +241,6 @@ class SolveIssueBox extends Component {
     }
 
     handleViewTaskClick(data){
-        console.log('data',data);
         this.setState({
             taskId: data.key,
             isDisabledTaskModal: true,

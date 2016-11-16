@@ -105,18 +105,23 @@ class IssueDescriptionBox extends Component {
                     }
                 }else if(section.sectionType == 'file'){
                     if(section.fileId){
+                        const downLoadUrl = `/download/files?id=${section.fileId}&fileName=${encodeURIComponent(section.fileName)}`;
                         if(isEdit){
                             contentHtml = <div className="v-view-section-div" key={'file_'+ index}>
                                 <div className="v-delete-btn" onClick={this.handleDeleteCurrentSection.bind(this,index)}>
                                     <Icon type="cross"/>
                                 </div>
                                 <div>
-                                    {section.fileName} ( {section.fileSize} )
+                                    <a href={downLoadUrl} className="v-download-a">
+                                        {section.fileName} ( {section.fileSize} )
+                                    </a>
                                 </div>
                             </div>;
                         }else{
                             contentHtml = <div key={'file_'+ index} style={divPaddingStyle}>
-                                {section.fileName} ( {section.fileSize} )
+                                <a href={downLoadUrl} className="v-download-a">
+                                    {section.fileName} ( {section.fileSize} )
+                                </a>
                             </div>;
                         }
                     }

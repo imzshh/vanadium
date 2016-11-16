@@ -342,9 +342,16 @@ class SetDescriptionChartModal extends Component {
     }
 
     handleSelectChartChange(value){
-        this.setState({
-            chartType: value
-        });
+        const {chartType} = this.state;
+        if(chartType != value){
+            this.setState({
+                chartType: value,
+                modelId: undefined,
+                chartData: null,
+                chartSet: null,
+                title: undefined
+            });
+        }
     }
 
     handleSelectPartIdChange(value){
