@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,Row,Col,message,Modal,Table} from 'antd';
 import {listActivities,deleteActivity} from '../apis/activityApi';
 import ActivityManagementForm from '../components/ActivityManagementForm';
@@ -25,7 +26,7 @@ class ActivityManagementPage extends Component {
     }
 
     render(){
-        let {lang,routes} = this.props;
+        let {lang,routes,appState,groups} = this.props;
         let {activities,activity,activityFormVisible,comparisonVisible,formType} = this.state;
         if(!activities){
             return (
@@ -35,12 +36,11 @@ class ActivityManagementPage extends Component {
             )
         }
         const {partId,regionId} = this.props.params;
+        const isAdmin = webtopUtility.isAdminUser(appState);
+        const permission = webtopUtility.getPartPermissionsByPartId(groups,partId);
         let isView = false;
-        if(routes && routes.length == 4){
-            const fourthPath = routes[3].path;
-            if(fourthPath && fourthPath.indexOf('view') != -1){
-                isView = true;
-            }
+        if(!isAdmin && permission && permission['MemoManagement'] == 1){
+            isView = true;
         }
         let formTitle = lang.addActivity;
         if(activity.key){
@@ -254,6 +254,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
+        'groups',
         'regions',
         'models'
     ],

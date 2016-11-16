@@ -265,20 +265,12 @@ export function getDetailsSubNav(data) {
                 name: 'pareto'
             });
         }
-        if(!isAdmin && permission['MemoManagement']){
-            if(permission['MemoManagement'] == 1){
-                detailsNavList.push({
-                    url: url + 'activityManagement/view',
-                    label: lang.activity,
-                    name: 'activityManagement'
-                });
-            }else{
-                detailsNavList.push({
-                    url: url + 'activityManagement',
-                    label: lang.activity,
-                    name: 'activityManagement'
-                });
-            }
+        if(isAdmin || permission['MemoManagement']){
+            detailsNavList.push({
+                url: url + 'activityManagement',
+                label: lang.activity,
+                name: 'activityManagement'
+            });
         }
         if(isAdmin || permission['ProductionAlarmQuery'] || permission['ProcessAlarmQuery'] ||
             permission['ProductionAlarmStatistics'] || permission['ProcessAlarmStatistics']){
@@ -460,7 +452,7 @@ export function getPartsSubNav(data) {
                 name: lang.monitoringPointsChart
             });
         }
-        if(isAdmin || permissions.indexOf('SkeletonChart_1') != -1){
+        if(isAdmin || permission['SkeletonChart']){
             partsNavList.push({
                 id: 'skeleton',
                 url: url + 'skeleton',
