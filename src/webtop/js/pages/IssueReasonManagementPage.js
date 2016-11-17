@@ -141,11 +141,12 @@ class IssueReasonManagementPage extends Component {
         let {lang,listIssueTypesOrReasonsRequest} = this.props;
         let {listItem ,listItemValue} = this.state;
         let options = {};
+        const listCode = 'issueReasons'
         if(listItem.key){
             options = {
                 listItem : {
                     id: listItem.id,
-                    listId : listItem.listId,
+                    listCode : listCode,
                     code: listItemValue,
                     name: listItemValue
                 }
@@ -163,10 +164,9 @@ class IssueReasonManagementPage extends Component {
                 this.props.setError(err);
             });
         }else{
-            const {listId} = this.getIssueReasons();
             options = {
                 listItem : {
-                    listId : listId,
+                    listCode : listCode,
                     code: listItemValue,
                     name: listItemValue
                 }
@@ -201,16 +201,15 @@ class IssueReasonManagementPage extends Component {
 
     getIssueReasons(){
         const {issueTypesOrReasons} = this.props;
-        let issueReasons = [],listId = null;
+        let issueReasons = [];
         if(issueTypesOrReasons && issueTypesOrReasons.length){
             issueTypesOrReasons.forEach(item => {
                 if(item.code == 'issueReasons'){
                     issueReasons = item.items;
-                    listId = item.id;
                 }
             });
         }
-        return {issueReasons,listId};
+        return {issueReasons};
     }
 }
 
