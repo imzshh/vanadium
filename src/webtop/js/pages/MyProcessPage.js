@@ -6,30 +6,31 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Input,message} from 'antd';
 
 import IssueProcessTable from '../components/IssueProcessTable';
+import IssueProcessSearchForm from '../components/IssueProcessSearchForm';
 
 class MyProcessPage extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            searchValue: ''
+            showType: null
         };
     }
 
     render(){
         const {lang,myIssues} = this.props;
-        const {searchValue} = this.state;
+        const {showType} = this.state;
         const tableStyle = {
-            height: `calc(100vh - 250px)`,
+            height: `calc(100vh - 280px)`,
             minHeight: 300
         };
+        if(showType == 'advanced'){
+            tableStyle.height = `calc(100vh - 400px)`;
+        }
         return (
             <div className="v-ps-table-content">
-                <div className="v-search-div">
-                    <div className="v-search-input">
-                        <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
-                    </div>
-                </div>
+                <IssueProcessSearchForm onCommonSearch={this.handleCommonSearchIssueProcess.bind(this)} onShowType={this.handleGetShowTypeChange.bind(this)}
+                                        onAdvancedSearch={this.handleAdvancedSearchIssueProcess.bind(this)}/>
                 <IssueProcessTable data={myIssues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)} cancel={true}>
 
                 </IssueProcessTable>
@@ -55,10 +56,18 @@ class MyProcessPage extends Component {
         }
     }
 
-    handleSearchValueChange(e){
+    handleGetShowTypeChange(value){
         this.setState({
-            searchValue: e.target.value
+            showType: value
         });
+    }
+
+    handleCommonSearchIssueProcess(value){
+
+    }
+
+    handleAdvancedSearchIssueProcess(value){
+
     }
 }
 
