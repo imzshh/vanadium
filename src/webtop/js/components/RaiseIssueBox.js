@@ -27,7 +27,7 @@ class PoseProblemBox extends Component {
             issueDescription: {},
             occurrenceTime: undefined,
             vehicleModel: null,
-            analyzePersonId: undefined,
+            distributePersonId: undefined,
             selectPartModalVisible: false,
             selectDimensionModalVisible: false,
             partId: '',
@@ -36,7 +36,7 @@ class PoseProblemBox extends Component {
 
     render(){
         const {lang,style,issueTypesOrReasons,isEdit,users} = this.props;
-        const {parts,shopId,dimensions,partId,issueType,analyzePersonId,selectPartModalVisible,selectDimensionModalVisible,
+        const {parts,shopId,dimensions,partId,issueType,distributePersonId,selectPartModalVisible,selectDimensionModalVisible,
                 vehicleModel,issueDescription,occurrenceTime} = this.state;
         const {shopList,partList} = this.getShopsOrPartsList();
         let issueTypes = [];
@@ -107,8 +107,8 @@ class PoseProblemBox extends Component {
                 }
             });
         }
-        const analyzePersons = [];
-        let dimensionDataSource = [],analyzePersonName = '',shopName = '';
+        const distributePersons = [];
+        let dimensionDataSource = [],distributePersonName = '',shopName = '';
         if(dimensions && dimensions.length){
             dimensions.forEach(item => {
                 dimensionDataSource.push({key:item.id,name:item.name});
@@ -116,14 +116,14 @@ class PoseProblemBox extends Component {
         }
         if(users && users.count()){
             users.map(user => {
-                if(!isEdit && analyzePersonId == user.get('id')){
-                    analyzePersonName =  user.get('account');
+                if(!isEdit && distributePersonId == user.get('id')){
+                    distributePersonName =  user.get('account');
                 }
                 const item = {
                     id: user.get('id'),
                     name: user.get('account')
                 };
-                analyzePersons.push(item);
+                distributePersons.push(item);
             });
         }
         if(!isEdit && shopList && shopList.length){
@@ -203,12 +203,12 @@ class PoseProblemBox extends Component {
                     <FormItem {...formItemLayout} label={lang.issueDescription} style={{lineHeight: 0}}>
                         <IssueDescriptionBox isEdit={isEdit} data={issueDescription} onChange={this.handleSetIssueDescriptionChange.bind(this)}/>
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.analyzePerson} required>
+                    <FormItem {...formItemLayout} label={lang.distributePerson} required>
                         {
                             isEdit ?
-                                <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
-                                    {loopSelect(analyzePersons,'id')}
-                                </Select> : <div>{analyzePersonName}</div>
+                                <Select placeholder={lang.pleaseSelectDistributePerson} value={distributePersonId} onChange={this.handleSelectDistributePersonIdChange.bind(this)}>
+                                    {loopSelect(distributePersons,'id')}
+                                </Select> : <div>{distributePersonName}</div>
                         }
                     </FormItem>
                     {
@@ -252,7 +252,7 @@ class PoseProblemBox extends Component {
                 parts: formData.parts || [],
                 occurrenceTime: formData.occurrenceTime || undefined,
                 vehicleModel: formData.vehicleModel || null,
-                analyzePersonId: formData.analyzePersonId || null,
+                distributePersonId: formData.distributePersonId || null,
                 issueType: formData.issueType || null,
                 dimensions: parts.dimensions,
                 issueDescription: formData.issueDescription || {},
@@ -364,9 +364,9 @@ class PoseProblemBox extends Component {
         return {dimensions,modelId};
     }
 
-    handleSelectAnalyzePersonIdChange(selectedKeys){
+    handleSelectDistributePersonIdChange(selectedKeys){
         this.setState({
-            analyzePersonId: selectedKeys
+            distributePersonId: selectedKeys
         });
     }
 
@@ -503,7 +503,7 @@ class PoseProblemBox extends Component {
 
     handleSubmitRaiseIssueFormData(){
         const {onChange,lang} = this.props;
-        const {issueType,analyzePersonId,occurrenceTime,vehicleModel} = this.state;
+        const {issueType,distributePersonId,occurrenceTime,vehicleModel} = this.state;
         if(!occurrenceTime){
             message.error(lang.occurrenceTimeNotNull);
             return;
@@ -516,8 +516,8 @@ class PoseProblemBox extends Component {
             message.error(lang.issueTypeNotNull);
             return;
         }
-        if(!analyzePersonId){
-            message.error(lang.analyzePersonNotNull);
+        if(!distributePersonId){
+            message.error(lang.distributePersonNotNull);
             return;
         }
         if(onChange){
@@ -537,8 +537,8 @@ class PoseProblemBox extends Component {
 
     trimRaiseIssue(){
         const {formData} = this.props;
-        const {shopId,parts,issueType,analyzePersonId,issueDescription,occurrenceTime,vehicleModel} = this.state;
-        let newData = {shopId,parts,issueType,analyzePersonId,issueDescription,occurrenceTime,vehicleModel};
+        const {shopId,parts,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel} = this.state;
+        let newData = {shopId,parts,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel};
         if(formData){
             newData = Object.assign({},formData,newData);
         }
