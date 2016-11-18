@@ -41,7 +41,7 @@ class ControlChartSetBox extends Component {
                     </Select>
                 </FormItem>
                 <FormItem {...formItemLayout} label={lang.subGroupCapacity}>
-                    <InputNumber value={subGroupCapacity} disabled={disabled} onChange={this.handleInputNumberChange.bind(this)}></InputNumber>
+                    <InputNumber value={subGroupCapacity} disabled={disabled} min={2} max={10} onChange={this.handleInputNumberChange.bind(this)}></InputNumber>
                 </FormItem>
             </Form>
         )
