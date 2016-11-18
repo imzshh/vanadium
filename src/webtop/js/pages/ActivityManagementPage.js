@@ -46,6 +46,18 @@ class ActivityManagementPage extends Component {
         if(activity.key){
             formTitle = lang.editActivity;
         }
+        let activitiesTableData = [];
+        activities.forEach(e => {
+            activitiesTableData.push({
+                "id" : e.id,
+                "key" : e.key,
+                "createdAt" : e.createdAt,
+                "content" : e.detail.content,
+                "nextSampleCode" : e.detail.nextSampleCode,
+                "title" : e.title,
+                "targets" : e.targets
+            });
+        });
         let columns = [{
             title: lang.time,
             dataIndex: 'createdAt',
@@ -88,7 +100,7 @@ class ActivityManagementPage extends Component {
                     </Modal>
                 </div>
                 <div style={{width: 903,marginLeft: '8px'}}>
-                    <Table size='middle' pagination={false} rowClassName={this.settingRowStyle.bind(this)} columns={columns} dataSource={activities}
+                    <Table size='middle' pagination={false} rowClassName={this.settingRowStyle.bind(this)} columns={columns} dataSource={activitiesTableData}
                            bodyStyle={tableHeight} onRowClick={this.handleSelected.bind(this)} bordered scroll={{x:200,y:200}}></Table>
                 </div>
             </div>

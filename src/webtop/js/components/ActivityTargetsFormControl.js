@@ -20,12 +20,6 @@ class ActivityTargetsFormControl extends Component {
     render() {
         let {lang,targets,dimensions,modelId} = this.props;
         let {pointsVisible} = this.state;
-        let disabled = true;
-        let level = "Part";
-        if(!targets || !targets.length || targets[0].type == "Point"){
-            level = "Point";
-            disabled = false;
-        }
         let columns = [{
             dataIndex: "name"
         }];
@@ -33,18 +27,12 @@ class ActivityTargetsFormControl extends Component {
         return (
             <div>
                 <Row type="flex">
-                    <Col span='12'>
-                        <RadioGroup onChange={this.handleRadioChange.bind(this)} value={level}>
-                            <Radio key="Part" value="Part">{lang.part}</Radio>
-                            <Radio key="Point" value="Point">{lang.monitoring}</Radio>
-                        </RadioGroup>
-                    </Col>
                     <Col span='6'>
-                        <Button onClick={this.handleAddPoints.bind(this)} disabled={disabled}>{lang.add}</Button>
+                        <Button onClick={this.handleAddPoints.bind(this)}>{lang.add}</Button>
                         <SelectPointsForm pointsVisible={pointsVisible} partId={modelId} onSelect={this.handleSelectedPoints.bind(this)} onShowModal={this.handleDisplayModal.bind(this)}/>
                     </Col>
                     <Col span='6'>
-                        <Button onClick={this.handlerRemovePoint.bind(this)} disabled={disabled}>{lang.remove}</Button>
+                        <Button onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
                     </Col>
                 </Row>
                 <Table pagination={false} size='middle' scroll={{ y: 200 }} bodyStyle={{height:150}} showHeader={false} onRowClick={this.handleSelectPoint.bind(this)}
@@ -161,21 +149,6 @@ class ActivityTargetsFormControl extends Component {
         this.setState({
             pointId: e.key
         });
-    }
-
-    handleRadioChange(e){
-        let targetsArray;
-        if (e.target.value == 'Part') {
-            targetsArray = [{
-                type: "Part",
-                id: this.props.modelId
-            }];
-            this.originalTargets = this.props.targets;
-        } else {
-            targetsArray = this.originalTargets || [];
-        }
-
-        this.props.onTargetsChange(targetsArray);
     }
 }
 

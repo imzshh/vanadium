@@ -2,6 +2,8 @@
  * Created by benyue.liu on 2016/5/23.
  */
 import * as apiUtility from '../utilities/apiUtility';
+import * as jsonUtility from '../utilities/jsonUtility.js';
+import * as typeUtility from '../utilities/typeUtility.js';
 
 if (__MOCK_API__) {
     var idSeed = 1024;
@@ -20,7 +22,15 @@ export function listActivities(modelId) {
     var requestOptions = {
         endPoint: `/dcas/models/${modelId}/activities`
     };
-    return apiUtility.get(requestOptions);
+    return apiUtility.get(requestOptions).then(response => {
+        let body = response.body.activities;
+        body.forEach(activity => {
+            if (typeUtility.isString(activity.detail)) {
+                activity.detail = jsonUtility.parse(activity.detail);
+            }
+        });
+        return response;
+    });
 }
 
 export function addActivity(options) {
@@ -33,6 +43,9 @@ export function addActivity(options) {
             });
         });
     }
+    if (!typeUtility.isString(options.activity.detail)) {
+            options.activity.detail = jsonUtility.stringify(options.activity.detail);
+        }
     var requestOptions = {
         endPoint: `/dcas/models/${options.modelId}/activities`,
         body: options
@@ -50,6 +63,9 @@ export function editActivity(options) {
             });
         });
     }
+    if (!typeUtility.isString(options.activity.detail)) {
+            options.activity.detail = jsonUtility.stringify(options.activity.detail);
+        }
     var requestOptions = {
         endPoint: `/dcas/models/${options.modelId}/activities/${options.activityId}`,
         body: options
