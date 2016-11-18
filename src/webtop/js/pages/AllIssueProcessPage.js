@@ -26,11 +26,11 @@ class AllIssueProcessPage extends Component {
         const {lang} = this.props;
         const {showType,issues} = this.state;
         const tableStyle = {
-            height: `calc(100vh - 250px)`,
+            height: `calc(100vh - 290px)`,
             minHeight: 300
         };
         if(showType == 'advanced'){
-            tableStyle.height = `calc(100vh - 400px)`;
+            tableStyle.height = `calc(100vh - 420px)`;
         }
         return (
             <div className="v-ps-table-content">
