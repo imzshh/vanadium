@@ -76,10 +76,18 @@ class InitiatingProcessPage extends Component {
     }
 
     handleSaveIssueDraft(data){
+        if(data){
+            const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
+            data = Object.assign({},data,{updateIssueTime: currentTime});
+        }
         this.handleCreateIssue(data,2);
     }
 
     handleCreateRaiseIssue(data){
+        if(data){
+            const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
+            data = Object.assign({},data,{raiseIssueTime: currentTime});
+        }
         this.handleCreateIssue(data,4);
     }
 

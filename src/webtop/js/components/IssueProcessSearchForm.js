@@ -62,6 +62,10 @@ class IssueProcessSearchForm extends Component {
             commonSearchInputClass = 'v-hide-div';
         }
         const processState = this.setStateDescribe();
+        const rangPicker = {
+            valuePropName: 'selectedValue',
+            initialValue: [undefined,undefined]
+        };
         const spanNumber = 6;
         return(
             <div className="v-search-div">
@@ -143,26 +147,30 @@ class IssueProcessSearchForm extends Component {
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
-                                <Form.Item {...formItemLayout} defaultValue={[]} label={lang.raiseTime}>
-                                    <RangePicker format="yyyy-MM-dd" {...getFieldProps('raiseIssueTime',{initialValue: []})}/>
+                                <Form.Item {...formItemLayout} label={lang.raiseTime}>
+                                    <RangePicker format="yyyy-MM-dd" {...getFieldProps('raiseIssueTime',rangPicker)}/>
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.updateTime}>
-                                    <RangePicker format="yyyy-MM-dd" defaultValue={[]} {...getFieldProps('updateIssueTime',{initialValue: []})}/>
+                                    <RangePicker format="yyyy-MM-dd" {...getFieldProps('updateIssueTime',rangPicker)}/>
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.completedAt}>
-                                    <RangePicker format="yyyy-MM-dd" defaultValue={[]} {...getFieldProps('finishIssueTime',{initialValue: []})}/>
+                                    <RangePicker format="yyyy-MM-dd" {...getFieldProps('finishIssueTime',rangPicker)}/>
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={<span></span>}>
-                                    <div className="v-toolbar">
-                                        <Button type="primary" onClick={this.handleSubmit.bind(this)}>{lang.search}</Button>
-                                        <Button onClick={this.handleCancelSearch.bind(this)}>{lang.cancel}</Button>
-                                    </div>
+                                    <ul className="v-inline-ul">
+                                        <li>
+                                            <Button type="primary" onClick={this.handleSubmit.bind(this)}>{lang.search}</Button>
+                                        </li>
+                                        <li>
+                                            <Button onClick={this.handleCancelSearch.bind(this)}>{lang.cancel}</Button>
+                                        </li>
+                                    </ul>
                                 </Form.Item>
                             </Col>
                         </Row>
@@ -185,6 +193,7 @@ class IssueProcessSearchForm extends Component {
     handleSubmit(e) {
         e.preventDefault();
         this.props.form.validateFields((err, values) => {
+            console.log('advancedSearch',values);
             const {onAdvancedSearch} = this.props;
             if(onAdvancedSearch){
                 onAdvancedSearch(values);

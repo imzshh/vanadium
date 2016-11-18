@@ -238,11 +238,13 @@ class ViewIssueDetailPage extends Component {
             const accountId = appState.currentUser.id;
             if ((state == 1 || state == 2) && accountId == detail.raisePersonId) {
                 readOnly = false;
-            } else if ((state == 4 || state == 8) && accountId == detail.analyzePersonId) {
+            } else if ((state == 4 || state == 8) && accountId == detail.distributePersonId) {
                 readOnly = false;
-            } else if ((state == 16 || state == 32) && accountId == detail.solvePersonId) {
+            }else if ((state == 16 || state == 32) && accountId == detail.analyzePersonId) {
                 readOnly = false;
-            } else if ((state == 64 || state == 128) && accountId == detail.verifyPersonId) {
+            } else if ((state == 64 || state == 128) && accountId == detail.solvePersonId) {
+                readOnly = false;
+            } else if ((state == 512 || state == 1024) && accountId == detail.verifyPersonId) {
                 readOnly = false;
             }
         }
@@ -253,7 +255,7 @@ class ViewIssueDetailPage extends Component {
         const {issueDetail, returnToState} = this.state;
         if (returnToState) {
             let newData = null;
-            const currentTime = this.getCurrentDateString();
+            const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
             if (returnToState == 128) {
                 newData = {
                     verifyDescription: null,
@@ -482,7 +484,7 @@ class ViewIssueDetailPage extends Component {
         const {issueId,shopId} = this.props.params;
         const {issueTitle, issueState} = this.state;
         const {priority, dueTime} =  detail || {};
-        const currentTime = this.getCurrentDateString();
+        const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
         if (!detail.raiseIssueTime && (state == 1 || state == 2)) {
             detail.raiseIssueTime = currentTime;
         } else if (state == 1024) {
@@ -570,17 +572,6 @@ class ViewIssueDetailPage extends Component {
             onCancel() {
             },
         });
-    }
-
-    getCurrentDateString() {
-        const date = new Date();
-        const year = date.getFullYear();
-        const month = date.getMonth() + 1 < 10 ? '0' + (date.getMonth() + 1) : (date.getMonth() + 1);
-        const day = date.getDate() < 10 ? '0' + date.getDate() : date.getDate();
-        const hours = date.getHours() < 10 ? '0' + date.getHours() : date.getHours();
-        const minutes = date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes();
-        const second = date.getSeconds() < 10 ? '0' + date.getSeconds() : date.getSeconds();
-        return `${year}-${month}-${day} ${hours}:${minutes}:${second}`;
     }
 }
 
