@@ -23,6 +23,7 @@ exportModule(require('./listActions'));
 exportModule(require('./modelActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./reportActions'));
+exportModule(require('./repositoriesActions'));
 exportModule(require('./systemSettingActions'));
 exportModule(require('./metricsSetActions'));
 exportModule(require('./usersActions'));

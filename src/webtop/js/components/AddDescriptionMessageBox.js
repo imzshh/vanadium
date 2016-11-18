@@ -53,6 +53,7 @@ class AddDescriptionMessageBox extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        this.getRepositoriesList();
     }
 
     componentWillUnmount(){
@@ -138,12 +139,16 @@ class AddDescriptionMessageBox extends Component {
             return;
         }
         const file = target.files[0];
-        const {setError,onSet,lang} = this.props;
+        const {setError,onSet,lang,repositories} = this.props;
+        if(!repositories || !repositories.length){
+            message.error(lang.noTopLevelDirectory);
+            return;
+        }
         const options = {
             file: file,
             fileName: uuid.v1() + '_' + file.name,
             title: file.name,
-            parentId: 4
+            parentId: repositories[0].id
         };
         uploadApi.uploadFile(options).then(({request,body}) => {
             if(this.isMountedFlag){
@@ -193,14 +198,23 @@ class AddDescriptionMessageBox extends Component {
         }
         return size;
     }
+
+    getRepositoriesList(){
+        const {repositories,listRepositories} = this.props;
+        if(!repositories){
+            listRepositories();
+        }
+    }
 }
 
 export default reduxUtility.connectComponent({
     component: AddDescriptionMessageBox,
     stateProps: [
-        'lang'
+        'lang',
+        'repositories'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listRepositories'
     ]
 });

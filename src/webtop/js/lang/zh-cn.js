@@ -434,6 +434,7 @@ export default {
     noSettingName: '未设置名称',
     noSettingPareto: '未设置排列图',
     noSettingUserName: '未设置用户姓名',
+    noTopLevelDirectory: '不存在顶级目录',
     number: '数值',
     occurrenceTime: '发生时间',
     occurrenceTimeNotNull: '发生时间不能为空',

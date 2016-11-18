@@ -45,6 +45,9 @@ export const regions = reducerUtility.createDataTableReducer(regionHandlers);
 import reportsHandlers from './reportsHandlers';
 export const reports = reducerUtility.createReducer([], reportsHandlers);
 
+import repositoriesHandlers from './repositoriesHandlers';
+export const repositories = reducerUtility.createReducer(null, repositoriesHandlers);
+
 import qualificationRateHandlers from './qualificationRateHandlers';
 export const qualificationRate = reducerUtility.createReducer(null, qualificationRateHandlers);
 
