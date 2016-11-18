@@ -41,7 +41,7 @@ class ControlChartDataRequestSetBox extends Component {
                     <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
                     <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
                     <Button onClick={this.handleShowSetControlChartModalClick.bind(this)}>{lang.controlChartSet}</Button>
-                    <SelectPointsForm pointsVisible={selectPointsModalVisible} partId={modelId} onSelectPoints={this.handleSelectedPointsOk.bind(this)}
+                    <SelectPointsForm visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
                                       onShowModal={this.handleHideSelectPointsModal.bind(this)} />
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>

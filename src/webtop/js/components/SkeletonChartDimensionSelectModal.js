@@ -99,7 +99,7 @@ class SkeletonChartDimensionSelectModal extends Component {
                         </li>
                     </ul>
                 </Card>
-                <SelectPointsForm pointsVisible={dimensionModalVisible} lang={lang} onShowModal={this.handleShowOrHideDimensionModal.bind(this)}
+                <SelectPointsForm visible={dimensionModalVisible} onShowModal={this.handleShowOrHideDimensionModal.bind(this)}
                                   partId={params.partId} onSelect={this.handleSelectedDimension.bind(this)}/>
             </Modal>
         )
@@ -230,7 +230,7 @@ class SkeletonChartDimensionSelectModal extends Component {
         });
     }
 
-    handleSelectedDimension(data){
+    handleSelectedDimension(keys,data){
         const {dimensionModalType} = this.state;
         if(dimensionModalType == 'x'){
             this.setState({

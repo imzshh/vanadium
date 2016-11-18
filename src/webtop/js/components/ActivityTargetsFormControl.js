@@ -41,7 +41,7 @@ class ActivityTargetsFormControl extends Component {
                     </Col>
                     <Col span='6'>
                         <Button onClick={this.handleAddPoints.bind(this)} disabled={disabled}>{lang.add}</Button>
-                        <SelectPointsForm pointsVisible={pointsVisible} partId={modelId} onSelect={this.handleSelectedPoints.bind(this)} onShowModal={this.handleDisplayModal.bind(this)}/>
+                        <SelectPointsForm visible={pointsVisible} partId={modelId} onSelect={this.handleSelectedPoints.bind(this)} onShowModal={this.handleDisplayModal.bind(this)}/>
                     </Col>
                     <Col span='6'>
                         <Button onClick={this.handlerRemovePoint.bind(this)} disabled={disabled}>{lang.remove}</Button>
@@ -106,7 +106,7 @@ class ActivityTargetsFormControl extends Component {
         });
     }
 
-    handleSelectedPoints(selectedPoints){
+    handleSelectedPoints(selectedKeys,selectedPoints){
         let {targets} = this.props;
         let pointList = [].concat(targets);
         if(!targets){

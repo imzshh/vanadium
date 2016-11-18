@@ -99,8 +99,8 @@ class EditStationChartPage extends Component {
                         <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
                         <Button onClick={this.handleSaveStationChartSettingClick.bind(this)}>{lang.save}</Button>
                     </div>
-                    <SelectPointsForm pointsVisible={pointsModalVisible} lang={lang} onShowModal={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
-                                      onSelectPoints={this.handleSelectedDimensions.bind(this)} />
+                    <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
+                                      onSelect={this.handleSelectedDimensions.bind(this)} />
                 </div>
                 <div className="v-pointchart-content-chart" onDragOver={this.handleDragOver.bind(this)} onMouseDown={this.handleSvgMouseDownClick.bind(this)}
                      onMouseMove={this.handleSvgMouseMoveClick.bind(this)} onMouseUp={this.handleSvgMouseUpClick.bind(this)}>

@@ -186,7 +186,7 @@ class PoseProblemBox extends Component {
                         {
                             isEdit ?
                                 <div>
-                                    <SelectPointsForm pointsVisible={selectDimensionModalVisible} lang={lang} value={dimensions} onShowModal={this.handleCancelSelectDimensionsModal.bind(this)}
+                                    <SelectPointsForm visible={selectDimensionModalVisible} value={dimensions} onShowModal={this.handleCancelSelectDimensionsModal.bind(this)}
                                                       partId={partId} onSelect={this.handleSelectDimensionsChange.bind(this)}/>
                                     <Button onClick={this.handleShowSelectDimensionsModal.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.monitoring}</Button>
                                 </div> : ''
@@ -403,7 +403,7 @@ class PoseProblemBox extends Component {
         });
     }
 
-    handleSelectDimensionsChange(selectedRows){
+    handleSelectDimensionsChange(selectedKeys,selectedRows){
         const {parts,partId} = this.state;
         let newParts = [],dimensions = [];
         if(selectedRows && selectedRows.length){
