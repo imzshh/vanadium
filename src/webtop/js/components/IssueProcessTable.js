@@ -36,7 +36,7 @@ class IssueProcessTable extends Component {
                     <span className="v-text-overflow">{data.title}</span>
                 </Tooltip>;
             },
-            width: '200px'
+            width: '130px'
         },{
             title: lang.type,
             dataIndex: 'type',
@@ -53,7 +53,7 @@ class IssueProcessTable extends Component {
                     <span className="v-text-overflow">{data.part}</span>
                 </Tooltip>;
             },
-            width: '90px'
+            width: '80px'
         },{
             title: lang.shop,
             dataIndex: 'shop',
@@ -61,6 +61,10 @@ class IssueProcessTable extends Component {
         },{
             title: lang.raisePerson,
             dataIndex: 'raisePerson',
+            width: '80px'
+        },{
+            title: lang.distributePerson,
+            dataIndex: 'distributePerson',
             width: '80px'
         },{
             title: lang.analyzePerson,
@@ -87,8 +91,12 @@ class IssueProcessTable extends Component {
             dataIndex: 'finishIssueTime',
             width: '150px'
         }];
+        const pagination = {
+            pageSize:50,
+            total:dataSource.length
+        };
         return (
-            <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:100,y:100}} pagination={false}
+            <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:100,y:100}} pagination={pagination}
                 onChange={this.handleFilteredValueChange.bind(this)} onRowClick={this.handleSelectIssueProcessClick.bind(this)}>
 
             </Table>
@@ -133,6 +141,7 @@ class IssueProcessTable extends Component {
                 if(detail){
                     const {partNames,shopName} = this.getShopNameAndPartNamesByIds(detail.shopId,detail.parts);
                     issueObj.raisePerson = this.getOperatorNameByUserId(detail.raisePersonId);
+                    issueObj.distributePerson = this.getOperatorNameByUserId(detail.distributePersonId);
                     issueObj.analyzePerson = this.getOperatorNameByUserId(detail.analyzePersonId);
                     issueObj.solvePerson = this.getOperatorNameByUserId(detail.solvePersonId);
                     issueObj.verifyPerson = this.getOperatorNameByUserId(detail.verifyPersonId);
@@ -227,30 +236,36 @@ class IssueProcessTable extends Component {
                 stateDescribe = lang.raising;
                 break;
             case 4:
-                stateDescribe = lang.waitAnalyze;
+                stateDescribe = lang.waitDistribute;
                 break;
             case 8:
-                stateDescribe = lang.analyzing;
+                stateDescribe = lang.distributing ;
                 break;
             case 16:
-                stateDescribe = lang.waitSolve;
+                stateDescribe = lang.waitAnalyze;
                 break;
             case 32:
-                stateDescribe = lang.solving;
+                stateDescribe = lang.analyzing;
                 break;
             case 64:
-                stateDescribe = lang.waitVerify;
+                stateDescribe = lang.waitSolve;
                 break;
             case 128:
-                stateDescribe = lang.verifying;
+                stateDescribe = lang.solving;
                 break;
             case 256:
-                stateDescribe = lang.completed;
+                stateDescribe = lang.waitVerify;
                 break;
             case 512:
-                stateDescribe = lang.archived;
+                stateDescribe = lang.verifying;
                 break;
             case 1024:
+                stateDescribe = lang.completed;
+                break;
+            case 2048:
+                stateDescribe = lang.archived;
+                break;
+            case 4096:
                 stateDescribe = lang.canceled;
                 break;
             default:
