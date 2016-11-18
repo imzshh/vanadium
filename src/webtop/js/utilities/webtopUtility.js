@@ -272,7 +272,6 @@ export function getDetailsSubNav(data) {
                 name: 'pareto'
             });
         }
-
         if(isAdmin || permission['MemoManagement']){
             detailsNavList.push({
                 url: url + 'activityManagement',

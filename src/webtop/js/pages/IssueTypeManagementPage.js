@@ -110,7 +110,7 @@ class IssueTypeManagementPage extends Component {
                         if(this.isMountedFlag){
                             message.success(lang.deletedSuccessfully);
                             this.setState({
-                                listItem: null
+                                listItem: ''
                             });
                         }
                     }).then(() => {
@@ -143,11 +143,12 @@ class IssueTypeManagementPage extends Component {
         let {lang,listIssueTypesOrReasonsRequest} = this.props;
         let {listItem ,listItemValue} = this.state;
         let options = {};
+        const listCode = 'issueTypes'
         if(listItem.key){
             options = {
                 listItem : {
                     id: listItem.id,
-                    listId : listItem.listId,
+                    listCode : listCode,
                     code: listItemValue,
                     name: listItemValue
                 }
@@ -165,10 +166,9 @@ class IssueTypeManagementPage extends Component {
                 this.props.setError(err);
             });
         }else{
-            const {listId} = this.getIssueTypes();
             options = {
                 listItem : {
-                    listId : listId,
+                    listCode : listCode,
                     code: listItemValue,
                     name: listItemValue
                 }
@@ -203,16 +203,15 @@ class IssueTypeManagementPage extends Component {
 
     getIssueTypes(){
         const {issueTypesOrReasons} = this.props;
-        let issueTypes = [],listId = null;
+        let issueTypes = [];
         if(issueTypesOrReasons && issueTypesOrReasons.length){
             issueTypesOrReasons.forEach(item => {
                 if(item.code == 'issueTypes'){
                     issueTypes = item.items;
-                    listId = item.id;
                 }
             });
         }
-        return {issueTypes,listId};
+        return {issueTypes};
     }
 }
 
