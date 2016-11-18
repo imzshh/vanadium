@@ -365,8 +365,9 @@ class SetDescriptionChartModal extends Component {
         const {chartData,title,modelId,chartSet,chartType} = this.state;
         if(onChange && chartData){
             let setData = {chartData,chartSet,title,modelId,chartType};
+            const {dimensionName} = chartSet || {};
             if(!title){
-                setData.temporaryTitle = this.reSetChartTitleByType(title,chartType);
+                setData.temporaryTitle = this.reSetChartTitleByType(title,chartType,dimensionName);
             }
             if(data){
                 setData = Object.assign({},data,setData);
@@ -385,7 +386,7 @@ class SetDescriptionChartModal extends Component {
         }
     }
 
-    reSetChartTitleByType(title,chartType){
+    reSetChartTitleByType(title,chartType,dimensionName){
         const {lang} = this.props;
         let newTitle = title;
         if(!title){
@@ -423,7 +424,11 @@ class SetDescriptionChartModal extends Component {
                     break;
             }
             if(name){
-                newTitle = name + ': ' + (new Date()).getTime();
+                if(dimensionName){
+                    newTitle = name + ': '+ dimensionName;
+                }else{
+                    newTitle = name + ': ' + (new Date()).getTime();
+                }
             }
         }
         return newTitle;

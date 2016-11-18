@@ -99,7 +99,7 @@ class SkeletonChartDimensionSelectModal extends Component {
                         </li>
                     </ul>
                 </Card>
-                <SelectPointsForm visible={dimensionModalVisible} onShowModal={this.handleShowOrHideDimensionModal.bind(this)}
+                <SelectPointsForm radio={true} visible={dimensionModalVisible} onShowModal={this.handleShowOrHideDimensionModal.bind(this)}
                                   partId={params.partId} onSelect={this.handleSelectedDimension.bind(this)}/>
             </Modal>
         )

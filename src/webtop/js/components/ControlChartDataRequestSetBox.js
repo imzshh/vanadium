@@ -24,6 +24,7 @@ class ControlChartDataRequestSetBox extends Component {
                 limit: 50
             },
             dimensionIds: null,
+            dimensionName: null,
             controlChartSet: {
                 controlChartModes: 'Average-Range',
                 subGroupCapacity: 5
@@ -41,7 +42,7 @@ class ControlChartDataRequestSetBox extends Component {
                     <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
                     <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
                     <Button onClick={this.handleShowSetControlChartModalClick.bind(this)}>{lang.controlChartSet}</Button>
-                    <SelectPointsForm visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
+                    <SelectPointsForm radio={true} visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
                                       onShowModal={this.handleHideSelectPointsModal.bind(this)} />
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
@@ -118,8 +119,10 @@ class ControlChartDataRequestSetBox extends Component {
         });
     }
 
-    handleSelectedPointsOk(keys){
+    handleSelectedPointsOk(keys,row){
+        const dimensionObj = row[0] || {};
         this.setState({
+            dimensionName: dimensionObj.name,
             dimensionIds: keys
         });
     }
@@ -195,9 +198,10 @@ class ControlChartDataRequestSetBox extends Component {
             if(this.isMountedFlag){
                 const {onSubmit,chartSet} = this.props;
                 const {modelId} = this.props.params;
-                let newChartSet = Object.assign({},options,{modelId});
+                const {dimensionName} = this.state;
+                let newChartSet = Object.assign({},options,{modelId,dimensionName});
                 if(chartSet){
-                    newChartSet = Object.assign({},chartSet,options,{modelId});
+                    newChartSet = Object.assign({},chartSet,options,{modelId,dimensionName});
                 }
                 if(onSubmit){
                     onSubmit({
