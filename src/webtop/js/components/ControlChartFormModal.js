@@ -36,7 +36,7 @@ class ControlChartFormModal extends Component {
                             </Select>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.subGroupCapacity}>
-                            <InputNumber value={subGroupCapacity} onChange={this.handleSubGroupCapacityChange.bind(this)}/>
+                            <InputNumber value={subGroupCapacity} min={2} max={10} onChange={this.handleSubGroupCapacityChange.bind(this)}/>
                         </Form.Item>
                     </Form>
                 </div>
