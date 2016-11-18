@@ -174,8 +174,14 @@ class SkeletonChartPage extends Component {
         };
         reportApi.listReports(options).then(({request,body}) => {
             if(this.isMountedFlag){
+                const reports = body.reports;
                 this.setState({
-                    reports: body.reports
+                    reports: reports
+                },() => {
+                    if(reports && reports.length){
+                        this.pushUrl(reports[0].id);
+                        this.getSkeletonChartData(reports[0].id);
+                    }
                 });
             }
         }).catch(err => {
