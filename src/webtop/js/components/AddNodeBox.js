@@ -69,13 +69,13 @@ class AddNodeBox extends Component {
             newStyle.zIndex = zIndex;
         }
         return (
-            <div style={newStyle} tabIndex="1" onBlur={this.handleComponentBlur.bind(this)}>
+            <div style={newStyle} tabIndex="1" onBlur={this.handleComponentBlur.bind(this)} onClick={this.handleNodeShowMovePoint.bind(this)}>
                 <div className="v-component-overflow-hidden">
                     <div className={titleStyle} onClick={this.handleViewSubNodeClick.bind(this)}><span>{title}</span></div>
                     {subNodeHtml}
                     <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={`${nodeStyle.height - 60}px`} draggable={isDrag} style={subDivStyle}
                          onDragStart={this.handleNodeDragStart.bind(this)} onMouseMove={this.handleNodeDragEnd.bind(this)}
-                         onClick={this.handleNodeShowMovePoint.bind(this)} onMouseUp={this.handleStopDragNode.bind(this)}/>
+                         onMouseUp={this.handleStopDragNode.bind(this)}/>
                     <Button className="v-upload-btn">
                         {lang.uploadImg}
                         <input type="file" onChange={this.handleUploadImageClick.bind(this)}/>
