@@ -26,7 +26,7 @@ class OnlineUsersPage extends Component {
             width: 100,
         },{
             title: lang.last + lang.accessTime,
-            dataIndex: 'lastAccessAt',
+            dataIndex: 'lastAccessedAt',
             width: 200,
         },{
             title: lang.loginModel,
@@ -36,10 +36,10 @@ class OnlineUsersPage extends Component {
         const dataSource = [];
         if(onlineUsers && onlineUsers.length){
             onlineUsers.forEach(user => {
-                const time = user.lastAccessAt;
+                const time = user.lastAccessedAt;
                 const obj = {
                     key: user.tokenId,
-                    lastAccessAt: time.substring(0,10) + ' ' + time.substring(11,19)
+                    lastAccessedAt: time.substring(0,10) + ' ' + time.substring(11,19)
                 };
                 const userObj = Object.assign({},user,obj);
                 dataSource.push(userObj);
