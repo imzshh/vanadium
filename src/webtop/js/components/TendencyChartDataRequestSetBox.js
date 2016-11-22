@@ -24,6 +24,7 @@ class TendencyChartDataRequestSetBox extends Component {
                 limit: 50
             },
             dimensionIds: null,
+            dimensionName: null,
             metricSet: null,
             tendencyChartSet: {
                 chartType: 'line',
@@ -43,7 +44,7 @@ class TendencyChartDataRequestSetBox extends Component {
                     <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
                     <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
                     <Button onClick={this.handleShowSetTendencyChartModalClick.bind(this)}>{lang.tendencyChartSet}</Button>
-                    <SelectPointsForm pointsVisible={selectPointsModalVisible} partId={modelId} onSelectPoints={this.handleSelectedPointsOk.bind(this)}
+                    <SelectPointsForm radio={true} visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
                                       onShowModal={this.handleHideSelectPointsModal.bind(this)} />
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
@@ -64,7 +65,7 @@ class TendencyChartDataRequestSetBox extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {sampleForm,dimensionIds,tendencyChartSet,metricSet} = this.state;
+        const {sampleForm,dimensionIds,tendencyChartSet,metricSet,dimensionName} = this.state;
         const isUpdateDom = sampleForm != nextState.sampleForm ||
             dimensionIds != nextState.dimensionIds;
         if(isUpdateDom){
@@ -72,7 +73,7 @@ class TendencyChartDataRequestSetBox extends Component {
         }
         if(tendencyChartSet != nextState.tendencyChartSet){
             const {onSubmit,chartSet} = this.props;
-            let newChartSet = Object.assign({},sampleForm,tendencyChartSet,{dimensionIds: dimensionIds});
+            let newChartSet = Object.assign({},sampleForm,tendencyChartSet,{dimensionIds: dimensionIds,dimensionName});
             if(chartSet){
                 newChartSet = Object.assign({},chartSet,newChartSet);
             }
@@ -134,8 +135,10 @@ class TendencyChartDataRequestSetBox extends Component {
         });
     }
 
-    handleSelectedPointsOk(keys){
+    handleSelectedPointsOk(keys,rows){
+        const dimensionObj = rows[0] || {};
         this.setState({
+            dimensionName: dimensionObj.name,
             dimensionIds: keys
         });
     }
@@ -209,8 +212,8 @@ class TendencyChartDataRequestSetBox extends Component {
         metricSetApi.getMetricSet(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 const {onSubmit,chartSet} = this.props;
-                const {tendencyChartSet,sampleForm} = this.state;
-                let newChartSet = Object.assign({},tendencyChartSet,sampleForm,{dimensionIds: options.dimensionIds});
+                const {tendencyChartSet,sampleForm,dimensionName} = this.state;
+                let newChartSet = Object.assign({},tendencyChartSet,sampleForm,{dimensionIds: options.dimensionIds,dimensionName});
                 if(chartSet){
                     newChartSet = Object.assign({},chartSet,newChartSet);
                 }

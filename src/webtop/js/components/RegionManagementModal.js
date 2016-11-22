@@ -89,7 +89,7 @@ class RegionManagementModal extends Component {
                                 <Col span='5' offset="1">
                                     <Row>
                                         <Button style={{width:'100%'}} onClick={this.handleAddPoint.bind(this)}>{lang.pointSelect}</Button>
-                                        <SelectPointsForm pointsVisible={pointsVisible} lang={lang} onShowModal={this.handleDisplayModal.bind(this)}
+                                        <SelectPointsForm visible={pointsVisible} onShowModal={this.handleDisplayModal.bind(this)}
                                                               partId={partId} onSelect={this.handleSelectedPoints.bind(this)}/>
                                     </Row>
                                     <Row style={{marginTop:'5px'}}>
@@ -123,7 +123,7 @@ class RegionManagementModal extends Component {
         this.isMountedFlag = false;
     }
 
-    handleSelectedPoints(selectedPoints){
+    handleSelectedPoints(selectedKeys,selectedPoints){
         let {points,pointList} = this.state;
         if(points){
             pointList = points;

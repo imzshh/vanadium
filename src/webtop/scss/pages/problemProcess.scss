@@ -1,15 +1,21 @@
 .v-ps-process-page {
   position: absolute;
-  top: 100px;
+  top: 105px;
   left: 0;
   right: 0;
   bottom: 0;
   overflow: auto;
 }
 
-.v-ps-content {
+.v-ps-form-content {
   display: block;
   max-width: 800px;
+  margin: 0 auto;
+}
+
+.v-ps-table-content {
+  display: block;
+  max-width: 1300px;
   margin: 0 auto;
 }
 
@@ -63,6 +69,7 @@
     border-radius: 0;
     outline: none;
   }
+
 }
 
 .v-search-div {
@@ -70,11 +77,9 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 50px;
-  .v-search-input {
+  .v-search-input,.v-search-input {
+    height: 50px;
     line-height: 50px;
-    position: absolute;
-    right: 0;
   }
 }
 
@@ -225,4 +230,31 @@
   font-size: 14px;
   font-weight: 600;
   text-align: center;
+}
+
+.v-download-a {
+  color: #333333;
+  &:hover{
+    color: #2db7f5;
+  }
+}
+
+.v-cancel-process-btn {
+  &:hover{
+    color: red;
+    border: 1px solid red;
+  }
+}
+
+.v-inline-ul {
+  li {
+    display: inline-block;
+    height: inherit;
+    line-height: 100%;
+    margin-right: 8px;
+  }
+}
+
+.v-advanced-search-div {
+  margin: 10px auto 0;
 }

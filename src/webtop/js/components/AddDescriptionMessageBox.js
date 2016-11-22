@@ -53,6 +53,7 @@ class AddDescriptionMessageBox extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        this.getRepositoriesList();
     }
 
     componentWillUnmount(){
@@ -101,10 +102,12 @@ class AddDescriptionMessageBox extends Component {
 
     handleUploadFileClick(e){
         const f = e.target.files[0];
-        const reg = /text\/.*/i;
-        if(f && f.type && f.type.match(reg)){
-            this.upLoadFile(e.target);
+        if(!f){
+            const {lang} = this.props;
+            message.error(lang.noSelectedUpLoadFile);
+            return;
         }
+        this.upLoadFile(e.target);
     }
 
     handleUploadImageClick(e){
@@ -136,12 +139,16 @@ class AddDescriptionMessageBox extends Component {
             return;
         }
         const file = target.files[0];
-        const {setError,onSet,lang} = this.props;
+        const {setError,onSet,lang,repositories} = this.props;
+        if(!repositories || !repositories.length){
+            message.error(lang.noTopLevelDirectory);
+            return;
+        }
         const options = {
             file: file,
-            fileName: uuid.v1() + file.name,
+            fileName: uuid.v1() + '_' + file.name,
             title: file.name,
-            parentId: 4
+            parentId: repositories[0].id
         };
         uploadApi.uploadFile(options).then(({request,body}) => {
             if(this.isMountedFlag){
@@ -156,7 +163,7 @@ class AddDescriptionMessageBox extends Component {
                         parentId: obj.parentId,
                         state: obj.state,
                         fileId: obj.id,
-                        fileName: obj.name,
+                        fileName: obj.title,
                         fileSize: size
                     };
                     if(onSet){
@@ -191,14 +198,23 @@ class AddDescriptionMessageBox extends Component {
         }
         return size;
     }
+
+    getRepositoriesList(){
+        const {repositories,listRepositories} = this.props;
+        if(!repositories){
+            listRepositories();
+        }
+    }
 }
 
 export default reduxUtility.connectComponent({
     component: AddDescriptionMessageBox,
     stateProps: [
-        'lang'
+        'lang',
+        'repositories'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listRepositories'
     ]
 });

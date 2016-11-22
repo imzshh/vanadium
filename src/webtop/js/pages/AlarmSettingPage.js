@@ -179,8 +179,8 @@ class AlarmSettingPage extends Component {
                         </li><br/>
                         <li className='v-font-ver-top' style={{marginLeft: '60px'}}>
                             <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
-                            <SelectPointsForm pointsVisible={pointsModalVisible} lang={lang} onShowModal={this.handleDisplayPointsSelectedModal.bind(this)}
-                                              partId={partId} onSelectPoints={this.handleSelectedPointsSure.bind(this)}/>
+                            <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleDisplayPointsSelectedModal.bind(this)}
+                                              partId={partId} onSelect={this.handleSelectedPointsSure.bind(this)}/>
                         </li>
                         <br/>
                         <li className='v-alarm-form-item-title'></li>

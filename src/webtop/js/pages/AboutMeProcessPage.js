@@ -4,10 +4,12 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Steps,Button,Input,message} from 'antd';
+import {Steps,Button,Collapse,Input,message} from 'antd';
 const Step = Steps.Step;
+const Panel = Collapse.Panel;
 
 import IssueProcessTable from '../components/IssueProcessTable';
+import IssueProcessSearchForm from '../components/IssueProcessSearchForm';
 import * as issueApi from '../apis/issueApi';
 
 class AboutMeProcessPage extends Component {
@@ -15,25 +17,25 @@ class AboutMeProcessPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            searchValue: '',
+            showType: null,
             issues: null
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {searchValue,issues} = this.state;
+        const {showType,issues} = this.state;
         const tableStyle = {
-            height: `calc(100vh - 250px)`,
+            height: `calc(100vh - 290px)`,
             minHeight: 300
         };
+        if(showType == 'advanced'){
+            tableStyle.height = `calc(100vh - 420px)`;
+        }
         return (
-            <div>
-                <div className="v-search-div">
-                    <div className="v-search-input">
-                        <Input placeholder={lang.query} style={{width: 200}} value={searchValue} onChange={this.handleSearchValueChange.bind(this)}/>
-                    </div>
-                </div>
+            <div className="v-ps-table-content">
+                <IssueProcessSearchForm onCommonSearch={this.handleCommonSearchIssueProcess.bind(this)} onShowType={this.handleGetShowTypeChange.bind(this)}
+                                        onAdvancedSearch={this.handleAdvancedSearchIssueProcess.bind(this)}/>
                 <IssueProcessTable data={issues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)} cancel={true}>
 
                 </IssueProcessTable>
@@ -50,10 +52,18 @@ class AboutMeProcessPage extends Component {
         this.isMountedFlag = false;
     }
 
-    handleSearchValueChange(e){
+    handleGetShowTypeChange(value){
         this.setState({
-            searchValue: e.target.value
+            showType: value
         });
+    }
+
+    handleCommonSearchIssueProcess(value){
+
+    }
+
+    handleAdvancedSearchIssueProcess(value){
+
     }
 
     handleGetRowData(data){

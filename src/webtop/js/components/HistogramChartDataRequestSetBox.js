@@ -21,7 +21,8 @@ class HistogramChartDataRequestSetBox extends Component {
                 codes: '',
                 limit: 50
             },
-            dimensionIds: null
+            dimensionIds: null,
+            dimensionName: null
         }
     }
 
@@ -34,7 +35,7 @@ class HistogramChartDataRequestSetBox extends Component {
                 <li className="v-toolbar">
                     <Button onClick={this.handleShowSelectPointsModalClick.bind(this)}>{lang.pointSelect}</Button>
                     <Button onClick={this.handleShowSetSampleModalClick.bind(this)}>{lang.sampleSet}</Button>
-                    <SelectPointsForm pointsVisible={selectPointsModalVisible} partId={modelId} onSelectPoints={this.handleSelectedPointsOk.bind(this)}
+                    <SelectPointsForm radio={true} visible={selectPointsModalVisible} partId={modelId} onSelect={this.handleSelectedPointsOk.bind(this)}
                                       onShowModal={this.handleHideSelectPointsModal.bind(this)} />
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleForm} visible={sampleSetModalVisible} showContent={false}
                                          onQuery={this.handleGetSampleFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
@@ -80,8 +81,10 @@ class HistogramChartDataRequestSetBox extends Component {
         }
     }
 
-    handleSelectedPointsOk(keys){
+    handleSelectedPointsOk(keys,row){
+        const dimensionObj = row[0] || {};
         this.setState({
+            dimensionName: dimensionObj.name,
             dimensionIds: keys
         })
     }
@@ -153,9 +156,10 @@ class HistogramChartDataRequestSetBox extends Component {
         histogramApi.getHistogramData(options).then(({response, body}) => {
             if(this.isMountedFlag){
                 const {onSubmit,chartSet} = this.props;
-                let newChartSet = Object.assign({},options);
+                const {dimensionName} = this.state;
+                let newChartSet = Object.assign({},options,{dimensionName});
                 if(chartSet){
-                    newChartSet = Object.assign({},chartSet,options);
+                    newChartSet = Object.assign({},chartSet,newChartSet);
                 }
                 if(onSubmit){
                     onSubmit({

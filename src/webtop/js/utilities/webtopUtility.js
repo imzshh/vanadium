@@ -521,13 +521,6 @@ export function getPSProcessSubNav(data) {
     if(isAdmin || permission){
         if(isAdmin || permission['IssueFeedback']){
             psProcessNavList.push({
-                id: 'initiatingProcess',
-                url: url + 'initiatingProcess',
-                name: lang.initiateProcess
-            });
-        }
-        if(isAdmin || permission['IssueFeedback']){
-            psProcessNavList.push({
                 id: 'issueList',
                 url:  url + 'issueList',
                 name: lang.issueList
@@ -538,6 +531,13 @@ export function getPSProcessSubNav(data) {
                 id: 'caseLibrary',
                 url:  url + 'caseLibrary',
                 name: lang.caseLibrary
+            });
+        }
+        if(isAdmin || permission['IssueFeedback']){
+            psProcessNavList.push({
+                id: 'initiatingProcess',
+                url: url + 'initiatingProcess',
+                name: lang.initiateProcess
             });
         }
     }

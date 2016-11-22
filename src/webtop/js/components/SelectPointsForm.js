@@ -13,8 +13,8 @@ class SelectPointsForm extends Component {
     constructor(props){
         super(props);
         this.state = {
-            selectedDimensions: [],
-            selectedRows:[],
+            selectedRows: [],
+            selectedKeys:[],
             Visible:false,
             regionId:'',
             featureValue: ''
@@ -22,8 +22,8 @@ class SelectPointsForm extends Component {
     }
 
     render() {
-        let {lang,pointsVisible} = this.props;
-        let {featureValue,selectedRows,regionId} = this.state;
+        let {lang,visible,radio} = this.props;
+        let {featureValue,selectedKeys,regionId} = this.state;
         let dataSource = [],pageSize = 15,dimensions = [],regions = [];
         let model = this.getModel(this.props);
         if(model){
@@ -52,16 +52,17 @@ class SelectPointsForm extends Component {
             dataIndex:'name'
         }];
         const rowSelection = {
-            selectedRowKeys: selectedRows,
-            onChange:(selectedRowKeys, selectedRows) => {
+            type: radio ? 'radio' : 'checkbox',
+            selectedRowKeys: selectedKeys,
+            onChange:(selectedKeys, selectedRows) => {
                 this.setState({
-                    selectedDimensions: selectedRows,
-                    selectedRows:selectedRowKeys
+                    selectedRows: selectedRows,
+                    selectedKeys:selectedKeys
                 });
             }
         };
         return(
-            <Modal title={lang.pointSelect} visible={pointsVisible} onOk={this.handlerSelectPointsOk.bind(this)}
+            <Modal title={lang.pointSelect} visible={visible} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
                 <ul className='v-top-tools'>
                     <li>
@@ -88,18 +89,18 @@ class SelectPointsForm extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
-        const {pointsVisible,value} = nextProps;
-        if(pointsVisible != this.props.pointsVisible && pointsVisible){
+        const {visible,value} = nextProps;
+        if(visible != this.props.visible && visible){
             if(value && value != this.props.value){
-                const selectedKeys = this.trimDimensions(value);
+                const selectedData = this.trimDimensions(value);
                 this.setState({
-                    selectedDimensions: selectedKeys.dimensions || [],
-                    selectedRows:selectedKeys.dimensionIds || [],
+                    selectedRows: selectedData.dimensions || [],
+                    selectedKeys:selectedData.dimensionIds || [],
                 });
             }else if(!value){
                 this.setState({
-                    selectedDimensions: [],
                     selectedRows: [],
+                    selectedKeys: [],
                 });
             }
         }
@@ -206,23 +207,20 @@ class SelectPointsForm extends Component {
     }
 
     handlerSelectPointsOk(){
-        const {onSelectPoints,onShowModal,onSelectRow,onSelect} = this.props;
-        const {selectedRows,selectedDimensions} = this.state;
-        if(onSelectPoints){
-            onSelectPoints(selectedRows);
-        }
+        const {onShowModal,onSelectRow,onSelect} = this.props;
+        const {selectedKeys,selectedRows} = this.state;
         if(onSelect){
-            onSelect(selectedDimensions);
+            onSelect(selectedKeys,selectedRows);
         }
         if(onShowModal){
             onShowModal(false);
         }
         if(onSelectRow){
             let obj = null;
-            if(selectedDimensions[0]){
+            if(selectedRows[0]){
                 obj = {
-                    id: selectedDimensions[0].key,
-                    code: selectedDimensions[0].name
+                    id: selectedRows[0].key,
+                    code: selectedRows[0].name
                 };
             }
             onSelectRow(obj);

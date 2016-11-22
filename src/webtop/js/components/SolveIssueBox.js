@@ -10,7 +10,6 @@ const Option = Select.Option;
 const confirm = Modal.confirm;
 
 import TaskFormModal from './TaskFormModal';
-import IssueDescriptionBox from './IssueDescriptionBox';
 
 class SolveIssueBox extends Component {
 
@@ -22,14 +21,14 @@ class SolveIssueBox extends Component {
             taskId: null,
             implementers: [],
             taskModalVisible: false,
-            solveRejectReason: null,
+            isDisabledTaskModal: false,
             executorId: undefined
         };
     }
 
     render(){
         const {lang,style,users,isEdit} = this.props;
-        const {verifyPersonId,taskId,solveTasks,taskModalVisible,solveRejectReason} = this.state;
+        const {verifyPersonId,taskId,solveTasks,taskModalVisible,isDisabledTaskModal} = this.state;
         const formItemLayout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21,offset: 1}
@@ -55,36 +54,46 @@ class SolveIssueBox extends Component {
             title: lang.task,
             dataIndex: 'title',
             render: (item,data,index)=> {
-                return <Tooltip title={data.title}>
-                    <span className="v-text-overflow">{data.title}</span>
-                </Tooltip>;
+                return <span className="v-text-overflow">{data.title}</span>;
             },
-            width: '40%'
+            width: isEdit ? '15%' : '20%'
+        },{
+            title: lang.remarks,
+            dataIndex: 'remarks',
+            render: (item,data,index)=> {
+                return <span className="v-text-overflow">{data.remarks}</span>;
+            },
+            width: isEdit ? '15%' : '20%'
+        },{
+            title: lang.startTime,
+            dataIndex: 'startTime',
+            width: '20%'
         },{
             title: lang.endTime,
-            dataIndex: 'dueTime',
+            dataIndex: 'endTime',
             width: '20%'
         },{
             title: lang.implementPerson,
-            dataIndex: 'executorId',
-            width: '20%'
+            dataIndex: 'executorName',
+            render: (item,data,index)=> {
+                return <span className="v-text-overflow">{data.executorName}</span>;
+            },
+            width: '10%'
+        },{
+            width: isEdit ? '20%' : '10%',
+            render:(item,data,index) => {
+                return isEdit ?
+                        <span>
+                            <span style={spanStyle} onClick={this.handleDeleteTaskClick.bind(this,data)}>{lang.delete}</span>
+                            <span className="ant-divider" />
+                            <span style={spanStyle} onClick={this.handleEditTaskClick.bind(this,data)}>{lang.edit}</span>
+                            <span className="ant-divider" />
+                            <span>
+                                <Switch checked={data.state || false} onChange={(checked)=> {this.handleCompleteStatusChange(checked,data)}} />
+                            </span>
+                        </span> : <span style={spanStyle} onClick={this.handleViewTaskClick.bind(this,data)}>{lang.view}</span>;
+            }
         }];
-        if(isEdit){
-            taskColumns.push({
-                width: '20%',
-                render:(item,data,index) => {
-                    return <span>
-                    <span style={spanStyle} onClick={this.handleDeleteTaskClick.bind(this,data)}>{lang.delete}</span>
-                    <span className="ant-divider" />
-                    <span style={spanStyle} onClick={this.handleEditTaskClick.bind(this,data)}>{lang.edit}</span>
-                    <span className="ant-divider" />
-                    <span>
-                        <Switch checked={data.state || false} onChange={(checked)=> {this.handleCompleteStatusChange(checked,data)}} />
-                    </span>
-                </span>;
-                }
-            });
-        }
         let task = {};
         const taskDataSource = [];
         if(solveTasks && solveTasks.length){
@@ -93,7 +102,9 @@ class SolveIssueBox extends Component {
                     task = item;
                 }
                 const value = item.taskValue;
+                const executorName =  this.getUserNameById(item.executorId);
                 const taskObj = {
+                    executorName: executorName,
                     key: item.id,
                     name: value && value.length > 20 ? value.substring(0,21) : value
                 };
@@ -116,6 +127,8 @@ class SolveIssueBox extends Component {
         }
         return (
             <div style={style}>
+                <TaskFormModal data={task} disabled={isDisabledTaskModal} visible={taskModalVisible} onShowModal={this.handleShowOrHideTaskFormModal.bind(this)}
+                               onChange={this.handleTaskMesSetChange.bind(this)}/>
                 <Form form={this.props.form} horizontal>
                     <FormItem required {...formItemLayout} label={lang.plan}>
                         {
@@ -129,7 +142,6 @@ class SolveIssueBox extends Component {
                             isEdit ?
                                 <div>
                                     <Button onClick={this.handleAddTaskClick.bind(this)} style={{fontSize: 12}}><Icon type="plus"/>{lang.task}</Button>
-                                    <TaskFormModal data={task} visible={taskModalVisible} onShowModal={this.handleShowOrHideTaskFormModal.bind(this)} onChange={this.handleTaskMesSetChange.bind(this)}/>
                                 </div> : ''
                         }
                     </FormItem>
@@ -141,12 +153,6 @@ class SolveIssueBox extends Component {
                                 </Select> : <div>{verifyPersonName}</div>
                         }
                     </FormItem>
-                    {
-                        solveRejectReason ?
-                            <FormItem {...formItemLayout} label={lang.returnReason} style={{lineHeight: 0}}>
-                                <IssueDescriptionBox isEdit={false} data={solveRejectReason}/>
-                            </FormItem> : ''
-                    }
                     {
                         isEdit ?
                             <FormItem {...formItemLayout} label={<div></div>}>
@@ -177,10 +183,22 @@ class SolveIssueBox extends Component {
         if(formData){
             this.setState({
                 verifyPersonId: formData.verifyPersonId,
-                solveRejectReason: formData.solveRejectReason,
                 solveTasks: formData.solveTasks || [],
             });
         }
+    }
+
+    getUserNameById(executorId){
+        const {users} = this.props;
+        let executorName = '';
+        if(users && users.count()){
+            users.map(user => {
+                if(executorId == user.get('id')){
+                    executorName = user.get('account');
+                }
+            });
+        }
+        return executorName;
     }
 
     handleReturnSolveIssue(){
@@ -217,6 +235,15 @@ class SolveIssueBox extends Component {
     handleEditTaskClick(data){
         this.setState({
             taskId: data.key,
+            isDisabledTaskModal: false,
+            taskModalVisible: true
+        });
+    }
+
+    handleViewTaskClick(data){
+        this.setState({
+            taskId: data.key,
+            isDisabledTaskModal: true,
             taskModalVisible: true
         });
     }
@@ -224,6 +251,7 @@ class SolveIssueBox extends Component {
     handleAddTaskClick(){
         this.setState({
             taskId: null,
+            isDisabledTaskModal: false,
             taskModalVisible: true
         });
     }
