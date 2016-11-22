@@ -13,7 +13,20 @@ class TendencyMetricGrid extends Component {
         } else {
             columns = this.getDeviationColumns(lang);
         }
-        return <Table bodyStyle={{height: 57}} columns={columns} dataSource={statistics} pagination={false} scroll={{x:200,y:200}} size="middle"></Table>
+        let tableParams = {
+            columns: columns,
+            scroll: {x:1080},
+            dataSource: []
+        };
+        if(statistics && statistics.length){
+            tableParams = {
+                columns: columns,
+                dataSource: statistics,
+                bodyStyle: {height: 57},
+                scroll: {x:1080,y:57}
+            };
+        }
+        return <Table {...tableParams} pagination={false} size="middle"></Table>
     }
 
     getMeasuredColumns(lang) {

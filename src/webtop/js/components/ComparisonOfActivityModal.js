@@ -185,6 +185,19 @@ class ComparisonOfActivityModal extends Component {
             tableStyle = '';
             spinStyle = 'v-hide-div';
         }
+        let tableParams = {
+            columns: columns,
+            dataSource: []
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                scroll: {x: 200,y: 200},
+                bodyStyle: {height:400},
+                pagination: pagination
+            };
+        }
         return (
             <Modal footer={[]} onCancel={this.handleCancelModal.bind(this)} visible={visible} width={800}>
                 <ul className='v-activity-ul'>
@@ -200,8 +213,7 @@ class ComparisonOfActivityModal extends Component {
                     {lang.pleaseWaitLoadingData} <Spin />
                 </div>
                 <div className={tableStyle}>
-                    <Table columns={columns} dataSource={dataSource} scroll={{x: 200,y: 200}} bodyStyle={{height:400}} pagination={pagination}
-                           onRowClick={this.handleGetTableRowData.bind(this)} rowClassName={this.settingRowStyle.bind(this)} size="middle"/>
+                    <Table {...tableParams} onRowClick={this.handleGetTableRowData.bind(this)} rowClassName={this.settingRowStyle.bind(this)} size="middle"/>
                 </div>
             </Modal>
         )

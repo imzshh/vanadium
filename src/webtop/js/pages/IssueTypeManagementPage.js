@@ -47,7 +47,7 @@ class IssueTypeManagementPage extends Component {
                     <Modal title={modelTitle} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                         <div className="v-modal-body-padding">
-                            <Form form={this.props.form} horizontal >
+                            <Form horizontal >
                                 <FormItem label={lang.name} {...formItemLayout}>
                                     <Input value={listItemValue} type="text" onChange={this.handleInputChange.bind(this)}/>
                                 </FormItem>

@@ -47,14 +47,16 @@ class TendencyPage extends Component {
             isShowNullValue: isShowNullValue
         };
         const switchHtml = <Form inline>
-            <FormItem label={<span>{lang.chartType}：</span>}>
+            <FormItem>
+                <span style={{fontSize: "12px"}}>{lang.chartType}: </span>
                 <RadioGroup value={this.state.chartType}
                             onChange={this.handleChartTypeChanged.bind(this)}>
                     <RadioButton key="line" value='line'>{lang.line}</RadioButton>
                     <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
                 </RadioGroup>
             </FormItem>
-            <FormItem label={<span>{lang.showValue}：</span>}>
+            <FormItem>
+                <span style={{fontSize: "12px"}}>{lang.showValue}: </span>
                 <RadioGroup value={this.state.valueType}
                             onChange={this.handleValueTypeChanged.bind(this)}>
                     <RadioButton key="a" value='deviation'>{lang.deviation}</RadioButton>

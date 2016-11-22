@@ -12,20 +12,7 @@ import ParetoChart from '../components/ParetoChart';
 import {
     Row,
     Col,
-    Collapse,
-    Form,
-    Input,
-    DatePicker,
-    Tree,
-    Button,
-    InputNumber,
-    Radio,
-    Table,
-    Icon,
-    Checkbox,
-    Select,
-    message,
-    Modal,
+    Radio
 } from 'antd';
 const RadioGroup = Radio.Group;
 

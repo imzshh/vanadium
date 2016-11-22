@@ -26,16 +26,16 @@ class FunctionSizeForm extends Component {
     render(){
         let {lang,data,partId} = this.props;
         let {mathTypeVisible,formula} = this.state;
-        const { getFieldProps } = this.props.form;
+        const { getFieldDecorator } = this.props.form;
         let equation = this.getEquation(formula);
 
         const formItemLayout = {
-            labelCol: { span: 3 },
-            wrapperCol: { span: 16,offset:1 }
+            labelCol: { span: 4 },
+            wrapperCol: { span: 16 }
         };
         const formNumLayout = {
-            labelCol: { span: 8 },
-            wrapperCol: { span: 10,offset:1 }
+            labelCol: { span: 9 },
+            wrapperCol: { span: 10 }
         };
 
         const basicInfo = (data,formula) => {
@@ -45,14 +45,18 @@ class FunctionSizeForm extends Component {
                         <div className="v-form-group-title">{lang.basicInfo}</div>
                     </div>
                     <FormItem {...formItemLayout} label={lang.monitoringName}>
-                        <Input type="text" {...getFieldProps("name",{initialValue: data.name || ''})}/>
+                        {getFieldDecorator("name",{initialValue: data.name || ''})(
+                            <Input type="text" />
+                        )}
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.formula}>
                         <Col span='21'>
-                            <Input type="textarea" disabled={true} {...getFieldProps("equation",{initialValue: equation})}/>
+                            {getFieldDecorator("equation",{initialValue: equation})(
+                                <Input type="textarea" disabled={true} />
+                            )}
                         </Col>
                         <Col span='2' offset='1'>
-                            <Button type="primary" style={{height:'2em'}} onClick={this.handleEditFormulas.bind(this)}>{lang.edit}</Button>
+                            <Button type="primary" style={{height:'28px'}} onClick={this.handleEditFormulas.bind(this)}>{lang.edit}</Button>
                             <MathTypeModal mathTypeVisible={mathTypeVisible} partId={partId} formula={formula} onArgumentsList={this.getArgumentsList.bind(this)}
                                            onShowModal={this.handleDisplayMathTypeModal.bind(this)} onChangeFormula={this.handleFormulaChange.bind(this)}/>
                         </Col>
@@ -63,7 +67,7 @@ class FunctionSizeForm extends Component {
             }
         };
         return(
-                <Form form={this.props.form} horizontal>
+                <Form horizontal>
                     {basicInfo(data,formula)}
                     <div className="v-form-group">
                         <div className="v-form-group-title">{lang.productionTrendSet}</div>
@@ -71,24 +75,36 @@ class FunctionSizeForm extends Component {
                     <Row>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.trendUpperLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('TrendUpper',{initialValue: data.TrendUpper || null})}/>
+                                {getFieldDecorator('TrendUpper',{initialValue: data.TrendUpper || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.specUpperLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('SpecUpper',{initialValue: data.SpecUpper || null})}/>
+                                {getFieldDecorator('SpecUpper',{initialValue: data.SpecUpper || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.rejectUpperLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('RejectUpper',{initialValue: data.RejectUpper || null})}/>
+                                {getFieldDecorator('RejectUpper',{initialValue: data.RejectUpper || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                         </Col>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.trendLowerLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('TrendLower',{initialValue: data.TrendLower || null})}/>
+                                {getFieldDecorator('TrendLower',{initialValue: data.TrendLower || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.specLowerLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('SpecLower',{initialValue: data.SpecLower || null})}/>
+                                {getFieldDecorator('SpecLower',{initialValue: data.SpecLower || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.rejectLowerLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('RejectLower',{initialValue: data.RejectLower || null})}/>
+                                {getFieldDecorator('RejectLower',{initialValue: data.RejectLower || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                         </Col>
                     </Row>
@@ -98,24 +114,36 @@ class FunctionSizeForm extends Component {
                     <Row>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.cpUpperLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('CpUpper',{initialValue: data.CpUpper || null})}/>
+                                {getFieldDecorator('CpUpper',{initialValue: data.CpUpper || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.cpkUpperLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('CpkUpper',{initialValue: data.CpkUpper || null})}/>
+                                {getFieldDecorator('CpkUpper',{initialValue: data.CpkUpper || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.sixUpperLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('SixSigmaUpper',{initialValue: data.SixSigmaUpper || null})}/>
+                                {getFieldDecorator('SixSigmaUpper',{initialValue: data.SixSigmaUpper || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                         </Col>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.cpLowerLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('CpLower',{initialValue: data.CpLower || null})}/>
+                                {getFieldDecorator('CpLower',{initialValue: data.CpLower || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.cpkLowerLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('CpkLower',{initialValue: data.CpkLower || null})}/>
+                                {getFieldDecorator('CpkLower',{initialValue: data.CpkLower || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.sixLowerLimit}>
-                                <InputNumber step={0.01} {...getFieldProps('SixSigmaLower',{initialValue: data.SixSigmaLower || null})}/>
+                                {getFieldDecorator('SixSigmaLower',{initialValue: data.SixSigmaLower || null})(
+                                    <InputNumber step={0.01} />
+                                )}
                             </FormItem>
                         </Col>
                     </Row>
@@ -124,7 +152,9 @@ class FunctionSizeForm extends Component {
                             <Select  />
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.description}>
-                            <Input type="text" {...getFieldProps('description',{initialValue: data.description || ''})}/>
+                            {getFieldDecorator('description',{initialValue: data.description || ''})(
+                                <Input type="text" />
+                            )}
                         </FormItem>
                     </Row>
                     <Row style={{marginTop:'1em'}} type="flex" justify="end">

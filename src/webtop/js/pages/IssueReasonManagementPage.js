@@ -47,7 +47,7 @@ class IssueReasonManagementPage extends Component {
                     <Modal title={modelTitle} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                         <div className="v-modal-body-padding">
-                            <Form form={this.props.form} horizontal >
+                            <Form horizontal >
                                 <FormItem label={lang.name} {...formItemLayout}>
                                     <Input value={listItemValue} type="text" onChange={this.handleInputChange.bind(this)}/>
                                 </FormItem>
@@ -56,7 +56,8 @@ class IssueReasonManagementPage extends Component {
                     </Modal>
                 </div>
                 <div className='v-table'>
-                    <Table onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={issueReasons} columns={columns} loading={!issueReasons} size='middle' pagination={false} bordered></Table>
+                    <Table onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={issueReasons}
+                           columns={columns} loading={!issueReasons} size='middle' pagination={false} bordered></Table>
                 </div>
             </div>
         )

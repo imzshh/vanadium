@@ -45,7 +45,7 @@ class SelectPointsForm extends Component {
         }
 
         let loopRegions = data => data.map((item) => {
-            return <Option key={item.get('id')} value={item.get('id')}>{item.get('name')}</Option>;
+            return <Option key={item.get('id')} value={item.get('id') + ''}>{item.get('name')}</Option>;
         });
         const columns = [{
             title:lang.monitoringName,
@@ -60,6 +60,19 @@ class SelectPointsForm extends Component {
                 });
             }
         };
+        let tableParams = {
+            columns: columns,
+            dataSource: []
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                pagination:{ pageSize: pageSize ,total:dataSource.length},
+                scroll: { y: 300},
+                bodyStyle: {height: 300}
+            };
+        }
         return(
             <Modal title={lang.pointSelect} visible={pointsVisible} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
@@ -76,8 +89,7 @@ class SelectPointsForm extends Component {
                     </li>
                 </ul>
                 <div className='v-table-no-border-bottom'>
-                    <Table rowSelection={rowSelection} pagination={{ pageSize: pageSize ,total:dataSource.length}} scroll={{ y: 240 }}
-                           bodyStyle={{height: 300}} columns={columns} dataSource={dataSource} size="middle"/>
+                    <Table rowSelection={rowSelection} {...tableParams} size="middle" style={{height:390}}/>
                 </div>
             </Modal>
         )
@@ -163,7 +175,7 @@ class SelectPointsForm extends Component {
 
     handlerSelectRegion(key){
         this.setState({
-            regionId:key
+            regionId: key ? parseInt(key,10) : key
         });
     }
 

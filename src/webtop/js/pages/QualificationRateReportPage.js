@@ -6,24 +6,8 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import QualificationRateReportChart from '../components/QualificationRateReportChart';
 import {
     Row,
-    Col,
-    Collapse,
-    Form,
-    Input,
-    DatePicker,
-    Tree,
-    Button,
-    InputNumber,
-    Radio,
-    Table,
-    Icon,
-    Checkbox,
-    Select, message
+    Col
 } from 'antd';
-
-const Panel = Collapse.Panel;
-const RangePicker = DatePicker.RangePicker;
-const RadioGroup = Radio.Group;
 
 class QualificationRateReportPage extends Component {
     render() {

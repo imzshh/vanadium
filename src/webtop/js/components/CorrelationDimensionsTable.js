@@ -50,8 +50,21 @@ class CorrelationDimensionsTable extends Component {
             height: 'calc(100vh - 210px)',
             minHeight: 300
         };
+        let tableParams = {
+            dataSource: [],
+            columns: columns
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                dataSource: dataSource,
+                columns: columns,
+                bodyStyle: tableStyle,
+                rowSelection: rowSelection,
+                scroll: {x:380,y:tableStyle.height}
+            };
+        }
         return(
-            <Table bodyStyle={tableStyle} rowSelection={rowSelection} dataSource={dataSource} columns={columns} size='middle' scroll={{x:200,y:200}} pagination={false}/>
+            <Table {...tableParams} size='middle' pagination={false}/>
         )
     }
 

@@ -29,7 +29,7 @@ class TendencyChartFormModal extends Component {
         return (
             <Modal title={lang.tendencyChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.chartType}>
                             <RadioGroup value={chartType}
                                         onChange={this.handleChartTypeChanged.bind(this)}>

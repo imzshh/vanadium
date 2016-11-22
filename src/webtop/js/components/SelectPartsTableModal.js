@@ -33,9 +33,21 @@ class SelectPartsTableModal extends Component {
             selectedRowKeys: selectedKeys,
             onChange: this.handlePartsChange.bind(this)
         };
+        let tableParams = {
+            columns: columns,
+            dataSource: []
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                scroll: {y:height},
+                bodyStyle: {height:height}
+            };
+        }
         return (
             <Modal title={lang.selectPart} visible={visible} onOk={this.handleSureSelectedPart.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
-                <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} style={{height: height}} scroll={{x:false,y:200}} pagination={false} size="middle">
+                <Table rowSelection={rowSelection} {...tableParams} pagination={false} size="middle" style={{height:height + 40}}>
 
                 </Table>
             </Modal>

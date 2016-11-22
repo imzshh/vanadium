@@ -14,8 +14,20 @@ class CrossCorrelationPartsTable extends Component {
             height: 'calc((100vh - 390px)/2)',
             minHeight: 150
         };
+        let tableParams = {
+            dataSource: [],
+            columns: columns
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                dataSource: dataSource,
+                columns: columns,
+                bodyStyle: tableStyle,
+                scroll: {x:200,y:200}
+            };
+        }
         return(
-            <Table bodyStyle={tableStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:200,y:200}} pagination={false}/>
+            <Table {...tableParams} size='middle' pagination={false}/>
         )
     }
 

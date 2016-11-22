@@ -20,13 +20,13 @@ class SystemSettingForm extends Component {
 
     render() {
         const {lang,systemSettings} = this.props;
-        const {getFieldProps} = this.props.form;
+        const {getFieldDecorator} = this.props.form;
         const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 16 ,offset:1}
+            labelCol: { span: 8 },
+            wrapperCol: { span: 16}
         };
         const formActionLayout = {
-            wrapperCol: { span: 16 ,offset:8}
+            wrapperCol: { span: 16 ,offset:9}
         };
         if (!systemSettings.length) {
             return null;
@@ -38,77 +38,57 @@ class SystemSettingForm extends Component {
                 obj[stst_key] = setting.value;
             }
         });
-        const smtpServerProps =  getFieldProps('smtp_server', {
-            initialValue:obj.smtp_server
-        });
-        const smtpPortProps =  getFieldProps('smtp_port', {
-            initialValue:obj.smtp_port
-        });
-        const smtpEnableSslProps =  getFieldProps('smtp_enable_ssl', {
-            valuePropName:'checked',
-            initialValue:obj.smtp_enable_ssl=='true'
-        });
-        const smtpUserNameProps =  getFieldProps('smtp_user_name', {
-            initialValue:obj.smtp_user_name
-        });
-        const smtpasswordProps =  getFieldProps('smtp_password', {
-            initialValue:obj.smtp_password
-        });
-        const smtpEmailProps =  getFieldProps('smtp_email', {
-            initialValue:obj.smtp_email
-        });
-        const smtpDisplayNameProps =  getFieldProps('smtp_display_name', {
-            initialValue:obj.smtp_display_name
-        });
-        const smsPortProps =  getFieldProps('sms_port', {
-            initialValue:obj.sms_port
-        });
-        const smsBaudRateProps =  getFieldProps('sms_baud_rate', {
-            initialValue:obj.sms_baud_rate
-        });
-        const measurementFilesBackupLocationProps =  getFieldProps('measurement_files_backup_location', {
-            initialValue:obj.measurement_files_backup_location
-        });
-        const mesTest = getFieldProps('mesTest', {
-            initialValue:''
-        });
-        const emailTest = getFieldProps('emailTest', {
-            initialValue:''
-        });
 
         return (
             <div className="v-only-form">
-                <Form horizontal ref="form" method="POST" form={this.props.form} onSubmit={this._handlerFormSubmit.bind(this)}>
+                <Form horizontal ref="form" method="POST" onSubmit={this._handlerFormSubmit.bind(this)}>
                     <div className="v-form-group">
                         <div className="v-form-group-title">{lang.smtpSetting}</div>
                         <div className="v-form-group-actions">
                             <Button htmlType="button" onClick={this.emailNoTest.bind(this)}>{lang.test}</Button>
                             <Modal title={lang.testEmailRecipients} visible={this.state.emailVisible}
                                    onOk={this.handleEmailAddrSendClick.bind(this)} onCancel={this.handleEmailCancel.bind(this)}>
-                                <Input  type="text" {...emailTest}/>
+                                {getFieldDecorator('emailTest', {
+                                    initialValue:''
+                                })(<Input  type="text"/>)}
                             </Modal>
                         </div>
                     </div>
                     <FormItem label={lang.smtpServer} {...formItemLayout}>
-                        <Input  {...smtpServerProps} type="text" />
+                        {getFieldDecorator('smtp_server', {
+                            initialValue:obj.smtp_server
+                        })(<Input type="text" />)}
                     </FormItem>
                     <FormItem label={lang.smtpPort} {...formItemLayout}>
-                        <Input {...smtpPortProps} type="text"/>
+                        {getFieldDecorator('smtp_port', {
+                            initialValue:obj.smtp_port
+                        })(<Input type="text"/>)}
                     </FormItem>
                     <FormItem label={lang.smtpEnableSsl} {...formItemLayout}>
-                        <Switch  {...smtpEnableSslProps}/>
+                        {getFieldDecorator('smtp_enable_ssl', {
+                            valuePropName:'checked',
+                            initialValue:obj.smtp_enable_ssl=='true'
+                        })(<Switch  />)}
                     </FormItem>
                     <FormItem label={lang.smtpUserName} {...formItemLayout}>
-                        <Input  {...smtpUserNameProps} type="text"/>
+                        {getFieldDecorator('smtp_user_name', {
+                            initialValue:obj.smtp_user_name
+                        })(<Input type="text"/>)}
                     </FormItem>
                     <FormItem label={lang.smtpPassword} {...formItemLayout}>
-                        <Input  {...smtpasswordProps} type="password"/>
+                        {getFieldDecorator('smtp_password', {
+                            initialValue:obj.smtp_password
+                        })(<Input type="password"/>)}
                     </FormItem>
                     <FormItem label={lang.smtpEmail} {...formItemLayout}>
-                        <Input  {...smtpEmailProps} type="text"/>
+                        {getFieldDecorator('smtp_email', {
+                            initialValue:obj.smtp_email
+                        })(<Input type="text"/>)}
                     </FormItem>
                     <FormItem label={lang.smtpDisplayName} {...formItemLayout}>
-                        <Input  {...smtpDisplayNameProps} type="text"/>
+                        {getFieldDecorator('smtp_display_name', {
+                            initialValue:obj.smtp_display_name
+                        })(<Input type="text"/>)}
                     </FormItem>
 
                     <div className="v-form-group">
@@ -117,22 +97,30 @@ class SystemSettingForm extends Component {
                             <Button htmlType="button" onClick={this.mobileNoTest.bind(this)}>{lang.test}</Button>
                             <Modal title={lang.phoneNumOfTestMessageRecipients} visible={this.state.mesVisible}
                                    onOk={this.handleMobileNoSendClick.bind(this)} onCancel={this.handleMesCancel.bind(this)}>
-                                <Input  type="email" {...mesTest}/>
+                                {getFieldDecorator('mesTest', {
+                                    initialValue:''
+                                })(<Input  type="email"/>)}
                             </Modal>
                         </div>
                     </div>
                     <FormItem label={lang.smsPort} {...formItemLayout}>
-                        <Input {...smsPortProps} type="text"/>
+                        {getFieldDecorator('sms_port', {
+                            initialValue:obj.sms_port
+                        })(<Input type="text"/>)}
                     </FormItem>
                     <FormItem label={lang.smsBaudRate} {...formItemLayout}>
-                        <Input  {...smsBaudRateProps} type="text"/>
+                        {getFieldDecorator('sms_baud_rate', {
+                            initialValue:obj.sms_baud_rate
+                        })(<Input type="text"/>)}
                     </FormItem>
 
                     <div className="v-form-group">
                         <div className="v-form-group-title">{lang.otherSetting}</div>
                     </div>
                     <FormItem label={lang.measurementFilesBackupLocation} {...formItemLayout}>
-                        <Input {...measurementFilesBackupLocationProps} type="text"/>
+                        {getFieldDecorator('measurement_files_backup_location', {
+                            initialValue:obj.measurement_files_backup_location
+                        })( <Input type="text"/>)}
                     </FormItem>
                     <FormItem {...formActionLayout}>
                         <Button type="primary" size="large" htmlType="submit">{lang.save}</Button>
@@ -162,31 +150,37 @@ class SystemSettingForm extends Component {
     }
 
     handleEmailAddrSendClick(){
+        const {lang,form} = this.props;
+        form.validateFields((errors, values) => {
+            const SendTo = values["emailTest"];
+            const SmtpServer  = values["smtp_server"];
+            const SmtpPort  = values["smtp_port"];
+            const SmtpEnableSsl = values["smtp_enable_ssl"];
+            const SmtpUserName = values["smtp_user_name"];
+            const SmtpPassword = values["smtp_password"];
+            const SmtpEmail = values["smtp_email"];
+            const SmtpSenderName = values["smtp_display_name"];
+            const regEmail = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+            if(!regEmail.test(SendTo)){
+                message.error(lang.appointStringAndEmailAddressFormatUnconformity);
+                return;
+            }
+            const options = {
+                SendTo:SendTo,
+                SmtpServer:SmtpServer,
+                SmtpPort:SmtpPort,
+                SmtpEnableSsl:SmtpEnableSsl,
+                SmtpUserName:SmtpUserName,
+                SmtpPassword:SmtpPassword,
+                SmtpEmail:SmtpEmail,
+                SmtpSenderName:SmtpSenderName
+            };
+            this.testEmailRequest(options);
+        });
+    }
+
+    testEmailRequest(options){
         const {lang} = this.props;
-        let propsForm = this.props.form;
-        let SendTo = propsForm.getFieldValue("emailTest");
-        let SmtpServer  = propsForm.getFieldValue("smtp_server");
-        let SmtpPort  = propsForm.getFieldValue("smtp_port");
-        let SmtpEnableSsl = propsForm.getFieldValue("smtp_enable_ssl");
-        let SmtpUserName = propsForm.getFieldValue("smtp_user_name");
-        let SmtpPassword = propsForm.getFieldValue("smtp_password");
-        let SmtpEmail = propsForm.getFieldValue("smtp_email");
-        let SmtpSenderName = propsForm.getFieldValue("smtp_display_name");
-        let regEmail = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-        if(!regEmail.test(SendTo)){
-            message.error(lang.appointStringAndEmailAddressFormatUnconformity);
-            return;
-        }
-        let options = {
-            SendTo:SendTo,
-            SmtpServer:SmtpServer,
-            SmtpPort:SmtpPort,
-            SmtpEnableSsl:SmtpEnableSsl,
-            SmtpUserName:SmtpUserName,
-            SmtpPassword:SmtpPassword,
-            SmtpEmail:SmtpEmail,
-            SmtpSenderName:SmtpSenderName
-        };
         testEmailSetting(options).then(({response, body}) => {
             const isSuccess = body.isSuccess;
             if(isSuccess){
@@ -202,22 +196,27 @@ class SystemSettingForm extends Component {
     }
 
     handleMobileNoSendClick(){
-        const {lang} = this.props;
-        let propsForm = this.props.form;
-        let SendTo = propsForm.getFieldValue("mesTest");
-        let SmsPort = propsForm.getFieldValue("sms_port");
-        let SmsBaudRate = propsForm.getFieldValue("sms_baud_rate");
-        let regMobileNo = /^(13[0-9]|15[012356789]|17[678]|18[0-9]|14[57])[0-9]{8}$/;
-        if(!regMobileNo.test(SendTo)){
-            message.error(lang.mpnFormatUnconformity);
-            return;
-        }
-        let options = {
-            SendTo:SendTo,
-            SmsPort:SmsPort,
-            SmsBaudRate:SmsBaudRate
-        };
+        const {lang,form} = this.props;
+        form.validateFields((errors, values) => {
+            const SendTo = values["mesTest"];
+            const SmsPort = values["sms_port"];
+            const SmsBaudRate = values["sms_baud_rate"];
+            const regMobileNo = /^(13[0-9]|15[012356789]|17[678]|18[0-9]|14[57])[0-9]{8}$/;
+            if(!regMobileNo.test(SendTo)){
+                message.error(lang.mpnFormatUnconformity);
+                return;
+            }
+            const options = {
+                SendTo:SendTo,
+                SmsPort:SmsPort,
+                SmsBaudRate:SmsBaudRate
+            };
+            this.testSmsRequest(options);
+        });
+    }
 
+    testSmsRequest(options){
+        const {lang} = this.props;
         testSmsSetting(options).then(({response, body}) => {
             const isSuccess = body.isSuccess;
             if(isSuccess){

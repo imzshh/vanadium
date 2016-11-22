@@ -57,7 +57,7 @@ class ParetoChartFormModal extends Component {
         return (
             <Modal title={lang.tendencyChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.statisticType}>
                             <RadioGroup value={statisticType} onChange={this.handleChartTypeChanged.bind(this)}>
                                 <Radio style={radioStyle} key="average" value='Average'>{lang.average}</Radio>

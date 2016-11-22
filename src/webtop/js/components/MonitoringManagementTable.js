@@ -128,9 +128,23 @@ class MonitoringManagementTable extends Component {
             height: 'calc(100vh - 310px)',
             minHeight: 300
         };
+        let tableParams = {
+            dataSource: [],
+            columns: columns,
+            scroll: {x:1900}
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                dataSource: dataSource,
+                columns: columns,
+                scroll: {x:1900,y:tableStyle.height},
+                bodyStyle: tableStyle,
+                pagination: pagination
+            };
+        }
         return(
-            <Table style={{marginTop:"1em"}} dataSource={dataSource} rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handlerRowClick.bind(this)} scroll={{x:200,y:200}}
-                   bodyStyle={tableStyle} columns={columns} size='middle' pagination={pagination} />
+            <Table style={{marginTop:"1em"}} {...tableParams} rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handlerRowClick.bind(this)}
+                   size='middle'/>
         )
     }
 

@@ -4,12 +4,13 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Input,Modal,Form,DatePicker,InputNumber,message} from 'antd';
+import {Button,Input,Modal,Form,DatePicker,InputNumber} from 'antd';
 const createForm = Form.create;
 const FormItem = Form.Item;
 
 import SkeletonChart from '../components/SkeletonChart';
 import * as metricSetApi from '../apis/metricSetApi';
+import moment from "moment";
 
 class SkeletonChartViewAndEditBox extends Component {
 
@@ -50,14 +51,15 @@ class SkeletonChartViewAndEditBox extends Component {
             };
         }
         const formItemLayout = {
-            labelCol: { span: 6 },
-            wrapperCol: { span: 15,offset:1}
+            labelCol: { span: 7 },
+            wrapperCol: { span: 15}
         };
         const chartSet = {
             deviationScaleTimes,
             features,
             backgroundImageBase64Data
          };
+         const dateFormat = "YYYY-MM-DD HH:mm:ss";
         return (
             <div>
                 <div className='v-pointchart-content-top-tool'>
@@ -69,12 +71,12 @@ class SkeletonChartViewAndEditBox extends Component {
                         <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
                         <Modal visible={sampleSetModalVisible} title={lang.changeSamplesSetting} onOk={this.getSampleSetFormData.bind(this)} onCancel={this.handleHideSampleSetModal.bind(this)}>
                             <div className="v-modal-body-padding">
-                                <Form form={this.props.form} horizontal>
+                                <Form horizontal>
                                     <FormItem {...formItemLayout} label={lang.startTime}>
-                                        <DatePicker showTime value={timeFrom} onChange={this.handleSetTimeFromChange.bind(this)} format="yyyy-MM-dd HH:mm:ss"/>
+                                        <DatePicker showTime value={timeFrom ? moment(timeFrom,dateFormat) : null} onChange={this.handleSetTimeFromChange.bind(this)} format={dateFormat}/>
                                     </FormItem>
                                     <FormItem {...formItemLayout} label={lang.endTime}>
-                                        <DatePicker showTime value={timeTo} onChange={this.handleSetTimeToChange.bind(this)} format="yyyy-MM-dd HH:mm:ss"/>
+                                        <DatePicker showTime value={timeTo ? moment(timeTo,dateFormat) : null} onChange={this.handleSetTimeToChange.bind(this)} format={dateFormat}/>
                                     </FormItem>
                                     <FormItem {...formItemLayout} label={lang.carBodyCode}>
                                         <Input type="text" value={codes} onChange={this.handleSetCodesChange.bind(this)} style={{width: '180px'}}/>

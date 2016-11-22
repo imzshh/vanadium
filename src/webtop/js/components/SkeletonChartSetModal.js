@@ -88,6 +88,18 @@ class SkeletonChartSetModal extends Component {
             features,
             backgroundImageBase64Data
         };
+        let tableParams = {
+            columns: columns,
+            dataSource: []
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                scroll: {y:200},
+                bodyStyle: {height: 200}
+            };
+        }
         return (
             <Modal width="850px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
                 <div className="v-skeleton-chart-box">
@@ -114,7 +126,7 @@ class SkeletonChartSetModal extends Component {
                                 </div>
                             </li>
                             <li>
-                                <Table bodyStyle={{height: 200}} dataSource={dataSource} columns={columns} size='middle' scroll={{x:false,y:200}} pagination={false}
+                                <Table {...tableParams} size='middle' style={{height:240}} pagination={false}
                                        rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectDimensionRowData.bind(this)}/>
                             </li>
                             <li style={{marginLeft: '8px'}}>

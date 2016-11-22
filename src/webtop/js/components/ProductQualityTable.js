@@ -17,8 +17,22 @@ class ProductQualityTable extends Component {
             columns = tableData.columns;
             dataSource = tableData.dataSource;
         }
+        const xValue = columns.length > 14 ? 1300 + 140*(columns.length - 14) : 1300,yValue = style && style.height ? style.height : 300;
+        let tableParams = {
+            columns: columns,
+            dataSource: dataSource,
+            scroll: {x:xValue}
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                scroll: {x:xValue,y:yValue},
+                bodyStyle: {height: yValue}
+            };
+        }
         return (
-            <Table columns={columns} size='middle' bodyStyle={style} useFixedHeader={true} dataSource={dataSource} scroll={{x:true,y:true}} pagination={false}></Table>
+            <Table {...tableParams} size='middle' pagination={false}></Table>
         )
     }
 
@@ -29,75 +43,126 @@ class ProductQualityTable extends Component {
         }
         const {dimensions,cycles,metrics} = data;
         let dataSource = [];
+        let spanOneStyle = {
+            display: 'inline-block',
+            height: '35px',
+            lineHeight: '35px',
+            paddingLeft: '5px',
+            width: 80,
+            margin: 0,
+            wordBreak: 'break-all'
+        };
         let columns = [{
             title: 'reject',
             dataIndex: 'reject',
             sorter: (a, b) => a.reject - b.reject,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.reject}</span>;
+            },
             width: 80
         },{
             title: 'spec',
             dataIndex: 'spec',
             sorter: (a, b) => a.spec - b.spec,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.spec}</span>;
+            },
             width: 80
         },{
             title: lang.monitoringName,
             dataIndex: 'name',
             sorter: (a, b) => a.name - b.name,
-            width: 80
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.name}</span>;
+            },
+            width: 130
         },{
             title: lang.spec,
             dataIndex: 'specValue',
             sorter: (a, b) => a.trend - b.trend,
+            render: (item,data,index) => {
+                return <span style={Object.assign({},spanOneStyle,{width:90})}>{data.specValue}</span>;
+            },
             width: 90
         },{
             title: lang.monitoringDescription,
             dataIndex: 'description',
             sorter: (a, b) => a.description - b.description,
+            render: (item,data,index) => {
+                return <span style={Object.assign({},spanOneStyle,{width:200})}>{data.description}</span>;
+            },
             width: 200
         },{
             title: lang.maximal,
             dataIndex: 'maximal',
             sorter: (a, b) => a.maximal - b.maximal,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.maximal}</span>;
+            },
             width: 80
         },{
             title: lang.minimal,
             dataIndex: 'minimal',
             sorter: (a, b) => a.minimal - b.minimal,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.minimal}</span>;
+            },
             width: 80
         },{
             title: lang.range,
             dataIndex: 'range',
             sorter: (a, b) => a.range - b.range,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.range}</span>;
+            },
             width: 80
         },{
             title: lang.average,
             dataIndex: 'average',
             sorter: (a, b) => a.average - b.average,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.average}</span>;
+            },
             width: 80
         },{
             title: '6Sigma',
             dataIndex: 'sixSigma',
             sorter: (a, b) => a.sixSigma - b.sixSigma,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.sixSigma}</span>;
+            },
             width: 80
         },{
             title: lang.cpValue,
             dataIndex: 'cp',
             sorter: (a, b) => a.cp - b.cp,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.cp}</span>;
+            },
             width: 80
         },{
             title: lang.cpkValue,
             dataIndex: 'cpk',
             sorter: (a, b) => a.cpk - b.cpk,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.cpk}</span>;
+            },
             width: 80
         },{
             title: lang.ppValue,
             dataIndex: 'pp',
             sorter: (a, b) => a.pp - b.pp,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.pp}</span>;
+            },
             width: 80
         },{
             title: lang.ppkValue,
             dataIndex: 'ppk',
             sorter: (a, b) => a.ppk - b.ppk,
+            render: (item,data,index) => {
+                return <span style={spanOneStyle}>{data.ppk}</span>;
+            },
             width: 80
         }];
         dimensions.forEach((dimension,index) => {
@@ -141,7 +206,7 @@ class ProductQualityTable extends Component {
                 if(index == 0){
                     const divStyle = {
                         textAlign: 'center',
-                        height:'31px',
+                        height:'35px',
                         width: '100%'
                     };
                     let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
@@ -157,13 +222,13 @@ class ProductQualityTable extends Component {
                                 display: 'inline-block',
                                 height: '35px',
                                 lineHeight: '35px',
-                                width: '140px',
+                                width: 140,
                                 textAlign: 'center',
                                 margin: 0,
                                 wordBreak: 'break-all'
                             };
                             if(text == undefined || text == 'undefined'){
-                                spanStyle.margin = '0 0 -6px';
+                                // spanStyle.margin = '0 0 -6px';
                             }else if(Math.abs(parseFloat(text)) < ut){
                                 spanStyle.backgroundColor = webtop.getGreenColor();
                             }else if(Math.abs(parseFloat(text)) > ut && Math.abs(parseFloat(text)) < us){

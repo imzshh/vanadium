@@ -7,17 +7,8 @@ import {
     Row,
     Col,
     Collapse,
-    Form,
-    Input,
-    DatePicker,
     Tree,
-    Button,
-    InputNumber,
-    Radio,
-    Table,
-    Icon,
-    Checkbox,
-    Select, message
+    Radio
 } from 'antd';
 import CpPpReportChart from '../components/CpPpReportChart';
 

@@ -15,25 +15,31 @@ const FormItem = Form.Item;
 class SigninForm extends Component {
     render() {
         const {lang} = this.props;
-        const {getFieldProps, getFieldError, isFieldValidating} = this.props.form;
-        const accountProps = getFieldProps("account", {
-            rules: [
-                {required: true},
-            ],
-        });
-        const passwordProps = getFieldProps("password", {
-            rules: [
-                {required: true},
-            ],
-        });
+        const {getFieldDecorator} = this.props.form;
 
         return (
-            <Form ref="form" form={this.props.form} method="POST" onSubmit={this.__hFormSubmit.bind(this)}>
+            <Form ref="form" method="POST" onSubmit={this.__hFormSubmit.bind(this)}>
                 <FormItem label={lang.account}>
-                    <Input {...accountProps} type="text"/>
+                    {
+                        getFieldDecorator("account", {
+                            rules: [
+                                {required: true},
+                            ],
+                        })(
+                            <Input type="text"/>
+                        )
+                    }
                 </FormItem>
                 <FormItem label={lang.password}>
-                    <Input {...passwordProps} type="password"/>
+                    {
+                        getFieldDecorator("password", {
+                            rules: [
+                                {required: true},
+                            ],
+                        })(
+                            <Input type="password"/>
+                        )
+                    }
                 </FormItem>
                 <Row>
                     <Button type="primary" htmlType="submit">{lang.ok}</Button>

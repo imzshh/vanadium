@@ -23,12 +23,15 @@ class PersonalBasicInfoPage extends Component {
         const {lang} = this.props;
         const {userProfile} = this.state;
         const formItemLayout= {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 16,offset:1 }
+            labelCol: { span: 8 },
+            wrapperCol: { span: 16}
+        };
+        const formItemLayoutNotLabel= {
+            wrapperCol: { span: 16,offset:8}
         };
         return (
             <div className="v-only-form">
-                <Form form={this.props.form} horizontal>
+                <Form horizontal>
                     <FormItem {...formItemLayout} label={lang.fullName}>
                         <Input type="text" value={userProfile ? userProfile.name : ''} onChange={this.handleNameChange.bind(this)}/>
                     </FormItem>
@@ -38,7 +41,7 @@ class PersonalBasicInfoPage extends Component {
                     <FormItem {...formItemLayout} label={lang.phoneNum}>
                         <Input type="text" value={userProfile ? userProfile.mobile : ''} onChange={this.handleMobileChange.bind(this)}/>
                     </FormItem>
-                    <FormItem {...formItemLayout} label={<div></div>}>
+                    <FormItem {...formItemLayoutNotLabel}>
                         <Button type="primary" onClick={this.handleSureEditCurrentUserBasicInfo.bind(this)}>{lang.menuItemEdit}</Button>
                     </FormItem>
                 </Form>

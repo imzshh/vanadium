@@ -93,6 +93,19 @@ class LeadDimensionsMessage extends Component {
         if(fileName){
             uploadBtnStatues = false;
         }
+        let tableParams = {
+            columns: columns,
+            dataSource: [],
+            scroll: {x:1360}
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                scroll: {x:1360,y:400},
+                pagination: pagination
+            };
+        }
         return (
             <Modal title={lang.leadMonitoringMessage} visible={visible} onOk={this.handleLeadDimensionsMessageOk.bind(this)}
                     onCancel={this.handleLeadDimensionsMessageCancel.bind(this)}>
@@ -112,7 +125,7 @@ class LeadDimensionsMessage extends Component {
                     </ul>
                     <div className="v-lead-dimension-title">2.{lang.leadMessagePreview}</div>
                     <div className="v-lead-dimension-list">
-                        <Table bodyStyle={{height: 410}} size='middle' columns={columns} dataSource={dataSource} scroll={{x:200,y:200}} pagination={pagination}/>
+                        <Table {...tableParams} size='middle'/>
                     </div>
                 </div>
             </Modal>

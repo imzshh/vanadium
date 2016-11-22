@@ -76,7 +76,7 @@ class EditStationChartPage extends Component {
         };
         const addImgBtn = {
             position: 'relative',
-            top: 0,
+            top: "4px",
             left: 0,
             width: '80px',
             height: '28px'

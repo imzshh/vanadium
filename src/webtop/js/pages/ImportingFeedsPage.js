@@ -9,6 +9,7 @@ import VForm from '../components/VForm';
 
 const MenuItem = Menu.Item;
 const confirm = Modal.confirm;
+const Option = Select.Option;
 
 class ImportingFeedsForm extends Component {
 
@@ -32,10 +33,10 @@ class ImportingFeedsForm extends Component {
                 label: lang.dataFormat,
                 controlType: Select,
                 controlChildren: this.getDataTypeSelectOptions(),
-                controlPropsMapper: (controlProps, data) => {
-                    controlProps.value = controlProps.value || '';
-                    controlProps.initialValue = controlProps.initialValue || '';
-                    return controlProps;
+                fieldOptionsMapper: (fieldOptions, data) => {
+                    fieldOptions.value = fieldOptions.value || '';
+                    fieldOptions.initialValue = fieldOptions.initialValue || '';
+                    return fieldOptions;
                 }
             },
             {

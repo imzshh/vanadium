@@ -48,10 +48,22 @@ class SelectUsersModal extends Component {
                 });
             }
         };
+        let tableParams = {
+            columns: columns,
+            dataSource: []
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                pagination: pagination,
+                scroll: { y: 200 },
+                bodyStyle: {height: 400}
+            };
+        }
         return (
             <Modal onOk={this.handleSelectUsersOk.bind(this)} onCancel={this.handleCancelModal.bind(this)} visible={visible} title={lang.selectUsers}>
-                <Table rowSelection={rowSelection} pagination={pagination} scroll={{ y: 200 }} size='middle'
-                       bodyStyle={{height: 400}} columns={columns} dataSource={dataSource}>
+                <Table rowSelection={rowSelection} size='middle' {...tableParams} style={{height: 440}}>
                 </Table>
             </Modal>
         )

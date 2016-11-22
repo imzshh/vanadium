@@ -42,7 +42,7 @@ class SamplesTable extends Component {
             dataIndex:'measuredPointsCount',
             width:'15%'
         },{
-            title: '操作',
+            title: lang.operation,
             render: (text,data,index) => {
                 return <span>
                     <a onClick={this.handleDelete.bind(this,data,index)}>删除</a>
@@ -78,12 +78,26 @@ class SamplesTable extends Component {
                 samples.push(sampleItem);
             });
         }
-
+        let tableParams = {
+            dataSource: [],
+            columns: columns
+        };
+        if(samples && samples.length){
+            const {onSelectRowKey,onPageChange} = this.props;
+            tableParams = {
+                dataSource: samples,
+                pagination: pagination,
+                scroll: {x:true,y:tableHeight},
+                bodyStyle: {height: tableHeight},
+                columns: columns,
+                onRowClick: onSelectRowKey,
+                onChange: onPageChange
+            };
+        }
         return(
             <div>
                 <div className={tableHtmlStyle}>
-                    <Table dataSource={samples} pagination={pagination} onRowClick={this.props.onSelectRowKey} onChange={this.props.onPageChange} bodyStyle={{height:tableHeight}}
-                           scroll={{x:true,y:200}}  size='middle' columns={columns}/>
+                    <Table size='middle' {...tableParams}/>
                 </div>
                 <div className={spinHtmlStyle}>
                     {lang.pleaseWaitLoadingData} <Spin />

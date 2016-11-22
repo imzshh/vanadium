@@ -12,18 +12,20 @@ class TurnPageSetModal extends Component {
     render(){
         const {lang,visible,isAuto,second} = this.props;
         const formItemLayout = {
-            labelCol: { span: 8 },
-            wrapperCol: { span: 14,offset:1}
+            labelCol: { span: 9 },
+            wrapperCol: { span: 14}
         };
-        const { getFieldProps } = this.props.form;
+        const { getFieldDecorator } = this.props.form;
         return (
             <Modal title={lang.turnPageSet} visible={visible} onOk={this.handleSureFormSettingValue.bind(this)} onCancel={this.handleHideModal.bind(this)}>
-                <Form form={this.props.form} horizontal>
+                <Form horizontal>
                     <FormItem {...formItemLayout} label={lang.autoTurnPage}>
-                        <Checkbox {...getFieldProps('isAuto',{valuePropName: 'checked',initialValue: isAuto})}></Checkbox>
+                        {getFieldDecorator('isAuto',{valuePropName: 'checked',initialValue: isAuto})(<Checkbox></Checkbox>)}
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.turnPageTimeInterval}>
-                        <InputNumber  min={0} {...getFieldProps('second',{initialValue: second})}></InputNumber>
+                        {getFieldDecorator('second',{initialValue: second})(
+                            <InputNumber  min={0} ></InputNumber>
+                        )}
                     </FormItem>
                 </Form>
             </Modal>

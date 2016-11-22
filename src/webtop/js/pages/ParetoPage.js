@@ -8,27 +8,16 @@ import * as typeUtility from '../utilities/typeUtility';
 import ParetoChart from '../components/ParetoChart';
 import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import  StatisticTypeSettingCard from  '../components/StatisticTypeSettingCard';
-import ExportAction from '../actions/exportActions';
 import * as paretoApi from '../apis/paretoApi';
 import * as userSettingApi from '../apis/userSettingApi';
 
 import {
-    Row,
-    Col,
     Card,
     Form,
-    Input,
-    DatePicker,
-    Tree,
     Button,
     InputNumber,
     Radio,
-    Table,
-    Icon,
-    Checkbox,
-    Select,
-    message,
-    Modal,
+    message
 } from 'antd';
 
 const RadioGroup = Radio.Group;
@@ -85,7 +74,7 @@ class ParetoPage extends Component {
         }
         const layoutFormat = {
             labelCol: { span: 8 },
-            wrapperCol: { span: 12 ,offset: 1}
+            wrapperCol: { span: 12 }
         };
         let paretoSetting = {
             avgLine: avgLine,

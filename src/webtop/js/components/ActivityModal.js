@@ -12,10 +12,10 @@ class ActivityModal extends Component {
 
     render(){
         const {visible,data,lang} = this.props;
-        const { getFieldProps } = this.props.form;
+        const { getFieldDecorator } = this.props.form;
         const formItemLayout = {
-            labelCol: { span: 6 },
-            wrapperCol: { span: 14 ,offset:1}
+            labelCol: { span: 7 },
+            wrapperCol: { span: 14}
         };
         if(!data){
             return null;
@@ -27,15 +27,21 @@ class ActivityModal extends Component {
         return (
             <Modal title={lang.viewActivity} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
                 <div className="v-modal-body-padding">
-                    <Form horizontal form={this.props.form}>
+                    <Form horizontal>
                         <FormItem {...formItemLayout} label={lang.title}>
-                            <Input disabled={true} {...getFieldProps('title', { initialValue: data.title })}/>
+                            {getFieldDecorator('title', { initialValue: data.title })(
+                                <Input disabled={true} />
+                            )}
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.time}>
-                            <Input disabled={true} {...getFieldProps('createdAt', { initialValue: createdAt })}/>
+                            {getFieldDecorator('createdAt', { initialValue: createdAt })(
+                                <Input disabled={true} />
+                            )}
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.nextSampleCode}>
-                            <Input disabled={true} {...getFieldProps('title', { initialValue: data.nextSampleCode })}/>
+                            {getFieldDecorator('title', { initialValue: data.nextSampleCode })(
+                                <Input disabled={true} />
+                            )}
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.level}>
                             <RadioGroup value='part'>
@@ -45,7 +51,9 @@ class ActivityModal extends Component {
                             <Input type="textarea" disabled={true}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.content}>
-                            <Input type="textarea" disabled={true} {...getFieldProps('content', { initialValue: data.content })}/>
+                            {getFieldDecorator('content', { initialValue: data.content })(
+                                <Input type="textarea" disabled={true} />
+                            )}
                         </FormItem>
                     </Form>
                 </div>

@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Button,Form,Input,InputNumber,DatePicker,Checkbox,Radio,Select,message} from 'antd';
+import {Modal,Button,Form,Input,Checkbox,Radio,Select} from 'antd';
 const Option = Select.Option;
 const RadioGroup = Radio.Group;
 
@@ -41,7 +41,7 @@ class SettingSummaryNodeModal extends Component {
 
     render(){
         const {lang,visible,data,shopId,groups} = this.props;
-        const { getFieldProps } = this.props.form;
+        const { getFieldDecorator } = this.props.form;
         const {selectPartOrRegionModalVisible,partId,regionId} = this.state;
         let statisticTypes = [],querySamplesOption = {},qualifiedChecked = false,cpChecked = false,cpkChecked = false,alarmCountChecked = false;
         if(data){
@@ -61,8 +61,8 @@ class SettingSummaryNodeModal extends Component {
             alarmCountChecked = true;
         }
         const formItemLayout = {
-            labelCol: { span: 6 },
-            wrapperCol: { span: 10 ,offset: 1 }
+            labelCol: { span: 7 },
+            wrapperCol: { span: 10}
         };
         const checkboxStyle = {
             display: 'block'
@@ -89,13 +89,15 @@ class SettingSummaryNodeModal extends Component {
         return (
             <Modal title={lang.summarySetting} visible={visible} onOk={this.handleSummarySettingOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form horizontal form={this.props.form}>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.summaryType}>
-                            <Select {...getFieldProps('targetType',{initialValue: data.targetType || 'Node'})}>
-                                <Option value="Node">{lang.node}</Option>
-                                <Option value="Part">{lang.part}</Option>
-                                <Option value="Region">{lang.region}</Option>
-                            </Select>
+                            {getFieldDecorator('targetType',{initialValue: data.targetType || 'Node'})(
+                                <Select>
+                                    <Option value="Node">{lang.node}</Option>
+                                    <Option value="Part">{lang.part}</Option>
+                                    <Option value="Region">{lang.region}</Option>
+                                </Select>
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={<div></div>}>
                             <Button style={{width: '210px'}} onClick={this.handleSelectPartOrRegionClick.bind(this)} disabled={btnDisabled}>{id && groups ? getPartName(groups,id,selectedType) : lang.selectPartOrRegion}</Button>
@@ -103,20 +105,22 @@ class SettingSummaryNodeModal extends Component {
                                                      current={current} onShowModal={this.handleShowOrHideSelectPartOrRegionModal.bind(this)}/>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.title}>
-                            <Input {...getFieldProps('title',{initialValue: data.title || ''})}/>
+                            {getFieldDecorator('title',{initialValue: data.title || ''})(<Input />)}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.statisticParams}>
-                            <Checkbox style={checkboxStyle} {...getFieldProps('qualifiedChecked',{valuePropName: 'checked',initialValue: qualifiedChecked})}>{lang.percentageOfPass}</Checkbox>
-                            <Checkbox style={checkboxStyle} {...getFieldProps('cpChecked',{valuePropName: 'checked',initialValue: cpChecked})}>CP</Checkbox>
-                            <Checkbox style={checkboxStyle} {...getFieldProps('cpkChecked',{valuePropName: 'checked',initialValue: cpkChecked})}>CPK</Checkbox>
-                            <Checkbox style={checkboxStyle} {...getFieldProps('alarmCountChecked',{valuePropName: 'checked',initialValue: alarmCountChecked})}>{lang.alarmCount}</Checkbox>
+                            {getFieldDecorator('qualifiedChecked',{valuePropName: 'checked',initialValue: qualifiedChecked})(<Checkbox style={checkboxStyle} >{lang.percentageOfPass}</Checkbox>)}
+                            {getFieldDecorator('cpChecked',{valuePropName: 'checked',initialValue: cpChecked})(<Checkbox style={checkboxStyle} >CP</Checkbox>)}
+                            {getFieldDecorator('cpkChecked',{valuePropName: 'checked',initialValue: cpkChecked})(<Checkbox style={checkboxStyle}>CPK</Checkbox>)}
+                            {getFieldDecorator('alarmCountChecked',{valuePropName: 'checked',initialValue: alarmCountChecked})(<Checkbox style={checkboxStyle} >{lang.alarmCount}</Checkbox>)}
                         </Form.Item>
                         <Form.Item  {...formItemLayout} label={lang.sampleSet}>
-                            <RadioGroup {...getFieldProps('querySamplePeriod',{initialValue: querySamplesOption.querySamplePeriod || 2})}>
-                                <Radio style={radioStyle} key={2} value={2}>{lang.previousShift }</Radio>
-                                <Radio style={radioStyle} key={4} value={4}>{lang.previousWorkDay}</Radio>
-                                <Radio style={radioStyle} key={8} value={8}>{lang.previousWorkWeek}</Radio>
-                            </RadioGroup>
+                            {getFieldDecorator('querySamplePeriod',{initialValue: querySamplesOption.querySamplePeriod || 2})(
+                                <RadioGroup>
+                                    <Radio style={radioStyle} key={2} value={2}>{lang.previousShift }</Radio>
+                                    <Radio style={radioStyle} key={4} value={4}>{lang.previousWorkDay}</Radio>
+                                    <Radio style={radioStyle} key={8} value={8}>{lang.previousWorkWeek}</Radio>
+                                </RadioGroup>
+                            )}
                         </Form.Item>
                     </Form>
                 </div>

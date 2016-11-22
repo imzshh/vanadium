@@ -64,10 +64,10 @@ class UserForm extends Component {
                 label: lang.department,
                 controlType: Select,
                 controlChildren: this.getDepartmentsSelectOptions(),
-                controlPropsMapper: (controlProps, data) => {
-                    controlProps.value = controlProps.value || '';
-                    controlProps.initialValue = controlProps.initialValue || '';
-                    return controlProps;
+                fieldOptionsMapper: (fieldOptions, data) => {
+                    fieldOptions.value = fieldOptions.value || '';
+                    fieldOptions.initialValue = fieldOptions.initialValue || '';
+                    return fieldOptions;
                 }
             },
             {

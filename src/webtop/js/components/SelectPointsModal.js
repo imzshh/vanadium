@@ -53,6 +53,19 @@ class SelectPointsModal extends Component {
             title:lang.monitoringName,
             dataIndex:'name'
         }];
+        let tableParams = {
+            columns: columns,
+            dataSource: []
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                scroll: { y: 350 },
+                bodyStyle: {height: 350},
+                pagination: { pageSize: pageSize ,total:dataSource.length}
+            };
+        }
         return(
             <Modal title={lang.pointSelect} visible={visible} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
@@ -74,8 +87,7 @@ class SelectPointsModal extends Component {
                         <PartsTree shopId={shopId} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
                     </div>
                     <div className='v-right-point-table'>
-                        <Table onRowClick={this.handleTableRowClick.bind(this)} pagination={{ pageSize: pageSize ,total:dataSource.length}} size="middle"
-                               rowClassName={this.settingRowStyle.bind(this)} scroll={{ y: 240 }} bodyStyle={{height: 350}} columns={columns} dataSource={dataSource}/>
+                        <Table onRowClick={this.handleTableRowClick.bind(this)} size="middle" rowClassName={this.settingRowStyle.bind(this)} {...tableParams}/>
                     </div>
                 </div>
             </Modal>

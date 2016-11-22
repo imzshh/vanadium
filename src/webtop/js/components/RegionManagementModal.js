@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal,Table} from 'antd';
+import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal} from 'antd';
 import {editRegion,addRegion,deleteRegion} from '../apis/regionsApi';
 import SelectPointsForm from '../components/SelectPointsForm';
 
@@ -35,7 +35,6 @@ class RegionManagementModal extends Component {
         if(points){
             pointList = points;
         }
-        const { getFieldProps } = this.props.form;
         const loopRegionsList = data => data.map((item) => {
             return <MenuItem key={item.id} >{item.name}</MenuItem>;
         });
@@ -46,7 +45,7 @@ class RegionManagementModal extends Component {
         return(
             <Modal title={lang.regionManagement} visible={regionVisible} width='600px'
                    footer={[]} onCancel={this.handlerRegionManagementCancel.bind(this)}>
-                <Form form={this.props.form} horizontal>
+                <Form horizontal>
                     <div className="v-toolbar v-btn-list-padding ">
                         <Button type="primary" onClick={this.handlerAddRegion.bind(this)}>{lang.add}</Button>
                         <Button onClick={this.handlerDeleteRegion.bind(this)}>{lang.delete}</Button>

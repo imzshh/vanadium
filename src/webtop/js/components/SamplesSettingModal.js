@@ -3,11 +3,9 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Row,Card,Col,DatePicker,InputNumber,Input,message,Modal,Table,Checkbox} from 'antd';
+import {Form,DatePicker,InputNumber,Input,Modal} from 'antd';
 
-import PointsSelect from '../components/PointsSelect';
-
-import * as alarmEventsApi from '../apis/alarmEventsApi';
+import moment from 'moment';
 
 const createForm = Form.create;
 const FormItem = Form.Item;
@@ -16,33 +14,42 @@ class SamplesSettingModal extends Component {
 
     render(){
         const {lang,visible,title,data,showContent} = this.props;
-        const { getFieldProps } = this.props.form;
+        const { getFieldDecorator } = this.props.form;
         const formItemLayout = {
-            labelCol: { span: 6 },
-            wrapperCol: { span: 15,offset:1}
+            labelCol: { span: 7 },
+            wrapperCol: { span: 15}
         };
         let sampleContent = '';
         if(showContent){
             sampleContent = this.getSampleContent(data);
         }
+        const dateFormat = "YYYY-MM-DD HH:mm:ss";
         return (
             <div>
                 {sampleContent}
                 <Modal visible={visible} title={title} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                     <div className="v-modal-body-padding">
-                        <Form form={this.props.form} horizontal>
+                        <Form horizontal>
                             <FormItem {...formItemLayout} label={lang.startTime}>
-                                <DatePicker showTime {...getFieldProps('timeFrom',{initialValue: data.timeFrom || undefined})} format="yyyy-MM-dd HH:mm:ss"/>
+                                {getFieldDecorator('timeFrom',{initialValue: data.timeFrom ? moment(data.timeFrom,dateFormat) : null})(
+                                    <DatePicker showTime format={dateFormat}/>
+                                )}
                             </FormItem>
                             <FormItem {...formItemLayout} label={lang.endTime}>
-                                <DatePicker showTime {...getFieldProps('timeTo',{initialValue: data.timeTo || undefined})} format="yyyy-MM-dd HH:mm:ss"/>
+                                {getFieldDecorator('timeTo',{initialValue: data.timeTo ? moment(data.timeTo,dateFormat) : null})(
+                                    <DatePicker showTime format={dateFormat}/>
+                                )}
                             </FormItem>
                             <FormItem {...formItemLayout} label={lang.carBodyCode}>
-                                <Input type="text" {...getFieldProps('codes',{initialValue: data.codes})} style={{width: '180px'}}/>
+                                {getFieldDecorator('codes',{initialValue: data.codes})(
+                                    <Input type="text" style={{width: '180px'}}/>
+                                )}
                             </FormItem>
                             <FormItem  {...formItemLayout} label={lang.samplesCount}>
                                 {lang.nearest}
-                                <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} {...getFieldProps('limit',{initialValue: data.limit})}/>
+                                {getFieldDecorator('limit',{initialValue: data.limit})(
+                                    <InputNumber style={{marginLeft:'5px',marginRight:'5px'}}/>
+                                )}
                                 {lang.samplesEnd}
                             </FormItem>
                         </Form>
@@ -55,6 +62,8 @@ class SamplesSettingModal extends Component {
     handleOk(){
         const {form,onShowModal,onQuery} = this.props;
         form.validateFields((errors, values) => {
+            values.timeFrom = values.timeFrom ? values.timeFrom.format("YYYY-MM-DD HH:mm:ss") : values.timeFrom;
+            values.timeTo = values.timeTo ? values.timeTo.format("YYYY-MM-DD HH:mm:ss") : values.timeTo;
             this.getSampleContent(values);
             if(onQuery){
                 onQuery(values);
@@ -82,15 +91,11 @@ class SamplesSettingModal extends Component {
                 lineHeight: '20px'
             };
             let timeFromContent = '',timeToContent = '',limitContent = '',codesContent = '';
-            let timeFrom = this.formatTime(values.timeFrom,'-');
-            let timeTo = this.formatTime(values.timeTo,'-');
-            values.timeFrom = timeFrom;
-            values.timeTo = timeTo;
-            if(timeFrom){
-                timeFromContent = <li style={liStyle}>{lang.measuringStartTime}：{timeFrom}</li>;
+            if(values.timeFrom){
+                timeFromContent = <li style={liStyle}>{lang.measuringStartTime}：{values.timeFrom}</li>;
             }
-            if(timeTo){
-                timeToContent = <li style={liStyle}>{lang.measuringEndTime}：{timeTo}</li>;
+            if(values.timeTo){
+                timeToContent = <li style={liStyle}>{lang.measuringEndTime}：{values.timeTo}</li>;
             }
             if(values.limit){
                 limitContent = <li style={liStyle}>{lang.nearest}{lang.samplesCount}：{values.limit}</li>;
@@ -106,22 +111,6 @@ class SamplesSettingModal extends Component {
             </ul>;
         }
         return sampleContent;
-    }
-
-    formatTime(time,symbol){
-        if(time && time.constructor === Date) {
-            let year = time.getFullYear();
-            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
-            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
-            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
-            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
-            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
-            if(symbol){
-                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
-            }
-            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
-        }
-        return time;
     }
 }
 SamplesSettingModal = createForm()(SamplesSettingModal);

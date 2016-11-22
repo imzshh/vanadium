@@ -3,7 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Modal,InputNumber,Radio,Checkbox,Input,DatePicker,message} from 'antd';
+import {Form,Modal,Radio,Checkbox,DatePicker} from 'antd';
+import moment from "moment";
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -29,8 +30,8 @@ class QualificationRateFormModal extends Component {
         const {reportGroupType,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
                 periodDate,period,showType} = this.state;
         const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 12,offset: 1}
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12}
         };
         const radioStyle = {
             display: 'block',
@@ -40,7 +41,7 @@ class QualificationRateFormModal extends Component {
         return (
             <Modal title={lang.percentageOfPassSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.queryMode}>
                             <RadioGroup onChange={this.handleQueryTypeChanged.bind(this)} value={reportGroupType}>
                                 <RadioButton key="cycle" value='cycle'>{lang.sample}</RadioButton>
@@ -51,7 +52,7 @@ class QualificationRateFormModal extends Component {
                         {
                             reportGroupType == 'period' ?
                                 <Form.Item {...formItemLayout} label={lang.dateSelect}>
-                                    <DatePicker value={periodDate} onChange={this.handleDateSelectChanged.bind(this)}/><br/>
+                                    <DatePicker value={periodDate ? moment(periodDate,"YYYY-MM-DD") : null} onChange={this.handleDateSelectChanged.bind(this)}/><br/>
                                 </Form.Item> : ''
                         }
                         {
@@ -142,7 +143,7 @@ class QualificationRateFormModal extends Component {
 
     handleDateSelectChanged(values) {
         this.setState({
-            periodDate: values
+            periodDate: values ? values.format('YYYY-MM-DD') : values
         });
     }
 

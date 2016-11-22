@@ -11,7 +11,7 @@ class ProcessControlFormBox extends Component {
 
     render(){
         const {lang,form,data} = this.props;
-        const { getFieldProps } = form;
+        const { getFieldDecorator } = form;
         let limitType = 'auto',lowerLimit = null,upperLimit = null,controlMode = 'X-R',amountOfGroups = null,capacityOfGroup = null,
             outOfStdLimit = null,oneSideBacktracking = null,monotonicBacktracking = null,alternateBacktracking = null,
             oneSideAndOutOfTwoStdRecurrence = null,oneSideAndOutOfTwoStdBacktracking = null,oneSideAndOutOfOneStdRecurrence = null,
@@ -69,50 +69,54 @@ class ProcessControlFormBox extends Component {
         }
         return (
             <ul className='v-process-ul'>
-                <li>{lang.groupsCount}:<InputNumber style={inputStyle} {...getFieldProps('amountOfGroups',{initialValue: amountOfGroups || null})}/></li>
-                <li>{lang.subGroupCapacity}:<InputNumber style={inputStyle} {...getFieldProps('capacityOfGroup',{initialValue: capacityOfGroup || null})}/></li><br/>
+                <li>{lang.groupsCount}:{getFieldDecorator('amountOfGroups',{initialValue: amountOfGroups || null})(<InputNumber style={inputStyle} />)}</li>
+                <li>{lang.subGroupCapacity}:{getFieldDecorator('capacityOfGroup',{initialValue: capacityOfGroup || null})(<InputNumber style={inputStyle} />)}</li><br/>
                 <li>{lang.controlModel}:</li>
                 <li>
-                    <Select style={{width: 200}} {...getFieldProps('controlMode',{initialValue: controlMode || 'X-R'})}>
-                        <Option value='X-R'>{lang.averageAndRange}</Option>
-                        <Option value='X-S'>{lang.averageAndStandardDeviation}</Option>
-                        <Option value='X-MR'>{lang.individualMovingRange}</Option>
-                    </Select>
+                    {getFieldDecorator('controlMode',{initialValue: controlMode || 'X-R'})(
+                        <Select style={{width: 200}}>
+                            <Option value='X-R'>{lang.averageAndRange}</Option>
+                            <Option value='X-S'>{lang.averageAndStandardDeviation}</Option>
+                            <Option value='X-MR'>{lang.individualMovingRange}</Option>
+                        </Select>
+                    )}
                 </li><br/>
                 <li>{lang.upperLimitAndLowerLimitSet}:</li>
                 <li>
-                    <Select style={{width: 200}} {...getFieldProps('limitType',{initialValue: limitType || 'auto'})}>
-                        <Option key='auto' value='auto'>{lang.autoCalculate}</Option>
-                        <Option key='specified' value='specified'>{lang.appointUpperLimitAndLowerLimit}</Option>
-                    </Select>
+                    {getFieldDecorator('limitType',{initialValue: limitType || 'auto'})(
+                        <Select style={{width: 200}}>
+                            <Option key='auto' value='auto'>{lang.autoCalculate}</Option>
+                            <Option key='specified' value='specified'>{lang.appointUpperLimitAndLowerLimit}</Option>
+                        </Select>
+                    )}
                 </li><br/>
-                <li>{lang.upperLimit}:<InputNumber style={inputStyle} disabled={upperOrLowerDisabled} {...getFieldProps('upperLimit',{initialValue: upperLimit || null})}/></li>
-                <li>{lang.lowerLimit}:<InputNumber style={inputStyle} disabled={upperOrLowerDisabled} {...getFieldProps('lowerLimit',{initialValue: lowerLimit || null})}/></li><br/>
-                <li><Checkbox style={radioStyle} {...getFieldProps('outOfStd')}>{lang.singlePointAwayFromTheCenterLine}{lang.exceed}</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('limit',{initialValue: outOfStdLimit || null})}/>{lang.pcs}{lang.standardDeviation}</li><br/>
-                <li><Checkbox style={radioStyle} {...getFieldProps('oneSide')}>{lang.continuous}</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('oneSideBacktracking',{initialValue: oneSideBacktracking || null})}/>{lang.pointAtTheCenterLineOnOneSide}</li><br/>
-                <li><Checkbox style={radioStyle} {...getFieldProps('monotonic')}>{lang.continuous}</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('monotonicBacktracking',{initialValue: monotonicBacktracking || null})}/>{lang.pointRiseOrDecline}</li><br/>
-                <li><Checkbox style={radioStyle} {...getFieldProps('alternate')}>{lang.continuous}</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('alternateBacktracking',{initialValue: alternateBacktracking || null})}/>{lang.pointUpAndDownAlternately}</li><br/>
+                <li>{lang.upperLimit}:{getFieldDecorator('upperLimit',{initialValue: upperLimit || null})(<InputNumber style={inputStyle} disabled={upperOrLowerDisabled} />)}</li>
+                <li>{lang.lowerLimit}:{getFieldDecorator('lowerLimit',{initialValue: lowerLimit || null})(<InputNumber style={inputStyle} disabled={upperOrLowerDisabled} />)}</li><br/>
+                <li>{getFieldDecorator('outOfStd')(<Checkbox style={radioStyle} >{lang.singlePointAwayFromTheCenterLine}{lang.exceed}</Checkbox>)}
+                    {getFieldDecorator('limit',{initialValue: outOfStdLimit || null})(<InputNumber style={inputStyle} />)}{lang.pcs}{lang.standardDeviation}</li><br/>
+                <li>{getFieldDecorator('oneSide')(<Checkbox style={radioStyle} >{lang.continuous}</Checkbox>)}
+                    {getFieldDecorator('oneSideBacktracking',{initialValue: oneSideBacktracking || null})(<InputNumber style={inputStyle} />)}{lang.pointAtTheCenterLineOnOneSide}</li><br/>
+                <li>{getFieldDecorator('monotonic')(<Checkbox style={radioStyle} >{lang.continuous}</Checkbox>)}
+                    {getFieldDecorator('monotonicBacktracking',{initialValue: monotonicBacktracking || null})(<InputNumber style={inputStyle} />)}{lang.pointRiseOrDecline}</li><br/>
+                <li>{getFieldDecorator('alternate')(<Checkbox style={radioStyle} >{lang.continuous}</Checkbox>)}
+                    {getFieldDecorator('alternateBacktracking',{initialValue: alternateBacktracking || null})(<InputNumber style={inputStyle} />)}{lang.pointUpAndDownAlternately}</li><br/>
                 <li>
-                    <Checkbox style={radioStyle} {...getFieldProps('oneSideAndOutOfTwoStd')}>{lang.continuous}</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfTwoStdBacktracking',{initialValue: oneSideAndOutOfTwoStdBacktracking || null})}/>{lang.pcs}{lang.inThePoints}
-                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfTwoStdRecurrence',{initialValue: oneSideAndOutOfTwoStdRecurrence || null})}/>{lang.pcs}{lang.distanceOfPointsAndCenterLine}{lang.exceed}2{lang.pcs}{lang.standardDeviation}（{lang.sameSide}）
-                </li><br/>
-                <li>
-                    <Checkbox style={radioStyle} {...getFieldProps('oneSideAndOutOfOneStd')}>{lang.continuous}</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfOneStdBacktracking',{initialValue: oneSideAndOutOfOneStdBacktracking || null})}/>{lang.pcs}{lang.inThePoints}
-                    <InputNumber style={inputStyle} {...getFieldProps('oneSideAndOutOfOneStdRecurrence',{initialValue: oneSideAndOutOfOneStdRecurrence || null})}/>{lang.pcs}{lang.distanceOfPointsAndCenterLine}{lang.exceed}1{lang.pcs}{lang.standardDeviation}（{lang.sameSide}）
+                    {getFieldDecorator('oneSideAndOutOfTwoStd')(<Checkbox style={radioStyle} >{lang.continuous}</Checkbox>)}
+                    {getFieldDecorator('oneSideAndOutOfTwoStdBacktracking',{initialValue: oneSideAndOutOfTwoStdBacktracking || null})(<InputNumber style={inputStyle} />)}{lang.pcs}{lang.inThePoints}
+                    {getFieldDecorator('oneSideAndOutOfTwoStdRecurrence',{initialValue: oneSideAndOutOfTwoStdRecurrence || null})(<InputNumber style={inputStyle} />)}{lang.pcs}{lang.distanceOfPointsAndCenterLine}{lang.exceed}2{lang.pcs}{lang.standardDeviation}（{lang.sameSide}）
                 </li><br/>
                 <li>
-                    <Checkbox style={radioStyle} {...getFieldProps('inOneStd')}>{lang.continuous}</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('inOneStdRecurrence',{initialValue: inOneStdRecurrence || null})}/>{lang.pcs}{lang.pointsAreArrangedInTheCenterLine}1{lang.pcs}{lang.standardDeviation}{lang.confineTo}（{lang.eitherSide}）
+                    {getFieldDecorator('oneSideAndOutOfOneStd')(<Checkbox style={radioStyle}>{lang.continuous}</Checkbox>)}
+                    {getFieldDecorator('oneSideAndOutOfOneStdBacktracking',{initialValue: oneSideAndOutOfOneStdBacktracking || null})(<InputNumber style={inputStyle} />)}{lang.pcs}{lang.inThePoints}
+                    {getFieldDecorator('oneSideAndOutOfOneStdRecurrence',{initialValue: oneSideAndOutOfOneStdRecurrence || null})(<InputNumber style={inputStyle} />)}{lang.pcs}{lang.distanceOfPointsAndCenterLine}{lang.exceed}1{lang.pcs}{lang.standardDeviation}（{lang.sameSide}）
                 </li><br/>
                 <li>
-                    <Checkbox style={radioStyle} {...getFieldProps('outOfOneStd')}>{lang.continuous}</Checkbox>
-                    <InputNumber style={inputStyle} {...getFieldProps('outOfOneStdRecurrence',{initialValue: outOfOneStdRecurrence || null})}/>{lang.pcs}{lang.distanceOfPointsAndCenterLine}{lang.greaterThan}1{lang.pcs}{lang.standardDeviation}（{lang.eitherSide}）
+                    {getFieldDecorator('inOneStd')(<Checkbox style={radioStyle} >{lang.continuous}</Checkbox>)}
+                    {getFieldDecorator('inOneStdRecurrence',{initialValue: inOneStdRecurrence || null})(<InputNumber style={inputStyle} />)}{lang.pcs}{lang.pointsAreArrangedInTheCenterLine}1{lang.pcs}{lang.standardDeviation}{lang.confineTo}（{lang.eitherSide}）
+                </li><br/>
+                <li>
+                    {getFieldDecorator('outOfOneStd')(<Checkbox style={radioStyle} >{lang.continuous}</Checkbox>)}
+                    {getFieldDecorator('outOfOneStdRecurrence',{initialValue: outOfOneStdRecurrence || null})(<InputNumber style={inputStyle} />)}{lang.pcs}{lang.distanceOfPointsAndCenterLine}{lang.greaterThan}1{lang.pcs}{lang.standardDeviation}（{lang.eitherSide}）
                 </li>
             </ul>
         )

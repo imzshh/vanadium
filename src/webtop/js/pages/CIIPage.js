@@ -6,28 +6,19 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import CiiChart from '../components/CiiChart';
 import * as ciiApi from  '../apis/ciiApi';
-import ExportAction from '../actions/exportActions';
 import * as typeUtility from '../utilities/typeUtility';
 import ParetoChart from '../components/ParetoChart';
+import moment from "moment";
 
 import {
-    Row,
-    Col,
-    Collapse,
     Form,
-    Input,
     Card,
     DatePicker,
-    Tree,
     Button,
     InputNumber,
     Radio,
-    Table,
-    Icon,
-    Checkbox,
-    Select,
-    message,
     Modal,
+    message
 } from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -67,6 +58,7 @@ class CIIPage extends Component {
 
     render() {
         const {lang, userSettings,displayLine} = this.props;
+        const {measuredAtFrom,measuredAtTo} = this.state;
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
@@ -81,8 +73,8 @@ class CIIPage extends Component {
             paretoSetting = {displayLine: displayLine};
         }
         const formItemLayout = {
-            labelCol: { span: 6 },
-            wrapperCol: { span: 15,offset: 1}
+            labelCol: { span: 7 },
+            wrapperCol: { span: 15}
         };
         const ciiCardTitleHtml = <div>
             {lang.targetLine}:
@@ -96,6 +88,7 @@ class CIIPage extends Component {
             height: 'calc((100vh - 310px)/2)',
             minHeight: 200
         };
+        const dateFormat = 'YYYY/MM/DD HH:mm:ss';
         return <div>
             <div className='v-left-form'>
                 <Card title={lang.reportType}>
@@ -111,14 +104,14 @@ class CIIPage extends Component {
                 <Card title={lang.timeScope}>
                     <Form horizontal>
                         <FormItem label={lang.startTime} {...formItemLayout}>
-                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
+                            <DatePicker showTime format={dateFormat}
                                         onChange={this.handleTimeFromChanged.bind(this)}
-                                        value={this.state.measuredAtFrom}/>
+                                        value={measuredAtFrom ? moment(measuredAtFrom,dateFormat) : null}/>
                         </FormItem>
                         <FormItem label={lang.endTime} {...formItemLayout}>
-                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
+                            <DatePicker showTime format={dateFormat}
                                         onChange={this.handleTimeToChanged.bind(this)}
-                                        value={this.state.measuredAtTo}/>
+                                        value={measuredAtTo ? moment(measuredAtTo,dateFormat) : null}/>
                         </FormItem>
                     </Form>
                 </Card>
@@ -197,13 +190,13 @@ class CIIPage extends Component {
 
     handleTimeFromChanged(value,dateStr) {
         this.setState({
-            measuredAtFrom: this.formatTime(value,"/")
+            measuredAtFrom: dateStr
         });
     }
 
     handleTimeToChanged(value,dateStr) {
         this.setState({
-            measuredAtTo: this.formatTime(value,"/")
+            measuredAtTo: dateStr
         });
     }
     handleQueryCii() {
@@ -248,21 +241,6 @@ class CIIPage extends Component {
             options.timeTo = this.state.measuredAtTo;
         }
         return options;
-    }
-    formatTime(time,symbol){
-        if(time && time.constructor === Date) {
-            let year = time.getFullYear();
-            let month = time.getMonth() + 1 >= 10 ? time.getMonth() + 1 : '0' + (time.getMonth() + 1);
-            let day = time.getDate() >= 10 ? time.getDate() : '0' + time.getDate();
-            let hour = time.getHours() >= 10 ? time.getHours() : '0' + time.getHours();
-            let minute = time.getMinutes() >= 10 ? time.getMinutes() : '0' + time.getMinutes();
-            let second = time.getSeconds() >= 10 ? time.getSeconds() : '0' + time.getSeconds();
-            if(symbol){
-                return year + symbol + month + symbol + day + ' ' + hour + ':' + minute + ':' + second;
-            }
-            return year + '/' + month + '/' + day + ' ' + hour + ':' + minute + ':' + second;
-        }
-        return time;
     }
 }
 

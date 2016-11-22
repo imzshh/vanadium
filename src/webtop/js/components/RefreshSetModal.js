@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,message,Form,InputNumber,Checkbox,Modal,Table} from 'antd';
+import {Form,InputNumber,Checkbox,Modal} from 'antd';
 
 const FormItem = Form.Item;
 
@@ -12,18 +12,18 @@ class RefreshSetModal extends Component {
     render(){
         const {lang,visible,isAuto,second} = this.props;
         const formItemLayout = {
-            labelCol: { span: 8 },
-            wrapperCol: { span: 14,offset:1}
+            labelCol: { span: 9 },
+            wrapperCol: { span: 14}
         };
-        const { getFieldProps } = this.props.form;
+        const { getFieldDecorator } = this.props.form;
         return (
             <Modal title={lang.refreshSet} visible={visible} onOk={this.handleSureFormSettingValue.bind(this)} onCancel={this.handleHideModal.bind(this)}>
-                <Form form={this.props.form} horizontal>
+                <Form horizontal>
                     <FormItem {...formItemLayout} label={lang.autoRefresh}>
-                        <Checkbox {...getFieldProps('isAuto',{valuePropName: 'checked',initialValue: isAuto})}></Checkbox>
+                        {getFieldDecorator('isAuto',{valuePropName: 'checked',initialValue: isAuto})(<Checkbox></Checkbox>)}
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.refreshTimeInterval}>
-                        <InputNumber min={0} {...getFieldProps('second',{initialValue: second})}></InputNumber>
+                        {getFieldDecorator('second',{initialValue: second})(<InputNumber min={0} ></InputNumber>)}
                     </FormItem>
                 </Form>
             </Modal>

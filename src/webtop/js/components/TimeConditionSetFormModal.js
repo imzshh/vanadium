@@ -4,7 +4,8 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime'
-import {Button,Form,Modal,InputNumber,Radio,Checkbox,Select,Input,DatePicker,message} from 'antd';
+import {Form,Modal,Radio,Select,DatePicker} from 'antd';
+import moment from "moment";
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -15,12 +16,12 @@ class TimeConditionSetFormModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            statisticPeriodType: 2,
+            statisticPeriodType: "2",
             timeFrom: undefined,
             timeTo: undefined,
             subTimeFrom: undefined,
             subTimeTo: undefined,
-            showType: 1
+            showType: "1"
         }
     }
 
@@ -28,48 +29,49 @@ class TimeConditionSetFormModal extends Component {
         const {lang,visible} = this.props;
         const {statisticPeriodType,showType,timeFrom,timeTo} = this.state;
         const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 12,offset: 1}
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12}
         };
+        const dateFormat = "YYYY-MM-DD";
         return (
             <Modal title={lang.timeConditionSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.timeType}>
                             <RadioGroup value={statisticPeriodType} onChange={this.handleTimeTypeChanged.bind(this)}>
-                                <RadioButton key="daily" value={2}>{lang.daily}</RadioButton>
-                                <RadioButton key="weekly" value={4}>{lang.weekly}</RadioButton>
-                                <RadioButton key="monthly" value={8}>{lang.monthly}</RadioButton>
-                                <RadioButton key="any" value={16}>{lang.anyTime}</RadioButton>
+                                <RadioButton key="daily" value="2">{lang.daily}</RadioButton>
+                                <RadioButton key="weekly" value="4">{lang.weekly}</RadioButton>
+                                <RadioButton key="monthly" value="8">{lang.monthly}</RadioButton>
+                                <RadioButton key="any" value="16">{lang.anyTime}</RadioButton>
                             </RadioGroup>
                         </Form.Item>
                         {
-                            statisticPeriodType == 16 ?
+                            statisticPeriodType == "16" ?
                                 <Form.Item {...formItemLayout} label={lang.beginTime}>
-                                    <DatePicker format="yyyy-MM-dd" value={timeFrom} onChange={this.handleStartTimeChange.bind(this)}/>
+                                    <DatePicker format={dateFormat} value={timeFrom ? moment(timeFrom,dateFormat) : null} onChange={this.handleStartTimeChange.bind(this)}/>
                                 </Form.Item> : ''
                         }
                         {
-                            statisticPeriodType == 16 ?
+                            statisticPeriodType == "16" ?
                                 <Form.Item {...formItemLayout} label={lang.endTime}>
-                                    <DatePicker format="yyyy-MM-dd" value={timeTo} onChange={this.handleEndTimeChange.bind(this)}/>
+                                    <DatePicker format={dateFormat} value={timeTo ? moment(timeTo,dateFormat) : null} onChange={this.handleEndTimeChange.bind(this)}/>
                                 </Form.Item> : ''
                         }
                         {
-                            statisticPeriodType == 16 ?
+                            statisticPeriodType == "16" ?
                                 <Form.Item {...formItemLayout} label={lang.showType}>
                                     <Select value={showType} onChange={this.handleShowTypeChange.bind(this)}>
-                                        <Option key="hourly" value={1}>{lang.hourly}</Option>
-                                        <Option key="daily" value={2}>{lang.daily}</Option>
-                                        <Option key="weekly" value={4}>{lang.weekly}</Option>
-                                        <Option key="monthly" value={8}>{lang.monthly}</Option>
+                                        <Option key="hourly" value="1">{lang.hourly}</Option>
+                                        <Option key="daily" value="2">{lang.daily}</Option>
+                                        <Option key="weekly" value="4">{lang.weekly}</Option>
+                                        <Option key="monthly" value="8">{lang.monthly}</Option>
                                     </Select>
                                 </Form.Item>  : ''
                         }
                         {
-                            statisticPeriodType != 16 ?
+                            statisticPeriodType != "16" ?
                                 <Form.Item {...formItemLayout} label={lang.timeSelect}>
-                                    <DatePicker format="yyyy-MM-dd" value={timeTo} onChange={this.handleEndTimeChange.bind(this)}/>
+                                    <DatePicker format={dateFormat} value={timeTo ? moment(timeTo,dateFormat) : null} onChange={this.handleEndTimeChange.bind(this)}/>
                                 </Form.Item> : ''
                         }
                     </Form>
@@ -83,12 +85,12 @@ class TimeConditionSetFormModal extends Component {
         if(formData){
             const {statisticPeriodType,timeFrom,timeTo,subTimeFrom,subTimeTo,showType} = formData;
             this.setState({
-                statisticPeriodType: statisticPeriodType || 2,
+                statisticPeriodType: statisticPeriodType || "2",
                 timeFrom: timeFrom || undefined,
                 timeTo: timeTo || undefined,
                 subTimeFrom: subTimeFrom || undefined,
                 subTimeTo: subTimeTo || undefined,
-                showType: showType || 1
+                showType: showType || "1"
             });
         }
     }
@@ -138,14 +140,14 @@ class TimeConditionSetFormModal extends Component {
             subTimeFrom = dateTime.subTimeFrom;
         }
         let formData = {
-            statisticPeriodType:statisticPeriodType,
+            statisticPeriodType: statisticPeriodType ? parseInt(statisticPeriodType,10) : statisticPeriodType,
             timeFrom: startTime,
             timeTo: endTime,
             subTimeTo: subTimeTo,
             subTimeFrom: subTimeFrom
         };
-        if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
-            formData.showType = showType;
+        if(statisticPeriodType == "16" || statisticPeriodType == 'any'){
+            formData.showType = showType ? parseInt(showType,10) : showType;
         }else{
             formData.showType = 1;
         }
@@ -158,17 +160,17 @@ class TimeConditionSetFormModal extends Component {
         let endTime = (new DateTime(date)).addDays(0).getValue();
         let subTimeFrom = undefined;
         let subTimeTo = undefined;
-        if(statisticPeriodType == 2 || statisticPeriodType == 'daily'){
+        if(statisticPeriodType == "2" || statisticPeriodType == 'daily'){
             let days = this.settingDaySub(date);
             subTimeFrom = days.subTimeFrom;
             subTimeTo = days.subTimeTo;
             endTime.setDate(endTime.getDate() - 2);
-        }else if(statisticPeriodType == 4 || statisticPeriodType == 'weekly'){
+        }else if(statisticPeriodType == "4" || statisticPeriodType == 'weekly'){
             let week = this.settingWeekSub(date);
             subTimeFrom = week.subTimeFrom;
             subTimeTo = week.subTimeTo;
             endTime.setDate(endTime.getDate() - 14);
-        }else if(statisticPeriodType == 8 || statisticPeriodType == 'monthly'){
+        }else if(statisticPeriodType == "8" || statisticPeriodType == 'monthly'){
             let subMonth = this.settingMonthSub(date);
             subTimeFrom = subMonth.subTimeFrom;
             subTimeTo = subMonth.subTimeTo;
@@ -176,7 +178,7 @@ class TimeConditionSetFormModal extends Component {
         }
         let month = endTime.getMonth() + 1;
         let timeFrom = endTime.getFullYear() + '-' + month + '-' + endTime.getDate();
-        if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
+        if(statisticPeriodType == "16" || statisticPeriodType == 'any'){
             timeFrom = startTime;
             subTimeFrom = startTime;
             subTimeTo = startTime;

@@ -7,6 +7,7 @@ import * as objectUtility from '../utilities/objectUtility';
 import * as typeUtility from '../utilities/typeUtility';
 import DateTime from '../utilities/DateTime';
 import {Button,message,TimePicker,Input,Select,Row,Col} from 'antd';
+const Option = Select.Option;
 import VForm from '../components/VForm';
 
 import {saveSystemSettings} from '../apis/systemSettingApi';

@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Modal,InputNumber,Radio,Checkbox,Input,DatePicker,message} from 'antd';
+import {Form,Modal,Radio,Checkbox} from 'antd';
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -26,13 +26,13 @@ class CpCpkChartFormModal extends Component {
         const {showFormatter,reportStatType,directionSelected,isLabel} = this.state;
         const options = [{ label: 'X', value: 'x' },{ label: 'Y', value: 'y' },{ label: 'Z', value: 'z' }];
         const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 12,offset: 1}
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12}
         };
         return (
             <Modal title={lang.cpCpkSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.arguments}>
                             <RadioGroup value={reportStatType} onChange={this.handleArgumentsChanged.bind(this)}>
                                 <RadioButton key="cp" value='0'>CP</RadioButton>

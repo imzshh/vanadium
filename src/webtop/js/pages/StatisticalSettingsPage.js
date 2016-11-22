@@ -7,6 +7,7 @@ import * as typeUtility from '../utilities/typeUtility';
 import DateTime from '../utilities/DateTime';
 import {Button,message,TimePicker,InputNumber} from 'antd';
 import VForm from '../components/VForm';
+import moment from "moment";
 
 import {saveSystemSettings} from '../apis/systemSettingApi';
 
@@ -44,13 +45,13 @@ class StatisticalSettingsPage extends Component {
     render(){
         let {lang,systemSettings} = this.props;
         let data = {
-            begin_time_of_work_day:'00:00',
+            begin_time_of_work_day: moment('00:00',"HH:mm"),
             cp_group_capacity:5
         };
         if(systemSettings){
             systemSettings.forEach(systemSetting => {
                 if(systemSetting.key == "begin_time_of_work_day"){
-                    data["begin_time_of_work_day"] = systemSetting.value
+                    data["begin_time_of_work_day"] = systemSetting.value ? moment(systemSetting.value,"HH:mm") : null;
                 }else if(systemSetting.key == "cp_group_capacity"){
                     data["cp_group_capacity"] = systemSetting.value
                 }
@@ -71,7 +72,7 @@ class StatisticalSettingsPage extends Component {
         let beginTimeOfWorkDay = formData.begin_time_of_work_day;
         let settings = [{
             key:'begin_time_of_work_day',
-            value: typeUtility.isString(beginTimeOfWorkDay) ? beginTimeOfWorkDay : DateTime.format(beginTimeOfWorkDay, 'H:mm')
+            value: beginTimeOfWorkDay ? beginTimeOfWorkDay.format("HH:mm") : null
         },{
             key:'cp_group_capacity',
             value:formData.cp_group_capacity

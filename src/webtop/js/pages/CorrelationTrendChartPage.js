@@ -65,9 +65,9 @@ class CorrelationTrendChartPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card title={cardTitleHtml} extra={cardButtonHtml}>
-                        <CorrelationTrendChart chartData={metricSet} animation={false} chartSet={{isShowEmpty}}/>
+                        <CorrelationTrendChart chartData={metricSet} animation={false} chartSet={{isShowEmpty}} style={{height: 'calc(100vh - 600px)'}}/>
                     </Card>
-                    <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet}/>
+                    <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet} noCheck={true}/>
                 </div>
             </div>
         )

@@ -7,12 +7,12 @@ import {Table,Spin} from 'antd';
 class PointsCorrelationTable extends Component {
 
     render (){
-        const {height,pageSize,correlations,chartType} = this.props;
+        const {height,pageSize,correlations,chartType,noCheck} = this.props;
         if(!correlations){
             return null;
         }
         let bodyStyle = {
-            height: 300
+            height: 290
         };
         if(height){
             bodyStyle.height = height;
@@ -30,16 +30,29 @@ class PointsCorrelationTable extends Component {
         const rowSelection = {
             onChange: this.handlePointsSelectChange.bind(this)
         };
+        const xValue = 120*(columns.length);
+
+        let tableParams = {
+            columns: columns,
+            dataSource: [],
+            scroll: {x:xValue}
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                scroll: {x:xValue,y: bodyStyle.height},
+                bodyStyle: bodyStyle,
+                pagination: pagination
+            };
+        }
 
         return (
             <div>
-                {chartType == 'scatter' ?
+                {chartType == 'scatter' || noCheck?
                     <div className="v-correlation-table-tr">
-                        <Table columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:true,y:true}}
-                               pagination={pagination} size="middle"/>
-                    </div> :
-                    <Table rowSelection={rowSelection} columns={columns} dataSource={dataSource} bodyStyle={bodyStyle} scroll={{x:true,y:true}}
-                           pagination={pagination} size="middle"/>
+                        <Table {...tableParams} size="middle"/>
+                    </div> : <Table rowSelection={rowSelection} {...tableParams} size="middle"/>
                 }
             </div>
         )
@@ -61,7 +74,30 @@ class PointsCorrelationTable extends Component {
 
     integrateData(){
         const {lang,correlations,metricSet,tableColumns,model,chartType} = this.props;
-        let dataSource = [],columns = [{title: lang.pointName,dataIndex: 'name',width:100}],pointIds = [];
+        const headStyle = {
+            display: 'inline-block',
+            height:'35px',
+            lineHeight: '35px',
+            width: 'auto'
+        };
+        const spanStyle = {
+            display: 'inline-block',
+            height: '35px',
+            lineHeight: '35px',
+            paddingLeft: '5px',
+            width: 140,
+            margin: 0,
+            wordBreak: 'break-all'
+        };
+        let dataSource = [],pointIds = [],
+            columns = [{
+                title: <div style={headStyle}>{lang.pointName}</div>,
+                dataIndex: 'name',
+                render: (item,data,index) => {
+                    return <span style={Object.assign({},spanStyle,{width: 100})}>{data.name}</span>;
+                },
+                width:100
+            }];
         if(tableColumns && tableColumns.length){
             tableColumns.forEach(item => {
                 const pointId = (item.split('_'))[1];
@@ -77,16 +113,18 @@ class PointsCorrelationTable extends Component {
                         const dataIndex = 'dimension_' + dimensionId;
                         if(pointId == dimensionId){
                             let column = {
-                            title: dimension.get('name'),
-                            dataIndex: dataIndex,
-                            sorter: (a, b) => a[dataIndex] - b[dataIndex],
-                            width: 120
+                                title: <div style={headStyle}>{dimension.get('name')}</div>,
+                                dataIndex: dataIndex,
+                                sorter: (a, b) => a[dataIndex] - b[dataIndex],
+                                render: (item,data,index) => {
+                                    return <span style={spanStyle}>{data[dataIndex]}</span>;
+                                },
+                                width: 140
                             };
                             if(chartType == 'scatter'){
                                 column.render = (item,data,index) => {
                                     const dimensionIds = [parseInt(pointId,10),data.key];
-                                    let marginValue = data[dataIndex] ? '-3px 0' : ' 0 0 -6px 0';
-                                    return <span className="v-table-span" style={{margin:marginValue}} onClick={this.handleViewDimensionsScatter.bind(this,dimensionIds)}>{data[dataIndex]}</span>;
+                                    return <span style={spanStyle} className="v-table-click-span" onClick={this.handleViewDimensionsScatter.bind(this,dimensionIds)}>{data[dataIndex]}</span>;
                                 };
                             }
                             columns.push(column);
@@ -128,10 +166,13 @@ class PointsCorrelationTable extends Component {
             const {dimensions} = metricSet;
             dimensions.forEach(dimension => {
                 let column = {
-                    title: dimension.name,
+                    title: <div style={headStyle}>{dimension.name}</div>,
                     dataIndex: 'dimension_' + dimension.id,
                     sorter: (a, b) => a['dimension_' + dimension.id] - b['dimension_' + dimension.id],
-                    width: 120
+                    render: (item,data,index) => {
+                        return <span style={spanStyle}>{data['dimension_' + dimension.id]}</span>;
+                    },
+                    width: 140
                 };
             columns.push(column);
             });

@@ -3,7 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Modal,Radio,Checkbox,DatePicker,InputNumber,Input,message} from 'antd';
+import {Button,Form,Modal,Radio,DatePicker,InputNumber} from 'antd';
+import moment from "moment";
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -24,13 +25,14 @@ class CiiChartFormModal extends Component {
         const {lang,visible} = this.props;
         const {timeFrom,timeTo,statisticPeriodType,targetLineValue} = this.state;
         const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 12,offset: 1}
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12}
         };
+        const dateFormat = 'YYYY/MM/DD HH:mm:ss';
         return (
             <Modal title={lang.tendencyChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.reportType}>
                             <RadioGroup value={statisticPeriodType} onChange={this.handleReportTypeChanged.bind(this)}>
                                 <RadioButton key="a" value={1}>{lang.hourly}</RadioButton>
@@ -40,14 +42,14 @@ class CiiChartFormModal extends Component {
                             </RadioGroup>
                         </Form.Item>
                         <Form.Item label={lang.startTime} {...formItemLayout}>
-                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
+                            <DatePicker showTime format={dateFormat}
                                         onChange={this.handleTimeFromChanged.bind(this)}
-                                        value={timeFrom}/>
+                                        value={timeFrom ? moment(timeFrom,dateFormat) : null}/>
                         </Form.Item>
                         <Form.Item label={lang.endTime} {...formItemLayout}>
-                            <DatePicker showTime format='yyyy/MM/dd HH:mm:ss'
+                            <DatePicker showTime format={dateFormat}
                                         onChange={this.handleTimeToChanged.bind(this)}
-                                        value={timeTo}/>
+                                        value={timeTo ? moment(timeTo,dateFormat) : null}/>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.targetLine}>
                             <InputNumber min={0} max={100} value={targetLineValue}

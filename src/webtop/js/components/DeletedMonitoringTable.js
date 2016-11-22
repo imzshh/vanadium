@@ -41,11 +41,22 @@ class DeletedMonitoringTable extends Component {
             overflow:'auto'
         };
         let dataSource = this.handleFormatFeatures(dimensions);
-
+        let tableParams = {
+            dataSource: [],
+            columns: columns
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                dataSource: dataSource,
+                columns: columns,
+                bodyStyle: bodyStyle,
+                scroll: {x:480,y:bodyStyle.height}
+            };
+        }
         return(
             <Modal title={lang.deletedMonitoring} visible={this.props.DeletedMonitoringVisible}
                    footer={[]} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
-                <Table bodyStyle={bodyStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:true,y:200}} pagination={false}/>
+                <Table {...tableParams} size='middle' pagination={false} style={{height: 340}}/>
             </Modal>
         )
     }

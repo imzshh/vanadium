@@ -77,7 +77,17 @@ class MathTypeModal extends Component {
                 <Button style={btnStyle} key={item} onClick={this.handleClickOperations.bind(this,title)}>{item}</Button>
             </Col>;
         });
-
+        let tableParams = {
+            dataSource: [],
+            columns: columns,
+        };
+        if(data && data.length){
+            tableParams = {
+                dataSource: data,
+                columns: columns,
+                scroll: { y: 200 }
+            };
+        }
         return (
             <Modal title={lang.mathType} visible={mathTypeVisible} width={700}
                    onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
@@ -112,7 +122,7 @@ class MathTypeModal extends Component {
                     <div className="v-form-group">
                         <div className="v-form-group-title">{lang.argumentsBinding}</div>
                     </div>
-                    <Table columns={columns} size="middle" onRowClick={this.handleGetRowData.bind(this)} bordered={true} dataSource={data} pagination={false} scroll={{ y: 200 }}/>
+                    <Table {...tableParams} size="middle" onRowClick={this.handleGetRowData.bind(this)} bordered={true} pagination={false} style={{height: 240}}/>
                     <SelectPointsForm partId={this.props.partId} pointsVisible={pointsVisible} onShowModal={this.handleDisplayPointsModal.bind(this)} onSelect={this.handleGetPoint.bind(this)}/>
                 </div>
             </Modal>

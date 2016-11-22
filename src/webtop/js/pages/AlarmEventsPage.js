@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Form,Row,Card,Spin,Col,DatePicker,InputNumber,Input,message,Modal,Table,Checkbox} from 'antd';
+import {Button,Form,Card,Spin,Table} from 'antd';
 
 import PointsSelect from '../components/PointsSelect';
 import SamplesSettingCard from '../components/SamplesSettingCard';
@@ -93,6 +93,19 @@ class AlarmEventsPage extends Component {
             alarmEventTableHtmlStyle = 'v-hide-div';
             spinHtmlStyle = 'v-init-loading';
         }
+        let tableParams = {
+            columns: columns,
+            dataSource: []
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                bodyStyle: tableStyle,
+                scroll: {x:1300,y:tableStyle.height},
+                pagination: pagination
+            };
+        }
         return (
             <div>
                 <div className='v-left-form' >
@@ -109,8 +122,7 @@ class AlarmEventsPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <div className={alarmEventTableHtmlStyle}>
-                        <Table columns={columns} dataSource={dataSource} size='middle' bodyStyle={tableStyle} scroll={{x:200,y:200}}
-                               pagination={pagination} onChange={this.handleSelectPage.bind(this)}> </Table>
+                        <Table {...tableParams} size='middle' onChange={this.handleSelectPage.bind(this)}> </Table>
                     </div>
                     <div className={spinHtmlStyle}>
                         {lang.pleaseWaitLoadingData} <Spin />

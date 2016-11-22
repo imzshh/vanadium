@@ -3,7 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import { Card,Form,Radio,DatePicker,message} from 'antd';
+import { Card,Form,Radio,DatePicker} from 'antd';
+import moment from "moment";
 
 const RadioGroup = Radio.Group;
 const FormItem = Form.Item;
@@ -13,8 +14,11 @@ class DateCondtionSettingCard extends Component {
     render(){
         const {lang,data} = this.props;
         const formItemLayout = {
-            labelCol: { span: 6 },
-            wrapperCol: { span: 16,offset:1}
+            labelCol: { span: 7 },
+            wrapperCol: { span: 16}
+        };
+        const formItemLayoutNotLabel = {
+            wrapperCol: { span: 16,offset: 7}
         };
         let period = '2',periodDate = undefined;
         if(data){
@@ -32,11 +36,11 @@ class DateCondtionSettingCard extends Component {
         };
         return (
             <Card title={lang.queryConditionByDate}>
-                <Form form={this.props.form} horizontal>
+                <Form horizontal>
                     <FormItem label={lang.dateSelect} {...formItemLayout}>
-                        <DatePicker value={periodDate} onChange={this.handleDateSelectChanged.bind(this)}/><br/>
+                        <DatePicker value={periodDate ? moment(periodDate,"YYYY-MM-DD") : null}  onChange={this.handleDateSelectChanged.bind(this)}/><br/>
                     </FormItem>
-                    <FormItem {...formItemLayout}>
+                    <FormItem {...formItemLayoutNotLabel}>
                         <RadioGroup value={period} onChange={this.handleDateDataSelectChanged.bind(this)}>
                             <Radio key="day" style={radioStyle} value='2'>{lang.selectCurrentDayData} </Radio>
                             <Radio key="week" style={radioStyle} value='4'>{lang.selectCurrentWeekData} </Radio>
@@ -51,7 +55,7 @@ class DateCondtionSettingCard extends Component {
     handleDateSelectChanged(values) {
         let value = {
             key: 'periodDate',
-            value: values
+            value: values ? values.format("YYYY-MM-DD") : values
         };
         if(this.props.onChange){
             this.props.onChange(value);

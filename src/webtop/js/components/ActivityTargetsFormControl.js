@@ -24,6 +24,18 @@ class ActivityTargetsFormControl extends Component {
             dataIndex: "name"
         }];
         let points = this.handleGetPointsList(targets,dimensions);
+        let tableParams = {
+            dataSource: [],
+            columns,
+        };
+        if(points && points.length){
+            tableParams = {
+                dataSource: points,
+                columns,
+                scroll: { y: 200 },
+                bodyStyle: {height:150}
+            };
+        }
         return (
             <div>
                 <Row type="flex">
@@ -35,8 +47,8 @@ class ActivityTargetsFormControl extends Component {
                         <Button onClick={this.handlerRemovePoint.bind(this)}>{lang.remove}</Button>
                     </Col>
                 </Row>
-                <Table pagination={false} size='middle' scroll={{ y: 200 }} bodyStyle={{height:150}} showHeader={false} onRowClick={this.handleSelectPoint.bind(this)}
-                       dataSource={points} columns={columns} locale={{emptyText:lang.noPointSelect}} style={{marginTop:"5px"}}/>
+                <Table pagination={false} size='middle' {...tableParams} showHeader={false} onRowClick={this.handleSelectPoint.bind(this)}
+                       locale={{emptyText:lang.noPointSelect}} style={{marginTop:"5px"}}/>
             </div>
         )
     }

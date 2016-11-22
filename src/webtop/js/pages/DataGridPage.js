@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Row,Col,Spin,Card,Form,Input,InputNumber,message,Modal,Table,Checkbox,DatePicker} from 'antd';
+import {Button,Spin,Card,Form,message,Table} from 'antd';
 import {getMetricSet} from '../apis/metricSetApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
@@ -43,14 +43,26 @@ class DataGridPage extends Component {
         let columns = [];
         const headStyle = {
             textAlign: 'center',
-            height:'31px',
+            height:'35px',
             width: '100%'
+        };
+        const spanStyle = {
+            display: 'inline-block',
+            height: '35px',
+            lineHeight: '35px',
+            textAlign: 'center',
+            width: 140,
+            margin: 0,
+            wordBreak: 'break-all'
         };
         if(cycles&&cycles.length){
             columns = [{
-                title:lang.monitoring,
+                title: <div style={headStyle}>{lang.monitoring}</div>,
                 key:'name',
                 dataIndex:'name',
+                render: (item,data,index) => {
+                    return <span style={Object.assign({},spanStyle,{width: 100})}>{data.name}</span>
+                },
                 width: 100
             }];
             cycles.forEach(item => {
@@ -63,6 +75,9 @@ class DataGridPage extends Component {
                     title:titleHtml,
                     key:item.id,
                     dataIndex:'cycles_'+ item.id,
+                    render: (key,data,index) => {
+                        return <span style={spanStyle}>{data['cycles_'+ item.id]}</span>;
+                    },
                     width: 140
                 };
                 columns.push(obj);
@@ -111,6 +126,20 @@ class DataGridPage extends Component {
             dataGridTableHtmlStyle = 'v-hide-div';
             spinHtmlStyle = 'v-init-loading';
         }
+        const xValue = columns.length > 1 ? 100 + 140*(columns.length - 1) : 100;
+        let tableParams = {
+            columns: columns,
+            dataSource: []
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                scroll: {x:xValue,y:tableStyle.height},
+                bodyStyle: tableStyle,
+                pagination: pagination
+            };
+        }
         let model = models.getById(partId);
         const exportUrl = `/export/MetricSet?partId=${partId}&DimensionIds=${dimensionIds}&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&Limit=${sampleFormData.limit}&Codes=${sampleFormData.codes}`;
         return (
@@ -134,8 +163,7 @@ class DataGridPage extends Component {
                 </div>
                 <div className='v-right-chart-content'>
                     <div className={dataGridTableHtmlStyle}>
-                        <Table dataSource={dataSource} scroll={{x:true,y:true}} bodyStyle={tableStyle}  pagination={pagination} size='middle'
-                               columns={columns} bordered/>
+                        <Table {...tableParams} size='middle'/>
                     </div>
                     <div className={spinHtmlStyle}>
                         {lang.pleaseWaitLoadingData} <Spin />

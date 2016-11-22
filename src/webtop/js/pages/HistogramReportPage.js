@@ -11,20 +11,7 @@ import * as histogramApi from  '../apis/histogramApi';
 import {
     Row,
     Col,
-    Collapse,
-    Form,
-    Input,
-    DatePicker,
-    Tree,
-    Button,
-    InputNumber,
-    Radio,
-    Table,
-    Icon,
-    Checkbox,
-    Select,
-    message,
-    Modal
+    Collapse
 } from 'antd';
 const Panel = Collapse.Panel;
 
