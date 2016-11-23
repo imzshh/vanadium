@@ -48,7 +48,7 @@ class PointsCorrelationTable extends Component {
         }
 
         return (
-            <div>
+            <div className="v-table-td">
                 {chartType == 'scatter' || noCheck?
                     <div className="v-correlation-table-tr">
                         <Table {...tableParams} size="middle"/>
