@@ -34,7 +34,7 @@ class CaseLibraryPage extends Component {
         }
         return (
             <div className="v-ps-table-content">
-                <IssueProcessSearchForm archived={true} onCommonSearch={this.handleCommonSearchIssueProcess.bind(this)} onShowType={this.handleGetShowTypeChange.bind(this)}
+                <IssueProcessSearchForm cancelState={true} onCommonSearch={this.handleCommonSearchIssueProcess.bind(this)} onShowType={this.handleGetShowTypeChange.bind(this)}
                                         onAdvancedSearch={this.handleAdvancedSearchIssueProcess.bind(this)}/>
                 <IssueProcessTable data={issues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)}>
 

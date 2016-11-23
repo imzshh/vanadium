@@ -17,7 +17,7 @@ class IssueProcessSearchForm extends Component {
     }
 
     render(){
-        const {lang,form,issueTypesOrReasons,users,archived} = this.props;
+        const {lang,form,issueTypesOrReasons,users,cancelState} = this.props;
         const {showType,commonSearchValue} = this.state;
         const {getFieldDecorator} = form;
         const formItemLayout = {
@@ -119,7 +119,7 @@ class IssueProcessSearchForm extends Component {
                                 </Form.Item>
                             </Col>
                             {
-                                archived ? '' :
+                                cancelState ? '' :
                                     <Col span={spanNumber}>
                                         <Form.Item {...formItemLayout} label={lang.state}>
                                             {getFieldDecorator('state')(

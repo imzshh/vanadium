@@ -574,6 +574,13 @@ export function getIssueListSubNav(data) {
                 label: lang.allIssueProcess
             });
         }
+        if(isAdmin || permission['IssueQuery']){
+            issueListNav.push({
+                name: 'canceledProcess',
+                url:  url + 'canceledProcess',
+                label: lang.canceledProcess
+            });
+        }
     }
     return issueListNav;
 }
