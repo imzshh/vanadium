@@ -42,7 +42,7 @@ class SigninForm extends Component {
                     }
                 </FormItem>
                 <Row>
-                    <Button type="primary" htmlType="submit">{lang.ok}</Button>
+                    <Button type="primary" htmlType="submit">{lang.signin}</Button>
                 </Row>
             </Form>
         )
