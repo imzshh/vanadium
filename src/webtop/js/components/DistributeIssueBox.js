@@ -9,6 +9,8 @@ const FormItem = Form.Item;
 const Option = Select.Option;
 const confirm = Modal.confirm;
 
+import moment from "moment";
+
 class DistributeIssueBox extends Component {
 
     constructor(props){
@@ -24,8 +26,11 @@ class DistributeIssueBox extends Component {
         const {lang,users,isEdit,style} = this.props;
         const {analyzePersonId,dueTime,priority} = this.state;
         const formItemLayout = {
-            labelCol: { span: 2 },
-            wrapperCol: { span: 21,offset: 1}
+            labelCol: { span: 3 },
+            wrapperCol: { span: 21}
+        };
+        const formItemLayoutNot = {
+            wrapperCol: { span: 21,offset: 3}
         };
         let analyzePersonName = null,analyzePersons = [];
         if(users && users.count()){
@@ -68,31 +73,31 @@ class DistributeIssueBox extends Component {
                     <FormItem {...formItemLayout} label={lang.completedAt}>
                         {
                             isEdit ?
-                                <DatePicker showTime value={dueTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleSetCompleteTimeChange.bind(this)}/> : dueTime
+                                <DatePicker showTime value={dueTime ? moment(dueTime,"YYYY-MM-DD HH:mm:ss") : null} format='YYYY-MM-DD HH:mm:ss' onChange={this.handleSetCompleteTimeChange.bind(this)}/> : dueTime
                         }
 
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.priority}>
                         {
                             isEdit ?
-                                <Select value={priority} onChange={this.handleSelectSetPriorityChange.bind(this)}>
-                                    <Option key="low" value={1}>{lang.low}</Option>
-                                    <Option key="normal" value={2}>{lang.normal}</Option>
-                                    <Option key="high" value={4}>{lang.high}</Option>
+                                <Select value={priority + ''} onChange={this.handleSelectSetPriorityChange.bind(this)}>
+                                    <Option key="low" value="1">{lang.low}</Option>
+                                    <Option key="normal" value="2">{lang.normal}</Option>
+                                    <Option key="high" value="4">{lang.high}</Option>
                                 </Select> : priorityTitle
                         }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzePerson} required>
                         {
                             isEdit ?
-                                <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
+                                <Select placeholder={lang.pleaseSelectAnalyzePerson} value={analyzePersonId ? analyzePersonId + '' : analyzePersonId} onChange={this.handleSelectAnalyzePersonIdChange.bind(this)}>
                                     {loopSelect(analyzePersons)}
                                 </Select> : analyzePersonName
                         }
                     </FormItem>
                     {
                         isEdit ?
-                            <FormItem {...formItemLayout} label={<div></div>}>
+                            <FormItem {...formItemLayoutNot}>
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleSubmitDistributeIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveDistributeIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
@@ -147,13 +152,13 @@ class DistributeIssueBox extends Component {
 
     handleSelectSetPriorityChange(key){
         this.setState({
-            priority: key
+            priority: key ? parseInt(key,10) : key
         });
     }
 
-    handleSelectAnalyzePersonIdChange(selectedKeys){
+    handleSelectAnalyzePersonIdChange(selectedKey){
         this.setState({
-            analyzePersonId: selectedKeys
+            analyzePersonId: selectedKey ? parseInt(selectedKey,10) : selectedKey
         });
     }
 

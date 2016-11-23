@@ -2,8 +2,8 @@
  * Created by benyue.liu on 2016/10/31.
  */
 const handlers = {
-    listMyIssuesSuccess(state, action){
-        return action.myIssues;
+    listPendingIssuesSuccess(state, action){
+        return action.pendingIssues;
     },
 
     signoutSuccess() {

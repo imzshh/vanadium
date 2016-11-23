@@ -30,9 +30,9 @@ class AnalyzeIssueBox extends Component {
                 return optionHtml;
             }
             data.map((item) => {
-                let value = item.id;
+                let value = item.id + '';
                 if(getType == 'id'){
-                    value = item.id;
+                    value = item.id + '';
                 }else if(getType == 'name'){
                     value = item.name;
                 }
@@ -42,8 +42,11 @@ class AnalyzeIssueBox extends Component {
 
         };
         const formItemLayout = {
-            labelCol: { span: 2 },
-            wrapperCol: { span: 21,offset: 1}
+            labelCol: { span: 3 },
+            wrapperCol: { span: 21}
+        };
+        const formItemLayoutNotLabel = {
+            wrapperCol: { span: 21,offset: 3}
         };
         const {issueReasons} = this.getIssueReasons();
         const solvePersons = [];
@@ -77,14 +80,14 @@ class AnalyzeIssueBox extends Component {
                     <FormItem required {...formItemLayout} label={lang.solvePerson}>
                         {
                             isEdit ?
-                                <Select placeholder={lang.pleaseSelectSolvePerson} value={solvePersonId} onChange={this.handleSelectSolvePersonIdChange.bind(this)}>
+                                <Select placeholder={lang.pleaseSelectSolvePerson} value={solvePersonId ? solvePersonId + '' : solvePersonId} onChange={this.handleSelectSolvePersonIdChange.bind(this)}>
                                     {loopSelect(solvePersons,'id')}
                                 </Select> : <div>{solvePersonName}</div>
                         }
                     </FormItem>
                     {
                         isEdit ?
-                            <FormItem {...formItemLayout} label={<div></div>}>
+                            <FormItem {...formItemLayoutNotLabel}>
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleSubmitAnalyzeIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveAnalyzeIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
@@ -125,9 +128,9 @@ class AnalyzeIssueBox extends Component {
         }
     }
 
-    handleSelectSolvePersonIdChange(selectedKeys){
+    handleSelectSolvePersonIdChange(selectedKey){
         this.setState({
-            solvePersonId: selectedKeys
+            solvePersonId: selectedKey ? parseInt(selectedKey,10) : selectedKey
         });
     }
 

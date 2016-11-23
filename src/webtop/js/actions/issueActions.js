@@ -3,12 +3,44 @@
  */
 import * as issueApi from '../apis/issueApi';
 
-export function listMyIssuesRequest() {
+export function listPendingIssuesRequest() {
     return dispatch => {
-        issueApi.listMyIssue().then(({response, body}) => {
+        issueApi.listPendingIssue().then(({response, body}) => {
             dispatch({
-                type: 'listMyIssuesSuccess',
-                myIssues: body.issues
+                type: 'listPendingIssuesSuccess',
+                pendingIssues: body.issues
+            });
+        }).catch(error => {
+            dispatch({
+                type: 'setError',
+                error: error,
+            });
+        });
+    };
+}
+
+export function listPendingIssuesByFuzzyQuery(options) {
+    return dispatch => {
+        issueApi.listIssueByFuzzyQuery(options).then(({response, body}) => {
+            dispatch({
+                type: 'listPendingIssuesSuccess',
+                pendingIssues: body.issues
+            });
+        }).catch(error => {
+            dispatch({
+                type: 'setError',
+                error: error,
+            });
+        });
+    };
+}
+
+export function listPendingIssuesByAdvancedSearch(options) {
+    return dispatch => {
+        issueApi.listIssueByAdvancedSearch(options).then(({response, body}) => {
+            dispatch({
+                type: 'listPendingIssuesSuccess',
+                pendingIssues: body.issues
             });
         }).catch(error => {
             dispatch({

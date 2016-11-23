@@ -26,15 +26,15 @@ class CaseLibraryPage extends Component {
         const {lang} = this.props;
         const {showType,issues} = this.state;
         const tableStyle = {
-            height: `calc(100vh - 260px)`,
+            height: `calc(100vh - 270px)`,
             minHeight: 300
         };
         if(showType == 'advanced'){
-            tableStyle.height = `calc(100vh - 390px)`;
+            tableStyle.height = `calc(100vh - 400px)`;
         }
         return (
             <div className="v-ps-table-content">
-                <IssueProcessSearchForm onCommonSearch={this.handleCommonSearchIssueProcess.bind(this)} onShowType={this.handleGetShowTypeChange.bind(this)}
+                <IssueProcessSearchForm archived={true} onCommonSearch={this.handleCommonSearchIssueProcess.bind(this)} onShowType={this.handleGetShowTypeChange.bind(this)}
                                         onAdvancedSearch={this.handleAdvancedSearchIssueProcess.bind(this)}/>
                 <IssueProcessTable data={issues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)}>
 
@@ -59,11 +59,24 @@ class CaseLibraryPage extends Component {
     }
 
     handleCommonSearchIssueProcess(value){
-
+        if(value){
+            const options = {
+                queryType: 8,
+                key: value
+            };
+            this.listIssuesByFuzzyQuery(options);
+        }
     }
 
-    handleAdvancedSearchIssueProcess(value){
-
+    handleAdvancedSearchIssueProcess(values){
+        if(values){
+            values.state = 1024;
+            const options = {
+                queryType: 8,
+                queryCondition: values
+            };
+            this.listIssuesByAdvancedSearch(options);
+        }
     }
 
     handleGetRowData(data){
@@ -76,6 +89,34 @@ class CaseLibraryPage extends Component {
 
     getIssueLibraryList() {
         issueApi.listArchivedIssue().then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    issues: body.issues
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    listIssuesByFuzzyQuery(options){
+        issueApi.listIssueByFuzzyQuery(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    issues: body.issues
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    listIssuesByAdvancedSearch(options){
+        issueApi.listIssueByAdvancedSearch(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     issues: body.issues

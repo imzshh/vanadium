@@ -29,8 +29,8 @@ class InitiatingProcessPage extends Component {
         const {lang} = this.props;
         const {issueDetail,issueTitle} = this.state;
         const formItemLayout = {
-            labelCol: { span: 3 },
-            wrapperCol: { span: 20,offset: 1}
+            labelCol: { span: 4 },
+            wrapperCol: { span: 20}
         };
         return (
             <div style={{paddingTop: '10px'}} className="v-ps-form-content">
@@ -76,18 +76,10 @@ class InitiatingProcessPage extends Component {
     }
 
     handleSaveIssueDraft(data){
-        if(data){
-            const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
-            data = Object.assign({},data,{updateIssueTime: currentTime});
-        }
         this.handleCreateIssue(data,2);
     }
 
     handleCreateRaiseIssue(data){
-        if(data){
-            const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
-            data = Object.assign({},data,{raiseIssueTime: currentTime});
-        }
         this.handleCreateIssue(data,4);
     }
 
@@ -103,6 +95,7 @@ class InitiatingProcessPage extends Component {
             return;
         }
         if (appState && appState.appLoaded && appState.currentUser) {
+            const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
             const newDetail = Object.assign({}, detail, {raisePersonId: appState.currentUser.id});
             const issue = {
                 title: issueTitle,
@@ -111,6 +104,11 @@ class InitiatingProcessPage extends Component {
                 category: "QS",
                 detail: newDetail
             };
+            if(state == 2){
+                issue.updatedAt = currentTime;
+            }else if(state == 4){
+                issue.startedAt = currentTime;
+            }
             if(issueId){
                 issue.id = issueId;
                 issueApi.editIssue({issue,issueId}).then(({request,body}) => {

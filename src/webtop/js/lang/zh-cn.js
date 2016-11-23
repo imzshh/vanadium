@@ -161,6 +161,7 @@ export default {
     centreLineAlarm:"中心线报警",
     chartSwitch: '图表切换',
     controlChartModel:'控制图模式',
+    cooperatePersonOrInfluenceOfProductLine: '配合人员/对生产线的影响等',
     cpLowerLimit:'CP下限',
     cpkLowerLimit:'CPK下限',
     cpkUpperLimit:'CPK上限',

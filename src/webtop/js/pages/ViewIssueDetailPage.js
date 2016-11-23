@@ -23,10 +23,12 @@ class ViewIssueDetailPage extends Component {
 
     constructor(props) {
         super(props);
-        const {lang} = this.props;
         this.state = {
             issueDetail: null,
             issueTitle: '',
+            startedAt: null,
+            updatedAt: null,
+            finishedAt: null,
             isShowRaiseIssueFormFlag: true,
             isShowAnalyzeIssueFormFlag: true,
             isShowSolveIssueFormFlag: true,
@@ -45,8 +47,8 @@ class ViewIssueDetailPage extends Component {
             isShowAnalyzeIssueFormFlag, isShowSolveIssueFormFlag, isShowVerifyIssueFormFlag,isShowDistributeIssueFormFlag
         } = this.state;
         const formItemLayout = {
-            labelCol: {span: 3},
-            wrapperCol: {span: 20, offset: 1}
+            labelCol: {span: 4},
+            wrapperCol: {span: 20}
         };
         const spanStyle = {
             cursor: 'pointer'
@@ -482,16 +484,9 @@ class ViewIssueDetailPage extends Component {
     submitFormRequest(detail,state){
         const {lang} = this.props;
         const {issueId,shopId} = this.props.params;
-        const {issueTitle, issueState} = this.state;
+        const {issueTitle, issueState,startedAt,updatedAt,finishedAt} = this.state;
         const {priority, dueTime} =  detail || {};
         const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
-        if (!detail.raiseIssueTime && (state == 1 || state == 2)) {
-            detail.raiseIssueTime = currentTime;
-        } else if (state == 1024) {
-            detail.finishIssueTime = currentTime;
-        } else {
-            detail.updateIssueTime = currentTime;
-        }
         const issue = {
             id: issueId,
             title: issueTitle,
@@ -501,6 +496,13 @@ class ViewIssueDetailPage extends Component {
             category: "QS",
             detail: detail
         };
+        if (startedAt && (state == 1 || state == 2)) {
+            issue.startedAt = currentTime;
+        } else if (state == 1024) {
+            issue.finishedAt  = currentTime;
+        } else {
+            issue.updatedAt = currentTime;
+        }
         issueApi.editIssue({issue, issueId}).then(({request, body}) => {
             if (this.isMountedFlag) {
                 let promptMes = lang.editSuccessfully;
@@ -510,6 +512,9 @@ class ViewIssueDetailPage extends Component {
                     promptMes = lang.saveSuccess;
                     this.setState({
                         issueState: state,
+                        startedAt,
+                        updatedAt,
+                        finishedAt,
                         issueDetail: detail
                     });
                 } else {
@@ -535,6 +540,9 @@ class ViewIssueDetailPage extends Component {
                 this.setState({
                     issueTitle: issue.title,
                     issueState: issue.state,
+                    startedAt: issue.startedAt,
+                    updatedAt: issue.updatedAt,
+                    finishedAt: issue.finishedAt,
                     issueDetail: issue.detail
                 });
             }
