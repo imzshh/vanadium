@@ -21,10 +21,10 @@ const FormItem = Form.Item;
 class SampleRecordingForm extends Component {
     render() {
         const {lang} = this.props;
-        const {getFieldProps, getFieldError, isFieldValidating} = this.props.form;
+        const {getFieldDecorator} = this.props.form;
         const formItemLayout = {
-            labelCol: {span: 6},
-            wrapperCol: {span: 15, offset:1}
+            labelCol: {span: 7},
+            wrapperCol: {span: 15}
         };
         const btnStyle = {
             position: 'absolute',
@@ -33,12 +33,14 @@ class SampleRecordingForm extends Component {
         };
 
         return (
-            <Form ref="form" form={this.props.form} onSubmit={this.handleFormSubmit.bind(this)}>
-                <FormItem {...formItemLayout} label={lang.measuringTime}  >
-                    <DatePicker showTime {...getFieldProps('startDate')} format="yyyy-MM-dd HH:mm:ss" required />
+            <Form ref="form" onSubmit={this.handleFormSubmit.bind(this)}>
+                <FormItem {...formItemLayout} label={lang.measuringTime} required>
+                    {getFieldDecorator('startDate')(
+                        <DatePicker showTime format="YYYY-MM-DD HH:mm:ss" />
+                    )}
                 </FormItem>
-                <FormItem {...formItemLayout} label={lang.sampleCode} style={{ paddingBottom: '15px' }}>
-                   <Input type="text" {...getFieldProps('sampleCode')} required style={{ width: 200 }} />
+                <FormItem {...formItemLayout} label={lang.sampleCode} style={{ paddingBottom: '15px' }} required>
+                    {getFieldDecorator('sampleCode')(<Input type="text" style={{ width: 200 }} />)}
                 </FormItem>
                 <div style={btnStyle}>
                     <Button type="primary" htmlType="submit">{lang.ok}</Button>
@@ -59,7 +61,7 @@ class SampleRecordingForm extends Component {
             
             let submitValue = {
                 cycle: {
-                    startedAt: DateTime.format(values.startDate, 'yyyy-MM-dd HH:mm:ss'),
+                    startedAt: values.startDate.format('YYYY-MM-DD HH:mm:ss'),
                     code: values.sampleCode
                 }
             };
@@ -93,8 +95,8 @@ class SampleRecordingPage extends Component {
             overflow: 'auto'
         };
         const formItemLayout = {
-            labelCol: {span: 6},
-            wrapperCol: {span: 15, offset:1}
+            labelCol: {span: 7},
+            wrapperCol: {span: 15}
         };
         if(!params.partId){
             return null;

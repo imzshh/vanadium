@@ -46,7 +46,7 @@ class MonitoringLevelManagementPage extends Component {
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
                     <Modal title={lang.monitoringLevel} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
-                        <Form form={this.props.form} horizontal >
+                        <Form horizontal >
                             <FormItem label={lang.monitoringLevel} {...formItemLayout}>
                                 <Input value={monitoringLevelValue} type="text" onChange={this.handleInputChange.bind(this)}/>
                             </FormItem>

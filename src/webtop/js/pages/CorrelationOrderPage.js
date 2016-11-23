@@ -10,24 +10,7 @@ import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import * as typeUtility from '../utilities/typeUtility';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 
-import {
-    Row,
-    Col,
-    Card,
-    Form,
-    Input,
-    DatePicker,
-    Tree,
-    Button,
-    InputNumber,
-    Radio,
-    Table,
-    Icon,
-    Checkbox,
-    Select,
-    message,
-    Modal
-} from 'antd';
+import {Card,Form,Button,InputNumber,Radio,message,Modal} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const FormItem = Form.Item;
@@ -67,8 +50,8 @@ class CorrelationOrderPage extends Component {
             disabled = true;
         }
         const formItemLayout = {
-            labelCol: { span: 4 },
-            wrapperCol: { span: 19 ,offset:1}
+            labelCol: { span: 5 },
+            wrapperCol: { span: 19}
         };
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let topNum = 0,greatThanNum = 0;
@@ -89,7 +72,7 @@ class CorrelationOrderPage extends Component {
             <div className='v-left-form'>
                 <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                 <Card>
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <FormItem {...formItemLayout}>
                             <RadioGroup onChange={this.handleAmountChanged.bind(this)} value={topNOrGreatThan}>
                                 <Radio key="topN" value='topN'>{lang.showBefore}<InputNumber value={topN} disabled={disabled}

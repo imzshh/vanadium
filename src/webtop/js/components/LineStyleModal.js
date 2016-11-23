@@ -44,7 +44,7 @@ class LineStyleModal extends Component {
         return (
             <Modal title={lang.settingLine} visible={visible} onOk={this.handleSettingLineOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.color}>
                             <input className="ant-input" type="color" value={lineColor} style={{width: '78px'}} onChange={this.handleLineColorChange.bind(this)} />
                         </Form.Item>

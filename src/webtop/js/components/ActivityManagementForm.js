@@ -7,6 +7,7 @@ import {Button,DatePicker,message,Modal} from 'antd';
 import {addActivity,editActivity} from '../apis/activityApi';
 import ActivityTargetsFormControl from '../components/ActivityTargetsFormControl';
 import VForm from '../components/VForm';
+import moment from "moment";
 
 class ActivityManagementForm extends Component {
 
@@ -20,6 +21,12 @@ class ActivityManagementForm extends Component {
 
     render(){
         let {lang,activity} = this.props;
+        const {createdAt} = activity || {};
+        const createdAtValue = createdAt ? moment(createdAt,"YYYY-MM-DD HH:mm:ss") : null;
+        let formData = {createdAt:createdAtValue};
+        if(activity){
+            formData = Object.assign({},activity,{createdAt:createdAtValue});
+        }
         let items = [{
             id: 'title',
             label: lang.title
@@ -28,7 +35,7 @@ class ActivityManagementForm extends Component {
             label: lang.time,
             controlType: DatePicker,
             controlPropsMapper: (controlProps, data) => {
-                controlProps.format = "yyyy-MM-dd HH:mm:ss";
+                controlProps.format = "YYYY-MM-DD HH:mm:ss";
                 controlProps.showTime = true;
                 return controlProps;
             }
@@ -56,7 +63,7 @@ class ActivityManagementForm extends Component {
 
         return (
             <div className="v-modal-body-padding">
-                <VForm items={items} actions={actions} data={activity} onSubmitData={this.handleSave.bind(this)}></VForm>
+                <VForm items={items} actions={actions} data={formData} onSubmitData={this.handleSave.bind(this)}></VForm>
             </div>
         )
     }
@@ -116,7 +123,7 @@ class ActivityManagementForm extends Component {
             modelId: modelId,
             activity: {
                 title: values.title || '',
-                createdAt: values.createdAt || '',
+                createdAt: values.createdAt ? values.createdAt.format("YYYY-MM-DD HH:mm:ss") : '',
                 targets: targets,
                 detail : {
                     content: values.content || '',

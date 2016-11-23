@@ -12,7 +12,7 @@ class DeviationFormBox extends Component {
 
     render(){
         const {lang,form,data} = this.props;
-        const { getFieldProps } = form;
+        const { getFieldDecorator } = form;
         const radioStyle = {
             height: '30px',
             lineHeight: '30px',
@@ -87,34 +87,48 @@ class DeviationFormBox extends Component {
             <ul className='v-show-ul'>
                 <li>{lang.alarmUpper}</li>
                 <li>
-                    <Select style={{width: 100}} {...getFieldProps('upperLimitCode',{initialValue: upperLimitCode})}>
-                        <Option key='UT' value='UT'>UT</Option>
-                        <Option key='US' value='US'>US</Option>
-                        <Option key='UR' value='UR'>UR</Option>
-                        <Option key={null} value={null}>{lang.userDefined}</Option>
-                    </Select>
+                    {getFieldDecorator('upperLimitCode',{initialValue: upperLimitCode})(
+                        <Select style={{width: 100}}>
+                            <Option key='UT' value='UT'>UT</Option>
+                            <Option key='US' value='US'>US</Option>
+                            <Option key='UR' value='UR'>UR</Option>
+                            <Option key={null} value={null}>{lang.userDefined}</Option>
+                        </Select>
+                    )}
                 </li>
-                <li><InputNumber step={0.1} {...getFieldProps('upperLimit',{initialValue: upperLimit})} disabled={upperLimitDisabled}/></li><br/>
+                <li>
+                    {getFieldDecorator('upperLimit',{initialValue: upperLimit})(
+                        <InputNumber step={0.1} disabled={upperLimitDisabled}/>
+                    )}
+                </li><br/>
                 <li>{lang.alarmLower}</li>
                 <li>
-                    <Select style={{width: 100}} {...getFieldProps('lowerLimitCode',{initialValue: lowerLimitCode})}>
-                        <Option key='LT' value='LT'>LT</Option>
-                        <Option key='LS' value='LS'>LS</Option>
-                        <Option key='LR' value='LR'>LR</Option>
-                        <Option key={null} value={null}>{lang.userDefined}</Option>
-                    </Select>
+                    {getFieldDecorator('lowerLimitCode',{initialValue: lowerLimitCode})(
+                        <Select style={{width: 100}}>
+                            <Option key='LT' value='LT'>LT</Option>
+                            <Option key='LS' value='LS'>LS</Option>
+                            <Option key='LR' value='LR'>LR</Option>
+                            <Option key={null} value={null}>{lang.userDefined}</Option>
+                        </Select>
+                    )}
                 </li>
-                <li><InputNumber step={0.1} {...getFieldProps('lowerLimit',{initialValue: lowerLimit})} disabled={lowerLimitDisabled}/></li><br/>
+                <li>
+                    {getFieldDecorator('lowerLimit',{initialValue: lowerLimit})(
+                        <InputNumber step={0.1} disabled={lowerLimitDisabled}/>
+                    )}
+                </li><br/>
                 <li className='v-font-ver-top'>{lang.repetition}:</li>
                 <li>
-                    <RadioGroup {...getFieldProps('repetition',{initialValue: repetition})}>
-                        <Radio style={radioStyle} key='once' value='once'>{lang.once}{lang.trigger}{lang.immediate}{lang.warn}</Radio><br/>
-                        <Radio style={radioStyle} key='connection' value='connection'>{lang.continuous}{lang.trigger}</Radio><InputNumber min={0} style={inputStyle}
-                        disabled={connectionDisabled} {...getFieldProps('connection',{initialValue: connection})}/>{lang.frequency}{lang.immediate}{lang.warn}<br/>
-                        <Radio style={radioStyle} key='consecutive' value='consecutive'>{lang.continuous}</Radio><InputNumber min={0} style={inputStyle}
-                        disabled={consecutiveDisabled} {...getFieldProps('consecutive',{initialValue: consecutive})}/>{lang.frequency}{lang.in}，{lang.trigger}
-                        <InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} {...getFieldProps('subConsecutive',{initialValue: subConsecutive})}/>{lang.frequency}{lang.immediate}{lang.warn}
-                    </RadioGroup>
+                    {getFieldDecorator('repetition',{initialValue: repetition})(
+                        <RadioGroup>
+                            <Radio style={radioStyle} key='once' value='once'>{lang.once}{lang.trigger}{lang.immediate}{lang.warn}</Radio><br/>
+                            <Radio style={radioStyle} key='connection' value='connection'>{lang.continuous}{lang.trigger}</Radio>
+                            {getFieldDecorator('connection',{initialValue: connection})(<InputNumber min={0} style={inputStyle} disabled={connectionDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}<br/>
+                            <Radio style={radioStyle} key='consecutive' value='consecutive'>{lang.continuous}</Radio>
+                            {getFieldDecorator('consecutive',{initialValue: consecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.in}，{lang.trigger}
+                            {getFieldDecorator('subConsecutive',{initialValue: subConsecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}
+                        </RadioGroup>
+                    )}
                 </li>
             </ul>
         )

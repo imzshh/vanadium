@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Input,Radio,InputNumber,Card,message,Modal,Table} from 'antd';
+import {Button,Radio,InputNumber,Card,message,Modal} from 'antd';
 import SelectPointsForm from '../components/SelectPointsForm';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;

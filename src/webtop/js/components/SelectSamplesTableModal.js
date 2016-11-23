@@ -38,10 +38,21 @@ class SelectSamplesTableModal extends Component {
             selectedRowKeys: selectedRowKeys,
             onChange: this.handleSelectedRows.bind(this)
         };
+        let tableParams = {
+            dataSource: [],
+            columns: columns
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                dataSource: dataSource,
+                columns: columns,
+                bodyStyle: {height: 300},
+                scroll: {x:true,y:300},
+            };
+        }
         return(
             <Modal title={lang.samplesSelect} visible={visible} onOk={this.handleSelectedSamplesOk.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
-                <Table bodyStyle={{height: 300}} rowSelection={rowSelection} dataSource={dataSource} columns={columns} size='middle' scroll={{x:true,y:200}}
-                       pagination={false}/>
+                <Table {...tableParams} rowSelection={rowSelection} size='middle' pagination={false} style={{height: 340}}/>
             </Modal>
         )
     }

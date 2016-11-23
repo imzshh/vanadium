@@ -18,7 +18,7 @@ class PointsSelect extends Component {
         let options = [];
         if(data){
             data.forEach(item => {
-                options.push(<Option key={item.key} value={item.key}>{item.name}</Option>);
+                options.push(<Option key={item.key} value={item.key + ''}>{item.name}</Option>);
             });
         }
         let selectHtml = <Select allowClear={true} showSearch optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }}
@@ -45,8 +45,9 @@ class PointsSelect extends Component {
     }
 
     handleSelectChange(value){
-        if(this.props.onSelected){
-            this.props.onSelected(value);
+        const {onSelected} = this.props;
+        if(onSelected){
+            onSelected(value);
         }
     }
 

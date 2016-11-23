@@ -52,7 +52,21 @@ class CorrelationArrangementGrid extends Component {
             height: 'calc(100vh - 310px)',
             minHeight: 300
         };
-        return <Table columns={columns} dataSource={data} bodyStyle={tableStyle} size='middle' pagination={pagination} scroll={{x:200,y:200}}/>
+        const xValue = 150*columns.length;
+        let tableParams = {
+            columns: columns,
+            dataSource: []
+        };
+        if(data && data.length){
+            tableParams = {
+                columns: columns,
+                dataSource: data,
+                bodyStyle: tableStyle,
+                pagination: pagination,
+                scroll: {x:xValue,y:tableStyle.height}
+            };
+        }
+        return <Table {...tableParams} size='middle'/>
     }
 
     shouldComponentUpdate(nextProps, nextState) {

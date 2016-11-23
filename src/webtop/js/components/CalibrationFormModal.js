@@ -3,7 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Modal,InputNumber,Input,DatePicker,message} from 'antd';
+import {Form,Modal,InputNumber,Input,DatePicker,message} from 'antd';
+import moment from "moment";
 
 class CalibrationFormModal extends Component {
 
@@ -20,29 +21,39 @@ class CalibrationFormModal extends Component {
                 operatorName = data.operatorName || '';
             }
         }
-        const {getFieldProps} = this.props.form;
+        const {getFieldDecorator} = this.props.form;
         const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 12,offset: 1}
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12}
         };
         return (
             <Modal title={modalTitle} visible={visible} onOk={this.handleSubmitFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.operatorName}>
-                            <Input {...getFieldProps('operatorName', { initialValue: operatorName })}></Input>
+                            {getFieldDecorator('operatorName', { initialValue: operatorName })(
+                                <Input />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibratedX}>
-                            <InputNumber {...getFieldProps('calibratedX', { initialValue: calibratedX })}></InputNumber>
+                            {getFieldDecorator('calibratedX', { initialValue: calibratedX })(
+                                <InputNumber />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibratedY}>
-                            <InputNumber {...getFieldProps('calibratedY', { initialValue: calibratedY })}></InputNumber>
+                            {getFieldDecorator('calibratedY', { initialValue: calibratedY })(
+                                <InputNumber />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibratedZ}>
-                            <InputNumber {...getFieldProps('calibratedZ', { initialValue: calibratedZ })}></InputNumber>
+                            {getFieldDecorator('calibratedZ', { initialValue: calibratedZ })(
+                                <InputNumber />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibrationTime}>
-                            <DatePicker showTime {...getFieldProps('operatedAt', { initialValue: operatedAt })} format="yyyy-MM-dd HH:mm:ss"/>
+                            {getFieldDecorator('operatedAt', { initialValue: operatedAt ? moment(operatedAt,"YYYY-MM-DD HH:mm:ss") : null})(
+                                <DatePicker showTime format="YYYY-MM-DD HH:mm:ss"/>
+                            )}
                         </Form.Item>
                     </Form>
                 </div>
@@ -55,6 +66,7 @@ class CalibrationFormModal extends Component {
         this.props.form.validateFields((errors, values) => {
             if(values.operatedAt){
                 if(onSave) {
+                    values.operatedAt = values.operatedAt.format("YYYY-MM-DD HH:mm:ss");
                     onSave(values);
                 }
                 if(onIsShowModal){
@@ -68,8 +80,9 @@ class CalibrationFormModal extends Component {
     }
 
     handleCancelModal(){
-        if(this.props.onIsShowModal){
-            this.props.onIsShowModal(false);
+        const {onIsShowModal} = this.props;
+        if(onIsShowModal){
+            onIsShowModal(false);
         }
     }
 }

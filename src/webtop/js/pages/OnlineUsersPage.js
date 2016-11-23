@@ -49,13 +49,27 @@ class OnlineUsersPage extends Component {
             height: 'calc(100vh - 160px)',
             minHeight: 300
         };
+        let tableParams = {
+            columns: columns,
+            dataSource: [],
+            scroll: {x:500}
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                scroll: {x:500,y:tableStyle.height},
+                bodyStyle: tableStyle
+            };
+        }
+
         return (
             <div>
                 <div className="v-toolbar" style={{marginLeft: '8px'}}>
                     <Button onClick={this.handleLogoutSelectedUserClick.bind(this)}>{lang.logout}</Button>
                 </div>
                 <div className="v-margin-left-top" style={{width: '500px'}}>
-                    <Table columns={columns} size='middle' bodyStyle={tableStyle} dataSource={dataSource} scroll={{x:200,y:200}} pagination={false}
+                    <Table {...tableParams} size='middle' pagination={false}
                            rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handleSelectOnlineUserClick.bind(this)}>
 
                     </Table>

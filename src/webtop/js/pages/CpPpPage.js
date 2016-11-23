@@ -5,20 +5,12 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {
-    Row,
-    Col,
-    Form,
-    Input,
-    DatePicker,
     Tree,
     Button,
-    InputNumber,
     Radio,
-    Table,
-    Icon,
     Checkbox,
     Card,
-    Select, message
+    message
 } from 'antd';
 import CpPpReportChart from '../components/CpPpReportChart';
 import ReportTimeTypeForm from '../components/ReportTimeTypeForm';

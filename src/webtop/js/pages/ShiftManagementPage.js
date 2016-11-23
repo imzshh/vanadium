@@ -5,8 +5,9 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as typeUtility from '../utilities/typeUtility';
-import DateTime from '../utilities/DateTime';
+import moment from 'moment';
 import {Button,message,TimePicker,Input,Select,Row,Col} from 'antd';
+const Option = Select.Option;
 import VForm from '../components/VForm';
 
 import {saveSystemSettings} from '../apis/systemSettingApi';
@@ -84,11 +85,11 @@ class ShiftForm extends Component {
             formData = {
                 shiftKey: '1',
                 nameOne:'',
-                beginTimeOne:'00:00:00',
+                beginTimeOne:moment('00:00:00',"HH:mm:ss"),
                 nameTwo:'',
-                beginTimeTwo:'00:00:00',
+                beginTimeTwo:moment('00:00:00',"HH:mm:ss"),
                 nameThree:'',
-                beginTimeThree:'00:00:00',
+                beginTimeThree:moment('00:00:00',"HH:mm:ss"),
             };
         }
 
@@ -128,15 +129,16 @@ class ShiftForm extends Component {
 
     __convertShiftSettingsToFormData(shiftSettings) {
         let formData;
+        const dateFormat = "HH:mm:ss";
         if (!shiftSettings) {
             formData = {
                 shiftKey: '1',
                 nameOne:'',
-                beginTimeOne:'00:00:00',
+                beginTimeOne: moment('00:00:00',dateFormat),
                 nameTwo:'',
-                beginTimeTwo:'00:00:00',
+                beginTimeTwo:moment('00:00:00',dateFormat),
                 nameThree:'',
-                beginTimeThree:'00:00:00',
+                beginTimeThree:moment('00:00:00',dateFormat),
             };
         } else {
             formData = {};
@@ -173,6 +175,9 @@ class ShiftForm extends Component {
                     break;
             }
         }
+        formData.beginTimeOne = formData.beginTimeOne ? moment(formData.beginTimeOne,dateFormat) : null;
+        formData.beginTimeTwo = formData.beginTimeTwo ? moment(formData.beginTimeTwo,dateFormat) : null;
+        formData.beginTimeThree = formData.beginTimeThree ? moment(formData.beginTimeThree,dateFormat) : null;
         return formData;
     }
 }
@@ -221,28 +226,28 @@ class ShiftManagementPage extends Component {
         switch(shiftKey){
             case '1':
                 shiftSettings = [{
-                    beginTime: typeUtility.isString(formData.beginTimeOne) ? formData.beginTimeOne : DateTime.format(formData.beginTimeOne, 'H:mm:ss'),
+                    beginTime: formData.beginTimeOne ? formData.beginTimeOne.format("HH:mm:ss") : null,
                     name:formData.nameOne
                 }];
                 break;
             case '2':
                 shiftSettings = [{
-                    beginTime: typeUtility.isString(formData.beginTimeOne) ? formData.beginTimeOne : DateTime.format(formData.beginTimeOne, 'H:mm:ss'),
+                    beginTime: formData.beginTimeOne ? formData.beginTimeOne.format("HH:mm:ss") : null,
                     name:formData.nameOne
                 },{
-                    beginTime: typeUtility.isString(formData.beginTimeTwo) ? formData.beginTimeTwo : DateTime.format(formData.beginTimeTwo, 'H:mm:ss'),
+                    beginTime: formData.beginTimeTwo ? formData.beginTimeTwo.format("HH:mm:ss") : null,
                     name:formData.nameTwo
                 }];
                 break;
             case '3':
                 shiftSettings = [{
-                    beginTime: typeUtility.isString(formData.beginTimeOne) ? formData.beginTimeOne : DateTime.format(formData.beginTimeOne, 'H:mm:ss'),
+                    beginTime: formData.beginTimeOne ? formData.beginTimeOne.format("HH:mm:ss") : null,
                     name:formData.nameOne
                 },{
-                    beginTime: typeUtility.isString(formData.beginTimeTwo) ? formData.beginTimeTwo : DateTime.format(formData.beginTimeTwo, 'H:mm:ss'),
+                    beginTime: formData.beginTimeTwo ? formData.beginTimeTwo.format("HH:mm:ss") : null,
                     name:formData.nameTwo
                 },{
-                    beginTime: typeUtility.isString(formData.beginTimeThree) ? formData.beginTimeThree : DateTime.format(formData.beginTimeThree, 'H:mm:ss'),
+                    beginTime: formData.beginTimeThree ? formData.beginTimeThree.format("HH:mm:ss") : null,
                     name:formData.nameThree
                 }];
                 break;

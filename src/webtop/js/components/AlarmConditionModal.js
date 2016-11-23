@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Input,InputNumber,Card,Modal,Form,Table,Select,Checkbox,Radio,Row,Col,message} from 'antd';
+import {Card,Modal,Form,Radio} from 'antd';
 
 const RadioGroup = Radio.Group;
 
@@ -52,7 +52,7 @@ class AlarmConditionModal extends Component {
                         <Radio style={radioNavStyle} key='processControl' value='processControl'>{lang.processControlAlarm}</Radio>
                     </RadioGroup>
                     <Card>
-                        <Form form={this.props.form}>
+                        <Form>
                             {settingFormHtml}
                         </Form>
                     </Card>

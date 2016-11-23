@@ -130,6 +130,31 @@ class AlarmSettingPage extends Component {
             leftNavStyle = '';
             leftNavNoData = 'v-hide-div';
         }
+        let usersTableParams = {
+            columns: usersColumns,
+            dataSource: [],
+            scroll: {x:500}
+        },pointsTableParams = {
+            columns: pointsColumns,
+            dataSource: [],
+            scroll: {x:500}
+        };
+        if(userData && userData.length){
+            usersTableParams = {
+                columns: usersColumns,
+                dataSource: userData,
+                bodyStyle: {height: 200},
+                scroll: {x:500,y:200}
+            };
+        }
+        if(pointsDataSource && pointsDataSource.length){
+            pointsTableParams = {
+                columns: pointsColumns,
+                dataSource: pointsDataSource,
+                bodyStyle: {height: 200},
+                scroll: {x:500,y:200}
+            };
+        }
         return (
             <div>
                 <div className='v-alarm-left-nav'>
@@ -161,7 +186,7 @@ class AlarmSettingPage extends Component {
                         <li className='v-font-ver-top v-alarm-form-item-title'>{lang.alarmUser}</li>
                         <li>
                             <Card className='v-table-no-border-bottom'>
-                                <Table pagination={false} size="middle" style={{width:500,margin: '-24px'}} columns={usersColumns} scroll={{x:true,y:200}} dataSource={userData}></Table>
+                                <Table pagination={false} size="middle" style={{width:500,height:240,margin: '-24px'}} {...usersTableParams}/>
                             </Card>
                         </li><br/>
                         <li className='v-font-ver-top' style={{marginLeft: '60px'}}>
@@ -170,9 +195,9 @@ class AlarmSettingPage extends Component {
                         </li>
                         <br/>
                         <li className='v-font-ver-top v-alarm-form-item-title'>{lang.monitoringPoints}</li>
-                        <li style={{width:'auto',marginLeft: '60px',marginTop: '-27px'}}>
+                        <li style={{width:'auto'}}>
                             <Card className='v-table-no-border-bottom'>
-                                <Table pagination={false} size="middle" style={{margin: '-24px'}} columns={pointsColumns} scroll={{x:true,y:200}} dataSource={pointsDataSource}></Table>
+                                <Table pagination={false} size="middle" style={{width:500,height:240,margin: '-24px'}} {...pointsTableParams}/>
                             </Card>
                             <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
                                                  onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>

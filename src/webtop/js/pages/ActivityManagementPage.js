@@ -79,7 +79,19 @@ class ActivityManagementPage extends Component {
             height: 'calc(100vh - 240px)',
             minHeight: 300
         };
-
+        let tableParams = {
+            columns: columns,
+            dataSource: [],
+            scroll: {x:900}
+        };
+        if(activitiesTableData && activitiesTableData.length){
+            tableParams = {
+                columns: columns,
+                dataSource: activitiesTableData,
+                bodyStyle: tableHeight,
+                scroll: {x:900,y:tableHeight.height}
+            };
+        }
         return (
             <div>
                 <div className="v-toolbar v-btn-list-padding">
@@ -100,8 +112,7 @@ class ActivityManagementPage extends Component {
                     </Modal>
                 </div>
                 <div style={{width: 903,marginLeft: '8px'}}>
-                    <Table size='middle' pagination={false} rowClassName={this.settingRowStyle.bind(this)} columns={columns} dataSource={activitiesTableData}
-                           bodyStyle={tableHeight} onRowClick={this.handleSelected.bind(this)} bordered scroll={{x:200,y:200}}></Table>
+                    <Table size='middle' pagination={false} rowClassName={this.settingRowStyle.bind(this)} {...tableParams} onRowClick={this.handleSelected.bind(this)} bordered></Table>
                 </div>
             </div>
         )

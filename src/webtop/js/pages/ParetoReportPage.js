@@ -8,21 +8,7 @@ import * as paretoApi from '../apis/paretoApi';
 
 import {
     Row,
-    Col,
-    Collapse,
-    Form,
-    Input,
-    DatePicker,
-    Tree,
-    Button,
-    InputNumber,
-    Radio,
-    Table,
-    Icon,
-    Checkbox,
-    Select,
-    message,
-    Modal,
+    Col
 } from 'antd';
 
 class ParetoPage extends Component {

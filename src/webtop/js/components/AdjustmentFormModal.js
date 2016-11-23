@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Form,Modal,InputNumber,Input,DatePicker,message} from 'antd';
+import moment from 'moment';
 
 class AdjustmentFormModal extends Component {
 
@@ -26,44 +27,64 @@ class AdjustmentFormModal extends Component {
                 operatorName = data.operatorName || '';
             }
         }
-        const {getFieldProps} = this.props.form;
+        const {getFieldDecorator} = this.props.form;
         const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 12,offset: 1}
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12}
         };
         return (
             <Modal title={modalTitle} visible={visible} onOk={this.handleSubmitFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.operatorName}>
-                            <Input {...getFieldProps('operatorName', { initialValue: operatorName })}/>
+                            {getFieldDecorator('operatorName', { initialValue: operatorName })(
+                                <Input />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimAdjustedX}>
-                            <InputNumber {...getFieldProps('shimAdjustedX', { initialValue: shimAdjustedX })}/>
+                            {getFieldDecorator('shimAdjustedX', { initialValue: shimAdjustedX })(
+                                <InputNumber />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimAdjustedY}>
-                            <InputNumber {...getFieldProps('shimAdjustedY', { initialValue: shimAdjustedY })}/>
+                            {getFieldDecorator('shimAdjustedY', { initialValue: shimAdjustedY })(
+                                <InputNumber />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimAdjustedZ}>
-                            <InputNumber {...getFieldProps('shimAdjustedZ', { initialValue: shimAdjustedZ })}/>
+                            {getFieldDecorator('shimAdjustedZ', { initialValue: shimAdjustedZ })(
+                                <InputNumber />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimTotalX}>
-                            <InputNumber {...getFieldProps('shimTotalX', { initialValue: shimTotalX })}/>
+                            {getFieldDecorator('shimTotalX', { initialValue: shimTotalX })(
+                                <InputNumber />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimTotalY}>
-                            <InputNumber {...getFieldProps('shimTotalY', { initialValue: shimTotalY })}/>
+                            {getFieldDecorator('shimTotalY', { initialValue: shimTotalY })(
+                                <InputNumber />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimTotalZ}>
-                            <InputNumber {...getFieldProps('shimTotalZ', { initialValue: shimTotalZ })}/>
+                            {getFieldDecorator('shimTotalZ', { initialValue: shimTotalZ })(
+                                <InputNumber />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.adjustmentReason}>
-                            <Input type='textarea' {...getFieldProps('reason', { initialValue: reason })}/>
+                            {getFieldDecorator('reason', { initialValue: reason })(
+                                <Input type='textarea' />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.code}>
-                            <Input {...getFieldProps('nextCycleCode', { initialValue: nextCycleCode })}/>
+                            {getFieldDecorator('nextCycleCode', { initialValue: nextCycleCode })(
+                                <Input />
+                            )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibrationTime}>
-                            <DatePicker showTime {...getFieldProps('operatedAt', { initialValue: operatedAt })} format="yyyy-MM-dd HH:mm:ss"/>
+                            {getFieldDecorator('operatedAt', { initialValue: operatedAt ? moment(operatedAt,"YYYY-MM-DD HH:mm:ss") : operatedAt })(
+                                <DatePicker showTime format="YYYY-MM-DD HH:mm:ss"/>
+                            )}
                         </Form.Item>
                     </Form>
                 </div>
@@ -76,6 +97,7 @@ class AdjustmentFormModal extends Component {
         this.props.form.validateFields((errors, values) => {
             if(values.operatedAt){
                 if(onSave){
+                    values.operatedAt = values.operatedAt.format("YYYY-MM-DD HH:mm:ss");
                     onSave(values);
                 }
                 if(onIsShowModal){
@@ -89,8 +111,9 @@ class AdjustmentFormModal extends Component {
     }
 
     handleCancelModal(){
-        if(this.props.onIsShowModal){
-            this.props.onIsShowModal(false);
+        const {onIsShowModal} = this.props;
+        if(onIsShowModal){
+            onIsShowModal(false);
         }
     }
 }

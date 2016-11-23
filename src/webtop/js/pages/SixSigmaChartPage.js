@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Row,Col,Button,Select,Form,Card,DatePicker,message} from 'antd';
+import {Button,Card} from 'antd';
 import SixSigmaChart from '../components/SixSigmaChart';
 import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
 import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';

@@ -24,12 +24,15 @@ class EditPasswordForm extends Component {
         const marginTop = {
             marginTop:'1em'
         };
-        const formItemLayout= {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 16,offset:1 }
+        const formItemLayout = {
+            labelCol: { span: 8 },
+            wrapperCol: { span: 16}
+        };
+        const formItemLayoutNotLabel = {
+            wrapperCol: { span: 16,offset: 8}
         };
         return(
-            <Form form={this.props.form} horizontal>
+            <Form horizontal>
                 <FormItem {...formItemLayout} label={lang.passwordOld}>
                     <Input type="password" value={this.state.oldPassword} onChange={this.handlerPasswordOldChange.bind(this)}/>
                 </FormItem>
@@ -39,7 +42,7 @@ class EditPasswordForm extends Component {
                 <FormItem {...formItemLayout} label={lang.confirmPassword}>
                     <Input type="password" value={this.state.confirmPassword} onChange={this.handlerConfirmPasswordChange.bind(this)}/>
                 </FormItem>
-                <FormItem {...formItemLayout} label={<div></div>}>
+                <FormItem {...formItemLayoutNotLabel}>
                     <Button type="primary" onClick={this.handlerEdit.bind(this)}>{lang.menuItemEdit}</Button>
                 </FormItem>
             </Form>

@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Modal,InputNumber,Radio,Checkbox,Input,DatePicker,message} from 'antd';
+import {Form,Modal,InputNumber,Radio} from 'antd';
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -29,7 +29,7 @@ class SixSigmaChartFormModal extends Component {
         return (
             <Modal title={lang.sixSigmaSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.threshold}>
                             <span className="v-span-one">
                                 <InputNumber step={0.01} value={sixSigmaSpec} onChange={this.getSetSpecValueChange.bind(this)}/>

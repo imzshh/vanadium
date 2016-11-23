@@ -49,9 +49,19 @@ class StatisticParamsModal extends Component {
             selectedRowKeys: selectedRowKeys,
             onChange: this.handleTableRowsSelectedChange.bind(this)
         };
+        let tableParams = {
+            columns: columns,
+            dataSource: []
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+            };
+        }
         return (
             <Modal title={lang.statisticParams} visible={visible} onOk={this.handleSelectedOk.bind(this)} onCancel={this.handleHideModal.bind(this)}>
-                <Table rowSelection={rowSelection} dataSource={dataSource} columns={columns} showHeader={false} pagination={false}
+                <Table rowSelection={rowSelection} {...tableParams} showHeader={false} pagination={false}
                        onRowClick={this.handlerRowClick.bind(this)}></Table>
             </Modal>
         )

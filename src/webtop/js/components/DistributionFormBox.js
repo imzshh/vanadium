@@ -9,7 +9,7 @@ class DistributionFormBox extends Component {
 
     render(){
         const {lang,form,data} = this.props;
-        const { getFieldProps } = form;
+        const { getFieldDecorator } = form;
         let limit = null,amountOfCycles = null;
         if(data && data.category == 'distribution'){
             limit = data.limit;
@@ -18,10 +18,10 @@ class DistributionFormBox extends Component {
         return (
             <ul className='v-show-ul'>
                 <li>{lang.percentage}:</li>
-                <li><InputNumber min={0} max={100} {...getFieldProps('limit',{initialValue: limit || null})}/></li>
+                <li>{getFieldDecorator('limit',{initialValue: limit || null})(<InputNumber min={0} max={100} />)}</li>
                 <li>%</li><br/>
                 <li>{lang.samplesCount}:</li>
-                <li><InputNumber min={0} {...getFieldProps('amountOfCycles',{initialValue: amountOfCycles || null})}/></li>
+                <li>{getFieldDecorator('amountOfCycles',{initialValue: amountOfCycles || null})(<InputNumber min={0} />)}</li>
             </ul>
         )
     }

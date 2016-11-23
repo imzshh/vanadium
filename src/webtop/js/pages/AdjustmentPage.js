@@ -87,6 +87,19 @@ class AdjustmentPage extends Component {
         if(isAdmin || sysPermission['DeviceMonitoring'] != 1){
             btnDisabled = false;
         }
+        let tableParams = {
+            columns: columns,
+            dataSource: [],
+            scroll: {x:1140}
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                bodyStyle: tableStyle,
+                scroll: {x:1140,y:tableStyle.height}
+            };
+        }
         return (
             <div className='v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
@@ -100,8 +113,8 @@ class AdjustmentPage extends Component {
                 <div className='v-fixture-content-right' ref="tableContent">
                     <div className="v-fixture-table">
                         <div style={{width: 1140}}>
-                            <Table bodyStyle={tableStyle} columns={columns} dataSource={dataSource} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
-                                   rowClassName={this.settingRowStyle.bind(this)} scroll={{x:200,y:200}}></Table>
+                            <Table {...tableParams} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
+                                   rowClassName={this.settingRowStyle.bind(this)}></Table>
                         </div>
                     </div>
                     <AdjustmentFormModal visible={modalVisible} formType={formModalType} data={modalData} onIsShowModal={this.handleCancelAdjustmentFormModal.bind(this)}

@@ -9,7 +9,7 @@ class SixSigmaFormBox extends Component {
 
     render(){
         const {lang,form,data} = this.props;
-        const { getFieldProps } = form;
+        const { getFieldDecorator } = form;
         let amountOfCycles = null,limit = null;
         if(data && data.category == 'sixSigma'){
             limit = data.limit;
@@ -18,10 +18,10 @@ class SixSigmaFormBox extends Component {
         return (
             <ul className='v-show-ul'>
                 <li style={{marginLeft:'22px'}}>{lang.sixSigma}:</li>
-                <li><InputNumber min={0} max={100} {...getFieldProps('limit',{initialValue: limit || null})}/>{lang.times}sigma</li>
+                <li>{getFieldDecorator('limit',{initialValue: limit || null})(<InputNumber min={0} max={100} />)}{lang.times}sigma</li>
                 <br/>
                 <li>{lang.samplesCount}:</li>
-                <li><InputNumber min={0} {...getFieldProps('amountOfCycles',{initialValue: amountOfCycles || null})}/></li>
+                <li>{getFieldDecorator('amountOfCycles',{initialValue: amountOfCycles || null})(<InputNumber min={0} />)}</li>
             </ul>
         )
     }

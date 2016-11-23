@@ -27,7 +27,7 @@ class ControlChartFormModal extends Component {
         return (
             <Modal title={lang.controlChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <Form form={this.props.form} horizontal>
+                    <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.controlChartModel}>
                             <Select value={controlChartModes} onChange={this.handleSelectControlChartModesChange.bind(this)}>
                                 <Option value="Average-Range">{lang.averageAndRange}</Option>

@@ -4,18 +4,8 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {
     Row,
     Col,
-    Collapse,
-    Form,
-    Input,
-    DatePicker,
-    Tree,
-    Button,
-    InputNumber,
     Radio,
-    Table,
-    Icon,
     Checkbox,
-    Modal,
     Select
 } from 'antd';
 import TendencyMetricChart from '../components/TendencyMetricsChart';

@@ -7,21 +7,7 @@ import CorrelationArrangementGrid from '../components/CorrelationArrangementGrid
 import * as correlationApi from '../apis/correlationApi';
 import {
     Row,
-    Col,
-    Collapse,
-    Form,
-    Input,
-    DatePicker,
-    Tree,
-    Button,
-    InputNumber,
-    Radio,
-    Table,
-    Icon,
-    Checkbox,
-    Select,
-    message,
-    Modal
+    Col
 } from 'antd';
 
 class CorrelationPage extends Component {

@@ -25,14 +25,14 @@ class ControlChartSetBox extends Component {
 
         const formItemLayout = {
             labelCol: { span: 8 },
-            wrapperCol: { span: 14,offset:1}
+            wrapperCol: { span: 14}
         };
         let disabled = false;
         // if(controlChartModes == "Individual-MovingRange"){
         //     disabled = true;
         // }
         return (
-            <Form form={this.props.form} horizontal>
+            <Form horizontal>
                 <FormItem {...formItemLayout} label={lang.controlChartModel}>
                     <Select value={controlChartModes} onChange={this.handleSelectChange.bind(this)}>
                         <Option value="Average-Range">{lang.averageAndRange}</Option>

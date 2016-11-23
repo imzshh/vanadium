@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime'
 import {Select,Form,DatePicker,message} from 'antd';
+import moment from "moment";
 
 const create = Form.create;
 const FormItem = Form.Item;
@@ -16,7 +17,7 @@ class ReportTimeTypeForm extends Component {
         this.state = {
             timeFrom: undefined,
             timeTo: undefined,
-            showType: 1
+            showType: "1"
         }
     }
 
@@ -24,37 +25,37 @@ class ReportTimeTypeForm extends Component {
         let {lang,type} = this.props;
         let {timeFrom,timeTo,showType} = this.state;
         const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 12 ,offset:1}
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12}
         };
-
+        const dateFormat = "YYYY-MM-DD";
         let optionHtml = type => {
             if(type == 16 || type == 'any'){
                 return <div>
                     <FormItem {...formItemLayout} label={lang.beginTime}>
-                        <DatePicker format="yyyy-MM-dd" value={timeFrom} onChange={this.handleStartTimeChange.bind(this)}/>
+                        <DatePicker format={dateFormat} value={timeFrom ? moment(timeFrom,dateFormat) : null} onChange={this.handleStartTimeChange.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.endTime}>
-                        <DatePicker format="yyyy-MM-dd" value={timeTo} onChange={this.handleEndTimeChange.bind(this)}/>
+                        <DatePicker format={dateFormat} value={timeTo ? moment(timeTo,dateFormat) : null} onChange={this.handleEndTimeChange.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.showType}>
                         <Select value={showType} onChange={this.handleShowTypeChange.bind(this)}>
-                            <Option key="hourly" value={1}>{lang.hourly}</Option>
-                            <Option key="daily" value={2}>{lang.daily}</Option>
-                            <Option key="weekly" value={4}>{lang.weekly}</Option>
-                            <Option key="monthly" value={8}>{lang.monthly}</Option>
+                            <Option key="hourly" value="1">{lang.hourly}</Option>
+                            <Option key="daily" value="2">{lang.daily}</Option>
+                            <Option key="weekly" value="4">{lang.weekly}</Option>
+                            <Option key="monthly" value="8">{lang.monthly}</Option>
                         </Select>
                     </FormItem>
                 </div>;
             }else{
                 return <FormItem {...formItemLayout} label={lang.timeSelect}>
-                    <DatePicker format="yyyy-MM-dd" value={timeTo} onChange={this.handleEndTimeChange.bind(this)}/>
+                    <DatePicker format={dateFormat} value={timeTo ? moment(timeTo,dateFormat) : null} onChange={this.handleEndTimeChange.bind(this)}/>
                 </FormItem>;
             }
         };
 
         return(
-            <Form form={this.props.form} horizontal>
+            <Form horizontal>
                 {optionHtml(type)}
             </Form>
         )
@@ -66,7 +67,7 @@ class ReportTimeTypeForm extends Component {
             this.setState({
                 timeFrom: data.timeFrom,
                 timeTo: data.timeTo,
-                showType: data.showType
+                showType: data.showType ? data.showType + '': "1"
             },() => {
                 this.getFormValue(data,this.props);
             });
@@ -122,6 +123,9 @@ class ReportTimeTypeForm extends Component {
     getFormValue(data,nowProps){
         let {type} = nowProps;
         let {timeTo,showFormatter,showType} = data;
+        if(showType){
+            showType = parseInt(showType,10);
+        }
         if(!timeTo){
             timeTo = new Date();
         }
