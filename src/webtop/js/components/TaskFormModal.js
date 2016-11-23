@@ -38,7 +38,7 @@ class TaskFormModal extends Component {
         if(disabled){
             footerBtn = '';
         }
-        const dateFormat = "YYYY-MM-dd HH:mm:ss";
+        const dateFormat = "YYYY-MM-DD HH:mm:ss";
         return (
             <Modal title={lang.task} visible={visible} onCancel={this.handleCancelModal.bind(this)} footer={footerBtn}>
                 <div className="v-modal-body-padding">
@@ -86,10 +86,6 @@ class TaskFormModal extends Component {
     handleSureTaskFormSet(){
         const {onShowModal,onChange,lang} = this.props;
         const {task} = this.state;
-        if(!task || !task.executorId){
-            message.error(lang.implementPersonNotNull);
-            return;
-        }
         if(onChange){
             const newTask = Object.assign({},task);
             if(!task.id){

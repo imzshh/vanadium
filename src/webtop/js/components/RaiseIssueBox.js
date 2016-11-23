@@ -420,7 +420,9 @@ class PoseProblemBox extends Component {
         const {lang} = this.props;
         const {partId} = this.state;
         if(!partId){
-            message.error(lang.noSelectedPart);
+            Modal.error({
+                title: lang.noSelectedPart
+            });
             return;
         }
         this.setState({
@@ -542,19 +544,27 @@ class PoseProblemBox extends Component {
         const {onChange,lang} = this.props;
         const {issueType,distributePersonId,occurrenceTime,vehicleModel} = this.state;
         if(!occurrenceTime){
-            message.error(lang.occurrenceTimeNotNull);
+            Modal.error({
+                title: lang.occurrenceTimeNotNull
+            });
             return;
         }
         if(!vehicleModel){
-            message.error(lang.vehicleModelNotNull);
+            Modal.error({
+                title: lang.vehicleModelNotNull
+            });
             return;
         }
         if(!issueType){
-            message.error(lang.issueTypeNotNull);
+            Modal.error({
+                title: lang.issueTypeNotNull
+            });
             return;
         }
         if(!distributePersonId){
-            message.error(lang.distributePersonNotNull);
+            Modal.error({
+                title: lang.distributePersonNotNull
+            });
             return;
         }
         if(onChange){

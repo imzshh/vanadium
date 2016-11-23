@@ -150,11 +150,15 @@ class AnalyzeIssueBox extends Component {
         const {onChange,lang} = this.props;
         const {selectedReasons,solvePersonId} = this.state;
         if(!selectedReasons || !selectedReasons.length){
-            message.error(lang.issueReasonNotNull);
+            Modal.error({
+                title: lang.issueReasonNotNull
+            });
             return;
         }
         if(!solvePersonId){
-            message.error(lang.solvePersonNotNull);
+            Modal.error({
+                title: lang.solvePersonNotNull
+            });
             return;
         }
         if(onChange){

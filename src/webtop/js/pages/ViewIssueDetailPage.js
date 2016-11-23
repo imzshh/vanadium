@@ -246,7 +246,7 @@ class ViewIssueDetailPage extends Component {
                 readOnly = false;
             } else if ((state == 64 || state == 128) && accountId == detail.solvePersonId) {
                 readOnly = false;
-            } else if ((state == 512 || state == 1024) && accountId == detail.verifyPersonId) {
+            } else if ((state == 256 || state == 512) && accountId == detail.verifyPersonId) {
                 readOnly = false;
             }
         }
@@ -424,11 +424,15 @@ class ViewIssueDetailPage extends Component {
         const {issueId} = this.props.params;
         const {issueTitle,issueState} = this.state;
         if (!issueTitle) {
-            message.error(lang.issueTitleNotNull);
+            Modal.error({
+                title: lang.issueTitleNotNull
+            });
             return;
         }
         if (!issueId) {
-            message.error(lang.issueProcessNotExist);
+            Modal.error({
+                title: lang.issueProcessNotExist
+            });
             return;
         }
         const isReturn = (state == 2 || state == 32 || state == 128) && state < issueState;

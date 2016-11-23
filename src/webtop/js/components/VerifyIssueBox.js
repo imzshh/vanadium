@@ -25,12 +25,15 @@ class VerifyIssueBox extends Component {
         const {lang,style,isEdit} = this.props;
         const {verifyResult,verifyDescription} = this.state;
         const formItemLayout = {
-            labelCol: { span: 2 },
-            wrapperCol: { span: 21,offset: 1}
+            labelCol: { span: 3 },
+            wrapperCol: { span: 21}
+        };
+        const formItemLayoutNotLabel = {
+            wrapperCol: { span: 21,offset: 3}
         };
         return (
             <div style={style}>
-                <Form form={this.props.form} horizontal>
+                <Form horizontal>
                     <FormItem {...formItemLayout} label={lang.verifyResult} required>
                         <RadioGroup onChange={this.handleSelectVerifyResultChange.bind(this)} disabled={!isEdit} value={verifyResult}>
                             <Radio key="valid" value={lang.valid}>{lang.valid}</Radio>
@@ -43,7 +46,7 @@ class VerifyIssueBox extends Component {
                     </FormItem>
                     {
                         isEdit ?
-                            <FormItem {...formItemLayout} label={<div></div>}>
+                            <FormItem {...formItemLayoutNotLabel}>
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleSubmitVerifyIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveVerifyIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>

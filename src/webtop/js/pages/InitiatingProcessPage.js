@@ -5,10 +5,11 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as typeUtility from '../utilities/typeUtility';
 import * as jsonUtility from '../utilities/jsonUtility';
-import {Steps,Button,Form,Input,DatePicker,Select,message} from 'antd';
+import {Steps,Button,Form,Input,DatePicker,Modal,Select,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;
+const confirm = Modal.confirm;
 
 import RaiseIssueBox from '../components/RaiseIssueBox';
 import * as issueApi from '../apis/issueApi';
@@ -76,11 +77,27 @@ class InitiatingProcessPage extends Component {
     }
 
     handleSaveIssueDraft(data){
-        this.handleCreateIssue(data,2);
+        const {lang} = this.props;
+        confirm({
+            title: lang.confirmSaveRaiseIssueForm,
+            onOk: () => {
+                this.handleCreateIssue(data,2);
+            },
+            onCancel() {
+            },
+        });
     }
 
     handleCreateRaiseIssue(data){
-        this.handleCreateIssue(data,4);
+        const {lang} = this.props;
+        confirm({
+            title: lang.confirmSubmitRaiseIssueForm,
+            onOk: () => {
+                this.handleCreateIssue(data,4);
+            },
+            onCancel() {
+            },
+        });
     }
 
     handleCreateIssue(detail,state) {
@@ -91,7 +108,9 @@ class InitiatingProcessPage extends Component {
         const {shopId} = this.props.params;
         const {issueTitle,issueId} = this.state;
         if(!issueTitle){
-            message.error(lang.issueTitleNotNull,10);
+            Modal.error({
+                title: lang.issueTitleNotNull
+            });
             return;
         }
         if (appState && appState.appLoaded && appState.currentUser) {

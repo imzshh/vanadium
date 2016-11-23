@@ -180,7 +180,9 @@ class DistributeIssueBox extends Component {
         const {onChange,lang} = this.props;
         const {analyzePersonId} = this.state;
         if(!analyzePersonId){
-            message.error(lang.analyzePersonNotNull);
+            Modal.error({
+                title: lang.analyzePersonNotNull
+            });
             return;
         }
         if(onChange){

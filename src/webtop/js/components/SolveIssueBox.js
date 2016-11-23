@@ -336,16 +336,22 @@ class SolveIssueBox extends Component {
         const {onChange,lang} = this.props;
         const {verifyPersonId,solveTasks} = this.state;
         if(!solveTasks || !solveTasks.length){
-            message.error(lang.taskNotNull);
+            Modal.error({
+                title: lang.taskNotNull
+            });
             return;
         }
         if(!verifyPersonId){
-            message.error(lang.verifyPersonNotNull);
+            Modal.error({
+                title: lang.verifyPersonNotNull
+            });
             return;
         }
         const isFinishedAllTask = this.isFinishedTasks();
         if(!isFinishedAllTask) {
-            message.error(lang.noFinishedAllTask);
+            Modal.error({
+                title: lang.noFinishedAllTask
+            });
             return;
         }
         if(onChange){
