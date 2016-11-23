@@ -109,7 +109,7 @@ class UserForm extends Component {
         let options = [];
         options.push(<Option key="" value="">{lang.noDepartment}</Option>);
         departments && departments.forEach((item) => {
-            let optHtml = <Option key={item.id} value={item.id}>{item.name}</Option>;
+            let optHtml = <Option key={item.id} value={item.id + ''}>{item.name}</Option>;
             options.push(optHtml);
         });
         return options;
@@ -208,7 +208,7 @@ class UserManagementPage extends Component {
             name: formData.name,
             email: formData.email,
             mobile: formData.mobile,
-            departmentId :formData.departmentId,
+            departmentId : formData.departmentId ? parseInt(formData.departmentId,10) : formData.departmentId,
         };
 
         if(flag){
