@@ -50,6 +50,9 @@ class ViewIssueDetailPage extends Component {
             labelCol: {span: 4},
             wrapperCol: {span: 20}
         };
+        const formItemLayoutNotLabel = {
+            wrapperCol: {span: 20,offset:4}
+        };
         const spanStyle = {
             cursor: 'pointer'
         };
@@ -97,7 +100,7 @@ class ViewIssueDetailPage extends Component {
                 break;
         }
 
-        const readOnly = this.isMyIssueProcess(issueState, issueDetail);
+        const {readOnly,cancelPermission} = this.isMyIssueProcess(issueState, issueDetail);
         let rejectReason = null, rejectTime = null;
         if (issueDetail) {
             if (issueDetail.raiseRejectReason) {
@@ -115,7 +118,7 @@ class ViewIssueDetailPage extends Component {
         }
         return (
             <div style={{paddingTop: '10px'}} className="v-ps-form-content">
-                <Form form={this.props.form} horizontal>
+                <Form horizontal>
                     <FormItem required {...formItemLayout} label={lang.title}>
                         {
                             current == 0 ?
@@ -160,7 +163,6 @@ class ViewIssueDetailPage extends Component {
                                 style={iconStyle}/></span>}
                                   description={isShowDistributeIssueFormFlag ?
                                       <DistributeIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 1)}
-                                                       onCancelProcess={this.handleCancelCurrentIssueProcess.bind(this)}
                                                        onChange={this.handleCreateDistributeIssue.bind(this)}
                                                        onReturn={this.handleReturnDistributeIssue.bind(this)}
                                                        onSave={this.handleSaveDistributeIssueDraft.bind(this)}/> : ''}>
@@ -209,6 +211,14 @@ class ViewIssueDetailPage extends Component {
                             </Step> : []
                     }
                 </Steps>
+                {
+                    cancelPermission ?
+                        <Form horizontal>
+                            <FormItem {...formItemLayoutNotLabel}>
+                                <Button className="v-cancel-process-btn" onClick={this.handleCancelCurrentIssueProcess.bind(this)}>{lang.cancelProcess}</Button>
+                            </FormItem>
+                        </Form> : ''
+                }
                 <IssueDescriptionFormModal visible={reasonSetModalVisible}
                                            onChange={this.handleIssueRejectReasonSet.bind(this)}
                                            onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
@@ -232,12 +242,15 @@ class ViewIssueDetailPage extends Component {
 
     isMyIssueProcess(state, detail) {
         const {appState} = this.props;
-        let readOnly = true;
+        let readOnly = true,cancelPermission = false;
         if (!detail) {
             return readOnly;
         }
         if (appState && appState.appLoaded && appState.currentUser) {
             const accountId = appState.currentUser.id;
+            if(accountId == detail.distributePersonId){
+                cancelPermission = true;
+            }
             if ((state == 1 || state == 2) && accountId == detail.raisePersonId) {
                 readOnly = false;
             } else if ((state == 4 || state == 8) && accountId == detail.distributePersonId) {
@@ -250,7 +263,7 @@ class ViewIssueDetailPage extends Component {
                 readOnly = false;
             }
         }
-        return readOnly;
+        return {readOnly,cancelPermission};
     }
 
     handleIssueRejectReasonSet(reasonSet) {

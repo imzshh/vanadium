@@ -16,7 +16,7 @@ class DistributeIssueBox extends Component {
     constructor(props){
         super(props);
         this.state = {
-            analyzePersonId: null,
+            analyzePersonId: undefined,
             priority: 2,
             dueTime: undefined
         };
@@ -51,7 +51,7 @@ class DistributeIssueBox extends Component {
                 return optionHtml;
             }
             data.forEach(item => {
-                optionHtml.push(<Option key={item.id} value={item.id}>{item.name}</Option>);
+                optionHtml.push(<Option key={item.id} value={item.id + ''}>{item.name}</Option>);
             });
             return optionHtml;
         };
@@ -102,7 +102,6 @@ class DistributeIssueBox extends Component {
                                     <Button onClick={this.handleSubmitDistributeIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveDistributeIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
                                     <Button onClick={this.handleReturnDistributeIssueFormData.bind(this)}>{lang.return}</Button>
-                                    <Button className="v-cancel-process-btn" onClick={this.handleCancelIssueProcessClick.bind(this)}>{lang.cancelProcess}</Button>
                                 </div>
                             </FormItem> : ''
                     }
@@ -137,7 +136,7 @@ class DistributeIssueBox extends Component {
                 dueTime = dueTime.substring(0, 10) + ' ' + dueTime.substring(11, 19);
             }
             this.setState({
-                analyzePersonId: formData.analyzePersonId || null,
+                analyzePersonId: formData.analyzePersonId || undefined,
                 priority: formData.priority || 2,
                 dueTime: dueTime,
             });
@@ -160,13 +159,6 @@ class DistributeIssueBox extends Component {
         this.setState({
             analyzePersonId: selectedKey ? parseInt(selectedKey,10) : selectedKey
         });
-    }
-
-    handleCancelIssueProcessClick(){
-        const {onCancelProcess} = this.props;
-        if(onCancelProcess){
-            onCancelProcess();
-        }
     }
 
     handleReturnDistributeIssueFormData(){
