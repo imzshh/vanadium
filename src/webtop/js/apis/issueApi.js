@@ -189,7 +189,8 @@ export function listIssueByFuzzyQuery(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/qs/issues/${options.queryType}/fuzzyQuery`
+        endPoint: `/qs/issues/${options.queryType}/fuzzyQuery`,
+        body: options
     };
     return apiUtility.get(requestOptions);
 }
@@ -205,7 +206,8 @@ export function listIssueByAdvancedSearch(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/qs/issues/${options.queryType}/advancedSearch`
+        endPoint: `/qs/issues/${options.queryType}/advancedSearch`,
+        body: options
     };
     return apiUtility.post(requestOptions);
 }
