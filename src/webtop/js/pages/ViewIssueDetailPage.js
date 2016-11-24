@@ -23,10 +23,12 @@ class ViewIssueDetailPage extends Component {
 
     constructor(props) {
         super(props);
-        const {lang} = this.props;
         this.state = {
             issueDetail: null,
             issueTitle: '',
+            startedAt: null,
+            updatedAt: null,
+            finishedAt: null,
             isShowRaiseIssueFormFlag: true,
             isShowAnalyzeIssueFormFlag: true,
             isShowSolveIssueFormFlag: true,
@@ -45,8 +47,11 @@ class ViewIssueDetailPage extends Component {
             isShowAnalyzeIssueFormFlag, isShowSolveIssueFormFlag, isShowVerifyIssueFormFlag,isShowDistributeIssueFormFlag
         } = this.state;
         const formItemLayout = {
-            labelCol: {span: 3},
-            wrapperCol: {span: 20, offset: 1}
+            labelCol: {span: 4},
+            wrapperCol: {span: 20}
+        };
+        const formItemLayoutNotLabel = {
+            wrapperCol: {span: 20,offset:4}
         };
         const spanStyle = {
             cursor: 'pointer'
@@ -95,7 +100,7 @@ class ViewIssueDetailPage extends Component {
                 break;
         }
 
-        const readOnly = this.isMyIssueProcess(issueState, issueDetail);
+        const {readOnly,cancelPermission} = this.isMyIssueProcess(issueState, issueDetail);
         let rejectReason = null, rejectTime = null;
         if (issueDetail) {
             if (issueDetail.raiseRejectReason) {
@@ -113,7 +118,7 @@ class ViewIssueDetailPage extends Component {
         }
         return (
             <div style={{paddingTop: '10px'}} className="v-ps-form-content">
-                <Form form={this.props.form} horizontal>
+                <Form horizontal>
                     <FormItem required {...formItemLayout} label={lang.title}>
                         {
                             current == 0 ?
@@ -158,7 +163,6 @@ class ViewIssueDetailPage extends Component {
                                 style={iconStyle}/></span>}
                                   description={isShowDistributeIssueFormFlag ?
                                       <DistributeIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 1)}
-                                                       onCancelProcess={this.handleCancelCurrentIssueProcess.bind(this)}
                                                        onChange={this.handleCreateDistributeIssue.bind(this)}
                                                        onReturn={this.handleReturnDistributeIssue.bind(this)}
                                                        onSave={this.handleSaveDistributeIssueDraft.bind(this)}/> : ''}>
@@ -207,6 +211,14 @@ class ViewIssueDetailPage extends Component {
                             </Step> : []
                     }
                 </Steps>
+                {
+                    cancelPermission ?
+                        <Form horizontal>
+                            <FormItem {...formItemLayoutNotLabel}>
+                                <Button className="v-cancel-process-btn" onClick={this.handleCancelCurrentIssueProcess.bind(this)}>{lang.cancelProcess}</Button>
+                            </FormItem>
+                        </Form> : ''
+                }
                 <IssueDescriptionFormModal visible={reasonSetModalVisible}
                                            onChange={this.handleIssueRejectReasonSet.bind(this)}
                                            onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
@@ -230,12 +242,15 @@ class ViewIssueDetailPage extends Component {
 
     isMyIssueProcess(state, detail) {
         const {appState} = this.props;
-        let readOnly = true;
+        let readOnly = true,cancelPermission = false;
         if (!detail) {
             return readOnly;
         }
         if (appState && appState.appLoaded && appState.currentUser) {
             const accountId = appState.currentUser.id;
+            if(accountId == detail.distributePersonId){
+                cancelPermission = true;
+            }
             if ((state == 1 || state == 2) && accountId == detail.raisePersonId) {
                 readOnly = false;
             } else if ((state == 4 || state == 8) && accountId == detail.distributePersonId) {
@@ -244,11 +259,11 @@ class ViewIssueDetailPage extends Component {
                 readOnly = false;
             } else if ((state == 64 || state == 128) && accountId == detail.solvePersonId) {
                 readOnly = false;
-            } else if ((state == 512 || state == 1024) && accountId == detail.verifyPersonId) {
+            } else if ((state == 256 || state == 512) && accountId == detail.verifyPersonId) {
                 readOnly = false;
             }
         }
-        return readOnly;
+        return {readOnly,cancelPermission};
     }
 
     handleIssueRejectReasonSet(reasonSet) {
@@ -422,11 +437,15 @@ class ViewIssueDetailPage extends Component {
         const {issueId} = this.props.params;
         const {issueTitle,issueState} = this.state;
         if (!issueTitle) {
-            message.error(lang.issueTitleNotNull);
+            Modal.error({
+                title: lang.issueTitleNotNull
+            });
             return;
         }
         if (!issueId) {
-            message.error(lang.issueProcessNotExist);
+            Modal.error({
+                title: lang.issueProcessNotExist
+            });
             return;
         }
         const isReturn = (state == 2 || state == 32 || state == 128) && state < issueState;
@@ -482,16 +501,9 @@ class ViewIssueDetailPage extends Component {
     submitFormRequest(detail,state){
         const {lang} = this.props;
         const {issueId,shopId} = this.props.params;
-        const {issueTitle, issueState} = this.state;
+        const {issueTitle, issueState,startedAt,updatedAt,finishedAt} = this.state;
         const {priority, dueTime} =  detail || {};
         const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
-        if (!detail.raiseIssueTime && (state == 1 || state == 2)) {
-            detail.raiseIssueTime = currentTime;
-        } else if (state == 1024) {
-            detail.finishIssueTime = currentTime;
-        } else {
-            detail.updateIssueTime = currentTime;
-        }
         const issue = {
             id: issueId,
             title: issueTitle,
@@ -501,6 +513,13 @@ class ViewIssueDetailPage extends Component {
             category: "QS",
             detail: detail
         };
+        if (startedAt && (state == 1 || state == 2)) {
+            issue.startedAt = currentTime;
+        } else if (state == 1024) {
+            issue.finishedAt  = currentTime;
+        } else {
+            issue.updatedAt = currentTime;
+        }
         issueApi.editIssue({issue, issueId}).then(({request, body}) => {
             if (this.isMountedFlag) {
                 let promptMes = lang.editSuccessfully;
@@ -510,6 +529,9 @@ class ViewIssueDetailPage extends Component {
                     promptMes = lang.saveSuccess;
                     this.setState({
                         issueState: state,
+                        startedAt,
+                        updatedAt,
+                        finishedAt,
                         issueDetail: detail
                     });
                 } else {
@@ -535,6 +557,9 @@ class ViewIssueDetailPage extends Component {
                 this.setState({
                     issueTitle: issue.title,
                     issueState: issue.state,
+                    startedAt: issue.startedAt,
+                    updatedAt: issue.updatedAt,
+                    finishedAt: issue.finishedAt,
                     issueDetail: issue.detail
                 });
             }

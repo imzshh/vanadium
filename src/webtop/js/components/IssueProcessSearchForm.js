@@ -3,9 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Card,Modal,Input,Row,Col,Icon,Button,Form,Select,DatePicker,message} from 'antd';
+import {Input,Row,Col,Button,Form,Select,DatePicker} from 'antd';
 const Option = Select.Option;
-const RangePicker = DatePicker.RangePicker;
 
 class IssueProcessSearchForm extends Component {
 
@@ -18,12 +17,15 @@ class IssueProcessSearchForm extends Component {
     }
 
     render(){
-        const {lang,form,issueTypesOrReasons,users} = this.props;
+        const {lang,form,issueTypesOrReasons,users,cancelState} = this.props;
         const {showType,commonSearchValue} = this.state;
-        const {getFieldProps} = form;
+        const {getFieldDecorator} = form;
         const formItemLayout = {
-            labelCol: { span: 5 },
-            wrapperCol: { span: 18 ,offset: 1},
+            labelCol: { span: 6 },
+            wrapperCol: { span: 18},
+        };
+        const formItemLayoutNotLabel = {
+            wrapperCol: { span: 18 ,offset: 6},
         };
         const {shopList,partList} = this.getShopsOrPartsList();
         const loopSelect = (data,getType) => {
@@ -32,7 +34,7 @@ class IssueProcessSearchForm extends Component {
                 return optionHtml;
             }
             data.forEach((item,index) => {
-                let value = item[getType];
+                let value = item[getType] + '';
                 optionHtml.push(<Option key={index} value={value}>{item.name}</Option>);
             });
             return optionHtml;
@@ -62,10 +64,7 @@ class IssueProcessSearchForm extends Component {
             commonSearchInputClass = 'v-hide-div';
         }
         const processState = this.setStateDescribe();
-        const rangPicker = {
-            valuePropName: 'selectedValue',
-            initialValue: [undefined,undefined]
-        };
+
         const spanNumber = 6;
         return(
             <div className="v-search-div">
@@ -87,82 +86,153 @@ class IssueProcessSearchForm extends Component {
                         <Row>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.title}>
-                                    <Input placeholder={lang.title} {...getFieldProps('title')}/>
+                                    {getFieldDecorator('title')(
+                                        <Input placeholder={lang.title}/>
+                                    )}
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.shop}>
-                                    <Select placeholder={lang.pleaseSelectShop} {...getFieldProps('shopId')}>
-                                        {loopSelect(shopList,'id')}
-                                    </Select>
+                                    {getFieldDecorator('shopId')(
+                                        <Select placeholder={lang.pleaseSelectShop}>
+                                            {loopSelect(shopList,'id')}
+                                        </Select>
+                                    )}
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.part}>
-                                    <Select placeholder={lang.pleaseSelectPart} {...getFieldProps('partId')}>
-                                        {loopSelect(partList,'id')}
-                                    </Select>
+                                    {getFieldDecorator('partId')(
+                                        <Select placeholder={lang.pleaseSelectPart}>
+                                            {loopSelect(partList,'id')}
+                                        </Select>
+                                    )}
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.type}>
-                                    <Select placeholder={lang.pleaseSelectType} {...getFieldProps('type')}>
-                                        {loopSelect(issueTypes,'name')}
-                                    </Select>
+                                    {getFieldDecorator('type')(
+                                        <Select tags placeholder={lang.pleaseSelectType}>
+                                            {loopSelect(issueTypes,'name')}
+                                        </Select>
+                                    )}
                                 </Form.Item>
                             </Col>
-                            <Col span={spanNumber}>
-                                <Form.Item {...formItemLayout} label={lang.state}>
-                                    <Select placeholder={lang.pleaseSelectProcessState} {...getFieldProps('state')}>
-                                        {loopSelect(processState,'state')}
-                                    </Select>
-                                </Form.Item>
-                            </Col>
+                            {
+                                cancelState ? '' :
+                                    <Col span={spanNumber}>
+                                        <Form.Item {...formItemLayout} label={lang.state}>
+                                            {getFieldDecorator('state')(
+                                                <Select tags placeholder={lang.pleaseSelectProcessState}>
+                                                    {loopSelect(processState,'state')}
+                                                </Select>
+                                            )}
+                                        </Form.Item>
+                                    </Col>
+                            }
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.raisePerson}>
-                                    <Select placeholder={lang.pleaseSelectRaisePerson} {...getFieldProps('raisePersonId')}>
-                                        {loopSelect(operators,'id')}
-                                    </Select>
+                                    {getFieldDecorator('raisePersonId')(
+                                        <Select placeholder={lang.pleaseSelectRaisePerson}>
+                                            {loopSelect(operators,'id')}
+                                        </Select>
+                                    )}
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.analyzePerson}>
-                                    <Select placeholder={lang.pleaseSelectAnalyzePerson} {...getFieldProps('analyzePersonId')}>
-                                        {loopSelect(operators,'id')}
-                                    </Select>
+                                    {getFieldDecorator('analyzePersonId')(
+                                        <Select placeholder={lang.pleaseSelectAnalyzePerson}>
+                                            {loopSelect(operators,'id')}
+                                        </Select>
+                                    )}
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.solvePerson}>
-                                    <Select placeholder={lang.pleaseSelectSolvePerson} {...getFieldProps('solvePersonId')}>
-                                        {loopSelect(operators,'id')}
-                                    </Select>
+                                    {getFieldDecorator('solvePersonId')(
+                                        <Select placeholder={lang.pleaseSelectSolvePerson}>
+                                            {loopSelect(operators,'id')}
+                                        </Select>
+                                    )}
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.verifyPerson}>
-                                    <Select placeholder={lang.pleaseSelectVerifyPerson} {...getFieldProps('verifyPersonId')}>
-                                        {loopSelect(operators,'id')}
-                                    </Select>
+                                    {getFieldDecorator('verifyPersonId')(
+                                        <Select placeholder={lang.pleaseSelectVerifyPerson}>
+                                            {loopSelect(operators,'id')}
+                                        </Select>
+                                    )}
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.raiseTime}>
-                                    <RangePicker format="yyyy-MM-dd" {...getFieldProps('raiseIssueTime',rangPicker)}/>
+                                    <Col span="11">
+                                        <Form.Item>
+                                            {getFieldDecorator('startedAtFrom')(
+                                                <DatePicker format="YYYY-MM-DD"/>
+                                            )}
+                                        </Form.Item>
+                                    </Col>
+                                    <Col span="2">
+                                        <p className="ant-form-split">-</p>
+                                    </Col>
+                                    <Col span="11">
+                                        <Form.Item>
+                                            {getFieldDecorator('startedAtTo')(
+                                                <DatePicker format="YYYY-MM-DD"/>
+                                            )}
+                                        </Form.Item>
+                                    </Col>
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.updateTime}>
-                                    <RangePicker format="yyyy-MM-dd" {...getFieldProps('updateIssueTime',rangPicker)}/>
+                                    <Col span="11">
+                                        <Form.Item>
+                                            {getFieldDecorator('updatedAtFrom')(
+                                                <DatePicker format="YYYY-MM-DD"/>
+                                            )}
+                                        </Form.Item>
+                                    </Col>
+                                    <Col span="2">
+                                        <p className="ant-form-split">-</p>
+                                    </Col>
+                                    <Col span="11">
+                                        <Form.Item>
+                                            {getFieldDecorator('updatedAtTo')(
+                                                <DatePicker format="YYYY-MM-DD"/>
+                                            )}
+                                        </Form.Item>
+                                    </Col>
                                 </Form.Item>
                             </Col>
                             <Col span={spanNumber}>
                                 <Form.Item {...formItemLayout} label={lang.completedAt}>
-                                    <RangePicker format="yyyy-MM-dd" {...getFieldProps('finishIssueTime',rangPicker)}/>
+                                    <Col span="11">
+                                        <Form.Item>
+                                            {getFieldDecorator('finishedAtFrom')(
+                                                <DatePicker format="YYYY-MM-DD"/>
+                                            )}
+                                        </Form.Item>
+                                    </Col>
+                                    <Col span="2">
+                                        <p className="ant-form-split">-</p>
+                                    </Col>
+                                    <Col span="11">
+                                        <Form.Item>
+                                            {getFieldDecorator('finishedAtTo')(
+                                                <DatePicker format="YYYY-MM-DD"/>
+                                            )}
+                                        </Form.Item>
+                                    </Col>
                                 </Form.Item>
                             </Col>
+                        </Row>
+                        <Row>
                             <Col span={spanNumber}>
-                                <Form.Item {...formItemLayout} label={<span></span>}>
+                                <Form.Item {...formItemLayoutNotLabel}>
                                     <ul className="v-inline-ul">
                                         <li>
                                             <Button type="primary" onClick={this.handleSubmit.bind(this)}>{lang.search}</Button>
@@ -192,8 +262,20 @@ class IssueProcessSearchForm extends Component {
 
     handleSubmit(e) {
         e.preventDefault();
+        const dateFormat = "YYYY-MM-DD";
         this.props.form.validateFields((err, values) => {
-            console.log('advancedSearch',values);
+            values.shopId = values.shopId ? parseInt(values.shopId,10) : values.shopId;
+            values.partId = values.partId ? parseInt(values.partId,10) : values.partId;
+            values.raisePersonId = values.raisePersonId ? parseInt(values.raisePersonId,10) : values.raisePersonId;
+            values.analyzePersonId = values.analyzePersonId ? parseInt(values.analyzePersonId,10) : values.analyzePersonId;
+            values.solvePersonId = values.solvePersonId ? parseInt(values.solvePersonId,10) : values.solvePersonId;
+            values.verifyPersonId = values.verifyPersonId ? parseInt(values.verifyPersonId,10) : values.verifyPersonId;
+            values.startedAtFrom = values.startedAtFrom ? values.startedAtFrom.format(dateFormat) : values.startedAtFrom;
+            values.startedAtTo = values.startedAtTo ? values.startedAtTo.format(dateFormat) : values.startedAtTo;
+            values.updatedAtFrom = values.updatedAtFrom ? values.updatedAtFrom.format(dateFormat) : values.updatedAtFrom;
+            values.updatedAtTo = values.updatedAtTo ? values.updatedAtTo.format(dateFormat) : values.updatedAtTo;
+            values.finishedAtFrom = values.finishedAtFrom ? values.finishedAtFrom.format(dateFormat) : values.finishedAtFrom;
+            values.finishedAtTo = values.finishedAtTo ? values.finishedAtTo.format(dateFormat) : values.finishedAtTo;
             const {onAdvancedSearch} = this.props;
             if(onAdvancedSearch){
                 onAdvancedSearch(values);
@@ -243,17 +325,23 @@ class IssueProcessSearchForm extends Component {
             return [];
         }
         const partList = [],shopList = [];
-        function trimParts(groups) {
+        let shopName = '';
+        function trimParts(groups,parentName) {
             groups.forEach(group => {
                 const type = group.get('type'),
                     id = group.get('id'),
                     code = group.get('code'),
                     subGroups = group.get('subGroups');
+                if(parentName){
+                    shopName = parentName + "/" + code;
+                }else{
+                    shopName = code;
+                }
                 if(type == 'shop'){
                     shopList.push({
                         key: id,
                         id: id,
-                        name: code
+                        name: shopName
                     });
                 }else if(type == 'part'){
                     partList.push({
@@ -263,7 +351,7 @@ class IssueProcessSearchForm extends Component {
                     });
                 }
                 if(subGroups){
-                    trimParts(subGroups);
+                    trimParts(subGroups,shopName);
                 }
             });
         }
@@ -297,15 +385,6 @@ class IssueProcessSearchForm extends Component {
         },{
             state: 128,
             name: lang.verifying
-        },{
-            state: 256,
-            name: lang.completed
-        },{
-            state: 512,
-            name: lang.archived
-        },{
-            state: 1024,
-            name: lang.canceled
         }];
     }
 }

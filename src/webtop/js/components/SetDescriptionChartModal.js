@@ -43,7 +43,7 @@ class SetDescriptionChartModal extends Component {
             }
             const optionsHtml = [];
             data.forEach(item => {
-                optionsHtml.push(<Option key={item.key} value={item.key}>{item.name}</Option>);
+                optionsHtml.push(<Option key={item.key} value={item.key + ''}>{item.name}</Option>);
             });
             return optionsHtml;
         };
@@ -123,7 +123,7 @@ class SetDescriptionChartModal extends Component {
             }
             {
                 isEdit ? <li>
-                    <Select value={modelId} placeholder={lang.part} onChange={this.handleSelectPartIdChange.bind(this)} style={{width: '120px'}}>
+                    <Select value={modelId ? modelId + '' : modelId} placeholder={lang.part} onChange={this.handleSelectPartIdChange.bind(this)} style={{width: '120px'}}>
                         {loopOption(parts)}
                     </Select>
                 </li> : ''
@@ -356,7 +356,7 @@ class SetDescriptionChartModal extends Component {
 
     handleSelectPartIdChange(value){
         this.setState({
-            modelId: value
+            modelId: value ? parseInt(value,10) : value
         });
     }
 

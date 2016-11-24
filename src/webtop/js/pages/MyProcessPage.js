@@ -18,20 +18,20 @@ class MyProcessPage extends Component {
     }
 
     render(){
-        const {lang,myIssues} = this.props;
+        const {lang,pendingIssues} = this.props;
         const {showType} = this.state;
         const tableStyle = {
-            height: `calc(100vh - 290px)`,
+            height: `calc(100vh - 300px)`,
             minHeight: 300
         };
         if(showType == 'advanced'){
-            tableStyle.height = `calc(100vh - 420px)`;
+            tableStyle.height = `calc(100vh - 430px)`;
         }
         return (
             <div className="v-ps-table-content">
                 <IssueProcessSearchForm onCommonSearch={this.handleCommonSearchIssueProcess.bind(this)} onShowType={this.handleGetShowTypeChange.bind(this)}
                                         onAdvancedSearch={this.handleAdvancedSearchIssueProcess.bind(this)}/>
-                <IssueProcessTable data={myIssues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)} cancel={true}>
+                <IssueProcessTable data={pendingIssues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)} cancel={true}>
 
                 </IssueProcessTable>
             </div>
@@ -40,8 +40,8 @@ class MyProcessPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {listMyIssuesRequest} = this.props;
-        listMyIssuesRequest();
+        const {listPendingIssuesRequest} = this.props;
+        listPendingIssuesRequest();
     }
 
     componentWillUnmount(){
@@ -63,11 +63,25 @@ class MyProcessPage extends Component {
     }
 
     handleCommonSearchIssueProcess(value){
-
+        const {listPendingIssuesByFuzzyQuery} = this.props;
+        if(value){
+            const options = {
+                queryType: 1,
+                key: value
+            };
+            listPendingIssuesByFuzzyQuery(options);
+        }
     }
 
-    handleAdvancedSearchIssueProcess(value){
-
+    handleAdvancedSearchIssueProcess(values){
+        const {listPendingIssuesByAdvancedSearch} = this.props;
+        if(values){
+            const options = {
+                queryType: 1,
+                queryCondition: values
+            };
+            listPendingIssuesByAdvancedSearch(options);
+        }
     }
 }
 
@@ -80,10 +94,12 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'myIssues'
+        'pendingIssues'
     ],
     actionProps: [
         'setError',
-        'listMyIssuesRequest'
+        'listPendingIssuesRequest',
+        'listPendingIssuesByAdvancedSearch',
+        'listPendingIssuesByFuzzyQuery'
     ]
 });

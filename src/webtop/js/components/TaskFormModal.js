@@ -9,6 +9,7 @@ const FormItem = Form.Item;
 const Option = Select.Option;
 
 import uuid from 'node-uuid';
+import moment from 'moment';
 
 class TaskFormModal extends Component {
 
@@ -24,31 +25,11 @@ class TaskFormModal extends Component {
         const {task} = this.state;
         const taskPlaceHolder = lang.method + '/'+ lang.step + '/'+ lang.impactOnProduction;
         const formItemLayout = {
-            labelCol: { span: 4},
-            wrapperCol: { span: 17,offset: 1}
+            labelCol: { span: 5},
+            wrapperCol: { span: 17}
         };
-        const loopSelect = data => {
-            const optionHtml = [];
-            if(!data){
-                return optionHtml;
-            }
-            data.map((item) => {
-                optionHtml.push(<Option key={item.id} value={item.id}>{item.name}</Option>);
-            });
-            return optionHtml;
-        };
-        const implementers = [];
-        if(users && users.count()){
-            users.map(user => {
-                const item = {
-                    id: user.get('id'),
-                    name: user.get('account')
-                };
-                implementers.push(item);
-            });
-        }
         const InputStyle = {
-            height: '200px'
+            maxHeight: '200px'
         };
         let footerBtn = <div className="v-toolbar">
             <Button onClick={this.handleCancelModal.bind(this)}>{lang.cancel}</Button>
@@ -57,6 +38,7 @@ class TaskFormModal extends Component {
         if(disabled){
             footerBtn = '';
         }
+        const dateFormat = "YYYY-MM-DD HH:mm:ss";
         return (
             <Modal title={lang.task} visible={visible} onCancel={this.handleCancelModal.bind(this)} footer={footerBtn}>
                 <div className="v-modal-body-padding">
@@ -66,18 +48,13 @@ class TaskFormModal extends Component {
                                    onChange={this.handleTaskDescriptionChange.bind(this)}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.startTime}>
-                            <DatePicker showTime value={task.startTime} disabled={disabled} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleStartTimeSelect.bind(this)}/>
+                            <DatePicker showTime value={task.startTime ? moment(task.startTime,dateFormat) : null} disabled={disabled} format={dateFormat} onChange={this.handleStartTimeSelect.bind(this)}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.endTime}>
-                            <DatePicker showTime value={task.endTime} disabled={disabled} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleEndTimeSelect.bind(this)}/>
-                        </FormItem>
-                        <FormItem {...formItemLayout} label={lang.implementPerson} required>
-                            <Select placeholder={lang.pleaseSelectImplementPerson} disabled={disabled} value={task.executorId} onChange={this.handleSelectImplementPersonIdChange.bind(this)}>
-                                {loopSelect(implementers)}
-                            </Select>
+                            <DatePicker showTime value={task.endTime ? moment(task.endTime,dateFormat) : null} disabled={disabled} format={dateFormat} onChange={this.handleEndTimeSelect.bind(this)}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.remarks}>
-                            <Input value={task.remarks} autosize={true} style={InputStyle} disabled={disabled} placeholder={lang.remarks} type="textarea"
+                            <Input value={task.remarks} autosize={true} style={InputStyle} disabled={disabled} placeholder={lang.cooperatePersonOrInfluenceOfProductLine} type="textarea"
                                    onChange={this.handleRemarksDescriptionChange.bind(this)}/>
                         </FormItem>
                     </Form>
@@ -109,10 +86,6 @@ class TaskFormModal extends Component {
     handleSureTaskFormSet(){
         const {onShowModal,onChange,lang} = this.props;
         const {task} = this.state;
-        if(!task || !task.executorId){
-            message.error(lang.implementPersonNotNull);
-            return;
-        }
         if(onChange){
             const newTask = Object.assign({},task);
             if(!task.id){
@@ -164,10 +137,6 @@ class TaskFormModal extends Component {
             }
         }
         this.initTaskData({endTime: string || undefined});
-    }
-
-    handleSelectImplementPersonIdChange(value){
-        this.initTaskData({executorId: value});
     }
 
     initTaskData(data){

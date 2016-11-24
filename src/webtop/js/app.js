@@ -24,6 +24,7 @@ import AlarmSettingPage from './pages/AlarmSettingPage';
 import AllIssueProcessPage from './pages/AllIssueProcessPage';
 import BatchPartPermissionsPage from './pages/BatchPartPermissionsPage';
 import CalibrationPage from './pages/CalibrationPage';
+import CanceledIssueProcessPage from './pages/CanceledIssueProcessPage';
 import CaseLibraryPage from './pages/CaseLibraryPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
@@ -120,6 +121,8 @@ class Root extends Component {
                                 <Route path="allIssueProcess/:issueId" component={ViewIssueDetailPage}/>
                                 <Route path="aboutMeProcess" component={AboutMeProcessPage}/>
                                 <Route path="aboutMeProcess/:issueId" component={ViewIssueDetailPage}/>
+                                <Route path="canceledProcess" component={CanceledIssueProcessPage}/>
+                                <Route path="canceledProcess/:issueId" component={ViewIssueDetailPage}/>
                             </Route>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
                         </Route>

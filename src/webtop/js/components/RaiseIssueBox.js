@@ -13,7 +13,7 @@ const confirm = Modal.confirm;
 import IssueDescriptionBox from './IssueDescriptionBox';
 import SelectPartsTableModal from '../components/SelectPartsTableModal';
 import SelectPointsForm from '../components/SelectPointsForm';
-import listApi from '../apis/listApi';
+import moment from 'moment';
 
 class PoseProblemBox extends Component {
 
@@ -25,7 +25,7 @@ class PoseProblemBox extends Component {
             issueType: [],
             dimensions: [],
             issueDescription: {},
-            occurrenceTime: undefined,
+            occurrenceTime: null,
             vehicleModel: null,
             distributePersonId: undefined,
             selectPartModalVisible: false,
@@ -53,9 +53,9 @@ class PoseProblemBox extends Component {
                 return optionHtml;
             }
             data.forEach(item => {
-                let value = item.id;
+                let value = item.id + '';
                 if(getType == 'id'){
-                    value = item.id;
+                    value = item.id + '';
                 }else if(getType == 'name'){
                     value = item.name;
                 }
@@ -64,11 +64,14 @@ class PoseProblemBox extends Component {
             return optionHtml;
         };
         const formItemLayout = {
-            labelCol: { span: 2 },
-            wrapperCol: { span: 21,offset: 1}
+            labelCol: { span: 3 },
+            wrapperCol: { span: 21}
+        };
+        const formItemLayoutNotLabel = {
+            wrapperCol: { span: 21,offset: 3}
         };
         const tableStyle = {
-            maxHeight: '200px'
+            maxHeight: 200
         };
         const spanStyle = {
             color: '#2db7f5',
@@ -133,20 +136,47 @@ class PoseProblemBox extends Component {
                 }
             });
         }
+        let partTableParams = {
+            columns: partColumns,
+            dataSource: []
+        };
+        if(partDataSource && partDataSource.length){
+            const partScrollHeight = 35*partDataSource.length > tableStyle.maxHeight ? tableStyle.maxHeight : 35*partDataSource.length;
+            partTableParams = {
+                columns: partColumns,
+                dataSource: partDataSource,
+                scroll: {y: partScrollHeight},
+                bodyStyle: tableStyle
+            };
+        }
+        let dimensionTableParams = {
+            columns: dimensionColumns,
+            dataSource: []
+        };
+        if(dimensionDataSource && dimensionDataSource.length){
+            const dimensionScrollHeight = 35*dimensionDataSource.length > tableStyle.maxHeight ? tableStyle.maxHeight : 35*dimensionDataSource.length;
+            dimensionTableParams = {
+                columns: dimensionColumns,
+                dataSource: dimensionDataSource,
+                scroll: {y:dimensionScrollHeight},
+                bodyStyle: tableStyle
+            };
+        }
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
                     <FormItem {...formItemLayout} label={lang.occurrenceTime} required>
                         {
                             isEdit ?
-                                <DatePicker showTime value={occurrenceTime} format='yyyy-MM-dd HH:mm:ss' onChange={this.handleSetOccurrenceTimeChange.bind(this)}/>
+                                <DatePicker showTime value={occurrenceTime ? moment(occurrenceTime,"YYYY-MM-DD HH:mm:ss") : null} format='YYYY-MM-DD HH:mm:ss'
+                                            onChange={this.handleSetOccurrenceTimeChange.bind(this)}/>
                                 : <div>{occurrenceTime}</div>
                         }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.shop}>
                         {
                             isEdit ?
-                                <Select placeholder={lang.pleaseSelectShop} value={shopId} onChange={this.handleSelectShopsChange.bind(this)}>
+                                <Select placeholder={lang.pleaseSelectShop} value={shopId ? shopId + '' : shopId} onChange={this.handleSelectShopsChange.bind(this)}>
                                     {loopSelect(shopList,'id')}
                                 </Select> : <div>{shopName}</div>
                         }
@@ -161,9 +191,9 @@ class PoseProblemBox extends Component {
                     <FormItem {...formItemLayout} label={lang.part}>
                         {
                             parts && parts.length ?
-                                <div className="v-problem-process-dimensions-table">
-                                    <Table columns={partColumns} dataSource={partDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"
-                                            bodyStyle={tableStyle} onRowClick={this.handleSelectPartsTableRow.bind(this)} rowClassName={this.settingRowStyle.bind(this)}/>
+                                <div className="v-process-table-td">
+                                    <Table {...partTableParams} pagination={false} size="middle"
+                                            onRowClick={this.handleSelectPartsTableRow.bind(this)} rowClassName={this.settingRowStyle.bind(this)}/>
                                 </div> : ''
                         }
                         {
@@ -179,8 +209,8 @@ class PoseProblemBox extends Component {
                     <FormItem {...formItemLayout} label={lang.monitoring}>
                         {
                             dimensions && dimensions.length ?
-                                <div className="v-problem-process-dimensions-table">
-                                    <Table columns={dimensionColumns} bodyStyle={tableStyle} dataSource={dimensionDataSource} scroll={{x:false,y:true}} pagination={false} size="middle"/>
+                                <div className="v-process-table-td">
+                                    <Table {...dimensionTableParams} pagination={false} size="middle"/>
                                 </div> : ''
                         }
                         {
@@ -206,14 +236,15 @@ class PoseProblemBox extends Component {
                     <FormItem {...formItemLayout} label={lang.distributePerson} required>
                         {
                             isEdit ?
-                                <Select placeholder={lang.pleaseSelectDistributePerson} value={distributePersonId} onChange={this.handleSelectDistributePersonIdChange.bind(this)}>
+                                <Select placeholder={lang.pleaseSelectDistributePerson} value={distributePersonId ? distributePersonId + '' : distributePersonId}
+                                        onChange={this.handleSelectDistributePersonIdChange.bind(this)}>
                                     {loopSelect(distributePersons,'id')}
                                 </Select> : <div>{distributePersonName}</div>
                         }
                     </FormItem>
                     {
                         isEdit ?
-                            <FormItem {...formItemLayout} label={<div></div>}>
+                            <FormItem {...formItemLayoutNotLabel}>
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleSubmitRaiseIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveRaiseIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
@@ -250,7 +281,7 @@ class PoseProblemBox extends Component {
             this.setState({
                 shopId: formData.shopId || undefined,
                 parts: formData.parts || [],
-                occurrenceTime: formData.occurrenceTime || undefined,
+                occurrenceTime: formData.occurrenceTime || null,
                 vehicleModel: formData.vehicleModel || null,
                 distributePersonId: formData.distributePersonId || null,
                 issueType: formData.issueType || null,
@@ -269,7 +300,7 @@ class PoseProblemBox extends Component {
 
     handleSetOccurrenceTimeChange(date,string){
         this.setState({
-            occurrenceTime: string || undefined
+            occurrenceTime: string || null
         });
     }
 
@@ -364,9 +395,9 @@ class PoseProblemBox extends Component {
         return {dimensions,modelId};
     }
 
-    handleSelectDistributePersonIdChange(selectedKeys){
+    handleSelectDistributePersonIdChange(selectedKey){
         this.setState({
-            distributePersonId: selectedKeys
+            distributePersonId: selectedKey ? parseInt(selectedKey,10) : selectedKey
         });
     }
 
@@ -389,7 +420,9 @@ class PoseProblemBox extends Component {
         const {lang} = this.props;
         const {partId} = this.state;
         if(!partId){
-            message.error(lang.noSelectedPart);
+            Modal.error({
+                title: lang.noSelectedPart
+            });
             return;
         }
         this.setState({
@@ -461,9 +494,9 @@ class PoseProblemBox extends Component {
         });
     }
 
-    handleSelectShopsChange(values){
+    handleSelectShopsChange(value){
         this.setState({
-            shopId: values
+            shopId: value ? parseInt(value,10) : value
         });
     }
 
@@ -473,17 +506,23 @@ class PoseProblemBox extends Component {
             return [];
         }
         const partList = [],shopList = [];
-        function trimParts(groups) {
+        let shopName = '';
+        function trimParts(groups,parentName) {
             groups.forEach(group => {
                 const type = group.get('type'),
                     id = group.get('id'),
                     code = group.get('code'),
                     subGroups = group.get('subGroups');
+                if(parentName){
+                    shopName = parentName + '/' + code
+                }else{
+                    shopName = code;
+                }
                 if(type == 'shop'){
                     shopList.push({
                         key: id,
                         id: id,
-                        name: code
+                        name: shopName
                     });
                 }else if(type == 'part'){
                     partList.push({
@@ -493,7 +532,7 @@ class PoseProblemBox extends Component {
                     });
                 }
                 if(subGroups){
-                    trimParts(subGroups);
+                    trimParts(subGroups,shopName);
                 }
             });
         }
@@ -505,19 +544,27 @@ class PoseProblemBox extends Component {
         const {onChange,lang} = this.props;
         const {issueType,distributePersonId,occurrenceTime,vehicleModel} = this.state;
         if(!occurrenceTime){
-            message.error(lang.occurrenceTimeNotNull);
+            Modal.error({
+                title: lang.occurrenceTimeNotNull
+            });
             return;
         }
         if(!vehicleModel){
-            message.error(lang.vehicleModelNotNull);
+            Modal.error({
+                title: lang.vehicleModelNotNull
+            });
             return;
         }
         if(!issueType){
-            message.error(lang.issueTypeNotNull);
+            Modal.error({
+                title: lang.issueTypeNotNull
+            });
             return;
         }
         if(!distributePersonId){
-            message.error(lang.distributePersonNotNull);
+            Modal.error({
+                title: lang.distributePersonNotNull
+            });
             return;
         }
         if(onChange){

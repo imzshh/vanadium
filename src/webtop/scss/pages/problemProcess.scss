@@ -15,14 +15,8 @@
 
 .v-ps-table-content {
   display: block;
-  max-width: 1300px;
+  max-width: 1350px;
   margin: 0 auto;
-}
-
-.v-problem-process-dimensions-table {
-  .ant-table-middle th, .ant-table-middle td {
-    padding: 0 8px;
-  }
 }
 
 .v-description-edit-btn-ul {
@@ -257,4 +251,18 @@
 
 .v-advanced-search-div {
   margin: 10px auto 0;
+}
+
+.v-process-table-td{
+  table > tbody.ant-table-tbody > tr > td {
+    color: #333333;
+    box-sizing: border-box;
+    word-break: break-all;
+    padding: 5px 8px;
+  }
+  table > thead.ant-table-thead > tr > th {
+    box-sizing: border-box;
+    word-break: break-all;
+    padding: 5px 8px;
+  }
 }

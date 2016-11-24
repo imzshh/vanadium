@@ -29,6 +29,9 @@ class IssueProcessTable extends Component {
             tableStyle = Object.assign({},tableStyle,style);
         }
         const columns = [{
+            dataIndex: 'id',
+            width: '50px'
+        },{
             title: lang.title,
             dataIndex: 'title',
             render: (item,data,index) => {
@@ -80,23 +83,37 @@ class IssueProcessTable extends Component {
             width: '80px'
         },{
             title: lang.raiseTime,
-            dataIndex: 'raiseIssueTime',
+            dataIndex: 'startedAt',
             width: '150px'
         },{
             title: lang.updateTime,
-            dataIndex: 'updateIssueTime',
+            dataIndex: 'updatedAt',
             width: '150px'
         },{
             title: lang.completedAt,
-            dataIndex: 'finishIssueTime',
+            dataIndex: 'finishedAt',
             width: '150px'
         }];
         const pagination = {
             pageSize:50,
             total:dataSource.length
         };
+        let tableParams = {
+            columns: columns,
+            dataSource: [],
+            scroll: {x:1320},
+        };
+        if(dataSource && dataSource.length){
+            tableParams = {
+                columns: columns,
+                dataSource: dataSource,
+                bodyStyle: tableStyle,
+                scroll: {x:1320,y:tableStyle.height},
+                pagination: pagination
+            };
+        }
         return (
-            <Table columns={columns} size='middle' bodyStyle={tableStyle} useFixedHeader={true} dataSource={dataSource} scroll={{x:100,y:100}} pagination={pagination}
+            <Table size='middle' {...tableParams}
                 onChange={this.handleFilteredValueChange.bind(this)} onRowClick={this.handleSelectIssueProcessClick.bind(this)}>
 
             </Table>
@@ -128,10 +145,14 @@ class IssueProcessTable extends Component {
     initTableDataSource(data){
         let dataSource = [];
         if(data && data.length){
-            data.forEach(item => {
+            data.forEach((item,index) => {
                 const issueObj = {
+                    id: item.id,
                     key: item.id,
                     title: item.title,
+                    startedAt: item.startedAt,
+                    updatedAt: item.updatedAt,
+                    finishedAt: item.finishedAt,
                     state: this.setStateDescribe(item.state)
                 };
                 let detail = item.detail;
@@ -145,9 +166,6 @@ class IssueProcessTable extends Component {
                     issueObj.analyzePerson = this.getOperatorNameByUserId(detail.analyzePersonId);
                     issueObj.solvePerson = this.getOperatorNameByUserId(detail.solvePersonId);
                     issueObj.verifyPerson = this.getOperatorNameByUserId(detail.verifyPersonId);
-                    issueObj.raiseIssueTime = detail.raiseIssueTime;
-                    issueObj.finishIssueTime = detail.finishIssueTime;
-                    issueObj.updateIssueTime = detail.updateIssueTime;
                     issueObj.type = detail.issueType;
                     issueObj.shop = shopName;
                     issueObj.part = partNames.join(',');

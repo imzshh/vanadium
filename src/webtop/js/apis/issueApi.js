@@ -162,4 +162,50 @@ export function listUncompletedIssue() {
     return apiUtility.get(requestOptions);
 }
 
+export function listCanceledIssue() {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issues: [],
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues/Canceled`
+    };
+    return apiUtility.get(requestOptions);
+}
 
+export function listIssueByFuzzyQuery(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issues: [],
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues/${options.queryType}/fuzzyQuery`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function listIssueByAdvancedSearch(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+                    issues: [],
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/qs/issues/${options.queryType}/advancedSearch`
+    };
+    return apiUtility.post(requestOptions);
+}

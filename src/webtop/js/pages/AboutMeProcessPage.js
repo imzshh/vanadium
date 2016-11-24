@@ -26,11 +26,11 @@ class AboutMeProcessPage extends Component {
         const {lang} = this.props;
         const {showType,issues} = this.state;
         const tableStyle = {
-            height: `calc(100vh - 290px)`,
+            height: `calc(100vh - 300px)`,
             minHeight: 300
         };
         if(showType == 'advanced'){
-            tableStyle.height = `calc(100vh - 420px)`;
+            tableStyle.height = `calc(100vh - 430px)`;
         }
         return (
             <div className="v-ps-table-content">
@@ -59,11 +59,23 @@ class AboutMeProcessPage extends Component {
     }
 
     handleCommonSearchIssueProcess(value){
-
+        if(value){
+            const options = {
+                queryType: 2,
+                key: value
+            };
+            this.listIssuesByFuzzyQuery(options);
+        }
     }
 
-    handleAdvancedSearchIssueProcess(value){
-
+    handleAdvancedSearchIssueProcess(values){
+        if(values){
+            const options = {
+                queryType: 2,
+                queryCondition: values
+            };
+            this.listIssuesByAdvancedSearch(options);
+        }
     }
 
     handleGetRowData(data){
@@ -75,7 +87,35 @@ class AboutMeProcessPage extends Component {
     }
 
     getAboutMeIssueList() {
-        issueApi.listPendingIssue().then(({request,body}) => {
+        issueApi.listMyIssue().then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    issues: body.issues
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    listIssuesByFuzzyQuery(options){
+        issueApi.listIssueByFuzzyQuery(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    issues: body.issues
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    listIssuesByAdvancedSearch(options){
+        issueApi.listIssueByAdvancedSearch(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     issues: body.issues

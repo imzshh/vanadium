@@ -8,15 +8,15 @@ import {Menu,Badge} from 'antd';
 class NavMenu extends Component {
 
     render(){
-        let {data,current,myIssues} = this.props;
+        let {data,current,pendingIssues} = this.props;
         let menus = [];
         if(data && data.length){
             data.forEach(item => {
                 let title = item.name;
                 if(item.id == 'issueList'){
                     let issueCount = 0;
-                    if(myIssues){
-                        issueCount = myIssues.length;
+                    if(pendingIssues){
+                        issueCount = pendingIssues.length;
                     }
                     title = <div>
                             {item.name}<Badge count={issueCount} overflowCount={10} style={{marginTop: '-3px'}}/>
@@ -53,10 +53,10 @@ class NavMenu extends Component {
     }
 
     componentDidMount(){
-        const {myIssues,listMyIssuesRequest,routes} = this.props;
+        const {pendingIssues,listPendingIssuesRequest,routes} = this.props;
         if(routes && routes.length > 1 && routes[1].path.indexOf('PSProcess') != -1){
-            if(!myIssues || !myIssues.length){
-                listMyIssuesRequest();
+            if(!pendingIssues || !pendingIssues.length){
+                listPendingIssuesRequest();
             }
         }
     }
@@ -82,10 +82,10 @@ export default reduxUtility.connectComponent({
     component: NavMenu,
     stateProps: [
         'lang',
-        'myIssues'
+        'pendingIssues'
     ],
     actionProps: [
         'setError',
-        'listMyIssuesRequest'
+        'listPendingIssuesRequest'
     ]
 });

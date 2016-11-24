@@ -18,6 +18,7 @@ class SolveIssueBox extends Component {
         this.state = {
             solveTasks: [],
             verifyPersonId: undefined,
+            solvePersonId: undefined,
             taskId: null,
             implementers: [],
             taskModalVisible: false,
@@ -30,11 +31,14 @@ class SolveIssueBox extends Component {
         const {lang,style,users,isEdit} = this.props;
         const {verifyPersonId,taskId,solveTasks,taskModalVisible,isDisabledTaskModal} = this.state;
         const formItemLayout = {
-            labelCol: { span: 2 },
-            wrapperCol: { span: 21,offset: 1}
+            labelCol: { span: 3 },
+            wrapperCol: { span: 21}
+        };
+        const formItemLayoutNotLabel = {
+            wrapperCol: { span: 21,offset: 3}
         };
         const tableStyle = {
-            maxHeight: '200px'
+            maxHeight: 200
         };
         const spanStyle = {
             color: '#2db7f5',
@@ -46,7 +50,7 @@ class SolveIssueBox extends Component {
                 return optionHtml;
             }
             data.map((item) => {
-                optionHtml.push(<Option key={item.id} value={item.id}>{item.name}</Option>);
+                optionHtml.push(<Option key={item.id} value={item.id + ''}>{item.name}</Option>);
             });
             return optionHtml;
         };
@@ -125,6 +129,19 @@ class SolveIssueBox extends Component {
                 verifyPersons.push(item);
             });
         }
+        let tableParams = {
+            columns: taskColumns,
+            dataSource: []
+        };
+        if(taskDataSource && taskDataSource.length){
+            const scrollHeight = 35*taskDataSource.length > 200 ? 200 : 35*taskDataSource.length;
+            tableParams = {
+                columns: taskColumns,
+                dataSource: taskDataSource,
+                scroll: {x:true,y:scrollHeight},
+                bodyStyle: tableStyle
+            };
+        }
         return (
             <div style={style}>
                 <TaskFormModal data={task} disabled={isDisabledTaskModal} visible={taskModalVisible} onShowModal={this.handleShowOrHideTaskFormModal.bind(this)}
@@ -133,9 +150,8 @@ class SolveIssueBox extends Component {
                     <FormItem required {...formItemLayout} label={lang.plan}>
                         {
                             solveTasks && solveTasks.length ?
-                                <div className="v-problem-process-dimensions-table">
-                                    <Table columns={taskColumns} dataSource={taskDataSource} scroll={{x:true,y:true}} pagination={false} size="middle"
-                                           bodyStyle={tableStyle}/>
+                                <div className="v-process-table-td">
+                                    <Table {...tableParams} pagination={false} size="middle"/>
                                 </div> : ''
                         }
                         {
@@ -148,14 +164,14 @@ class SolveIssueBox extends Component {
                     <FormItem {...formItemLayout} label={lang.verifyPerson} required>
                         {
                             isEdit ?
-                                <Select required placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
+                                <Select required placeholder={lang.pleaseSelectVerifyPerson} value={verifyPersonId ? verifyPersonId + '' : verifyPersonId} onChange={this.handleSelectVerifyPersonIdChange.bind(this)}>
                                     {loopSelect(verifyPersons)}
                                 </Select> : <div>{verifyPersonName}</div>
                         }
                     </FormItem>
                     {
                         isEdit ?
-                            <FormItem {...formItemLayout} label={<div></div>}>
+                            <FormItem {...formItemLayoutNotLabel}>
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleSubmitSolveIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveSolveIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
@@ -183,6 +199,7 @@ class SolveIssueBox extends Component {
         if(formData){
             this.setState({
                 verifyPersonId: formData.verifyPersonId,
+                solvePersonId: formData.solvePersonId,
                 solveTasks: formData.solveTasks || [],
             });
         }
@@ -263,7 +280,10 @@ class SolveIssueBox extends Component {
     }
 
     handleTaskMesSetChange(data){
-        const {solveTasks} = this.state;
+        const {solveTasks,solvePersonId} = this.state;
+        if(solvePersonId){
+            data.executorId = solvePersonId;
+        }
         let newList = [];
         if(solveTasks && solveTasks.length){
             newList = [].concat(solveTasks);
@@ -286,7 +306,7 @@ class SolveIssueBox extends Component {
 
     handleSelectVerifyPersonIdChange(value){
         this.setState({
-            verifyPersonId: value
+            verifyPersonId: value ? parseInt(value,10) : value
         });
     }
 
@@ -316,16 +336,22 @@ class SolveIssueBox extends Component {
         const {onChange,lang} = this.props;
         const {verifyPersonId,solveTasks} = this.state;
         if(!solveTasks || !solveTasks.length){
-            message.error(lang.taskNotNull);
+            Modal.error({
+                title: lang.taskNotNull
+            });
             return;
         }
         if(!verifyPersonId){
-            message.error(lang.verifyPersonNotNull);
+            Modal.error({
+                title: lang.verifyPersonNotNull
+            });
             return;
         }
         const isFinishedAllTask = this.isFinishedTasks();
         if(!isFinishedAllTask) {
-            message.error(lang.noFinishedAllTask);
+            Modal.error({
+                title: lang.noFinishedAllTask
+            });
             return;
         }
         if(onChange){
