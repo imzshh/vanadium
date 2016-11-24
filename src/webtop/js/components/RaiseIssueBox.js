@@ -3,7 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
+import * as typeUtility from '../utilities/typeUtility';
+import * as jsonUtility from '../utilities/jsonUtility';
 import {Card,Tree,Modal,Steps,DatePicker,Menu,Input,Button,Form,Select,Table,Icon,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
@@ -277,7 +278,10 @@ class PoseProblemBox extends Component {
     initPageSettingState(nowProps){
         const {formData} = nowProps;
         if(formData){
-            const parts = this.getPartByPartId(formData.parts);
+            let parts = this.getPartByPartId(formData.parts);
+            if (parts && typeUtility.isString(parts)) {
+                parts = jsonUtility.parse(parts);
+            }
             this.setState({
                 shopId: formData.shopId || undefined,
                 parts: formData.parts || [],
@@ -588,6 +592,9 @@ class PoseProblemBox extends Component {
         let newData = {shopId,parts,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel};
         if(formData){
             newData = Object.assign({},formData,newData);
+        }
+        if (newData.parts && typeUtility.isObject(newData.parts)) {
+            newData.parts = jsonUtility.stringify(newData.parts);
         }
         return newData;
     }
