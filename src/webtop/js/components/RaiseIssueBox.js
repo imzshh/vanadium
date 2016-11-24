@@ -278,10 +278,7 @@ class PoseProblemBox extends Component {
     initPageSettingState(nowProps){
         const {formData} = nowProps;
         if(formData){
-            let parts = this.getPartByPartId(formData.parts);
-            if (parts && typeUtility.isString(parts)) {
-                parts = jsonUtility.parse(parts);
-            }
+            const parts = this.getPartByPartId(formData.parts);
             this.setState({
                 shopId: formData.shopId || undefined,
                 parts: formData.parts || [],
@@ -332,13 +329,11 @@ class PoseProblemBox extends Component {
                 const {parts} = this.state;
                 if(parts && parts.length){
                     let newList = [].concat(parts);
-                    if(parts.length){
-                        parts.forEach((part,index) => {
-                            if(data.key == part.id){
-                                newList.splice(index,1);
-                            }
-                        });
-                    }
+                    parts.forEach((part,index) => {
+                        if(data.key == part.id){
+                            newList.splice(index,1);
+                        }
+                    });
                     this.setState({
                         parts: newList
                     });
@@ -383,6 +378,9 @@ class PoseProblemBox extends Component {
     }
 
     getPartByPartId(parts,partId){
+        if (parts && typeUtility.isString(parts)) {
+            parts = jsonUtility.parse(parts);
+        }
         let dimensions = [],modelId = partId;
         if(parts && parts.length){
             if(partId){
