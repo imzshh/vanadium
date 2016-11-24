@@ -45,7 +45,7 @@ class CanceledIssueProcessPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        // this.getCanceledIssueList();
+        this.getCanceledIssueList();
     }
 
     componentWillUnmount(){

@@ -278,12 +278,9 @@ class IssueProcessTable extends Component {
                 stateDescribe = lang.verifying;
                 break;
             case 1024:
-                stateDescribe = lang.completed;
-                break;
-            case 2048:
                 stateDescribe = lang.archived;
                 break;
-            case 4096:
+            case 2048:
                 stateDescribe = lang.canceled;
                 break;
             default:
