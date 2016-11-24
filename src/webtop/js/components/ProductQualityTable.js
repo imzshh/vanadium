@@ -44,7 +44,7 @@ class ProductQualityTable extends Component {
         const {dimensions,cycles,metrics} = data;
         let dataSource = [];
         let spanOneStyle = {
-            display: 'inline-block',
+            display: 'block',
             height: '35px',
             lineHeight: '35px',
             paddingLeft: '5px',
@@ -219,7 +219,7 @@ class ProductQualityTable extends Component {
                         dataIndex: `deviation_${cycle.id}`,
                         render: (text,record,index) => {
                             let spanStyle = {
-                                display: 'inline-block',
+                                display: 'block',
                                 height: '35px',
                                 lineHeight: '35px',
                                 width: 140,
@@ -228,6 +228,7 @@ class ProductQualityTable extends Component {
                                 wordBreak: 'break-all'
                             };
                             if(text == undefined || text == 'undefined'){
+                                text = "　";
                                 // spanStyle.margin = '0 0 -6px';
                             }else if(Math.abs(parseFloat(text)) < ut){
                                 spanStyle.backgroundColor = webtop.getGreenColor();
