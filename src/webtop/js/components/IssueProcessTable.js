@@ -158,6 +158,9 @@ class IssueProcessTable extends Component {
                 let detail = item.detail;
                 if (detail && typeUtility.isString(detail)) {
                     detail = jsonUtility.parse(detail);
+                    if (detail.parts && typeUtility.isString(detail.parts)) {
+                        detail.parts = jsonUtility.parse(detail.parts);
+                    }
                 }
                 if(detail){
                     const {partNames,shopName} = this.getShopNameAndPartNamesByIds(detail.shopId,detail.parts);
