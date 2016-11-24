@@ -521,7 +521,7 @@ export default {
     productionTrendSet: '产品公差设定',
     productQualityReport: '产品质量报表',
     promptMessage: '提示信息',
-    psProcess: 'PS流程',
+    psProcess: '问题解决',
     query: '查询',
     queryByRegion: '按区域查询',
     queryBySample: '按样本查询',
