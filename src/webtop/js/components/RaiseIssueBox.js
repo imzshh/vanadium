@@ -3,8 +3,6 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as typeUtility from '../utilities/typeUtility';
-import * as jsonUtility from '../utilities/jsonUtility';
 import {Card,Tree,Modal,Steps,DatePicker,Menu,Input,Button,Form,Select,Table,Icon,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
@@ -378,9 +376,6 @@ class PoseProblemBox extends Component {
     }
 
     getPartByPartId(parts,partId){
-        if (parts && typeUtility.isString(parts)) {
-            parts = jsonUtility.parse(parts);
-        }
         let dimensions = [],modelId = partId;
         if(parts && parts.length){
             if(partId){
@@ -590,9 +585,6 @@ class PoseProblemBox extends Component {
         let newData = {shopId,parts,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel};
         if(formData){
             newData = Object.assign({},formData,newData);
-        }
-        if (newData.parts && typeUtility.isObject(newData.parts)) {
-            newData.parts = jsonUtility.stringify(newData.parts);
         }
         return newData;
     }

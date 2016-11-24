@@ -20,6 +20,9 @@ export function createIssue(options) {
     }
     if (!typeUtility.isString(options.issue.detail)) {
         options.issue.detail = jsonUtility.stringify(options.issue.detail);
+        if ( options.issue.detail.parts && typeUtility.isObject( options.issue.detail.parts)) {
+            options.issue.detail.parts = jsonUtility.stringify( options.issue.detail.parts);
+        }
     }
     var requestOptions = {
         endPoint: `/qs/issues`,
@@ -29,6 +32,9 @@ export function createIssue(options) {
         var body = response.body;
         if (body.issue && typeUtility.isString(body.issue.detail)) {
             body.issue.detail = jsonUtility.parse(body.issue.detail);
+            if (body.issue.detail && typeUtility.isString(body.issue.detail.parts)) {
+                body.issue.detail.parts = jsonUtility.parse(body.issue.detail.parts);
+            }
         }
         return response;
     });
@@ -51,6 +57,9 @@ export function viewIssue(issueId) {
         var body = response.body;
         if (body.issue && typeUtility.isString(body.issue.detail)) {
             body.issue.detail = jsonUtility.parse(body.issue.detail);
+            if (body.issue.detail && typeUtility.isString(body.issue.detail.parts)) {
+                body.issue.detail.parts = jsonUtility.parse(body.issue.detail.parts);
+            }
         }
         return response;
     });
@@ -68,6 +77,9 @@ export function editIssue(options) {
     }
     if (!typeUtility.isString(options.issue.detail)) {
         options.issue.detail = jsonUtility.stringify(options.issue.detail);
+        if ( options.issue.detail.parts && typeUtility.isObject( options.issue.detail.parts)) {
+            options.issue.detail.parts = jsonUtility.stringify( options.issue.detail.parts);
+        }
     }
     var requestOptions = {
         endPoint: `/qs/issues/${options.issueId}`,
@@ -77,6 +89,9 @@ export function editIssue(options) {
         var body = response.body;
         if (body.issue && typeUtility.isString(body.issue.detail)) {
             body.issue.detail = jsonUtility.parse(body.issue.detail);
+            if (body.issue.detail && typeUtility.isString(body.issue.detail.parts)) {
+                body.issue.detail.parts = jsonUtility.parse(body.issue.detail.parts);
+            }
         }
         return response;
     });
