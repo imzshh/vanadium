@@ -19,10 +19,10 @@ export function createIssue(options) {
         });
     }
     if (!typeUtility.isString(options.issue.detail)) {
-        options.issue.detail = jsonUtility.stringify(options.issue.detail);
-        if ( options.issue.detail.parts && typeUtility.isObject( options.issue.detail.parts)) {
+        if ( options.issue.detail.parts && !typeUtility.isString(options.issue.detail.parts)) {
             options.issue.detail.parts = jsonUtility.stringify( options.issue.detail.parts);
         }
+        options.issue.detail = jsonUtility.stringify(options.issue.detail);
     }
     var requestOptions = {
         endPoint: `/qs/issues`,
@@ -76,10 +76,10 @@ export function editIssue(options) {
         });
     }
     if (!typeUtility.isString(options.issue.detail)) {
-        options.issue.detail = jsonUtility.stringify(options.issue.detail);
-        if ( options.issue.detail.parts && typeUtility.isObject( options.issue.detail.parts)) {
+        if ( options.issue.detail.parts && !typeUtility.isString(options.issue.detail.parts)) {
             options.issue.detail.parts = jsonUtility.stringify( options.issue.detail.parts);
         }
+        options.issue.detail = jsonUtility.stringify(options.issue.detail);
     }
     var requestOptions = {
         endPoint: `/qs/issues/${options.issueId}`,
