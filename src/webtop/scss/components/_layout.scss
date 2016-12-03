@@ -13,9 +13,11 @@
   @extend .v-fixed-left-right;
   z-index: 100;
   top: 0;
-  height: 55px;
-  line-height: 55px;
-  background-color: #EFEFEF;
+  height: 60px;
+  line-height: 60px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #DBDBDB;
+  //background-color: #EFEFEF;
 
   .v-logo {
     @extend .v-position-icon;
@@ -37,7 +39,7 @@
   .v-menu {
     @extend .v-absolute-no-bottom;
     z-index: 1;
-    height: 55px;
+    height: 60px;
     font-size: 16px;
     .v-div-horizontal{
       position: relative;
@@ -47,11 +49,11 @@
     .ant-menu {
       position: relative;
       left: -50%;
-      height: 55px;
+      height: 60px;
       list-style: none;
       background: none;
       color: #666;
-      line-height: 55px;
+      line-height: 60px;
     }
   }
 
@@ -60,9 +62,9 @@
     z-index: 100;
     right: 0;
     list-style: none;
-    font-size: 14px;
+    font-size: 16px;
     .ant-menu {
-      line-height: 55px;
+      line-height: 60px;
     }
     .ant-menu-submenu-horizontal {
       min-width: 123px;
@@ -81,11 +83,11 @@
 .v-two-level-menu {
   @extend .v-fixed-left-right;
   z-index: 90;
-  top: 55px;
+  top: 60px;
   height: 50px;
   line-height: 50px;
-  background-color: #F8F8F8;
-  border-bottom: 1px solid #cccccc;
+  background-color: #FCFCFC;
+  border-bottom: 1px solid #DBDBDB;
 
   .v-middle-logo {
     position: relative;
@@ -136,20 +138,22 @@
 .v-three-level-menu {
   @extend .v-fixed-left-right;
   z-index: 90;
-  top: 105px;
-  height: 40px;
-  background-color: #FCFAFB;
+  top: 110px;
+  height: 35px;
+  //background-color: #FCFAFB;
+  background-color: #F2F2F2;
+  border-bottom: 1px solid #DBDBDB;
   >li {
-    font-size: 14px;
+    font-size: 12px;
     border-bottom: none !important;
-    line-height: 40px;
+    line-height: 35px;
   }
 }
 
 .v-page-content {
   @extend .v-absolute-all;
   z-index: 1;
-  padding-top: 105px;
+  padding-top: 110px;
   overflow: auto;
 }
 
@@ -176,7 +180,7 @@
 
 .v-page-left-tree {
   @extend .v-fixed-left-bottom;
-  top: 55px;
+  top: 60px;
   z-index: 200;
   width: 220px;
   padding: 10px;
@@ -224,8 +228,8 @@
 
 .v-query-btn {
   button {
-    width: 100%;
-    margin: 0;
+    width: 264px;
+    margin: 0 auto;
   }
 }
 
@@ -337,4 +341,8 @@ body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
 .ant-menu-inline .ant-menu-item, .ant-menu-vertical .ant-menu-item {
   margin-left: 0;
   left: 0;
+}
+
+.v-no-border-radius {
+  border-radius: 0;
 }

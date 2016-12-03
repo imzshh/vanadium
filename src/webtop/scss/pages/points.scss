@@ -2,7 +2,7 @@
 
 .v-points-content {
   @extend .v-absolute-no-top;
-  top: 105px;
+  top: 110px;
   overflow: hidden;
 }
 
@@ -17,11 +17,11 @@
 
 .v-points-chart-content {
   position: absolute;
-  top: 45px;
+  top: 35px;
   left: 521px;
-  right: 8px;
+  right: 0;
   bottom: 0;
-  padding-top: 10px;
+  //padding-top: 10px;
   overflow: auto;
   .ant-card-head {
     padding-left: 8px;
@@ -49,6 +49,10 @@
   top: 45px;
   width: 220px;
   height: 30px;
+
+  .ant-input{
+    border-radius: 0;
+  }
 }
 
 .v-featurn-list {
@@ -65,10 +69,10 @@
   .v-points-top-list {
     @extend .v-absolute-top-right;
     left: 221px;
-    height: 45px;
-    font-size: 14px;
-    line-height: 45px;
-    background-color: rgba(0, 0, 0, 0.07);
+    height: 35px;
+    font-size: 12px;
+    line-height: 35px;
+    background-color: #F2F2F2;
     border-bottom: 1px solid #cccccc;
     >li{
       border-bottom: none !important;
@@ -105,19 +109,31 @@
 
 .v-points-form {
    position: absolute;
-   top: 45px;
+   top: 35px;
    left: 221px;
    bottom: 0;
    width: 300px;
-   padding: 10px;
+   //padding: 10px;
+  background-color: #EDEDED;
    overflow: auto;
 
    h3{
      font-weight: 500;
    }
 
+  .ant-card-bordered {
+    padding: 5px 10px;
+    background-color: #EDEDED;
+    border: none;
+    .ant-card-head {
+      border-bottom: none;
+    }
+  }
+
    .ant-card + .ant-card {
-     margin-top: 8px;
+     //margin-top: 8px;
+     border-top: 1px solid #DEDEDE;
+     border-radius: 0;
    }
 
    .ant-card-head {
@@ -134,7 +150,6 @@
    .ant-card-extra {
      position: absolute;
      right: 8px;
-     top: 8px;
      span {
        color: #2db7f5;
      }

@@ -99,8 +99,8 @@ class FeaturesMultipleTree extends Component {
             {treeNodes}
         </Tree>;
         return (
-            <div>
-                <Input id="largeInput" size="large" placeholder={lang.search}
+            <div style={{backgroundColor: "#ffffff",border: "1px solid #d9d9d9"}}>
+                <Input id="largeInput" size="large" placeholder={lang.search} className="v-no-border-radius"
                        onChange={this.handleSearchChanged.bind(this)}/>
                 <div style={style}>
                     {treeHtml}

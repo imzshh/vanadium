@@ -120,7 +120,7 @@ class VTable extends Component {
                     width: col.width
                 };
             }
-            const thHtml = <th key={index} style={thStyle}>{col.title}{sortHtml}</th>;
+            const thHtml = <th key={index} style={thStyle}>{col.title} {sortHtml}</th>;
             options.push(thHtml);
         });
         return <tr>{options}</tr>;

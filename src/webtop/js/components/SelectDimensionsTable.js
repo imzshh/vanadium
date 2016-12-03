@@ -55,8 +55,13 @@ class SelectDimensionsTable extends Component {
         const pointRowSelection = {
             onChange: this.getPointIdsList.bind(this)
         };
+        const divStyle = {
+            margin:'-10px',
+            backgroundColor: "#ffffff",
+            border: "1px solid #d9d9d9"
+        };
         return(
-            <div style={{margin:'-10px'}}>
+            <div style={divStyle}>
                 <VTable rowSelection={pointRowSelection} columns={pointColumns} dataSource={pointDataSource}></VTable>
                 <SelectPointsForm visible={firstVisible} onShowModal={this.handleShowOrHideFirstModal.bind(this)} partId={firstPartId}
                                   onSelectRow={this.handleSelectedFirstDimensions.bind(this)}></SelectPointsForm>

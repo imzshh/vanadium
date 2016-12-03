@@ -13,7 +13,8 @@ class TopNav extends Component {
         const {lang,shopId,current,context,appState,groups,routes} = this.props;
         let userSettingHtml = '';
         const menuStyle = {
-            backgroundColor: '#EFEFEF'
+            //backgroundColor: '#EFEFEF'
+            backgroundColor: '#ffffff'
         };
         const organizationManagementNav = webtop.getOrganizationManagementNav({appState,lang});
         const systemManagementNav = webtop.getSystemManagementNav({appState,lang});

@@ -103,7 +103,7 @@ class CorrelationOrderPage extends Component {
                 <div className='v-export-btn'>
                     <form className="excelExportForm" action={exportUrl} method="Post">
                         <input type="hidden" name="exportDataPost" value={exportData} />
-                        <Button className="exportDataButton" type="ghost" htmlType="submit">{lang.export}</Button>               
+                        <Button className="exportDataButton" type="ghost" htmlType="submit" style={{border: "none",color: "#2db7f5"}}>{lang.export}</Button>
                     </form>
                 </div>
             </div>

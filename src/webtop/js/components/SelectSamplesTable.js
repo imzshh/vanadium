@@ -54,8 +54,13 @@ class SelectSamplesTable extends Component {
         const sampleRowSelection = {
             onChange: this.getSampleIdsList.bind(this)
         };
+        const divStyle = {
+            margin:'-10px',
+            backgroundColor: "#ffffff",
+            border: "1px solid #d9d9d9"
+        };
         return(
-            <div style={{margin:'-10px'}}>
+            <div style={divStyle}>
                 <VTable rowSelection={sampleRowSelection} columns={sampleColumns} dataSource={sampleDataSource} onReSetData={this.handleReSetDataSource.bind(this)}></VTable>
                 <SelectSamplesTableModal visible={firstVisible} showModal={this.handleShowOrCancelFirstModal.bind(this)} partId={firstPartId}
                             data={firstSamples} onSelect={this.handleFirstSelectedSample.bind(this)}/>
