@@ -19,6 +19,9 @@ export function createIssue(options) {
         });
     }
     if (!typeUtility.isString(options.issue.detail)) {
+        if ( options.issue.detail.parts && !typeUtility.isString(options.issue.detail.parts)) {
+            options.issue.detail.parts = jsonUtility.stringify( options.issue.detail.parts);
+        }
         options.issue.detail = jsonUtility.stringify(options.issue.detail);
     }
     var requestOptions = {
@@ -29,6 +32,9 @@ export function createIssue(options) {
         var body = response.body;
         if (body.issue && typeUtility.isString(body.issue.detail)) {
             body.issue.detail = jsonUtility.parse(body.issue.detail);
+            if (body.issue.detail && typeUtility.isString(body.issue.detail.parts)) {
+                body.issue.detail.parts = jsonUtility.parse(body.issue.detail.parts);
+            }
         }
         return response;
     });
@@ -51,6 +57,9 @@ export function viewIssue(issueId) {
         var body = response.body;
         if (body.issue && typeUtility.isString(body.issue.detail)) {
             body.issue.detail = jsonUtility.parse(body.issue.detail);
+            if (body.issue.detail && typeUtility.isString(body.issue.detail.parts)) {
+                body.issue.detail.parts = jsonUtility.parse(body.issue.detail.parts);
+            }
         }
         return response;
     });
@@ -67,6 +76,9 @@ export function editIssue(options) {
         });
     }
     if (!typeUtility.isString(options.issue.detail)) {
+        if ( options.issue.detail.parts && !typeUtility.isString(options.issue.detail.parts)) {
+            options.issue.detail.parts = jsonUtility.stringify( options.issue.detail.parts);
+        }
         options.issue.detail = jsonUtility.stringify(options.issue.detail);
     }
     var requestOptions = {
@@ -77,6 +89,9 @@ export function editIssue(options) {
         var body = response.body;
         if (body.issue && typeUtility.isString(body.issue.detail)) {
             body.issue.detail = jsonUtility.parse(body.issue.detail);
+            if (body.issue.detail && typeUtility.isString(body.issue.detail.parts)) {
+                body.issue.detail.parts = jsonUtility.parse(body.issue.detail.parts);
+            }
         }
         return response;
     });
@@ -189,7 +204,8 @@ export function listIssueByFuzzyQuery(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/qs/issues/${options.queryType}/fuzzyQuery`
+        endPoint: `/qs/issues/${options.queryType}/fuzzyQuery`,
+        body: options
     };
     return apiUtility.get(requestOptions);
 }
@@ -205,7 +221,8 @@ export function listIssueByAdvancedSearch(options) {
         });
     }
     var requestOptions = {
-        endPoint: `/qs/issues/${options.queryType}/advancedSearch`
+        endPoint: `/qs/issues/${options.queryType}/advancedSearch`,
+        body: options
     };
     return apiUtility.post(requestOptions);
 }

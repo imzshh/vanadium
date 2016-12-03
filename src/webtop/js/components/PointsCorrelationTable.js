@@ -81,7 +81,7 @@ class PointsCorrelationTable extends Component {
             width: 'auto'
         };
         const spanStyle = {
-            display: 'inline-block',
+            display: 'block',
             height: '35px',
             lineHeight: '35px',
             paddingLeft: '5px',

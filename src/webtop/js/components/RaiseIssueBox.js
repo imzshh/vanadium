@@ -3,7 +3,6 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
 import {Card,Tree,Modal,Steps,DatePicker,Menu,Input,Button,Form,Select,Table,Icon,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
@@ -328,13 +327,11 @@ class PoseProblemBox extends Component {
                 const {parts} = this.state;
                 if(parts && parts.length){
                     let newList = [].concat(parts);
-                    if(parts.length){
-                        parts.forEach((part,index) => {
-                            if(data.key == part.id){
-                                newList.splice(index,1);
-                            }
-                        });
-                    }
+                    parts.forEach((part,index) => {
+                        if(data.key == part.id){
+                            newList.splice(index,1);
+                        }
+                    });
                     this.setState({
                         parts: newList
                     });

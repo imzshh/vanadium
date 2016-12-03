@@ -362,28 +362,31 @@ class IssueProcessSearchForm extends Component {
     setStateDescribe(){
         const {lang} = this.props;
         return [{
-            state: 1,
-            name: lang.waitRaise
-        },{
             state: 2,
             name: lang.raising
         },{
             state: 4,
-            name: lang.waitAnalyze
+            name: lang.waitDistribute
         },{
             state: 8,
-            name: lang.analyzing
+            name: lang.distributing
         },{
             state: 16,
-            name: lang.waitSolve
+            name: lang.waitAnalyze
         },{
             state: 32,
-            name: lang.solving
+            name: lang.analyzing
         },{
             state: 64,
-            name: lang.waitVerify
+            name: lang.waitSolve
         },{
             state: 128,
+            name: lang.solving
+        },{
+            state: 256,
+            name: lang.waitVerify
+        },{
+            state: 512,
             name: lang.verifying
         }];
     }
