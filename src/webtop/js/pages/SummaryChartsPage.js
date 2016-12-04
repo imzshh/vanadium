@@ -49,7 +49,7 @@ class SummaryChartsPage extends Component {
         }
         return (
             <div className="v-summary-charts-page">
-                <div className="v-fixture-chart-left-nav"  style={{top: '60px'}}>
+                <div className="v-fixture-chart-left-nav"  style={{top: '50px'}}>
                     <div className="v-station-chart-add-btn">
                         <div className="v-toolbar" style={{margin: '0 2px'}}>
                             <Button onClick={this.handleNewAddSummaryChartClick.bind(this)}>{lang.newAdd}</Button>
@@ -58,7 +58,7 @@ class SummaryChartsPage extends Component {
                         </div>
                     </div>
                     <div className="v-station-chart-search-input">
-                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
+                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"
                                onChange={this.handleSearchChanged.bind(this)}/>
                     </div>
                     <div className="v-station-chart-report-list">

@@ -137,7 +137,7 @@ class CrossCorrelationPartsPage extends Component {
                                 <input type="hidden" name="crossCorrelationPartsPost" value={crossCorrelationPartsData} />
                                 <Button className="crossCorrelationPartExportButton" type="ghost" htmlType="submit">{lang.export}</Button>               
                             </form>
-                        <div className="v-data-show-div">
+                        <div className="v-data-show-div v-card-top-border">
                             <Card title={cardTitleHtml}>
                                 <div className={chartClassName}>
                                     <CrossCorrelationPartsChart data={chartData} chartType={chartType} isShowEmpty={checked} animation={false}

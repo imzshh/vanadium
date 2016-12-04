@@ -47,7 +47,7 @@ class PointChartPage extends Component {
                         </div>
                     </div>
                     <div className="v-pointChart-search-input">
-                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
+                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"
                                onChange={this.handleSearchChanged.bind(this)}/>
                     </div>
                     <div className="v-pointChart-point-list">

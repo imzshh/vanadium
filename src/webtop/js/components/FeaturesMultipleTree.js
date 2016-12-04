@@ -100,7 +100,7 @@ class FeaturesMultipleTree extends Component {
         </Tree>;
         return (
             <div style={{backgroundColor: "#ffffff",border: "1px solid #d9d9d9"}}>
-                <Input id="largeInput" size="large" placeholder={lang.search} className="v-no-border-radius"
+                <Input id="largeInput" size="large" placeholder={lang.search} className="v-no-border-radius v-input-only-bottom-border"
                        onChange={this.handleSearchChanged.bind(this)}/>
                 <div style={style}>
                     {treeHtml}

@@ -24,7 +24,7 @@ class LimitSettingCard extends Component {
 
         return (
         <div>    
-        <Button type="ghost" onClick={() => this.handleShowModalClick(true)}>{lang.thresholdSetting}</Button>
+        <Button type="ghost" size="small" onClick={() => this.handleShowModalClick(true)}>{lang.thresholdSetting}</Button>
         <Modal title={lang.settingSixSigmaThreshold}  visible={this.state.modalVisible} onOk={() => this.handleHideModalOK(false)} onCancel={() => this.handleHideModalCancel(false)} width="400px">
         <Form horizontal>
         <Form.Item>
