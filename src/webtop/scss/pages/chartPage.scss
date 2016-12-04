@@ -13,9 +13,9 @@
 .v-left-form {
   @extend .v-absolute-no-right;
   width: 300px;
-  //padding: 10px;
   overflow: auto;
   background-color: #EDEDED;
+  border-right: 1px solid #d9d9d9;
 
   h3{
     font-weight: 500;

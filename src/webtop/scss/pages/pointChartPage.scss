@@ -10,7 +10,7 @@
   .v-pointChart-btn {
     @extend .v-absolute-no-bottom;
     height: 40px;
-    line-height: 40px;
+    padding: 6px 0;
     box-sizing: border-box;
   }
 
@@ -35,16 +35,16 @@
 
 .v-pointchart-content-top-tool {
   position: absolute;
-  padding: 10px;
+  padding: 6px 10px;
   left: 222px;
   top: 90px;
   right: 0;
-  height: 60px;
+  height: 40px;
 }
 
 .v-pointchart-content-chart {
   @extend .v-absolute-right-bottom;
-  top: 165px;
+  top: 130px;
   left: 222px;
   overflow: auto;
 }
@@ -156,8 +156,9 @@
 
 .v-report-name-ul {
   @extend .v-absolute-top-bottom;
+  height: 40px;
+  line-height: 40px;
   left: 10px;
-  line-height: 48px;
   li{
     display: inline-block;
     &:nth-child(1){

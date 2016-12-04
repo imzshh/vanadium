@@ -7,7 +7,6 @@ const SubMenu = Menu.SubMenu;
 import ShopSwitch from '../components/ShopSwitch';
 import NavMenu from '../components/NavMenu';
 
-
 class TopNav extends Component {
     render() {
         const {lang,shopId,current,context,appState,groups,routes} = this.props;

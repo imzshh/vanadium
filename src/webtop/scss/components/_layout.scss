@@ -28,6 +28,13 @@
     a:hover {
       color: #666666 !important;
     }
+
+    .v-logo-title {
+      display: inline-block;
+      width: 77px;
+      height: 25px;
+      background: url(../../images/logo-idas-navbar.png) no-repeat center;
+    }
   }
 
   .ant-menu-horizontal > .ant-menu-item-selected,
@@ -234,8 +241,9 @@
 }
 
 .v-query-btn {
+  padding: 0 18px;
   button {
-    width: 264px;
+    width: 100%;
     margin: 0 auto;
   }
 }
