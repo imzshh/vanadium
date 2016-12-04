@@ -38,7 +38,7 @@
 .v-left-nav-container {
     @extend .v-absolute-left-bottom;
     box-sizing: border-box;
-    top: 64px;
+    top: 50px;
     left: 0;
     bottom: 0;
     width: 220px;
@@ -57,7 +57,7 @@
 .v-right-center {
     @extend .v-absolute-right-bottom;
     box-sizing: border-box;
-    top: 64px;
+    top: 50px;
     left: 220px;
     overflow: hidden;
 }

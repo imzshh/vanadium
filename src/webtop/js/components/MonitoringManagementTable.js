@@ -143,7 +143,7 @@ class MonitoringManagementTable extends Component {
             };
         }
         return(
-            <Table style={{marginTop:"1em"}} {...tableParams} rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handlerRowClick.bind(this)}
+            <Table {...tableParams} rowClassName={this.settingRowStyle.bind(this)} onRowClick={this.handlerRowClick.bind(this)}
                    size='middle'/>
         )
     }

@@ -6,7 +6,7 @@ $chart-item-gap: 10px;
 
 .v-summary-charts-page {
     @extend .v-absolute-no-top;
-    top: 60px;
+    top: 50px;
 }
 
 .v-summary-chart {
@@ -29,8 +29,8 @@ $chart-item-gap: 10px;
     @extend .v-absolute-no-top;
     cursor: hand;
     z-index: 5;
-    height: 35px;
-    line-height: 35px;
+    height: 30px;
+    line-height: 30px;
 }
 
 .v-node-component-title {

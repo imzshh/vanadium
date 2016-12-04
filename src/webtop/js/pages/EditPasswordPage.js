@@ -25,11 +25,11 @@ class EditPasswordForm extends Component {
             marginTop:'1em'
         };
         const formItemLayout = {
-            labelCol: { span: 8 },
-            wrapperCol: { span: 16}
+            labelCol: { span: 5 },
+            wrapperCol: { span: 18}
         };
         const formItemLayoutNotLabel = {
-            wrapperCol: { span: 16,offset: 8}
+            wrapperCol: { span: 18,offset: 5}
         };
         return(
             <Form horizontal>

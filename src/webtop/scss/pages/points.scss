@@ -2,7 +2,7 @@
 
 .v-points-content {
   @extend .v-absolute-no-top;
-  top: 110px;
+  top: 90px;
   overflow: hidden;
 }
 
@@ -17,14 +17,23 @@
 
 .v-points-chart-content {
   position: absolute;
-  top: 35px;
+  top: 30px;
   left: 521px;
   right: 0;
   bottom: 0;
-  //padding-top: 10px;
   overflow: auto;
   .ant-card-head {
+    height: 40px;
+    line-height: 40px;
     padding-left: 8px;
+
+    .ant-card-head-title{
+      position: relative;
+      top: -2px;
+    }
+  }
+  .ant-card-extra{
+    top: 10px;
   }
   .ant-card-body {
     padding: 8px;
@@ -69,9 +78,9 @@
   .v-points-top-list {
     @extend .v-absolute-top-right;
     left: 221px;
-    height: 35px;
+    height: 30px;
     font-size: 12px;
-    line-height: 35px;
+    line-height: 30px;
     background-color: #F2F2F2;
     border-bottom: 1px solid #cccccc;
     >li{
@@ -109,7 +118,7 @@
 
 .v-points-form {
    position: absolute;
-   top: 35px;
+   top: 30px;
    left: 221px;
    bottom: 0;
    width: 300px;
@@ -131,7 +140,6 @@
   }
 
    .ant-card + .ant-card {
-     //margin-top: 8px;
      border-top: 1px solid #DEDEDE;
      border-radius: 0;
    }

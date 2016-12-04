@@ -2,7 +2,7 @@
 
 .v-chart-page {
   @extend .v-absolute-no-top;
-  top: 145px;
+  top: 120px;
   overflow: hidden;
 }
 
@@ -82,15 +82,23 @@
 
 .v-right-chart {
   position: absolute;
-  //top: 10px;
   top: 0;
   left: 300px;
-  //right: 8px;
   right: 0;
   bottom: 0;
   overflow: auto;
   .ant-card-head {
+    height: 40px;
+    line-height: 40px;
     padding-left: 8px;
+
+    .ant-card-head-title{
+      position: relative;
+      top: -2px;
+    }
+  }
+  .ant-card-extra{
+    top: 10px;
   }
   .ant-card-body {
     padding: 8px;
