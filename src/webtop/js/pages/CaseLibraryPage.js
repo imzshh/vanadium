@@ -33,7 +33,7 @@ class CaseLibraryPage extends Component {
             tableStyle.height = `calc(100vh - 400px)`;
         }
         return (
-            <div className="v-ps-table-content">
+            <div className="v-ps-table-content" style={{padding: '0 10px'}}>
                 <IssueProcessSearchForm cancelState={true} onCommonSearch={this.handleCommonSearchIssueProcess.bind(this)} onShowType={this.handleGetShowTypeChange.bind(this)}
                                         onAdvancedSearch={this.handleAdvancedSearchIssueProcess.bind(this)}/>
                 <IssueProcessTable data={issues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)}>
