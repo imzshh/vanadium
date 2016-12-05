@@ -21,19 +21,17 @@
   .v-logo {
     @extend .v-position-icon;
     font-size: 24px;
+
     a {
       color: #666666 !important;
-    }
-
-    a:hover {
-      color: #666666 !important;
-    }
-
-    .v-logo-title {
-      display: inline-block;
-      width: 77px;
-      height: 25px;
+      display: block;
       background: url(../images/logo-idas-navbar.png) no-repeat center;
+      width: 77px;
+      height: 50px;
+
+      span {
+        display: none;
+      }
     }
   }
 
