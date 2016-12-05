@@ -1,16 +1,18 @@
+@import "variables";
+
 .v-toolbar {
     .ant-btn + .ant-btn,
     .ant-btn + .ant-btn-group,
     .ant-btn-group + .ant-btn,
     .ant-btn-group + .ant-btn-group {
-        margin-left: 8px;
+        margin-left: 5px;
     }
     a {
         color: #666666;
         width: 96px;
         height: 28px;
         &:hover{
-            color: #2db7f5;
+            color: $primary-color;
         }
     }
 }

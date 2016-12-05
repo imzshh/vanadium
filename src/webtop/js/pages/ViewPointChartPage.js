@@ -62,8 +62,10 @@ class ViewPointChartPage extends Component {
                         <li><Input value={reportName} disabled={true}/></li>
                     </ul>
                     <div className='v-toolbar' style={{marginLeft: '240px'}}>
-                        <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
-                        <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
+                        <Button.Group>
+                            <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
+                            <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
+                        </Button.Group>
                         <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
                         <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
                         <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>

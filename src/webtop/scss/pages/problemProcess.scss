@@ -169,7 +169,7 @@
     display: none;
   }
   &:hover {
-    border: 1px solid #2db7f5;
+    border: 1px solid $primary-color;
     .v-delete-btn {
       display: block;
       position: absolute;
@@ -179,8 +179,8 @@
       top: 0;
       width: 30px;
       height: 30px;
-      border-bottom: 1px solid #00B7FF;
-      border-left: 1px solid #00B7FF;
+      border-bottom: 1px solid $primary-color;
+      border-left: 1px solid $primary-color;
       border-radius: 0 0 0 30px;
       i{
         position: absolute;
@@ -206,7 +206,7 @@
     .v-add-description-btn-ul{
       display: block;
       background-color: #FFFFFF;
-      border: 1px solid #2db7f5;
+      border: 1px solid $primary-color;
       position: absolute;
       z-index: 100;
       top: 0;
@@ -228,7 +228,7 @@
 .v-download-a {
   color: #333333;
   &:hover{
-    color: #2db7f5;
+    color: $primary-color;
   }
 }
 

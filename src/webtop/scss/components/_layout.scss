@@ -1,3 +1,4 @@
+@import "variables";
 @import "../_position";
 
 .v-position-icon {
@@ -37,7 +38,7 @@
 
   .ant-menu-horizontal > .ant-menu-item-selected,
   .ant-menu-horizontal > .ant-menu-submenu-selected {
-    border-bottom: 3px solid #2db7f5 !important;
+    border-bottom: 3px solid $primary-color !important;
   }
 
   .v-launch-shop {
@@ -172,7 +173,7 @@
 .v-shop-switch-link {
   color: #666666 !important;
   &:hover {
-    color: #2db7f5 !important;
+    color: $primary-color !important;
   }
 }
 

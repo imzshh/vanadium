@@ -42,7 +42,7 @@ $chart-item-gap: 10px;
     cursor: pointer;
     span {
         display: inline-block;
-        color: #2db7f5;
+        color: $primary-color;
         text-decoration: underline;
     }
 }
