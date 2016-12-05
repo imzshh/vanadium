@@ -1,10 +1,15 @@
 @import "variables";
 
 .v-toolbar {
-    .ant-btn + .ant-btn,
-    .ant-btn + .ant-btn-group,
-    .ant-btn-group + .ant-btn,
-    .ant-btn-group + .ant-btn-group {
+    >.ant-btn + .ant-btn,
+    >.ant-btn + .ant-btn-group,
+    >.ant-btn + .ant-radio-group,
+    >.ant-btn-group + .ant-btn,
+    >.ant-btn-group + .ant-btn-group,
+    >.ant-btn-group + .ant-radio-group,
+    >.ant-radio-group + .ant-btn,
+    >.ant-radio-group + .ant-btn-group
+    >.ant-radio-group + .ant-radio-group {
         margin-left: 5px;
     }
     a {
