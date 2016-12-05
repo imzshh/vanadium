@@ -23,11 +23,11 @@ class PersonalBasicInfoPage extends Component {
         const {lang} = this.props;
         const {userProfile} = this.state;
         const formItemLayout= {
-            labelCol: { span: 8 },
-            wrapperCol: { span: 16}
+            labelCol: { span: 5 },
+            wrapperCol: { span: 18}
         };
         const formItemLayoutNotLabel= {
-            wrapperCol: { span: 16,offset:8}
+            wrapperCol: { span: 18,offset:5}
         };
         return (
             <div className="v-only-form">

@@ -7,13 +7,13 @@ const SubMenu = Menu.SubMenu;
 import ShopSwitch from '../components/ShopSwitch';
 import NavMenu from '../components/NavMenu';
 
-
 class TopNav extends Component {
     render() {
         const {lang,shopId,current,context,appState,groups,routes} = this.props;
         let userSettingHtml = '';
         const menuStyle = {
-            backgroundColor: '#EFEFEF'
+            //backgroundColor: '#EFEFEF'
+            backgroundColor: '#ffffff'
         };
         const organizationManagementNav = webtop.getOrganizationManagementNav({appState,lang});
         const systemManagementNav = webtop.getSystemManagementNav({appState,lang});

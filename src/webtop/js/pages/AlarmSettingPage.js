@@ -155,6 +155,9 @@ class AlarmSettingPage extends Component {
                 scroll: {x:500,y:200}
             };
         }
+
+        const addUsersBtnStyle = userData && userData.length ? {marginLeft: '60px'} : null;
+        const addPointsBtnStyle = pointsDataSource && pointsDataSource.length ? {marginLeft: '60px'} : null;
         return (
             <div>
                 <div className='v-alarm-left-nav'>
@@ -165,7 +168,7 @@ class AlarmSettingPage extends Component {
                         </div>
                     </div>
                     <div className="v-alarm-search-input">
-                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
+                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"
                                onChange={this.handleSearchChanged.bind(this)}/>
                     </div>
                     <div className="v-alarm-list">
@@ -184,25 +187,39 @@ class AlarmSettingPage extends Component {
                             <Input style={{width:300}} value={name} onChange={this.handleNameChange.bind(this)}/>
                         </li><br/>
                         <li className='v-font-ver-top v-alarm-form-item-title'>{lang.alarmUser}</li>
-                        <li>
-                            <Card className='v-table-no-border-bottom'>
-                                <Table pagination={false} size="middle" style={{width:500,height:240,margin: '-24px'}} {...usersTableParams}/>
-                            </Card>
-                        </li><br/>
-                        <li className='v-font-ver-top' style={{marginLeft: '60px'}}>
+                        {
+                            userData && userData.length ?
+                                <li>
+                                    <Card className='v-table-no-border-bottom'>
+                                        <Table pagination={false} size="middle" style={{width:500,height:"auto",margin: '-24px'}} {...usersTableParams}/>
+                                    </Card>
+                                </li> : ''
+                        }
+
+                        {
+                            userData && userData.length ? <br/> : ''
+                        }
+                        <li className='v-font-ver-top' style={addUsersBtnStyle}>
                             <Button onClick={this.handleAddUsers.bind(this)}>{lang.addUsers}</Button>
                             <SelectUsersModal onChange={this.getUserList.bind(this)} visible={usersModalVisible} onShowModal={this.handleShowOrHideUserModal.bind(this)}></SelectUsersModal>
                         </li>
                         <br/>
                         <li className='v-font-ver-top v-alarm-form-item-title'>{lang.monitoringPoints}</li>
-                        <li style={{width:'auto'}}>
-                            <Card className='v-table-no-border-bottom'>
-                                <Table pagination={false} size="middle" style={{width:500,height:240,margin: '-24px'}} {...pointsTableParams}/>
-                            </Card>
-                            <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
-                                                 onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>
-                        </li><br/>
-                        <li className='v-font-ver-top' style={{marginLeft: '60px'}}>
+                        {
+                            pointsDataSource && pointsDataSource.length ?
+                                <li style={{width:'auto'}}>
+                                    <Card className='v-table-no-border-bottom'>
+                                        <Table pagination={false} size="middle" style={{width:500,height:"auto",margin: '-24px'}} {...pointsTableParams}/>
+                                    </Card>
+                                    <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
+                                                         onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>
+                                </li> : ''
+                        }
+
+                        {
+                            pointsDataSource && pointsDataSource.length ? <br/> : ''
+                        }
+                        <li className='v-font-ver-top' style={addPointsBtnStyle}>
                             <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
                             <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleDisplayPointsSelectedModal.bind(this)}
                                               partId={partId} onSelect={this.handleSelectedPointsSure.bind(this)}/>
@@ -210,7 +227,7 @@ class AlarmSettingPage extends Component {
                         <br/>
                         <li className='v-alarm-form-item-title'></li>
                         <li>
-                            {lang.inThePointsOfAbove}{lang.trigger}<InputNumber style={{margin:'5px 5px'}} value={minAbnormalTargetsCount} onChange={this.minAbnormalTargetsCountChange.bind(this)}/>{lang.pcs}{lang.immediate}{lang.alarm}
+                            {lang.inThePointsOfAbove} {lang.trigger}<InputNumber style={{margin:'5px 5px'}} value={minAbnormalTargetsCount} onChange={this.minAbnormalTargetsCountChange.bind(this)}/>{lang.pcs} {lang.immediate} {lang.alarm}
                         </li><br/>
                         <li>
                             <Button style={{marginLeft: '260px'}} type="primary" onClick={this.handleSaveAlarmSetting.bind(this)}>{lang.save}</Button>

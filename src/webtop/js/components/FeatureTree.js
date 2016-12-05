@@ -110,7 +110,7 @@ class FeatureTree extends Component {
         return (
             <div>
                 <div className='v-points-input'>
-                    <Input id="largeInput" size="large" placeholder="搜索"
+                    <Input id="largeInput" size="large" placeholder="搜索" className="v-input-no-left-right-border"
                             onChange={this.handleSearchChanged.bind(this)}/>
                 </div>
                 <div className='v-featurn-list'>

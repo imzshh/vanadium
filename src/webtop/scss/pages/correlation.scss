@@ -25,17 +25,21 @@
 .v-select-dimension-table {
   @extend .v-absolute-no-right;
   width: 450px;
-  padding-right: 10px;
+  box-sizing: border-box;
+  border-right: 1px solid #DBDBDB;
+  //padding-right: 10px;
   overflow: auto;
 }
 
 .v-cross-part-correlation-chart {
-  @extend .v-absolute-no-left;
+  @extend .v-absolute-right-bottom;
+  top: 10px;
   left: 450px;
   overflow: auto;
 
   .v-chart-switch-radio {
-    @extend .v-absolute-no-bottom;
+    @extend .v-absolute-top-right;
+    left: 18px;
     height: 28px;
   }
 

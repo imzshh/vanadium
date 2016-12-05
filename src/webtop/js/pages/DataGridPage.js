@@ -158,7 +158,7 @@ class DataGridPage extends Component {
                 </div>
                 <div className='v-right-chart-top-tools'>
                     <div className='v-export-btn'>
-                    <Button><a href={exportUrl}>{lang.export}</a></Button>
+                        <a href={exportUrl}>{lang.export}</a>
                     </div>
                 </div>
                 <div className='v-right-chart-content'>

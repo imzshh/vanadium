@@ -49,7 +49,7 @@ class TendencyPage extends Component {
         const switchHtml = <Form inline>
             <FormItem>
                 <span style={{fontSize: "12px"}}>{lang.chartType}: </span>
-                <RadioGroup value={this.state.chartType}
+                <RadioGroup value={this.state.chartType} size="default"
                             onChange={this.handleChartTypeChanged.bind(this)}>
                     <RadioButton key="line" value='line'>{lang.line}</RadioButton>
                     <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
@@ -57,7 +57,7 @@ class TendencyPage extends Component {
             </FormItem>
             <FormItem>
                 <span style={{fontSize: "12px"}}>{lang.showValue}: </span>
-                <RadioGroup value={this.state.valueType}
+                <RadioGroup value={this.state.valueType} size="default"
                             onChange={this.handleValueTypeChanged.bind(this)}>
                     <RadioButton key="a" value='deviation'>{lang.deviation}</RadioButton>
                     <RadioButton key="b" value='measured'>{lang.measured}</RadioButton>

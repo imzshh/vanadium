@@ -2,7 +2,7 @@
 
 .v-fixture-content-left {
   @extend .v-fixed-left-bottom;
-  top: 105px;
+  top: 90px;
   width: 300px;
   overflow: auto;
   border-right: 1px solid #cccccc;
@@ -17,7 +17,7 @@
 
 .v-fixture-chart-left-nav {
   @extend .v-fixed-left-bottom;
-  top: 105px;
+  top: 90px;
   z-index: 100;
   width: 200px;
   overflow: auto;
@@ -26,7 +26,7 @@
   .v-station-chart-add-btn {
     @extend .v-absolute-no-bottom;;
     height: 40px;
-    line-height: 40px;
+    padding: 6px 0;
   }
 
   .v-station-chart-search-input {
@@ -50,7 +50,7 @@
 
 .v-fixture-chart-content {
   @extend .v-absolute-right-bottom;
-  top: 105px;
+  top: 90px;
   left: 200px;
   overflow: auto;
 }
@@ -70,7 +70,7 @@
 .v-fixture-tools {
   position: fixed;
   padding: 10px;
-  top: 145px;
+  top: 120px;
   left: 501px;
   right: 0;
   height: 50px;
@@ -146,7 +146,7 @@
   @extend .v-fixed-left-bottom;
   border-right: 1px solid #cccccc;
   z-index: 100;
-  top: 105px;
+  top: 90px;
   width: 200px;
 }
 

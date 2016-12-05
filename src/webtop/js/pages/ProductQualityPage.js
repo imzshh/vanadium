@@ -66,7 +66,7 @@ class ProductQualityPage extends Component {
             <div>
                 <div className='v-left-form'>
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
-                    <Card>
+                    <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree lang={lang} regionId={regionId} model={model} style={treeStyle} current={dimensionIds} onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
                     </Card>
                     <div className='v-btn'>

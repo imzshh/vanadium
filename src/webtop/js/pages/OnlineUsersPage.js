@@ -64,7 +64,7 @@ class OnlineUsersPage extends Component {
         }
 
         return (
-            <div>
+            <div style={{marginTop: '8px'}}>
                 <div className="v-toolbar" style={{marginLeft: '8px'}}>
                     <Button onClick={this.handleLogoutSelectedUserClick.bind(this)}>{lang.logout}</Button>
                 </div>

@@ -16,7 +16,7 @@ class IssueListPage extends Component {
         const data = webtop.getIssueListSubNav({appState,url,lang});
         const divStyle = {
             position: 'relative',
-            top: '40px',
+            top: '30px',
             left: 0,
             width: '100%',
             height: '100%'
