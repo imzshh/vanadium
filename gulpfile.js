@@ -31,7 +31,6 @@ gulp.task("sass", function () {
 
 gulp.task("images", function () {
     return gulp.src(sourceRoot + '/webtop/images/**/*.*')
-        .pipe(sass.sync().on('error', sass.logError))
         .pipe(gulp.dest(destinationRoot + '/lib/vanadium-' + versions.vanadium + '/images'));
 });
 
