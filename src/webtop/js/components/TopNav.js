@@ -28,7 +28,7 @@ class TopNav extends Component {
                         </Menu.Item>
                         {(orgNavLen + sysNav) > 0 ? <Menu.Item key="admin">
                             <Link to="/admin">{lang.managements}</Link>
-                        </Menu.Item> : ''}
+                        </Menu.Item> : []}
                         <Menu.Item key="signout">
                             <Link to="/signout">{lang.signout}</Link>
                         </Menu.Item>
