@@ -99,9 +99,13 @@ class PointsCorrelationTable extends Component {
                 width:100
             }];
         if(tableColumns && tableColumns.length){
+            let dimensionIdObj = {};
             tableColumns.forEach(item => {
                 const pointId = (item.split('_'))[1];
-                pointIds.push(pointId);
+                if(!dimensionIdObj['pointId'+ pointId]){
+                    dimensionIdObj['pointId'+ pointId] = 1;
+                    pointIds.push(pointId);
+                }
             });
         }
         if(model){
@@ -174,7 +178,7 @@ class PointsCorrelationTable extends Component {
                     },
                     width: 140
                 };
-            columns.push(column);
+             columns.push(column);
             });
             dimensions.forEach(dimension => {
                 let obj = {
