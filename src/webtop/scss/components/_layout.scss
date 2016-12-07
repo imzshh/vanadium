@@ -197,7 +197,7 @@
   z-index: 200;
   width: 220px;
   padding: 10px;
-  border-right: 1px solid #d9d9d9;
+  border-right: 1px solid $border-color;
   background-color: white;
   overflow: auto;
   i {
@@ -307,7 +307,7 @@ body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
     width: 8px;
     height: 8px;
     background-color: #ffffff;
-    border: 1px solid #d9d9d9;
+    border: 1px solid $border-color;
     &:nth-child(1){
       left: 0;
       top: 0;
@@ -372,7 +372,7 @@ body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
 .v-card-top-border {
   .ant-card-bordered {
     border: none;
-    border-top: 1px solid #d9d9d9;
+    border-top: 1px solid $border-color;
   }
 }
 

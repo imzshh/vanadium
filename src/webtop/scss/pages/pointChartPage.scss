@@ -1,11 +1,12 @@
 @import "../position";
+@import "../components/variables";
 
 .v-pointchart-left-nav {
   @extend .v-fixed-left-bottom;
   top: 90px;
   width: 221px;
   box-sizing: border-box;
-  border-right: 1px solid #d9d9d9;
+  border-right: 1px solid $border-color;
 
   .v-pointChart-btn {
     @extend .v-absolute-no-bottom;
@@ -18,7 +19,7 @@
     @extend .v-absolute-left-right;
     top: 40px;
     height: 32px;
-    border-bottom: 1px solid #d9d9d9;
+    border-bottom: 1px solid $border-color;
     box-sizing: border-box;
     .ant-input{
       border-radius: 0;
@@ -58,7 +59,7 @@
 .v-pointchart-top-ul {
   height: 20px;
   width: 178px;
-  border-bottom: 1px solid #d9d9d9;
+  border-bottom: 1px solid $border-color;
   li:nth-child(1){
     display: inline-block;
     text-align: center;
@@ -72,8 +73,8 @@
     height: 20px;
     line-height: 20px;
     width: 76px;
-    border-left: 1px solid #d9d9d9;
-    border-right: 1px solid #d9d9d9;
+    border-left: 1px solid $border-color;
+    border-right: 1px solid $border-color;
   }
   li:nth-child(3){
     display: inline-block;
@@ -89,7 +90,7 @@
   height: 20px;
   line-height: 20px;
   width: 178px;
-  border-top: 1px solid #d9d9d9;
+  border-top: 1px solid $border-color;
 }
 
 .v-pointchart-bottom-ul {
@@ -97,14 +98,14 @@
   width: 179px;
   ul{
     height: 20px;
-    border-top: 1px solid #d9d9d9;
+    border-top: 1px solid $border-color;
     li {
       display: inline-block;
       text-align: center;
       height: 20px;
       vertical-align: middle;
       width: 45px;
-      border-right: 1px solid #d9d9d9;
+      border-right: 1px solid $border-color;
       &:nth-child(4){
         width: 44px;
         border-right: none;
@@ -118,7 +119,7 @@
     position: absolute;
     cursor: hand;
     text-align: center;
-    border: 1px solid #d9d9d9;
+    border: 1px solid $border-color;
     border-left: none;
     border-radius: 0 5px 5px 0;
     right: -31px;
@@ -144,7 +145,7 @@
 .v-delete-line-btn {
   cursor: hand;
   text-align: center;
-  border: 1px solid #d9d9d9;
+  border: 1px solid $border-color;
   border-radius: 5px;
   width: 60px;
   height: 20px;

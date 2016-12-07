@@ -1,16 +1,17 @@
 @import "../position";
+@import "../components/variables";
 
 .v-permission-left-nav {
   @extend .v-fixed-left-bottom;
   top: 120px;
   width: 221px;
   box-sizing: border-box;
-  border-right: 1px solid #d9d9d9;
+  border-right: 1px solid $border-color;
 
   .v-permission-search-input {
     @extend .v-absolute-no-bottom;
     height: 32px;
-    border-bottom: 1px solid #d9d9d9;
+    border-bottom: 1px solid $border-color;
     box-sizing: border-box;
     .ant-input{
       border-radius: 0;
@@ -35,7 +36,7 @@
   height: 50px;
   line-height: 50px;
   box-sizing: border-box;
-  border-bottom: 1px solid #d9d9d9;
+  border-bottom: 1px solid $border-color;
 }
 
 .v-permission-tree {
@@ -53,7 +54,7 @@
 .v-part-permission-tree {
   @extend .v-absolute-top-bottom;
   box-sizing: border-box;
-  border-right: 1px solid #d9d9d9;
+  border-right: 1px solid $border-color;
   overflow: auto;
 }
 
