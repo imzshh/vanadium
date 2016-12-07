@@ -23,7 +23,7 @@ class ShopSwitch extends Component {
                     code.plant = group.get('code');
                 }
                 if (type == 'shop' && shopId == group.get('id')) {
-                    shopCode = code.company + ',' + code.plant + ',' + group.get('code');
+                    shopCode = code.company + ' / ' + code.plant + ' / ' + group.get('code');
                 }
                 const subGroups = group.get('subGroups');
                 if(subGroups){

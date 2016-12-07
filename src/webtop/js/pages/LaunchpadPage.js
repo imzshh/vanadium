@@ -106,7 +106,7 @@ class LaunchpadPage extends Component {
                 code.plant = group.get('code');
             }
             if (type == 'shop') {
-                let shopCode = code.company + '-' + code.plant + '-' + group.get('code');
+                let shopCode = code.company + ' / ' + code.plant + ' / ' + group.get('code');
                 let url = `/shops/${group.get('id')}/parts`;
                 code.url = url;
                 let liOption = <li key={group.get('id')}>
