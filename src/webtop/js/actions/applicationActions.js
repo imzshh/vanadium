@@ -37,7 +37,7 @@ export function loadAppInitialState() {
     };
 }
 
-export function updateCurrentUser(options) {
+export function updateCurrentUser(options,suc,err) {
     return dispatch => {
         let appState = {};
         currentUserApi.setCurrentUser(options).then(({response, body}) => {
@@ -50,12 +50,18 @@ export function updateCurrentUser(options) {
                 type: 'changeAppState',
                 state: appState
             });
+            if(suc){
+                suc();
+            }
         }).catch(error => {
             appState.appLoaded = true;
             dispatch({
                 type: 'changeAppState',
                 state: appState
             });
+            if(err){
+                err();
+            }
         });
     };
 }

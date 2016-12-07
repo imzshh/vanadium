@@ -99,7 +99,7 @@ class PersonalBasicInfoPage extends Component {
     }
 
     handleSureEditCurrentUserBasicInfo(){
-        const {lang} = this.props;
+        const {lang,updateCurrentUser,setError} = this.props;
         const {userProfile} = this.state;
         if(!userProfile || !userProfile.name){
             message.error(lang.noSettingUserName);
@@ -111,7 +111,15 @@ class PersonalBasicInfoPage extends Component {
             email: userProfile.email,
             mobile: userProfile.mobile
         };
-        this.props.updateCurrentUser({userProfile:options});
+        updateCurrentUser({userProfile:options},() => {
+            if(this.isMountedFlag){
+                message.success(lang.editSuccessfully);
+            }
+        },() => {
+            if(this.isMountedFlag){
+                setError(error);
+            }
+        });
     }
 }
 
