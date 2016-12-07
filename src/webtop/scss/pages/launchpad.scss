@@ -1,3 +1,12 @@
+.v-launch-page {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: auto;
+}
+
 .v-launch-span {
   height: 80px;
   line-height: 80px;
@@ -10,9 +19,9 @@
 }
 
 .v-launch-list {
-
+   margin-top: 50px;
   >li {
-    border: 1px solid #ccc;
+    border: 1px solid #d9d9d9;
     border-bottom: none;
     margin: 0 auto;
     width: 250px;
@@ -21,7 +30,7 @@
     }
 
     &:last-child {
-      border-bottom: 1px solid #ccc;
+      border-bottom: 1px solid #d9d9d9;
     }
   }
 

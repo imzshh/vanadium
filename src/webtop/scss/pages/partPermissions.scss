@@ -5,12 +5,12 @@
   top: 120px;
   width: 221px;
   box-sizing: border-box;
-  border-right: 1px solid #cccccc;
+  border-right: 1px solid #d9d9d9;
 
   .v-permission-search-input {
     @extend .v-absolute-no-bottom;
     height: 32px;
-    border-bottom: 1px solid #cccccc;
+    border-bottom: 1px solid #d9d9d9;
     box-sizing: border-box;
     .ant-input{
       border-radius: 0;
@@ -35,7 +35,7 @@
   height: 50px;
   line-height: 50px;
   box-sizing: border-box;
-  border-bottom: 1px solid #cccccc;
+  border-bottom: 1px solid #d9d9d9;
 }
 
 .v-permission-tree {
@@ -53,7 +53,7 @@
 .v-part-permission-tree {
   @extend .v-absolute-top-bottom;
   box-sizing: border-box;
-  border-right: 1px solid #cccccc;
+  border-right: 1px solid #d9d9d9;
   overflow: auto;
 }
 

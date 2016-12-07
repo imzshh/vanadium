@@ -197,7 +197,7 @@ class AddPointsBox extends Component {
             left: style.left + 'px',
             width: style.width + 'px',
             height: style.height + 'px',
-            border: '1px solid #cccccc'
+            border: '1px solid #d9d9d9'
         };
     }
 }

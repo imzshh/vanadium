@@ -68,7 +68,7 @@ class AddLineBox extends Component {
                 left: svgLeft + itemWidth
             };
             divStyle = 'v-edit-btn';
-            svgStyle.border = '1px dashed #cccccc';
+            svgStyle.border = '1px dashed #d9d9d9';
         }
         return (
             <div style={{ position: 'relative',outline: 'none'}} tabIndex="1" onBlur={this.handleCancelEditLine.bind(this)}>

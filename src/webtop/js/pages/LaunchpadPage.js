@@ -18,12 +18,11 @@ class LaunchpadPage extends Component {
         return (
         <div className="v-app-wrap">
             <TopNav/>
-            <div className="v-main-container"  style={{paddingTop: '100px'}}>
-                <ul className='v-launch-list'>
-                    {newList && newList.length ? newList : <div className="v-no-data-prompt">{newList ? <Spin/>: lang.noData}</div>}
-                </ul> :
-                <div className="v-main-wrap">
-                    {this.props.children}
+            <div className="v-main-container">
+                <div className="v-launch-page">
+                    <ul className='v-launch-list'>
+                        {newList && newList.length ? newList : <div className="v-no-data-prompt">{newList ? <Spin/>: lang.noData}</div>}
+                    </ul>
                 </div>
             </div>
         </div>
