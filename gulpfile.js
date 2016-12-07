@@ -14,6 +14,7 @@ var versions = {
 var nodeRoot = "./node_modules";
 var sourceRoot = "./src";
 var destinationRoot = "./build/webtop";
+var vendorsRoot = "./vendors";
 
 
 gulp.task("default", [
@@ -42,7 +43,7 @@ gulp.task("sass:watch", ["sass"], function () {
 
 gulp.task("html", function () {
     return gulp.src(sourceRoot + '/webtop/index.html')
-        .pipe(replace('/node_modules/antd/dist/', './lib/antd-' + versions.antd + '/'))
+        .pipe(replace('/vendors/antd/', './lib/antd-' + versions.antd + '/'))
         .pipe(replace('/build/webtop/lib/vanadium-0.1.0/', './lib/vanadium-' + versions.vanadium + '/'))
         .pipe(replace('<script src="/node_modules/systemjs/dist/system.js"></script>', ''))
         .pipe(replace('/app/index.js', './lib/vanadium-' + versions.vanadium + '/js/vanadium-webtop.js'))
@@ -51,7 +52,7 @@ gulp.task("html", function () {
 
 
 gulp.task("vendors-antd", function () {
-    return gulp.src(nodeRoot + '/antd/dist/*.*')
+    return gulp.src(vendorsRoot + '/antd/*.*')
         .pipe(gulp.dest(destinationRoot + '/lib/antd-' + versions.antd));
 });
 
