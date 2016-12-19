@@ -235,7 +235,7 @@ export default {
     endTimeNotLessThanStartTime: '结束时间不能小于开始时间',
     errorMessage: '错误信息',
     exceed: '超过',
-    exportMonitoringMessage:'导出测试信息',
+    exportMonitoringMessage:'导出测点信息',
     exportToExcel: '导出到Excel',
     export: '导出',
     factory: '厂区',
