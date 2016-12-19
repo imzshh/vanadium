@@ -247,11 +247,12 @@ class CorrelationOrderPage extends Component {
             message.error(lang.noPointSelect);
             return null;
         }
-        let pointIds = [];
+        let pointIds = [],dimensionIdObj = {};
         dimensionIds.forEach(dimensionId => {
             let id = (dimensionId.split('_'))[1];
             let name = (dimensionId.split('_'))[0];
-            if(name == 'dimension'){
+            if(name == 'dimension' && !dimensionIdObj['dimension_'+ id]){
+                dimensionIdObj['dimension_'+ id] = 1;
                 pointIds.push(parseInt(id,10));
             }
         });
@@ -292,12 +293,13 @@ class CorrelationOrderPage extends Component {
      getExportData (greatThanNum,topNum){
         const {sampleFormData,isPositive,dimensionIds} = this.state;
         const {partId,regionId} = this.props.params;
-        let pointIds = [];
+        let pointIds = [],dimensionIdObj = {};
         if(dimensionIds){
             dimensionIds.forEach(dimensionId => {
                 let id = (dimensionId.split('_'))[1];
                 let name = (dimensionId.split('_'))[0];
-                if(name == 'dimension'){
+                if(name == 'dimension' && !dimensionIdObj['dimension_'+ id]){
+                    dimensionIdObj['dimension_'+ id] = 1;
                     pointIds.push(id);
                 }
             });

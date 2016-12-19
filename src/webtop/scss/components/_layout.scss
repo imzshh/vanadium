@@ -390,3 +390,19 @@ body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
 .ant-menu-vertical .ant-menu-item {
   border-right: none !important;
 }
+
+.v-export-font-color {
+  color: $primary-color;
+}
+
+.v-border-top {
+  border-top: 1px solid $border-color;
+}
+
+.v-card-head-checkbox {
+  display: inline;
+  .ant-checkbox + span {
+    position: relative;
+    top: 2px;
+  }
+}

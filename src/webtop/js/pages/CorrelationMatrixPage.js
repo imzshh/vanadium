@@ -56,8 +56,10 @@ class CorrelationMatrixPage extends Component {
                 <Radio key="line" value='line'>{lang.tendencyChart}</Radio>
                 <Radio key="scatter" value='scatter'>{lang.scatter}</Radio>
             </RadioGroup>
-            <Checkbox checked={isShowEmpty} disabled={disabled} onChange={this.handleIsShowNullValueChange.bind(this)}>
-                {lang.isShowNullValue}</Checkbox>
+            <div className="v-card-head-checkbox">
+                <Checkbox checked={isShowEmpty} disabled={disabled} onChange={this.handleIsShowNullValueChange.bind(this)}>
+                    {lang.isShowNullValue}</Checkbox>
+            </div>
         </div>;
         const treeStyle = {
             minHeight: 'calc(100vh - 460px)',
@@ -79,7 +81,7 @@ class CorrelationMatrixPage extends Component {
         const exportData = this.getExportData();
         const exportForm = <form className="excelExportForm" action={exportUrl} method="Post">
                             <input type="hidden" name="exportDataPost" value={exportData} />
-                            <Button className="exportDataButton" type="ghost" htmlType="submit">{lang.export}</Button>               
+                            <Button className="exportDataButton v-export-font-color" type="ghost" htmlType="submit" style={{border: "none",position:"relative",top:"-4px"}}>{lang.export}</Button>
                         </form>;
         return (
             <div>
@@ -105,9 +107,11 @@ class CorrelationMatrixPage extends Component {
                                                         pageSize={50} chartType={chartType} onChange={this.getScatterDimensionIds.bind(this)}>
                                 </PointsCorrelationTable>
                             </div>
-                            <Card title={cardTitleHtml} extra={exportForm}>
-                                {chartHtml}
-                            </Card>
+                            <div className="v-border-top">
+                                <Card title={cardTitleHtml} extra={exportForm} >
+                                    {chartHtml}
+                                </Card>
+                            </div>
                         </div> : ''
                 }
             </div>
@@ -187,12 +191,13 @@ class CorrelationMatrixPage extends Component {
             message.error(lang.noPointSelect);
             return null;
         }
-        let pointIds = [];
+        let pointIds = [],dimensionIdObj = {};
         dimensionIds.forEach(dimensionId => {
             if(typeof(dimensionId) == 'string'){
                 let id = (dimensionId.split('_'))[1];
                 let name = (dimensionId.split('_'))[0];
-                if(name == 'dimension'){
+                if(name == 'dimension' && !dimensionIdObj['dimension'+ id]){
+                    dimensionIdObj['dimension'+ id] = 1;
                     pointIds.push(parseInt(id,10));
                 }
             }
@@ -282,13 +287,14 @@ class CorrelationMatrixPage extends Component {
     getExportData(){
         const {data,scatterDimensionIds,dimensionIds,chartType} = this.state;
         const {partId,regionId} = this.props.params;
-        let pointIds = [];
+        let pointIds = [],dimensionIdObj = {};
         if(dimensionIds){
             dimensionIds.forEach(dimensionId => {
                 if(typeof(dimensionId) == 'string'){
                     let id = (dimensionId.split('_'))[1];
                     let name = (dimensionId.split('_'))[0];
-                    if(name == 'dimension'){
+                    if(name == 'dimension' && !dimensionIdObj['dimension'+ id]){
+                        dimensionIdObj['dimension'+ id] = 1;
                         pointIds.push(parseInt(id,10));
                     }
                 }
