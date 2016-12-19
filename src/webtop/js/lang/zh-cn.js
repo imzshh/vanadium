@@ -174,6 +174,7 @@ export default {
     crossCorrelationParts: '跨零件相关性',
     create: '创建',
     createdAt: '创建时间',
+    createDimension:'创建测点',
     current: '当前',
     cycleOfStatistic: '统计周期',
     daily: '天',

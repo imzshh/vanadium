@@ -24,7 +24,7 @@ class FunctionSizeForm extends Component {
     }
 
     render(){
-        let {lang,data,partId} = this.props;
+        let {lang,data,partId,isCreateDimension} = this.props;
         let {mathTypeVisible,formula} = this.state;
         const { getFieldDecorator } = this.props.form;
         let equation = this.getEquation(formula);
@@ -39,7 +39,7 @@ class FunctionSizeForm extends Component {
         };
 
         const basicInfo = (data,formula) => {
-            if(!data.key || formula){
+            if((!data.key && !isCreateDimension) || formula){
                 return <div>
                     <div className="v-form-group">
                         <div className="v-form-group-title">{lang.basicInfo}</div>
@@ -63,7 +63,21 @@ class FunctionSizeForm extends Component {
                     </FormItem>
                 </div>
             }else{
-                return '';
+                return <div>
+                    <div className="v-form-group">
+                        <div className="v-form-group-title">{lang.basicInfo}</div>
+                    </div>
+                    <FormItem {...formItemLayout} label={lang.monitoringName}>
+                        {getFieldDecorator("name",{initialValue: data.name || ''})(
+                            <Input type="text" />
+                        )}
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.theoreticalValue}>
+                        {getFieldDecorator("Nominal",{initialValue: data.Nominal})(
+                            <InputNumber step={0.01} />
+                        )}
+                    </FormItem>
+                </div>
             }
         };
         return(
@@ -229,6 +243,11 @@ class FunctionSizeForm extends Component {
             formula:formula || [],
             tolerances:[{
                 dimensionId:0,
+                code:'Nominal',
+                name:'Nominal',
+                value:obj.Nominal
+            },{
+                dimensionId:0,
                 code:'CpkLower',
                 name:'CpkLower',
                 value:obj.CpkLower
@@ -352,7 +371,7 @@ class FunctionSizeModal extends Component {
     }
 
     render(){
-        let {lang,functionSizeVisible,feature,setError,getModelDetailRequest,partId,onShowModal} = this.props;
+        let {lang,functionSizeVisible,feature,setError,getModelDetailRequest,partId,onShowModal,isCreateDimension} = this.props;
         let {FunctionSizeForm} = this.state;
         let model = this.getModel(this.props);
         let title = lang.newFunctionSize;
@@ -362,7 +381,7 @@ class FunctionSizeModal extends Component {
         return (
             <Modal title={title} visible={functionSizeVisible} footer={[]} onCancel={this.handleFunctionSizCancel.bind(this)}>
                 <div className="v-modal-body-padding">
-                    <FunctionSizeForm partId={partId} data={feature} model={model} lang={lang} onShowModal={onShowModal} setError={setError} getModelDetailRequest={getModelDetailRequest}/>
+                    <FunctionSizeForm partId={partId} isCreateDimension={isCreateDimension} data={feature} model={model} lang={lang} onShowModal={onShowModal} setError={setError} getModelDetailRequest={getModelDetailRequest}/>
                 </div>
             </Modal>
         )

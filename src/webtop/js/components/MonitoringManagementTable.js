@@ -194,12 +194,14 @@ class MonitoringManagementTable extends Component {
             let equation = formula.get("equation");
             let parameters = formula.get("parameters");
             let parametersArray = [];
-            parameters.forEach(parameter => {
-                let obj = {};
-                obj.name = parameter.get("name");
-                obj.pointId = parameter.get("pointId");
-                parametersArray.push(obj);
-            });
+            if(parameters){
+                    parameters.forEach(parameter => {
+                    let obj = {};
+                    obj.name = parameter.get("name");
+                    obj.pointId = parameter.get("pointId");
+                    parametersArray.push(obj);
+                });
+            }
             formula = {
                 equation: equation,
                 parameters: parametersArray
