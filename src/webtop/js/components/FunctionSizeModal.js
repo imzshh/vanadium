@@ -153,7 +153,7 @@ class FunctionSizeForm extends Component {
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.description}>
                             {getFieldDecorator('description',{initialValue: data.description || ''})(
-                                <Input type="text" />
+                                <Input type="textarea" rows={4}  />
                             )}
                         </FormItem>
                     </Row>
