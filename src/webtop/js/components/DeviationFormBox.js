@@ -122,11 +122,11 @@ class DeviationFormBox extends Component {
                     {getFieldDecorator('repetition',{initialValue: repetition})(
                         <RadioGroup>
                             <Radio style={radioStyle} key='once' value='once'>{lang.once}{lang.trigger}{lang.immediate}{lang.warn}</Radio><br/>
-                            <Radio style={radioStyle} key='connection' value='connection'>{lang.continuous}{lang.trigger}</Radio>
-                            {getFieldDecorator('connection',{initialValue: connection})(<InputNumber min={0} style={inputStyle} disabled={connectionDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}<br/>
-                            <Radio style={radioStyle} key='consecutive' value='consecutive'>{lang.continuous}</Radio>
-                            {getFieldDecorator('consecutive',{initialValue: consecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.in}，{lang.trigger}
-                            {getFieldDecorator('subConsecutive',{initialValue: subConsecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}
+                            {/*<Radio style={radioStyle} key='connection' value='connection'>{lang.continuous}{lang.trigger}</Radio>*/}
+                            {/*{getFieldDecorator('connection',{initialValue: connection})(<InputNumber min={0} style={inputStyle} disabled={connectionDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}<br/>*/}
+                            {/*<Radio style={radioStyle} key='consecutive' value='consecutive'>{lang.continuous}</Radio>*/}
+                            {/*{getFieldDecorator('consecutive',{initialValue: consecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.in}，{lang.trigger}*/}
+                            {/*{getFieldDecorator('subConsecutive',{initialValue: subConsecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}*/}
                         </RadioGroup>
                     )}
                 </li>

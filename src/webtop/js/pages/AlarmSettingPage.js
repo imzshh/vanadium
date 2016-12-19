@@ -59,27 +59,7 @@ class AlarmSettingPage extends Component {
         const usersColumns = [{
             title: lang.users,
             dataIndex: 'memberName',
-            width: 200
-        },{
-            title: lang.smsNotification,
-            render: (text,data,index) => {
-                let checked = false;
-                if(data.channels.indexOf('sms') != -1){
-                    checked = true;
-                }
-                return <Checkbox value='sms' checked={checked} onChange={this.handleSMSCheckBoxChange.bind(this,data)}></Checkbox>
-            },
-            width: 150
-        },{
-            title: lang.emailNotification,
-            render: (text,data,index) => {
-                let checked = false;
-                if(data.channels.indexOf('email') != -1){
-                    checked = true;
-                }
-                return <Checkbox value='email' checked={checked} onChange={this.handleEmailCheckBoxChange.bind(this,data)}></Checkbox>
-            },
-            width: 150
+            width: 500
         }];
 
         let userData = [];
@@ -87,7 +67,6 @@ class AlarmSettingPage extends Component {
             followers.forEach(user => {
                 let obj = {
                     key: user.memberId,
-                    channels: user.channels,
                     memberName: user.memberName
                 };
                 userData.push(obj);
@@ -106,7 +85,7 @@ class AlarmSettingPage extends Component {
                     <span className="v-text-overflow" style={{width: 200}}>{data.alarmRule}</span>
                 </Tooltip>;
             },
-            width: 200
+            width: 250
         },{
             title: lang.operation,
             render: (text,data,index) => {
@@ -116,7 +95,7 @@ class AlarmSettingPage extends Component {
                     <a onClick={this.handleDeletePoint.bind(this,data,index)}>{lang.delete}</a>
                 </span>
             },
-            width: 150
+            width: 100
         }];
         let pointsDataSource = [];
         if(conditions){
@@ -191,7 +170,7 @@ class AlarmSettingPage extends Component {
                         <li>
                             <Input style={{width:300}} value={name} onChange={this.handleNameChange.bind(this)}/>
                         </li><br/>
-                        <li className='v-font-ver-top v-alarm-form-item-title'>{lang.alarmUser}</li>
+                        <li className='v-font-ver-top v-alarm-form-item-title'>{lang.informUser}</li>
                         {
                             userData && userData.length ?
                                 <li>
@@ -475,62 +454,6 @@ class AlarmSettingPage extends Component {
         });
     }
 
-    handleSMSCheckBoxChange(data){
-        const {followers} = this.state;
-        let users = [];
-        if(followers && followers.length){
-            users = [].concat(followers);
-        }
-        users.forEach(user => {
-            if(user.memberId == data.key){
-                let channels = user.channels;
-                if(channels){
-                    let list = channels.split(',');
-                    if(list.indexOf('sms') != -1){
-                        list.splice(list.indexOf('sms'),1);
-                        user.channels = list.join();
-                    }else{
-                        list.unshift('sms');
-                        user.channels = list.join();
-                    }
-                }else{
-                    user.channels = 'sms';
-                }
-            }
-        });
-        this.setState({
-            followers: users
-        });
-    }
-
-    handleEmailCheckBoxChange(data){
-        const {followers} = this.state;
-        let users = [];
-        if(followers && followers.length){
-            users = [].concat(followers);
-        }
-        users.forEach(user => {
-            if(user.memberId == data.key){
-                let channels = user.channels;
-                if(channels){
-                    let list = channels.split(',');
-                    if(list.indexOf('email') != -1){
-                        list.splice(list.indexOf('email'),1);
-                        user.channels = list.join();
-                    }else{
-                        list.push('email');
-                        user.channels = list.join();
-                    }
-                }else{
-                    user.channels = 'email';
-                }
-            }
-        });
-        this.setState({
-            followers: users
-        });
-    }
-
     getUserList(data){
         const {followers} = this.state;
         let list = [];
@@ -549,7 +472,7 @@ class AlarmSettingPage extends Component {
                     memberType: "User",
                     memberId: item.key,
                     memberName: item.name,
-                    channels: ""
+                    channels: "email"
                 };
                 list.push(obj);
             }

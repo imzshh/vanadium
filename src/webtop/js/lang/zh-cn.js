@@ -286,6 +286,7 @@ export default {
     IndividualControlChart:'单值控制图',
     individualMovingRange: '单值-移动极差',
     initiateProcess: '发起流程',
+    informUser: '通知用户',
     inputTimeFirst:'请输入查询的开始时间或结束时间！',
     isShowNullValue: ' 显示空值样本',
     issueDescription: '问题描述',
