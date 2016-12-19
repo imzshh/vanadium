@@ -41,7 +41,8 @@ class AlarmSettingPage extends Component {
         const {lang} = this.props;
         const {partId} = this.props.params;
         let menuNodes = [];
-        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,pointsModalVisible,usersModalVisible,pointData,searchValue} = this.state;
+        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,
+            pointsModalVisible,usersModalVisible,pointData,searchValue} = this.state;
         if(alarmRules){
             alarmRules.map((item) => {
                 if(searchValue){
@@ -57,7 +58,8 @@ class AlarmSettingPage extends Component {
         }
         const usersColumns = [{
             title: lang.users,
-            dataIndex: 'memberName'
+            dataIndex: 'memberName',
+            width: 200
         },{
             title: lang.smsNotification,
             render: (text,data,index) => {
@@ -66,7 +68,8 @@ class AlarmSettingPage extends Component {
                     checked = true;
                 }
                 return <Checkbox value='sms' checked={checked} onChange={this.handleSMSCheckBoxChange.bind(this,data)}></Checkbox>
-            }
+            },
+            width: 150
         },{
             title: lang.emailNotification,
             render: (text,data,index) => {
@@ -75,7 +78,8 @@ class AlarmSettingPage extends Component {
                     checked = true;
                 }
                 return <Checkbox value='email' checked={checked} onChange={this.handleEmailCheckBoxChange.bind(this,data)}></Checkbox>
-            }
+            },
+            width: 150
         }];
 
         let userData = [];
@@ -92,15 +96,17 @@ class AlarmSettingPage extends Component {
 
         const pointsColumns = [{
             title: lang.monitoring,
-            dataIndex: 'pointName'
+            dataIndex: 'pointName',
+            width: 150
         },{
             title: lang.alarmCondition,
             dataIndex: 'alarmRule',
             render: (text,data,index)=> {
                 return <Tooltip title={data.alarmRule}>
-                    <span className="v-text-overflow">{data.alarmRule}</span>
+                    <span className="v-text-overflow" style={{width: 200}}>{data.alarmRule}</span>
                 </Tooltip>;
-            }
+            },
+            width: 200
         },{
             title: lang.operation,
             render: (text,data,index) => {
@@ -109,7 +115,8 @@ class AlarmSettingPage extends Component {
                     <span className="ant-divider"></span>
                     <a onClick={this.handleDeletePoint.bind(this,data,index)}>{lang.delete}</a>
                 </span>
-            }
+            },
+            width: 150
         }];
         let pointsDataSource = [];
         if(conditions){
@@ -132,19 +139,17 @@ class AlarmSettingPage extends Component {
         }
         let usersTableParams = {
             columns: usersColumns,
-            dataSource: [],
-            scroll: {x:500}
+            dataSource: []
         },pointsTableParams = {
             columns: pointsColumns,
-            dataSource: [],
-            scroll: {x:500}
+            dataSource: []
         };
         if(userData && userData.length){
             usersTableParams = {
                 columns: usersColumns,
                 dataSource: userData,
                 bodyStyle: {height: 200},
-                scroll: {x:500,y:200}
+                scroll: {x:false,y:200}
             };
         }
         if(pointsDataSource && pointsDataSource.length){
@@ -152,7 +157,7 @@ class AlarmSettingPage extends Component {
                 columns: pointsColumns,
                 dataSource: pointsDataSource,
                 bodyStyle: {height: 200},
-                scroll: {x:500,y:200}
+                scroll: {x:false,y:200}
             };
         }
 
@@ -162,7 +167,7 @@ class AlarmSettingPage extends Component {
             <div>
                 <div className='v-alarm-left-nav'>
                     <div className="v-alarm-btn">
-                        <div className="v-toolbar" style={{margin: '0 45px'}}>
+                        <div className="v-toolbar">
                             <Button onClick={this.handleAddAlarm.bind(this)}>{lang.add}</Button>
                             <Button onClick={this.handleDeleteAlarm.bind(this)}>{lang.delete}</Button>
                         </div>
@@ -191,7 +196,7 @@ class AlarmSettingPage extends Component {
                             userData && userData.length ?
                                 <li>
                                     <Card className='v-table-no-border-bottom'>
-                                        <Table pagination={false} size="middle" style={{width:500,height:"auto",margin: '-24px'}} {...usersTableParams}/>
+                                        <Table pagination={false} size="middle" style={{height:"auto",margin: '-24px'}} {...usersTableParams}/>
                                     </Card>
                                 </li> : ''
                         }
@@ -209,10 +214,8 @@ class AlarmSettingPage extends Component {
                             pointsDataSource && pointsDataSource.length ?
                                 <li style={{width:'auto'}}>
                                     <Card className='v-table-no-border-bottom'>
-                                        <Table pagination={false} size="middle" style={{width:500,height:"auto",margin: '-24px'}} {...pointsTableParams}/>
+                                        <Table pagination={false} size="middle" style={{height:"auto",margin: '-24px'}} {...pointsTableParams}/>
                                     </Card>
-                                    <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
-                                                         onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>
                                 </li> : ''
                         }
 
@@ -223,6 +226,8 @@ class AlarmSettingPage extends Component {
                             <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
                             <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleDisplayPointsSelectedModal.bind(this)}
                                               partId={partId} onSelect={this.handleSelectedPointsSure.bind(this)}/>
+                            <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
+                                                 onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>
                         </li>
                         <br/>
                         <li className='v-alarm-form-item-title'></li>
@@ -563,7 +568,7 @@ class AlarmSettingPage extends Component {
         if(conditions && conditions.length){
             list = [].concat(conditions);
         }
-        if(pointIndex !== null){
+        if(pointIndex){
             list.forEach((item,index) => {
                 if(item.targetId == pointIds[0] && index == pointIndex){
                     if(item.category != data.category){

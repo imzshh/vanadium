@@ -16,13 +16,13 @@ $chart-item-gap: 10px;
 
 .v-summary-chart-tools {
     @extend .v-absolute-no-bottom;
-    height: 48px;
-    line-height: 48px;
+    height: 40px;
+    line-height: 40px;
 }
 
 .v-summary-chart-content {
     @extend .v-absolute-no-top;
-    top: 48px;
+    top: 40px;
 }
 
 .v-setting-children-node {

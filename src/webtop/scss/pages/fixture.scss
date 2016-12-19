@@ -27,7 +27,11 @@
   .v-station-chart-add-btn {
     @extend .v-absolute-no-bottom;;
     height: 40px;
-    padding: 6px 0;
+    text-align: center;
+    >div {
+      display: inline-block;
+      margin: 6px auto;
+    }
   }
 
   .v-station-chart-search-input {
@@ -58,7 +62,7 @@
 
 .v-fixture-chart-content-top-tool {
   @extend .v-absolute-no-bottom;;
-  padding: 6px 10px;
+  line-height: 40px;
   height: 40px;
 }
 
@@ -260,7 +264,6 @@
   @extend .v-absolute-top-bottom;
   left: 10px;
   height: 40px;
-  padding: 6px 0;
   li{
     display: inline-block;
     &:nth-child(1){
