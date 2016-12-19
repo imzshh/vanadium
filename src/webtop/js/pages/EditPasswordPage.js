@@ -92,7 +92,7 @@ class EditPasswordForm extends Component {
                         });
                     }
                 }).catch(err => {
-                    message.error('密码修改失败');
+                    this.props.setError(err);
                 });
             }else{
                 message.error('新密码输入不一致');
@@ -121,6 +121,6 @@ export default reduxUtility.connectComponent({
         'lang'
     ],
     actionProps: [
-        'clearError'
+        'setError'
     ]
 });
