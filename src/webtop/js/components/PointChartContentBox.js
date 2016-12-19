@@ -29,7 +29,7 @@ class PointChartContentBox extends Component {
                         top: component.top,
                         width: component.width,
                         height: component.height,
-                        border: '1px solid #cccccc'
+                        border: '1px solid #d9d9d9'
                     };
                     let position = [0,0];
                     if(referStyle){
@@ -86,7 +86,7 @@ class PointChartContentBox extends Component {
                         height: component.height,
                         fontSize: config.fontSize || 'inherit',
                         fontStyle: config.fontStyle || 0,
-                        border: '1px solid #cccccc',
+                        border: '1px solid #d9d9d9',
                         color: `rgba(${config.r},${config.g},${config.b},${config.a})`
                     };
                     const text = config.text;

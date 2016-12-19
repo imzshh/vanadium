@@ -1,4 +1,5 @@
 @import "../position";
+@import "../components/variables";
 
 .v-points-content {
   @extend .v-absolute-no-top;
@@ -11,7 +12,7 @@
   height: 100%;
   width: 221px;
   box-sizing: border-box;
-  border-right: 1px solid #cccccc;
+  border-right: 1px solid $border-color;
   overflow: auto;
 }
 
@@ -82,7 +83,7 @@
     font-size: 12px;
     line-height: 30px;
     background-color: #F2F2F2;
-    border-bottom: 1px solid #cccccc;
+    border-bottom: 1px solid $border-color;
     >li{
       border-bottom: none !important;
       display: inline-block;
@@ -123,7 +124,7 @@
    bottom: 0;
    width: 300px;
   background-color: #EDEDED;
-  border-right: 1px solid #d9d9d9;
+  border-right: 1px solid $border-color;
    overflow: auto;
 
    h3{

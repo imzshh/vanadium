@@ -394,7 +394,7 @@ class AddNodeBox extends Component {
             left: leftValue + 'px',
             width: widthValue + 'px',
             height: heightValue + 'px',
-            border: '1px solid #cccccc'
+            border: '1px solid #d9d9d9'
         };
     }
 }

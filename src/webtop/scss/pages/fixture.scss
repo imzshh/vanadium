@@ -1,11 +1,12 @@
 @import "../position";
+@import "../components/variables";
 
 .v-fixture-content-left {
   @extend .v-fixed-left-bottom;
   top: 90px;
   width: 300px;
   overflow: auto;
-  border-right: 1px solid #cccccc;
+  border-right: 1px solid $border-color;
 }
 
 .v-fixture-content-right {
@@ -21,7 +22,7 @@
   z-index: 100;
   width: 200px;
   overflow: auto;
-  border-right: 1px solid #cccccc;
+  border-right: 1px solid $border-color;
 
   .v-station-chart-add-btn {
     @extend .v-absolute-no-bottom;;
@@ -33,7 +34,7 @@
     @extend .v-absolute-left-right;
     top: 40px;
     height: 32px;
-    border-bottom: 1px solid #cccccc;
+    border-bottom: 1px solid $border-color;
     box-sizing: border-box;
     .ant-input {
       border-radius: 0;
@@ -144,7 +145,7 @@
 
 .v-fixtureId-menu {
   @extend .v-fixed-left-bottom;
-  border-right: 1px solid #cccccc;
+  border-right: 1px solid $border-color;
   z-index: 100;
   top: 90px;
   width: 200px;

@@ -42,7 +42,7 @@ class ViewSummaryChartPage extends Component {
                         width: component.width,
                         height: component.height,
                         backgroundColor: '#FFFFFF',
-                        border: '1px solid #cccccc'
+                        border: '1px solid #d9d9d9'
                     };
                     const summaryHtml = <PartSummaryControl style={summaryStyle} config={config} key={component.id} subData={component.subComponents} parentId={component.masterComponentId}
                                                     onViewSubNode={this.handleViewSubNodeOfCurrentNode.bind(this)}/>;

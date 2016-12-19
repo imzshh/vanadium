@@ -1,4 +1,5 @@
 @import "../position";
+@import "./variables";
 
 #app_container {
     width: 100%;
@@ -25,7 +26,7 @@
     overflow: hidden;
 
     .v-left-nav {
-        width: 218px;
+        width: 219px;
         height: 100%;
         background-color: #EDEDED;
         overflow: auto;
@@ -46,7 +47,7 @@
     left: 0;
     bottom: 0;
     width: 220px;
-    border-right: 1px solid #cccccc;
+    border-right: 1px solid $border-color;
     overflow: auto;
 }
 
