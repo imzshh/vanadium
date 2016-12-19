@@ -66,22 +66,28 @@ class FixturesPage extends Component {
         }
         return(
             <div className="v-show-left-menu">
-                <div className="v-page-content">
-                    <ThreeLevelNav data={data} routes={routes} context={this.context} params={fixtureId}></ThreeLevelNav>
-                    <div className="v-chart-page">
-                        <div className="v-fixtureId-menu">
-                            <MenuTreeEditBox reports={fixtures} reportId={fixtureId} title={lang.fixture}
-                                             onAdd={this.handleAddFixture.bind(this)}
-                                             onEdit={this.handleEditFixture.bind(this)}
-                                             onDelete={this.handleDeleteFixture.bind(this)}
-                                             onSelect={this.handleFixtureIdChange.bind(this)}/>
-                            <SettingFixtureNameModal stationId={stationId} visible={fixtureModalVisible} data={fixtureObj}
-                                                     onShowModal={this.handleHideFixtureModal.bind(this)}
-                                                     onChange={this.handleGetFixture.bind(this)} />
-                        </div>
-                        {fixtureHtml}
-                    </div>
-                </div>
+                {
+                    stationId ?
+                        <div className="v-page-content">
+                            {
+                                fixtureId ?
+                                    <ThreeLevelNav data={data} routes={routes} context={this.context} params={fixtureId}></ThreeLevelNav> : ''
+                            }
+                            <div className="v-chart-page">
+                                <div className="v-fixtureId-menu">
+                                    <MenuTreeEditBox reports={fixtures} reportId={fixtureId} title={lang.fixture}
+                                                     onAdd={this.handleAddFixture.bind(this)}
+                                                     onEdit={this.handleEditFixture.bind(this)}
+                                                     onDelete={this.handleDeleteFixture.bind(this)}
+                                                     onSelect={this.handleFixtureIdChange.bind(this)}/>
+                                    <SettingFixtureNameModal stationId={stationId} visible={fixtureModalVisible} data={fixtureObj}
+                                                             onShowModal={this.handleHideFixtureModal.bind(this)}
+                                                             onChange={this.handleGetFixture.bind(this)} />
+                                </div>
+                                {fixtureHtml}
+                            </div>
+                        </div> : ''
+                }
             </div>
         )
     }

@@ -88,7 +88,7 @@ class EditStationChartPage extends Component {
                         <li>{lang.name}</li>
                         <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
                     </ul>
-                    <div className='v-toolbar' style={{marginLeft: '240px'}}>
+                    <div className='v-toolbar' style={{marginLeft: '248px'}}>
                         <Button onClick={this.handleAddFixtureClick.bind(this)}>{lang.addStation}</Button>
                         <Button style={addImgBtn}>
                             <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>

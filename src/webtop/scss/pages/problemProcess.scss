@@ -13,6 +13,14 @@
   display: block;
   max-width: 800px;
   margin: 0 auto;
+
+  .ant-card-bordered {
+    border: 1px solid $border-color;
+    &:hover {
+      box-shadow: none;
+      border-radius: 0;
+    }
+  }
 }
 
 .v-ps-table-content {

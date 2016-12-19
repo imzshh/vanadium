@@ -81,15 +81,14 @@ class ActivityManagementPage extends Component {
         };
         let tableParams = {
             columns: columns,
-            dataSource: [],
-            scroll: {x:900}
+            dataSource: []
         };
         if(activitiesTableData && activitiesTableData.length){
             tableParams = {
                 columns: columns,
                 dataSource: activitiesTableData,
                 bodyStyle: tableHeight,
-                scroll: {x:900,y:tableHeight.height}
+                scroll: {x:true,y:tableHeight.height}
             };
         }
         return (
@@ -111,7 +110,7 @@ class ActivityManagementPage extends Component {
                         </div>
                     </Modal>
                 </div>
-                <div style={{width: 903,marginLeft: '8px'}}>
+                <div style={{marginLeft: '8px'}}>
                     <Table size='middle' pagination={false} rowClassName={this.settingRowStyle.bind(this)} {...tableParams} onRowClick={this.handleSelected.bind(this)} bordered></Table>
                 </div>
             </div>

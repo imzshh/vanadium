@@ -50,14 +50,14 @@ class RelatedPartAndDimensionTree extends Component {
         }
     }
 
-    getShopsChildrens(array){
+    getShopsChildrens(groups){
         const {showDimension,data} = this.props;
-        if(!array || !data){
+        if(!groups || !groups.count() || !data){
             return [];
         }
-        const {parts,dimensions} = data;
+        const {models,dimensions} = data;
         let list = [];
-        array.forEach(item => {
+        groups.forEach(item => {
             const subGroups = item.get('subGroups');
             let type = item.get('type');
             if(type == 'line' || type == 'region'){
@@ -65,8 +65,8 @@ class RelatedPartAndDimensionTree extends Component {
             }
             let key = type + '_' + item.get('id');
             let isAddPartTreeNode = false;
-            if(type == 'part'){
-                parts.forEach(partItem => {
+            if(type == 'part' && models){
+                models.forEach(partItem => {
                     if(partItem.id == item.get('id')){
                         isAddPartTreeNode = true;
                     }

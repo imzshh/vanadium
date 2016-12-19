@@ -51,8 +51,12 @@
   .v-alarm-btn {
     @extend .v-absolute-no-bottom;
     height: 40px;
-    padding: 6px 0;
     box-sizing: border-box;
+    text-align: center;
+    >div {
+      display: inline-block;
+      margin: 6px auto;
+    }
   }
 
   .v-alarm-search-input {

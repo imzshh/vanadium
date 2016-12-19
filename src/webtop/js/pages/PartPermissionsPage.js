@@ -43,7 +43,7 @@ class PartPermissionsPage extends Component {
             <div>
                 <div className='v-permission-left-nav'>
                     <div className="v-permission-search-input">
-                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue}
+                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"
                                onChange={this.handleSearchChanged.bind(this)}/>
                     </div>
                     <div className="v-user-list">

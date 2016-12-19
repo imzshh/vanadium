@@ -55,27 +55,30 @@ class StationFixturesReportPage extends Component {
         }
         return(
             <div>
-                <div className='v-fixture-chart-left-nav'>
-                    <div className="v-station-chart-add-btn">
-                        <div className="v-toolbar" style={{margin: '0 2px'}}>
-                            <Button onClick={this.handleNewAddStationsChartClick.bind(this)} disabled={btnDisabled}>{lang.newAdd}</Button>
-                            <Button onClick={this.handleEditStationsChartClick.bind(this)} disabled={btnDisabled}>{lang.edit}</Button>
-                            <Button onClick={this.handleDeleteCurrentReport.bind(this)} disabled={btnDisabled}>{lang.delete}</Button>
-                        </div>
-                    </div>
-                    <div className="v-station-chart-search-input">
-                        <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"
-                               onChange={this.handleSearchChanged.bind(this)}/>
-                    </div>
-                    <div className="v-station-chart-report-list">
-                        <div className={leftNavNoData}>{lang.noData}</div>
-                        <div className={leftNavStyle}>
-                            <Menu selectedKeys={[stationReportId + '']} onClick={this.handleSelectReportId.bind(this)}>
-                                {loopMenu(showList)}
-                            </Menu>
-                        </div>
-                    </div>
-                </div>
+                {
+                    stationId ?
+                        <div className='v-fixture-chart-left-nav'>
+                            <div className="v-station-chart-add-btn">
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleNewAddStationsChartClick.bind(this)} disabled={btnDisabled}>{lang.newAdd}</Button>
+                                    <Button onClick={this.handleEditStationsChartClick.bind(this)} disabled={btnDisabled}>{lang.edit}</Button>
+                                    <Button onClick={this.handleDeleteCurrentReport.bind(this)} disabled={btnDisabled}>{lang.delete}</Button>
+                                </div>
+                            </div>
+                            <div className="v-station-chart-search-input">
+                                <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"
+                                       onChange={this.handleSearchChanged.bind(this)}/>
+                            </div>
+                            <div className="v-station-chart-report-list">
+                                <div className={leftNavNoData}>{lang.noData}</div>
+                                <div className={leftNavStyle}>
+                                    <Menu selectedKeys={[stationReportId + '']} onClick={this.handleSelectReportId.bind(this)}>
+                                        {loopMenu(showList)}
+                                    </Menu>
+                                </div>
+                            </div>
+                        </div> : ''
+                }
                 <div className='v-fixture-chart-content'>
                     {this.props.children}
                 </div>

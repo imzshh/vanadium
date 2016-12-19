@@ -42,7 +42,7 @@ class SkeletonChartPage extends Component {
             <div className='v-page-content'>
                 <div className='v-pointchart-left-nav'>
                     <div className="v-pointChart-btn">
-                        <div className="v-toolbar" style={{margin: '0 12px'}}>
+                        <div className="v-toolbar">
                             <Button onClick={this.handleNewAddSkeletonChartClick.bind(this)}>{lang.newAdd}</Button>
                             <Button onClick={this.handleEditCurrentSkeletonChart.bind(this)}>{lang.edit}</Button>
                             <Button onClick={this.handleDeleteCurrentSkeletonChart.bind(this)}>{lang.delete}</Button>
