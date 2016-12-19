@@ -25,7 +25,7 @@ class PointsDetailsPage extends Component {
         const {isUrlChange} = this.state;
         const {regionId,pointId,partId} = this.props.params;
         let selectedKey = 'tendency';
-        let url = this.getPointsUrl();
+        let url = this.getPartsUrl() + 'points/';
         if(pointId){
             url = url + `${pointId}/`;
         }
@@ -41,11 +41,13 @@ class PointsDetailsPage extends Component {
                 menuItem.push(<Menu.Item key={item.name}><Link to={item.url}>{item.label}</Link></Menu.Item>);
             });
         }
+        const dimensionPageUrl = this.getPartsUrl() + `partSetting/monitoringManagement`;
         return (
             <div className='v-points-content'>
                 <div className='v-points-left-nav'>
                     <div className='v-position-title'>
-                        {lang.pointMessage}
+                        <span className="v-dimension-title">{lang.pointMessage}</span>
+                        <span className="v-link-dimension"><Link to={dimensionPageUrl}>{lang.managements}</Link></span>
                     </div>
                     <FeatureTree lang={lang} isUrlChange={isUrlChange}
                                  regionId={regionId} pointId={pointId}
@@ -107,7 +109,7 @@ class PointsDetailsPage extends Component {
             return;
         }
         const {appState,routes,groups,params,lang} = this.props;
-        let url = this.getPointsUrl() + `${array[1]}/`;
+        let url = this.getPartsUrl() + `points/${array[1]}/`;
         const navList = webtop.getPointsSubNav({appState,groups,partId:params.partId,url,lang})
         if(routes.length == 3){
             if(navList && navList.length){
@@ -119,7 +121,7 @@ class PointsDetailsPage extends Component {
         this.context.router.push(url);
     }
 
-    getPointsUrl(){
+    getPartsUrl(){
         const {shopId,partId,regionId} = this.props.params;
         let url = `/shops/${shopId}/parts/`;
         if(partId){
@@ -128,7 +130,6 @@ class PointsDetailsPage extends Component {
         if(regionId){
             url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
         }
-        url = url + 'points/';
         return url;
     }
 }

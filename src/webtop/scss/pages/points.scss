@@ -49,8 +49,19 @@
   z-index: 6;
   width: 220px;
   height: 45px;
-  text-align: center;
-  line-height: 45px;
+  padding: 6px 8px;
+  background-color: #F2F2F2;
+
+  .v-dimension-title{
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .v-link-dimension{
+     position: absolute;
+     top: 6px;
+     right: 8px;
+     color: $primary-color;
+  }
 }
 
 .v-points-input {
