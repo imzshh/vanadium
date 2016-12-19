@@ -161,7 +161,7 @@ class StationFixturesReportPage extends Component {
         const {stationReportId} = this.props.params;
         const {lang} = this.props;
         if(!stationReportId){
-            message.error(lang.noSelectedFixture);
+            message.error(lang.noSelectedFrockChart);
             return;
         }
         confirm({

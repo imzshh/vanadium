@@ -21,9 +21,6 @@ export const dimensionsReports = reducerUtility.createReducer([],dimensionsRepor
 import errorHandlers from './errorHandlers';
 export const error = reducerUtility.createReducer(null, errorHandlers);
 
-import fixtureHandlers from './fixtureHandlers';
-export const fixtures = reducerUtility.createDataTableReducer(fixtureHandlers);
-
 import groupHandlers from './groupHandlers';
 export const groups = reducerUtility.createDataTableReducer(groupHandlers);
 
@@ -53,6 +50,9 @@ export const qualificationRate = reducerUtility.createReducer(null, qualificatio
 
 import featuresHandlers from './featuresHandlers';
 export const regionFeatures = reducerUtility.createReducer(null, featuresHandlers);
+
+import stationHandlers from './stationHandlers';
+export const stationGroups = reducerUtility.createDataTableReducer(stationHandlers);
 
 import stationsReportsHandlers from './stationsReportsHandlers';
 export const stationsReports = reducerUtility.createReducer([], stationsReportsHandlers);

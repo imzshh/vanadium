@@ -58,13 +58,13 @@
 
 .v-fixture-chart-content-top-tool {
   @extend .v-absolute-no-bottom;;
-  padding: 10px;
-  height: 48px;
+  padding: 6px 10px;
+  height: 40px;
 }
 
 .v-fixture-chart-content-middle {
   @extend .v-absolute-no-top;
-  top: 48px;
+  top: 40px;
   overflow: auto;
 }
 
@@ -75,6 +75,23 @@
   left: 501px;
   right: 0;
   height: 50px;
+}
+
+.v-station-page-left-tree {
+  @extend .v-fixed-left-bottom;
+  top: 50px;
+  z-index: 200;
+  width: 220px;
+  padding: 10px;
+  border-right: 1px solid #cccccc;
+  background-color: white;
+  overflow: auto;
+  i {
+    position: relative;
+    width: 100%;
+    margin-left: 100px;
+    padding-right: 20px;
+  }
 }
 
 .v-fixture-show-tree {
@@ -242,7 +259,8 @@
 .v-station-report-name-ul {
   @extend .v-absolute-top-bottom;
   left: 10px;
-  line-height: 48px;
+  height: 40px;
+  padding: 6px 0;
   li{
     display: inline-block;
     &:nth-child(1){

@@ -16,19 +16,19 @@ class SettingFixtureNameModal extends Component {
     }
 
     render(){
-        const {lang,visible,fixtures} = this.props;
+        const {lang,visible,stationGroups} = this.props;
         const {fixtureCode} = this.state;
-        this.loopShops(fixtures);
+        this.loopShops(stationGroups);
         const formItemLayout = {
-            labelCol: { span: 6 },
-            wrapperCol: { span: 10 ,offset: 1 },
+            labelCol: { span: 7 },
+            wrapperCol: { span: 12 },
         };
 
         return (
             <Modal title={lang.addStation} visible={visible} onOk={this.handleSettingFixtureNameOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
-                        <Form.Item {...formItemLayout} label={`${lang.fixture}:`}>
+                        <Form.Item {...formItemLayout} label={`${lang.station}:`}>
                             <p className="ant-form-text">{this.stationCode}</p>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={`${lang.benchmarkCode}:`}>
@@ -40,10 +40,34 @@ class SettingFixtureNameModal extends Component {
         )
     }
 
+    componentWillMount(){
+        const {data} = this.props;
+        if(data){
+            this.setState({
+                fixtureCode: data.name
+            });
+        }
+    }
+
     componentDidMount(){
-        const {fixtures, listFixturesRequest} = this.props;
-        if (!fixtures || !fixtures.count()) {
-            listFixturesRequest();
+        const {stationGroups, listStationsRequest} = this.props;
+        if (!stationGroups || !stationGroups.count()) {
+            listStationsRequest();
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {visible,data} = nextProps;
+        if(visible != this.props.visible && visible){
+            if(data){
+                this.setState({
+                    fixtureCode: data.name
+                });
+            }else{
+                this.setState({
+                    fixtureCode: ''
+                });
+            }
         }
     }
 
@@ -54,14 +78,17 @@ class SettingFixtureNameModal extends Component {
     }
 
     handleSettingFixtureNameOk(){
-        const {fixtures,onChange,onShowModal} = this.props;
+        const {stationGroups,onChange,onShowModal,data} = this.props;
         const {fixtureCode} = this.state;
-        this.loopShops(fixtures);
+        this.loopShops(stationGroups);
         if(onChange){
             let obj = {
                 stationCode: this.stationCode,
                 fixtureCode: fixtureCode
             };
+            if(data){
+                obj = Object.assign({},data,obj);
+            }
             onChange(obj);
         }
         if(onShowModal){
@@ -76,16 +103,16 @@ class SettingFixtureNameModal extends Component {
         }
     }
 
-    loopShops(fixtures){
+    loopShops(stationGroups){
         const {stationId} = this.props;
-        if (!fixtures || !fixtures.count()) {
+        if (!stationGroups || !stationGroups.count()) {
             return null;
         }
-        fixtures.map(fixture => {
+        stationGroups.map(fixture => {
             const subGroups = fixture.get('subGroups');
             let type = fixture.get('type');
             if(type == 'productStation' && fixture.get('id') == stationId){
-                this.stationCode = fixture.get('code');
+                this.stationCode = fixture.get('name');
             }
             this.loopShops(subGroups);
         });
@@ -96,10 +123,10 @@ export default reduxUtility.connectComponent({
     component: SettingFixtureNameModal,
     stateProps: [
         'lang',
-        'fixtures'
+        'stationGroups'
     ],
     actionProps: [
         'setError',
-        'listFixturesRequest'
+        'listStationsRequest'
     ]
 });

@@ -13,7 +13,7 @@ function getNavData(url,lang){
     return [{
         id: 'stationFixturesReport',
         url: url + '/stationFixturesReport',
-        name: lang.fixtureChart
+        name: lang.frockChart
     },{
         id: 'fixtures',
         url: url + '/fixtures',
@@ -27,7 +27,7 @@ class FixtureNav extends Component {
         const {lang,context,urlParams,routes,showFixtureCascader,onGetStationId} = this.props;
         let url = this.getFixtureUrl();
         let data = getNavData(url,lang);
-        let current = 'stationFixturesReport';
+        let current = '';
         if(data && data.length){
             data.forEach(item => {
                 if(routes && routes[2] && (routes[2].path).indexOf(item.id) != -1){

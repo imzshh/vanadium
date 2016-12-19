@@ -14,7 +14,6 @@ class ThreeLevelNav extends Component {
         let {data,routes,params} = this.props;
         let selectedKey = '';
         if(data && data.length){
-            selectedKey = data[0].name;
             data.forEach(item => {
                 if(routes){
                     if(routes.length == 3){
@@ -38,6 +37,10 @@ class ThreeLevelNav extends Component {
     }
 
     componentWillMount(){
+        this.pushPage();
+    }
+
+    pushPage(){
         let {data,routes,context} = this.props;
         if(data && data.length){
             let path = data[0].url;
@@ -47,7 +50,9 @@ class ThreeLevelNav extends Component {
                 }
             });
             if(routes && routes.length == 3){
-                context.router.push(path);
+                if(routes[2].path.indexOf("fixtures") == -1){
+                    context.router.push(path);
+                }
             }
         }
     }

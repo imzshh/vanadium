@@ -65,7 +65,6 @@ import ParetoReportPage from './pages/ParetoReportPage';
 import PartIndexPage from './pages/PartIndexPage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
-import PartSetPage from './pages/PartSetPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PointChartReportPage from './pages/PointChartReportPage';
@@ -112,7 +111,6 @@ class Root extends Component {
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
                     <Route path="/" component={LaunchpadPage}/>
-                    <Route path="/partSet" component={PartSetPage}/>
                     <Route path="/shops/:shopId" component={WebtopApp}>
                         <Route path="PSProcess" component={ProblemSolvingProcessPage}>
                             <Route path="caseLibrary" component={CaseLibraryPage}/>
@@ -176,15 +174,17 @@ class Root extends Component {
                             <Route path="skeleton" component={SkeletonChartPage}/>
                             <Route path="skeleton/:skeletonId" component={SkeletonChartPage}/>
                         </Route>
-                        <Route path='stations' component={StationsIndexPage}/>
-                        <Route path='stations/:stationId' component={StationsPage}>
-                            <Route path="stationFixturesReport" component={StationFixturesReportPage}>
+                        <Route path='stations' component={StationsPage}/>
+                        <Route path='stations' component={StationsPage}>
+                            <Route path="stationFixturesReport" component={StationFixturesReportPage}/>
+                            <Route path="(:stationId/)stationFixturesReport" component={StationFixturesReportPage}>
                                 <Route path="new" component={EditStationChartPage}/>
                                 <Route path=":stationReportId" component={ViewStationChartPage}/>
                                 <Route path=":stationReportId/edit" component={EditStationChartPage}/>
                             </Route>
-                            <Route path="fixtures" component={FixturesIndexPage}/>
-                            <Route path="fixtures/:fixtureId" component={FixturesPage}>
+                            <Route path="fixtures" component={FixturesPage}/>
+                            <Route path="(:stationId/)fixtures" component={FixturesPage}/>
+                            <Route path="(:stationId/)fixtures/:fixtureId" component={FixturesPage}>
                                 <Route path="calibrations" component={CalibrationPage}/>
                                 <Route path="adjustments" component={AdjustmentPage}/>
                                 <Route path="relatedDimensions" component={RelatedDimensionPage}/>

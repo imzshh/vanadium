@@ -104,7 +104,7 @@ export function getFirstNav(data){
         firstNav.push({
             id: 'stations',
             url: `/shops/${shopId}/stations`,
-            name: lang.fixture
+            name: lang.frock
         });
     }
     if(isAdmin || sysPermission['IssueFeedback']){

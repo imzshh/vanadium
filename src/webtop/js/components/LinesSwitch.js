@@ -15,14 +15,14 @@ class LinesSwitch extends Component {
     }
 
     render(){
-        const {fixtures,urlParams} = this.props;
+        const {stationGroups,urlParams} = this.props;
         const {shopId,stationId} = urlParams;
         let nodes = [];
-        const loop = (fixtures) => {
-            if (!fixtures || !fixtures.count()) {
+        const loop = (stationGroups) => {
+            if (!stationGroups || !stationGroups.count()) {
                 return null;
             }
-            fixtures.map(group => {
+            stationGroups.map(group => {
                 const subGroups = group.get('subGroups');
                 let type = group.get('type');
                 if(type == 'shop' && group.get('id') == shopId){
@@ -32,7 +32,7 @@ class LinesSwitch extends Component {
             });
         };
 
-        loop(fixtures);
+        loop(stationGroups);
 
         let defaultValue = this.settingDefalutValue(nodes,stationId);
         return(
@@ -42,9 +42,9 @@ class LinesSwitch extends Component {
     }
 
     componentWillMount() {
-        const {fixtures, listFixturesRequest} = this.props;
-        if (!fixtures || !fixtures.count()) {
-            listFixturesRequest();
+        const {stationGroups, listStationsRequest} = this.props;
+        if (!stationGroups || !stationGroups.count()) {
+            listStationsRequest();
         }
     }
 
@@ -123,10 +123,10 @@ class LinesSwitch extends Component {
 export default reduxUtility.connectComponent({
     component: LinesSwitch,
     stateProps: [
-        'fixtures',
+        'stationGroups',
         'lang'
     ],
     actionProps: [
-        'listFixturesRequest'
+        'listStationsRequest'
     ]
 });

@@ -14,8 +14,8 @@ class StationsIndexPage extends Component {
     }
 
     render(){
-        const {fixtures} = this.props;
-        if(!fixtures || !fixtures.count()){
+        const {stationGroups} = this.props;
+        if(!stationGroups || !stationGroups.count()){
             return null;
         }
         return (
@@ -26,12 +26,12 @@ class StationsIndexPage extends Component {
     }
 
     componentWillMount(){
-        const {fixtures, listFixturesRequest} = this.props;
-        if (!fixtures || !fixtures.count()) {
-            listFixturesRequest();
+        const {stationGroups, listStationsRequest} = this.props;
+        if (!stationGroups || !stationGroups.count()) {
+            listStationsRequest();
         }else{
             const {shopId} = this.props.params;
-            this.loop(fixtures,shopId);
+            this.loop(stationGroups,shopId);
             if(this.stationNodeId){
                 const url = `/shops/${shopId}/stations/${this.stationNodeId}`;
                 this.context.router.push(url);
@@ -40,12 +40,12 @@ class StationsIndexPage extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const {fixtures} = nextProps;
-        if (!fixtures || !fixtures.count()) {
-            this.props.listFixturesRequest();
+        const {stationGroups} = nextProps;
+        if (!stationGroups || !stationGroups.count()) {
+            this.props.listStationsRequest();
         }else{
             const {shopId} = nextProps.params;
-            this.loop(fixtures,shopId);
+            this.loop(stationGroups,shopId);
             if(this.stationNodeId){
                 const url = `/shops/${shopId}/stations/${this.stationNodeId}`;
                 this.context.router.push(url);
@@ -53,21 +53,21 @@ class StationsIndexPage extends Component {
         }
     }
 
-    loop(fixtures,shopId){
-        if (!fixtures || !fixtures.count()) {
+    loop(stationGroups,shopId){
+        if (!stationGroups || !stationGroups.count()) {
             return null;
         }
-        fixtures.map(fixture => {
+        stationGroups.map(fixture => {
             const subGroups = fixture.get('subGroups');
             let type = fixture.get('type');
             if(type == 'shop' && fixture.get('id') == shopId){
-                this.getShopsChildrens(subGroups);
+                this.getShopChildren(subGroups);
             }
             this.loop(subGroups,shopId);
         });
     };
 
-    getShopsChildrens(array){
+    getShopChildren(array){
         if(!array){
             return [];
         }
@@ -81,7 +81,7 @@ class StationsIndexPage extends Component {
                 this.stationNodeId = item.get('id');
             }
             if(subGroups && type != 'productStation'){
-                this.getShopsChildrens(subGroups);
+                this.getShopChildren(subGroups);
             }
         });
     }
@@ -95,10 +95,10 @@ StationsIndexPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: StationsIndexPage,
     stateProps: [
-        'fixtures',
+        'stationGroups',
         'lang'
     ],
     actionProps: [
-        'listFixturesRequest'
+        'listStationsRequest'
     ]
 });

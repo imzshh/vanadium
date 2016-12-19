@@ -14,18 +14,18 @@ class FixturesMenu extends Component {
     }
     
     render(){
-        const {fixtures,urlParams,lang} = this.props;
+        const {stationGroups,urlParams,lang} = this.props;
         const {stationId,fixtureId} = urlParams;
         let selectedKey = '';
         if(fixtureId){
             selectedKey = 'fixture_' + fixtureId;
         }
         let fixturesList = [];
-        const loop = (fixtures) => {
-            if (!fixtures || !fixtures.count()) {
+        const loop = (stationGroups) => {
+            if (!stationGroups || !stationGroups.count()) {
                 return null;
             }
-            fixtures.map(group => {
+            stationGroups.map(group => {
                 const subGroups = group.get('subGroups');
                 let type = group.get('type');
                 if(type == 'productStation' && group.get('id') == stationId){
@@ -34,7 +34,7 @@ class FixturesMenu extends Component {
                 loop(subGroups);
             });
         };
-        loop(fixtures);
+        loop(stationGroups);
         const loopMenu = data => data.map((item) => {
             return <MenuItem key={item.value}>{item.label}</MenuItem>;
         });
@@ -52,9 +52,9 @@ class FixturesMenu extends Component {
     }
 
     componentWillMount() {
-        const {fixtures, listFixturesRequest} = this.props;
-        if (!fixtures || !fixtures.count()) {
-            listFixturesRequest();
+        const {stationGroups, listStationsRequest} = this.props;
+        if (!stationGroups || !stationGroups.count()) {
+            listStationsRequest();
         }
     }
 
@@ -122,10 +122,10 @@ class FixturesMenu extends Component {
 export default reduxUtility.connectComponent({
     component: FixturesMenu,
     stateProps: [
-        'fixtures',
+        'stationGroups',
         'lang'
     ],
     actionProps: [
-        'listFixturesRequest'
+        'listStationsRequest'
     ]
 });

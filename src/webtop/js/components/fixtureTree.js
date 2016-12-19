@@ -9,7 +9,7 @@ const TreeNode = Tree.TreeNode;
 class FixtureTree extends Component {
 
     render(){
-        const {fixtures,shopId,stationId} = this.props;
+        const {stationGroups,shopId,stationId} = this.props;
         let selectedKey = '';
         if(stationId){
             selectedKey = 'productStation_' + stationId;
@@ -29,7 +29,7 @@ class FixtureTree extends Component {
             });
         };
 
-        loop(fixtures);
+        loop(stationGroups);
         if(!nodes.length){
             return null;
         }
@@ -42,9 +42,9 @@ class FixtureTree extends Component {
     }
 
     componentWillMount(){
-        const {fixtures, listFixturesRequest} = this.props;
-        if (!fixtures.count()) {
-            listFixturesRequest();
+        const {stationGroups, listStationsRequest} = this.props;
+        if (!stationGroups.count()) {
+            listStationsRequest();
         }
     }
 
@@ -79,10 +79,10 @@ class FixtureTree extends Component {
 export default reduxUtility.connectComponent({
     component: FixtureTree,
     stateProps: [
-        'fixtures',
+        'stationGroups',
         'lang'
     ],
     actionProps: [
-        'listFixturesRequest'
+        'listStationsRequest'
     ]
 });
