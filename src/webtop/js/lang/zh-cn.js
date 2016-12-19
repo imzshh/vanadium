@@ -243,6 +243,7 @@ export default {
     fawVwChengduCheckingFixture:'大众成都三厂检具文件',
     fawVwChengduDmo:'大众成都三厂DMO文件',
     fawVwChengduGapFlush:'大众成都三厂平度间隙面差文件',
+    fileFormatDmo: 'dmo格式',
     firstPointSelect: '选择测点1',
     fixedValue: '固定值',
     fixture:'基准',

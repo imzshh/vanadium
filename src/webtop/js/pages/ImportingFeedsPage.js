@@ -89,20 +89,8 @@ class ImportingFeedsForm extends Component {
             key:'VectorManual',
             name:lang.vectorManual
         },{
-            key:'HaimaCmm',
-            name:lang.haimaCmm
-        },{
-            key:'SaicCmmRtf',
-            name:lang.saicCmmRtf
-        },{
-            key:'FawVwChengduDmo',
-            name:lang.fawVwChengduDmo
-        },{
-            key:'FawVwChengduGapFlush',
-            name:lang.fawVwChengduGapFlush
-        },{
-            key:'FawVwChengduCheckingFixture',
-            name:lang.fawVwChengduCheckingFixture
+            key:'dmo',
+            name:lang.fileFormatDmo
         }];
         let options = [];
         obj.forEach(item => {
