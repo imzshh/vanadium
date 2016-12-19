@@ -144,7 +144,7 @@ class UserManagementPage extends Component {
         }
 
         const loopMenu = data => data.map((item) => {
-            return <MenuItem key={item.get('id')}>{item.get('account')}</MenuItem>;
+            return <MenuItem key={item.get('id')}>{item.get('name')}</MenuItem>;
         });
 
         return (
