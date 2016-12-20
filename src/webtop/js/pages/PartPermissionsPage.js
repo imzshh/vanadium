@@ -4,9 +4,8 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as permissionsApi from '../apis/partsPermissionsApi';
-import {partPermissionsTree} from '../tree/partPermissionsTree';
-import PartPermissionsTree from '../components/PartPermissionsTree';
-import {Menu,Button,Tree,Input,message} from 'antd';
+import {Menu,Button,Tree,Form,Select,Input,message} from 'antd';
+const Option = Select.Option;
 
 class PartPermissionsPage extends Component {
 
@@ -16,7 +15,7 @@ class PartPermissionsPage extends Component {
             userId: null,
             searchValue: '',
             partPermissionList: null,
-            selectedKeys: []
+            selectedKeys: undefined
         }
     }
 
@@ -24,6 +23,13 @@ class PartPermissionsPage extends Component {
         const {lang} = this.props;
         const {selectedKeys,partPermissionList,userId,searchValue} = this.state;
         const userList = [];
+        const formItemLayout= {
+            labelCol: { span: 5 },
+            wrapperCol: { span: 18}
+        };
+        const formItemLayoutNotLabel= {
+            wrapperCol: { span: 18,offset:5}
+        };
         if(partPermissionList && partPermissionList.length){
             partPermissionList.forEach(permission => {
                 let userItem = <Menu.Item key={permission.userId}>{permission.name}</Menu.Item>;
@@ -53,15 +59,19 @@ class PartPermissionsPage extends Component {
                     </div>
                 </div>
                 <div className='v-permission-list'>
-                    <div className="v-permission-btn">
-                        <div className="v-toolbar" style={{marginLeft: '10px'}}>
-                            <Button onClick={this.handleSaveUserPartPermissionsSet.bind(this)}>{lang.save}</Button>
-                        </div>
-                    </div>
-                    <div className="v-permission-tree">
-                        <PartPermissionsTree data={partPermissionsTree} selectedKeys={selectedKeys} onChange={this.handlePermissionsChange.bind(this)}>
-
-                        </PartPermissionsTree>
+                    <div className="v-only-form">
+                        <Form horizontal>
+                            <Form.Item {...formItemLayout} label={lang.PartPermission}>
+                                <Select placeholder={lang.pleaseSelectPartPermission} value={selectedKeys} onChange={this.handlePermissionsChange.bind(this)}>
+                                    <Option value="View">{lang.view}</Option>
+                                    <Option value="Edit">{lang.edit}</Option>
+                                    <Option value="Management">{lang.managements}</Option>
+                                </Select>
+                            </Form.Item>
+                            <Form.Item {...formItemLayoutNotLabel}>
+                                <Button type="primary" onClick={this.handleSaveUserPartPermissionsSet.bind(this)}>{lang.save}</Button>
+                            </Form.Item>
+                        </Form>
                     </div>
                 </div>
             </div>
@@ -93,7 +103,7 @@ class PartPermissionsPage extends Component {
 
     handleSelectUser(data){
         const {partPermissionList} = this.state;
-        let permissions = [],keys = [];
+        let permissions = [],keys = undefined;
         if(partPermissionList && partPermissionList.length){
             partPermissionList.forEach(item => {
                 if(item.userId == data.key){
@@ -104,7 +114,7 @@ class PartPermissionsPage extends Component {
         if(permissions && permissions.length){
             permissions.forEach(permission => {
                 if(permission.permission == 1){
-                    keys.push(permission.functionCode);
+                    keys = permission.functionCode;
                 }
             });
         }

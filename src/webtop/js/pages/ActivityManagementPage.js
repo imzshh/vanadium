@@ -37,9 +37,9 @@ class ActivityManagementPage extends Component {
         }
         const {partId,regionId} = this.props.params;
         const isAdmin = webtopUtility.isAdminUser(appState);
-        const permission = webtopUtility.getPartPermissionsByPartId(groups,partId);
+        const {permission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
         let isView = false;
-        if(!isAdmin && permission && permission['MemoManagement'] == 1){
+        if(!isAdmin && permission && permission['View'] == 1){
             isView = true;
         }
         let formTitle = lang.addActivity;

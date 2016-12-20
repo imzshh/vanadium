@@ -4,9 +4,8 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as permissionsApi from '../apis/partsPermissionsApi';
-import {partPermissionsTree} from '../tree/partPermissionsTree';
-import PartPermissionsTree from '../components/PartPermissionsTree';
-import {Menu,Button,Table,Tree,message} from 'antd';
+import {Menu,Button,Table,Select,Tree,message} from 'antd';
+const Option = Select.Option;
 const TreeNode = Tree.TreeNode;
 
 class BatchPartPermissionsPage extends Component {
@@ -14,7 +13,7 @@ class BatchPartPermissionsPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            selectedPermissionsKeys: [],
+            selectedPermissionsKey: undefined,
             selectedPartsKeys: [],
             selectedUsersKeys: []
         }
@@ -22,7 +21,7 @@ class BatchPartPermissionsPage extends Component {
 
     render(){
         const {lang,groups,users} = this.props;
-        const {selectedPermissionsKeys,selectedPartsKeys,selectedUsersKeys} = this.state;
+        const {selectedPermissionsKey,selectedPartsKeys,selectedUsersKeys} = this.state;
         if (!groups || !groups.count()) {
             return null;
         }
@@ -82,7 +81,7 @@ class BatchPartPermissionsPage extends Component {
                         </Tree>
                     </div>
                     <div className="v-batch-user-table">
-                        <Table rowSelection={rowSelection} bodyStyle={tableStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:false,y:200}} pagination={false}>
+                        <Table rowSelection={rowSelection} bodyStyle={tableStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:false,y:true}} pagination={false}>
 
                         </Table>
                     </div>
@@ -90,9 +89,11 @@ class BatchPartPermissionsPage extends Component {
                         <div>
                             {lang.permission}
                         </div>
-                        <PartPermissionsTree data={partPermissionsTree} selectedKeys={selectedPermissionsKeys} onChange={this.handlePermissionsChange.bind(this)}>
-
-                        </PartPermissionsTree>
+                        <Select placeholder={lang.pleaseSelectPartPermission} value={selectedPermissionsKey} onChange={this.handlePermissionsChange.bind(this)} style={{width: 280,marginTop:10}}>
+                            <Option value="View">{lang.view}</Option>
+                            <Option value="Edit">{lang.edit}</Option>
+                            <Option value="Management">{lang.managements}</Option>
+                        </Select>
                     </div>
                 </div>
             </div>
@@ -126,16 +127,16 @@ class BatchPartPermissionsPage extends Component {
         });
     }
 
-    handlePermissionsChange(keys){
+    handlePermissionsChange(key){
         this.setState({
-            selectedPermissionsKeys: keys
+            selectedPermissionsKey: key
         });
     }
 
     handleSavePartPermissionsSet(){
         const {lang,setError} = this.props;
-        const {selectedPermissionsKeys,selectedPartsKeys,selectedUsersKeys} = this.state;
-        if(!selectedPartsKeys.length || !selectedUsersKeys.length || !selectedPermissionsKeys.length){
+        const {selectedPermissionsKey,selectedPartsKeys,selectedUsersKeys} = this.state;
+        if(!selectedPartsKeys.length || !selectedUsersKeys.length || !selectedPermissionsKey){
             return;
         }
         const permissions = [],partKeys = [];
@@ -147,17 +148,15 @@ class BatchPartPermissionsPage extends Component {
         });
         partKeys.forEach(partId => {
             selectedUsersKeys.forEach(userId => {
-                selectedPermissionsKeys.forEach(permission => {
-                    const permissionObj = {
-                        assigneeId: parseInt(userId,10),
-                        assigneeType: "user",
-                        functionCode: permission,
-                        permission: 1,
-                        resourceId: parseInt(partId,10),
-                        resourceType: "model"
-                    };
-                    permissions.push(permissionObj);
-                });
+                const permissionObj = {
+                    assigneeId: parseInt(userId,10),
+                    assigneeType: "user",
+                    functionCode: selectedPermissionsKey,
+                    permission: 1,
+                    resourceId: parseInt(partId,10),
+                    resourceType: "model"
+                };
+                permissions.push(permissionObj);
             });
         });
         const options = {
