@@ -55,7 +55,7 @@ class ParetoPage extends Component {
     }
 
     componentWillMount() {
-        const {models, regions, appState, userSettings} = this.props;
+        const {models, regions, appState} = this.props;
         const {lang, location} = this.props;
         let options = {
             limit: location.query.limit,

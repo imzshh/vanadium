@@ -9,6 +9,7 @@ function exportModule(module) {
 
 exportModule(require('./accountActions'));
 exportModule(require('./applicationActions'));
+exportModule(require('./applicationBootDataActions'));
 exportModule(require('./cpPpReportActions'));
 exportModule(require('./cyclesActions'));
 exportModule(require('./departmentsActions'));

@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Menu,Modal,Button,Tooltip,Input,InputNumber,Card,Table,Checkbox,Row,Col,message} from 'antd';
 
 const confirm = Modal.confirm;
@@ -38,8 +39,9 @@ class AlarmSettingPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,appState} = this.props;
         const {partId} = this.props.params;
+        const isLite = webtopUtility.isLiteApp(appState);
         let menuNodes = [];
         const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,
             pointsModalVisible,usersModalVisible,pointData,searchValue} = this.state;
@@ -56,11 +58,40 @@ class AlarmSettingPage extends Component {
                 }
             });
         }
-        const usersColumns = [{
+        let usersColumns = [{
             title: lang.users,
             dataIndex: 'memberName',
-            width: 500
+            width: 300
+        },{
+            title: lang.smsNotification,
+            render: (text,data,index) => {
+                let checked = false;
+                if(data.channels.indexOf('sms') != -1){
+                    checked = true;
+                }
+                return <Checkbox value='sms' checked={checked} onChange={this.handleSMSCheckBoxChange.bind(this,data)}></Checkbox>
+            },
+            width: 100
+        },{
+            title: lang.emailNotification,
+            render: (text,data,index) => {
+                let checked = false;
+                if(data.channels.indexOf('email') != -1){
+                    checked = true;
+                }
+                return <Checkbox value='email' checked={checked} onChange={this.handleEmailCheckBoxChange.bind(this,data)}></Checkbox>
+            },
+            width: 100
         }];
+        if(isLite){
+            usersColumns = [
+                {
+                    title: lang.users,
+                    dataIndex: 'memberName',
+                    width: 500
+                }
+            ];
+        }
 
         let userData = [];
         if(followers){
@@ -69,6 +100,9 @@ class AlarmSettingPage extends Component {
                     key: user.memberId,
                     memberName: user.memberName
                 };
+                if(!isLite){
+                    obj.channels = user.channels;
+                }
                 userData.push(obj);
             });
         }
@@ -454,8 +488,66 @@ class AlarmSettingPage extends Component {
         });
     }
 
-    getUserList(data){
+    handleSMSCheckBoxChange(data){
         const {followers} = this.state;
+        let users = [];
+        if(followers && followers.length){
+            users = [].concat(followers);
+        }
+        users.forEach(user => {
+            if(user.memberId == data.key){
+                let channels = user.channels;
+                if(channels){
+                    let list = channels.split(',');
+                    if(list.indexOf('sms') != -1){
+                        list.splice(list.indexOf('sms'),1);
+                        user.channels = list.join();
+                    }else{
+                        list.unshift('sms');
+                        user.channels = list.join();
+                    }
+                }else{
+                    user.channels = 'sms';
+                }
+            }
+        });
+        this.setState({
+            followers: users
+        });
+    }
+
+    handleEmailCheckBoxChange(data){
+        const {followers} = this.state;
+        let users = [];
+        if(followers && followers.length){
+            users = [].concat(followers);
+        }
+        users.forEach(user => {
+            if(user.memberId == data.key){
+                let channels = user.channels;
+                if(channels){
+                    let list = channels.split(',');
+                    if(list.indexOf('email') != -1){
+                        list.splice(list.indexOf('email'),1);
+                        user.channels = list.join();
+                    }else{
+                        list.push('email');
+                        user.channels = list.join();
+                    }
+                }else{
+                    user.channels = 'email';
+                }
+            }
+        });
+        this.setState({
+            followers: users
+        });
+    }
+
+    getUserList(data){
+        const {appState} = this.props;
+        const {followers} = this.state;
+        const isLite = webtopUtility.isLiteApp(appState);
         let list = [];
         if(followers && followers.length){
             list = [].concat(followers);
@@ -472,8 +564,11 @@ class AlarmSettingPage extends Component {
                     memberType: "User",
                     memberId: item.key,
                     memberName: item.name,
-                    channels: "email"
+                    channels: ""
                 };
+                if(isLite){
+                    obj.channels = "email";
+                }
                 list.push(obj);
             }
         });
@@ -592,6 +687,7 @@ export default reduxUtility.connectComponent({
     component: AlarmSettingPage,
     stateProps: [
         'lang',
+        'appState',
         'dimensions',
         'models',
         'regions'

@@ -233,6 +233,7 @@ export default {
     enOrdisabled: '启用/禁用',
     endTime: '结束时间',
     endTimeNotLessThanStartTime: '结束时间不能小于开始时间',
+    enterpriseEditionFeatures: '企业版功能',
     errorMessage: '错误信息',
     exceed: '超过',
     exportMonitoringMessage:'导出测点信息',

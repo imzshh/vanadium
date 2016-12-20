@@ -40,7 +40,7 @@ class WebtopApp extends Component {
         }
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {
-            this.props.loadAppInitialState();
+            this.props.loadAppInitialBootData();
             return;
         }
 
@@ -51,12 +51,9 @@ class WebtopApp extends Component {
     }
 
     componentDidMount(){
-        const {groups,userSettings} = this.props;
+        const {groups} = this.props;
         if(!groups.count()){
             this.props.listGroupsRequest();
-        }
-        if (!userSettings) {
-            this.props.listUserSettingRequest();
         }
     }
 
@@ -106,14 +103,12 @@ export default reduxUtility.connectComponent({
         'appState',
         'error',
         'groups',
-        'lang',
-        'userSettings',
+        'lang'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
         'listGroupsRequest',
-        'loadAppInitialState',
-        'listUserSettingRequest',
+        'loadAppInitialBootData'
     ]
 });

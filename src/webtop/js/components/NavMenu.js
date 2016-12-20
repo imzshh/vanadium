@@ -3,12 +3,12 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu,Badge} from 'antd';
+import {Menu,Badge,Modal,Tooltip} from 'antd';
 
 class NavMenu extends Component {
 
     render(){
-        let {data,current,pendingIssues} = this.props;
+        let {data,current,pendingIssues,lang} = this.props;
         let menus = [];
         if(data && data.length){
             data.forEach(item => {
@@ -21,6 +21,11 @@ class NavMenu extends Component {
                     title = <div>
                             {item.name}<Badge count={issueCount} overflowCount={10} style={{marginTop: '-3px'}}/>
                         </div>;
+                }
+                if(!item.url){
+                    title = <Tooltip placement="topLeft" title={lang.enterpriseEditionFeatures}>
+                                <span className="v-no-company-show">{title}</span>
+                        </Tooltip>;
                 }
                 let menuHtml = <Menu.Item key={item.id}>{title}</Menu.Item>;
                 menus.push(menuHtml);
@@ -38,8 +43,9 @@ class NavMenu extends Component {
     componentWillMount(){
         let {data,routes,context,routeLevel} = this.props;
         if(data && data.length){
-            let path = data[0].url;
+            let path = data[0].url,defaultPath = data[0].url;
             data.forEach(item => {
+                defaultPath = defaultPath || item.url;
                 if(routeLevel || routeLevel === 0){
                     if(routes && routes[routeLevel] && (routes[routeLevel].path.indexOf(item.name) != -1)){
                         path = item.url;
@@ -47,7 +53,8 @@ class NavMenu extends Component {
                 }
             });
             if(routes && (routes.length == 1 || routes.length == 2)){
-                context && context.router.push(path);
+                const openUrl = path || defaultPath;
+                openUrl && context && context.router.push(openUrl);
             }
         }
     }
@@ -73,7 +80,9 @@ class NavMenu extends Component {
                     url = item.url;
                 }
             });
-            context.router.push(url);
+            if(url){
+                context.router.push(url);
+            }
         }
     }
 }

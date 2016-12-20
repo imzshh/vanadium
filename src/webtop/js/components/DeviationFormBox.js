@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Input,InputNumber,Select,Checkbox,Radio,message} from 'antd';
 
 const RadioGroup = Radio.Group;
@@ -11,8 +12,9 @@ const Option = Select.Option;
 class DeviationFormBox extends Component {
 
     render(){
-        const {lang,form,data} = this.props;
+        const {lang,form,data,appState} = this.props;
         const { getFieldDecorator } = form;
+        const isLite = webtopUtility.isLiteApp(appState);
         const radioStyle = {
             height: '30px',
             lineHeight: '30px',
@@ -120,13 +122,17 @@ class DeviationFormBox extends Component {
                 <li className='v-font-ver-top'>{lang.repetition}:</li>
                 <li>
                     {getFieldDecorator('repetition',{initialValue: repetition})(
+                        isLite ?
+                            <RadioGroup>
+                                <Radio style={radioStyle} key='once' value='once'>{lang.once}{lang.trigger}{lang.immediate}{lang.warn}</Radio><br/>
+                            </RadioGroup> :
                         <RadioGroup>
                             <Radio style={radioStyle} key='once' value='once'>{lang.once}{lang.trigger}{lang.immediate}{lang.warn}</Radio><br/>
-                            {/*<Radio style={radioStyle} key='connection' value='connection'>{lang.continuous}{lang.trigger}</Radio>*/}
-                            {/*{getFieldDecorator('connection',{initialValue: connection})(<InputNumber min={0} style={inputStyle} disabled={connectionDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}<br/>*/}
-                            {/*<Radio style={radioStyle} key='consecutive' value='consecutive'>{lang.continuous}</Radio>*/}
-                            {/*{getFieldDecorator('consecutive',{initialValue: consecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.in}，{lang.trigger}*/}
-                            {/*{getFieldDecorator('subConsecutive',{initialValue: subConsecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}*/}
+                            <Radio style={radioStyle} key='connection' value='connection'>{lang.continuous}{lang.trigger}</Radio>
+                            {getFieldDecorator('connection',{initialValue: connection})(<InputNumber min={0} style={inputStyle} disabled={connectionDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}<br/>
+                            <Radio style={radioStyle} key='consecutive' value='consecutive'>{lang.continuous}</Radio>
+                            {getFieldDecorator('consecutive',{initialValue: consecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.in}，{lang.trigger}
+                            {getFieldDecorator('subConsecutive',{initialValue: subConsecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}
                         </RadioGroup>
                     )}
                 </li>
@@ -138,7 +144,8 @@ class DeviationFormBox extends Component {
 export default reduxUtility.connectComponent({
     component: DeviationFormBox,
     stateProps: [
-        'lang'
+        'lang',
+        'appState'
     ],
     actionProps: []
 });

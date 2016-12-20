@@ -46,7 +46,8 @@ class ViewPointChartPage extends Component {
     }
 
     render(){
-        const {lang,userSettings} = this.props;
+        const {lang,appState} = this.props;
+        const userSettings = (appState && appState.userSettings) || [];
         const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,statisticParams,reportName,
             statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
         let url = this.getUrl();
@@ -125,7 +126,6 @@ class ViewPointChartPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getSettingsAppRequest();
         const {autoTurnPage,turnPageTimeInterval,autoRefresh,refreshTimeInterval} = this.state;
         const {reportId} = this.props.params;
         if(reportId){
@@ -473,13 +473,6 @@ class ViewPointChartPage extends Component {
             this.props.setError(err);
         });
     }
-
-    getSettingsAppRequest(){
-        const {userSettings} = this.props;
-        if(!userSettings){
-            this.props.listUserSettingRequest();
-        }
-    }
 }
 
 ViewPointChartPage.contextTypes = {
@@ -490,11 +483,10 @@ export default reduxUtility.connectComponent({
     component: ViewPointChartPage,
     stateProps: [
         'lang',
-        'userSettings',
+        "appState",
         'dimensionsReports'
     ],
     actionProps: [
-        'setError',
-        'listUserSettingRequest'
+        'setError'
     ]
 });

@@ -33,7 +33,7 @@ class LaunchpadPage extends Component {
         const {appState, groups} = this.props;
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {
-            this.props.loadAppInitialState();
+            this.props.loadAppInitialBootData();
         }
 
         if (!groups.count()) {
@@ -145,7 +145,6 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'setError',
         'listGroupsRequest',
-        'loadAppInitialState',
-        'listUserSettingRequest'
+        'loadAppInitialBootData'
     ]
 })

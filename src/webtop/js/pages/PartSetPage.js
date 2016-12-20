@@ -43,9 +43,9 @@ class PartSetPage extends Component {
     }
 
     componentDidMount() {
-        const {appState,loadAppInitialState} = this.props;
+        const {appState,loadAppInitialBootData} = this.props;
         if (!appState.appLoaded) {
-            loadAppInitialState();
+            loadAppInitialBootData();
         }
     }
 
@@ -139,7 +139,6 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'setError',
         'listGroupsRequest',
-        'loadAppInitialState',
-        'listUserSettingRequest'
+        'loadAppInitialBootData'
     ]
 })

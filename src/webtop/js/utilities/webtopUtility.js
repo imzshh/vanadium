@@ -64,6 +64,14 @@ export function isAdminUser(appState) {
     return isAdmin;
 }
 
+export function isLiteApp(appState) {
+    let isLite = false;
+    if(appState && appState.appLoaded && appState.license){
+        isLite = appState.license.isLite;
+    }
+    return isLite;
+}
+
 export function getSystemPermissions(appState) {
     let permissionObj = {};
     if(appState && appState.appLoaded && appState.currentUser){
@@ -83,13 +91,14 @@ export function getFirstNav(data){
     }
     const {appState,groups,shopId,lang} = data;
     const isAdmin = isAdminUser(appState);
+    const isLite = isLiteApp(appState);
     const partsNav = getPartPermissions(groups);
     const sysPermission = getSystemPermissions(appState);
     const firstNav = [];
     if(isAdmin || sysPermission['PartSummaryReport']){
         firstNav.push({
             id: 'summary',
-            url: `/shops/${shopId}/summary`,
+            url: isLite ? "" : `/shops/${shopId}/summary`,
             name: lang.summaryCharts
         });
     }
@@ -103,14 +112,14 @@ export function getFirstNav(data){
     if(isAdmin || sysPermission['DeviceMonitoring']){
         firstNav.push({
             id: 'stations',
-            url: `/shops/${shopId}/stations`,
+            url: isLite ? "" : `/shops/${shopId}/stations`,
             name: lang.frock
         });
     }
     if(isAdmin || sysPermission['IssueFeedback']){
         firstNav.push({
             id: 'PSProcess',
-            url: `/shops/${shopId}/PSProcess`,
+            url: isLite ? "" : `/shops/${shopId}/PSProcess`,
             name: lang.psProcess
         });
     }
@@ -150,17 +159,18 @@ export function getSystemManagementNav(data) {
     }
     const {appState,lang} = data;
     const isAdmin = isAdminUser(appState);
+    const isLite = isLiteApp(appState);
     const permission = getSystemPermissions(appState);
     const systemManagementNavList = [];
     if(isAdmin || permission){
-        if(isAdmin || permission['ImportingFeeds']){
+        if(!isLite && (isAdmin || permission['ImportingFeeds'])){
             systemManagementNavList.push({
                 url: '/admin/importingFeeds',
                 name: lang.importingFeedManagement,
                 key: 'importingFeeds'
             });
         }
-        if(isAdmin || permission['PartPermissionManagement']){
+        if(!isLite && (isAdmin || permission['PartPermissionManagement'])){
             systemManagementNavList.push({
                 url: '/admin/batchPartPermissions',
                 name: lang.batchPermissionsManagement,
@@ -174,14 +184,14 @@ export function getSystemManagementNav(data) {
                 key: 'monitoringLevels'
             });
         }
-        if(isAdmin || permission['IssueTypeManagement']){
+        if(!isLite && (isAdmin || permission['IssueTypeManagement'])){
             systemManagementNavList.push({
                 url: '/admin/issueTypes',
                 name: lang.issueTypeManagement,
                 key: 'issueTypes'
             });
         }
-        if(isAdmin || permission['IssueReasonManagement']){
+        if(!isLite && (isAdmin || permission['IssueReasonManagement'])){
             systemManagementNavList.push({
                 url: '/admin/issueReasons',
                 name: lang.issueReasonManagement,
@@ -202,7 +212,7 @@ export function getSystemManagementNav(data) {
                 key: 'statisticalSettings'
             });
         }
-        if(isAdmin || permission['OnlineUserManagement']){
+        if(!isLite && (isAdmin || permission['OnlineUserManagement'])){
             systemManagementNavList.push({
                 url: '/admin/onlineUsers',
                 name: lang.onlineUsersManagement,
@@ -365,16 +375,10 @@ export function getCorrelationSubNav(data){
     }
     const {appState,groups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
+    const isLite = isLiteApp(appState);
     const permission = getPartPermissionsByPartId(groups,partId);
     const correlationNavList = [];
     if(isAdmin || permission){
-        if(isAdmin || permission['CorrelationChart']){
-            correlationNavList.push({
-                url: url + 'correlationScatter',
-                label: lang.correlationScatter,
-                name: 'correlationScatter'
-            });
-        }
         if(isAdmin || permission['CorrelationChart']){
             correlationNavList.push({
                 url: url + 'correlationTrendChart',
@@ -382,25 +386,32 @@ export function getCorrelationSubNav(data){
                 name: 'correlationTrendChart'
             });
         }
+        if(isAdmin || permission['CorrelationGrid']){
+            correlationNavList.push({
+                url: url + 'correlationOrder',
+                label: lang.correlationOrder,
+                name: 'correlationOrder'
+            });
+        }
         if(isAdmin || permission['CorrelationChart']){
             correlationNavList.push({
-                url: url + 'correlationMatrix',
+                url: isLite ? "" : url + 'correlationScatter',
+                label: lang.correlationScatter,
+                name: 'correlationScatter'
+            });
+        }
+        if(isAdmin || permission['CorrelationChart']){
+            correlationNavList.push({
+                url: isLite ? "" : url + 'correlationMatrix',
                 label: lang.correlationMatrix,
                 name: 'correlationMatrix'
             });
         }
         if(isAdmin || permission['DualCorrelationChart']){
             correlationNavList.push({
-                url: url + 'crossCorrelationParts',
+                url: isLite ? "" : url + 'crossCorrelationParts',
                 label: lang.crossCorrelationParts,
                 name: 'crossCorrelationParts'
-            });
-        }
-        if(isAdmin || permission['CorrelationGrid']){
-            correlationNavList.push({
-                url: url + 'correlationOrder',
-                label: lang.correlationOrder,
-                name: 'correlationOrder'
             });
         }
     }
@@ -449,6 +460,7 @@ export function getPartsSubNav(data) {
     }
     const {appState,groups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
+    const isLite = isLiteApp(appState);
     const permission = getPartPermissionsByPartId(groups,partId);
     const partsNavList = [];
     if(isAdmin || permission){
@@ -462,7 +474,7 @@ export function getPartsSubNav(data) {
         if(isAdmin || permission['SkeletonChart']){
             partsNavList.push({
                 id: 'skeleton',
-                url: url + 'skeleton',
+                url: isLite ? "" : url + 'skeleton',
                 name: lang.skeletonChart
             });
         }

@@ -28,12 +28,12 @@ function getUserSettingValue(userSettings, settingName, defaultValue) {
     if(!userSettings){
         return null;
     }
-    const setting = userSettings.getById(settingName);
+    const setting = userSettings[settingName];
     if (!setting) {
         return defaultValue;
     }
 
-    const value = setting.get('value');
+    const value = setting.value;
     if (typeUtility.isUndefined(value)) {
         return defaultValue;
     }
@@ -57,7 +57,8 @@ class CIIPage extends Component {
     }
 
     render() {
-        const {lang, userSettings,displayLine} = this.props;
+        const {lang, appState,displayLine} = this.props;
+        const userSettings = appState.userSettings;
         const {measuredAtFrom,measuredAtTo} = this.state;
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
@@ -254,8 +255,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'models',
         'features',
-        'dimensions',
-        'userSettings',
+        'dimensions'
     ],
     actionProps: [
         'changeAppState',

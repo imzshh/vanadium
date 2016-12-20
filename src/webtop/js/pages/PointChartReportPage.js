@@ -23,7 +23,8 @@ class PointChartReportPage extends Component {
 
     render(){
         const {metricSet,components,reportName} = this.state;
-        const {userSettings} = this.props;
+        const {appState} = this.props;
+        const userSettings = (appState && appState.userSettings) || [];
         const {options} = this.props.params;
         let data = {};
         if(options){
@@ -65,12 +66,8 @@ class PointChartReportPage extends Component {
     }
 
     componentDidMount(){
-        const {userSettings} = this.props;
         const {reportId} = this.props.params;
         this.getPointsChartDataRequest(reportId);
-        if(!userSettings){
-            this.props.listUserSettingRequest();
-        }
     }
 
 
@@ -140,10 +137,9 @@ export default reduxUtility.connectComponent({
     component: PointChartReportPage,
     stateProps: [
         'lang',
-        'userSettings'
+        "appState"
     ],
     actionProps: [
-        'setError',
-        'listUserSettingRequest'
+        'setError'
     ]
 });

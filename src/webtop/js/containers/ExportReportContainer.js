@@ -9,11 +9,10 @@ class ExportReportContainer extends Component {
     render() {
         const {
             appState,
-            lang,
-            userSettings
+            lang
         } = this.props;
 
-        if (!appState.appLoaded || !userSettings) {
+        if (!appState.appLoaded || !appState.userSettings) {
             return <div>{lang.loading}</div>;
         }
 
@@ -33,7 +32,7 @@ class ExportReportContainer extends Component {
 
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {
-            this.props.loadAppInitialState();
+            this.props.loadAppInitialBootData();
             return;
         }
 
@@ -46,14 +45,11 @@ class ExportReportContainer extends Component {
     }
 
     componentDidMount(){
-        const {userSettings} = this.props;
-        if (!userSettings) {
-            this.props.listUserSettingRequest();
-        }
+
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, error, userSettings} = newProps;
+        const {appState, error} = newProps;
         if (!appState.appLoaded) {
             return;
         }
@@ -68,10 +64,6 @@ class ExportReportContainer extends Component {
         if (error) {
             message.error(error.message);
         }
-
-        if (!userSettings) {
-            this.props.listUserSettingRequest();
-        }
     }
 }
 
@@ -85,14 +77,12 @@ export default reduxUtility.connectComponent({
         'appState',
         'error',
         'groups',
-        'lang',
-        'userSettings',
+        'lang'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
         'listGroupsRequest',
-        'loadAppInitialState',
-        'listUserSettingRequest',
+        'loadAppInitialBootData'
     ]
 });
