@@ -1,5 +1,6 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import {Link} from 'react-router';
 import {
     Button,
     Col,
@@ -68,6 +69,7 @@ class SigninPage extends Component {
                 <div className="v-signin-form-container">
                     <h2>{lang.login}</h2>
                     <SigninForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)}/>
+                    <Link to="/findPassword">{lang.forgetPassword}</Link>
                 </div>
             </div>
         )

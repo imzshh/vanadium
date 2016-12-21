@@ -2,7 +2,7 @@
 import * as httpUtility from './httpUtility';
 import * as webtopUtility from './webtopUtility';
 
-function getParams() {
+export function getParams() {
     const url = location.href;
     const theRequest = {};
     if (url.indexOf("?") != -1) {
