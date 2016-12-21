@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Modal,Table,Input,Button,Menu,Card,message} from 'antd';
 import * as reportApi from '../apis/reportApi';
 const confirm = Modal.confirm;
@@ -24,9 +24,16 @@ class SkeletonChartPage extends Component {
     }
 
     render(){
-        const {lang,params} = this.props;
+        const {lang,params,groups,appState} = this.props;
+        const {partId} = params;
         const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData,isAddSkeletonChart} = this.state;
-        let skeletonId = '';
+        const isAdmin = webtopUtility.isAdminUser(appState);
+        const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
+        let skeletonId = '',isView = false,leftNavStyle = "v-pointchart-left-nav";
+        if(!isAdmin && isPermission && permission["View"]){
+            isView = true;
+            leftNavStyle = "v-point-chart-only-view";
+        }
         if(params.skeletonId){
             skeletonId = params.skeletonId;
         }
@@ -40,16 +47,19 @@ class SkeletonChartPage extends Component {
 
         return (
             <div className='v-page-content'>
-                <div className='v-pointchart-left-nav'>
-                    <div className="v-pointChart-btn">
-                        <div className="v-toolbar">
-                            <Button onClick={this.handleNewAddSkeletonChartClick.bind(this)}>{lang.newAdd}</Button>
-                            <Button onClick={this.handleEditCurrentSkeletonChart.bind(this)}>{lang.edit}</Button>
-                            <Button onClick={this.handleDeleteCurrentSkeletonChart.bind(this)}>{lang.delete}</Button>
-                            <SkeletonChartSetModal data={isAddSkeletonChart ? null : skeletonChartData} visible={skeletonChartSetModalVisible} params={params}
-                                                   onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
-                        </div>
-                    </div>
+                <div className={leftNavStyle}>
+                    {
+                        isView ? "" :
+                            <div className="v-pointChart-btn">
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleNewAddSkeletonChartClick.bind(this)}>{lang.newAdd}</Button>
+                                    <Button onClick={this.handleEditCurrentSkeletonChart.bind(this)}>{lang.edit}</Button>
+                                    <Button onClick={this.handleDeleteCurrentSkeletonChart.bind(this)}>{lang.delete}</Button>
+                                    <SkeletonChartSetModal data={isAddSkeletonChart ? null : skeletonChartData} visible={skeletonChartSetModalVisible} params={params}
+                                                           onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
+                                </div>
+                            </div>
+                    }
                     <div className="v-pointChart-search-input">
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"
                                onChange={this.handleSearchChanged.bind(this)}/>
@@ -271,7 +281,9 @@ SkeletonChartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: SkeletonChartPage,
     stateProps: [
-        'lang'
+        'lang',
+        'groups',
+        'appState'
     ],
     actionProps: [
         'setError'

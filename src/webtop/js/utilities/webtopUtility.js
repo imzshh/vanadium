@@ -369,22 +369,28 @@ export function getPartSettingSubNav(data){
     }
     const {appState,groups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {isPermission} = getPartPermissionsByPartId(groups,partId);
+    const {isPermission,permission} = getPartPermissionsByPartId(groups,partId);
     let partSettingNavList = [];
     if(isAdmin || isPermission){
-        partSettingNavList = [{
-            url: url + 'alarmSetting',
-            label: lang.alarmSetting,
-            name: 'alarmSetting'
-        },{
+        if(isAdmin || !permission["View"]){
+            partSettingNavList.push({
+                url: url + 'alarmSetting',
+                label: lang.alarmSetting,
+                name: 'alarmSetting'
+            });
+        }
+        partSettingNavList.push({
             url: url + 'monitoringManagement',
             label: lang.monitoringManagement,
             name: 'monitoringManagement'
-        },{
-            url: url + 'partPermissions',
-            label: lang.permissionsManagement,
-            name: 'partPermissions'
-        }];
+        });
+        if(isAdmin || permission["Management"]){
+            partSettingNavList.push({
+                url: url + 'partPermissions',
+                label: lang.permissionsManagement,
+                name: 'partPermissions'
+            });
+        }
     }
     return partSettingNavList;
 }

@@ -3,11 +3,19 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Table,Spin} from 'antd';
 
 class SamplesTable extends Component {
     render(){
-        let {lang,sampleList,pagination,height} = this.props;
+        let {lang,sampleList,pagination,height,groups,params,appState} = this.props;
+        const {partId} = params;
+        const isAdmin = webtopUtility.isAdminUser(appState);
+        const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
+        let isView = false;
+        if(!isAdmin && isPermission && permission["View"]){
+            isView = true;
+        }
         let tableHeight = 500,tableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
         if(height) {
             tableHeight = height;
@@ -30,7 +38,7 @@ class SamplesTable extends Component {
             title:lang.samplesType,
             key:'dataType',
             dataIndex:'dataType',
-            width:'20%'
+            width: isView ? '30%' : "20%"
         },{
             title:lang.allMonitoringCount,
             key:'expectedPointsCount',
@@ -41,15 +49,18 @@ class SamplesTable extends Component {
             key:'measuredPointsCount',
             dataIndex:'measuredPointsCount',
             width:'15%'
-        },{
-            title: lang.operation,
-            render: (text,data,index) => {
-                return <span>
+        }];
+        if(!isView){
+            columns.push({
+                title: lang.operation,
+                render: (text,data,index) => {
+                    return <span>
                     <a onClick={this.handleDelete.bind(this,data,index)}>删除</a>
                 </span>
-            },
-            width:'10%'
-        }];
+                },
+                width:'10%'
+            });
+        }
         let dataType = {
             VectorAutomatic: lang.vectorAutomatic,
             VectorManual: lang.vectorManual,
@@ -116,7 +127,9 @@ class SamplesTable extends Component {
 export default reduxUtility.connectComponent({
     component: SamplesTable,
     stateProps: [
-        'lang'
+        'lang',
+        'groups',
+        'appState'
     ],
     actionProps: []
 });

@@ -31,7 +31,7 @@ class SampleManagementPage extends Component {
     }
 
     render(){
-        let {lang} = this.props;
+        let {lang,params} = this.props;
         let {sampleList,pageSize,totalCount,sampleFormData} = this.state;
         const pagination = {
             pageSize: pageSize,
@@ -49,7 +49,7 @@ class SampleManagementPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <SamplesTable sampleList={sampleList} pagination={pagination} onSelectRowKey={this.handleSelectSample.bind(this)}
+                    <SamplesTable sampleList={sampleList} params={params} pagination={pagination} onSelectRowKey={this.handleSelectSample.bind(this)}
                                   height={tableHeight} onPageChange={this.handleChangePage.bind(this)} onDelete={this.handleDeleteSample.bind(this)}/>
                 </div>
             </div>

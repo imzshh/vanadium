@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Menu,Button,Input,message,Modal} from 'antd';
 const confirm = Modal.confirm;
 import * as reportApi from '../apis/reportApi';
@@ -17,9 +18,15 @@ class PointChartPage extends Component {
     }
 
     render(){
-        const {lang,dimensionsReports} = this.props;
-        const {reportId} = this.props.params;
-        let url = this.getUrl(this.props);
+        const {lang,dimensionsReports,groups,appState} = this.props;
+        const {reportId,partId} = this.props.params;
+        const isAdmin = webtopUtility.isAdminUser(appState);
+        const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
+        let isView = false,leftNavStyle = "v-pointchart-left-nav";
+        if(!isAdmin && isPermission && permission["View"]){
+            isView = true;
+            leftNavStyle = "v-point-chart-only-view";
+        }
         const {searchValue} = this.state;
         let list = [].concat(dimensionsReports),showList = [];
         list.forEach(item => {
@@ -38,14 +45,17 @@ class PointChartPage extends Component {
         });
         return (
             <div className='v-page-content'>
-                <div className='v-pointchart-left-nav'>
-                    <div className="v-pointChart-btn">
-                        <div className="v-toolbar">
-                            <Button onClick={this.handleNewAddDimensionChartClick.bind(this)}>{lang.newAdd}</Button>
-                            <Button onClick={this.handleEditCurrentPointChart.bind(this)}>{lang.edit}</Button>
-                            <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>
-                        </div>
-                    </div>
+                <div className={leftNavStyle}>
+                    {
+                        isView ? "" :
+                            <div className="v-pointChart-btn">
+                                <div className="v-toolbar">
+                                    <Button onClick={this.handleNewAddDimensionChartClick.bind(this)}>{lang.newAdd}</Button>
+                                    <Button onClick={this.handleEditCurrentPointChart.bind(this)}>{lang.edit}</Button>
+                                    <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>
+                                </div>
+                            </div>
+                    }
                     <div className="v-pointChart-search-input">
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"
                                onChange={this.handleSearchChanged.bind(this)}/>
@@ -199,6 +209,8 @@ export default reduxUtility.connectComponent({
     component: PointChartPage,
     stateProps: [
         'lang',
+        "groups",
+        'appState',
         'dimensionsReports'
     ],
     actionProps: [
