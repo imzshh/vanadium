@@ -22,10 +22,10 @@ class PointChartPage extends Component {
         const {reportId,partId} = this.props.params;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
-        let isView = false,leftNavStyle = "v-pointchart-left-nav";
-        if(!isAdmin && isPermission && permission["View"]){
-            isView = true;
-            leftNavStyle = "v-point-chart-only-view";
+        let isView = true,leftNavStyle = "v-point-chart-only-view";
+        if(!isAdmin && isPermission && permission["TemplateManagement"]){
+            isView = false;
+            leftNavStyle = "v-pointchart-left-nav";
         }
         const {searchValue} = this.state;
         let list = [].concat(dimensionsReports),showList = [];

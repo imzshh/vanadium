@@ -12,9 +12,9 @@ class SamplesTable extends Component {
         const {partId} = params;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
-        let isView = false;
-        if(!isAdmin && isPermission && permission["View"]){
-            isView = true;
+        let isView = true;
+        if(!isAdmin && isPermission && permission["SampleManagement"]){
+            isView = false;
         }
         let tableHeight = 500,tableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
         if(height) {
@@ -55,7 +55,7 @@ class SamplesTable extends Component {
                 title: lang.operation,
                 render: (text,data,index) => {
                     return <span>
-                    <a onClick={this.handleDelete.bind(this,data,index)}>删除</a>
+                    <a onClick={this.handleDelete.bind(this,data,index)}>{lang.delete}</a>
                 </span>
                 },
                 width:'10%'

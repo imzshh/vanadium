@@ -41,9 +41,9 @@ class MonitoringManagementPage extends Component {
         const {partId,regionId} = this.props.params;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
-        let pId = '',rId = '',isView = false;
-        if(!isAdmin && isPermission && permission["View"]){
-            isView = true;
+        let pId = '',rId = '',isView = true;
+        if(!isAdmin && isPermission && permission["DimensionManagement"]){
+            isView = false;
         }
         if(partId){
             pId = partId;

@@ -4,8 +4,8 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as permissionsApi from '../apis/partsPermissionsApi';
-import {Menu,Button,Tree,Form,Select,Input,message} from 'antd';
-const Option = Select.Option;
+import {Menu,Button,Tree,Form,Checkbox,Input,message} from 'antd';
+const TreeNode = Tree.TreeNode;
 
 class PartPermissionsPage extends Component {
 
@@ -15,7 +15,7 @@ class PartPermissionsPage extends Component {
             userId: null,
             searchValue: '',
             partPermissionList: null,
-            selectedKeys: undefined
+            selectedKeys: []
         }
     }
 
@@ -45,6 +45,9 @@ class PartPermissionsPage extends Component {
                 }
             });
         }
+        const permissionOption = [{ label: 'Apple', value: 'Apple' },
+            { label: 'Pear', value: 'Pear'},
+            { label: 'Orange', value: 'Orange'}];
         return (
             <div>
                 <div className='v-permission-left-nav'>
@@ -62,11 +65,14 @@ class PartPermissionsPage extends Component {
                     <div className="v-only-form">
                         <Form horizontal>
                             <Form.Item {...formItemLayout} label={lang.PartPermission}>
-                                <Select placeholder={lang.pleaseSelectPartPermission} value={selectedKeys} onChange={this.handlePermissionsChange.bind(this)}>
-                                    <Option value="View">{lang.view}</Option>
-                                    <Option value="Edit">{lang.edit}</Option>
-                                    <Option value="Management">{lang.managements}</Option>
-                                </Select>
+                                <Tree checkable multiple value={selectedKeys} onCheck={this.handlePermissionsChange.bind(this)}>
+                                    <TreeNode key="View" title={lang.view}/>
+                                    <TreeNode key="TemplateManagement" title={lang.templateManagement}/>
+                                    <TreeNode key="DimensionManagement" title={lang.monitoringManagement}/>
+                                    <TreeNode key="SampleManagement" title={lang.sampleManagement}/>
+                                    <TreeNode key="AlarmSet" title={lang.alarmSetting}/>
+                                    <TreeNode key="PermissionSet" title={lang.permissionSet}/>
+                                </Tree>
                             </Form.Item>
                             <Form.Item {...formItemLayoutNotLabel}>
                                 <Button type="primary" onClick={this.handleSaveUserPartPermissionsSet.bind(this)}>{lang.save}</Button>
@@ -103,7 +109,7 @@ class PartPermissionsPage extends Component {
 
     handleSelectUser(data){
         const {partPermissionList} = this.state;
-        let permissions = [],keys = undefined;
+        let permissions = [],keys = [];
         if(partPermissionList && partPermissionList.length){
             partPermissionList.forEach(item => {
                 if(item.userId == data.key){
@@ -114,7 +120,7 @@ class PartPermissionsPage extends Component {
         if(permissions && permissions.length){
             permissions.forEach(permission => {
                 if(permission.permission == 1){
-                    keys = permission.functionCode;
+                    keys.push(permission.functionCode);
                 }
             });
         }
@@ -125,6 +131,7 @@ class PartPermissionsPage extends Component {
     }
 
     handlePermissionsChange(keys){
+        console.log("keys",keys);
         this.setState({
             selectedKeys: keys
         });

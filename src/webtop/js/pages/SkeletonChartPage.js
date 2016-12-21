@@ -29,10 +29,10 @@ class SkeletonChartPage extends Component {
         const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData,isAddSkeletonChart} = this.state;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
-        let skeletonId = '',isView = false,leftNavStyle = "v-pointchart-left-nav";
-        if(!isAdmin && isPermission && permission["View"]){
-            isView = true;
-            leftNavStyle = "v-point-chart-only-view";
+        let skeletonId = '',isView = true,leftNavStyle = "v-point-chart-only-view";
+        if(!isAdmin && isPermission && permission["TemplateManagement"]){
+            isView = false;
+            leftNavStyle = "v-pointchart-left-nav";
         }
         if(params.skeletonId){
             skeletonId = params.skeletonId;

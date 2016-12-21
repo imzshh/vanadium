@@ -13,7 +13,7 @@ class BatchPartPermissionsPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            selectedPermissionsKey: undefined,
+            selectedPermissionsKeys: [],
             selectedPartsKeys: [],
             selectedUsersKeys: []
         }
@@ -21,7 +21,7 @@ class BatchPartPermissionsPage extends Component {
 
     render(){
         const {lang,groups,users} = this.props;
-        const {selectedPermissionsKey,selectedPartsKeys,selectedUsersKeys} = this.state;
+        const {selectedPermissionsKeys,selectedPartsKeys,selectedUsersKeys} = this.state;
         if (!groups || !groups.count()) {
             return null;
         }
@@ -89,11 +89,14 @@ class BatchPartPermissionsPage extends Component {
                         <div>
                             {lang.permission}
                         </div>
-                        <Select placeholder={lang.pleaseSelectPartPermission} value={selectedPermissionsKey} onChange={this.handlePermissionsChange.bind(this)} style={{width: 280,marginTop:10}}>
-                            <Option value="View">{lang.view}</Option>
-                            <Option value="Edit">{lang.edit}</Option>
-                            <Option value="Management">{lang.managements}</Option>
-                        </Select>
+                        <Tree checkable multiple value={selectedPermissionsKeys} onCheck={this.handlePermissionsChange.bind(this)}>
+                            <TreeNode key="View" title={lang.view}/>
+                            <TreeNode key="TemplateManagement" title={lang.templateManagement}/>
+                            <TreeNode key="DimensionManagement" title={lang.monitoringManagement}/>
+                            <TreeNode key="SampleManagement" title={lang.sampleManagement}/>
+                            <TreeNode key="AlarmSet" title={lang.alarmSetting}/>
+                            <TreeNode key="PermissionSet" title={lang.permissionSet}/>
+                        </Tree>
                     </div>
                 </div>
             </div>
@@ -127,16 +130,16 @@ class BatchPartPermissionsPage extends Component {
         });
     }
 
-    handlePermissionsChange(key){
+    handlePermissionsChange(keys){
         this.setState({
-            selectedPermissionsKey: key
+            selectedPermissionsKeys: keys
         });
     }
 
     handleSavePartPermissionsSet(){
         const {lang,setError} = this.props;
-        const {selectedPermissionsKey,selectedPartsKeys,selectedUsersKeys} = this.state;
-        if(!selectedPartsKeys.length || !selectedUsersKeys.length || !selectedPermissionsKey){
+        const {selectedPermissionsKeys,selectedPartsKeys,selectedUsersKeys} = this.state;
+        if(!selectedPartsKeys.length || !selectedUsersKeys.length || !selectedPermissionsKeys.length){
             return;
         }
         const permissions = [],partKeys = [];
@@ -151,7 +154,7 @@ class BatchPartPermissionsPage extends Component {
                 const permissionObj = {
                     assigneeId: parseInt(userId,10),
                     assigneeType: "user",
-                    functionCode: selectedPermissionsKey,
+                    functionCode: selectedPermissionsKeys,
                     permission: 1,
                     resourceId: parseInt(partId,10),
                     resourceType: "model"

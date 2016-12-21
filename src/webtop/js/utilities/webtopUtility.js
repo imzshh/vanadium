@@ -170,7 +170,7 @@ export function getSystemManagementNav(data) {
                 key: 'importingFeeds'
             });
         }
-        if((isAdmin || permission['PartPermissionManagement'])){
+        if(!isLite && (isAdmin || permission['PartPermissionManagement'])){
             systemManagementNavList.push({
                 url: '/admin/batchPartPermissions',
                 name: lang.batchPermissionsManagement,
@@ -312,18 +312,21 @@ export function getSamplesSubNav(data){
     }
     const {appState,groups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {isPermission} = getPartPermissionsByPartId(groups,partId);
+    const {isPermission,permission} = getPartPermissionsByPartId(groups,partId);
     let samplesNavList = [];
     if(isAdmin || isPermission){
-        samplesNavList = [{
+        samplesNavList.push({
             url: url + 'sampleManagement',
             label: lang.sampleManagement,
             name: 'sampleManagement'
-        },{
-            url: url + 'recordSamples',
-            label: lang.recordSamples,
-            name: 'recordSamples'
-        }];
+        });
+        if(isAdmin || permission["SampleManagement"]){
+            samplesNavList.push({
+                url: url + 'recordSamples',
+                label: lang.recordSamples,
+                name: 'recordSamples'
+            });
+        }
     }
     return samplesNavList;
 }
@@ -372,7 +375,7 @@ export function getPartSettingSubNav(data){
     const {isPermission,permission} = getPartPermissionsByPartId(groups,partId);
     let partSettingNavList = [];
     if(isAdmin || isPermission){
-        if(isAdmin || !permission["View"]){
+        if(isAdmin || permission["AlarmSet"]){
             partSettingNavList.push({
                 url: url + 'alarmSetting',
                 label: lang.alarmSetting,
@@ -384,7 +387,7 @@ export function getPartSettingSubNav(data){
             label: lang.monitoringManagement,
             name: 'monitoringManagement'
         });
-        if(isAdmin || permission["Management"]){
+        if(isAdmin || permission["PermissionSet"]){
             partSettingNavList.push({
                 url: url + 'partPermissions',
                 label: lang.permissionsManagement,
