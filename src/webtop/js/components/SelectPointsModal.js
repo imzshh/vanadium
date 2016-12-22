@@ -24,7 +24,7 @@ class SelectPointsModal extends Component {
     }
 
     render() {
-        let {lang,visible,shopId} = this.props;
+        let {lang,visible} = this.props;
         let {featureValue,selectedRows,regionId} = this.state;
         let dataSource = [],pageSize = 15,dimensions = [],regions = [];
         let model = this.getModel();
@@ -84,7 +84,7 @@ class SelectPointsModal extends Component {
 
                 <div className='v-select-point-content-div'>
                     <div className='v-left-part-tree'>
-                        <PartsTree shopId={shopId} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
+                        <PartsTree noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
                     </div>
                     <div className='v-right-point-table'>
                         <Table onRowClick={this.handleTableRowClick.bind(this)} size="middle" rowClassName={this.settingRowStyle.bind(this)} {...tableParams}/>
@@ -139,7 +139,7 @@ class SelectPointsModal extends Component {
         if(!modelId){
             return null;
         }
-        const {models} = this.props;;
+        const {models} = this.props;
         const model = models.getById(modelId);
         return model;
     }

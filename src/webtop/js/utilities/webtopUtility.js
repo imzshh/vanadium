@@ -89,7 +89,7 @@ export function getFirstNav(data){
     if(!data){
         return [];
     }
-    const {appState,groups,shopId,lang} = data;
+    const {appState,groups,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const partsNav = getPartPermissions(groups);
@@ -98,28 +98,31 @@ export function getFirstNav(data){
     if(isAdmin || sysPermission['PartSummaryReport']){
         firstNav.push({
             id: 'summary',
-            url: isLite ? "" : `/shops/${shopId}/summary`,
+            url: `/summary`,
+            // url: isLite ? "" : `/summary`,
             name: lang.summaryCharts
         });
     }
     if(isAdmin || (partsNav && partsNav.length)){
         firstNav.push({
             id: 'parts',
-            url: `/shops/${shopId}/parts`,
+            url: `/parts`,
             name: lang.part
         });
     }
     if(isAdmin || sysPermission['DeviceMonitoring']){
         firstNav.push({
             id: 'stations',
-            url: isLite ? "" : `/shops/${shopId}/stations`,
+            url: `/stations`,
+            // url: isLite ? "" : `/stations`,
             name: lang.frock
         });
     }
     if(isAdmin || sysPermission['IssueFeedback']){
         firstNav.push({
             id: 'PSProcess',
-            url: isLite ? "" : `/shops/${shopId}/PSProcess`,
+            url: `/PSProcess`,
+            // url: isLite ? "" : `/PSProcess`,
             name: lang.psProcess
         });
     }
@@ -354,11 +357,13 @@ export function getCorrelationSubNav(data){
             label: lang.correlationScatter,
             name: 'correlationScatter'
         },{
-            url: isLite ? "" : url + 'correlationMatrix',
+            url: url + 'correlationMatrix',
+            // url: isLite ? "" : url + 'correlationMatrix',
             label: lang.correlationMatrix,
             name: 'correlationMatrix'
         },{
-            url: isLite ? "" : url + 'crossCorrelationParts',
+            url: url + 'crossCorrelationParts',
+            // url: isLite ? "" : url + 'crossCorrelationParts',
             label: lang.crossCorrelationParts,
             name: 'crossCorrelationParts'
         }];

@@ -25,7 +25,7 @@ class CorrelationPage extends Component {
     }
 
     getUrl(){
-        const {shopId,partId,regionId} = this.props.params;
+        const {partId,regionId} = this.props.params;
         const {routes} = this.props;
         let part_id = '',region_id = '';
         if(partId){
@@ -34,12 +34,12 @@ class CorrelationPage extends Component {
         if(regionId){
             region_id = regionId;
         }
-        let url = `/shops/${shopId}/parts/`;
+        let url = `/parts/`;
         if(part_id){
-            url = `/shops/${shopId}/parts/${part_id}/`;
+            url = `/parts/${part_id}/`;
         }
         if(region_id){
-            url = `/shops/${shopId}/parts/${part_id}/regions/${region_id}/`;
+            url = `/parts/${part_id}/regions/${region_id}/`;
         }
         if(routes[2]){
             url = url + routes[2].path + '/';

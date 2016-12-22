@@ -55,7 +55,6 @@ import HistogramReportPage from './pages/HistogramReportPage';
 import IssueTypeManagementPage from './pages/IssueTypeManagementPage';
 import IssueReasonManagementPage from './pages/IssueReasonManagementPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
-import LaunchpadPage from './pages/LaunchpadPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import MyProcessPage from './pages/MyProcessPage';
@@ -111,8 +110,29 @@ class Root extends Component {
         return (
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
-                    <Route path="/" component={LaunchpadPage}/>
-                    <Route path="/shops/:shopId" component={WebtopApp}>
+                    <Route path="/" component={WebtopApp}>
+                        <Route path="summary" component={SummaryChartsPage}>
+                            <Route path="new" component={EditSummaryChartPage}/>
+                            <Route path=":reportId" component={ViewSummaryChartPage}/>
+                            <Route path=":reportId/edit" component={EditSummaryChartPage}/>
+                        </Route>
+                        <Route path='stations' component={StationsPage}/>
+                        <Route path='stations' component={StationsPage}>
+                            <Route path="stationFixturesReport" component={StationFixturesReportPage}/>
+                            <Route path="(:stationId/)stationFixturesReport" component={StationFixturesReportPage}>
+                                <Route path="new" component={EditStationChartPage}/>
+                                <Route path=":stationReportId" component={ViewStationChartPage}/>
+                                <Route path=":stationReportId/edit" component={EditStationChartPage}/>
+                            </Route>
+                            <Route path="fixtures" component={FixturesPage}/>
+                            <Route path="(:stationId/)fixtures" component={FixturesPage}/>
+                            <Route path="(:stationId/)fixtures/:fixtureId" component={FixturesPage}>
+                                <Route path="calibrations" component={CalibrationPage}/>
+                                <Route path="adjustments" component={AdjustmentPage}/>
+                                <Route path="relatedDimensions" component={RelatedDimensionPage}/>
+                                <Route path="relatedParts" component={RelatedPartPage}/>
+                            </Route>
+                        </Route>
                         <Route path="PSProcess" component={ProblemSolvingProcessPage}>
                             <Route path="caseLibrary" component={CaseLibraryPage}/>
                             <Route path="issueList" component={IssueListPage}>
@@ -126,11 +146,6 @@ class Root extends Component {
                                 <Route path="canceledProcess/:issueId" component={ViewIssueDetailPage}/>
                             </Route>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
-                        </Route>
-                        <Route path="summary" component={SummaryChartsPage}>
-                            <Route path="new" component={EditSummaryChartPage}/>
-                            <Route path=":reportId" component={ViewSummaryChartPage}/>
-                            <Route path=":reportId/edit" component={EditSummaryChartPage}/>
                         </Route>
                         <Route path="parts" component={PartSetPage}/>
                         <Route path="parts/:partId(/regions/:regionId)" component={PartPage}>
@@ -175,23 +190,6 @@ class Root extends Component {
                             <Route path="skeleton" component={SkeletonChartPage}/>
                             <Route path="skeleton/:skeletonId" component={SkeletonChartPage}/>
                         </Route>
-                        <Route path='stations' component={StationsPage}/>
-                        <Route path='stations' component={StationsPage}>
-                            <Route path="stationFixturesReport" component={StationFixturesReportPage}/>
-                            <Route path="(:stationId/)stationFixturesReport" component={StationFixturesReportPage}>
-                                <Route path="new" component={EditStationChartPage}/>
-                                <Route path=":stationReportId" component={ViewStationChartPage}/>
-                                <Route path=":stationReportId/edit" component={EditStationChartPage}/>
-                            </Route>
-                            <Route path="fixtures" component={FixturesPage}/>
-                            <Route path="(:stationId/)fixtures" component={FixturesPage}/>
-                            <Route path="(:stationId/)fixtures/:fixtureId" component={FixturesPage}>
-                                <Route path="calibrations" component={CalibrationPage}/>
-                                <Route path="adjustments" component={AdjustmentPage}/>
-                                <Route path="relatedDimensions" component={RelatedDimensionPage}/>
-                                <Route path="relatedParts" component={RelatedPartPage}/>
-                            </Route>
-                        </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
                         <Route path="batchPartPermissions" component={BatchPartPermissionsPage}/>
@@ -216,7 +214,6 @@ class Root extends Component {
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                     </Router>
-                    <Route path="/launchpad" component={LaunchpadPage}/>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
                     <Route path="/personalSettings" component={PersonalSettingsPage}>

@@ -160,8 +160,8 @@ class SkeletonChartPage extends Component {
     }
 
     pushUrl(skeletonId){
-        let {shopId,partId,regionId} = this.props.params;
-        let url = `/shops/${shopId}/parts/${partId}`;
+        let {partId,regionId} = this.props.params;
+        let url = `/parts/${partId}`;
         if(regionId){
             url = url + `/regions/${regionId}`;
         }

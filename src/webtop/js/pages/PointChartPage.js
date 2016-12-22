@@ -147,16 +147,13 @@ class PointChartPage extends Component {
     }
 
     getUrl(nowProps){
-        const {shopId,partId,regionId} = nowProps.params;
-        let url = '';
-        if(shopId){
-            url = `/shops/${shopId}`;
-        }
+        const {partId,regionId} = nowProps.params;
+        let url = '/parts';
         if(partId){
-            url = `/shops/${shopId}/parts/${partId}`;
+            url = url + `/${partId}`;
         }
         if(regionId){
-            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
+            url = url + `/regions/${regionId}`;
         }
         return url;
     }

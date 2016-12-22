@@ -117,8 +117,8 @@ class ViewStationChartPage extends Component {
 
     handleViewFixtureMessage(fixtureId){
         if(fixtureId){
-            const {shopId,stationId} = this.props.params;
-            let url = `/shops/${shopId}/stations/${stationId}/fixtures/${fixtureId}/calibrations`;
+            const {stationId} = this.props.params;
+            let url = `/stations/${stationId}/fixtures/${fixtureId}/calibrations`;
             this.context.router.push(url);
         }
     }

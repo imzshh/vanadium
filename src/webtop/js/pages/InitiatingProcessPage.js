@@ -105,7 +105,6 @@ class InitiatingProcessPage extends Component {
             return;
         }
         const {lang,appState} = this.props;
-        const {shopId} = this.props.params;
         const {issueTitle,issueId} = this.state;
         if(!issueTitle){
             Modal.error({
@@ -133,7 +132,7 @@ class InitiatingProcessPage extends Component {
                 issueApi.editIssue({issue,issueId}).then(({request,body}) => {
                     if(this.isMountedFlag){
                         message.success(lang.addSuccessfully);
-                        this.context.router.push(`/shops/${shopId}/PSProcess/issueList/aboutMeProcess`);
+                        this.context.router.push(`/PSProcess/issueList/aboutMeProcess`);
                     }
                 }).catch(err => {
                     if(this.isMountedFlag){
@@ -144,7 +143,7 @@ class InitiatingProcessPage extends Component {
                 issueApi.createIssue({issue}).then(({request, body}) => {
                     if (this.isMountedFlag) {
                         message.success(lang.addSuccessfully);
-                        this.context.router.push(`/shops/${shopId}/PSProcess/issueList/aboutMeProcess`);
+                        this.context.router.push(`/PSProcess/issueList/aboutMeProcess`);
                     }
                 }).catch(err => {
                     if (this.isMountedFlag) {

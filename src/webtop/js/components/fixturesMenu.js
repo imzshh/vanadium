@@ -78,8 +78,8 @@ class FixturesMenu extends Component {
 
     handleFixtureIdChangePush(nextFixtureId){
         const {urlParams,routes,context} = this.props;
-        const {stationId,shopId,fixtureId} = urlParams;
-        let url = `/shops/${shopId}/stations/${stationId}/fixtures`;
+        const {stationId,fixtureId} = urlParams;
+        let url = `/stations/${stationId}/fixtures`;
         if(nextFixtureId){
             url = url +  `/${nextFixtureId}`;
             if(routes.length == 3){

@@ -24,7 +24,7 @@ class SummaryChartsPage extends Component {
     render() {
         const {lang, params,summaryReports,appState} = this.props;
         const {searchValue} = this.state;
-        const {shopId, reportId} = params;
+        const {reportId} = params;
         let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt',showList = [];
         if(summaryReports && summaryReports.length){
             leftNavStyle = '';
@@ -83,11 +83,11 @@ class SummaryChartsPage extends Component {
 
     componentWillReceiveProps(nextProps){
         const {summaryReports,routes} = nextProps;
-        const {reportId,shopId} = nextProps.params;
+        const {reportId} = nextProps.params;
         const oldReports = this.props.summaryReports;
         if(summaryReports != oldReports){
             if(summaryReports && oldReports && summaryReports.length < oldReports.length){
-                const url = `/shops/${shopId}/summary`;
+                const url = `/summary`;
                 this.context.router.push(url);
             }else{
                 if(summaryReports && summaryReports.length){
@@ -107,10 +107,8 @@ class SummaryChartsPage extends Component {
     }
 
     getReportsList(){
-        const {shopId} = this.props.params;
         const options = {
             targetType: 'Shop',
-            targetId: shopId,
             category: 'PartSummaryReport'
         };
         this.props.listSummaryReportsRequest(options);
@@ -138,9 +136,9 @@ class SummaryChartsPage extends Component {
 
     routePush(id,nowProps){
         const {routes} = nowProps;
-        const {reportId,shopId} = nowProps.params;
+        const {reportId} = nowProps.params;
         if(!reportId){
-            let url = `/shops/${shopId}/summary`;
+            let url = `/summary`;
             if(routes.length == 2){
                 url = url + `/${id}`;
             }else if(routes.length == 3){
@@ -156,23 +154,22 @@ class SummaryChartsPage extends Component {
     }
 
     handleSelectMenuItem(e){
-        let {shopId,reportId} = this.props.params;
+        let {reportId} = this.props.params;
         if(reportId != e.key){
-            let url = `/shops/${shopId}/summary/${e.key}`;
+            let url = `/summary/${e.key}`;
             this.context.router.push(url);
         }
     }
 
     handleNewAddSummaryChartClick(){
-        let {shopId} = this.props.params;
-        let url = `/shops/${shopId}/summary/new`;
+        let url = `/summary/new`;
         this.context.router.push(url);
     }
 
     handleEditSummaryChartClick(){
-        let {shopId,reportId} = this.props.params;
+        let {reportId} = this.props.params;
         if(reportId && reportId != 'new'){
-            let url = `/shops/${shopId}/summary/${reportId}/edit`;
+            let url = `/summary/${reportId}/edit`;
             this.context.router.push(url);
         }
     }

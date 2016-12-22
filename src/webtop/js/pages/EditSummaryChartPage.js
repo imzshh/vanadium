@@ -32,7 +32,6 @@ class EditSummaryChartPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {shopId} = this.props.params;
         const {reportTitle,settingNodeModalVisible,SettingSummaryNodeModal,currentComponents,selectedComponentId,editCoordinate} = this.state;
         const fileStyle = {
             position: 'absolute',
@@ -72,7 +71,7 @@ class EditSummaryChartPage extends Component {
                     addImgHtml.push(imgHtml);
                 }else if(component.type == 'PartSummary'){
                     const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} parentId={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
-                                                 shopId={shopId} onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
+                                                 onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
                                                  onAddSubNode={this.handleSettingSubNode.bind(this)} onChange={this.handleGetEditedNodeStyleData.bind(this)} />;
                     addNodeHtml.push(nodeHtml);
                 }
@@ -100,7 +99,7 @@ class EditSummaryChartPage extends Component {
                     {addImgHtml}
                     {addNodeHtml}
                 </div>
-                <SettingSummaryNodeModal key={3} shopId={shopId} visible={settingNodeModalVisible} data={{}} onChange={this.handleSettingSummaryNodeChange.bind(this)}
+                <SettingSummaryNodeModal key={3} visible={settingNodeModalVisible} data={{}} onChange={this.handleSettingSummaryNodeChange.bind(this)}
                             onShowModal={this.handleShowOrHideSettingNodeModal.bind(this)}/>
             </div>
         )
@@ -503,7 +502,7 @@ class EditSummaryChartPage extends Component {
 
     handleBtnSaveChartClick() {
         const {lang} = this.props;
-        const {shopId, reportId} = this.props.params;
+        const {reportId} = this.props.params;
         const {components,reportTitle} = this.state;
         if(!reportTitle){
             message.success(lang.noSettingName);
@@ -511,7 +510,6 @@ class EditSummaryChartPage extends Component {
         }
         const report = {
             targetType: 'Shop',
-            targetId: shopId,
             category: 'PartSummaryReport',
             name: reportTitle,
             detail: {
@@ -523,7 +521,7 @@ class EditSummaryChartPage extends Component {
             reportApi.updateReport({report,reportId}).then(({response, body}) => {
                 if(this.isMountedFlag){
                     message.success(lang.editSuccessfully);
-                    const url = `/shops/${shopId}/summary/${reportId}`;
+                    const url = `/summary/${reportId}`;
                     this.context.router.push(url);
                 }
             }).catch(err => {
@@ -535,14 +533,13 @@ class EditSummaryChartPage extends Component {
                     message.success(lang.addSuccessfully);
                     const report = body.report;
                     if(report){
-                        const url = `/shops/${shopId}/summary/${report.id}`;
+                        const url = `/summary/${report.id}`;
                         this.context.router.push(url);
                     }
                 }
             }).then(() => {
                 const options = {
                     targetType: 'Shop',
-                    targetId: shopId,
                     category: 'PartSummaryReport'
                 };
                 this.props.listSummaryReportsRequest(options);

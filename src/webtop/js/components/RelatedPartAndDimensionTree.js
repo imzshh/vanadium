@@ -9,7 +9,7 @@ const TreeNode = Tree.TreeNode;
 class RelatedPartAndDimensionTree extends Component {
 
     render(){
-        const {groups,shopId,partId,dimensionId} = this.props;
+        const {groups,partId,dimensionId} = this.props;
         let selectedKey = '';
         if(partId){
             selectedKey = 'part_' + partId;
@@ -25,8 +25,9 @@ class RelatedPartAndDimensionTree extends Component {
             groups.map(group => {
                 const subGroups = group.get('subGroups');
                 let type = group.get('type');
-                if(type == 'shop' && group.get('id') == shopId){
-                    nodes = this.getShopsChildrens(subGroups);
+                if(type == 'shop'){
+                    const partNodes = this.getShopsChildrens(subGroups);
+                    nodes = nodes.concat(partNodes);
                 }
                 loop(subGroups);
             });

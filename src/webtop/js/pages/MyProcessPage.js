@@ -50,8 +50,7 @@ class MyProcessPage extends Component {
 
     handleGetRowData(data){
         if(data && data.key){
-            const {shopId} = this.props.params;
-            const url = `/shops/${shopId}/PSProcess/issueList/myProcess/${data.key}`;
+            const url = `/PSProcess/issueList/myProcess/${data.key}`;
             this.context.router.push(url);
         }
     }

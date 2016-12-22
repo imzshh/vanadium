@@ -28,10 +28,10 @@ class PartIndexPage extends Component {
             listGroupsRequest();
             this.groupsRequestFlag = false;
         }else{
-            const {shopId,partId} = this.props.params;
-            this.loop(groups,shopId);
+            const {partId} = this.props.params;
+            this.loop(groups);
             if(this.partNodeId && !partId){
-                const url = `/shops/${shopId}/parts/${this.partNodeId}`;
+                const url = `/parts/${this.partNodeId}`;
                 this.context.router.push(url);
             }
         }
@@ -43,26 +43,26 @@ class PartIndexPage extends Component {
             this.props.listGroupsRequest();
             this.groupsRequestFlag = false;
         }else{
-            const {shopId,partId} = nextProps.params;
-            this.loop(groups,shopId);
+            const {partId} = nextProps.params;
+            this.loop(groups);
             if(this.partNodeId && !partId){
-                const url = `/shops/${shopId}/parts/${this.partNodeId}`;
+                const url = `/parts/${this.partNodeId}`;
                 this.context.router.push(url);
             }
         }
     }
 
-    loop(groups,shopId){
+    loop(groups){
         if (!groups || !groups.count()) {
             return null;
         }
         groups.map(group => {
             const subGroups = group.get('subGroups');
             let type = group.get('type');
-            if(type == 'shop' && group.get('id') == shopId){
+            if(type == 'shop'){
                 this.getShopsChildrens(subGroups);
             }
-            this.loop(subGroups,shopId);
+            this.loop(subGroups);
         });
     };
 

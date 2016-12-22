@@ -3,13 +3,15 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Row, Tree, Input} from 'antd';
 const TreeNode = Tree.TreeNode;
 
 class PartsTree extends Component {
 
     render(){
-        const {groups,shopId,partId,regionId} = this.props;
+        const {groups,partId,regionId,noShowLevel,appState} = this.props;
+        const isAdmin = webtopUtility.isAdminUser(appState);
         let selectedKey = '';
         if(partId){
             selectedKey = 'part_' + partId;
@@ -25,17 +27,31 @@ class PartsTree extends Component {
             groups.map(group => {
                 const subGroups = group.get('subGroups');
                 let type = group.get('type');
-                if(type == 'shop' && group.get('id') == shopId){
-                    nodes = this.getShopsChildrens(subGroups);
+                if(type == 'part'){
+                    if(noShowLevel == type){
+                        return;
+                    }
+                    const permissions = group.get('permissions');
+                    if(isAdmin || (permissions && permissions.count())){
+                        let key = type + '_' + group.get('id');
+                        let option = <TreeNode key={key} title={group.get('code')}></TreeNode>;
+                        if(subGroups && subGroups.count()){
+                            const regionTrees = [];
+                            subGroups.forEach(item => {
+                                const regionKey = item.get('type') + '_' + item.get('id');
+                                regionTrees.push(<TreeNode key={regionKey} title={item.get('code')}></TreeNode>);
+                            });
+                            option = <TreeNode key={key} title={group.get('code')}>{regionTrees}</TreeNode>;
+                        }
+                        nodes.push(option);
+                    }
+                }else{
+                    loop(subGroups);
                 }
-                loop(subGroups);
             });
         };
 
         loop(groups);
-        if(!nodes.length){
-            return null;
-        }
 
         return (
             <Tree defaultExpandAll onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
@@ -51,35 +67,6 @@ class PartsTree extends Component {
         }
     }
 
-    getShopsChildrens(array){
-        const {noShowLevel,onlyPart} = this.props;
-        if(!array){
-            return [];
-        }
-        let list = [];
-        array.forEach(item => {
-            const subGroups = item.get('subGroups');
-            let type = item.get('type');
-            let disabled = false;
-            if(onlyPart && type != 'part'){
-                disabled = true;
-            }
-            if(type == 'line'){
-                return;
-            }
-            if(noShowLevel == type){
-                return;
-            }
-            let key = type + '_' + item.get('id');
-            let option = <TreeNode key={key} title={item.get('code')} disabled={disabled}></TreeNode>;
-            if(subGroups){
-                option = <TreeNode key={key} title={item.get('code')} disabled={disabled}>{this.getShopsChildrens(subGroups)}</TreeNode>;
-            }
-            list.push(option);
-        });
-        return list;
-    }
-
     handleSelectedTreeNode(key){
         if(this.props.onSelect){
             this.props.onSelect(key);
@@ -91,7 +78,8 @@ export default reduxUtility.connectComponent({
     component: PartsTree,
     stateProps: [
         'groups',
-        'lang'
+        'lang',
+        'appState'
     ],
     actionProps: [
         'listGroupsRequest'

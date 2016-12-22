@@ -499,7 +499,7 @@ class ViewIssueDetailPage extends Component {
 
     submitFormRequest(detail,state){
         const {lang} = this.props;
-        const {issueId,shopId} = this.props.params;
+        const {issueId} = this.props.params;
         const {issueTitle, issueState,startedAt,updatedAt,finishedAt} = this.state;
         const {priority, dueTime} =  detail || {};
         const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
@@ -537,7 +537,7 @@ class ViewIssueDetailPage extends Component {
                     if (isReturn) {
                         promptMes = lang.returnSuccessfully;
                     }
-                    this.context.router.push(`/shops/${shopId}/PSProcess/issueList/aboutMeProcess`);
+                    this.context.router.push(`/PSProcess/issueList/aboutMeProcess`);
                 }
                 message.success(promptMes);
             }

@@ -57,7 +57,7 @@ class CrossCorrelationPartsPage extends Component {
     render(){
 
         const {lang} = this.props;
-        const {shopId,partId,regionId} = this.props.params;
+        const {partId,regionId} = this.props.params;
         const {thisSampleData,thisSampleModalVisible,compareSampleModalVisible,compareSampleData,showType,
             secondPartId,chartType,checked,metricSet1,metricSet2,correlations,correlationDimensions,cycleMappings,dimensionMappings} = this.state;
         let chartData = null;
@@ -103,7 +103,7 @@ class CrossCorrelationPartsPage extends Component {
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={compareSampleData} visible={compareSampleModalVisible}
                                              onQuery={this.getSamplesSettingCompareData.bind(this)} onShowModal={this.hideSamplesSettingCompareModalClick.bind(this)}></SamplesSettingModal>
                         <div className='v-part-select-form'>
-                            <PartsSwitch shopId={shopId} width partId={secondPartId} showItem='part' isInit={false}
+                            <PartsSwitch width partId={secondPartId} showItem='part' isInit={false}
                                          onPartIdChange={this.handleGetPartId.bind(this)}></PartsSwitch>
                         </div>
                     </Card>

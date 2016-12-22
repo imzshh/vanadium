@@ -81,8 +81,7 @@ class CaseLibraryPage extends Component {
 
     handleGetRowData(data){
         if(data && data.key){
-            const {shopId} = this.props.params;
-            const url = `/shops/${shopId}/PSProcess/caseLibrary/${data.key}`;
+            const url = `/PSProcess/caseLibrary/${data.key}`;
             this.context.router.push(url);
         }
     }

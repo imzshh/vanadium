@@ -169,25 +169,21 @@ class ViewPointChartPage extends Component {
     }
 
     getUrl(){
-        const {shopId,partId,regionId} = this.props.params;
-        let url = '';
-        if(shopId){
-            url = `/shops/${shopId}`;
-        }
+        const {partId,regionId} = this.props.params;
+        let url = '/parts';
         if(partId){
-            url = `/shops/${shopId}/parts/${partId}`;
+            url = url + `/${partId}`;
         }
         if(regionId){
-            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
+            url = url + `/regions/${regionId}`;
         }
         return url;
     }
 
     handleExportPointChart(){
-        const {reportId,shopId,partId,regionId} = this.props.params;
+        const {reportId,partId,regionId} = this.props.params;
         const {sampleSetData,chartType,statisticParams,isShowNullValue} = this.state;
         const options = {
-            shopId: shopId,
             partId: partId,
             regionId: regionId,
             sampleSetData: sampleSetData,

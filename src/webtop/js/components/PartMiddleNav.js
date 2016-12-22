@@ -14,7 +14,7 @@ class PartMiddleNav extends Component {
 
     render() {
         const {lang,appState,routes,groups,params,onPartIdChange,onRegionIdChange,current,context,showPartsCascader} = this.props;
-        const {shopId,partId,regionId} = params;
+        const {partId,regionId} = params;
         const url = this.getUrl();
         const data = webtop.getPartsSubNav({appState,groups,partId,url,lang});
         let selectKey = current;
@@ -39,7 +39,7 @@ class PartMiddleNav extends Component {
                         </a>
                     </div>
                     <div className='v-middle-part'>
-                        <PartsSwitch shopId={shopId} partId={partId} regionId={regionId} isInit={true} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
+                        <PartsSwitch partId={partId} regionId={regionId} isInit={true} onPartIdChange={onPartIdChange} onRegionIdChange={onRegionIdChange}></PartsSwitch>
                     </div>
                 </div>
                 <div className='v-middle-menu'>
@@ -50,13 +50,13 @@ class PartMiddleNav extends Component {
     }
 
     getUrl(){
-        const {shopId,partId,regionId} = this.props.params;
-        let url = `/shops/${shopId}/parts/`;
+        const {partId,regionId} = this.props.params;
+        let url = `/parts/`;
         if(partId){
-            url = `/shops/${shopId}/parts/${partId}/`;
+            url = `/parts/${partId}/`;
         }
         if(regionId){
-            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}/`;
+            url = `/parts/${partId}/regions/${regionId}/`;
         }
         return url;
     }

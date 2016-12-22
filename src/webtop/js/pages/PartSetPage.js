@@ -7,7 +7,6 @@ import * as webtop from '../utilities/webtopUtility';
 import {Link} from 'react-router';
 import {Spin,Icon,message} from 'antd';
 
-import TopNav from '../components/TopNav';
 import AddPartSetModal from '../components/AddPartSetModal';
 
 class PartSetPage extends Component {
@@ -23,10 +22,10 @@ class PartSetPage extends Component {
     render(){
         const {lang} = this.props;
         const {addPartModalVisible} = this.state;
-        let newList = this.getPartList();
+        let newList = this.getPartOption();
         return (
             <div className="v-app-wrap">
-                <div className="v-main-container"  style={{paddingTop: '100px'}}>
+                <div className="v-main-container"  style={{paddingTop: '60px'}}>
                     <ul className='v-launch-list'>
                         {newList}
                         <li key="add" onClick={this.handleAddPartClick.bind(this)}>
@@ -42,14 +41,19 @@ class PartSetPage extends Component {
     }
 
     componentDidMount() {
-        const {appState,loadAppInitialBootData} = this.props;
+        const {appState,loadAppInitialBootData,groups,listGroupsRequest} = this.props;
         if (!appState.appLoaded) {
             loadAppInitialBootData();
+        }
+        if(groups && groups.count()){
+            this.parseParts(groups,appState);
+        }else{
+            listGroupsRequest();
         }
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, error} = newProps;
+        const {appState, error,groups,listGroupsRequest} = newProps;
 
         if (!appState.appLoaded) {
             return;
@@ -60,6 +64,14 @@ class PartSetPage extends Component {
         if (!currentUser) {
             router.push('/signin');
             return;
+        }
+
+        if(groups != this.props.groups){
+            if(groups && groups.count()){
+                this.parseParts(groups,appState);
+            }else{
+                listGroupsRequest();
+            }
         }
 
         if (error && error !== this._lastError) {
@@ -91,35 +103,53 @@ class PartSetPage extends Component {
         });
     }
 
-    surePartPermissions(groups){
-        let isExistPermissions = false;
-        groups.map(group => {
-            const type = group.get('type'),subGroups = group.get('subGroups');
-            if (type == 'part' && !isExistPermissions) {
-                isExistPermissions = true;
-                const permissions = group.get('permissions');
-                if(!permissions || !permissions.count()){
-                    isExistPermissions = false;
+    parseParts(groups,appState){
+        let parts = [];
+        const isAdmin = webtop.isAdminUser(appState);
+        const loopParts = function (groups) {
+            if(!groups || !groups.count()){
+                return [];
+            }
+            groups.map(group => {
+                const type = group.get('type'),
+                    subGroups = group.get('subGroups');
+                if (type == 'part') {
+                    const permissions = group.get('permissions');
+                    if(isAdmin || (permissions && permissions.count())){
+                        parts.push({
+                            id: group.get('id'),
+                            name: group.get('code')
+                        });
+                    }
                 }
-            }
-            if(subGroups){
-                this.surePartPermissions(subGroups);
-            }
+                if(subGroups){
+                    loopParts(subGroups);
+                }
+            });
+        };
+        loopParts(groups);
+        this.setState({
+            parts
         });
-        return isExistPermissions;
     }
 
-    getPartList(){
+    getPartOption(){
         const {parts} = this.state;
         const liOption = [];
         if(parts && parts.length){
             parts.forEach(item => {
-                liOption.push(<li key={item.id}>
+                liOption.push(<li key={item.id} onClick={() => {this.handleOpenPartsPage(item)}}>
                     <span className='v-launch-span'>{item.name}</span>
                 </li>)
             });
         }
         return liOption;
+    }
+
+    handleOpenPartsPage(part){
+        if(part){
+            this.context.router.push(`/parts/${part.id}`);
+        }
     }
 }
 

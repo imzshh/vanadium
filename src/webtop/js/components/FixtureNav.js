@@ -61,13 +61,10 @@ class FixtureNav extends Component {
 
     getFixtureUrl(){
         const {urlParams} = this.props;
-        const {shopId,stationId} = urlParams;
-        let url = '';
-        if(shopId){
-            url = `/shops/${shopId}/stations`;
-            if(stationId){
-                url = url + `/${stationId}`;
-            }
+        const {stationId} = urlParams;
+        let url = `/stations`;
+        if(stationId){
+            url = url + `/${stationId}`;
         }
         return url;
     }

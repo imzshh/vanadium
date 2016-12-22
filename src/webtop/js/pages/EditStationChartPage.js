@@ -384,7 +384,7 @@ class EditStationChartPage extends Component {
 
     handleSaveStationChartSettingClick(){
         const {lang} = this.props;
-        const {stationId,shopId,stationReportId} = this.props.params;
+        const {stationId,stationReportId} = this.props.params;
         const {reportName} = this.state;
         if(stationId){
             const components = this.trimWillSaveStationChartData();
@@ -406,7 +406,7 @@ class EditStationChartPage extends Component {
                         message.success(lang.addSuccessfully);
                         const report = body.report;
                         if(report){
-                            const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${report.id}`;
+                            const url = `/stations/${stationId}/stationFixturesReport/${report.id}`;
                             this.context.router.push(url);
                         }
                     }
@@ -425,7 +425,7 @@ class EditStationChartPage extends Component {
                 updateReport({report:options,reportId: stationReportId}).then(({request,body}) => {
                     if(this.isMountedFlag){
                         message.success(lang.editSuccessfully);
-                        const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${stationReportId}`;
+                        const url = `/stations/${stationId}/stationFixturesReport/${stationReportId}`;
                         this.context.router.push(url);
                     }
                 }).catch(err => {

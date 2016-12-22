@@ -163,8 +163,8 @@ class FixturesPage extends Component {
             fixture: fixture
         },() => {
             const {routes} = this.props;
-            const {shopId,stationId} = this.props.params;
-            let url = `/shops/${shopId}/stations/${stationId}/fixtures/${obj.key}`;
+            const {stationId} = this.props.params;
+            let url = `/stations/${stationId}/fixtures/${obj.key}`;
             if(routes.length > 3){
                 url = url + `/${routes[3].path}`;
             }
@@ -188,8 +188,8 @@ class FixturesPage extends Component {
     }
 
     getUrl(){
-        const {shopId,stationId,fixtureId} = this.props.params;
-        let url = `/shops/${shopId}/stations/`;
+        const {stationId,fixtureId} = this.props.params;
+        let url = `/stations/`;
         if(stationId){
             url = url + `${stationId}/fixtures/`;
             if(fixtureId){

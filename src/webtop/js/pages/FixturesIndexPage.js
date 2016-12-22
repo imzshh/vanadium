@@ -44,12 +44,12 @@ class FixturesIndexPage extends Component {
 
     getFixturesListRequest(){
         const {setError} = this.props;
-        const {shopId,stationId} = this.props.params;
+        const {stationId} = this.props.params;
         if(stationId){
             fixtureApi.listFixtures(stationId).then(({request,body}) => {
                 const fixtures = body.fixtures;
                 if(this.isMountedFlag){
-                    let url = `/shops/${shopId}/stations/${stationId}/fixtures`;
+                    let url = `/stations/${stationId}/fixtures`;
                     if(fixtures && fixtures.length){
                         url = url + `/${fixtures[0].id}`;
                     }

@@ -9,7 +9,7 @@ const TreeNode = Tree.TreeNode;
 class FixtureTree extends Component {
 
     render(){
-        const {stationGroups,shopId,stationId} = this.props;
+        const {stationGroups,stationId} = this.props;
         let selectedKey = '';
         if(stationId){
             selectedKey = 'productStation_' + stationId;
@@ -22,8 +22,9 @@ class FixtureTree extends Component {
             groups.map(group => {
                 const subGroups = group.get('subGroups');
                 let type = group.get('type');
-                if(type == 'shop' && group.get('id') == shopId){
-                    nodes = this.getShopsChildrens(subGroups);
+                if(type == 'shop'){
+                    const stationNodes = this.getShopsChildrens(subGroups);
+                    nodes = nodes.concat(stationNodes);
                 }
                 loop(subGroups);
             });

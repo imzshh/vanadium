@@ -150,9 +150,9 @@ class MonitoringManagementTable extends Component {
 
     handleViewDimensionChartClick(data){
         const {context} = this.props;
-        const {shopId,partId,regionId} = this.props.params;
+        const {partId,regionId} = this.props.params;
         if(data){
-            let url = `/shops/${shopId}/parts/${partId}`;
+            let url = `/parts/${partId}`;
             if(regionId){
                 url = url + `/regions/${regionId}`;
             }
