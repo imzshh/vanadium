@@ -26,7 +26,6 @@ class PartSetPage extends Component {
         let newList = this.getPartList();
         return (
             <div className="v-app-wrap">
-                <TopNav/>
                 <div className="v-main-container"  style={{paddingTop: '100px'}}>
                     <ul className='v-launch-list'>
                         {newList}
