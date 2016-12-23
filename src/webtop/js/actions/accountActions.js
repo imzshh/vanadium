@@ -10,7 +10,7 @@ export function registerRequest(options, callback) {
             if (currentUser && currentUser.id) {
                 appState.currentUser = currentUser;
             }
-            appState.appLoaded = true;
+
             dispatch({
                 type: 'changeAppState',
                 state: appState
@@ -38,7 +38,6 @@ export function signinRequest(options, callback) {
             if (currentUser && currentUser.id) {
                 appState.currentUser = currentUser;
             }
-            appState.appLoaded = true;
             dispatch({
                 type: 'changeAppState',
                 state: appState
@@ -61,7 +60,7 @@ export function signoutRequest(callback) {
             webtopUtility.clearAccessToken();
             dispatch({
                 type: 'changeAppState',
-                state: {currentUser: null}
+                state: {currentUser: null, appLoaded: false}
             });
 
             dispatch({type: 'signoutSuccess'})
