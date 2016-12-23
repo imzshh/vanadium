@@ -246,6 +246,7 @@ export default {
     exportMonitoringMessage:'导出测点信息',
     exportToExcel: '导出到Excel',
     export: '导出',
+    eventManagement: '事件管理',
     factory: '厂区',
     failed: '失败',
     fawVwChengduCheckingFixture:'大众成都三厂检具文件',
