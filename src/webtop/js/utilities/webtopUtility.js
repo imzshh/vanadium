@@ -98,8 +98,7 @@ export function getFirstNav(data){
     if(isAdmin || sysPermission['PartSummaryReport']){
         firstNav.push({
             id: 'summary',
-            url: `/summary`,
-            // url: isLite ? "" : `/summary`,
+            url: isLite ? "" : `/summary`,
             name: lang.summaryCharts
         });
     }
@@ -113,16 +112,14 @@ export function getFirstNav(data){
     if(isAdmin || sysPermission['DeviceMonitoring']){
         firstNav.push({
             id: 'stations',
-            url: `/stations`,
-            // url: isLite ? "" : `/stations`,
+            url: isLite ? "" : `/stations`,
             name: lang.frock
         });
     }
     if(isAdmin || sysPermission['IssueFeedback']){
         firstNav.push({
             id: 'PSProcess',
-            url: `/PSProcess`,
-            // url: isLite ? "" : `/PSProcess`,
+            url: isLite ? "" : `/PSProcess`,
             name: lang.psProcess
         });
     }
@@ -330,6 +327,13 @@ export function getSamplesSubNav(data){
                 name: 'recordSamples'
             });
         }
+        if(isAdmin || permission["SampleManagement"]){
+            samplesNavList.push({
+                url: url + 'leadSamples',
+                label: lang.leadSamples,
+                name: 'leadSamples'
+            });
+        }
     }
     return samplesNavList;
 }
@@ -357,13 +361,11 @@ export function getCorrelationSubNav(data){
             label: lang.correlationScatter,
             name: 'correlationScatter'
         },{
-            url: url + 'correlationMatrix',
-            // url: isLite ? "" : url + 'correlationMatrix',
+            url: isLite ? "" : url + 'correlationMatrix',
             label: lang.correlationMatrix,
             name: 'correlationMatrix'
         },{
-            url: url + 'crossCorrelationParts',
-            // url: isLite ? "" : url + 'crossCorrelationParts',
+            url: isLite ? "" : url + 'crossCorrelationParts',
             label: lang.crossCorrelationParts,
             name: 'crossCorrelationParts'
         }];

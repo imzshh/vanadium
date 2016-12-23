@@ -1,0 +1,75 @@
+@import "../position";
+@import "./variables";
+
+.v-lead-samples-module{
+  @extend .v-relative-top-left;
+  margin: 10px;
+  width: auto;
+  height: auto;
+}
+
+.v-sample-format-div {
+  position: absolute;
+  top: 45px;
+}
+
+.v-upload-sample-btn {
+  position: absolute;
+  top: 80px;
+}
+
+.v-select-lead-cycle-file {
+  @extend .v-absolute-no-bottom;
+  li{
+    height: 40px;
+    line-height: 40px;
+    display: inline-block;
+    &:nth-child(1){
+      float: left;
+      width: 100px;
+    }
+    &:nth-child(2){
+      width: 410px;
+      .v-show-file-input {
+        display: inline-block;
+        position: absolute;
+        top: 5px;
+        height: 30px;
+        line-height: 30px;
+        left: 100px;
+        width: 328px;
+      }
+      .v-file-input {
+        position: absolute;
+        top: 5px;
+        height: 30px;
+        left: 428px;
+      }
+      .v-file-hide {
+        z-index: 10;
+        opacity: 0;
+        height: 30px;
+        line-height: 30px;
+        width: 80px;
+      }
+    }
+  }
+}
+
+.v-lead-sample-title{
+  @extend .v-absolute-left-right;
+  top: 40px;
+  height: 40px;
+  line-height: 40px;
+}
+
+.v-lead-sample-list {
+  @extend .v-absolute-left-right;
+  top: 120px;
+  height: 500px;
+}
+
+.v-lead-sample-message {
+   height: 40px;
+   line-height: 40px;
+}

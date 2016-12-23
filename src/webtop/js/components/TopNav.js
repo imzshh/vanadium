@@ -48,7 +48,7 @@ class TopNav extends Component {
         }
         return (
             <div className="v-one-level-menu">
-                <div className="v-logo"><span>iDAS</span></div>
+                <div className="v-logo"><Link to="/parts"><span>iDAS</span></Link></div>
                 <div className='v-menu v-nav-no-border-bottom'>
                     <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}></NavMenu>
                 </div>

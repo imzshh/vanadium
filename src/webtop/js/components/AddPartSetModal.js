@@ -3,10 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Modal,Button,Form,Radio,Input,message} from 'antd';
+import {Modal,Button,Form,Radio,Select,Input,message} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
-import uuid from "node-uuid";
+const Option = Select.Option;
 
 class AddPartSetModal extends Component {
 
@@ -14,36 +14,32 @@ class AddPartSetModal extends Component {
         super(props);
         this.state = {
             name: null,
-            code: null,
-            group: 'no'
+            group: []
         };
     }
 
     render(){
         const {lang,visible} = this.props;
-        const {name,code,group} = this.state;
+        const {name,group} = this.state;
 
         const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 12 },
+            labelCol: { span: 5 },
+            wrapperCol: { span: 15 },
         };
 
         return (
             <Modal title={lang.setPart} visible={visible} onOk={this.handleSetPartOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
-                <div className="v-modal-body-padding">
+                <div className="v-modal-body-padding" style={{height: 400}}>
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.name}>
                             <Input value={name} onChange={this.handlePartNameChange.bind(this)}/>
                         </Form.Item>
-                        <Form.Item {...formItemLayout} label={lang.NO}>
-                            <Input value={code} onChange={this.handlePartCodeChange.bind(this)}/>
-                        </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.group}>
-                            <RadioGroup onChange={this.handleSelectGroupChange.bind(this)} value={group}>
-                                <RadioButton value='no'>{lang.noGroup}</RadioButton>
-                                <RadioButton value="select">{lang.selectGroup}</RadioButton>
-                                <RadioButton value="add">{lang.addGroup}</RadioButton>
-                            </RadioGroup>
+                            <Select tags onChange={this.handleSelectGroupChange.bind(this)} value={group}>
+                                <Option value='no'>{lang.noGroup}</Option>
+                                <Option value="select">{lang.selectGroup}</Option>
+                                <Option value="add">{lang.addGroup}</Option>
+                            </Select>
                         </Form.Item>
                     </Form>
                 </div>
@@ -56,8 +52,7 @@ class AddPartSetModal extends Component {
         if(visible != this.props.visible && visible){
             this.setState({
                 name: null,
-                code: null,
-                group: 'no'
+                group: []
             });
         }
     }
@@ -68,26 +63,20 @@ class AddPartSetModal extends Component {
         });
     }
 
-    handlePartCodeChange(e){
+    handleSelectGroupChange(values){
         this.setState({
-            code: e.target.value
-        });
-    }
-
-    handleSelectGroupChange(e){
-        this.setState({
-            group: e.target.value
+            group: values
         });
     }
 
     handleSetPartOk(){
         const {onChange,onShowModal} = this.props;
-        const {name,code} = this.state;
+        const {name,group} = this.state;
         if(onChange){
             let obj = {
-                code,
+                code: name,
                 name,
-                id: uuid.v1()
+                group
             };
             onChange(obj);
         }

@@ -44,6 +44,23 @@ export function listPagedCycles(options) {
     return apiUtility.get(requestOptions);
 }
 
+export function importCycles(options) {
+    if (__MOCK_API__) {
+        return new Promise((resolve) => {
+            resolve({
+                body: {
+
+                }
+            });
+        });
+    }
+    var requestOptions = {
+        endPoint: `/dcas/cycles`,
+        body:options
+    };
+    return apiUtility.post(requestOptions);
+}
+
 export function deleteCycle(sampleId) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {

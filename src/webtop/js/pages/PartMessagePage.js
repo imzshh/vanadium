@@ -8,8 +8,10 @@ import {Link} from 'react-router';
 import {Spin,Icon,message} from 'antd';
 
 import AddPartSetModal from '../components/AddPartSetModal';
+import Grid from '../components/Grid';
+import * as modelApi from '../apis/modelApi';
 
-class PartSetPage extends Component {
+class PartMessagePage extends Component {
 
     constructor(props){
         super(props);
@@ -21,19 +23,15 @@ class PartSetPage extends Component {
 
     render(){
         const {lang} = this.props;
-        const {addPartModalVisible} = this.state;
-        let newList = this.getPartOption();
+        const {addPartModalVisible,parts} = this.state;
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container"  style={{paddingTop: '60px'}}>
-                    <ul className='v-launch-list'>
-                        {newList}
-                        <li key="add" onClick={this.handleAddPartClick.bind(this)}>
-                            <span className='v-launch-span'>
-                                <Icon type="plus" />{lang.addPart}
-                            </span>
-                        </li>
-                    </ul>
+                    <div className="v-part-message">
+                        <Grid data={parts} span={6} gutter={16} onClick={this.handleOpenPartsPage.bind(this)}/>
+                        <Grid data={[{id: "add",name:lang.addPart}]} icon={<Icon type="plus" />} span={6} gutter={16}
+                              style={{marginTop: 10}} onClick={this.handleAddPartClick.bind(this)}/>
+                    </div>
                 </div>
                 <AddPartSetModal visible={addPartModalVisible} onChange={this.handleSetPartChange.bind(this)} onShowModal={this.handleHideSetPartModal.bind(this)}/>
             </div>
@@ -81,14 +79,16 @@ class PartSetPage extends Component {
     }
 
     handleSetPartChange(obj){
-        const {parts} = this.state;
-        let newList = [].concat(parts);
-        if(obj){
-            newList.push(obj)
+        const {listGroupsRequest,setError,lang} = this.props;
+        if(obj && obj.name){
+            modelApi.createModel({model: obj}).then(() => {
+                message.success(lang.addSuccessfully);
+            }).then(() => {
+                listGroupsRequest();
+            }).catch(err => {
+                setError(err);
+            })
         }
-        this.setState({
-            parts: newList
-        });
     }
 
     handleHideSetPartModal(){
@@ -133,19 +133,6 @@ class PartSetPage extends Component {
         });
     }
 
-    getPartOption(){
-        const {parts} = this.state;
-        const liOption = [];
-        if(parts && parts.length){
-            parts.forEach(item => {
-                liOption.push(<li key={item.id} onClick={() => {this.handleOpenPartsPage(item)}}>
-                    <span className='v-launch-span'>{item.name}</span>
-                </li>)
-            });
-        }
-        return liOption;
-    }
-
     handleOpenPartsPage(part){
         if(part){
             this.context.router.push(`/parts/${part.id}`);
@@ -153,12 +140,12 @@ class PartSetPage extends Component {
     }
 }
 
-PartSetPage.contextTypes = {
+PartMessagePage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: PartSetPage,
+    component: PartMessagePage,
     stateProps: [
         'lang',
         'groups',

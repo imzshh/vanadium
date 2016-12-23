@@ -6,9 +6,10 @@ const _HOUR = 3600000;
 const _DAY = 86400000;
 
 const _monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const _regParse1 = /^(\d{4})-(\d{1,2})-(\d{1,2})(?: (\d{1,2}):(\d{1,2}):(\d{1,2})(?:.(\d{1,3}))?)?$/;
-const _regParse2 = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{1,2}):(\d{1,2}):(\d{1,2})(?:.(\d{1,3}))?)?$/;
-const _regParseUTC = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2}):(\d{1,2}):(\d{1,2})(?:.(\d{1,3}))?)?Z$/;
+const _regParse1 = /^(\d{4})-(\d{1,2})-(\d{1,2})(?: (\d{1,2}):(\d{1,2}):(\d{1,2})(?:.(\d{1,7}))?)?$/;
+const _regParse2 = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{1,2}):(\d{1,2}):(\d{1,2})(?:.(\d{1,7}))?)?$/;
+const _regParseUTC = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2}):(\d{1,2}):(\d{1,2})(?:.(\d{1,7}))?)?$/;
+const _regParseUTC2 = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2}):(\d{1,2}):(\d{1,2})(?:.(\d{1,7}))?)?Z$/;
 const _FORMAT_LOACL = 'yyyy-MM-dd HH:mm:ss';
 const _FORMAT_UTC = 'yyyy-MM-ddTHH:mm:ssZ';
 
@@ -223,6 +224,10 @@ DateTime.parse = function (str) {
         return str;
     }
     result = _regParseUTC.exec(str);
+    if (result) {
+        return DateTime.UTC(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), parseInt(result[7], 10));
+    }
+    result = _regParseUTC2.exec(str);
     if (result) {
         return DateTime.UTC(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), parseInt(result[7], 10));
     }

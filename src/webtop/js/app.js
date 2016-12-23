@@ -55,16 +55,16 @@ import HistogramReportPage from './pages/HistogramReportPage';
 import IssueTypeManagementPage from './pages/IssueTypeManagementPage';
 import IssueReasonManagementPage from './pages/IssueReasonManagementPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
+import LeadSamplesPage from './pages/LeadSamplesPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import MyProcessPage from './pages/MyProcessPage';
 import OnlineUsersPage from './pages/OnlineUsersPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
-import PartIndexPage from './pages/PartIndexPage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
-import PartSetPage from './pages/PartSetPage';
+import PartMessagePage from './pages/PartMessagePage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PointChartReportPage from './pages/PointChartReportPage';
@@ -87,7 +87,6 @@ import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
 import SixSigmaChartPage from './pages/SixSigmaChartPage';
 import StationFixturesReportPage from './pages/StationFixturesReportPage';
-import StationsIndexPage from './pages/StationsIndexPage';
 import StationsPage from './pages/StationsPage';
 import StatisticalSettingsPage from './pages/StatisticalSettingsPage';
 import SummaryChartsPage from './pages/SummaryChartsPage';
@@ -147,7 +146,7 @@ class Root extends Component {
                             </Route>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
                         </Route>
-                        <Route path="parts" component={PartSetPage}/>
+                        <Route path="parts" component={PartMessagePage}/>
                         <Route path="parts/:partId(/regions/:regionId)" component={PartPage}>
                             <Route path="details" component={DataDetailsPage}>
                                 <Route path="activityManagement" component={ActivityManagementPage}/>
@@ -176,6 +175,7 @@ class Root extends Component {
                             <Route path="samples" component={SamplesPage}>
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
+                                <Route path="leadSamples" component={LeadSamplesPage}/>
                             </Route>
                             <Route path="partSetting" component={PartSettingPage}>
                                 <Route path="alarmSetting" component={AlarmSettingPage}/>
@@ -221,7 +221,6 @@ class Root extends Component {
                         <Route path="editPassword" component={EditPasswordPage}/>
                     </Route>
                 </Router>
-
             </Provider>
         )
     }
