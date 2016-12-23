@@ -99,7 +99,7 @@ class LeadSamplesPage extends Component {
                             <input className="ant-input v-show-file-input" disabled='true' placeholder={lang.selectFile} value={fileName}/>
                             <Button className="v-file-input">{lang.selectFile}</Button>
                             <Select className="v-sample-format-div" style={{width: "200px"}} value={format} onChange={this.handleFileTypeChange.bind(this)}>
-                                <Option value="VectorAutomatic">{lang.autoExportFormat}</Option>
+                                <Option value="VectorAutomatic">{lang.vectorAutoExportFormat}</Option>
                                 <Option value="dmo">{lang.dmoFormat}</Option>
                             </Select>
                             <div className="v-upload-sample-btn">
@@ -184,9 +184,17 @@ class LeadSamplesPage extends Component {
     }
 
     trimSamplesData(cycles){
-        this.setState({
-            samples: cycles,
-        });
+        const {partId} = this.props.params;
+        const samples = [];
+        if(partId && cycles && cycles.length){
+            cycles.forEach(cycle => {
+                cycle.modelId = partId;
+                samples.push(cycle);
+            });
+            this.setState({
+                samples: samples,
+            });
+        }
     }
 
     handleLeadSamplesMessageOk(){

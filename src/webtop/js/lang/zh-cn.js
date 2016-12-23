@@ -68,7 +68,7 @@ export default {
     argumentsBinding:'参数绑定',
     asc: '升序',
     autoCalculate: '自动计算',
-    autoExportFormat: '自动导出格式',
+    vectorAutoExportFormat: 'vector自动导出格式',
     autoRefresh: '自动刷新',
     autoTurnPage: '自动翻页',
     available: '可用',
