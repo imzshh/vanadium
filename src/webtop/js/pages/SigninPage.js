@@ -70,6 +70,7 @@ class SigninPage extends Component {
                     <h2>{lang.login}</h2>
                     <SigninForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)}/>
                     <Link to="/register">{lang.signup}</Link>
+                    <Link to="/findPassword">{lang.forgetPassword}</Link>
                 </div>
             </div>
         )

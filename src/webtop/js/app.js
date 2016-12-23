@@ -46,6 +46,7 @@ import EditPasswordPage from './pages/EditPasswordPage';
 import EditPointChartPage from './pages/EditPointChartPage';
 import EditStationChartPage from './pages/EditStationChartPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
+import FindPasswordPage from './pages/FindPasswordPage';
 import FixturesIndexPage from './pages/FixturesIndexPage';
 import FixturesPage from './pages/FixturesPage';
 import InitiatingProcessPage from './pages/InitiatingProcessPage';
@@ -78,6 +79,7 @@ import QualificationRateReportPage from './pages/QualificationRateReportPage';
 import RegisterPage from './pages/RegisterPage';
 import RelatedDimensionPage from './pages/RelatedDimensionPage';
 import RelatedPartPage from './pages/RelatedPartPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import SampleManagementPage from './pages/SampleManagementPage';
 import SamplesPage from './pages/SamplesPage';
 import SampleRecordingPage from './pages/SampleRecordingPage';
@@ -216,7 +218,9 @@ class Root extends Component {
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                     </Router>
+                    <Route path="/findPassword" component={FindPasswordPage}/>
                     <Route path="/launchpad" component={LaunchpadPage}/>
+                    <Route path="/resetPassword" component={ResetPasswordPage}/>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
                     <Route path="/register" component={RegisterPage}/>
