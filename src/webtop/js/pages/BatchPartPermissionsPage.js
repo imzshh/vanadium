@@ -89,8 +89,9 @@ class BatchPartPermissionsPage extends Component {
                         <div>
                             {lang.permission}
                         </div>
-                        <Tree checkable multiple value={selectedPermissionsKeys} onCheck={this.handlePermissionsChange.bind(this)}>
+                        <Tree checkable multiple value={selectedPermissionsKeys} onCheck={this.handlePermissionsChange.bind(this)} selectedKeys={[]}>
                             <TreeNode key="View" title={lang.view}/>
+                            <TreeNode key="EventManagement" title={lang.eventManagement}/>
                             <TreeNode key="TemplateManagement" title={lang.templateManagement}/>
                             <TreeNode key="DimensionManagement" title={lang.monitoringManagement}/>
                             <TreeNode key="SampleManagement" title={lang.sampleManagement}/>
@@ -131,6 +132,9 @@ class BatchPartPermissionsPage extends Component {
     }
 
     handlePermissionsChange(keys){
+        if(keys && keys.length && keys.indexOf("View") == -1){
+            keys.push("View");
+        }
         this.setState({
             selectedPermissionsKeys: keys
         });

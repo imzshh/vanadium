@@ -236,9 +236,9 @@ export function getDetailsSubNav(data) {
     }
     const {appState,groups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {isPermission} = getPartPermissionsByPartId(groups,partId);
+    const permission = getPartPermissionsByPartId(groups,partId);
     let detailsNavList = [];
-    if(isAdmin || isPermission){
+    if(isAdmin || permission["View"]){
         detailsNavList = [{
             url: url + 'qualificationRate',
             label: lang.percentageOfPassReport,
@@ -286,9 +286,9 @@ export function getPointsSubNav(data) {
     }
     const {appState,groups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {isPermission} = getPartPermissionsByPartId(groups,partId);
+    const permission = getPartPermissionsByPartId(groups,partId);
     let pointsNavList = [];
-    if(isAdmin || isPermission){
+    if(isAdmin || permission["View"]){
         pointsNavList = [{
             url: url + 'tendency',
             label: lang.tendencyChart,
@@ -312,9 +312,9 @@ export function getSamplesSubNav(data){
     }
     const {appState,groups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {isPermission,permission} = getPartPermissionsByPartId(groups,partId);
+    const permission = getPartPermissionsByPartId(groups,partId);
     let samplesNavList = [];
-    if(isAdmin || isPermission){
+    if(isAdmin || permission["View"]){
         samplesNavList.push({
             url: url + 'sampleManagement',
             label: lang.sampleManagement,
@@ -345,9 +345,9 @@ export function getCorrelationSubNav(data){
     const {appState,groups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const {isPermission} = getPartPermissionsByPartId(groups,partId);
+    const permission = getPartPermissionsByPartId(groups,partId);
     let correlationNavList = [];
-    if(isAdmin || isPermission){
+    if(isAdmin || permission['View']){
         correlationNavList = [{
             url: url + 'correlationTrendChart',
             label: lang.correlationTrendChart,
@@ -379,9 +379,9 @@ export function getPartSettingSubNav(data){
     }
     const {appState,groups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {isPermission,permission} = getPartPermissionsByPartId(groups,partId);
+    const permission = getPartPermissionsByPartId(groups,partId);
     let partSettingNavList = [];
-    if(isAdmin || isPermission){
+    if(isAdmin || permission['View']){
         if(isAdmin || permission["AlarmSet"]){
             partSettingNavList.push({
                 url: url + 'alarmSetting',
@@ -412,9 +412,9 @@ export function getPartsSubNav(data) {
     const {appState,groups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const {isPermission} = getPartPermissionsByPartId(groups,partId);
+    const permission = getPartPermissionsByPartId(groups,partId);
     let partsNavList = [];
-    if(isAdmin || isPermission){
+    if(isAdmin || permission['View']){
         partsNavList = [{
             id: 'pointChart',
             url: url + 'pointChart',
@@ -541,14 +541,12 @@ export function getPartPermissionsByPartId(groups,partId){
     }
     loopGroups(groups,partId);
     const newPermissions = {};
-    let isPermission = false;
     if(permissions && permissions.length){
-        isPermission = true;
         permissions.forEach(permission => {
             newPermissions[permission.get('functionCode')] = permission.get('permission');
         });
     }
-    return {permission:newPermissions,isPermission};
+    return newPermissions;
 }
 
 export function getPartPermissions(groups){

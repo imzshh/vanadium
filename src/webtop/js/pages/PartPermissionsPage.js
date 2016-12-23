@@ -65,8 +65,9 @@ class PartPermissionsPage extends Component {
                     <div className="v-only-form">
                         <Form horizontal>
                             <Form.Item {...formItemLayout} label={lang.PartPermission}>
-                                <Tree checkable multiple value={selectedKeys} onCheck={this.handlePermissionsChange.bind(this)}>
+                                <Tree checkable multiple value={selectedKeys} onCheck={this.handlePermissionsChange.bind(this)} selectedKeys={[]}>
                                     <TreeNode key="View" title={lang.view}/>
+                                    <TreeNode key="EventManagement" title={lang.eventManagement}/>
                                     <TreeNode key="TemplateManagement" title={lang.templateManagement}/>
                                     <TreeNode key="DimensionManagement" title={lang.monitoringManagement}/>
                                     <TreeNode key="SampleManagement" title={lang.sampleManagement}/>
@@ -131,7 +132,9 @@ class PartPermissionsPage extends Component {
     }
 
     handlePermissionsChange(keys){
-        console.log("keys",keys);
+        if(keys && keys.length && keys.indexOf("View") == -1){
+            keys.push("View");
+        }
         this.setState({
             selectedKeys: keys
         });
