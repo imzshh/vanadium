@@ -31,12 +31,13 @@ class MonitoringManagementPage extends Component {
             deviceVisible:false,
             DeletedMonitoringVisible:false,
             feature: {},
-            devices: []
+            devices: [],
+            IsCreateDimension: false,
         };
     }
     render(){
         let {lang,params} = this.props;
-        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue,leadDimensionsModalVisible} = this.state;
+        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue,leadDimensionsModalVisible,isCreateDimension} = this.state;
         const {partId,regionId} = this.props.params;
         let pId = '',rId = '';
         if(partId){
@@ -57,6 +58,7 @@ class MonitoringManagementPage extends Component {
             <div ref='container'>
                 <div className="v-toolbar v-btn-list-padding">
                     <Button type="primary" onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
+                    <Button onClick={this.handlerNewDimensionClick.bind(this)}>{lang.createDimension}</Button>
                     <Button onClick={this.handlerEditFeatureClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
                     <Button onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
@@ -68,7 +70,7 @@ class MonitoringManagementPage extends Component {
                         <Input type="text" placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)}/>
                     </div>
                     <LeadDimensionsMessageModal partId={partId} visible={leadDimensionsModalVisible} onShowModal={this.handleShowOrHideLeadDimensionsModal.bind(this)}/>
-                    <FunctionSizeModal partId={pId} functionSizeVisible={functionSizeVisible} feature={feature} onShowModal={this.handleDisplayFeatureModal.bind(this)}/>
+                    <FunctionSizeModal partId={pId} isCreateDimension={isCreateDimension} functionSizeVisible={functionSizeVisible} feature={feature} onShowModal={this.handleDisplayFeatureModal.bind(this)}/>
                     <RegionManagementModal partId={pId} regionVisible={regionVisible} dimensions={dimensions} regions={regions} onShowModal={this.handleDisplayRegionModal.bind(this)}/>
                     <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onShowModal={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
                     <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onShowModal={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
@@ -175,7 +177,16 @@ class MonitoringManagementPage extends Component {
     handlerNewFunctionSizeClick(){
         this.setState({
             functionSizeVisible: true,
-            feature: {}
+            feature: {},
+            isCreateDimension : false,
+        });
+    }
+
+    handlerNewDimensionClick(){
+        this.setState({
+            functionSizeVisible: true,
+            feature: {},
+            isCreateDimension : true,
         });
     }
 
