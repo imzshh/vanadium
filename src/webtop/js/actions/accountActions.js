@@ -1,6 +1,31 @@
 import * as accountApi from '../apis/accountApi';
 import * as webtopUtility from '../utilities/webtopUtility';
 
+export function registerRequest(options, callback) {
+    return dispatch => {
+        accountApi.register(options).then(({response, body}) => {
+            webtopUtility.setAccessToken(body.accessToken);
+            
+            let appState = {},currentUser = body.user;
+            if (currentUser && currentUser.id) {
+                appState.currentUser = currentUser;
+            }
+            appState.appLoaded = true;
+            dispatch({
+                type: 'changeAppState',
+                state: appState
+            });
+            callback();
+        }).catch(error => {
+            dispatch({
+                type: 'setError',
+                error: error,
+            });
+            callback(error);
+        });
+    };
+}
+
 export function signinRequest(options, callback) {
     return dispatch => {
         accountApi.signin(options).then(({response, body}) => {

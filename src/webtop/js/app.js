@@ -75,6 +75,7 @@ import ProblemSolvingProcessPage from './pages/ProblemSolvingProcessPage';
 import ProductQualityPage from './pages/ProductQualityPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
+import RegisterPage from './pages/RegisterPage';
 import RelatedDimensionPage from './pages/RelatedDimensionPage';
 import RelatedPartPage from './pages/RelatedPartPage';
 import SampleManagementPage from './pages/SampleManagementPage';
@@ -218,6 +219,7 @@ class Root extends Component {
                     <Route path="/launchpad" component={LaunchpadPage}/>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
+                    <Route path="/register" component={RegisterPage}/>
                     <Route path="/personalSettings" component={PersonalSettingsPage}>
                         <Route path="basicInfo" component={PersonalBasicInfoPage}/>
                         <Route path="editPassword" component={EditPasswordPage}/>
