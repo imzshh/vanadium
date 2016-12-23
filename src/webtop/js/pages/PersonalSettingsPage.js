@@ -24,7 +24,7 @@ class PersonalSettingsPage extends Component {
         }
         return (
             <div className="v-app-wrap">
-                <TopNav />
+                <TopNav noNav={true}/>
                 <div className="v-main-container">
                     <div className="v-setting-content-position">
                         <div className="v-left-nav-container">

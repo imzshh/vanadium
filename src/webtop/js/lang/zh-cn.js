@@ -481,6 +481,7 @@ export default {
     paretoChart:'排列图',
     paretoChartSet:'排列图设置',
     part:'零件',
+    partMessage:'零件信息',
     partlyValid: '部分有效',
     PartPermission: '零件权限',
     password: '密码',

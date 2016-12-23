@@ -28,10 +28,10 @@ class SkeletonChartPage extends Component {
         const {partId} = params;
         const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData,isAddSkeletonChart} = this.state;
         const isAdmin = webtopUtility.isAdminUser(appState);
-        const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
-        let skeletonId = '',isView = true,leftNavStyle = "v-point-chart-only-view";
-        if(!isAdmin && isPermission && permission["TemplateManagement"]){
-            isView = false;
+        const permission = webtopUtility.getPartPermissionsByPartId(groups,partId);
+        let skeletonId = '',hasTemplateManagement = false,leftNavStyle = "v-point-chart-only-view";
+        if(isAdmin || permission["TemplateManagement"]){
+            hasTemplateManagement = true;
             leftNavStyle = "v-pointchart-left-nav";
         }
         if(params.skeletonId){
@@ -49,7 +49,7 @@ class SkeletonChartPage extends Component {
             <div className='v-page-content'>
                 <div className={leftNavStyle}>
                     {
-                        isView ? "" :
+                        hasTemplateManagement ?
                             <div className="v-pointChart-btn">
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleNewAddSkeletonChartClick.bind(this)}>{lang.newAdd}</Button>
@@ -58,7 +58,7 @@ class SkeletonChartPage extends Component {
                                     <SkeletonChartSetModal data={isAddSkeletonChart ? null : skeletonChartData} visible={skeletonChartSetModalVisible} params={params}
                                                            onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
                                 </div>
-                            </div>
+                            </div> : ""
                     }
                     <div className="v-pointChart-search-input">
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"

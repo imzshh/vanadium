@@ -8,7 +8,7 @@ import NavMenu from '../components/NavMenu';
 
 class TopNav extends Component {
     render() {
-        const {lang,current,context,appState,groups,routes} = this.props;
+        const {lang,current,context,appState,groups,routes,noNav} = this.props;
         let userSettingHtml = '';
         const menuStyle = {
             backgroundColor: '#ffffff'
@@ -49,9 +49,12 @@ class TopNav extends Component {
         return (
             <div className="v-one-level-menu">
                 <div className="v-logo"><Link to="/parts"><span>iDAS</span></Link></div>
-                <div className='v-menu v-nav-no-border-bottom'>
-                    <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}></NavMenu>
-                </div>
+                {
+                    noNav ? "" :
+                        <div className='v-menu v-nav-no-border-bottom'>
+                            <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}></NavMenu>
+                        </div>
+                }
                 <ul className="v-account-nav-list">
                     {userSettingHtml}
                 </ul>

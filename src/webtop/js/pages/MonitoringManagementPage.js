@@ -41,10 +41,10 @@ class MonitoringManagementPage extends Component {
         let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue,leadDimensionsModalVisible,isCreateDimension} = this.state;
         const {partId,regionId} = this.props.params;
         const isAdmin = webtopUtility.isAdminUser(appState);
-        const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
-        let pId = '',rId = '',isView = true;
-        if(!isAdmin && isPermission && permission["DimensionManagement"]){
-            isView = false;
+        const permission = webtopUtility.getPartPermissionsByPartId(groups,partId);
+        let pId = '',rId = '',hasDimensionManagement = false;
+        if(isAdmin || permission["DimensionManagement"]){
+            hasDimensionManagement = true;
         }
         if(partId){
             pId = partId;
@@ -63,7 +63,7 @@ class MonitoringManagementPage extends Component {
         return (
             <div ref='container'>
                 {
-                    isView ? "" :
+                    hasDimensionManagement ?
                         <div className="v-toolbar v-btn-list-padding">
                             <Button onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
                             <Button onClick={this.handlerNewDimensionClick.bind(this)}>{lang.createDimension}</Button>
@@ -82,7 +82,7 @@ class MonitoringManagementPage extends Component {
                             <RegionManagementModal partId={pId} regionVisible={regionVisible} dimensions={dimensions} regions={regions} onShowModal={this.handleDisplayRegionModal.bind(this)}/>
                             <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onShowModal={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
                             <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onShowModal={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
-                        </div>
+                        </div> : ""
                 }
                 <div className='v-padding-left-right-ten'>
                     <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId} context={this.context}

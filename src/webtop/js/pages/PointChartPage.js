@@ -21,10 +21,10 @@ class PointChartPage extends Component {
         const {lang,dimensionsReports,groups,appState} = this.props;
         const {reportId,partId} = this.props.params;
         const isAdmin = webtopUtility.isAdminUser(appState);
-        const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
-        let isView = true,leftNavStyle = "v-point-chart-only-view";
-        if(!isAdmin && isPermission && permission["TemplateManagement"]){
-            isView = false;
+        const permission = webtopUtility.getPartPermissionsByPartId(groups,partId);
+        let hasTemplateManagement = false,leftNavStyle = "v-point-chart-only-view";
+        if(isAdmin || permission["TemplateManagement"]){
+            hasTemplateManagement = true;
             leftNavStyle = "v-pointchart-left-nav";
         }
         const {searchValue} = this.state;
@@ -47,14 +47,14 @@ class PointChartPage extends Component {
             <div className='v-page-content'>
                 <div className={leftNavStyle}>
                     {
-                        isView ? "" :
+                        hasTemplateManagement ?
                             <div className="v-pointChart-btn">
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleNewAddDimensionChartClick.bind(this)}>{lang.newAdd}</Button>
                                     <Button onClick={this.handleEditCurrentPointChart.bind(this)}>{lang.edit}</Button>
                                     <Button onClick={this.handleDeleteCurrentReport.bind(this)}>{lang.delete}</Button>
                                 </div>
-                            </div>
+                            </div> : ""
                     }
                     <div className="v-pointChart-search-input">
                         <Input id="largeInput" size="large" placeholder={lang.query} value={searchValue} className="v-input-no-left-right-border"

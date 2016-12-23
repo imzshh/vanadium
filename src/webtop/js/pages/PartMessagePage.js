@@ -8,7 +8,7 @@ import {Link} from 'react-router';
 import {Spin,Icon,message} from 'antd';
 
 import AddPartSetModal from '../components/AddPartSetModal';
-import Grid from '../components/Grid';
+import PartGrid from '../components/PartGrid';
 import * as modelApi from '../apis/modelApi';
 
 class PartMessagePage extends Component {
@@ -28,8 +28,8 @@ class PartMessagePage extends Component {
             <div className="v-app-wrap">
                 <div className="v-main-container"  style={{paddingTop: '60px'}}>
                     <div className="v-part-message">
-                        <Grid data={parts} span={6} gutter={16} onClick={this.handleOpenPartsPage.bind(this)}/>
-                        <Grid data={[{id: "add",name:lang.addPart}]} icon={<Icon type="plus" />} span={6} gutter={16}
+                        <PartGrid data={parts} span={6} gutter={16} isLink={true}/>
+                        <PartGrid data={[{id: "add",name:lang.addPart}]} icon={<Icon type="plus" />} span={6} gutter={16}
                               style={{marginTop: 10}} onClick={this.handleAddPartClick.bind(this)}/>
                     </div>
                 </div>
