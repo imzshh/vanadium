@@ -20,7 +20,7 @@ class PartPage extends Component {
 
     render(){
         const {lang,routes,params} = this.props;
-        const {shopId,partId,regionId} = this.props.params;
+        const {partId,regionId} = this.props.params;
         const {isShowPartsTree} = this.state;
         let current = '';
         if(routes[2] || partId){
@@ -32,7 +32,7 @@ class PartPage extends Component {
             pageStyle = 'v-parts-page v-parts-page-catalog-panel-expanded';
             partsTreeHtml = <div className='v-page-left-tree'>
                     <Icon type='cross' onClick={this.handleIconClick.bind(this)}></Icon>
-                    <PartsTree shopId={shopId} partId={partId} regionId={regionId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
+                    <PartsTree partId={partId} regionId={regionId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
                 </div>;
         }
         return(
@@ -94,9 +94,9 @@ class PartPage extends Component {
     }
 
     changePartIdInLocationUrl(id){
-        const {shopId} = this.props.params;
+        console.log("partId",id);
         const {routes,groups,appState,lang} = this.props;
-        let url = `/shops/${shopId}/parts/${id}`;
+        let url = `/parts/${id}`;
         const navList = webtop.getPartsSubNav({appState,groups,partId:id,url: url + '/',lang});
         if(routes){
             if(routes.length == 2){
@@ -124,9 +124,8 @@ class PartPage extends Component {
 
     changeRegionIdInLocationUrl(newPartId,regionId){
         if(regionId){
-            let {shopId} = this.props.params;
             const {routes,groups,appState,lang} = this.props;
-            let url = `/shops/${shopId}/parts/${newPartId}/regions/${regionId}`;
+            let url = `/parts/${newPartId}/regions/${regionId}`;
             const navList = webtop.getPartsSubNav({appState,groups,partId:newPartId,url: url + '/',lang});
             if(routes){
                 if(routes.length == 2){

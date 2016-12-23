@@ -1,0 +1,24 @@
+@import "../components/variables";
+
+.v-part-list {
+  width: 100%;
+  height: 80px;
+  line-height: 80px;
+  border: 1px solid $border-color;
+  border-radius: 5px;
+  font-size: 16px;
+  text-align: center;
+  color: black;
+  &:hover {
+    background-color: rgba(204, 204, 204, 0.19);
+    color: $primary-color;
+  }
+}
+
+.v-part-message{
+  margin: 0 auto;
+  width: 800px;
+  height: 100%;
+  overflow: auto;
+}
+

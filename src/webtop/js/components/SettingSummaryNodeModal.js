@@ -40,7 +40,7 @@ class SettingSummaryNodeModal extends Component {
     }
 
     render(){
-        const {lang,visible,data,shopId,groups} = this.props;
+        const {lang,visible,data,groups} = this.props;
         const { getFieldDecorator } = this.props.form;
         const {selectPartOrRegionModalVisible,partId,regionId} = this.state;
         let statisticTypes = [],querySamplesOption = {},qualifiedChecked = false,cpChecked = false,cpkChecked = false,alarmCountChecked = false;
@@ -64,6 +64,9 @@ class SettingSummaryNodeModal extends Component {
             labelCol: { span: 7 },
             wrapperCol: { span: 10}
         };
+        const formItemLayoutNotLabel = {
+            wrapperCol: { span: 10,offset: 7}
+        };
         const checkboxStyle = {
             display: 'block'
         };
@@ -86,6 +89,9 @@ class SettingSummaryNodeModal extends Component {
             height: '30px',
             lineHeight: '30px',
         };
+        const checkBoxStyle = {
+            marginTop: "-15px"
+        };
         return (
             <Modal title={lang.summarySetting} visible={visible} onOk={this.handleSummarySettingOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
@@ -99,18 +105,24 @@ class SettingSummaryNodeModal extends Component {
                                 </Select>
                             )}
                         </Form.Item>
-                        <Form.Item {...formItemLayout} label={<div></div>}>
+                        <Form.Item {...formItemLayoutNotLabel}>
                             <Button style={{width: '210px'}} onClick={this.handleSelectPartOrRegionClick.bind(this)} disabled={btnDisabled}>{id && groups ? getPartName(groups,id,selectedType) : lang.selectPartOrRegion}</Button>
-                            <SelectPartOrRegionModal visible={selectPartOrRegionModalVisible} shopId={shopId} onSelected={this.handleGetPartOrRegionData.bind(this)}
-                                                     current={current} onShowModal={this.handleShowOrHideSelectPartOrRegionModal.bind(this)}/>
+                            <SelectPartOrRegionModal visible={selectPartOrRegionModalVisible} onSelected={this.handleGetPartOrRegionData.bind(this)}
+                                                     nodeType={type ? type.toLocaleLowerCase() : type} current={current} onShowModal={this.handleShowOrHideSelectPartOrRegionModal.bind(this)}/>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.title}>
                             {getFieldDecorator('title',{initialValue: data.title || ''})(<Input />)}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.statisticParams}>
                             {getFieldDecorator('qualifiedChecked',{valuePropName: 'checked',initialValue: qualifiedChecked})(<Checkbox style={checkboxStyle} >{lang.percentageOfPass}</Checkbox>)}
+                        </Form.Item>
+                        <Form.Item {...formItemLayoutNotLabel} style={checkBoxStyle}>
                             {getFieldDecorator('cpChecked',{valuePropName: 'checked',initialValue: cpChecked})(<Checkbox style={checkboxStyle} >CP</Checkbox>)}
+                        </Form.Item>
+                        <Form.Item {...formItemLayoutNotLabel} style={checkBoxStyle}>
                             {getFieldDecorator('cpkChecked',{valuePropName: 'checked',initialValue: cpkChecked})(<Checkbox style={checkboxStyle}>CPK</Checkbox>)}
+                        </Form.Item>
+                        <Form.Item {...formItemLayoutNotLabel} style={checkBoxStyle}>
                             {getFieldDecorator('alarmCountChecked',{valuePropName: 'checked',initialValue: alarmCountChecked})(<Checkbox style={checkboxStyle} >{lang.alarmCount}</Checkbox>)}
                         </Form.Item>
                         <Form.Item  {...formItemLayout} label={lang.sampleSet}>

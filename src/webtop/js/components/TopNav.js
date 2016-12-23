@@ -4,15 +4,13 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Menu} from 'antd';
 const SubMenu = Menu.SubMenu;
-import ShopSwitch from '../components/ShopSwitch';
 import NavMenu from '../components/NavMenu';
 
 class TopNav extends Component {
     render() {
-        const {lang,shopId,current,context,appState,groups,routes} = this.props;
+        const {lang,current,context,appState,groups,routes} = this.props;
         let userSettingHtml = '';
         const menuStyle = {
-            //backgroundColor: '#EFEFEF'
             backgroundColor: '#ffffff'
         };
         const organizationManagementNav = webtop.getOrganizationManagementNav({appState,lang});
@@ -38,7 +36,7 @@ class TopNav extends Component {
         }else{
             return null;
         }
-        const data = webtop.getFirstNav({appState,groups,shopId,lang});
+        const data = webtop.getFirstNav({appState,groups,lang});
         let selectKey = current;
         if(data && data.length){
             selectKey = current || data[0].id;
@@ -48,20 +46,12 @@ class TopNav extends Component {
                 }
             });
         }
-        let shopSwitchHtml = '',topMenuHtml = '';
-        if(shopId){
-            shopSwitchHtml = <div className="v-launch-shop">
-                        <ShopSwitch shopId={shopId}></ShopSwitch>
-                    </div>;
-            topMenuHtml = <div className='v-menu v-nav-no-border-bottom'>
-                        <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}></NavMenu>
-                    </div>;
-        }
         return (
             <div className="v-one-level-menu">
-                <div className="v-logo"><Link to="/launchpad"><span>iDAS</span></Link></div>
-                {shopSwitchHtml}
-                {topMenuHtml}
+                <div className="v-logo"><Link to="/parts"><span>iDAS</span></Link></div>
+                <div className='v-menu v-nav-no-border-bottom'>
+                    <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}></NavMenu>
+                </div>
                 <ul className="v-account-nav-list">
                     {userSettingHtml}
                 </ul>

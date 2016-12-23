@@ -30,10 +30,9 @@ class StationsIndexPage extends Component {
         if (!stationGroups || !stationGroups.count()) {
             listStationsRequest();
         }else{
-            const {shopId} = this.props.params;
-            this.loop(stationGroups,shopId);
+            this.loop(stationGroups);
             if(this.stationNodeId){
-                const url = `/shops/${shopId}/stations/${this.stationNodeId}`;
+                const url = `/stations/${this.stationNodeId}`;
                 this.context.router.push(url);
             }
         }
@@ -44,26 +43,25 @@ class StationsIndexPage extends Component {
         if (!stationGroups || !stationGroups.count()) {
             this.props.listStationsRequest();
         }else{
-            const {shopId} = nextProps.params;
-            this.loop(stationGroups,shopId);
+            this.loop(stationGroups);
             if(this.stationNodeId){
-                const url = `/shops/${shopId}/stations/${this.stationNodeId}`;
+                const url = `/stations/${this.stationNodeId}`;
                 this.context.router.push(url);
             }
         }
     }
 
-    loop(stationGroups,shopId){
+    loop(stationGroups){
         if (!stationGroups || !stationGroups.count()) {
             return null;
         }
         stationGroups.map(fixture => {
             const subGroups = fixture.get('subGroups');
             let type = fixture.get('type');
-            if(type == 'shop' && fixture.get('id') == shopId){
+            if(type == 'shop'){
                 this.getShopChildren(subGroups);
             }
-            this.loop(subGroups,shopId);
+            this.loop(subGroups);
         });
     };
 

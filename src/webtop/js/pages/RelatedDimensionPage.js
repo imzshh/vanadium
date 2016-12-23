@@ -26,7 +26,6 @@ class RelatedDimensionPage extends Component {
 
     render(){
         const {lang,appState} = this.props;
-        const {shopId} = this.props.params;
         const {selectPointsModalVisible,relatedData,relatedDimensionId,partId} = this.state;
         let btnDisabled = true;
         const isAdmin = webtopUtility.isAdminUser(appState);
@@ -43,11 +42,11 @@ class RelatedDimensionPage extends Component {
                         <Button onClick={this.handleDeleteSelectedRelatedDimension.bind(this)} disabled={btnDisabled}>{lang.cancelRelated}</Button>
                         <Button onClick={this.handleViewPoints.bind(this)}>{lang.view}</Button>
                     </div>
-                    <SelectPointsModal shopId={shopId} visible={selectPointsModalVisible} onIsShowModal={this.handleShowOrHideSelectPointsModal.bind(this)}
+                    <SelectPointsModal visible={selectPointsModalVisible} onIsShowModal={this.handleShowOrHideSelectPointsModal.bind(this)}
                                        onSelectPoints={this.handleGetSelectedPoint.bind(this)}></SelectPointsModal>
                 </div>
                 <div className='v-fixture-content-right'>
-                    <RelatedPartAndDimensionTree shopId={shopId} data={relatedData} showDimension={true} dimensionId={relatedDimensionId} partId={partId}
+                    <RelatedPartAndDimensionTree data={relatedData} showDimension={true} dimensionId={relatedDimensionId} partId={partId}
                                                  onSelect={this.handleGetSelectedRelatedDimension.bind(this)}></RelatedPartAndDimensionTree>
                 </div>
             </div>
@@ -77,11 +76,8 @@ class RelatedDimensionPage extends Component {
     handleViewPoints(){
         const {relatedDimensionId,partId} = this.state;
         if(relatedDimensionId && partId){
-            let {shopId} = this.props.params;
-            if(shopId){
-                let url = `/shops/${shopId}/parts/${partId}/points/${relatedDimensionId}/tendency`;
-                this.context.router.push(url);
-            }
+            let url = `/parts/${partId}/points/${relatedDimensionId}/tendency`;
+            this.context.router.push(url);
         }else{
             let {lang} = this.props;
             message.error(lang.noSelectedRelatedDimension);

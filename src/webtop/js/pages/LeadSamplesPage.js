@@ -1,0 +1,224 @@
+/**
+ * Created by benyue.liu on 2016/12/22.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import DateTime from '../utilities/DateTime';
+import {Button,message,Select,Input,Modal,Table} from 'antd';
+import {importCycles} from '../apis/cyclesApi';
+import SamplesTable from '../components/SamplesTable';
+const Option = Select.Option;
+
+class LeadSamplesPage extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            samples: [],
+            format: 'VectorAutomatic',
+            fileName: ''
+        };
+    }
+
+    render(){
+        const {lang} = this.props;
+        const {fileName,samples,format} = this.state;
+        const actionUrl = `/upload/cyclePreview?format=${format}&callback=parent.__callback`;
+        const columns = [{
+            title: lang.monitoringName,
+            dataIndex: 'name',
+            width: 120
+        },{
+            title:lang.deviation,
+            dataIndex:'deviation',
+            width:100
+        },{
+            title:lang.measured,
+            dataIndex:'value',
+            width:100
+        },{
+            title:lang.theoreticalValue,
+            dataIndex:'Nominal',
+            width:100
+        },{
+            title:lang.trendUpperLimit,
+            dataIndex:'TrendUpper',
+            width:100
+        },{
+            title:lang.trendLowerLimit,
+            dataIndex:'TrendLower',
+            width:100
+        },{
+            title:lang.specUpperLimit,
+            dataIndex:'SpecUpper',
+            width:100
+        },{
+            title:lang.specLowerLimit,
+            dataIndex:'SpecLower',
+            width:100
+        },{
+            title:lang.rejectUpperLimit,
+            dataIndex:'RejectUpper',
+            width:100
+        },{
+            title:lang.rejectLowerLimit,
+            dataIndex:'RejectLower',
+            width:100
+        }];
+        const tableHtml = [];
+        const cycleList = this.parseDimension(samples);
+
+        if(cycleList && cycleList.length){
+            cycleList.forEach(item => {
+                const options = {
+                    size: "middle",
+                    columns: columns,
+                    dataSource: item.dataSource || [],
+                };
+                tableHtml.push(<div key={item.key}>
+                    <div className="v-lead-sample-message">
+                        <label>{lang.sampleCode}</label>: {item.sampleCode}
+                        <label style={{marginLeft: '10px'}}>{lang.measuringTime}</label>: {item.startedAt}
+                    </div>
+                    <Table {...options}></Table>
+                </div>);
+            });
+        }
+        let uploadBtnStatues = true;
+        if(fileName){
+            uploadBtnStatues = false;
+        }
+        return (
+            <div className="v-lead-samples-module">
+                <ul className="v-select-lead-cycle-file">
+                    <li>1.{lang.chooseLeadFile}</li>
+                    <li>
+                        <form method="post" encType="multipart/form-data" target="samplesImportTarget"
+                              onSubmit={this.handleSubmitSamplesFile.bind(this)} action={actionUrl}>
+                            <input type="file" name='file' className="v-file-input v-file-hide" onChange={this.handleSelectFileChange.bind(this)}/>
+                            <input className="ant-input v-show-file-input" disabled='true' placeholder={lang.selectFile} value={fileName}/>
+                            <Button className="v-file-input">{lang.selectFile}</Button>
+                            <Select className="v-sample-format-div" style={{width: "200px"}} value={format} onChange={this.handleFileTypeChange.bind(this)}>
+                                <Option value="VectorAutomatic">{lang.vectorAutoExportFormat}</Option>
+                                <Option value="dmo">{lang.dmoFormat}</Option>
+                            </Select>
+                            <div className="v-upload-sample-btn">
+                                <div className="v-toolbar">
+                                    <Button disabled={uploadBtnStatues} htmlType="submit">{lang.viewSample}</Button>
+                                    <Button disabled={samples && samples.length ? false : true} onClick={this.handleLeadSamplesMessageOk.bind(this)}>{lang.leadSamples}</Button>
+                                </div>
+                            </div>
+                        </form>
+                        <iframe name="samplesImportTarget" style={{display: 'none'}}></iframe>
+                    </li>
+                </ul>
+                {
+                    samples && samples.length ?
+                        <div>
+                            <div className="v-lead-sample-title">2.{lang.leadMessagePreview}</div>
+                            <div className="v-lead-sample-list">
+                                {tableHtml}
+                            </div>
+                        </div> : ''
+                }
+            </div>
+        )
+    }
+
+    handleSubmitSamplesFile(){
+        window.__callback = (data) => {
+            if(data){
+                this.trimSamplesData(data.cycles);
+            }
+        }
+    }
+
+    handleFileTypeChange(value){
+        this.setState({
+            format: value
+        });
+    }
+
+    parseDimension(samples) {
+        let cycleList = [];
+        if (samples) {
+            samples.forEach((sample,i) => {
+                const dimensions = sample.metrics;
+                let dataSource = [];
+                const cycle = {
+                    key: i,
+                    sampleCode: sample.code,
+                    startedAt: sample.startedAt ? DateTime.parse(sample.startedAt).toString() : "",
+                };
+                if(dimensions && dimensions.length){
+                    dimensions.forEach((item,index) => {
+                        const dimension = item.dimension || {};
+                        let dimensionObj = {
+                            key: i+"_"+index,
+                            deviation: item.deviation,
+                            value: item.value,
+                            name: dimension.code,
+                        };
+                        let tolerances = dimension.tolerances;
+                        if (tolerances) {
+                            tolerances.forEach(tolerance => {
+                                dimensionObj[tolerance.code] = tolerance.value;
+                            });
+                        }
+                        dataSource.push(dimensionObj);
+                    });
+                }
+                cycle.dataSource = dataSource;
+                cycleList.push(cycle);
+            });
+        }
+        return cycleList;
+    }
+
+    handleSelectFileChange(e){
+        if(e){
+            this.setState({
+                fileName: e.target.files[0].name
+            });
+        }
+    }
+
+    trimSamplesData(cycles){
+        const {partId} = this.props.params;
+        const samples = [];
+        if(partId && cycles && cycles.length){
+            cycles.forEach(cycle => {
+                cycle.modelId = partId;
+                samples.push(cycle);
+            });
+            this.setState({
+                samples: samples,
+            });
+        }
+    }
+
+    handleLeadSamplesMessageOk(){
+        const {lang} = this.props;
+        const {samples} = this.state;
+        if(samples && samples.length){
+            const options = {
+                cycles: samples,
+            };
+            importCycles(options).then(({request,body}) => {
+                message.success(lang.importSuccessfully);
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        }
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: LeadSamplesPage,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

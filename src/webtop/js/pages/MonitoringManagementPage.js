@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,message,Input,Modal} from 'antd';
 import {deleteDimensions} from '../apis/dimensionsApi';
 import {listDevices} from '../apis/devicesApi';
@@ -36,10 +37,15 @@ class MonitoringManagementPage extends Component {
         };
     }
     render(){
-        let {lang,params} = this.props;
+        let {lang,params,appState,groups} = this.props;
         let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue,leadDimensionsModalVisible,isCreateDimension} = this.state;
         const {partId,regionId} = this.props.params;
-        let pId = '',rId = '';
+        const isAdmin = webtopUtility.isAdminUser(appState);
+        const {permission,isPermission} = webtopUtility.getPartPermissionsByPartId(groups,partId);
+        let pId = '',rId = '',isView = true;
+        if(!isAdmin && isPermission && permission["DimensionManagement"]){
+            isView = false;
+        }
         if(partId){
             pId = partId;
         }
@@ -56,25 +62,28 @@ class MonitoringManagementPage extends Component {
         const exportDimensionsUrl = `/export/dimensions?modelId=${partId}`;
         return (
             <div ref='container'>
-                <div className="v-toolbar v-btn-list-padding">
-                    <Button type="primary" onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
-                    <Button onClick={this.handlerNewDimensionClick.bind(this)}>{lang.createDimension}</Button>
-                    <Button onClick={this.handlerEditFeatureClick.bind(this)}>{lang.edit}</Button>
-                    <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
-                    <Button onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
-                    <Button onClick={this.handleDeletedMonitoringClick.bind(this)}>{lang.deletedMonitoring}</Button>
-                    <Button onClick={this.handleLeadMonitoringMessageClick.bind(this)}>{lang.leadMonitoringMessage}</Button>
-                    <Button><a href={exportDimensionsUrl}>{lang.exportMonitoringMessage}</a></Button>
-                    <Button onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
-                    <div className='v-points-query-input'>
-                        <Input type="text" placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)}/>
-                    </div>
-                    <LeadDimensionsMessageModal partId={partId} visible={leadDimensionsModalVisible} onShowModal={this.handleShowOrHideLeadDimensionsModal.bind(this)}/>
-                    <FunctionSizeModal partId={pId} isCreateDimension={isCreateDimension} functionSizeVisible={functionSizeVisible} feature={feature} onShowModal={this.handleDisplayFeatureModal.bind(this)}/>
-                    <RegionManagementModal partId={pId} regionVisible={regionVisible} dimensions={dimensions} regions={regions} onShowModal={this.handleDisplayRegionModal.bind(this)}/>
-                    <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onShowModal={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
-                    <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onShowModal={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
-                </div>
+                {
+                    isView ? "" :
+                        <div className="v-toolbar v-btn-list-padding">
+                            <Button onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
+                            <Button onClick={this.handlerNewDimensionClick.bind(this)}>{lang.createDimension}</Button>
+                            <Button onClick={this.handlerEditFeatureClick.bind(this)}>{lang.edit}</Button>
+                            <Button onClick={this.handlerDeleteFeature.bind(this)}>{lang.delete}</Button>
+                            <Button onClick={this.handlerRegionManagementClick.bind(this)}>{lang.regionManagement}</Button>
+                            <Button onClick={this.handleDeletedMonitoringClick.bind(this)}>{lang.deletedMonitoring}</Button>
+                            <Button onClick={this.handleLeadMonitoringMessageClick.bind(this)}>{lang.leadMonitoringMessage}</Button>
+                            <Button><a href={exportDimensionsUrl}>{lang.exportMonitoringMessage}</a></Button>
+                            <Button onClick={this.handlerRelevantDeviceClick.bind(this)}>{lang.relevantDevice}</Button>
+                            <div className='v-points-query-input'>
+                                <Input type="text" placeholder={lang.query} onChange={this.handleQueryInputValueChange.bind(this)}/>
+                            </div>
+                            <LeadDimensionsMessageModal partId={partId} visible={leadDimensionsModalVisible} onShowModal={this.handleShowOrHideLeadDimensionsModal.bind(this)}/>
+                            <FunctionSizeModal partId={pId} isCreateDimension={isCreateDimension} functionSizeVisible={functionSizeVisible} feature={feature} onShowModal={this.handleDisplayFeatureModal.bind(this)}/>
+                            <RegionManagementModal partId={pId} regionVisible={regionVisible} dimensions={dimensions} regions={regions} onShowModal={this.handleDisplayRegionModal.bind(this)}/>
+                            <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onShowModal={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
+                            <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onShowModal={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
+                        </div>
+                }
                 <div className='v-padding-left-right-ten'>
                     <MonitoringManagementTable queryValue={queryValue} onClickRow={this.handleGetFeature.bind(this)} lang={lang} regionId={rId} context={this.context}
                                                params={params} dimensions={dimensions} regions={regions}/>
@@ -280,6 +289,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'lang',
+        'groups',
         'regions',
         'dimensions',
         'models'

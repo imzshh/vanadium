@@ -38,6 +38,16 @@
   }
 }
 
+.v-point-chart-only-view {
+  @extend .v-pointchart-left-nav;
+  .v-pointChart-search-input {
+    top: 0;
+  }
+  .v-pointChart-point-list {
+    top: 32px;
+  }
+}
+
 .v-pointchart-content-top-tool {
   position: absolute;
   padding: 6px 10px;

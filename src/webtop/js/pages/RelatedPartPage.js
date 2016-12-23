@@ -23,7 +23,6 @@ class RelatedPartPage extends Component {
 
     render(){
         const {lang,appState} = this.props;
-        const {shopId} = this.props.params;
         const {selectPartModalVisible,relatedData,relatedPartId} = this.state;
         let btnDisabled = true;
         const isAdmin = webtopUtility.isAdminUser(appState);
@@ -40,11 +39,11 @@ class RelatedPartPage extends Component {
                         <Button onClick={this.handleDeleteSelectedRelatedPart.bind(this)} disabled={btnDisabled}>{lang.cancelRelated}</Button>
                         <Button onClick={this.handleViewPoints.bind(this)}>{lang.view}</Button>
                     </div>
-                    <SelectPartModal shopId={shopId} title={lang.selectRelatedPart} visible={selectPartModalVisible}
+                    <SelectPartModal title={lang.selectRelatedPart} visible={selectPartModalVisible}
                                      onIsShowModal={this.handleShowOrHideSelectPartModal.bind(this)} onSelected={this.handleGetSelectedPart.bind(this)}></SelectPartModal>
                 </div>
                 <div className='v-fixture-content-right'>
-                        <RelatedPartAndDimensionTree shopId={shopId} data={relatedData} partId={relatedPartId}
+                        <RelatedPartAndDimensionTree data={relatedData} partId={relatedPartId}
                                                      onSelect={this.handleGetSelectedRelatedPart.bind(this)}></RelatedPartAndDimensionTree>
                 </div>
             </div>
@@ -74,11 +73,8 @@ class RelatedPartPage extends Component {
     handleViewPoints(){
         const {relatedPartId} = this.state;
         if(relatedPartId){
-            let {shopId} = this.props.params;
-            if(shopId){
-                let url = `/shops/${shopId}/parts/${relatedPartId}/points`;
-                this.context.router.push(url);
-            }
+            let url = `/parts/${relatedPartId}/points`;
+            this.context.router.push(url);
         }else{
             let {lang} = this.props;
             message.error(lang.noSelectedRelatedPart);

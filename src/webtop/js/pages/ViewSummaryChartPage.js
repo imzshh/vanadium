@@ -85,7 +85,7 @@ class ViewSummaryChartPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        var {shopId, reportId} = this.props.params;
+        var {reportId} = this.props.params;
         this.loadReportById(reportId);
     }
 

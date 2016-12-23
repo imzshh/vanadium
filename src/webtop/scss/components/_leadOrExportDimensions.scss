@@ -6,6 +6,23 @@
   height: 580px;
 }
 
+.v-lead-samples-module{
+  .v-lead-dimension-modal {
+    width: auto;
+    height: auto;
+  }
+
+  .v-upload-sample-btn {
+    position: relative;
+    input {
+      z-index: 10;
+      left: 100px;
+      width: 88px;
+      opacity: 0;
+    }
+  }
+}
+
 .v-select-lead-file {
   @extend .v-absolute-no-bottom;
   height: 40px;
@@ -33,7 +50,7 @@
         }
         &:nth-child(2){
           z-index: 10;
-          right: 8px;
+          left: 436px;
           width: 88px;
           opacity: 0;
         }
@@ -46,7 +63,7 @@
       .v-upload-file-btn {
         position: absolute;
         top: 8px;
-        right: 8px;
+        left: 436px;
       }
     }
   }

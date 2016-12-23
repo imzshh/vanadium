@@ -132,7 +132,7 @@ export default reduxUtility.connectComponent({
     ],
     actionProps: [
         'setError',
-        'loadAppInitialState',
+        'loadAppInitialBootData',
         'updateCurrentUser'
     ]
 });

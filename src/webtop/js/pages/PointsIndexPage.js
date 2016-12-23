@@ -43,9 +43,9 @@ class PointsIndexPage extends Component {
     pushDimensionUrl(nowProps,dimensions){
         dimensions.forEach((dimension,index) => {
             if(index == 0){
-                const {shopId,partId,regionId} = nowProps.params;
+                const {partId,regionId} = nowProps.params;
                 const pointId = dimension.get('id');
-                let path = `/shops/${shopId}/parts/${partId}`;
+                let path = `/parts/${partId}`;
                 if(regionId){
                     path = path + `/regions/${regionId}`;
                 }

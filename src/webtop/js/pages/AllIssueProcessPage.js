@@ -80,8 +80,7 @@ class AllIssueProcessPage extends Component {
 
     handleGetRowData(data){
         if(data && data.key){
-            const {shopId} = this.props.params;
-            const url = `/shops/${shopId}/PSProcess/issueList/allIssueProcess/${data.key}`;
+            const url = `/PSProcess/issueList/allIssueProcess/${data.key}`;
             this.context.router.push(url);
         }
     }

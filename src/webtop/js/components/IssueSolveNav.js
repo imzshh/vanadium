@@ -13,7 +13,7 @@ class IssueSolveNav extends Component {
 
     render() {
         const {lang,current,context,routes,appState} = this.props;
-        let url = this.getUrl();
+        let url = "/PSProcess/";
         const data = webtopUtility.getPSProcessSubNav({appState,url,lang});
         let selectKey = current;
         if(data && data.length){
@@ -31,15 +31,6 @@ class IssueSolveNav extends Component {
                 </div>
             </div>
         )
-    }
-
-    getUrl(){
-        const {shopId} = this.props.params;
-        let url = `/shops/`;
-        if(shopId){
-            url = url + `${shopId}/PSProcess/`
-        }
-        return url;
     }
 }
 

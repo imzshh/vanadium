@@ -34,7 +34,7 @@ class AddNodeBox extends Component {
     }
 
     render(){
-        const {lang,isDrag,shopId,data,subNode} = this.props;
+        const {lang,isDrag,data,subNode} = this.props;
         const {nodeStyle,isShowNodeMovePoint,imgData,nodeData,settingNodeModalVisible,SettingSummaryNodeModal,zIndex} = this.state;
         let newStyle = this.trimDragDivStyle(nodeStyle);
         let movePointsStyle = 'v-hide-div',deleteDivStyle = 'v-hide-div';
@@ -99,7 +99,7 @@ class AddNodeBox extends Component {
                     <li onMouseDown={this.handleEditNodeByMouseDown.bind(this,7)} style={{cursor: 's-resize'}}></li>
                     <li onMouseDown={this.handleEditNodeByMouseDown.bind(this,8)} style={{cursor: 'se-resize'}}></li>
                 </ul>
-                <SettingSummaryNodeModal key={2} shopId={shopId} visible={settingNodeModalVisible} data={nodeData} onChange={this.handleSettingSummaryNodeChange.bind(this)}
+                <SettingSummaryNodeModal key={2} visible={settingNodeModalVisible} data={nodeData} onChange={this.handleSettingSummaryNodeChange.bind(this)}
                                          onShowModal={this.handleShowOrHideSettingNodeModal.bind(this)}/>
             </div>
         )

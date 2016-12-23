@@ -11,12 +11,11 @@ export function changeAppState(state) {
 
 export function loadAppInitialState() {
     return (dispatch, getState) => {
+        let appState = (getState() && getState().appState) || {};
         if (getState().appState.appLoaded) {
-            console.warn('App initial state has loaded. Should not load again.')
+            console.warn('App initial state has loaded. Should not load again.');
             return;
         }
-
-        let appState = {};
         currentUserApi.getCurrentUser().then(({response, body}) => {
             let currentUser = body.userProfile;
             if (currentUser && currentUser.id) {
@@ -38,8 +37,8 @@ export function loadAppInitialState() {
 }
 
 export function updateCurrentUser(options,suc,err) {
-    return dispatch => {
-        let appState = {};
+    return (dispatch,getState) => {
+        let appState = (getState() && getState().appState) || {};
         currentUserApi.setCurrentUser(options).then(({response, body}) => {
             let currentUser = body.userProfile;
             if (currentUser && currentUser.id) {

@@ -4,9 +4,8 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as permissionsApi from '../apis/partsPermissionsApi';
-import {partPermissionsTree} from '../tree/partPermissionsTree';
-import PartPermissionsTree from '../components/PartPermissionsTree';
-import {Menu,Button,Table,Tree,message} from 'antd';
+import {Menu,Button,Table,Select,Tree,message} from 'antd';
+const Option = Select.Option;
 const TreeNode = Tree.TreeNode;
 
 class BatchPartPermissionsPage extends Component {
@@ -82,7 +81,7 @@ class BatchPartPermissionsPage extends Component {
                         </Tree>
                     </div>
                     <div className="v-batch-user-table">
-                        <Table rowSelection={rowSelection} bodyStyle={tableStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:false,y:200}} pagination={false}>
+                        <Table rowSelection={rowSelection} bodyStyle={tableStyle} dataSource={dataSource} columns={columns} size='middle' scroll={{x:false,y:true}} pagination={false}>
 
                         </Table>
                     </div>
@@ -90,9 +89,14 @@ class BatchPartPermissionsPage extends Component {
                         <div>
                             {lang.permission}
                         </div>
-                        <PartPermissionsTree data={partPermissionsTree} selectedKeys={selectedPermissionsKeys} onChange={this.handlePermissionsChange.bind(this)}>
-
-                        </PartPermissionsTree>
+                        <Tree checkable multiple value={selectedPermissionsKeys} onCheck={this.handlePermissionsChange.bind(this)}>
+                            <TreeNode key="View" title={lang.view}/>
+                            <TreeNode key="TemplateManagement" title={lang.templateManagement}/>
+                            <TreeNode key="DimensionManagement" title={lang.monitoringManagement}/>
+                            <TreeNode key="SampleManagement" title={lang.sampleManagement}/>
+                            <TreeNode key="AlarmSet" title={lang.alarmSetting}/>
+                            <TreeNode key="PermissionSet" title={lang.permissionSet}/>
+                        </Tree>
                     </div>
                 </div>
             </div>
@@ -147,17 +151,15 @@ class BatchPartPermissionsPage extends Component {
         });
         partKeys.forEach(partId => {
             selectedUsersKeys.forEach(userId => {
-                selectedPermissionsKeys.forEach(permission => {
-                    const permissionObj = {
-                        assigneeId: parseInt(userId,10),
-                        assigneeType: "user",
-                        functionCode: permission,
-                        permission: 1,
-                        resourceId: parseInt(partId,10),
-                        resourceType: "model"
-                    };
-                    permissions.push(permissionObj);
-                });
+                const permissionObj = {
+                    assigneeId: parseInt(userId,10),
+                    assigneeType: "user",
+                    functionCode: selectedPermissionsKeys,
+                    permission: 1,
+                    resourceId: parseInt(partId,10),
+                    resourceType: "model"
+                };
+                permissions.push(permissionObj);
             });
         });
         const options = {

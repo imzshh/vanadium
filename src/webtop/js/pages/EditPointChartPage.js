@@ -477,16 +477,13 @@ class EditStationChartPage extends Component {
     }
 
     getUrl(){
-        const {shopId,partId,regionId} = this.props.params;
-        let url = '';
-        if(shopId){
-            url = `/shops/${shopId}`;
-        }
+        const {partId,regionId} = this.props.params;
+        let url = '/parts';
         if(partId){
-            url = `/shops/${shopId}/parts/${partId}`;
+            url = url + `/${partId}`;
         }
         if(regionId){
-            url = `/shops/${shopId}/parts/${partId}/regions/${regionId}`;
+            url = `/parts/${partId}/regions/${regionId}`;
         }
         return url;
     }

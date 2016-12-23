@@ -83,8 +83,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'models',
         'dimensions',
-        'regions',
-        'userSettings',
+        'regions'
     ],
     actionProps: [
         'changeAppState',

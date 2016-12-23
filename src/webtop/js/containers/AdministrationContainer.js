@@ -40,7 +40,7 @@ class AdministrationContainer extends Component {
 
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {
-            this.props.loadAppInitialState();
+            this.props.loadAppInitialBootData();
         }
 
         const {router} = this.context;
@@ -50,7 +50,7 @@ class AdministrationContainer extends Component {
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, children, error, userSettings} = newProps;
+        const {appState, children, error} = newProps;
         if (!appState.appLoaded) {
             return;
         }
@@ -83,13 +83,12 @@ export default reduxUtility.connectComponent({
         'appState',
         'error',
         'groups',
-        'lang',
-        'userSettings',
+        'lang'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
         'listGroupsRequest',
-        'loadAppInitialState',
+        'loadAppInitialBootData',
     ]
 });

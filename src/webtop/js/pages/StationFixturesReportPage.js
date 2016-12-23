@@ -92,14 +92,14 @@ class StationFixturesReportPage extends Component {
 
     componentWillReceiveProps(nextProps){
         const {stationsReports,routes} = nextProps;
-        const {shopId,stationId,stationReportId} = nextProps.params;
+        const {stationId,stationReportId} = nextProps.params;
         if(stationId != this.props.params.stationId && stationId){
             this.getFixtureReportList(nextProps);
         }
         const oldReports = this.props.stationsReports;
         if(stationsReports != oldReports){
             if(stationsReports && oldReports && stationsReports.length < oldReports.length){
-                const url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport`;
+                const url = `/stations/${stationId}/stationFixturesReport`;
                 this.context.router.push(url);
             }else{
                 if(stationsReports && stationsReports.length){
@@ -119,15 +119,15 @@ class StationFixturesReportPage extends Component {
     }
 
     handleNewAddStationsChartClick(){
-        const {shopId,stationId} = this.props.params;
-        let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/new`;
+        const {stationId} = this.props.params;
+        let url = `/stations/${stationId}/stationFixturesReport/new`;
         this.context.router.push(url);
     }
 
     handleEditStationsChartClick(){
-        const {shopId,stationId,stationReportId} = this.props.params;
+        const {stationId,stationReportId} = this.props.params;
         if(stationReportId){
-            let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${stationReportId}/edit`;
+            let url = `/stations/${stationId}/stationFixturesReport/${stationReportId}/edit`;
             this.context.router.push(url);
         }
     }
@@ -143,9 +143,9 @@ class StationFixturesReportPage extends Component {
     }
 
     handleReportIdChange(reportId){
-        const {stationReportId,shopId,stationId} = this.props.params;
+        const {stationReportId,stationId} = this.props.params;
         if(stationReportId != reportId){
-            let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport/${reportId}`;
+            let url = `/stations/${stationId}/stationFixturesReport/${reportId}`;
             this.context.router.push(url);
         }
     }
@@ -182,9 +182,9 @@ class StationFixturesReportPage extends Component {
 
     routePush(reportId,nowProps){
         const {routes} = nowProps;
-        const {stationReportId,shopId,stationId} = nowProps.params;
+        const {stationReportId,stationId} = nowProps.params;
         if(!stationReportId){
-            let url = `/shops/${shopId}/stations/${stationId}/stationFixturesReport`;
+            let url = `/stations/${stationId}/stationFixturesReport`;
             if(routes.length == 3){
                 url = url + `/${reportId}`;
             }else if(routes.length == 4){

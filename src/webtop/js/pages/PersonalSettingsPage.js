@@ -48,7 +48,7 @@ class PersonalSettingsPage extends Component {
         const {appState, children} = this.props;
 
         if (!appState.appLoaded) {
-            this.props.loadAppInitialState();
+            this.props.loadAppInitialBootData();
         }
         if(!children){
             this.context.router.push('/personalSettings/basicInfo');
@@ -88,13 +88,12 @@ export default reduxUtility.connectComponent({
         'appState',
         'error',
         'groups',
-        'lang',
-        'userSettings',
+        'lang'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
         'listGroupsRequest',
-        'loadAppInitialState',
+        'loadAppInitialBootData',
     ]
 });

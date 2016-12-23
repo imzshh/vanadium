@@ -11,8 +11,7 @@ class IssueListPage extends Component {
 
     render(){
         const {routes,lang,appState} = this.props;
-        const {shopId} = this.props.params;
-        let url = `/shops/${shopId}/PSProcess/issueList/`;
+        let url = `/PSProcess/issueList/`;
         const data = webtop.getIssueListSubNav({appState,url,lang});
         const divStyle = {
             position: 'relative',

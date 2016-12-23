@@ -57,8 +57,8 @@ class SelectUsersModal extends Component {
                 columns: columns,
                 dataSource: dataSource,
                 pagination: pagination,
-                scroll: { y: 200 },
-                bodyStyle: {height: 400}
+                scroll: { y: 350 },
+                bodyStyle: {height: 350}
             };
         }
         return (

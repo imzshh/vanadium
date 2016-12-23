@@ -16,7 +16,7 @@ class LinesSwitch extends Component {
 
     render(){
         const {stationGroups,urlParams} = this.props;
-        const {shopId,stationId} = urlParams;
+        const {stationId} = urlParams;
         let nodes = [];
         const loop = (stationGroups) => {
             if (!stationGroups || !stationGroups.count()) {
@@ -25,8 +25,9 @@ class LinesSwitch extends Component {
             stationGroups.map(group => {
                 const subGroups = group.get('subGroups');
                 let type = group.get('type');
-                if(type == 'shop' && group.get('id') == shopId){
-                    nodes = this.getShopsChildrens(subGroups);
+                if(type == 'shop'){
+                    const stationNodes = this.getShopsChildrens(subGroups);
+                    nodes = nodes.concat(stationNodes);
                 }
                 loop(subGroups);
             });

@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Link} from 'react-router';
 import {Cascader} from 'antd';
 
@@ -17,7 +18,8 @@ class PartsSwitch extends Component {
     }
 
     render(){
-        const {groups,shopId,partId,regionId} = this.props;
+        const {groups,partId,regionId,appState,showItem} = this.props;
+        const isAdmin = webtopUtility.isAdminUser(appState);
         let nodes = [];
         const loop = (groups) => {
             if (!groups || !groups.count()) {
@@ -26,16 +28,39 @@ class PartsSwitch extends Component {
             groups.map(group => {
                 const subGroups = group.get('subGroups');
                 let type = group.get('type');
-                if(type == 'shop' && group.get('id') == shopId){
-                    nodes = this.getShopsChildrens(subGroups);
+                if(type == "part"){
+                    const permissions = group.get('permissions');
+                    if(isAdmin || (permissions && permissions.count())){
+                        let partObj = {
+                            label: group.get('code'),
+                            value: type + '-' + group.get('id')
+                        };
+                        if(!this.partIdNodes.length){
+                            this.partIdNodes.push(group.get('id'));
+                        }
+                        if(subGroups && type != showItem){
+                            const children = [];
+                            subGroups.forEach(item => {
+                                children.push({
+                                    label: item.get('code'),
+                                    value: item.get('type') + '-' + item.get('id')
+                                });
+                            });
+                            if(children.length){
+                                partObj.children = children;
+                            }
+                        }
+                        nodes.push(partObj);
+                    }
+                }else{
+                    loop(subGroups);
                 }
-                loop(subGroups);
             });
         };
 
         loop(groups);
 
-        let defaultValue = this.settingDefalutValue(nodes,partId,regionId);
+        let defaultValue = this.settingDefaultValue(nodes,partId,regionId);
         return(
             <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)} allowClear={false}></Cascader >
         )
@@ -59,66 +84,24 @@ class PartsSwitch extends Component {
         }
     }
 
-    settingDefalutValue(nodes,partId,regionId){
-        let station = [];
+    settingDefaultValue(nodes,partId,regionId){
+        let parts = [];
         if(partId){
             nodes.forEach(node => {
-                let modelNodes = node.children;
-                if(modelNodes && modelNodes.length){
-                    modelNodes.forEach(model => {
-                        let partNodes = model.children;
-                        if(partNodes && partNodes.length){
-                            partNodes.forEach(part => {
-                                let regionNodes = part.children;
-                                if(part.value == ('part-' + partId)){
-                                    station.push(node.value);
-                                    station.push(model.value);
-                                    station.push(part.value);
-                                }
-                                if(regionNodes && regionNodes.length){
-                                    regionNodes.forEach(region => {
-                                        if(region.value == ('region-' + regionId)){
-                                            station.push(region.value);
-                                        }
-                                    });
-                                }
-                            });
+                let regionNodes = node.children;
+                if(node.value == ('part-' + partId)){
+                    parts.push(node.value);
+                }
+                if(regionNodes && regionNodes.length){
+                    regionNodes.forEach(region => {
+                        if(region.value == ('region-' + regionId)){
+                            parts.push(region.value);
                         }
                     });
                 }
             });
         }
-        return station;
-    }
-
-    getShopsChildrens(array){
-        if(!array){
-            return [];
-        }
-        const {showItem} = this.props;
-        let list = [];
-        array.forEach(item => {
-            const subGroups = item.get('subGroups');
-            let type = item.get('type');
-            if(type == 'line'){
-                return;
-            }
-            let obj = {
-                label: item.get('code'),
-                value: type + '-' + item.get('id')
-            };
-            if(type == 'part' && !this.partIdNodes.length){
-                this.partIdNodes.push(item.get('id'));
-            }
-            if(subGroups && type != showItem){
-                let children = this.getShopsChildrens(subGroups);
-                if(children.length){
-                    obj.children = children;
-                }
-            }
-            list.push(obj);
-        });
-        return list;
+        return parts;
     }
 
     handleChange(value){
@@ -135,11 +118,11 @@ class PartsSwitch extends Component {
                 }
                 if(values[0] == 'region'){
                     regionId = values[1];
+                    if(onRegionIdChange){
+                        onRegionIdChange(partId,regionId);
+                    }
                 }
             });
-            if(onRegionIdChange){
-                onRegionIdChange(partId,regionId);
-            }
         }
     }
 }
@@ -148,7 +131,8 @@ export default reduxUtility.connectComponent({
     component: PartsSwitch,
     stateProps: [
         'groups',
-        'lang'
+        'lang',
+        'appState'
     ],
     actionProps: [
         'listGroupsRequest'

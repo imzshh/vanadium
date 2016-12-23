@@ -77,17 +77,14 @@ class StationsPage extends Component {
     }
 
     componentDidUpdate(nextProps){
-        const {listStationsRequest,params} = this.props;
-        if(params.shopId != nextProps.params.shopId && params.shopId){
-            listStationsRequest();
-        }
+
     }
 
     initStationsPageRoute(){
-        const {shopId,stationId,fixtureId,stationReportId} = this.props.params;
+        const {stationId,fixtureId,stationReportId} = this.props.params;
         const {routes} = this.props;
         if(routes){
-            let url = `/shops/${shopId}/stations`;
+            let url = `/stations`;
             if(routes.length == 2){
                 if(stationId){
                     url = url + `/${stationId}`;
@@ -187,12 +184,12 @@ class StationsPage extends Component {
     }
 
     changeStationIdInLocationUrl(id){
-        let {shopId,stationId} = this.props.params;
+        let {stationId} = this.props.params;
         if(stationId == id){
             return;
         }
         let {routes} = this.props;
-        let url = `/shops/${shopId}/stations/${id}`;
+        let url = `/stations/${id}`;
         if(routes.length == 2){
             url = url + `/stationFixturesReport`;
         }else if(routes.length > 2){
@@ -207,7 +204,6 @@ class StationsPage extends Component {
 
     trimStationsList(){
         const {stationGroups} = this.props;
-        const {shopId} = this.props.params;
         const stations = [];
         function getStations(groups) {
             if(!groups){
@@ -217,7 +213,7 @@ class StationsPage extends Component {
                 const subGroups = item.get('subGroups');
                 const type = item.get('type');
                 const id = item.get('id');
-                if(id == shopId && type == "shop"){
+                if(type == "shop"){
                     subGroups.forEach(subItem => {
                         stations.push({
                             name: subItem.get('name'),
@@ -237,9 +233,7 @@ class StationsPage extends Component {
     createStationRequest(stationObj){
         const {lang,setError,listStationsRequest} = this.props;
         if(stationObj){
-            const {shopId} = this.props.params;
             const options = {
-                shopId: shopId,
                 station:{
                     name : stationObj.name
                 }

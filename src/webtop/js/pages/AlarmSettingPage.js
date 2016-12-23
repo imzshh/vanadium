@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Menu,Modal,Button,Tooltip,Input,InputNumber,Card,Table,Checkbox,Row,Col,message} from 'antd';
 
 const confirm = Modal.confirm;
@@ -38,8 +39,9 @@ class AlarmSettingPage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,appState} = this.props;
         const {partId} = this.props.params;
+        const isLite = webtopUtility.isLiteApp(appState);
         let menuNodes = [];
         const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,
             pointsModalVisible,usersModalVisible,pointData,searchValue} = this.state;
@@ -56,10 +58,10 @@ class AlarmSettingPage extends Component {
                 }
             });
         }
-        const usersColumns = [{
+        let usersColumns = [{
             title: lang.users,
             dataIndex: 'memberName',
-            width: 200
+            width: 300
         },{
             title: lang.smsNotification,
             render: (text,data,index) => {
@@ -69,7 +71,7 @@ class AlarmSettingPage extends Component {
                 }
                 return <Checkbox value='sms' checked={checked} onChange={this.handleSMSCheckBoxChange.bind(this,data)}></Checkbox>
             },
-            width: 150
+            width: 100
         },{
             title: lang.emailNotification,
             render: (text,data,index) => {
@@ -79,17 +81,28 @@ class AlarmSettingPage extends Component {
                 }
                 return <Checkbox value='email' checked={checked} onChange={this.handleEmailCheckBoxChange.bind(this,data)}></Checkbox>
             },
-            width: 150
+            width: 100
         }];
+        if(isLite){
+            usersColumns = [
+                {
+                    title: lang.users,
+                    dataIndex: 'memberName',
+                    width: 500
+                }
+            ];
+        }
 
         let userData = [];
         if(followers){
             followers.forEach(user => {
                 let obj = {
                     key: user.memberId,
-                    channels: user.channels,
                     memberName: user.memberName
                 };
+                if(!isLite){
+                    obj.channels = user.channels;
+                }
                 userData.push(obj);
             });
         }
@@ -106,7 +119,7 @@ class AlarmSettingPage extends Component {
                     <span className="v-text-overflow" style={{width: 200}}>{data.alarmRule}</span>
                 </Tooltip>;
             },
-            width: 200
+            width: 250
         },{
             title: lang.operation,
             render: (text,data,index) => {
@@ -116,7 +129,7 @@ class AlarmSettingPage extends Component {
                     <a onClick={this.handleDeletePoint.bind(this,data,index)}>{lang.delete}</a>
                 </span>
             },
-            width: 150
+            width: 100
         }];
         let pointsDataSource = [];
         if(conditions){
@@ -191,7 +204,7 @@ class AlarmSettingPage extends Component {
                         <li>
                             <Input style={{width:300}} value={name} onChange={this.handleNameChange.bind(this)}/>
                         </li><br/>
-                        <li className='v-font-ver-top v-alarm-form-item-title'>{lang.alarmUser}</li>
+                        <li className='v-font-ver-top v-alarm-form-item-title'>{lang.informUser}</li>
                         {
                             userData && userData.length ?
                                 <li>
@@ -532,7 +545,9 @@ class AlarmSettingPage extends Component {
     }
 
     getUserList(data){
+        const {appState} = this.props;
         const {followers} = this.state;
+        const isLite = webtopUtility.isLiteApp(appState);
         let list = [];
         if(followers && followers.length){
             list = [].concat(followers);
@@ -551,6 +566,9 @@ class AlarmSettingPage extends Component {
                     memberName: item.name,
                     channels: ""
                 };
+                if(isLite){
+                    obj.channels = "email";
+                }
                 list.push(obj);
             }
         });
@@ -669,6 +687,7 @@ export default reduxUtility.connectComponent({
     component: AlarmSettingPage,
     stateProps: [
         'lang',
+        'appState',
         'dimensions',
         'models',
         'regions'

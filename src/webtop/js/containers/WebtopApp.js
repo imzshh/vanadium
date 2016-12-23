@@ -10,18 +10,17 @@ class WebtopApp extends Component {
 
     render() {
         const {appState,lang,routes,groups} = this.props;
-        const {shopId} = this.props.params;
 
         if (!appState.appLoaded || !groups.count()) {
             return <div>{lang.loading}</div>;
         }
         let current = '';
-        if(routes[1] || shopId){
-            current = routes[1] ? routes[1].path : shopId;
+        if(routes[1]){
+            current = routes[1] && routes[1].path;
         }
         return (
             <div className="v-app-wrap">
-                <TopNav shopId={shopId} current={current} routes={routes} context={this.context}/>
+                <TopNav current={current} routes={routes} context={this.context}/>
                 {this.props.children}
             </div>
         )
@@ -32,15 +31,14 @@ class WebtopApp extends Component {
         const {router} = this.context;
 
         if(!routes[1]){
-            const {shopId} = this.props.params;
-            const firstNav = webtopUtility.getFirstNav({appState,groups,shopId,lang});
+            const firstNav = webtopUtility.getFirstNav({appState,groups,lang});
             if(firstNav && firstNav.length){
                 router.push(firstNav[0].url);
             }
         }
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {
-            this.props.loadAppInitialState();
+            this.props.loadAppInitialBootData();
             return;
         }
 
@@ -51,12 +49,9 @@ class WebtopApp extends Component {
     }
 
     componentDidMount(){
-        const {groups,userSettings} = this.props;
+        const {groups} = this.props;
         if(!groups.count()){
             this.props.listGroupsRequest();
-        }
-        if (!userSettings) {
-            this.props.listUserSettingRequest();
         }
     }
 
@@ -106,14 +101,12 @@ export default reduxUtility.connectComponent({
         'appState',
         'error',
         'groups',
-        'lang',
-        'userSettings',
+        'lang'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
         'listGroupsRequest',
-        'loadAppInitialState',
-        'listUserSettingRequest',
+        'loadAppInitialBootData'
     ]
 });
