@@ -20,7 +20,7 @@ import {
 
             return (
                 <Form ref="form" method="POST" onSubmit={this.__hFormSubmit.bind(this)}>
-                    <FormItem label={lang.registerAccount}>
+                    <FormItem label={lang.mailBox}>
                     {
                         getFieldDecorator("account", {
                             rules: [
@@ -71,24 +71,24 @@ import {
         event.preventDefault();
 
         this.props.form.validateFields((errors, values) => {
-        let account = values["account"];
-        let password = values["password"];
-        let organizationName = values["organizationName"];
-        const regEmail = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-        if(!regEmail.test(account)){
-            message.error(lang.emailFormatError);
-            return;
-        }
-        if(!password){
-            message.error(lang.passwordNullError);
-            return;
-        }
-        if(!organizationName){
-            message.error(lang.organizationNullError);
-            return;
-        }
+            let account = values["account"];
+            let password = values["password"];
+            let organizationName = values["organizationName"];
+            const regEmail = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+            if(!regEmail.test(account)){
+                message.error(lang.emailFormatError);
+                return;
+            }
+            if(!password){
+                message.error(lang.passwordNullError);
+                return;
+            }
+            if(!organizationName){
+                message.error(lang.organizationNullError);
+                return;
+            }
 
-        this.props.onSubmit(values);
+            this.props.onSubmit(values);
         });
     }
 }
@@ -111,9 +111,11 @@ class RegisterPage extends Component {
     }
 
     componentDidMount() {
+        this.isMountedFlag = true;
     }
 
-    componentWillReceiveProps(nextProps) {
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     __hSigninFormSubmit(values) {

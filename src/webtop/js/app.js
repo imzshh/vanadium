@@ -18,6 +18,7 @@ import configureStore from './store/configureStore';
 // Page的引用，按照字母顺序排序
 import AboutMeProcessPage from './pages/AboutMeProcessPage';
 import ActivityManagementPage from './pages/ActivityManagementPage';
+import ActivationAccountPage from './pages/ActivationAccountPage'; 
 import AdjustmentPage from './pages/AdjustmentPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
 import AlarmSettingPage from './pages/AlarmSettingPage';
@@ -218,6 +219,7 @@ class Root extends Component {
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                     </Router>
+                    <Route path="/activationAccount" component={ActivationAccountPage}/>
                     <Route path="/findPassword" component={FindPasswordPage}/>
                     <Route path="/launchpad" component={LaunchpadPage}/>
                     <Route path="/resetPassword" component={ResetPasswordPage}/>

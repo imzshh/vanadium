@@ -6,10 +6,19 @@ import {Menu} from 'antd';
 const SubMenu = Menu.SubMenu;
 import ShopSwitch from '../components/ShopSwitch';
 import NavMenu from '../components/NavMenu';
+import InvitationModal from '../components/InvitationModal';
 
 class TopNav extends Component {
+    constructor(props){
+        super(props);
+        this.state = {
+            InvitationModalVisible: false,
+        };
+    }
+
     render() {
         const {lang,shopId,current,context,appState,groups,routes} = this.props;
+        const {InvitationModalVisible} = this.state;
         let userSettingHtml = '';
         const menuStyle = {
             //backgroundColor: '#EFEFEF'
@@ -62,12 +71,28 @@ class TopNav extends Component {
                 <div className="v-logo"><Link to="/launchpad"><span>iDAS</span></Link></div>
                 {shopSwitchHtml}
                 {topMenuHtml}
+                <span style={{float:'right',marginRight:'130px'}}>
+                    <a calssName="v-invitation-a" onClick={this.handleInviteLabelClick.bind(this)}>{lang.invitation}</a>
+                </span>
+                <InvitationModal visible={InvitationModalVisible} onHide={this.handleInvitationModal.bind(this)}/>
                 <ul className="v-account-nav-list">
                     {userSettingHtml}
                 </ul>
             </div>
         )
     }
+
+    handleInviteLabelClick(){
+        this.setState({
+            InvitationModalVisible : true,
+        });
+    }
+    handleInvitationModal(){
+        this.setState({
+            InvitationModalVisible : false,
+        });
+    }
+
 }
 
 export default reduxUtility.connectComponent({
