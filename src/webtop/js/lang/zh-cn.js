@@ -455,7 +455,7 @@ export default {
     noSelectedSkeleton:'未选择轮廓图',
     noSelectedStation: '未选择工位',
     noSelectedSummary:'未选择概览',
-    noSelectedPart:'未选择设备',
+    noSelectedPart:'请选择零件',
     noSelectedPointChart:'未选择测点图',
     noSelectedXAxisPoint:'未选择横轴测点',
     noSelectedUpLoadFile: '未选取上传文件',
