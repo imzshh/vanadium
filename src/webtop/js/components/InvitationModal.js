@@ -42,11 +42,11 @@ class InvitationModal extends Component {
         const { getFieldDecorator, getFieldValue } = this.props.form;
         const { isLoading } = this.state;
         const formItemLayout = {
-            labelCol: { span: 4 },
-            wrapperCol: { span: 20 },
+            labelCol: { span: 6 },
+            wrapperCol: { span: 18 },
         };
         const formItemLayoutWithOutLabel = {
-            wrapperCol: { span: 20, offset: 4 },
+            wrapperCol: { span: 18, offset: 6 },
         };
         const keys = getFieldValue('keys');
         const formItems = keys.map((k, index) => {
@@ -79,7 +79,7 @@ class InvitationModal extends Component {
         return (
             <Modal title={lang.invitation} visible={visible} onOk={this.handleSureFormData.bind(this)}
              onCancel={this.handleCancelModal.bind(this)} okText={lang.sendInviteEmail} confirmLoading={isLoading}>
-                <Form horizontal>
+                <Form horizontal className="v-margin-top">
                     {formItems}
                     <FormItem {...formItemLayoutWithOutLabel}>
                     <Button type="dashed" onClick={this.add.bind(this)} style={{ width: '60%' }}>
