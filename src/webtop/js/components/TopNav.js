@@ -65,8 +65,8 @@ class TopNav extends Component {
                         </div>
                 }
                 <div className="v-pull-right">
-                    <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>{lang.invitation}</a>
                     <InvitationModal visible={InvitationModalVisible} onHide={this.handleInvitationModal.bind(this)}/>
+                    <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>{lang.invitation}</a>
                     <div className="v-account-nav-list">
                         {userSettingHtml}
                     </div>

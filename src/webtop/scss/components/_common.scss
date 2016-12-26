@@ -14,6 +14,10 @@
     float: right;
 }
 
+.v-margin-top {
+    margin-top: 10px;
+}
+
 .v-mini-page {
     width: 500px;
     margin: 100px auto 50px;
@@ -63,7 +67,7 @@
     box-sizing: border-box;
     width: 100%;
     height: 100%;
-    padding: 10px 0px;
+    padding: 10px 0;
     overflow: hidden;
 }
 

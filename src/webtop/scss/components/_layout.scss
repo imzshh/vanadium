@@ -48,7 +48,6 @@
 
   .v-menu {
     @extend .v-absolute-no-bottom;
-    z-index: 1;
     height: 47px;
     font-size: 16px;
     .v-div-horizontal{
@@ -68,9 +67,7 @@
   }
 
   .v-account-nav-list {
-    @extend .v-absolute-no-left;
-    z-index: 100;
-    right: 0;
+    float: right;
     list-style: none;
     font-size: 12px;
     .ant-menu {
@@ -93,7 +90,8 @@
   }
 
   .v-invitation-link {
-    margin-right: 130px;
+    position: relative;
+    font-size: 12px;
   }
 }
 
