@@ -80,6 +80,7 @@ import RegisterPage from './pages/RegisterPage';
 import RelatedDimensionPage from './pages/RelatedDimensionPage';
 import RelatedPartPage from './pages/RelatedPartPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import SampleDetailPage from './pages/SampleDetailPage';
 import SampleManagementPage from './pages/SampleManagementPage';
 import SamplesPage from './pages/SamplesPage';
 import SampleRecordingPage from './pages/SampleRecordingPage';
@@ -176,6 +177,7 @@ class Root extends Component {
                                 <Route path="crossCorrelationParts" component={CrossCorrelationPartsPage}/>
                             </Route>
                             <Route path="samples" component={SamplesPage}>
+                                <Route path="sampleDetail/:sampleId" component={SampleDetailPage}/>
                                 <Route path="sampleManagement" component={SampleManagementPage}/>
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
                                 <Route path="leadSamples" component={LeadSamplesPage}/>

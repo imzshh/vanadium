@@ -82,9 +82,28 @@ class SampleManagementPage extends Component {
     }
 
     handleSelectSample(selectRow){
+        let sampleId = selectRow.id;
         this.setState({
-            sampleId:selectRow.id
+            sampleId:sampleId
         });
+        const {partId,regionId} = this.props.params;
+        const {routes} = this.props;
+        let part_id = '',region_id = '';
+        if(partId){
+            part_id = partId;
+        }
+        if(regionId){
+            region_id = regionId;
+        }
+        let sampleDetailUrl = `/parts/`;
+        if(part_id){
+            sampleDetailUrl = `/parts/${part_id}/`;
+        }
+        if(region_id){
+            sampleDetailUrl = `/parts/${part_id}/regions/${region_id}/`;
+        }
+        sampleDetailUrl = sampleDetailUrl + `samples/sampleDetail/${sampleId}`;
+        this.context.router.push(sampleDetailUrl);
     }
 
     getSamplesSettingFormData(values){
@@ -166,6 +185,10 @@ class SampleManagementPage extends Component {
         }
     }
 }
+
+SampleManagementPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: SampleManagementPage,
