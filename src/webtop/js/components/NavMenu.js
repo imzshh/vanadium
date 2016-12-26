@@ -70,9 +70,9 @@ class NavMenu extends Component {
 
     handleMenuClick(e){
         const {data,context,current} = this.props;
-        if(current == e.key){
-            return;
-        }
+        // if(current == e.key){
+        //     return;
+        // }
         if(data){
             let url = data[0].url;
             data.forEach(item => {
