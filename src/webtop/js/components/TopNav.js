@@ -5,10 +5,19 @@ import * as webtop from '../utilities/webtopUtility';
 import {Menu} from 'antd';
 const SubMenu = Menu.SubMenu;
 import NavMenu from '../components/NavMenu';
+import InvitationModal from '../components/InvitationModal';
 
 class TopNav extends Component {
+    constructor(props){
+        super(props);
+        this.state = {
+            InvitationModalVisible: false,
+        };
+    }
+
     render() {
         const {lang,current,context,appState,groups,routes,noNav} = this.props;
+        const {InvitationModalVisible} = this.state;
         let userSettingHtml = '';
         const menuStyle = {
             backgroundColor: '#ffffff'
@@ -55,12 +64,28 @@ class TopNav extends Component {
                             <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}></NavMenu>
                         </div>
                 }
-                <ul className="v-account-nav-list">
-                    {userSettingHtml}
-                </ul>
+                <div className="v-pull-right">
+                    <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>{lang.invitation}</a>
+                    <InvitationModal visible={InvitationModalVisible} onHide={this.handleInvitationModal.bind(this)}/>
+                    <div className="v-account-nav-list">
+                        {userSettingHtml}
+                    </div>
+                </div>
             </div>
         )
     }
+
+    handleInviteLabelClick(){
+        this.setState({
+            InvitationModalVisible : true,
+        });
+    }
+    handleInvitationModal(){
+        this.setState({
+            InvitationModalVisible : false,
+        });
+    }
+
 }
 
 export default reduxUtility.connectComponent({

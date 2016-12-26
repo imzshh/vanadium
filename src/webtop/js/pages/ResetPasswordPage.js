@@ -16,11 +16,11 @@ const FormItem = Form.Item;
 
 class ResetPasswordPage extends Component {
 
-        constructor(props) {
-            super(props);
-            this.state = {
-                isLoading:false,
-            };
+    constructor(props) {
+        super(props);
+        this.state = {
+            isLoading:false,
+        };
     }
 
 

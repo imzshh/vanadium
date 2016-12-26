@@ -41,7 +41,7 @@
 .v-form-actions {
     margin-top: 15px;
 
-    a {
-        margin-right: 10px;
+    a + a {
+        margin-left: 10px;
     }
 }

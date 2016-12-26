@@ -5,6 +5,30 @@ if (__MOCK_API__) {
 }
 
 
+export function activateAccount(options) {
+  var requestOptions = {
+    endPoint: `/activateAccount`,
+    body: options
+  };
+  return apiUtility.post(requestOptions);
+}
+
+export function invitation(options) {
+  var requestOptions = {
+    endPoint: `/invitations`,
+    body: options
+  };
+  return apiUtility.post(requestOptions);
+}
+
+export function getInvitationInformation(options) {
+  var requestOptions = {
+    endPoint: `/invitationInformation`,
+    body: options
+  };
+  return apiUtility.get(requestOptions);
+}
+
 export function register(options) {
   var requestOptions = {
     endPoint: `/register`,
