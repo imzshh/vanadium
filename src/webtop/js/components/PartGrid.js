@@ -13,15 +13,19 @@ class PartGrid extends Component {
         const colHtml = [];
         if(data && data.length){
             data.forEach(item => {
+                let listItem = 'v-part-list';
+                if(item.id == 'add'){
+                    listItem = 'v-part-list v-part-list-dashed-border';
+                }
                 colHtml.push(<Col span={span} key={item.id}>
                     {
                         isLink ?
                             <Link to={`/parts/${item.id}`}>
-                                <div className="v-part-list" style={colStyle}>
+                                <div className={listItem} style={colStyle}>
                                     {icon}{item.name}
                                 </div>
                             </Link> :
-                            <div className="v-part-list" onClick={() => {this.handleClick(item)}} style={colStyle}>
+                            <div className={listItem} onClick={() => {this.handleClick(item)}} style={colStyle}>
                                 {icon}{item.name}
                             </div>
                     }
