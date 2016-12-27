@@ -18,7 +18,7 @@ export function listSystemSetting() {
         });
     }
     var requestOptions = {
-        endPoint: `/system_settings`
+        endPoint: `/settings/system`
     };
     return apiUtility.get(requestOptions);
 }
@@ -32,7 +32,7 @@ export function saveSystemSettings(options) {
         })
     }
     var requestOptions = {
-        endPoint: `/system_settings`,
+        endPoint: `/settings/system`,
         body: options
     };
     return apiUtility.post(requestOptions);

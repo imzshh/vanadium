@@ -33,14 +33,14 @@ class SystemSettingForm extends Component {
         }
         var obj = {};
         systemSettings.forEach(setting => {
-            let stst_key = setting.key;
+            let stst_key = setting.name;
             if(stst_key){
                 obj[stst_key] = setting.value;
             }
         });
 
         return (
-            <div className="v-only-form">
+            <div className="v-main-form">
                 <Form horizontal ref="form" method="POST" onSubmit={this._handlerFormSubmit.bind(this)}>
                     <div className="v-form-group">
                         <div className="v-form-group-title">{lang.smtpSetting}</div>
@@ -266,19 +266,18 @@ class SystemSettingPage extends Component{
     __hSystemSettingFormSubmit(values) {
         const {lang} = this.props;
         let formArray = [
-            {key:'smtp_server',value:values.smtp_server},
-            {key:'smtp_port',value:values.smtp_port},
-            {key:'smtp_enable_ssl',value:values.smtp_enable_ssl},
-            {key:'smtp_user_name',value:values.smtp_user_name},
-            {key:'smtp_password',value:values.smtp_password},
-            {key:'smtp_email',value:values.smtp_email},
-            {key:'smtp_display_name',value:values.smtp_display_name},
-            {key:'sms_port',value:values.sms_port},
-            {key:'sms_baud_rate',value:values.sms_baud_rate},
-            {key:'measurement_files_backup_location',value:values.measurement_files_backup_location},
+            {name:'smtp_server',value:values.smtp_server},
+            {name:'smtp_port',value:values.smtp_port},
+            {name:'smtp_enable_ssl',value:values.smtp_enable_ssl},
+            {name:'smtp_user_name',value:values.smtp_user_name},
+            {name:'smtp_password',value:values.smtp_password},
+            {name:'smtp_email',value:values.smtp_email},
+            {name:'smtp_display_name',value:values.smtp_display_name},
+            {name:'sms_port',value:values.sms_port},
+            {name:'sms_baud_ rate',value:values.sms_baud_rate},
+            {name:'measurement_files_backup_location',value:values.measurement_files_backup_location},
         ];
-
-        saveSystemSettings({systemSettings: formArray}).then(({response, body}) => {
+        saveSystemSettings({settings: formArray}).then(({response, body}) => {
             message.success(lang.editSuccessfully);
         }).catch(err => {
             this.props.setError(err);

@@ -16,7 +16,7 @@ export function listSystemSettingRequest() {
                 }
                 dispatch({
                     type: 'listSystemSettingSuccess',
-                    systemSettings: body.systemSettings
+                    systemSettings: body.settings
                 });
             }
         );
