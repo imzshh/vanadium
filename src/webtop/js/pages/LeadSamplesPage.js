@@ -70,10 +70,19 @@ class LeadSamplesPage extends Component {
 
         if(cycleList && cycleList.length){
             cycleList.forEach(item => {
+                const dataSource = item.dataSource || [];
                 const options = {
+                    scroll: {x: true,y: true},
+                    bodyStyle: {
+                        height: `calc(100vh - 450px)`
+                    },
                     size: "middle",
                     columns: columns,
-                    dataSource: item.dataSource || [],
+                    dataSource: dataSource,
+                    pagination: {
+                        pageSize: 50,
+                        total: dataSource.length
+                    }
                 };
                 tableHtml.push(<div key={item.key}>
                     <div className="v-lead-sample-message">

@@ -41,22 +41,7 @@ class NavMenu extends Component {
     }
 
     componentWillMount(){
-        let {data,routes,context,routeLevel} = this.props;
-        if(data && data.length){
-            let path = data[0].url,defaultPath = data[0].url;
-            data.forEach(item => {
-                defaultPath = defaultPath || item.url;
-                if(routeLevel || routeLevel === 0){
-                    if(routes && routes[routeLevel] && (routes[routeLevel].path.indexOf(item.name) != -1)){
-                        path = item.url;
-                    }
-                }
-            });
-            if(routes && (routes.length == 1 || routes.length == 2)){
-                const openUrl = path || defaultPath;
-                openUrl && context && context.router.push(openUrl);
-            }
-        }
+        this.pushPageUrl();
     }
 
     componentDidMount(){
@@ -64,6 +49,25 @@ class NavMenu extends Component {
         if(routes && routes.length > 1 && routes[1].path.indexOf('PSProcess') != -1){
             if(!pendingIssues || !pendingIssues.length){
                 listPendingIssuesRequest();
+            }
+        }
+    }
+
+    pushPageUrl(){
+        const {data,routes,context,routeLevel} = this.props;
+        if(data && data.length){
+            if(routes && (routes.length == 1 || routes.length == 2)){
+                let path = data[0].url,defaultPath = data[0].url;
+                data.forEach(item => {
+                    defaultPath = defaultPath || item.url;
+                    if(routeLevel || routeLevel === 0){
+                        if(routes && routes[routeLevel] && (routes[routeLevel].path.indexOf(item.name) != -1)){
+                            path = item.url;
+                        }
+                    }
+                });
+                const openUrl = path || defaultPath;
+                openUrl && context && context.router.push(openUrl);
             }
         }
     }

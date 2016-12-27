@@ -94,7 +94,6 @@ class PartPage extends Component {
     }
 
     changePartIdInLocationUrl(id){
-        console.log("partId",id);
         const {routes,groups,appState,lang} = this.props;
         let url = `/parts/${id}`;
         const navList = webtop.getPartsSubNav({appState,groups,partId:id,url: url + '/',lang});
