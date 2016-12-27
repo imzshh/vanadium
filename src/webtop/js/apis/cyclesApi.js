@@ -7,6 +7,13 @@ if (__MOCK_API__) {
     var idSeed = 1024;
 }
 
+export function getCycleDetail(cycleId) {
+    var requestOptions = {
+        endPoint: `/dcas/cycle/${cycleId}`,
+    };
+    return apiUtility.get(requestOptions);
+}
+
 export function listCycles(options) {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
