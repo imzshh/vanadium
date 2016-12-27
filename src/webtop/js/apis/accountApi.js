@@ -52,7 +52,7 @@ export function findPassword(options) {
         endPoint: `/findPassword`,
         body: options
     };
-    return apiUtility.post(requestOptions);
+    return apiUtility.get(requestOptions);
 }
 
 
