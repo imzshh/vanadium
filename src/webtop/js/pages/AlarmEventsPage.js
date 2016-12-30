@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Form,Card,Spin,Table} from 'antd';
+import {Button,Form,Card,Spin,Table,message} from 'antd';
 
 import PointsSelect from '../components/PointsSelect';
 import SamplesSettingCard from '../components/SamplesSettingCard';
@@ -26,7 +26,7 @@ class AlarmEventsPage extends Component {
                 codes: '',
                 limit: 50
             },
-            alarmEventsList:null,
+            alarmEventsList: {},
             isLoading : false
         };
     }
@@ -144,7 +144,6 @@ class AlarmEventsPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getAlarmEventsList(1,this.props,this.state);
         const {partId} = this.props.params;
         if(partId){
             this.getModels(this.props,partId);
@@ -210,7 +209,11 @@ class AlarmEventsPage extends Component {
         }
         let {dimensionId,data} = nowState;
         let modelId = nowProps.params.partId;
-        if(!modelId){
+        if(!modelId || !dimensionId){
+            return;
+        }
+        if(!dimensionId){
+            message.error(this.props.lang.noPointSelect);
             return;
         }
         let option = {

@@ -37,20 +37,24 @@ class ThreeLevelNav extends Component {
     }
 
     componentWillMount(){
-        this.pushPage();
+        this.pushPage(this.props);
     }
 
-    pushPage(){
-        let {data,routes,context} = this.props;
+    componentWillReceiveProps(nextProps){
+        this.pushPage(nextProps);
+    }
+
+    pushPage(nowProps){
+        let {data,routes,context} = nowProps;
         if(data && data.length){
-            let path = data[0].url,defaultPath = data[0].url;
-            data.forEach(item => {
-                defaultPath = defaultPath || item.url;
-                if(routes[3] && (routes[3].path.indexOf(item.name) != -1)){
-                    path = item.url;
-                }
-            });
             if(routes && routes.length == 3){
+                let path = data[0].url,defaultPath = data[0].url;
+                data.forEach(item => {
+                    defaultPath = defaultPath || item.url;
+                    if(routes[3] && (routes[3].path.indexOf(item.name) != -1)){
+                        path = item.url;
+                    }
+                });
                 if(routes[2].path.indexOf("fixtures") == -1){
                     const openPath = path || defaultPath;
                     openPath && context && context.router.push(openPath);
