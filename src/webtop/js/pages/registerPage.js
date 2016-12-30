@@ -104,7 +104,9 @@ class RegisterPage extends Component {
                 <div className="v-register-form-container">
                     <h2>{lang.login}</h2>
                     <RegisterForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)}/>
-                    <Link to="/signin">{lang.registerPageJumpSigninPage}</Link>
+                    <div className="v-form-actions">
+                        <Link to="/signin">{lang.registerPageJumpSigninPage}</Link>
+                    </div>
                 </div>
             </div>
         )
