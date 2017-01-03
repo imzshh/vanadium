@@ -24,13 +24,22 @@ class PartMessagePage extends Component {
     render(){
         const {lang} = this.props;
         const {addPartModalVisible,parts} = this.state;
+        const partGridStyle = {
+            marginLeft: 0,
+            marginRight: 0
+        };
+        const partGridAddStyle = {
+            marginLeft: 0,
+            marginRight: 0,
+            marginTop: 10
+        };
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container"  style={{paddingTop: '60px'}}>
                     <div className="v-part-message">
-                        <PartGrid data={parts} span={6} gutter={16} isLink={true}/>
+                        <PartGrid data={parts} span={6} gutter={16} isLink={true} style={partGridStyle}/>
                         <PartGrid data={[{id: "add",name:lang.addPart}]} icon={<Icon type="plus" />} span={6} gutter={16}
-                              style={{marginTop: 10}} onClick={this.handleAddPartClick.bind(this)}/>
+                              style={partGridAddStyle} onClick={this.handleAddPartClick.bind(this)}/>
                     </div>
                 </div>
                 <AddPartSetModal visible={addPartModalVisible} onChange={this.handleSetPartChange.bind(this)} onShowModal={this.handleHideSetPartModal.bind(this)}/>
