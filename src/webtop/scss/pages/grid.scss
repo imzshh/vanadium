@@ -25,6 +25,7 @@
 
 .v-part-list-dashed-border {
   border: 1px dashed $border-color;
+  cursor: pointer;
   &:hover {
     border: 1px dashed $primary-color;
   }

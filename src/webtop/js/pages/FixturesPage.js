@@ -11,21 +11,21 @@ import SettingFixtureNameModal from '../components/SettingFixtureNameModal';
 
 function getNavData(url,lang){
     return [{
-        name: 'calibrations',
+        id: 'calibrations',
         url: url + 'calibrations',
-        label: lang.calibrationRecord
+        name: lang.calibrationRecord
     },{
-        name: 'adjustments',
+        id: 'adjustments',
         url: url + 'adjustments',
-        label: lang.adjustmentRecord
+        name: lang.adjustmentRecord
     },{
-        name: 'relatedDimensions',
+        id: 'relatedDimensions',
         url: url + 'relatedDimensions',
-        label: lang.relatedDimension
+        name: lang.relatedDimension
     },{
-        name: 'relatedParts',
+        id: 'relatedParts',
         url: url + 'relatedParts',
-        label: lang.relatedPart
+        name: lang.relatedPart
     }];
 }
 

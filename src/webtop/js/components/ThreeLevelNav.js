@@ -21,8 +21,8 @@ class ThreeLevelNav extends Component {
                             selectedKey = params;
                         }
                     }else if(routes.length == 4){
-                        if(routes[3].path.indexOf(item.name) != -1){
-                            selectedKey = item.name;
+                        if(routes[3].path.indexOf(item.id) != -1){
+                            selectedKey = item.id;
                         }
                     }
                 }
@@ -51,7 +51,7 @@ class ThreeLevelNav extends Component {
                 let path = data[0].url,defaultPath = data[0].url;
                 data.forEach(item => {
                     defaultPath = defaultPath || item.url;
-                    if(routes[3] && (routes[3].path.indexOf(item.name) != -1)){
+                    if(routes[3] && (routes[3].path.indexOf(item.id) != -1)){
                         path = item.url;
                     }
                 });
@@ -69,12 +69,12 @@ class ThreeLevelNav extends Component {
         if(data && data.length){
             data.forEach(item => {
                 let itemHtml = <Tooltip placement="topLeft" title={lang.enterpriseEditionFeatures}>
-                    <span className="v-no-company-show">{item.label}</span>
+                    <span className="v-no-company-show">{item.name}</span>
                 </Tooltip>;
                 if(item.url){
-                    itemHtml = <Link to={item.url}>{item.label}</Link>;
+                    itemHtml = <Link to={item.url}>{item.name}</Link>;
                 }
-                liList.push(<MenuItem key={item.name}>{itemHtml}</MenuItem>);
+                liList.push(<MenuItem key={item.id}>{itemHtml}</MenuItem>);
             });
         }
         return liList;
