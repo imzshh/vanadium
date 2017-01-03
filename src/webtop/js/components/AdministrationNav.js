@@ -30,7 +30,7 @@ class AdministrationNav extends Component {
         if(organizationManagementNav && organizationManagementNav.length){
             let orgItemGroupHtml = [];
             organizationManagementNav.forEach(item => {
-                orgItemGroupHtml.push(<Menu.Item key={item.key}><Link to={item.url}>{item.name}</Link></Menu.Item>);
+                orgItemGroupHtml.push(<Menu.Item key={item.id}><Link to={item.url}>{item.name}</Link></Menu.Item>);
             });
             if(orgItemGroupHtml.length){
                 menuHtml.push(<Menu.ItemGroup key="organizationManagement" title={lang.organizationManagement}>{orgItemGroupHtml}</Menu.ItemGroup>);
@@ -39,7 +39,7 @@ class AdministrationNav extends Component {
         if(systemManagementNav && systemManagementNav.length){
             let sysItemGroupHtml = [];
             systemManagementNav.forEach(item => {
-                sysItemGroupHtml.push(<Menu.Item key={item.key}><Link to={item.url}>{item.name}</Link></Menu.Item>);
+                sysItemGroupHtml.push(<Menu.Item key={item.id}><Link to={item.url}>{item.name}</Link></Menu.Item>);
             });
             if(sysItemGroupHtml.length){
                 menuHtml.push(<Menu.ItemGroup key="systemManagement" title={lang.systemManagement}>{sysItemGroupHtml}</Menu.ItemGroup>);

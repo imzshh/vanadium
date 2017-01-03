@@ -38,7 +38,7 @@ class PointsDetailsPage extends Component {
         const navList = webtop.getPointsSubNav({appState,groups,partId,url,lang}),menuItem = [];
         if(navList && navList.length){
             navList.forEach(item => {
-                menuItem.push(<Menu.Item key={item.name}><Link to={item.url}>{item.label}</Link></Menu.Item>);
+                menuItem.push(<Menu.Item key={item.id}><Link to={item.url}>{item.name}</Link></Menu.Item>);
             });
         }
         const dimensionPageUrl = this.getPartsUrl() + `partSetting/monitoringManagement`;

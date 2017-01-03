@@ -61,7 +61,7 @@ class NavMenu extends Component {
                 data.forEach(item => {
                     defaultPath = defaultPath || item.url;
                     if(routeLevel || routeLevel === 0){
-                        if(routes && routes[routeLevel] && (routes[routeLevel].path.indexOf(item.name) != -1)){
+                        if(routes && routes[routeLevel] && (routes[routeLevel].path.indexOf(item.id) != -1)){
                             path = item.url;
                         }
                     }

@@ -139,14 +139,14 @@ export function getOrganizationManagementNav(data) {
             organizationManagementNavList.push({
                 url: '/admin/users',
                 name: lang.userManagement,
-                key: 'users'
+                id: 'users'
             });
         }
         if(isAdmin || permission['DepartmentManagement']){
             organizationManagementNavList.push({
                 url: '/admin/departments',
                 name: lang.departmentManagement,
-                key: 'departments'
+                id: 'departments'
             });
         }
     }
@@ -167,63 +167,63 @@ export function getSystemManagementNav(data) {
             systemManagementNavList.push({
                 url: '/admin/importingFeeds',
                 name: lang.importingFeedManagement,
-                key: 'importingFeeds'
+                id: 'importingFeeds'
             });
         }
         if(!isLite && (isAdmin || permission['PartPermissionManagement'])){
             systemManagementNavList.push({
                 url: '/admin/batchPartPermissions',
                 name: lang.batchPermissionsManagement,
-                key: 'batchPartPermissions'
+                id: 'batchPartPermissions'
             });
         }
         if(isAdmin || permission['MonitoringLevelManagement']){
             systemManagementNavList.push({
                 url: '/admin/monitoringLevels',
                 name: lang.menuItemMonitoringLevelManagement,
-                key: 'monitoringLevels'
+                id: 'monitoringLevels'
             });
         }
         if(!isLite && (isAdmin || permission['IssueTypeManagement'])){
             systemManagementNavList.push({
                 url: '/admin/issueTypes',
                 name: lang.issueTypeManagement,
-                key: 'issueTypes'
+                id: 'issueTypes'
             });
         }
         if(!isLite && (isAdmin || permission['IssueReasonManagement'])){
             systemManagementNavList.push({
                 url: '/admin/issueReasons',
                 name: lang.issueReasonManagement,
-                key: 'issueReasons'
+                id: 'issueReasons'
             });
         }
         if(isAdmin || permission['ShiftManagement']){
             systemManagementNavList.push({
                 url: '/admin/shiftSettings',
                 name: lang.shiftManagement,
-                key: 'shiftSettings'
+                id: 'shiftSettings'
             });
         }
         if(isAdmin || permission['StatisticalSettings']){
             systemManagementNavList.push({
                 url: '/admin/statisticalSettings',
                 name: lang.menuItemStatisticalSettings,
-                key: 'statisticalSettings'
+                id: 'statisticalSettings'
             });
         }
         if(!isLite && (isAdmin || permission['OnlineUserManagement'])){
             systemManagementNavList.push({
                 url: '/admin/onlineUsers',
                 name: lang.onlineUsersManagement,
-                key: 'onlineUsers'
+                id: 'onlineUsers'
             });
         }
         if(isAdmin || permission['SystemConfiguration']){
             systemManagementNavList.push({
                 url: '/admin/systemSettings',
                 name: lang.systemSettings,
-                key: 'systemSettings'
+                id: 'systemSettings'
             });
         }
     }
@@ -241,40 +241,40 @@ export function getDetailsSubNav(data) {
     if(isAdmin || permission["View"]){
         detailsNavList = [{
             url: url + 'qualificationRate',
-            label: lang.percentageOfPassReport,
-            name: 'qualificationRate'
+            name: lang.percentageOfPassReport,
+            id: 'qualificationRate'
         },{
             url: url + 'sixSigmaChart',
-            label: lang.sixSigmaPercentageOfPass,
-            name: 'sixSigmaChart'
+            name: lang.sixSigmaPercentageOfPass,
+            id: 'sixSigmaChart'
         },{
             url: url + 'cpPp',
-            label: lang.cpCpkReport,
-            name: 'cpPp'
+            name: lang.cpCpkReport,
+            id: 'cpPp'
         },{
             url: url + 'cii',
-            label: lang.ciiReport,
-            name: 'cii'
+            name: lang.ciiReport,
+            id: 'cii'
         },{
             url: url + 'productQuality',
-            label: lang.productQualityReport,
-            name: 'productQuality'
+            name: lang.productQualityReport,
+            id: 'productQuality'
         },{
             url: url + 'pareto',
-            label: lang.paretoChart,
-            name: 'pareto'
+            name: lang.paretoChart,
+            id: 'pareto'
         },{
             url: url + 'activityManagement',
-            label: lang.activity,
-            name: 'activityManagement'
+            name: lang.activity,
+            id: 'activityManagement'
         },{
             url: url + 'alarmEvents',
-            label: lang.alarmMessages,
-            name: 'alarmEvents'
+            name: lang.alarmMessages,
+            id: 'alarmEvents'
         },{
             url: url + 'dataGrid',
-            label: lang.dataGrid,
-            name: 'dataGrid'
+            name: lang.dataGrid,
+            id: 'dataGrid'
         }];
     }
     return detailsNavList;
@@ -291,16 +291,16 @@ export function getPointsSubNav(data) {
     if(isAdmin || permission["View"]){
         pointsNavList = [{
             url: url + 'tendency',
-            label: lang.tendencyChart,
-            name: 'tendency'
+            name: lang.tendencyChart,
+            id: 'tendency'
         },{
             url: url + 'controlChart',
-            label: lang.controlChart,
-            name: 'controlChart'
+            name: lang.controlChart,
+            id: 'controlChart'
         },{
             url: url + 'histogram',
-            label: lang.histogramChart,
-            name: 'histogram'
+            name: lang.histogramChart,
+            id: 'histogram'
         }];
     }
     return pointsNavList;
@@ -317,21 +317,21 @@ export function getSamplesSubNav(data){
     if(isAdmin || permission["View"]){
         samplesNavList.push({
             url: url + 'sampleManagement',
-            label: lang.sampleManagement,
-            name: 'sampleManagement'
+            name: lang.sampleManagement,
+            id: 'sampleManagement'
         });
         if(isAdmin || permission["SampleManagement"]){
             samplesNavList.push({
                 url: url + 'recordSamples',
-                label: lang.recordSamples,
-                name: 'recordSamples'
+                name: lang.recordSamples,
+                id: 'recordSamples'
             });
         }
         if(isAdmin || permission["SampleManagement"]){
             samplesNavList.push({
                 url: url + 'leadSamples',
-                label: lang.leadSamples,
-                name: 'leadSamples'
+                name: lang.leadSamples,
+                id: 'leadSamples'
             });
         }
     }
@@ -350,24 +350,24 @@ export function getCorrelationSubNav(data){
     if(isAdmin || permission['View']){
         correlationNavList = [{
             url: url + 'correlationTrendChart',
-            label: lang.correlationTrendChart,
-            name: 'correlationTrendChart'
+            name: lang.correlationTrendChart,
+            id: 'correlationTrendChart'
         },{
             url: url + 'correlationOrder',
-            label: lang.correlationOrder,
-            name: 'correlationOrder'
+            name: lang.correlationOrder,
+            id: 'correlationOrder'
         },{
             url: isLite ? "" : url + 'correlationScatter',
-            label: lang.correlationScatter,
-            name: 'correlationScatter'
+            name: lang.correlationScatter,
+            id: 'correlationScatter'
         },{
             url: isLite ? "" : url + 'correlationMatrix',
-            label: lang.correlationMatrix,
-            name: 'correlationMatrix'
+            name: lang.correlationMatrix,
+            id: 'correlationMatrix'
         },{
             url: isLite ? "" : url + 'crossCorrelationParts',
-            label: lang.crossCorrelationParts,
-            name: 'crossCorrelationParts'
+            name: lang.crossCorrelationParts,
+            id: 'crossCorrelationParts'
         }];
     }
     return correlationNavList;
@@ -385,20 +385,20 @@ export function getPartSettingSubNav(data){
         if(isAdmin || permission["AlarmSet"]){
             partSettingNavList.push({
                 url: url + 'alarmSetting',
-                label: lang.alarmSetting,
-                name: 'alarmSetting'
+                name: lang.alarmSetting,
+                id: 'alarmSetting'
             });
         }
         partSettingNavList.push({
             url: url + 'monitoringManagement',
-            label: lang.monitoringManagement,
-            name: 'monitoringManagement'
+            name: lang.monitoringManagement,
+            id: 'monitoringManagement'
         });
         if(isAdmin || permission["PermissionSet"]){
             partSettingNavList.push({
                 url: url + 'partPermissions',
-                label: lang.permissionsManagement,
-                name: 'partPermissions'
+                name: lang.permissionsManagement,
+                id: 'partPermissions'
             });
         }
     }
@@ -493,30 +493,30 @@ export function getIssueListSubNav(data) {
     if(isAdmin || permission){
         if(isAdmin || permission['IssueFeedback']){
             issueListNav.push({
-                name: 'aboutMeProcess',
+                id: 'aboutMeProcess',
                 url: url + 'aboutMeProcess',
-                label: lang.aboutMe
+                name: lang.aboutMe
             });
         }
         if(isAdmin || permission['IssueFeedback']){
             issueListNav.push({
-                name: 'myProcess',
+                id: 'myProcess',
                 url:  url + 'myProcess',
-                label: lang.myTask
+                name: lang.myTask
             });
         }
         if(isAdmin || permission['IssueQuery']){
             issueListNav.push({
-                name: 'allIssueProcess',
+                id: 'allIssueProcess',
                 url:  url + 'allIssueProcess',
-                label: lang.allIssueProcess
+                name: lang.allIssueProcess
             });
         }
         if(isAdmin || permission['IssueQuery']){
             issueListNav.push({
-                name: 'canceledProcess',
+                id: 'canceledProcess',
                 url:  url + 'canceledProcess',
-                label: lang.canceledProcess
+                name: lang.canceledProcess
             });
         }
     }
