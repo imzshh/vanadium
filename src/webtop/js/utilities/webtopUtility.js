@@ -98,8 +98,7 @@ export function getFirstNav(data){
     if(isAdmin || sysPermission['PartSummaryReport']){
         firstNav.push({
             id: 'summary',
-            // url: isLite ? "" : `/summary`,
-            url: `/summary`,
+            url: isLite ? "" : `/summary`,
             name: lang.summaryCharts
         });
     }
