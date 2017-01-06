@@ -1,0 +1,241 @@
+/**
+ * Created by benyue.liu on 2017/1/5.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtop from '../utilities/webtopUtility';
+import {Spin,Icon,Form,Input,Button,Modal,Select,message} from 'antd';
+const Option = Select.Option;
+const confirm = Modal.confirm;
+
+import * as partGroupsApi from '../apis/partGroupsApi';
+
+class PartGroupInformationPage extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            name: undefined,
+            groupId: undefined
+        };
+    }
+
+    render(){
+        const {partGroups,lang} = this.props;
+        const {groups} = partGroups || {};
+        const {name,groupId} = this.state;
+        const formItemLayout = {
+            labelCol: { span: 3 },
+            wrapperCol: { span: 15 },
+        };
+
+        const formItemLayoutNotLabel = {
+            wrapperCol: { span: 15 ,offset: 3},
+        };
+        const loopOptions = groups => {
+            const options = [];
+            if(!groups){
+                return options;
+            }
+            groups.forEach(group => {
+                options.push(<Option key={group.id} value={""+ group.id}>{group.name}</Option>);
+            });
+            return options;
+        };
+        return (
+            <div className="v-part-group-info">
+                <Form horizontal>
+                    <Form.Item {...formItemLayout} label={lang.name}>
+                        <Input value={name} placeholder={lang.partName} onChange={this.handlePartNameChange.bind(this)}/>
+                    </Form.Item>
+                    <Form.Item {...formItemLayout} label={lang.group}>
+                        <Select onChange={this.handleSelectGroupChange.bind(this)} value={groupId} placeholder={lang.selectGroup}>
+                            {loopOptions(groups)}
+                        </Select>
+                    </Form.Item>
+                    <Form.Item {...formItemLayoutNotLabel}>
+                        <Button onClick={this.handleSavePartGroupClick.bind(this)}>{lang.save}</Button>
+                    </Form.Item>
+                </Form>
+                <div className="v-delete-part">
+                    <label className="v-delete-part-title">{lang.deletePart}</label>
+                    <p>
+                        {lang.deletePartsWillDeleteAndCanNotBack}
+                    </p>
+                    <Button onClick={this.handleDeletePartClick.bind(this)}>{lang.delete}</Button>
+                </div>
+            </div>
+        )
+    }
+
+    componentWillMount(){
+        const {partGroups,params} = this.props;
+        const {partName,groupId} = this.initFormValue(partGroups,params.partId) || {};
+        this.setState({
+            name: partName,
+            groupId: groupId
+        });
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+        const {partGroups,listPartsRequest} = this.props;
+        if(!partGroups){
+            listPartsRequest();
+        }
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {partGroups,params} = nextProps;
+        const isUpdateForm = partGroups != this.props.partGroups ||
+            params.partId != this.props.params.partId;
+        if(isUpdateForm){
+            const {partName,groupId} = this.initFormValue(partGroups,params.partId) || {};
+            this.setState({
+                name: partName,
+                groupId: groupId
+            });
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    initFormValue(partGroups,partId){
+        const {groups,parts} = partGroups || {};
+        let partName = undefined,groupId = undefined;
+        if(groups){
+            groups.forEach(group => {
+                const subItems = group.subItems;
+                if(subItems){
+                    subItems.forEach(item => {
+                        if(item.id == partId){
+                            groupId = group.id + '';
+                        }
+                    });
+                }
+            });
+        }
+        if(parts){
+            parts.forEach(part => {
+                if(part.id == partId){
+                    partName = part.name;
+                }
+            });
+        }
+        return {partName,groupId};
+    }
+
+    handlePartNameChange(e){
+        this.setState({
+            name: e.target.value
+        });
+    }
+
+    handleSelectGroupChange(value){
+        this.setState({
+            groupId: value
+        });
+    }
+
+    handleDeletePartClick(){
+        const {lang,listPartsRequest,setError} = this.props;
+        const {partId} = this.props.params;
+        // confirm({
+        //     title: lang.sureDeleteCurrentGroup,
+        //     onOk: () => {
+        //         partGroupsApi.deletePartGroup(partId).then(({response,body}) => {
+        //             if(this.isMountedFlag){
+        //                 message.success(lang.deletedSuccessfully);
+        //             }
+        //         }).then(() => {
+        //             listPartsRequest(()=> {
+        //                 this.context.router.push('/parts');
+        //             });
+        //         }).catch(err => {
+        //             if(this.isMountedFlag){
+        //                 setError(err);
+        //             }
+        //         });
+        //     },
+        //     onCancel() {},
+        // });
+    }
+
+    handleSavePartGroupClick(){
+        this.deleteCurrentPartGroupRequest();
+    }
+
+    updateCurrentPartGroupRequest(options){
+        const {setError,lang,listPartsRequest} = this.props;
+        partGroupsApi.addPartInPartGroup(options).then(() => {
+            if(this.isMountedFlag){
+                message.success(lang.editSuccessfully);
+            }
+        }).then(() => {
+            listPartsRequest();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                setError(err);
+            }
+        });
+    }
+
+    deleteCurrentPartGroupRequest(){
+        const {partGroups,params,setError} = this.props;
+        const {groupId} = this.initFormValue(partGroups,params.partId) || {};
+        const newGroupId = this.state.groupId;
+        if(newGroupId == groupId){
+            return;
+        }
+        const options = {
+            groupId: groupId,
+            partId: params.partId
+        };
+        if(groupId){
+            partGroupsApi.deletePartInPartGroup(options).then(() => {
+                if(this.isMountedFlag){
+
+                }
+            }).then(() => {
+                const updateData = {
+                    groupId: newGroupId,
+                    partId: params.partId
+                };
+                this.updateCurrentPartGroupRequest(updateData);
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    setError(err);
+                }
+            });
+        }else{
+            const updateData = {
+                groupId: newGroupId,
+                partId: params.partId
+            };
+            this.updateCurrentPartGroupRequest(updateData);
+        }
+    }
+}
+
+PartGroupInformationPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
+export default reduxUtility.connectComponent({
+    component: PartGroupInformationPage,
+    stateProps: [
+        'lang',
+        'groups',
+        'error',
+        'appState',
+        'partGroups'
+    ],
+    actionProps: [
+        'setError',
+        'listPartsRequest',
+        'listGroupsRequest',
+        'loadAppInitialBootData'
+    ]
+})
