@@ -37,18 +37,24 @@ export function listDeletedFeatures(modelId) {
 }
 
 export function createModel(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/models`,
         body: options
     };
     return apiUtility.post(requestOptions);
+}
+
+export function editModel(options) {
+    var requestOptions = {
+        endPoint: `/dcas/models/${options.modelId}`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
+
+export function deleteModel(modelId) {
+    var requestOptions = {
+        endPoint: `/dcas/models/${modelId}`
+    };
+    return apiUtility.del(requestOptions);
 }

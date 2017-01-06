@@ -301,14 +301,12 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'lang',
-        'groups',
         'regions',
         'dimensions',
         'models'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest',
-        'listGroupsRequest'
+        'getModelDetailRequest'
     ]
 });

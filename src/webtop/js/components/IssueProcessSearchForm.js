@@ -251,12 +251,19 @@ class IssueProcessSearchForm extends Component {
     }
 
     componentDidMount(){
-        const {users,userListDataRequest,issueTypesOrReasons,listIssueTypesOrReasonsRequest} = this.props;
+        const {users,userListDataRequest,issueTypesOrReasons,listIssueTypesOrReasonsRequest,
+            groups,listGroupsRequest,partGroups,listPartsRequest} = this.props;
         if(!issueTypesOrReasons || !issueTypesOrReasons.length){
             listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
         }
         if(!users.count()){
             userListDataRequest();
+        }
+        if(!groups || !groups.count()){
+            listGroupsRequest();
+        }
+        if(!partGroups){
+            listPartsRequest();
         }
     }
 
@@ -320,7 +327,8 @@ class IssueProcessSearchForm extends Component {
     }
 
     getShopsOrPartsList(){
-        const {groups} = this.props;
+        const {groups,partGroups} = this.props;
+        const {parts} = partGroups || {};
         if(!groups || !groups.count()){
             return [];
         }
@@ -343,12 +351,6 @@ class IssueProcessSearchForm extends Component {
                         id: id,
                         name: shopName
                     });
-                }else if(type == 'part'){
-                    partList.push({
-                        key: id,
-                        id: id,
-                        name: code
-                    });
                 }
                 if(subGroups){
                     trimParts(subGroups,shopName);
@@ -356,6 +358,12 @@ class IssueProcessSearchForm extends Component {
             });
         }
         trimParts(groups);
+        parts && parts.forEach(part => {
+            partList.push({
+                id: part.id,
+                name: part.name || part.code
+            });
+        });
         return {shopList,partList};
     }
 
@@ -398,12 +406,15 @@ export default reduxUtility.connectComponent({
     component: IssueProcessSearchForm,
     stateProps: [
         'lang',
+        'partGroups',
         'groups',
         'users',
         'issueTypesOrReasons'
     ],
     actionProps: [
         'listIssueTypesOrReasonsRequest',
-        'userListDataRequest'
+        'userListDataRequest',
+        'listGroupsRequest',
+        'listPartsRequest'
     ]
 });

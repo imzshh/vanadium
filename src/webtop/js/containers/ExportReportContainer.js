@@ -3,8 +3,6 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Link} from 'react-router';
 import {Col, Row, message} from 'antd';
 
-import PartCatalogNav from '../components/PartCatalogNav';
-
 class ExportReportContainer extends Component {
     render() {
         const {
@@ -28,11 +26,11 @@ class ExportReportContainer extends Component {
     }
 
     componentWillMount() {
-        const {appState, children, groups} = this.props;
+        const {appState, children, loadAppInitialBootData} = this.props;
 
         // 如果应用状态没有加载，则加载状态。包括当前用户信息、系统配置等。
         if (!appState.appLoaded) {
-            this.props.loadAppInitialBootData();
+            loadAppInitialBootData();
             return;
         }
 
@@ -76,13 +74,11 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'error',
-        'groups',
         'lang'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
-        'listGroupsRequest',
         'loadAppInitialBootData'
     ]
 });

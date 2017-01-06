@@ -326,7 +326,6 @@ export default reduxUtility.connectComponent({
         'appState',
         'currentUser',
         'error',
-        'groups',
         'lang',
         'models',
         'dimensions',

@@ -89,10 +89,10 @@ export function getFirstNav(data){
     if(!data){
         return [];
     }
-    const {appState,groups,lang} = data;
+    const {appState,partGroups,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const partsNav = getPartPermissions(groups);
+    const partsNav = getPartPermissions(partGroups);
     const sysPermission = getSystemPermissions(appState);
     const firstNav = [];
     if(isAdmin || sysPermission['PartSummaryReport']){
@@ -234,11 +234,11 @@ export function getDetailsSubNav(data) {
     if(!data){
         return [];
     }
-    const {appState,groups,partId,url,lang} = data;
+    const {appState,partGroups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const permission = getPartPermissionsByPartId(groups,partId);
+    const {permission} = getPartPermissionsByPartId(partGroups,partId);
     let detailsNavList = [];
-    if(isAdmin || permission["View"]){
+    if(isAdmin || (permission && permission["View"])){
         detailsNavList = [{
             url: url + 'qualificationRate',
             label: lang.percentageOfPassReport,
@@ -284,11 +284,11 @@ export function getPointsSubNav(data) {
     if(!data){
         return [];
     }
-    const {appState,groups,partId,url,lang} = data;
+    const {appState,partGroups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const permission = getPartPermissionsByPartId(groups,partId);
+    const {permission} = getPartPermissionsByPartId(partGroups,partId);
     let pointsNavList = [];
-    if(isAdmin || permission["View"]){
+    if(isAdmin || (permission && permission["View"])){
         pointsNavList = [{
             url: url + 'tendency',
             label: lang.tendencyChart,
@@ -310,11 +310,11 @@ export function getSamplesSubNav(data){
     if(!data){
         return [];
     }
-    const {appState,groups,partId,url,lang} = data;
+    const {appState,partGroups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const permission = getPartPermissionsByPartId(groups,partId);
+    const {permission} = getPartPermissionsByPartId(partGroups,partId);
     let samplesNavList = [];
-    if(isAdmin || permission["View"]){
+    if(isAdmin || (permission && permission["View"])){
         samplesNavList.push({
             url: url + 'sampleManagement',
             label: lang.sampleManagement,
@@ -342,12 +342,12 @@ export function getCorrelationSubNav(data){
     if(!data){
         return [];
     }
-    const {appState,groups,partId,url,lang} = data;
+    const {appState,partGroups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const permission = getPartPermissionsByPartId(groups,partId);
+    const {permission} = getPartPermissionsByPartId(partGroups,partId);
     let correlationNavList = [];
-    if(isAdmin || permission['View']){
+    if(isAdmin || (permission && permission['View'])){
         correlationNavList = [{
             url: url + 'correlationTrendChart',
             label: lang.correlationTrendChart,
@@ -377,11 +377,16 @@ export function getPartSettingSubNav(data){
     if(!data){
         return [];
     }
-    const {appState,groups,partId,url,lang} = data;
+    const {appState,partGroups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const permission = getPartPermissionsByPartId(groups,partId);
+    const {permission} = getPartPermissionsByPartId(partGroups,partId);
     let partSettingNavList = [];
-    if(isAdmin || permission['View']){
+    if(isAdmin || (permission && permission['View'])){
+        partSettingNavList.push({
+            url: url + 'partGroupInfo',
+            label: lang.basicInfo,
+            name: 'partGroupInfo'
+        });
         if(isAdmin || permission["AlarmSet"]){
             partSettingNavList.push({
                 url: url + 'alarmSetting',
@@ -401,11 +406,6 @@ export function getPartSettingSubNav(data){
                 name: 'partPermissions'
             });
         }
-        partSettingNavList.push({
-            url: url + 'partGroupInfo',
-            label: lang.basicInfo,
-            name: 'partGroupInfo'
-        });
     }
     return partSettingNavList;
 }
@@ -414,12 +414,12 @@ export function getPartsSubNav(data) {
     if(!data){
         return [];
     }
-    const {appState,groups,partId,url,lang} = data;
+    const {appState,partGroups,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const permission = getPartPermissionsByPartId(groups,partId);
+    const {permission} = getPartPermissionsByPartId(partGroups,partId);
     let partsNavList = [];
-    if(isAdmin || permission['View']){
+    if(isAdmin || (permission && permission['View'])){
         partsNavList = [{
             id: 'pointChart',
             url: url + 'pointChart',
@@ -528,53 +528,43 @@ export function getIssueListSubNav(data) {
     return issueListNav;
 }
 
-export function getPartPermissionsByPartId(groups,partId){
-    let permissions = null;
-    if(!groups || !groups.count() || !partId){
+export function getPartPermissions(partGroups){
+    const {parts} = partGroups || {};
+    let permissionList = null;
+    if(!parts){
         return false;
     }
-    function loopGroups(groups,partId) {
-        groups.map(group => {
-            const type = group.get('type'),id = group.get('id'),subGroups = group.get('subGroups');
-            if (type == 'part' && id == partId) {
-                permissions = group.get('permissions');
-            }
-            if(subGroups){
-                loopGroups(subGroups,partId);
+    function loopGroups(parts) {
+        parts.map(part => {
+            const permissions = part.permissions;
+            if (permissions && permissions.length) {
+                permissionList = permissions;
             }
         });
     }
-    loopGroups(groups,partId);
-    const newPermissions = {};
+    loopGroups(parts);
+    return permissionList;
+}
+
+export function getPartPermissionsByPartId(partGroups,partId){
+    let permissions = [],name = undefined;
+    const {parts} = partGroups || {};
+    if(parts){
+        parts.forEach(part => {
+            if(partId == part.id){
+                permissions = part.permissions;
+                name = part.name;
+            }
+        });
+    }
+    let newPermissions = null;
     if(permissions && permissions.length){
+        newPermissions = {};
         permissions.forEach(permission => {
             newPermissions[permission.get('functionCode')] = permission.get('permission');
         });
     }
-    return newPermissions;
-}
-
-export function getPartPermissions(groups){
-    let permissionList = null;
-    if(!groups || !groups.count()){
-        return false;
-    }
-    function loopGroups(groups) {
-        groups.map(group => {
-            const type = group.get('type'),
-                id = group.get('id'),
-                permissions = group.get('permissions'),
-                subGroups = group.get('subGroups');
-            if (type == 'part'&& permissions && permissions.count()) {
-                permissionList = permissions;
-            }
-            if(subGroups){
-                loopGroups(subGroups);
-            }
-        });
-    }
-    loopGroups(groups);
-    return permissionList;
+    return {permission:newPermissions,name};
 }
 
 export function setLocalStorageItem(key,value){

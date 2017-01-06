@@ -3,13 +3,14 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Row, Tree, Input} from 'antd';
 const TreeNode = Tree.TreeNode;
 
 class RelatedPartAndDimensionTree extends Component {
 
     render(){
-        const {groups,partId,dimensionId} = this.props;
+        const {partId,dimensionId} = this.props;
         let selectedKey = '';
         if(partId){
             selectedKey = 'part_' + partId;
@@ -17,26 +18,10 @@ class RelatedPartAndDimensionTree extends Component {
         if(dimensionId){
             selectedKey = `dimension_${dimensionId}_part_${partId}`;
         }
-        let nodes = [];
-        const loop = (groups) => {
-            if (!groups || !groups.count()) {
-                return null;
-            }
-            groups.map(group => {
-                const subGroups = group.get('subGroups');
-                let type = group.get('type');
-                if(type == 'shop'){
-                    const partNodes = this.getShopsChildrens(subGroups);
-                    nodes = nodes.concat(partNodes);
-                }
-                loop(subGroups);
-            });
-        };
-        loop(groups);
+        const nodes = this.getPartsOrDimensions();
         if(!nodes.length){
             return null;
         }
-
         return (
             <Tree defaultExpandAll onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
                 {nodes}
@@ -45,71 +30,87 @@ class RelatedPartAndDimensionTree extends Component {
     }
 
     componentWillMount(){
-        const {groups, listGroupsRequest} = this.props;
-        if (!groups.count()) {
-            listGroupsRequest();
+        const {partGroups,listPartsRequest} = this.props;
+        if(!partGroups){
+            listPartsRequest();
         }
     }
 
-    getShopsChildrens(groups){
-        const {showDimension,data} = this.props;
-        if(!groups || !groups.count() || !data){
+    getPartsOrDimensions(){
+        const {showDimension,data,partGroups,lang} = this.props;
+        const {groups,parts} = partGroups || {};
+        const {models,dimensions} = data || {};
+        if(!data){
             return [];
         }
-        const {models,dimensions} = data;
-        let list = [];
-        groups.forEach(item => {
-            const subGroups = item.get('subGroups');
-            let type = item.get('type');
-            if(type == 'line' || type == 'region'){
-                return;
-            }
-            let key = type + '_' + item.get('id');
-            let isAddPartTreeNode = false;
-            if(type == 'part' && models){
-                models.forEach(partItem => {
-                    if(partItem.id == item.get('id')){
-                        isAddPartTreeNode = true;
+        const list = [],partInGroup = [];
+        groups && groups.forEach(group => {
+            let option = null;
+            const subItems = group.subItems;
+            const partTree = [];
+            subItems && subItems.forEach(partItem => {
+                partInGroup.push(partItem.id);
+                let key = 'part' + '_' + partItem.id;
+                const {name} = webtopUtility.getPartPermissionsByPartId(partGroups,partItem.id);
+                let partOption = null;
+                models && models.forEach(item => {
+                    if(partItem.id == item.id) {
+                        partOption = <TreeNode key={key} title={name} />;
+                        let dimensionsTree = [];
+                        showDimension && dimensions && dimensions.forEach(dimension => {
+                            if (dimension.modelId == partItem.id) {
+                                let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
+                                let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}/>;
+                                dimensionsTree.push(dimensionNode);
+                            }
+                        });
+                        if (dimensionsTree.length) {
+                            partOption = <TreeNode key={key} title={name}>{dimensionsTree}</TreeNode>;
+                        }else{
+                            if(showDimension){
+                                partOption = null;
+                            }
+                        }
                     }
                 });
-            }else{
-                isAddPartTreeNode = true;
+                partOption && partTree.push(partOption);
+            });
+            if(partTree.length){
+                option = <TreeNode key={'group_'+ group.id} title={group.name}>{partTree}</TreeNode>;
             }
-            let option = null;
-            if(subGroups && type != 'part'){
-                let treeHtmlList = this.getShopsChildrens(subGroups);
-                if(treeHtmlList.length != 0){
-                    option = <TreeNode key={key} title={item.get('code')}>{treeHtmlList}</TreeNode>;
-                }
-            }else{
-                if(showDimension && dimensions){
-                    let dimensionsTree = [];
-                    dimensions.forEach(dimension => {
-                        if(dimension.modelId == item.get('id')){
-                            let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
-                            let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}></TreeNode>;
-                            dimensionsTree.push(dimensionNode);
+            option && list.push(option);
+        });
+        const partOutGroup = [];
+        parts && parts.forEach(part => {
+            if(partInGroup.indexOf(part.id) == -1){
+                let key = 'part' + '_' + part.id;
+                let partOption = null;
+                models && models.forEach(item => {
+                    if(part.id == item.id) {
+                        partOption = <TreeNode key={key} title={part.name}/>;
+                        let dimensionsTree = [];
+                        showDimension && dimensions && dimensions.forEach(dimension => {
+                            if (dimension.modelId == part.id) {
+                                let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
+                                let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}/>;
+                                dimensionsTree.push(dimensionNode);
+                            }
+                        });
+                        if (dimensionsTree.length) {
+                            partOption = <TreeNode key={key} title={part.name}>{dimensionsTree}</TreeNode>;
+                        }else{
+                            if(showDimension){
+                                partOption = null;
+                            }
                         }
-                    });
-                    if(dimensionsTree.length){
-                        option = <TreeNode key={key} title={item.get('code')}>{dimensionsTree}</TreeNode>;
-                    }else{
-                        option = null;
                     }
-                }else{
-                    option = <TreeNode key={key} title={item.get('code')} ></TreeNode>;
-                }
-            }
-            if(showDimension){
-                if(option){
-                    list.push(option);
-                }
-            }else{
-                if(isAddPartTreeNode && option){
-                    list.push(option);
-                }
+                });
+                partOption && partOutGroup.push(partOption);
             }
         });
+        if(partOutGroup.length){
+            list.push(<TreeNode key='no-group' title={lang.noGroup}>{partOutGroup}</TreeNode>);
+        }
         return list;
     }
 
@@ -124,10 +125,10 @@ class RelatedPartAndDimensionTree extends Component {
 export default reduxUtility.connectComponent({
     component: RelatedPartAndDimensionTree,
     stateProps: [
-        'groups',
+        'partGroups',
         'lang'
     ],
     actionProps: [
-        'listGroupsRequest'
+        'listPartsRequest'
     ]
 });

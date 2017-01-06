@@ -144,20 +144,21 @@ class EditStationChartPage extends Component {
     }
 
     initDimensionsList(nowProps){
-        const {groups,models} = nowProps;
+        const {partGroups,models} = nowProps;
+        const {getModelDetailRequest,listPartsRequest} = this.props;
         const {partId} = nowProps.params;
-        if(groups && groups.count()){
+        if(partGroups){
             if(partId){
                 const model = models.getById(partId);
                 if(model){
                     const dimensions = model.get('dimensions');
                     if (!dimensions) {
-                        this.props.getModelDetailRequest({modelId:partId});
+                        getModelDetailRequest({modelId:partId});
                     }
                 }
             }
         }else{
-            this.props.listGroupsRequest();
+            listPartsRequest();
         }
     }
 
@@ -725,14 +726,14 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'models',
-        'groups',
+        'partGroups',
         'dimensionsReports',
         'dimensions'
     ],
     actionProps: [
         'setError',
         'getModelDetailRequest',
-        'listGroupsRequest',
+        'listPartsRequest',
         'listDimensionsReportsRequest'
     ]
 });

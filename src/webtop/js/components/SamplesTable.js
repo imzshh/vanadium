@@ -8,12 +8,12 @@ import {Table,Spin} from 'antd';
 
 class SamplesTable extends Component {
     render(){
-        let {lang,sampleList,pagination,height,groups,params,appState} = this.props;
+        let {lang,sampleList,pagination,height,partGroups,params,appState} = this.props;
         const {partId} = params;
         const isAdmin = webtopUtility.isAdminUser(appState);
-        const permission = webtopUtility.getPartPermissionsByPartId(groups,partId);
+        const {permission} = webtopUtility.getPartPermissionsByPartId(partGroups,partId);
         let hasSampleManagement = false;
-        if(isAdmin || permission["SampleManagement"]){
+        if(isAdmin || (permission && permission["SampleManagement"])){
             hasSampleManagement = true;
         }
         let tableHeight = 500,tableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
@@ -128,7 +128,6 @@ export default reduxUtility.connectComponent({
     component: SamplesTable,
     stateProps: [
         'lang',
-        'groups',
         'appState'
     ],
     actionProps: []

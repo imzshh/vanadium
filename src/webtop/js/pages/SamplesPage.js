@@ -10,9 +10,9 @@ import ThreeLevelNav from '../components/ThreeLevelNav';
 class SamplesPage extends Component {
 
     render(){
-        const {routes,lang,groups,params,appState} = this.props;
+        const {routes,lang,partGroups,params,appState} = this.props;
         let url = this.getUrl();
-        const data = webtop.getSamplesSubNav({appState,groups,partId:params.partId,url,lang});
+        const data = webtop.getSamplesSubNav({appState,partGroups,partId:params.partId,url,lang});
 
         return(
             <div>
@@ -56,7 +56,7 @@ export default reduxUtility.connectComponent({
     component: SamplesPage,
     stateProps: [
         'lang',
-        'groups',
+        'partGroups',
         'appState'
     ],
     actionProps: [

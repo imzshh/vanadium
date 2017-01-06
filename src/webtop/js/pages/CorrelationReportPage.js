@@ -80,7 +80,6 @@ reduxUtility
             'appState',
             'currentUser',
             'error',
-            'groups',
             'lang',
             'models',
             'dimensions',

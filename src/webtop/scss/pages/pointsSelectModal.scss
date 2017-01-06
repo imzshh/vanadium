@@ -13,11 +13,13 @@
 .v-select-point-content-div {
   display: block;
   width: 488px;
-
+  height: 500px;
   .v-left-part-tree {
     display: inline-block;
+    height: 500px;
     float: left;
     width: 150px;
+    overflow: auto;
   }
 
   .v-right-point-table {

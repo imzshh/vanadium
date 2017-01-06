@@ -9,6 +9,7 @@ const Option = Select.Option;
 const confirm = Modal.confirm;
 
 import * as partGroupsApi from '../apis/partGroupsApi';
+import * as modelApi from '../apis/modelApi';
 
 class PartGroupInformationPage extends Component {
 
@@ -60,9 +61,9 @@ class PartGroupInformationPage extends Component {
                 <div className="v-delete-part">
                     <label className="v-delete-part-title">{lang.deletePart}</label>
                     <p>
-                        {lang.deletePartsWillDeleteAndCanNotBack}
+                        {lang.messageDeletePart}
                     </p>
-                    <Button onClick={this.handleDeletePartClick.bind(this)}>{lang.delete}</Button>
+                    <Button onClick={this.handleDeletePartClick.bind(this)} style={{color: 'red'}}>{lang.delete}</Button>
                 </div>
             </div>
         )
@@ -142,25 +143,25 @@ class PartGroupInformationPage extends Component {
     handleDeletePartClick(){
         const {lang,listPartsRequest,setError} = this.props;
         const {partId} = this.props.params;
-        // confirm({
-        //     title: lang.sureDeleteCurrentGroup,
-        //     onOk: () => {
-        //         partGroupsApi.deletePartGroup(partId).then(({response,body}) => {
-        //             if(this.isMountedFlag){
-        //                 message.success(lang.deletedSuccessfully);
-        //             }
-        //         }).then(() => {
-        //             listPartsRequest(()=> {
-        //                 this.context.router.push('/parts');
-        //             });
-        //         }).catch(err => {
-        //             if(this.isMountedFlag){
-        //                 setError(err);
-        //             }
-        //         });
-        //     },
-        //     onCancel() {},
-        // });
+        confirm({
+            title: lang.confirmDeletePart,
+            onOk: () => {
+                modelApi.deleteModel(partId).then(({response,body}) => {
+                    if(this.isMountedFlag){
+                        message.success(lang.deletedSuccessfully);
+                    }
+                }).then(() => {
+                    listPartsRequest(()=> {
+                        this.context.router.push('/parts');
+                    });
+                }).catch(err => {
+                    if(this.isMountedFlag){
+                        setError(err);
+                    }
+                });
+            },
+            onCancel() {},
+        });
     }
 
     handleSavePartGroupClick(){
@@ -184,8 +185,12 @@ class PartGroupInformationPage extends Component {
 
     deleteCurrentPartGroupRequest(){
         const {partGroups,params,setError} = this.props;
-        const {groupId} = this.initFormValue(partGroups,params.partId) || {};
+        const {groupId,partName} = this.initFormValue(partGroups,params.partId) || {};
+        const {name} = this.state;
         const newGroupId = this.state.groupId;
+        if(partName != name){
+            this.updatePartName();
+        }
         if(newGroupId == groupId){
             return;
         }
@@ -217,6 +222,31 @@ class PartGroupInformationPage extends Component {
             this.updateCurrentPartGroupRequest(updateData);
         }
     }
+
+    updatePartName(){
+        const {params,setError,lang} = this.props;
+        const {name} = this.state;
+        if(!name){
+            message.error(lang.nameNotNull);
+            return;
+        }
+        const options = {
+            modelId: params.partId,
+            model: {
+                code: name,
+                name: name
+            }
+        };
+        modelApi.editModel(options).then(() => {
+            if(this.isMountedFlag){
+
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                setError(err);
+            }
+        });
+    }
 }
 
 PartGroupInformationPage.contextTypes = {
@@ -227,7 +257,6 @@ export default reduxUtility.connectComponent({
     component: PartGroupInformationPage,
     stateProps: [
         'lang',
-        'groups',
         'error',
         'appState',
         'partGroups'
@@ -235,7 +264,6 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'setError',
         'listPartsRequest',
-        'listGroupsRequest',
         'loadAppInitialBootData'
     ]
 })

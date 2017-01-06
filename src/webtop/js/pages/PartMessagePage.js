@@ -28,7 +28,7 @@ class PartMessagePage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,partGroups} = this.props;
         const {addPartModalVisible,currentPart,partGroupModalVisible,currentGroup} = this.state;
         const groupsList = this.parsePartGroups();
         const groupName = currentGroup ? currentGroup.name : '';
@@ -69,6 +69,10 @@ class PartMessagePage extends Component {
 
         if (!appState.appLoaded) {
             return;
+        }
+
+        if(!partGroups){
+            listPartsRequest();
         }
 
         const {router} = this.context;
@@ -164,24 +168,24 @@ class PartMessagePage extends Component {
                     <li onClick={() => {this.handleEditPartGroupClick(group)}}>{lang.editGroup}</li>
                     <li onClick={() => {this.handleDeletePartGroupClick(group)}}>{lang.deleteGroup}</li>
                 </ul>;
-                groupList.push(<Row  key={'group'+ index} className='v-part-list-title'>
-                    <Col span={4}>{group.name}</Col>
-                    <Col span={16}>
-                       <div className="v-group-line">
+                groupList.push(<ul  key={'group'+ index} className='v-part-list-title'>
+                    <li>{group.name}</li>
+                    <li>
+                       <div>
 
                        </div>
-                    </Col>
-                    <Col span={4} style={{cursor: 'pointer',textAlign: 'end'}}>
+                    </li>
+                    <li style={{cursor: 'pointer',textAlign: 'end'}}>
                         <Dropdown overlay={groupMgrHtml} trigger={['click']}>
                             <Icon type="down-circle-o"/>
                         </Dropdown>
-                    </Col>
-                </Row>);
+                    </li>
+                </ul>);
                 if (subItems){
                     subItems.forEach(subItem => {
                         partsOfGroup.push(subItem.id);
-                        const {permissions,name} = this.getPartPermissionsByPartId(partGroups,subItem.id);
-                        if(isAdmin || (permissions && permissions.length)){
+                        const {permission,name} = webtop.getPartPermissionsByPartId(partGroups,subItem.id);
+                        if(isAdmin || permission){
                             partList.push({
                                 id: subItem.id,
                                 name: name
@@ -213,20 +217,6 @@ class PartMessagePage extends Component {
             }
         }
         return groupList;
-    }
-
-    getPartPermissionsByPartId(partGroups,partId){
-        let permissions = [],name = undefined;
-        const {parts} = partGroups || {};
-        if(parts){
-            parts.forEach(part => {
-                if(partId == part.id){
-                    permissions = part.permissions;
-                    name = part.name;
-                }
-            });
-        }
-        return {permissions,name};
     }
 
     updateCurrentPartGroupRequest(options){
