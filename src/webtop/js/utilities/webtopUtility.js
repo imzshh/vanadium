@@ -453,7 +453,7 @@ export function getPSProcessSubNav(data) {
         return [];
     }
     const {appState,url,lang} = data;
-    const isAdmin = isAdminUser(appState);
+    const isAdmin = isAdminUser(appState); 
     const permission = getSystemPermissions(appState);
     const psProcessNavList = [];
     if(isAdmin || permission){

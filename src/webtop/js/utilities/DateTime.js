@@ -239,6 +239,10 @@ DateTime.parse = function (str) {
     if (result) {
         return new DateTime(parseInt(result[3], 10), parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), parseInt(result[7], 10));
     }
+    var dateValue = Date.parse(str);
+    if (dateValue) {
+        return new DateTime.UTC(dateValue);
+    }
     return null;
 };
 

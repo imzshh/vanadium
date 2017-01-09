@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
 import * as reduxUtility from '../utilities/reduxUtility';
+import DateTime from '../utilities/DateTime';
 import * as webtop from '../utilities/webtopUtility';
 import {Spin} from 'antd';
 
@@ -76,22 +77,23 @@ class SixSigmaChart extends Component {
         const {chartData,subChartData,lang,animation,chartSet,grid} = this.props;
         const {showFormatter,showType,sixSigmaSpec,sixSigmaReject,showXAxis,tooltip} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.sixSigma);
-        let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '6%';
+        let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '50px';
         if(chartData){
             chartData.forEach((menu,index) => {
                 legend.push(menu.name);
-                let items = menu.items;
+                let statistics = menu.statistics;
                 let yAxis = [];
-                items.forEach((item,i) => {
-                    let dateTime = item.time.split("T");
-                    let xData = dateTime[0];
+                statistics.forEach((item,i) => {
+                    let dateTime = item.beginTime ? DateTime.parse(item.beginTime).toString() : "";
+                    let xData = dateTime.substring(0,10);
                     if(showType == 8 || showType == 'monthly'){
-                        xData = dateTime[0].substring(0,7);
+                        bottomMargin = '100px';
+                        xData = dateTime.substring(0,7);
                     }else if(showType == 1 || showType == 'hourly'){
-                        bottomMargin = '12%';
-                        xData = dateTime[0].substring(0,10) + ' ' + dateTime[1].substring(0,8);
+                        bottomMargin = '100px';
+                        xData = dateTime;
                     }else if(showType == 4 || showType == 'weekly'){
-                        xData = 'WK'+ this.getWeekNumber(dateTime[0]);
+                        xData = 'WK'+ this.getWeekNumber(dateTime);
                     }
 
                     if(index == 0){
@@ -102,18 +104,18 @@ class SixSigmaChart extends Component {
                 if(subChartData){
                     subChartData.forEach((subMenu,subIndex) => {
                         if(index == subIndex){
-                            let subItems = subMenu.items;
+                            let subItems = subMenu.statistics;
                             subItems.forEach(subItem => {
-                                let subDateTime = subItem.time.split("T");
-                                let xSubData = subDateTime[0];
+                                let subDateTime = subItem.beginTime ? DateTime.parse(subItem.beginTime).toString() : "";
+                                let xSubData = subDateTime.substring(0,10);
                                 if(showType == 2 || showType == 'daily'){
-                                    bottomMargin = '12%';
-                                    xSubData = subDateTime[0] + ' ' + subDateTime[1].substring(0,8);
+                                    xSubData = subDateTime;
+                                    bottomMargin = '100px';
                                 }else if(showType == 4 || showType == 'weekly'){
-                                    let dateArray = subDateTime[0].split('-');
+                                    let dateArray = (subDateTime.substring(0,10)).split('-');
                                     let day = new Date(parseInt(dateArray[0]),parseInt(dateArray[1])-1,parseInt(dateArray[2])).getDay();
                                     let week = lang.week;
-                                    xSubData = 'WK' + this.getWeekNumber(subDateTime[0]) + '/' + week[day];
+                                    xSubData = 'WK' + this.getWeekNumber(subDateTime) + '/' + week[day];
                                 }
                                 if(subIndex == 0){
                                     xAxis.push(xSubData);
@@ -233,6 +235,7 @@ class SixSigmaChart extends Component {
         if(!date){
             return;
         }
+        date = date.substring(0,10);
         let dateArray = date.split('-');
         let year = parseInt(dateArray[0]);
         let month = parseInt(dateArray[1]);

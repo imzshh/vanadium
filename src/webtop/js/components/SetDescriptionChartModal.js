@@ -294,7 +294,10 @@ class SetDescriptionChartModal extends Component {
             chartSet = Object.assign({},data.chartSet,chartSet);
         }
         this.setState({
-            chartData: data.reportChartData,
+            chartData: {
+                subChartsData: data.subChartsData,
+                chartsData: data.chartsData
+            },
             chartSet: chartSet
         });
     }

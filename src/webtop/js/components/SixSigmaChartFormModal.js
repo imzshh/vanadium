@@ -20,11 +20,14 @@ class SixSigmaChartFormModal extends Component {
     }
 
     render(){
-        const {lang,visible} = this.props;
+        const {lang,visible,onlyThreshold} = this.props;
         const {showFormatter,sixSigmaReject,sixSigmaSpec} = this.state;
         const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 12,offset: 1}
+            labelCol: { span: 8 },
+            wrapperCol: { span: 12}
+        };
+        const formItemLayoutNoLabel = {
+            wrapperCol: { span: 12,offset: 8}
         };
         return (
             <Modal title={lang.sixSigmaSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
@@ -36,20 +39,23 @@ class SixSigmaChartFormModal extends Component {
                                 > 6σ
                             </span>
                         </Form.Item>
-                        <Form.Item {...formItemLayout} label={<div></div>}>
+                        <Form.Item {...formItemLayoutNoLabel}>
                             <span className="v-span-two">{sixSigmaReject} >6σ ≥ {sixSigmaSpec}</span>
                         </Form.Item>
-                        <Form.Item {...formItemLayout} label={<div></div>}>
+                        <Form.Item {...formItemLayoutNoLabel}>
                             <span className="v-span-three">
                                 6σ ≥
                                 <InputNumber className="sixSigmaLimit-form3-input" step={0.01} value={sixSigmaReject} onChange={this.getSetRejectValueChange.bind(this)} /></span>
                         </Form.Item>
-                        <Form.Item {...formItemLayout} label={lang.showFormatter}>
-                            <RadioGroup value={showFormatter} onChange={this.handleShowTypeChanged.bind(this)}>
-                                <RadioButton key="number" value="number">{lang.amount}</RadioButton>
-                                <RadioButton key="percentage" value="percentage">{lang.percentage}</RadioButton>
-                            </RadioGroup>
-                        </Form.Item>
+                        {
+                            onlyThreshold ? '' :
+                                <Form.Item {...formItemLayout} label={lang.showFormatter}>
+                                    <RadioGroup value={showFormatter} onChange={this.handleShowTypeChanged.bind(this)}>
+                                        <RadioButton key="number" value="number">{lang.amount}</RadioButton>
+                                        <RadioButton key="percentage" value="percentage">{lang.percentage}</RadioButton>
+                                    </RadioGroup>
+                                </Form.Item>
+                        }
                     </Form>
                 </div>
             </Modal>

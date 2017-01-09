@@ -1,9 +1,9 @@
 .sixSigmaButton .ant-form-inline{
     display: inline-block;
 }
-.sixSigmaButton div{
+
+.sixSigmaButton .v-sixSigma-limit-btn{
     display: inline-block;
-}
-.sixSigmaButton button{
-    line-height:23px;
+    position: relative;
+    top: 2px;
 }
