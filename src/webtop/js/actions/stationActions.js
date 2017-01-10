@@ -5,10 +5,10 @@ import * as stationApi from '../apis/stationApi';
 
 export function listStationsRequest() {
     return dispatch => {
-        stationApi.listProductStationGroups().then(({response, body}) => {
+        stationApi.getStationCatalog().then(({response, body}) => {
             dispatch({
-                type: 'listStationsSuccess',
-                stationGroups: body.groups
+                type: 'getStationCatalogSuccess',
+                stationCatalog: body
             });
         }).catch(error => {
             dispatch({

@@ -4,8 +4,8 @@
 import DataTable from '../utilities/DataTable';
 
 const handlers = {
-    listStationsSuccess(state, action) {
-        return new DataTable(action.stationGroups);
+    getStationCatalogSuccess(state, action) {
+        return new DataTable(action.stationCatalog.stations);
     },
 
     signoutSuccess() {

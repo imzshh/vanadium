@@ -15,27 +15,24 @@ class LinesSwitch extends Component {
     }
 
     render(){
-        const {stationGroups,urlParams} = this.props;
+        const {stations,urlParams} = this.props;
         const {stationId} = urlParams;
         let nodes = [];
-        const loop = (stationGroups) => {
-            if (!stationGroups || !stationGroups.count()) {
-                return null;
-            }
-            stationGroups.map(group => {
-                const subGroups = group.get('subGroups');
-                let type = group.get('type');
-                if(type == 'shop'){
-                    const stationNodes = this.getShopsChildrens(subGroups);
-                    nodes = nodes.concat(stationNodes);
+        const loop = (stations) => {
+            stations && stations.map(station => {
+                if(!this.stationIdNodes){
+                    this.stationIdNodes = station.get('id');
                 }
-                loop(subGroups);
+                nodes.push({
+                    label: station.get('name'),
+                    value: 'productStation_'+ station.get('id')
+                });
             });
         };
 
-        loop(stationGroups);
+        loop(stations);
 
-        let defaultValue = this.settingDefalutValue(nodes,stationId);
+        let defaultValue = this.settingDefaultValue(nodes,stationId);
         return(
             <Cascader value={defaultValue} options={nodes} style={{width:'200px'}} changeOnSelect onChange={this.handleChange.bind(this)}
                       allowClear={false}></Cascader>
@@ -43,8 +40,8 @@ class LinesSwitch extends Component {
     }
 
     componentWillMount() {
-        const {stationGroups, listStationsRequest} = this.props;
-        if (!stationGroups || !stationGroups.count()) {
+        const {stationGroups,stations, listStationsRequest} = this.props;
+        if (!stationGroups || !stationGroups.count() || !stations || !stations.count()) {
             listStationsRequest();
         }
     }
@@ -61,13 +58,13 @@ class LinesSwitch extends Component {
         }
     }
 
-    settingDefalutValue(nodes,stationId){
+    settingDefaultValue(nodes,stationId){
         let station = [];
         nodes.forEach((line,lineIndex) => {
             let productStationNodes = line.children;
             if(productStationNodes && productStationNodes.length){
                 productStationNodes.forEach((productStation,index) => {
-                    if(stationId && productStation.value == ('productStation-' + stationId)){
+                    if(stationId && productStation.value == ('productStation_' + stationId)){
                         station.push(line.value);
                         station.push(productStation.value);
                     }
@@ -77,7 +74,7 @@ class LinesSwitch extends Component {
         return station;
     }
 
-    getShopsChildrens(array){
+    getShopChildren(array){
         if(!array){
             return [];
         }
@@ -90,13 +87,13 @@ class LinesSwitch extends Component {
             }
             let obj = {
                 label: item.get('code'),
-                value: type + '-' + item.get('id')
+                value: type + '_' + item.get('id')
             };
             if(type == 'productStation' && !this.stationIdNodes){
                 this.stationIdNodes = item.get('id');
             }
             if(subGroups){
-                let children = this.getShopsChildrens(subGroups);
+                let children = this.getShopChildren(subGroups);
                 if(children.length){
                     obj.children = children;
                 }
@@ -110,7 +107,7 @@ class LinesSwitch extends Component {
         const {onChange} = this.props;
         if(value){
             value.forEach(item => {
-                let values = item.split('-');
+                let values = item.split('_');
                 if(values[0] == 'productStation'){
                     if(onChange){
                         onChange(values[1]);
@@ -125,6 +122,7 @@ export default reduxUtility.connectComponent({
     component: LinesSwitch,
     stateProps: [
         'stationGroups',
+        'stations',
         'lang'
     ],
     actionProps: [

@@ -24,18 +24,18 @@ class StationsPage extends Component {
     }
 
     render(){
-        const {params,routes,stationGroups,lang} = this.props;
+        const {params,routes,stationGroups,stations,lang} = this.props;
         const {stationModalVisible,stationObj,isAddStationFlag} = this.state;
-        if (!stationGroups || !stationGroups.count()) {
+        if (!stationGroups || !stations) {
             return null;
         }
         const {stationId} = params;
-        const stations = this.trimStationsList();
+        const stationList = this.trimStationsList();
         let station = null;
         if(!isAddStationFlag){
             station = stationObj;
-            if(!stationObj && stationId && stations){
-                stations.forEach(item => {
+            if(!stationObj && stationId && stationList){
+                stationList.forEach(item => {
                     if(item.id == stationId){
                         station = item;
                     }
@@ -47,7 +47,7 @@ class StationsPage extends Component {
                 <FixtureNav urlParams={params} context={this.context} routes={routes} showFixtureCascader={true}/>
                 <div className="v-fixture-show-tree">
                     <div className='v-station-page-left-tree'>
-                        <MenuTreeEditBox title={lang.station} reports={stations} reportId={stationId}
+                        <MenuTreeEditBox title={lang.station} reports={stationList} reportId={stationId}
                                          onAdd={this.handleAddStation.bind(this)}
                                          onEdit={this.handleEditStation.bind(this)}
                                          onDelete={this.handleDeleteStation.bind(this)}
@@ -77,6 +77,10 @@ class StationsPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        const {stationGroups,stations,listStationsRequest} = this.props;
+        if (!stationGroups || !stationGroups.count() || !stations || !stations.count()) {
+            listStationsRequest();
+        }
     }
 
     componentWillUnmount(){
@@ -210,31 +214,18 @@ class StationsPage extends Component {
     }
 
     trimStationsList(){
-        const {stationGroups} = this.props;
-        const stations = [];
-        function getStations(groups) {
-            if(!groups){
-                return null;
-            }
-            groups.forEach(item => {
-                const subGroups = item.get('subGroups');
-                const type = item.get('type');
-                const id = item.get('id');
-                if(type == "shop"){
-                    subGroups.forEach(subItem => {
-                        stations.push({
-                            name: subItem.get('name'),
-                            id: subItem.get('id')
-                        });
-                    });
-                }
-                if(subGroups){
-                    getStations(subGroups);
-                }
+        const {stations} = this.props;
+        const stationList = [];
+        function getStations() {
+            stations && stations.forEach(item => {
+                stationList.push({
+                    name: item.get('name'),
+                    id: item.get('id')
+                });
             });
         }
-        getStations(stationGroups);
-        return stations;
+        getStations(stations);
+        return stationList;
     }
 
     createStationRequest(stationObj){
@@ -315,6 +306,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
+        'stations',
         'stationGroups'
     ],
     actionProps: [

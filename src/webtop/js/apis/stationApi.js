@@ -3,7 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-export function listProductStationGroups() {
+export function getStationCatalog() {
     var requestOptions = {
         endPoint: `/dcas/catalogs/station`
     };
@@ -19,7 +19,7 @@ export function listProductStations() {
 
 export function createProductStation(options) {
     var requestOptions = {
-        endPoint: `/dcas/station`,
+        endPoint: `/dcas/stations`,
         body: options
     };
     return apiUtility.post(requestOptions);
@@ -27,7 +27,7 @@ export function createProductStation(options) {
 
 export function editProductStation(options) {
     var requestOptions = {
-        endPoint: `/dcas/station/${options.stationId}`,
+        endPoint: `/dcas/stations/${options.stationId}`,
         body: options
     };
     return apiUtility.post(requestOptions);
@@ -35,7 +35,7 @@ export function editProductStation(options) {
 
 export function deleteProductStation(stationId) {
     var requestOptions = {
-        endPoint: `/dcas/station/${stationId}`
+        endPoint: `/dcas/stations/${stationId}`
     };
     return apiUtility.del(requestOptions);
 }

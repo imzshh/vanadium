@@ -16,9 +16,9 @@ class SettingFixtureNameModal extends Component {
     }
 
     render(){
-        const {lang,visible,stationGroups} = this.props;
+        const {lang,visible,stations} = this.props;
         const {fixtureCode} = this.state;
-        this.loopShops(stationGroups);
+        this.loopShops(stations);
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 12 },
@@ -49,13 +49,6 @@ class SettingFixtureNameModal extends Component {
         }
     }
 
-    componentDidMount(){
-        const {stationGroups, listStationsRequest} = this.props;
-        if (!stationGroups || !stationGroups.count()) {
-            listStationsRequest();
-        }
-    }
-
     componentWillReceiveProps(nextProps){
         const {visible,data} = nextProps;
         if(visible != this.props.visible && visible){
@@ -78,9 +71,9 @@ class SettingFixtureNameModal extends Component {
     }
 
     handleSettingFixtureNameOk(){
-        const {stationGroups,onChange,onShowModal,data} = this.props;
+        const {stations,onChange,onShowModal,data} = this.props;
         const {fixtureCode} = this.state;
-        this.loopShops(stationGroups);
+        this.loopShops(stations);
         if(onChange){
             let obj = {
                 stationCode: this.stationCode,
@@ -103,18 +96,12 @@ class SettingFixtureNameModal extends Component {
         }
     }
 
-    loopShops(stationGroups){
+    loopShops(stations){
         const {stationId} = this.props;
-        if (!stationGroups || !stationGroups.count()) {
-            return null;
-        }
-        stationGroups.map(fixture => {
-            const subGroups = fixture.get('subGroups');
-            let type = fixture.get('type');
-            if(type == 'productStation' && fixture.get('id') == stationId){
-                this.stationCode = fixture.get('name');
+        stations && stations.map(station => {
+            if(station.get('id') == stationId){
+                this.stationCode = station.get('name');
             }
-            this.loopShops(subGroups);
         });
     }
 }
@@ -123,7 +110,8 @@ export default reduxUtility.connectComponent({
     component: SettingFixtureNameModal,
     stateProps: [
         'lang',
-        'stationGroups'
+        'stationGroups',
+        'stations',
     ],
     actionProps: [
         'setError',
