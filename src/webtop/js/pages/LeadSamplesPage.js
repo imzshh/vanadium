@@ -208,10 +208,11 @@ class LeadSamplesPage extends Component {
 
     handleLeadSamplesMessageOk(){
         const {lang} = this.props;
-        const {samples} = this.state;
+        const {samples,format} = this.state;
         if(samples && samples.length){
             const options = {
                 cycles: samples,
+                dataFormat: format
             };
             importCycles(options).then(({request,body}) => {
                 message.success(lang.importSuccessfully);
