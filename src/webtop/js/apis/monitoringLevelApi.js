@@ -3,20 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listMonitoringLevels() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    monitoringLevels: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/monitoringLevels`
     };
@@ -24,15 +11,6 @@ export function listMonitoringLevels() {
 }
 
 export function addMonitoringLevel(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    monitoringLevel: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/monitoringLevels`,
         body:options
@@ -41,15 +19,6 @@ export function addMonitoringLevel(options) {
 }
 
 export function editMonitoringLevel(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    monitoringLevel: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/monitoringLevels/${options.monitoringLevelId}`,
         body:options
@@ -58,13 +27,6 @@ export function editMonitoringLevel(options) {
 }
 
 export function deleteMonitoringLevel(monitoringLevelId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/monitoringLevels/${monitoringLevelId}`
     };

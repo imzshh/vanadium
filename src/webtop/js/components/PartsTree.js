@@ -10,7 +10,8 @@ const TreeNode = Tree.TreeNode;
 class PartsTree extends Component {
 
     render(){
-        const {groups,partId,regionId,noShowLevel,appState} = this.props;
+        const {partGroups,partId,regionId,noShowLevel,appState,lang} = this.props;
+        const {groups,parts} = partGroups || {};
         const isAdmin = webtopUtility.isAdminUser(appState);
         let selectedKey = '';
         if(partId){
@@ -19,39 +20,43 @@ class PartsTree extends Component {
         if(regionId){
             selectedKey = 'region_' + regionId;
         }
-        let nodes = [];
-        const loop = (groups) => {
-            if (!groups || !groups.count()) {
-                return null;
-            }
+        let nodes = [],partsInGroup = [];
+        if(groups){
             groups.map(group => {
-                const subGroups = group.get('subGroups');
-                let type = group.get('type');
-                if(type == 'part'){
-                    if(noShowLevel == type){
-                        return;
-                    }
-                    const permissions = group.get('permissions');
-                    if(isAdmin || (permissions && permissions.count())){
-                        let key = type + '_' + group.get('id');
-                        let option = <TreeNode key={key} title={group.get('code')}></TreeNode>;
-                        if(subGroups && subGroups.count()){
-                            const regionTrees = [];
-                            subGroups.forEach(item => {
-                                const regionKey = item.get('type') + '_' + item.get('id');
-                                regionTrees.push(<TreeNode key={regionKey} title={item.get('code')}></TreeNode>);
-                            });
-                            option = <TreeNode key={key} title={group.get('code')}>{regionTrees}</TreeNode>;
+                const subItems = group.subItems;
+                let key = 'group' + '_' + group.id;
+                let option = <TreeNode key={key} title={group.name}></TreeNode>;
+                if(subItems){
+                    const partTrees = [];
+                    subItems.forEach(item => {
+                        partsInGroup.push(item.id);
+                        const {permission,name} = webtopUtility.getPartPermissionsByPartId(partGroups,item.id);
+                        if(isAdmin || permission){
+                            const partKey = 'part' + '_' + item.id;
+                            partTrees.push(<TreeNode key={partKey} title={name}></TreeNode>);
                         }
-                        nodes.push(option);
+                    });
+                    option = <TreeNode key={key} title={group.name}>{partTrees}</TreeNode>;
+                }
+                nodes.push(option);
+            });
+        }
+
+        if(parts){
+            const partsOutGroup = [];
+            parts.forEach(part => {
+                const permissions = part.permissions;
+                if(isAdmin || (permissions && permissions.length)){
+                    if(partsInGroup.indexOf(part.id) == -1){
+                        const partKey = 'part'+ '_'+ part.id;
+                        partsOutGroup.push(<TreeNode key={partKey} title={part.name}></TreeNode>);
                     }
-                }else{
-                    loop(subGroups);
                 }
             });
-        };
-
-        loop(groups);
+            if(partsOutGroup.length){
+                nodes.push(<TreeNode key={'no-group'} title={lang.noGroup}>{partsOutGroup}</TreeNode>);
+            }
+        }
 
         return (
             <Tree defaultExpandAll onSelect={this.handleSelectedTreeNode.bind(this)} selectedKeys={[selectedKey]}>
@@ -61,9 +66,9 @@ class PartsTree extends Component {
     }
 
     componentWillMount(){
-        const {groups, listGroupsRequest} = this.props;
-        if (!groups.count()) {
-            listGroupsRequest();
+        const {partGroups, listPartsRequest} = this.props;
+        if (!partGroups) {
+            listPartsRequest();
         }
     }
 
@@ -77,11 +82,11 @@ class PartsTree extends Component {
 export default reduxUtility.connectComponent({
     component: PartsTree,
     stateProps: [
-        'groups',
+        'partGroups',
         'lang',
         'appState'
     ],
     actionProps: [
-        'listGroupsRequest'
+        'listPartsRequest'
     ]
 });

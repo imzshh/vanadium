@@ -64,9 +64,9 @@ class RelatedDimensionPage extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.getRelatedData();
-        const {groups, listGroupsRequest} = this.props;
-        if (!groups.count()) {
-            listGroupsRequest();
+        const {partGroups, listPartsRequest} = this.props;
+        if (!partGroups) {
+            listPartsRequest();
         }
     }
 
@@ -207,11 +207,11 @@ export default reduxUtility.connectComponent({
     component: RelatedDimensionPage,
     stateProps: [
         'lang',
-        'groups',
+        'partGroups',
         'appState'
     ],
     actionProps: [
         'setError',
-        'listGroupsRequest'
+        'listPartsRequest'
     ]
 });

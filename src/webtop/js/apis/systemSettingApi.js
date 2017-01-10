@@ -3,20 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listSystemSetting() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    systemSettings: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/settings/system`
     };
@@ -24,13 +11,6 @@ export function listSystemSetting() {
 }
 
 export function saveSystemSettings(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            })
-        })
-    }
     var requestOptions = {
         endPoint: `/settings/system`,
         body: options
@@ -39,15 +19,6 @@ export function saveSystemSettings(options) {
 }
 
 export function testSmsSetting(options){
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    isSuccess:[]
-                }
-            })
-        })
-    }
     var requestOptions = {
         endPoint: `/smsTest`,
         body: options
@@ -56,15 +27,6 @@ export function testSmsSetting(options){
 }
 
 export function testEmailSetting(options){
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    isSuccess:[]
-                }
-            })
-        })
-    }
     var requestOptions = {
         endPoint: `/emailTest`,
         body: options

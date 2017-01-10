@@ -345,12 +345,10 @@ export default reduxUtility.connectComponent({
     component: SelectDimensionsTable,
     stateProps: [
         'lang',
-        'groups',
         'models'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest',
-        'listGroupsRequest'
+        'getModelDetailRequest'
     ]
 });

@@ -1,4 +1,25 @@
 import DataTable from '../utilities/DataTable';
+function enumGroups(groups) {
+    let models = [];
+    groups && groups.forEach(group => {
+        if (group.models) {
+            models = models.concat(group.models);
+        }
+
+        if (group.subItems) {
+            group.subItems.forEach(subItem => {
+                if (subItem.type == "DCASModel") {
+                    models.push(subItem);
+                }
+            });
+        }
+
+        if (group.subGroups) {
+            enumGroups(group.subGroups);
+        }
+    });
+    return models;
+}
 
 const handlers = {
     createModelSuccess(state, action) {
@@ -10,28 +31,12 @@ const handlers = {
     },
 
     listGroupsSuccess(state, action){
-        let models = [];
-        function enumGroups(groups) {
-            groups.forEach(group => {
-                if (group.models) {
-                    models = models.concat(group.models);
-                }
+        let models = enumGroups(action.groups) || [];
+        return new DataTable(models);
+    },
 
-                if (group.subItems) {
-                    group.subItems.forEach(subItem => {
-                        if (subItem.type == "DCASModel") {
-                            models.push(subItem);
-                        }
-                    });
-                }
-
-                if (group.subGroups) {
-                    enumGroups(group.subGroups);
-                }
-            });
-        }
-
-        enumGroups(action.groups);
+    listPartsSuccess(state, action){
+        let models = enumGroups(action.groups) || [];
         return new DataTable(models);
     },
 

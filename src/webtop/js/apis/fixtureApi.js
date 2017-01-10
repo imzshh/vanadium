@@ -3,21 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listFixtures(stationId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    fixtures: []
-                }
-            });
-        });
-    }
-
     var requestOptions = {
         endPoint: `/dcas/stations/${stationId}/fixtures`
     };
@@ -25,16 +11,6 @@ export function listFixtures(stationId) {
 }
 
 export function createFixture(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    fixture: {}
-                }
-            });
-        });
-    }
-
     var requestOptions = {
         endPoint: `/dcas/fixtures`,
         body: options
@@ -43,16 +19,6 @@ export function createFixture(options) {
 }
 
 export function editFixture(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    fixture: {}
-                }
-            });
-        });
-    }
-
     var requestOptions = {
         endPoint: `/dcas/fixtures/${options.fixtureId}`,
         body: options
@@ -61,15 +27,6 @@ export function editFixture(options) {
 }
 
 export function deleteFixture(fixtureId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                }
-            });
-        });
-    }
-
     var requestOptions = {
         endPoint: `/dcas/fixtures/${fixtureId}`
     };

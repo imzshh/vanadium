@@ -100,7 +100,6 @@ export default reduxUtility.connectComponent({
     component: SelectPartsTableModal,
     stateProps: [
         'lang',
-        'groups'
     ],
     actionProps: []
 });

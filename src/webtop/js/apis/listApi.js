@@ -3,20 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function lists(code) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    lists: null
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/lists?codes=${code}`
     };
@@ -24,15 +11,6 @@ export function lists(code) {
 }
 
 export function addListItem(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    listItem : []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/listItems`,
         body:options
@@ -41,15 +19,6 @@ export function addListItem(options) {
 }
 
 export function editListItem(options,listItemId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    listItem : []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/listItems/${listItemId}`,
         body:options
@@ -58,13 +27,6 @@ export function editListItem(options,listItemId) {
 }
 
 export function deleteListItem(ListItemId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/listItems/${ListItemId}`
     };

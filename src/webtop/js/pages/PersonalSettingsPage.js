@@ -87,13 +87,11 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'error',
-        'groups',
         'lang'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
-        'listGroupsRequest',
         'loadAppInitialBootData',
     ]
 });

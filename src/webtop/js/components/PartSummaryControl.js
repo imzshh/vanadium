@@ -271,7 +271,6 @@ class PartSummaryControl extends Component {
 export default reduxUtility.connectComponent({
     component: PartSummaryControl,
     stateProps: [
-        'groups',
         'lang'
     ],
     actionProps: [

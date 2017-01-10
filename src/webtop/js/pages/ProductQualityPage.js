@@ -129,19 +129,20 @@ class ProductQualityPage extends Component {
 
     requestModelDetail(nowProps){
         const {partId} = nowProps.params;
-        const {models,groups} = nowProps;
-        if(groups.count()){
+        const {getModelDetailRequest,listPartsRequest} = this.props;
+        const {models,partGroups} = nowProps;
+        if(partGroups){
             if(partId){
                 const model = models.getById(partId);
                 if(model){
                     const dimensions = model.get('dimensions');
                     if(!dimensions){
-                        this.props.getModelDetailRequest({modelId:partId});
+                        getModelDetailRequest({modelId:partId});
                     }
                 }
             }
         }else{
-            this.props.listGroupsRequest();
+            listPartsRequest();
         }
     }
 
@@ -220,13 +221,13 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'regions',
-        'groups',
+        'partGroups',
         'dimensions',
         'models'
     ],
     actionProps: [
         'setError',
         'getModelDetailRequest',
-        'listGroupsRequest'
+        'listPartsRequest'
     ]
 });

@@ -17,7 +17,9 @@ class PointsIndexPage extends Component {
     }
 
     componentWillMount(){
-        this.getDimensionIdAndPushDimensionUrl(this.props);
+        const {getModelDetailRequest,params} = this.props;
+        const {partId} = params;
+        getModelDetailRequest({modelId:partId});
     }
 
     componentWillReceiveProps(nextProps){

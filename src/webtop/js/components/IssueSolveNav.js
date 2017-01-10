@@ -38,8 +38,7 @@ export default reduxUtility.connectComponent({
     component: IssueSolveNav,
     stateProps: [
         'lang',
-        'appState',
-        'groups'
+        'appState'
     ],
     actionProps: [
     ]

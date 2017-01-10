@@ -107,7 +107,7 @@ class CorrelationTrendChartPage extends Component {
             const model = models.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
-                if(!dimensions || !dimensions.count()){
+                if(!dimensions){
                     this.props.getModelDetailRequest({modelId:partId});
                 }
             }

@@ -230,12 +230,10 @@ export default reduxUtility.connectComponent({
         'appState',
         'dimensions',
         'models',
-        'groups',
         'regions'
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest',
-        'listGroupsRequest'
+        'getModelDetailRequest'
     ]
 });

@@ -5,20 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 import * as jsonUtility from '../utilities/jsonUtility.js';
 import * as typeUtility from '../utilities/typeUtility.js';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listActivities(modelId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    activities: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/models/${modelId}/activities`
     };
@@ -34,15 +21,6 @@ export function listActivities(modelId) {
 }
 
 export function addActivity(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    activity: {}
-                }
-            });
-        });
-    }
     if (!typeUtility.isString(options.activity.detail)) {
             options.activity.detail = jsonUtility.stringify(options.activity.detail);
         }
@@ -54,15 +32,6 @@ export function addActivity(options) {
 }
 
 export function editActivity(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    activity: {}
-                }
-            });
-        });
-    }
     if (!typeUtility.isString(options.activity.detail)) {
             options.activity.detail = jsonUtility.stringify(options.activity.detail);
         }
@@ -74,13 +43,6 @@ export function editActivity(options) {
 }
 
 export function deleteActivity(activityId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/activities/${activityId}`
     };
@@ -88,13 +50,6 @@ export function deleteActivity(activityId) {
 }
 
 export function listComparisonOfActivities(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/activities/${options.activityId}/dimensionStatisticComparisons`,
         body: options
@@ -103,13 +58,6 @@ export function listComparisonOfActivities(options) {
 }
 
 export function listDimensionMetricSet(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/activities/${options.activityId}/dimensionMetricSet`,
         body: options

@@ -261,6 +261,10 @@ class PoseProblemBox extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        const {partGroups,listPartsRequest} = this.props;
+        if(!partGroups){
+            listPartsRequest();
+        }
     }
 
     componentWillUnmount(){
@@ -498,7 +502,8 @@ class PoseProblemBox extends Component {
     }
 
     getShopsOrPartsList(){
-        const {groups} = this.props;
+        const {groups,partGroups} = this.props;
+        const {parts} = partGroups || {};
         if(!groups || !groups.count()){
             return [];
         }
@@ -521,12 +526,6 @@ class PoseProblemBox extends Component {
                         id: id,
                         name: shopName
                     });
-                }else if(type == 'part'){
-                    partList.push({
-                        key: id,
-                        id: id,
-                        name: code
-                    });
                 }
                 if(subGroups){
                     trimParts(subGroups,shopName);
@@ -534,6 +533,12 @@ class PoseProblemBox extends Component {
             });
         }
         trimParts(groups);
+        parts && parts.forEach(part => {
+            partList.push({
+                id: part.id,
+                name: part.name || part.code
+            });
+        });
         return {shopList,partList};
     }
 
@@ -596,12 +601,14 @@ export default reduxUtility.connectComponent({
         'lang',
         'models',
         'groups',
+        'partGroups',
         'users',
         'issueTypesOrReasons'
     ],
     actionProps: [
         'setError',
         'getModelDetailRequest',
-        'listIssueTypesOrReasonsRequest'
+        'listIssueTypesOrReasonsRequest',
+        'listPartsRequest'
     ]
 });

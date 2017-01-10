@@ -4,20 +4,8 @@
 import * as apiUtility from '../utilities/apiUtility';
 import * as typeUtility from '../utilities/typeUtility';
 import * as jsonUtility from '../utilities/jsonUtility.js';
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
 
 export function createIssue(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issue: null,
-                }
-            });
-        });
-    }
     if (!typeUtility.isString(options.issue.detail)) {
         if ( options.issue.detail.parts && !typeUtility.isString(options.issue.detail.parts)) {
             options.issue.detail.parts = jsonUtility.stringify( options.issue.detail.parts);
@@ -41,15 +29,6 @@ export function createIssue(options) {
 }
 
 export function viewIssue(issueId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issue: null,
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/qs/issues/${issueId}`
     };
@@ -66,15 +45,6 @@ export function viewIssue(issueId) {
 }
 
 export function editIssue(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issue: null,
-                }
-            });
-        });
-    }
     if (!typeUtility.isString(options.issue.detail)) {
         if ( options.issue.detail.parts && !typeUtility.isString(options.issue.detail.parts)) {
             options.issue.detail.parts = jsonUtility.stringify( options.issue.detail.parts);
@@ -98,15 +68,6 @@ export function editIssue(options) {
 }
 
 export function deleteIssue(issueId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issue: null,
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/qs/issues/${issueId}`
     };
@@ -114,15 +75,6 @@ export function deleteIssue(issueId) {
 }
 
 export function listPendingIssue() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issues: [],
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/qs/issues/pending`
     };
@@ -130,15 +82,6 @@ export function listPendingIssue() {
 }
 
 export function listMyIssue() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issues: [],
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/qs/issues/my`
     };
@@ -146,15 +89,6 @@ export function listMyIssue() {
 }
 
 export function listArchivedIssue() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issues: [],
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/qs/issues/archived`
     };
@@ -162,15 +96,6 @@ export function listArchivedIssue() {
 }
 
 export function listUncompletedIssue() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issues: [],
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/qs/issues/uncompleted`
     };
@@ -178,15 +103,6 @@ export function listUncompletedIssue() {
 }
 
 export function listCanceledIssue() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issues: [],
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/qs/issues/Canceled`
     };
@@ -194,15 +110,6 @@ export function listCanceledIssue() {
 }
 
 export function listIssueByFuzzyQuery(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issues: [],
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/qs/issues/${options.queryType}/fuzzyQuery`,
         body: options
@@ -211,15 +118,6 @@ export function listIssueByFuzzyQuery(options) {
 }
 
 export function listIssueByAdvancedSearch(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    issues: [],
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/qs/issues/${options.queryType}/advancedSearch`,
         body: options

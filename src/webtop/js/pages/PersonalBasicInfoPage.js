@@ -127,7 +127,6 @@ export default reduxUtility.connectComponent({
     component: PersonalBasicInfoPage,
     stateProps: [
         'appState',
-        'groups',
         'lang'
     ],
     actionProps: [

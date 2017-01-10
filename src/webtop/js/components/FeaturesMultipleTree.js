@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-7-6.
  */
 import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
 import {Row, Tree, Input,Popover} from 'antd';
 const TreeNode = Tree.TreeNode;
 
@@ -118,6 +119,13 @@ class FeaturesMultipleTree extends Component {
         }
     }
 
+    componentDidMount(){
+        const {groups,listGroupsRequest} = this.props;
+        if(!groups || !groups.count()){
+            listGroupsRequest();
+        }
+    }
+
     handleSearchChanged(e) {
         this.setState({
             searchValue: e.target.value,
@@ -136,4 +144,16 @@ class FeaturesMultipleTree extends Component {
     }
 }
 
-module.exports = FeaturesMultipleTree;
+export default reduxUtility.connectComponent({
+    component: FeaturesMultipleTree,
+    stateProps: [
+        'appState',
+        'lang',
+        'models',
+        'groups'
+    ],
+    actionProps: [
+        'setError',
+        'listGroupsRequest'
+    ]
+});

@@ -16,7 +16,7 @@ class TopNav extends Component {
     }
 
     render() {
-        const {lang,current,context,appState,groups,routes,noNav} = this.props;
+        const {lang,current,context,appState,partGroups,routes,noNav} = this.props;
         const {InvitationModalVisible} = this.state;
         let userSettingHtml = '';
         const menuStyle = {
@@ -45,7 +45,7 @@ class TopNav extends Component {
         }else{
             return null;
         }
-        const data = webtop.getFirstNav({appState,groups,lang});
+        const data = webtop.getFirstNav({appState,partGroups,lang});
         let selectKey = current;
         if(data && data.length){
             selectKey = current || data[0].id;
@@ -92,7 +92,7 @@ export default reduxUtility.connectComponent({
     component: TopNav,
     stateProps: [
         'appState',
-        'groups',
+        'partGroups',
         'lang'
     ],
     actionProps: [

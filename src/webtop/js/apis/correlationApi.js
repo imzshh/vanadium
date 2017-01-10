@@ -2,19 +2,8 @@
  * Created by jianglei on 2016/4/27.
  */
 import * as apiUtility from '../utilities/apiUtility';
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
+
 export function getCorrelationData(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    correlationArrangements: null,
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/correlationArrangements`,
         body: options
@@ -23,16 +12,6 @@ export function getCorrelationData(options) {
 }
 
 export function getCorrelationMatrixData(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    correlations: null,
-                    metricSet: null
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/correlationMatrix`,
         body: options
@@ -41,17 +20,6 @@ export function getCorrelationMatrixData(options) {
 }
 
 export function postDualModelsDimensionCorrelationsData(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    correlations: null,
-                    metricSet1: null,
-                    metricSet2: null
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/dualModelsDimensionCorrelations`,
         body: options

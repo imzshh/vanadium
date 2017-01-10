@@ -3,10 +3,6 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function getCycleDetail(cycleId) {
     var requestOptions = {
         endPoint: `/dcas/cycle/${cycleId}`,
@@ -15,18 +11,6 @@ export function getCycleDetail(cycleId) {
 }
 
 export function listCycles(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    samples: [],
-                    pagingResult: [],
-                    sample: [],
-                    measuredValue: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/cycles`,
         body:options
@@ -35,15 +19,6 @@ export function listCycles(options) {
 }
 
 export function listPagedCycles(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    cycles: [],
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/pagedCycles`,
         body:options
@@ -52,15 +27,6 @@ export function listPagedCycles(options) {
 }
 
 export function importCycles(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/cycles`,
         body:options
@@ -69,13 +35,6 @@ export function importCycles(options) {
 }
 
 export function deleteCycle(sampleId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/cycles/${sampleId}`
     };
@@ -83,13 +42,6 @@ export function deleteCycle(sampleId) {
 }
 
 export function cycleRecoding (options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            })
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/cycles`,
         body: options

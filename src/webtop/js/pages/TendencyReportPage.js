@@ -147,7 +147,6 @@ export default reduxUtility.connectComponent({
         'appState',
         'currentUser',
         'error',
-        'groups',
         'regionFeatures',
         'lang',
         'metrics',
@@ -155,7 +154,6 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'changeAppState',
         'clearError',
-        'listGroupsRequest',
         'listRegionFeaturesRequest',
         'listMetricsRequest',
     ]

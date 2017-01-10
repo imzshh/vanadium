@@ -9,9 +9,9 @@ import TopNav from '../components/TopNav';
 class WebtopApp extends Component {
 
     render() {
-        const {appState,lang,routes,groups} = this.props;
+        const {appState,lang,routes} = this.props;
 
-        if (!appState.appLoaded || !groups.count()) {
+        if (!appState.appLoaded) {
             return <div>{lang.loading}</div>;
         }
         let current = '';
@@ -27,11 +27,10 @@ class WebtopApp extends Component {
     }
 
     componentWillMount() {
-        const {appState,children,routes,groups,lang} = this.props;
+        const {appState,children,routes,lang,partGroups} = this.props;
         const {router} = this.context;
-
         if(!routes[1]){
-            const firstNav = webtopUtility.getFirstNav({appState,groups,lang});
+            const firstNav = webtopUtility.getFirstNav({appState,partGroups,lang});
             if(firstNav && firstNav.length){
                 router.push(firstNav[0].url);
             }
@@ -49,9 +48,13 @@ class WebtopApp extends Component {
     }
 
     componentDidMount(){
-        const {groups} = this.props;
-        if(!groups.count()){
-            this.props.listGroupsRequest();
+        const {groups,listGroupsRequest} = this.props;
+        if(!groups){
+            listGroupsRequest();
+        }
+        const {partGroups,listPartsRequest} = this.props;
+        if(!partGroups){
+            listPartsRequest();
         }
     }
 
@@ -101,11 +104,13 @@ export default reduxUtility.connectComponent({
         'appState',
         'error',
         'groups',
+        'partGroups',
         'lang'
     ],
     actionProps: [
         'changeAppState',
         'clearError',
+        'listPartsRequest',
         'listGroupsRequest',
         'loadAppInitialBootData'
     ]

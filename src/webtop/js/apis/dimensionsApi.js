@@ -3,20 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listDimensions(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    dimensions: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/dimensions`,
         body:options
@@ -25,15 +12,6 @@ export function listDimensions(options) {
 }
 
 export function editDimensions(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    dimension: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/dimensions/${options.dimensionId}`,
         body:options
@@ -42,15 +20,6 @@ export function editDimensions(options) {
 }
 
 export function addDimensions(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    dimension : []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/dimensions`,
         body:options
@@ -59,13 +28,6 @@ export function addDimensions(options) {
 }
 
 export function deleteDimensions(dimensionId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/dimensions/${dimensionId}`
     };
@@ -73,13 +35,6 @@ export function deleteDimensions(dimensionId) {
 }
 
 export function importDimensions(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/dimensions/import`,
         body: options
@@ -88,13 +43,6 @@ export function importDimensions(options) {
 }
 
 export function recoverDimension(dimensionId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/dimensions/deleted/${dimensionId}`
     };

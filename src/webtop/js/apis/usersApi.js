@@ -3,20 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listUsers() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    users: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/users`
     };
@@ -24,13 +11,6 @@ export function listUsers() {
 }
 
 export function editUser(id,options){
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/users/${id}`,
         body:options
@@ -39,13 +19,6 @@ export function editUser(id,options){
 }
 
 export function addOneUser(options){
-    if(__MOCK_API__){
-        return new Promise((resolve) => {
-            resolve({
-                body:{}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/users`,
         body:options
@@ -54,13 +27,6 @@ export function addOneUser(options){
 }
 
 export function delUser(id){
-    if(__MOCK_API__){
-        return new Promise((resolve) => {
-            resolve({
-                body:{}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/users/${id}`
     };
@@ -68,13 +34,6 @@ export function delUser(id){
 }
 
 export function editUserPwd(options){
-    if(__MOCK_API__){
-        return new Promise((resolve) => {
-            resolve({
-                body:{}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/users/${options.userId}/resetPassword`,
         body: options

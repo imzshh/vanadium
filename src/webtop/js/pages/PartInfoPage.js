@@ -9,13 +9,13 @@ import {Spin,Icon,Row,Col,message,Modal,Dropdown} from 'antd';
 const confirm = Modal.confirm;
 
 import AddPartSetModal from '../components/AddPartSetModal';
-import PartGrid from '../components/PartGrid';
+import Grid from '../components/Grid';
 import AddPartGroupModal from '../components/AddPartGroupModal';
 import * as modelApi from '../apis/modelApi';
 import * as partsApi from '../apis/partsApi';
 import * as partGroupsApi from '../apis/partGroupsApi';
 
-class PartMessagePage extends Component {
+class PartInfoPage extends Component {
 
     constructor(props){
         super(props);
@@ -28,7 +28,7 @@ class PartMessagePage extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,partGroups} = this.props;
         const {addPartModalVisible,currentPart,partGroupModalVisible,currentGroup} = this.state;
         const partGridStyle = {
             marginLeft: 0,
@@ -46,8 +46,13 @@ class PartMessagePage extends Component {
                 <div className="v-main-container"  style={{paddingTop: '60px'}}>
                     <div className="v-part-message">
                         {groupsList}
-                        <PartGrid data={[{id: "add",name:lang.addPart}]} icon={<Icon type="plus" />} span={6} gutter={16}
-                              style={partGridAddStyle} onClick={this.handleAddPartClick.bind(this)}/>
+                        <Row gutter={16} style={{marginTop: 10}}>
+                            <Col span={6}>
+                                <div className="v-part-list v-part-list-dashed-border" onClick={this.handleAddPartClick.bind(this)}>
+                                    <Icon type="plus" />{lang.addPart}
+                                </div>
+                            </Col>
+                        </Row>
                     </div>
                 </div>
                 <AddPartSetModal visible={addPartModalVisible} part={currentPart}
@@ -78,6 +83,10 @@ class PartMessagePage extends Component {
 
         if (!appState.appLoaded) {
             return;
+        }
+
+        if(!partGroups){
+            listPartsRequest();
         }
 
         const {router} = this.context;
@@ -173,24 +182,24 @@ class PartMessagePage extends Component {
                     <li onClick={() => {this.handleEditPartGroupClick(group)}}>{lang.editGroup}</li>
                     <li onClick={() => {this.handleDeletePartGroupClick(group)}}>{lang.deleteGroup}</li>
                 </ul>;
-                groupList.push(<Row  key={'group'+ index} className='v-part-list-title'>
-                    <Col span={4}>{group.name}</Col>
-                    <Col span={16}>
-                       <div className="v-group-line">
+                groupList.push(<ul  key={'group'+ index} className='v-part-list-title'>
+                    <li>{group.name}</li>
+                    <li>
+                       <div>
 
                        </div>
-                    </Col>
-                    <Col span={4} style={{cursor: 'pointer',textAlign: 'end'}}>
+                    </li>
+                    <li style={{cursor: 'pointer',textAlign: 'end'}}>
                         <Dropdown overlay={groupMgrHtml} trigger={['click']}>
                             <Icon type="down-circle-o"/>
                         </Dropdown>
-                    </Col>
-                </Row>);
+                    </li>
+                </ul>);
                 if (subItems){
                     subItems.forEach(subItem => {
                         partsOfGroup.push(subItem.id);
-                        const {permissions,name} = this.getPartPermissionsByPartId(partGroups,subItem.id);
-                        if(isAdmin || (permissions && permissions.length)){
+                        const {permission,name} = webtop.getPartPermissionsByPartId(partGroups,subItem.id);
+                        if(isAdmin || permission){
                             partList.push({
                                 id: subItem.id,
                                 name: name
@@ -198,7 +207,7 @@ class PartMessagePage extends Component {
                         }
                     });
                 }
-                partList.length && groupList.push(<PartGrid data={partList} span={6} gutter={16} isLink={true} key={'part'+index}/>);
+                partList.length && groupList.push(<Grid data={partList} span={6} gutter={16} isLink={true} key={'part'+index}/>);
             });
         }
         if(parts){
@@ -218,24 +227,10 @@ class PartMessagePage extends Component {
                 groupList.push(<ul className="v-part-list-title" key={'no-group'}>
                     {lang.noGroup}
                 </ul>);
-                groupList.push(<PartGrid data={partsOfNoGroup} span={6} gutter={16} isLink={true} key={'no-part'}/>);
+                groupList.push(<Grid data={partsOfNoGroup} span={6} gutter={16} isLink={true} key={'no-part'}/>);
             }
         }
         return groupList;
-    }
-
-    getPartPermissionsByPartId(partGroups,partId){
-        let permissions = [],name = undefined;
-        const {parts} = partGroups || {};
-        if(parts){
-            parts.forEach(part => {
-                if(partId == part.id){
-                    permissions = part.permissions;
-                    name = part.name;
-                }
-            });
-        }
-        return {permissions,name};
     }
 
     updateCurrentPartGroupRequest(options){
@@ -286,12 +281,12 @@ class PartMessagePage extends Component {
     }
 }
 
-PartMessagePage.contextTypes = {
+PartInfoPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: PartMessagePage,
+    component: PartInfoPage,
     stateProps: [
         'lang',
         'error',

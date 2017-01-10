@@ -438,30 +438,18 @@ class SetDescriptionChartModal extends Component {
     }
 
     getPartsList(){
-        const {groups} = this.props;
-        if(!groups || !groups.count()){
+        const {partGroups} = this.props;
+        const {parts} = partGroups || {};
+        if(!partGroups){
             return [];
         }
         const partsList = [];
-        function trimParts(groups) {
-            groups.forEach(group => {
-                const type = group.get('type'),
-                    id = group.get('id'),
-                    code = group.get('code'),
-                    subGroups = group.get('subGroups');
-               if(type == 'part'){
-                    partsList.push({
-                        key: id,
-                        name: code
-                    });
-                    return;
-                }
-                if(subGroups){
-                    trimParts(subGroups);
-                }
+        parts && parts.forEach(part => {
+            partsList.push({
+                key: part.id,
+                name: part.name || part.code
             });
-        }
-        trimParts(groups);
+        });
         return partsList;
     }
 }
@@ -470,7 +458,7 @@ export default reduxUtility.connectComponent({
     component: SetDescriptionChartModal,
     stateProps: [
         'lang',
-        'groups'
+        'partGroups'
     ],
     actionProps: [
         'setError'

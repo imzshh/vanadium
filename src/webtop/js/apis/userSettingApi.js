@@ -3,20 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listUserSettings() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    userSettings: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/userSettings`
     };
@@ -24,15 +11,6 @@ export function listUserSettings() {
 }
 
 export function saveUserSettings(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    userSettings: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/userSettings`,
         body: options,

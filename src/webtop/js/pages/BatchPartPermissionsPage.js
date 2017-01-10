@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import * as permissionsApi from '../apis/partsPermissionsApi';
 import {Menu,Button,Table,Select,Tree,message} from 'antd';
 const Option = Select.Option;
@@ -20,29 +21,36 @@ class BatchPartPermissionsPage extends Component {
     }
 
     render(){
-        const {lang,groups,users} = this.props;
+        const {lang,partGroups,users} = this.props;
+        const {groups,parts} = partGroups || {};
         const {selectedPermissionsKeys,selectedPartsKeys,selectedUsersKeys} = this.state;
-        if (!groups || !groups.count()) {
-            return null;
-        }
         if (!users || !users.count()) {
             return null;
         }
-        const loopGroupsTree = groups => {
-            let groupsTree = [];
-            groups.map((group) => {
-                const subGroups = group.get('subGroups');
-                const key = group.get('type') + '_'+ group.get('id');
-                let treeHtml = <TreeNode key={key} title={group.get('code')} />;
-                if (subGroups) {
-                    treeHtml = <TreeNode key={key} title={group.get('code')}>
-                            {loopGroupsTree(subGroups)}
-                        </TreeNode>;
-                }
-                groupsTree.push(treeHtml);
+        const partsTree = [],partInGroup = [];
+        groups && groups.forEach(group => {
+            const subItems = group.subItems;
+            const partOption = [];
+            subItems && subItems.forEach(item => {
+                partInGroup.push(item.id);
+                const key = 'part' + '_'+ item.id;
+                const {name} = webtopUtility.getPartPermissionsByPartId(partGroups,item.id);
+                partOption.push(<TreeNode key={key} title={name} />);
             });
-            return groupsTree;
-        };
+            if(partOption.length){
+                partsTree.push(<TreeNode key={'group_' + group.id} title={group.name}>{partOption}</TreeNode>);
+            }
+        });
+        const partOutGroup = [];
+        parts && parts.forEach(part => {
+            if(partInGroup.indexOf(part.id) == -1){
+                const key = 'part' + '_'+ part.id;
+                partOutGroup.push(<TreeNode key={key} title={part.name} />);
+            }
+        });
+        if(partOutGroup.length){
+            partsTree.push(<TreeNode key={'no-group'} title={lang.noGroup}>{partOutGroup}</TreeNode>);
+        }
         const columns = [{
             title: lang.userName,
             dataIndex: 'login'
@@ -77,7 +85,7 @@ class BatchPartPermissionsPage extends Component {
                         </div>
                         <Tree checkable multiple defaultExpandAll
                               onCheck={this.handlePartsTreeCheck.bind(this)} checkedKeys={selectedPartsKeys}>
-                            {loopGroupsTree(groups)}
+                            {partsTree}
                         </Tree>
                     </div>
                     <div className="v-batch-user-table">
@@ -106,9 +114,9 @@ class BatchPartPermissionsPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {groups,listGroupsRequest,users,userListDataRequest} = this.props;
-        if(!groups.count()){
-            listGroupsRequest();
+        const {partGroups,listPartsRequest,users,userListDataRequest} = this.props;
+        if(!partGroups){
+            listPartsRequest();
         }
         if(!users.count()){
             userListDataRequest();
@@ -183,12 +191,12 @@ export default reduxUtility.connectComponent({
     component: BatchPartPermissionsPage,
     stateProps: [
         'lang',
-        'groups',
+        'partGroups',
         'users'
     ],
     actionProps: [
         'setError',
-        'listGroupsRequest',
+        'listPartsRequest',
         'userListDataRequest'
     ]
 });

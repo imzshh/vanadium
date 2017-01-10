@@ -37,13 +37,13 @@ class MonitoringManagementPage extends Component {
         };
     }
     render(){
-        let {lang,params,appState,groups} = this.props;
+        let {lang,params,appState,partGroups} = this.props;
         let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue,leadDimensionsModalVisible,isCreateDimension} = this.state;
         const {partId,regionId} = this.props.params;
         const isAdmin = webtopUtility.isAdminUser(appState);
-        const permission = webtopUtility.getPartPermissionsByPartId(groups,partId);
+        const {permission} = webtopUtility.getPartPermissionsByPartId(partGroups,partId);
         let pId = '',rId = '',hasDimensionManagement = false;
-        if(isAdmin || permission["DimensionManagement"]){
+        if(isAdmin || (permission && permission["DimensionManagement"])){
             hasDimensionManagement = true;
         }
         if(partId){
@@ -289,7 +289,6 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'lang',
-        'groups',
         'regions',
         'dimensions',
         'models'

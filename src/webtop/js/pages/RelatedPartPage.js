@@ -4,7 +4,8 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Button,message} from 'antd';
+import {Button,message,Modal} from 'antd';
+const confirm = Modal.confirm;
 
 import SelectPartModal from '../components/SelectPartModal';
 import RelatedPartAndDimensionTree from '../components/RelatedPartAndDimensionTree';
@@ -61,9 +62,9 @@ class RelatedPartPage extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.getRelatedData();
-        const {groups, listGroupsRequest} = this.props;
-        if (!groups.count()) {
-            listGroupsRequest();
+        const {partGroups, listPartsRequest} = this.props;
+        if (!partGroups) {
+            listPartsRequest();
         }
     }
 
@@ -196,11 +197,11 @@ export default reduxUtility.connectComponent({
     component: RelatedPartPage,
     stateProps: [
         'lang',
-        'groups',
+        'partGroups',
         'appState'
     ],
     actionProps: [
         'setError',
-        'listGroupsRequest'
+        'listPartsRequest'
     ]
 });
