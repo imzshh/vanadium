@@ -28,7 +28,7 @@ class PartInfoPage extends Component {
     }
 
     render(){
-        const {lang,partGroups} = this.props;
+        const {lang} = this.props;
         const {addPartModalVisible,currentPart,partGroupModalVisible,currentGroup} = this.state;
         const partGridStyle = {
             marginLeft: 0,
@@ -65,11 +65,11 @@ class PartInfoPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {appState,loadAppInitialBootData,partGroups,listPartsRequest} = this.props;
+        const {appState,loadAppInitialBootData,partGroups,parts,listPartsRequest} = this.props;
         if (!appState.appLoaded) {
             loadAppInitialBootData();
         }
-        if(!partGroups){
+        if(!partGroups || !parts){
             listPartsRequest();
         }
     }
@@ -79,13 +79,13 @@ class PartInfoPage extends Component {
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, error,partGroups,listPartsRequest} = newProps;
+        const {appState, error,partGroups,parts,listPartsRequest} = newProps;
 
         if (!appState.appLoaded) {
             return;
         }
 
-        if(!partGroups){
+        if(!partGroups || !parts){
             listPartsRequest();
         }
 
@@ -170,12 +170,11 @@ class PartInfoPage extends Component {
     }
 
     parsePartGroups(){
-        const {partGroups,appState,lang} = this.props;
+        const {partGroups,parts,appState,lang} = this.props;
         const groupList = [],partsOfGroup = [];
         const isAdmin = webtop.isAdminUser(appState);
-        const {groups,parts} = partGroups || {};
-        if(groups){
-            groups.forEach((group,index) => {
+        if(partGroups){
+            partGroups.forEach((group,index) => {
                 const partList = [];
                 const subItems = group.subItems;
                 const groupMgrHtml = <ul className="v-group-edit-ul">
@@ -198,7 +197,7 @@ class PartInfoPage extends Component {
                 if (subItems){
                     subItems.forEach(subItem => {
                         partsOfGroup.push(subItem.id);
-                        const {permission,name} = webtop.getPartPermissionsByPartId(partGroups,subItem.id);
+                        const {permission,name} = webtop.getPartPermissionsByPartId(parts,subItem.id);
                         if(isAdmin || permission){
                             partList.push({
                                 id: subItem.id,
@@ -291,7 +290,8 @@ export default reduxUtility.connectComponent({
         'lang',
         'error',
         'appState',
-        'partGroups'
+        'partGroups',
+        'parts',
     ],
     actionProps: [
         'setError',

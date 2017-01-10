@@ -144,10 +144,10 @@ class EditStationChartPage extends Component {
     }
 
     initDimensionsList(nowProps){
-        const {partGroups,models} = nowProps;
+        const {partGroups,parts,models} = nowProps;
         const {getModelDetailRequest,listPartsRequest} = this.props;
         const {partId} = nowProps.params;
-        if(partGroups){
+        if(partGroups || parts){
             if(partId){
                 const model = models.getById(partId);
                 if(model){
@@ -727,6 +727,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'models',
         'partGroups',
+        'parts',
         'dimensionsReports',
         'dimensions'
     ],

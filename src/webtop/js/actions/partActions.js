@@ -7,8 +7,8 @@ export function listPartsRequest(suc,err) {
     return dispatch => {
         partsApi.listParts().then(({response, body}) => {
             dispatch({
-                type: 'listPartsSuccess',
-                partGroups: body
+                type: 'listPartCatalogSuccess',
+                partCatalog: body
             });
             suc && suc();
         }).catch(error => {

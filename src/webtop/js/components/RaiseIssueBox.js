@@ -261,8 +261,8 @@ class PoseProblemBox extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {partGroups,listPartsRequest} = this.props;
-        if(!partGroups){
+        const {partGroups,parts,listPartsRequest} = this.props;
+        if(!partGroups || !parts){
             listPartsRequest();
         }
     }
@@ -502,8 +502,7 @@ class PoseProblemBox extends Component {
     }
 
     getShopsOrPartsList(){
-        const {groups,partGroups} = this.props;
-        const {parts} = partGroups || {};
+        const {groups,parts} = this.props;
         if(!groups || !groups.count()){
             return [];
         }
@@ -601,6 +600,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'models',
         'groups',
+        'parts',
         'partGroups',
         'users',
         'issueTypesOrReasons'

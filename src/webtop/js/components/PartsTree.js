@@ -10,8 +10,7 @@ const TreeNode = Tree.TreeNode;
 class PartsTree extends Component {
 
     render(){
-        const {partGroups,partId,regionId,noShowLevel,appState,lang} = this.props;
-        const {groups,parts} = partGroups || {};
+        const {partGroups,parts,partId,regionId,noShowLevel,appState,lang} = this.props;
         const isAdmin = webtopUtility.isAdminUser(appState);
         let selectedKey = '';
         if(partId){
@@ -21,8 +20,8 @@ class PartsTree extends Component {
             selectedKey = 'region_' + regionId;
         }
         let nodes = [],partsInGroup = [];
-        if(groups){
-            groups.map(group => {
+        if(partGroups){
+            partGroups.map(group => {
                 const subItems = group.subItems;
                 let key = 'group' + '_' + group.id;
                 let option = <TreeNode key={key} title={group.name}></TreeNode>;
@@ -30,7 +29,7 @@ class PartsTree extends Component {
                     const partTrees = [];
                     subItems.forEach(item => {
                         partsInGroup.push(item.id);
-                        const {permission,name} = webtopUtility.getPartPermissionsByPartId(partGroups,item.id);
+                        const {permission,name} = webtopUtility.getPartPermissionsByPartId(parts,item.id);
                         if(isAdmin || permission){
                             const partKey = 'part' + '_' + item.id;
                             partTrees.push(<TreeNode key={partKey} title={name}></TreeNode>);
@@ -66,8 +65,8 @@ class PartsTree extends Component {
     }
 
     componentWillMount(){
-        const {partGroups, listPartsRequest} = this.props;
-        if (!partGroups) {
+        const {partGroups,parts,listPartsRequest} = this.props;
+        if (!partGroups || !parts) {
             listPartsRequest();
         }
     }
@@ -83,6 +82,7 @@ export default reduxUtility.connectComponent({
     component: PartsTree,
     stateProps: [
         'partGroups',
+        'parts',
         'lang',
         'appState'
     ],

@@ -23,7 +23,6 @@ class PartGroupInformationPage extends Component {
 
     render(){
         const {partGroups,lang} = this.props;
-        const {groups} = partGroups || {};
         const {name,groupId} = this.state;
         const formItemLayout = {
             labelCol: { span: 3 },
@@ -51,7 +50,7 @@ class PartGroupInformationPage extends Component {
                     </Form.Item>
                     <Form.Item {...formItemLayout} label={lang.group}>
                         <Select onChange={this.handleSelectGroupChange.bind(this)} value={groupId} placeholder={lang.selectGroup}>
-                            {loopOptions(groups)}
+                            {loopOptions(partGroups)}
                         </Select>
                     </Form.Item>
                     <Form.Item {...formItemLayoutNotLabel}>
@@ -70,8 +69,8 @@ class PartGroupInformationPage extends Component {
     }
 
     componentWillMount(){
-        const {partGroups,params} = this.props;
-        const {partName,groupId} = this.initFormValue(partGroups,params.partId) || {};
+        const {partGroups,parts,params} = this.props;
+        const {partName,groupId} = this.initFormValue(partGroups,parts,params.partId) || {};
         this.setState({
             name: partName,
             groupId: groupId
@@ -80,18 +79,19 @@ class PartGroupInformationPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {partGroups,listPartsRequest} = this.props;
-        if(!partGroups){
+        const {partGroups,parts,listPartsRequest} = this.props;
+        if(!partGroups || !parts){
             listPartsRequest();
         }
     }
 
     componentWillReceiveProps(nextProps){
-        const {partGroups,params} = nextProps;
+        const {partGroups,parts,params} = nextProps;
         const isUpdateForm = partGroups != this.props.partGroups ||
+            parts != this.props.parts ||
             params.partId != this.props.params.partId;
         if(isUpdateForm){
-            const {partName,groupId} = this.initFormValue(partGroups,params.partId) || {};
+            const {partName,groupId} = this.initFormValue(partGroups,parts,params.partId) || {};
             this.setState({
                 name: partName,
                 groupId: groupId
@@ -103,11 +103,10 @@ class PartGroupInformationPage extends Component {
         this.isMountedFlag = false;
     }
 
-    initFormValue(partGroups,partId){
-        const {groups,parts} = partGroups || {};
+    initFormValue(partGroups,parts,partId){
         let partName = undefined,groupId = undefined;
-        if(groups){
-            groups.forEach(group => {
+        if(partGroups){
+            partGroups.forEach(group => {
                 const subItems = group.subItems;
                 if(subItems){
                     subItems.forEach(item => {
@@ -184,8 +183,8 @@ class PartGroupInformationPage extends Component {
     }
 
     deleteCurrentPartGroupRequest(){
-        const {partGroups,params,setError} = this.props;
-        const {groupId,partName} = this.initFormValue(partGroups,params.partId) || {};
+        const {partGroups,parts,params,setError} = this.props;
+        const {groupId,partName} = this.initFormValue(partGroups,parts,params.partId) || {};
         const {name} = this.state;
         const newGroupId = this.state.groupId;
         if(partName != name){
@@ -259,7 +258,8 @@ export default reduxUtility.connectComponent({
         'lang',
         'error',
         'appState',
-        'partGroups'
+        'partGroups',
+        'parts',
     ],
     actionProps: [
         'setError',

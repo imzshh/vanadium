@@ -9,10 +9,9 @@ const RadioGroup = Radio.Group;
 
 import SelectPartOrRegionModal from '../components/SelectPartOrRegionModal';
 
-function getPartName(partGroups,id,type) {
+function getPartName(partGroups,parts,id,type) {
     var partName = '',groupName = '';
-    const {groups,parts} = partGroups || {};
-    groups && groups.forEach(group => {
+    partGroups && partGroups.forEach(group => {
         const subItems = group.subItems;
         subItems && subItems.forEach(item => {
             if(item.id == id){
@@ -40,7 +39,7 @@ class SettingSummaryNodeModal extends Component {
     }
 
     render(){
-        const {lang,visible,data,partGroups} = this.props;
+        const {lang,visible,data,partGroups,parts} = this.props;
         const { getFieldDecorator } = this.props.form;
         const {selectPartOrRegionModalVisible,partId,regionId} = this.state;
         let statisticTypes = [],querySamplesOption = {},qualifiedChecked = false,cpChecked = false,cpkChecked = false,alarmCountChecked = false;
@@ -106,7 +105,7 @@ class SettingSummaryNodeModal extends Component {
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayoutNotLabel}>
-                            <Button style={{width: '210px'}} onClick={this.handleSelectPartOrRegionClick.bind(this)} disabled={btnDisabled}>{id && partGroups ? getPartName(partGroups,id,selectedType) : lang.selectPartOrRegion}</Button>
+                            <Button style={{width: '210px'}} onClick={this.handleSelectPartOrRegionClick.bind(this)} disabled={btnDisabled}>{id && (partGroups || parts)? getPartName(partGroups,parts,id,selectedType) : lang.selectPartOrRegion}</Button>
                             <SelectPartOrRegionModal visible={selectPartOrRegionModalVisible} onSelected={this.handleGetPartOrRegionData.bind(this)}
                                                      nodeType={type ? type.toLocaleLowerCase() : type} current={current} onShowModal={this.handleShowOrHideSelectPartOrRegionModal.bind(this)}/>
                         </Form.Item>
@@ -254,7 +253,8 @@ export default reduxUtility.connectComponent({
     component: SettingSummaryNodeModal,
     stateProps: [
         'lang',
-        'partGroups'
+        'partGroups',
+        'parts',
     ],
     actionProps: [
         'setError'

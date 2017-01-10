@@ -1,9 +1,10 @@
 /**
  * Created by benyue.liu on 2017/1/5.
  */
+import DataTable from '../utilities/DataTable';
 const handlers = {
-    listPartsSuccess(state, action){
-        return action.partGroups;
+    listPartCatalogSuccess(state, action){
+        return action.partCatalog.parts;
     },
 
     signoutSuccess() {

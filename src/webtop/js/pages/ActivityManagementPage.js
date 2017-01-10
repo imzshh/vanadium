@@ -26,7 +26,7 @@ class ActivityManagementPage extends Component {
     }
 
     render(){
-        let {lang,routes,appState,partGroups} = this.props;
+        let {lang,routes,appState,parts} = this.props;
         let {activities,activity,activityFormVisible,comparisonVisible,formType} = this.state;
         if(!activities){
             return (
@@ -37,7 +37,7 @@ class ActivityManagementPage extends Component {
         }
         const {partId,regionId} = this.props.params;
         const isAdmin = webtopUtility.isAdminUser(appState);
-        const {permission} = webtopUtility.getPartPermissionsByPartId(partGroups,partId);
+        const {permission} = webtopUtility.getPartPermissionsByPartId(parts,partId);
         let hasEventManagement = false;
         if(isAdmin || (permission && permission['EventManagement'])){
             hasEventManagement = true;
@@ -277,6 +277,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
+        'parts',
         'regions',
         'models'
     ],

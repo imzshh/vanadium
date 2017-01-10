@@ -27,10 +27,10 @@ class WebtopApp extends Component {
     }
 
     componentWillMount() {
-        const {appState,children,routes,lang,partGroups} = this.props;
+        const {appState,children,routes,lang,parts} = this.props;
         const {router} = this.context;
         if(!routes[1]){
-            const firstNav = webtopUtility.getFirstNav({appState,partGroups,lang});
+            const firstNav = webtopUtility.getFirstNav({appState,parts,lang});
             if(firstNav && firstNav.length){
                 router.push(firstNav[0].url);
             }
@@ -52,8 +52,8 @@ class WebtopApp extends Component {
         if(!groups){
             listGroupsRequest();
         }
-        const {partGroups,listPartsRequest} = this.props;
-        if(!partGroups){
+        const {partGroups,parts,listPartsRequest} = this.props;
+        if(!partGroups || !parts){
             listPartsRequest();
         }
     }
@@ -105,6 +105,7 @@ export default reduxUtility.connectComponent({
         'error',
         'groups',
         'partGroups',
+        'parts',
         'lang'
     ],
     actionProps: [

@@ -21,20 +21,19 @@ class BatchPartPermissionsPage extends Component {
     }
 
     render(){
-        const {lang,partGroups,users} = this.props;
-        const {groups,parts} = partGroups || {};
+        const {lang,partGroups,parts,users} = this.props;
         const {selectedPermissionsKeys,selectedPartsKeys,selectedUsersKeys} = this.state;
         if (!users || !users.count()) {
             return null;
         }
         const partsTree = [],partInGroup = [];
-        groups && groups.forEach(group => {
+        partGroups && partGroups.forEach(group => {
             const subItems = group.subItems;
             const partOption = [];
             subItems && subItems.forEach(item => {
                 partInGroup.push(item.id);
                 const key = 'part' + '_'+ item.id;
-                const {name} = webtopUtility.getPartPermissionsByPartId(partGroups,item.id);
+                const {name} = webtopUtility.getPartPermissionsByPartId(parts,item.id);
                 partOption.push(<TreeNode key={key} title={name} />);
             });
             if(partOption.length){
@@ -114,8 +113,8 @@ class BatchPartPermissionsPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {partGroups,listPartsRequest,users,userListDataRequest} = this.props;
-        if(!partGroups){
+        const {partGroups,parts,listPartsRequest,users,userListDataRequest} = this.props;
+        if(!partGroups || !parts){
             listPartsRequest();
         }
         if(!users.count()){
@@ -192,6 +191,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'partGroups',
+        'parts',
         'users'
     ],
     actionProps: [

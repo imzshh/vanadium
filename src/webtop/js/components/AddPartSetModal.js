@@ -22,7 +22,6 @@ class AddPartSetModal extends Component {
 
     render(){
         const {lang,visible,partGroups} = this.props;
-        const {groups,parts} = partGroups || {};
         const {name,groupId,partGroupModalVisible} = this.state;
         const formItemLayout = {
             labelCol: { span: 5 },
@@ -58,7 +57,7 @@ class AddPartSetModal extends Component {
                         <Form.Item {...formItemLayoutSelect} label={lang.group}>
                             <Select value={groupId} placeholder={lang.selectGroup} style={{width: 295}}
                                     onChange={this.handleSelectGroupChange.bind(this)}>
-                                {loopOptions(groups)}
+                                {loopOptions(partGroups)}
                             </Select>
                             <Button onClick={this.handleAddPartGroupClick.bind(this)} style={{float: 'right'}}>{lang.newAddGroup}</Button>
                         </Form.Item>
@@ -166,7 +165,8 @@ export default reduxUtility.connectComponent({
     component: AddPartSetModal,
     stateProps: [
         'lang',
-        'partGroups'
+        'partGroups',
+        'parts',
     ],
     actionProps: [
         'setError',

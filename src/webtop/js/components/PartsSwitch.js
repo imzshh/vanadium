@@ -18,12 +18,11 @@ class PartsSwitch extends Component {
     }
 
     render(){
-        const {partGroups,partId,regionId,appState,lang} = this.props;
-        const {groups,parts} = partGroups || {};
+        const {partGroups,parts,partId,regionId,appState,lang} = this.props;
         const isAdmin = webtopUtility.isAdminUser(appState);
         let nodes = [],partsInGroup = [];
-        if(groups){
-            groups.map(group => {
+        if(partGroups){
+            partGroups.map(group => {
                 const subItems = group.subItems;
                 let groupObj = {
                     label: group.name,
@@ -35,7 +34,7 @@ class PartsSwitch extends Component {
                     if(!this.partIdNodes.length){
                         this.partIdNodes.push(item.id);
                     }
-                    const {permission,name} = webtopUtility.getPartPermissionsByPartId(partGroups,item.id);
+                    const {permission,name} = webtopUtility.getPartPermissionsByPartId(parts,item.id);
                     if(isAdmin || permission){
                         children.push({
                             label: name,
@@ -79,8 +78,8 @@ class PartsSwitch extends Component {
     }
 
     componentWillMount() {
-        const {partGroups, listPartsRequest} = this.props;
-        if (!partGroups) {
+        const {partGroups,parts,listPartsRequest} = this.props;
+        if (!partGroups || !parts) {
             listPartsRequest();
         }
     }
@@ -119,10 +118,9 @@ class PartsSwitch extends Component {
 
     getPartGroupInfo(partId){
         const {partGroups} = this.props;
-        const {groups} = partGroups || {};
         let groupKey = 'no-group';
-        if(groups){
-            groups.forEach(group => {
+        if(partGroups){
+            partGroups.forEach(group => {
                 const subItems = group.subItems;
                 if(subItems){
                     subItems.forEach(item => {
@@ -163,6 +161,7 @@ export default reduxUtility.connectComponent({
     component: PartsSwitch,
     stateProps: [
         'partGroups',
+        'parts',
         'lang',
         'appState'
     ],

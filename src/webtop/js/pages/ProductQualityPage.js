@@ -130,8 +130,8 @@ class ProductQualityPage extends Component {
     requestModelDetail(nowProps){
         const {partId} = nowProps.params;
         const {getModelDetailRequest,listPartsRequest} = this.props;
-        const {models,partGroups} = nowProps;
-        if(partGroups){
+        const {models,partGroups,parts} = nowProps;
+        if(partGroups || parts){
             if(partId){
                 const model = models.getById(partId);
                 if(model){
@@ -222,6 +222,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'regions',
         'partGroups',
+        'parts',
         'dimensions',
         'models'
     ],
