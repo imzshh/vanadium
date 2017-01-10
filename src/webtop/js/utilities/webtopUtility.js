@@ -401,6 +401,11 @@ export function getPartSettingSubNav(data){
                 id: 'partPermissions'
             });
         }
+        partSettingNavList.push({
+            url: url + 'partGroupInfo',
+            label: lang.basicInfo,
+            name: 'partGroupInfo'
+        });
     }
     return partSettingNavList;
 }

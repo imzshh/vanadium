@@ -17,9 +17,23 @@
   }
 }
 
+.v-part-list-title {
+  font-size: 18px;
+  height: 50px;
+  line-height: 50px;
+}
+
 .v-part-message{
   margin: 0 auto;
   width: 800px;
+  height: 100%;
+  overflow: auto;
+}
+
+.v-part-group-info{
+  margin-left: 200px;
+  width: 400px;
+  margin-top: 10px;
   height: 100%;
   overflow: auto;
 }
@@ -29,6 +43,58 @@
   cursor: pointer;
   &:hover {
     border: 1px dashed $primary-color;
+  }
+}
+
+.v-part-list-col {
+  position: relative;
+  top: 0;
+  left: 0;
+}
+
+.v-part-list-set-btn {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  font-size: 20px;
+  color: $primary-color;
+  cursor: pointer;
+}
+
+.v-group-edit-ul {
+  max-width: 200px;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 2px #888888;
+  >li {
+    display: block;
+    cursor: pointer;
+    padding: 8px 20px;
+    border-bottom: 1px solid $border-color;
+  }
+}
+
+.v-group-line {
+  margin-top: 25px;
+  height: 1px;
+  background-color: $border-color;
+}
+
+.v-delete-part {
+  margin-top: 50px;
+  width: 100%;
+  border: 1px dashed $border-color;
+  border-radius: 5px;
+  padding: 10px;
+
+  .v-delete-part-title {
+    font-size: 18px;
+    font-weight: 500;
+  }
+  >p {
+    padding: 8px 0;
+    color: red;
+    font-size: 14px;
+    text-indent: 2em;
   }
 }
 

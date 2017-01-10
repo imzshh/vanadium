@@ -64,6 +64,7 @@ import MyProcessPage from './pages/MyProcessPage';
 import OnlineUsersPage from './pages/OnlineUsersPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
+import PartGroupInformationPage from './pages/PartGroupInformationPage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
 import PartMessagePage from './pages/PartMessagePage';
@@ -187,6 +188,7 @@ class Root extends Component {
                                 <Route path="alarmSetting" component={AlarmSettingPage}/>
                                 <Route path="monitoringManagement" component={MonitoringManagementPage}/>
                                 <Route path="partPermissions" component={PartPermissionsPage}/>
+                                <Route path="partGroupInfo" component={PartGroupInformationPage}/>
                             </Route>
                             <Route path="pointChart" component={PointChartPage}>
                                 <Route path="new" component={EditPointChartPage}/>

@@ -21,6 +21,7 @@ exportModule(require('./importingFeedsActions'));
 exportModule(require('./issueActions'));
 exportModule(require('./listActions'));
 exportModule(require('./modelActions'));
+exportModule(require('./partActions'));
 exportModule(require('./qualificationRateActions'));
 exportModule(require('./reportActions'));
 exportModule(require('./repositoriesActions'));
