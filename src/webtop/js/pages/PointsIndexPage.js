@@ -27,10 +27,10 @@ class PointsIndexPage extends Component {
     }
 
     getDimensionIdAndPushDimensionUrl(nowProps){
-        const {params,models} = nowProps;
+        const {params,parts} = nowProps;
         const {partId} = params;
         if(partId){
-            const model = models.getById(partId);
+            const model = parts.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
                 if(!dimensions){
@@ -65,7 +65,7 @@ PointsIndexPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: PointsIndexPage,
     stateProps: [
-        'models',
+        'parts',
         'dimensions',
         'lang'
     ],

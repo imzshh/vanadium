@@ -22,20 +22,20 @@ class PartsTree extends Component {
         let nodes = [],partsInGroup = [];
         if(partGroups){
             partGroups.map(group => {
-                const subItems = group.subItems;
-                let key = 'group' + '_' + group.id;
-                let option = <TreeNode key={key} title={group.name}></TreeNode>;
+                const subItems = group.get('subItems');
+                let key = 'group' + '_' + group.get('id');
+                let option = <TreeNode key={key} title={group.get('name')}></TreeNode>;
                 if(subItems){
                     const partTrees = [];
                     subItems.forEach(item => {
-                        partsInGroup.push(item.id);
-                        const {permission,name} = webtopUtility.getPartPermissionsByPartId(parts,item.id);
+                        partsInGroup.push(item.get('id'));
+                        const {permission,name} = webtopUtility.getPartPermissionsByPartId(parts,item.get('id'));
                         if(isAdmin || permission){
-                            const partKey = 'part' + '_' + item.id;
+                            const partKey = 'part' + '_' + item.get('id');
                             partTrees.push(<TreeNode key={partKey} title={name}></TreeNode>);
                         }
                     });
-                    option = <TreeNode key={key} title={group.name}>{partTrees}</TreeNode>;
+                    option = <TreeNode key={key} title={group.get('name')}>{partTrees}</TreeNode>;
                 }
                 nodes.push(option);
             });
@@ -44,11 +44,11 @@ class PartsTree extends Component {
         if(parts){
             const partsOutGroup = [];
             parts.forEach(part => {
-                const permissions = part.permissions;
-                if(isAdmin || (permissions && permissions.length)){
-                    if(partsInGroup.indexOf(part.id) == -1){
-                        const partKey = 'part'+ '_'+ part.id;
-                        partsOutGroup.push(<TreeNode key={partKey} title={part.name}></TreeNode>);
+                const permissions = part.get('permissions');
+                if(isAdmin || (permissions && permissions.count())){
+                    if(partsInGroup.indexOf(part.get('id')) == -1){
+                        const partKey = 'part'+ '_'+ part.get('id');
+                        partsOutGroup.push(<TreeNode key={partKey} title={part.get('name')}></TreeNode>);
                     }
                 }
             });
@@ -66,7 +66,7 @@ class PartsTree extends Component {
 
     componentWillMount(){
         const {partGroups,parts,listPartsRequest} = this.props;
-        if (!partGroups || !parts) {
+        if (!partGroups || !partGroups.count() || !parts || !parts.count()) {
             listPartsRequest();
         }
     }

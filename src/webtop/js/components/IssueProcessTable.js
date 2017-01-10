@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as typeUtility from '../utilities/typeUtility';
 import * as jsonUtility from '../utilities/jsonUtility';
+import DateTime from '../utilities/DateTime';
 import {Table,Spin,Tooltip,Input,Modal,message} from 'antd';
 
 import * as issueApi from '../apis/issueApi';
@@ -101,7 +102,7 @@ class IssueProcessTable extends Component {
         let tableParams = {
             columns: columns,
             dataSource: [],
-            scroll: {x:1320},
+            scroll: {x:1320}
         };
         if(dataSource && dataSource.length){
             tableParams = {
@@ -146,13 +147,16 @@ class IssueProcessTable extends Component {
         let dataSource = [];
         if(data && data.length){
             data.forEach((item,index) => {
+                const startedAt = item.startedAt ? DateTime.parse(item.startedAt).toString() : item.startedAt;
+                const updatedAt = item.updatedAt ? DateTime.parse(item.updatedAt).toString() : item.updatedAt;
+                const finishedAt = item.finishedAt ? DateTime.parse(item.finishedAt).toString() : item.finishedAt;
                 const issueObj = {
                     id: item.id,
                     key: item.id,
                     title: item.title,
-                    startedAt: item.startedAt,
-                    updatedAt: item.updatedAt,
-                    finishedAt: item.finishedAt,
+                    startedAt: startedAt,
+                    updatedAt: updatedAt,
+                    finishedAt: finishedAt,
                     state: this.setStateDescribe(item.state)
                 };
                 let detail = item.detail;

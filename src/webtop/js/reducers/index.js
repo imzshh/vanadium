@@ -21,20 +21,35 @@ export const dimensionsReports = reducerUtility.createReducer([],dimensionsRepor
 import errorHandlers from './errorHandlers';
 export const error = reducerUtility.createReducer(null, errorHandlers);
 
+import featuresHandlers from './featuresHandlers';
+export const regionFeatures = reducerUtility.createReducer(null, featuresHandlers);
+
 import groupHandlers from './groupHandlers';
 export const groups = reducerUtility.createDataTableReducer(groupHandlers);
 
 import importingFeedsHandlers from './importingFeedsHandlers';
 export const importFeedList = reducerUtility.createReducer(null, importingFeedsHandlers);
 
+import issueHandlers from './issueHandlers';
+export const pendingIssues = reducerUtility.createReducer([], issueHandlers);
+
 import listHandlers from './listHandlers';
 export const issueTypesOrReasons = reducerUtility.createReducer([], listHandlers);
+
+import metricsSetHandlers from './metricsSetHandlers';
+export const metrics = reducerUtility.createDataTableReducer(metricsSetHandlers);
 
 import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
 
-import issueHandlers from './issueHandlers';
-export const pendingIssues = reducerUtility.createReducer([], issueHandlers);
+import partHandlers from './partHandlers';
+export const parts = reducerUtility.createDataTableReducer(partHandlers);
+
+import partGroupHandlers from './partGroupHandlers';
+export const partGroups = reducerUtility.createDataTableReducer(partGroupHandlers);
+
+import qualificationRateHandlers from './qualificationRateHandlers';
+export const qualificationRate = reducerUtility.createReducer(null, qualificationRateHandlers);
 
 import regionHandlers from './regionHandlers';
 export const regions = reducerUtility.createDataTableReducer(regionHandlers);
@@ -44,18 +59,6 @@ export const reports = reducerUtility.createReducer([], reportsHandlers);
 
 import repositoriesHandlers from './repositoriesHandlers';
 export const repositories = reducerUtility.createReducer(null, repositoriesHandlers);
-
-import partHandlers from './partHandlers';
-export const parts = reducerUtility.createReducer(null, partHandlers);
-
-import partGroupHandlers from './partGroupHandlers';
-export const partGroups = reducerUtility.createReducer(null, partGroupHandlers);
-
-import qualificationRateHandlers from './qualificationRateHandlers';
-export const qualificationRate = reducerUtility.createReducer(null, qualificationRateHandlers);
-
-import featuresHandlers from './featuresHandlers';
-export const regionFeatures = reducerUtility.createReducer(null, featuresHandlers);
 
 import stationHandlers from './stationHandlers';
 export const stations = reducerUtility.createDataTableReducer(stationHandlers);
@@ -71,9 +74,6 @@ export const summaryReports = reducerUtility.createReducer([], summaryReportsHan
 
 import systemSettingHandlers from './systemSettingHandlers';
 export const systemSettings = reducerUtility.createReducer([], systemSettingHandlers);
-
-import metricsSetHandlers from './metricsSetHandlers';
-export const metrics = reducerUtility.createDataTableReducer(metricsSetHandlers);
 
 import userHandlers from './userHandlers';
 export const users = reducerUtility.createDataTableReducer(userHandlers);

@@ -174,6 +174,9 @@ class QualificationRateChartDataRequestSetBox extends Component {
         if(!options){
             return;
         }
+        if(options.reportGroupType == 'period' && !options.beginTime){
+            return;
+        }
         qualificationApi.getQualificationRate(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 const {onSubmit,chartSet} = this.props;

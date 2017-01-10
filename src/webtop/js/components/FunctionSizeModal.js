@@ -398,8 +398,8 @@ class FunctionSizeModal extends Component {
     getModel(props) {
         let modelId = props.partId;
         if(modelId){
-            let {models} = props;
-            const model = models.getById(modelId);
+            let {parts} = props;
+            const model = parts.getById(modelId);
             return model;
         }
         return null;
@@ -420,7 +420,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'regions',
         'dimensions',
-        'models'
+        'parts'
     ],
     actionProps: [
         'setError',

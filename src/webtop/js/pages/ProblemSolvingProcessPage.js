@@ -45,7 +45,7 @@ class ProblemSolvingProcessPage extends Component {
         if(!groups || !groups.count()){
             listGroupsRequest();
         }
-        if(!partGroups || !parts){
+        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
             listPartsRequest();
         }
     }

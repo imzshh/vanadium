@@ -171,8 +171,8 @@ class AlarmEventsPage extends Component {
     }
 
     getModels(nowProps,partId){
-        const {models} = nowProps;
-        let model = models.getById(partId);
+        const {parts} = nowProps;
+        let model = parts.getById(partId);
         if(model){
             let dimensions = model.get('dimensions');
             if(!dimensions){
@@ -248,7 +248,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'regions',
         'dimensions',
-        'models'
+        'parts'
     ],
     actionProps: [
         'setError',

@@ -22,27 +22,30 @@ class SelectPartOrRegionModal extends Component {
         const {selectedKey} = this.state;
         let nodes = [],node_type = nodeType || "part",partInGroup = [];
         partGroups && partGroups.forEach(group => {
-            const subItems = group.subItems;
-            let option = <TreeNode key={'group_'+ group.id} title={group.name}/>;
+            const groupId = group.get('id');
+            const groupName = group.get('name');
+            const subItems = group.get('subItems');
+            let option = <TreeNode key={'group_'+ groupId} title={groupName}/>;
             const partOption = [];
             subItems && subItems.forEach(item => {
-                partInGroup.push(item.id);
-                const {name,permission} = webtopUtility.getPartPermissionsByPartId(parts,item.id);
+                const itemId = item.get('id');
+                partInGroup.push(itemId);
+                const {name,permission} = webtopUtility.getPartPermissionsByPartId(parts,itemId);
                 if(isAdmin || permission){
-                    partOption.push(<TreeNode key={'part_'+ item.id} title={name}/>);
+                    partOption.push(<TreeNode key={'part_'+ itemId} title={name}/>);
                 }
             });
             if(partOption.length){
-                option = <TreeNode key={'group_'+ group.id} title={group.name}>{partOption}</TreeNode>;
+                option = <TreeNode key={'group_'+ groupId} title={groupName}>{partOption}</TreeNode>;
             }
             nodes.push(option);
         });
         const partOutGroup = [];
         parts && parts.forEach(part => {
-            const permissions = part.permissions;
-            if(isAdmin || (permissions && permissions.length)){
-                if(partInGroup.indexOf(part.id) == -1){
-                    partOutGroup.push(<TreeNode key={'part_'+ part.id} title={part.name}/>);
+            const permissions = part.get('permissions');
+            if(isAdmin || (permissions && permissions.count())){
+                if(partInGroup.indexOf(part.get('id')) == -1){
+                    partOutGroup.push(<TreeNode key={'part_'+ part.get('id')} title={part.get('name')}/>);
                 }
             }
         });
@@ -71,7 +74,7 @@ class SelectPartOrRegionModal extends Component {
 
     componentWillMount(){
         const {current,partGroups,parts,listPartsRequest} = this.props;
-        if(!partGroups || !parts){
+        if(!parts || !parts.count()){
             listPartsRequest();
         }
         if(current){

@@ -169,6 +169,9 @@ class CorrelationTrendChartDataRequestSetBox extends Component {
         if(!options){
             return;
         }
+        if(!options.limit && (!options.timeFrom || !options.timeTo)){
+            return;
+        }
         correlationApi.getCorrelationMatrixData(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 const {onSubmit,chartSet} = this.props;

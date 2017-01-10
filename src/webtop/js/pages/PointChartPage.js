@@ -71,16 +71,12 @@ class PointChartPage extends Component {
         )
     }
 
-    componentWillMount(){
-        this.getPointsChartList(this.props);
+    componentDidMount(){
+        this.getPointsChartList();
     }
 
     componentWillReceiveProps(nextProps){
         const {dimensionsReports,routes} = nextProps;
-        const {partId,reportId} = nextProps.params;
-        if(partId != this.props.params.partId){
-            this.getPointsChartList(nextProps);
-        }
         const oldReports = this.props.dimensionsReports;
         if(dimensionsReports != oldReports){
             if(dimensionsReports && oldReports && dimensionsReports.length < oldReports.length){
@@ -96,7 +92,10 @@ class PointChartPage extends Component {
 
     componentDidUpdate(nextProps,nextState){
         const {dimensionsReports,routes} = nextProps;
-        const {reportId} = nextProps.params;
+        const {partId,reportId} = nextProps.params;
+        if(partId != this.props.params.partId){
+            this.getPointsChartList();
+        }
         if(dimensionsReports && dimensionsReports.length){
             if(!reportId){
                 if(routes.length == 4 && routes[3].path == 'new'){
@@ -163,8 +162,8 @@ class PointChartPage extends Component {
         this.context.router.push(url);
     }
 
-    getPointsChartList(nowProps){
-        const {partId} = nowProps.params;
+    getPointsChartList(){
+        const {partId} = this.props.params;
         if(!partId){
             const {lang} = this.props;
             message.error(lang.noSelectedPart);

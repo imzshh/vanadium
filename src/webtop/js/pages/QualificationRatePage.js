@@ -252,6 +252,9 @@ class QualificationRatePage extends Component {
         if (this.state.isLoading) {
             return;
         }
+        if(options.reportGroupType == 'period' && !options.beginTime){
+            return;
+        }
         this.setState({isLoading : true});
         qualificationApi.getQualificationRate(options).then(({request,body}) => {
             if(this.isMountedFlag){

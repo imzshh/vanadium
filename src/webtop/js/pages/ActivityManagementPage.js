@@ -122,8 +122,8 @@ class ActivityManagementPage extends Component {
         let modelId = this.props.params.partId;
         this.handleListActivities(modelId);
         if(modelId){
-            const {models} = this.props;
-            const model = models.getById(modelId);
+            const {parts} = this.props;
+            const model = parts.getById(modelId);
             const dimensions = model ? model.get('dimensions') : '';
             if (!dimensions) {
                 this.props.getModelDetailRequest({modelId});
@@ -135,8 +135,8 @@ class ActivityManagementPage extends Component {
         let oldModelId = this.props.params.partId;
         let newModelId = nextProps.params.partId;
         if(oldModelId != newModelId){
-            const {models} = nextProps;
-            const model = models.getById(newModelId);
+            const {parts} = nextProps;
+            const model = parts.getById(newModelId);
             if(model){
                 const dimensions = model.get('dimensions');
                 if (!dimensions) {
@@ -279,7 +279,6 @@ export default reduxUtility.connectComponent({
         'appState',
         'parts',
         'regions',
-        'models'
     ],
     actionProps: [
         'setError',

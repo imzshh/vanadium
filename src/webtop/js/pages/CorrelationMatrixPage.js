@@ -153,9 +153,9 @@ class CorrelationMatrixPage extends Component {
 
     getDimensions(nowProps){
         const {partId} = nowProps.params;
-        const {models} = nowProps;
+        const {parts} = nowProps;
         if(partId){
-            const model = models.getById(partId);
+            const model = parts.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
                 if(!dimensions || !dimensions.count()){
@@ -283,8 +283,8 @@ class CorrelationMatrixPage extends Component {
     getModel(){
         const {partId} = this.props.params;
         if(partId){
-            const {models} = this.props;
-            const model = models.getById(partId);
+            const {parts} = this.props;
+            const model = parts.getById(partId);
             return model;
         }
         return null;
@@ -333,7 +333,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'regions',
         'dimensions',
-        'models'
+        'parts'
     ],
     actionProps: [
         'setError',

@@ -276,8 +276,8 @@ class AlarmSettingPage extends Component {
         if(!partId){
             return null;
         }
-        const {models} = this.props;
-        const model = models.getById(partId);
+        const {parts} = this.props;
+        const model = parts.getById(partId);
         let dimensions = [];
         if(model){
             dimensions = model.get('dimensions');
@@ -689,7 +689,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'dimensions',
-        'models',
+        'parts',
         'regions'
     ],
     actionProps: [

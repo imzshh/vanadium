@@ -261,8 +261,8 @@ class PoseProblemBox extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {partGroups,parts,listPartsRequest} = this.props;
-        if(!partGroups || !parts){
+        const {parts,listPartsRequest} = this.props;
+        if(!parts || !parts.count()){
             listPartsRequest();
         }
     }
@@ -534,8 +534,8 @@ class PoseProblemBox extends Component {
         trimParts(groups);
         parts && parts.forEach(part => {
             partList.push({
-                id: part.id,
-                name: part.name || part.code
+                id: part.get('id'),
+                name: part.get('name')
             });
         });
         return {shopList,partList};

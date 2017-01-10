@@ -33,7 +33,7 @@ class DataGridPage extends Component {
     }
 
     render(){
-        let {lang,models} = this.props;
+        let {lang,parts} = this.props;
         const {partId,regionId} = this.props.params;
         let {cycles,dimensions,metrics,sampleFormData,dimensionIds,selectedDimensionIdKeys} = this.state;
         let tableStyle = {
@@ -140,7 +140,7 @@ class DataGridPage extends Component {
                 pagination: pagination
             };
         }
-        let model = models.getById(partId);
+        let model = parts.getById(partId);
         const exportUrl = `/export/MetricSet?partId=${partId}&DimensionIds=${dimensionIds}&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&Limit=${sampleFormData.limit}&Codes=${sampleFormData.codes}`;
         return (
             <div>
@@ -209,8 +209,8 @@ class DataGridPage extends Component {
     }
 
     getModels(nowProps,partId){
-        const {models} = nowProps;
-        let model = models.getById(partId);
+        const {parts} = nowProps;
+        let model = parts.getById(partId);
         if(model){
             let dimensions = model.get('dimensions');
             if(!dimensions){
@@ -293,7 +293,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'models',
+        'parts',
         'dimensions',
         'regions'
     ],

@@ -66,7 +66,7 @@ class PointsDetailsPage extends Component {
     }
 
     componentWillReceiveProps(nextProps) {
-        const {params,models} = nextProps;
+        const {params,parts} = nextProps;
         let isUpdate = params.partId != this.props.params.partId ||
             params.regionId != this.props.params.regionId;
         if(isUpdate){
@@ -79,7 +79,7 @@ class PointsDetailsPage extends Component {
         }
         const {partId} = params;
         if(partId){
-            const model = models.getById(partId);
+            const model = parts.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
                 if(!dimensions && this.getModelRequestFlag){
@@ -93,8 +93,8 @@ class PointsDetailsPage extends Component {
     getModel(){
         const {partId} = this.props.params;
         if(partId){
-            const {models} = this.props;
-            const model = models.getById(partId);
+            const {parts} = this.props;
+            const model = parts.getById(partId);
             return model;
         }
         return null;
@@ -141,7 +141,6 @@ PointsDetailsPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: PointsDetailsPage,
     stateProps: [
-        'models',
         'parts',
         'appState',
         'dimensions',

@@ -88,7 +88,7 @@ class SixSigmaChartFormModal extends Component {
 
     handleShowTypeChanged(e){
         this.setState({
-            showType: e.target.value
+            showFormatter: e.target.value
         });
     }
 

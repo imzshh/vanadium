@@ -384,8 +384,8 @@ export function getPartSettingSubNav(data){
     if(isAdmin || (permission && permission['View'])){
         partSettingNavList.push({
             url: url + 'partGroupInfo',
-            label: lang.basicInfo,
-            name: 'partGroupInfo'
+            name: lang.basicInfo,
+            id: 'partGroupInfo'
         });
         if(isAdmin || permission["AlarmSet"]){
             partSettingNavList.push({
@@ -535,8 +535,8 @@ export function getPartPermissions(parts){
     }
     function loopGroups(parts) {
         parts.map(part => {
-            const permissions = part.permissions;
-            if (permissions && permissions.length) {
+            const permissions = part.get('permissions');
+            if (permissions && permissions.count()) {
                 permissionList = permissions;
             }
         });
@@ -546,20 +546,20 @@ export function getPartPermissions(parts){
 }
 
 export function getPartPermissionsByPartId(parts,partId){
-    let permissions = [],name = undefined;
+    let permissions = null,name = undefined;
     if(parts){
         parts.forEach(part => {
-            if(partId == part.id){
-                permissions = part.permissions;
-                name = part.name;
+            if(partId == part.get('id')){
+                permissions = part.get('permissions');
+                name = part.get('name');
             }
         });
     }
     let newPermissions = null;
-    if(permissions && permissions.length){
+    if(permissions && permissions.count()){
         newPermissions = {};
         permissions.forEach(permission => {
-            newPermissions[permission.functionCode] = permission.permission;
+            newPermissions[permission.get('functionCode')] = permission.get('permission');
         });
     }
     return {permission:newPermissions,name};

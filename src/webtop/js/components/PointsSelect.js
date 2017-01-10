@@ -37,8 +37,8 @@ class PointsSelect extends Component {
     getModel(nowProps){
         const {partId} = nowProps;
         if(partId){
-            const {models} = nowProps;
-            let model = models.getById(partId);
+            const {parts} = nowProps;
+            let model = parts.getById(partId);
             return model;
         }
         return null;
@@ -101,7 +101,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'dimensions',
-        'models',
+        'parts',
         'regions'
     ],
     actionProps: [

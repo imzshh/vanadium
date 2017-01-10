@@ -106,9 +106,9 @@ class SelectPointsModal extends Component {
     componentWillUpdate(nextProps,nextState){
         const {partId} = nextState;
         if(partId != this.state.partId && partId){
-            const {models} = nextProps;
-            const model = models.getById(partId);
-            const dimensions = model.get('dimensions');
+            const {parts} = nextProps;
+            const model = parts.getById(partId);
+            const dimensions = model ? model.get('dimensions') : null;
             if (!dimensions) {
                 this.props.getModelDetailRequest({modelId:partId});
             }
@@ -139,8 +139,8 @@ class SelectPointsModal extends Component {
         if(!modelId){
             return null;
         }
-        const {models} = this.props;
-        const model = models.getById(modelId);
+        const {parts} = this.props;
+        const model = parts.getById(modelId);
         return model;
     }
 
@@ -229,7 +229,7 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'dimensions',
-        'models',
+        'parts',
         'regions'
     ],
     actionProps: [

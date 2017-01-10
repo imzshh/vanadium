@@ -45,65 +45,65 @@ class RelatedPartAndDimensionTree extends Component {
         const list = [],partInGroup = [];
         partGroups && partGroups.forEach(group => {
             let option = null;
-            const subItems = group.subItems;
+            const subItems = group.get('subItems');
             const partTree = [];
             subItems && subItems.forEach(partItem => {
-                partInGroup.push(partItem.id);
-                let key = 'part' + '_' + partItem.id;
-                const {name} = webtopUtility.getPartPermissionsByPartId(parts,partItem.id);
+                const partItemId = partItem.get('id');
+                partInGroup.push(partItemId);
+                let key = 'part' + '_' + partItemId;
+                const {name} = webtopUtility.getPartPermissionsByPartId(parts,partItemId);
                 let partOption = null;
-                models && models.forEach(item => {
-                    if(partItem.id == item.id) {
-                        partOption = <TreeNode key={key} title={name} />;
-                        let dimensionsTree = [];
-                        showDimension && dimensions && dimensions.forEach(dimension => {
-                            if (dimension.modelId == partItem.id) {
-                                let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
-                                let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}/>;
-                                dimensionsTree.push(dimensionNode);
-                            }
-                        });
-                        if (dimensionsTree.length) {
-                            partOption = <TreeNode key={key} title={name}>{dimensionsTree}</TreeNode>;
-                        }else{
-                            if(showDimension){
-                                partOption = null;
-                            }
+                if(showDimension){
+                    let dimensionsTree = [];
+                    dimensions && dimensions.forEach(dimension => {
+                        if (dimension.modelId == partItemId) {
+                            let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
+                            let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}/>;
+                            dimensionsTree.push(dimensionNode);
                         }
+                    });
+                    if (dimensionsTree.length) {
+                        partOption = <TreeNode key={key} title={name}>{dimensionsTree}</TreeNode>;
                     }
-                });
+                }else{
+                    models && models.forEach(item => {
+                        if(partItemId == item.id) {
+                            partOption = <TreeNode key={key} title={name} />;
+                        }
+                    });
+                }
                 partOption && partTree.push(partOption);
             });
             if(partTree.length){
-                option = <TreeNode key={'group_'+ group.id} title={group.name}>{partTree}</TreeNode>;
+                option = <TreeNode key={'group_'+ group.get('id')} title={group.get('name')}>{partTree}</TreeNode>;
             }
             option && list.push(option);
         });
         const partOutGroup = [];
         parts && parts.forEach(part => {
-            if(partInGroup.indexOf(part.id) == -1){
-                let key = 'part' + '_' + part.id;
+            const partId = part.get('id');
+            if(partInGroup.indexOf(partId) == -1){
+                let key = 'part' + '_' + partId;
                 let partOption = null;
-                models && models.forEach(item => {
-                    if(part.id == item.id) {
-                        partOption = <TreeNode key={key} title={part.name}/>;
-                        let dimensionsTree = [];
-                        showDimension && dimensions && dimensions.forEach(dimension => {
-                            if (dimension.modelId == part.id) {
-                                let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
-                                let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}/>;
-                                dimensionsTree.push(dimensionNode);
-                            }
-                        });
-                        if (dimensionsTree.length) {
-                            partOption = <TreeNode key={key} title={part.name}>{dimensionsTree}</TreeNode>;
-                        }else{
-                            if(showDimension){
-                                partOption = null;
-                            }
+                if(showDimension){
+                    let dimensionsTree = [];
+                    dimensions && dimensions.forEach(dimension => {
+                        if (dimension.modelId == partId) {
+                            let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
+                            let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}/>;
+                            dimensionsTree.push(dimensionNode);
                         }
+                    });
+                    if (dimensionsTree.length) {
+                        partOption = <TreeNode key={key} title={part.get('name')}>{dimensionsTree}</TreeNode>;
                     }
-                });
+                }else{
+                    models && models.forEach(item => {
+                        if(partId == item.id) {
+                            partOption = <TreeNode key={key} title={part.get('name')} />;
+                        }
+                    });
+                }
                 partOption && partOutGroup.push(partOption);
             }
         });
