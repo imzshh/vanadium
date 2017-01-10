@@ -4,7 +4,11 @@
 import DataTable from '../utilities/DataTable';
 const handlers = {
     listPartCatalogSuccess(state, action){
-        return action.partCatalog.parts;
+        return new DataTable(action.partCatalog.parts);
+    },
+
+    getModelDetailSuccess(state, action) {
+        return DataTable.upsert(state, action.model);
     },
 
     signoutSuccess() {

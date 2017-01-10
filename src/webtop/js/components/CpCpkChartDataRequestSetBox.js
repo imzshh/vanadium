@@ -263,6 +263,9 @@ class CpCpkChartDataRequestSetBox extends Component {
         }
         const {timeCondition} = this.state;
         const {statisticPeriodType} = timeCondition;
+        if(!options.timeFrom || !options.timeTo){
+            return;
+        }
         dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({

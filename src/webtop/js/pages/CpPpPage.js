@@ -222,6 +222,9 @@ class CpPpPage extends Component {
         const {subTimeFrom,subTimeTo,statisticPeriodType,reportDurationType} = this.state;
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
+        if(!options.timeFrom || !options.timeTo){
+            return;
+        }
         dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({

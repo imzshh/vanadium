@@ -76,7 +76,7 @@ SampleRecordingForm = createForm()(SampleRecordingForm);
 
 class SampleRecordingPage extends Component {
     render() {
-        const {lang, models, params} = this.props;
+        const {lang, parts, params} = this.props;
         const wrapStyle = {
             maxWidth: '720px',
             height: '100%',
@@ -101,7 +101,7 @@ class SampleRecordingPage extends Component {
         if(!params.partId){
             return null;
         }
-        const model = models.getById(params.partId);
+        const model = parts.getById(params.partId);
         if (! model) {
             return null;
         }
@@ -146,8 +146,8 @@ class SampleRecordingPage extends Component {
         if(!partId){
             return;
         }
-        const {models} = props;
-        const model = models.getById(partId);
+        const {parts} = props;
+        const model = parts.getById(partId);
         if(!model){
             return;
         }
@@ -159,7 +159,7 @@ class SampleRecordingPage extends Component {
 
     handleFormSubmit (values, callback) {
         const {partId} = this.props.params;
-        const {models,lang} = this.props;
+        const {parts,lang} = this.props;
         if(!partId){
             return;
         }
@@ -198,7 +198,7 @@ export default reduxUtility.connectComponent({
     component: SampleRecordingPage,
     stateProps: [
         'lang',
-        'models'
+        'parts'
     ],
     actionProps: [
         'clearError',

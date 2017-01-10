@@ -442,8 +442,8 @@ class SetDescriptionChartModal extends Component {
         const partsList = [];
         parts && parts.forEach(part => {
             partsList.push({
-                key: part.id,
-                name: part.name || part.code
+                key: part.get('id'),
+                name: part.get('name')
             });
         });
         return partsList;

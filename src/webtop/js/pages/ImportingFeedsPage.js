@@ -15,8 +15,7 @@ class ImportingFeedsForm extends Component {
 
     render() {
         let {lang,importFeed} = this.props;
-        const formData = Object.assign({},importFeed);
-        formData.disabled = !formData.disabled;
+        const formData = Object.assign({},importFeed,{disabled: !importFeed.disabled});
         let items = [
             {
                 id: 'directory',
@@ -200,13 +199,14 @@ class ImportingFeedsPage extends Component{
             importFeed:values
         };
         let importFeedId = this.state.importFeed.id;
-        let {lang} = this.props;
+        let {lang,listImportFeedsRequest} = this.props;
         if(importFeedId){
             options.importFeedId = importFeedId;
             editImportFeeds(importFeedId,options).then(({response, body}) => {
-                message.success(lang.editSuccessfully);
-            }).then(() => {
-                this.props.listImportFeedsRequest();
+                if(this.isMountedFlag){
+                    message.success(lang.editSuccessfully);
+                    listImportFeedsRequest();
+                }
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -217,10 +217,10 @@ class ImportingFeedsPage extends Component{
                     this.setState({
                         current:'' + body.importFeed.id,
                         importFeed:body.importFeed
+                    },() => {
+                        listImportFeedsRequest();
                     });
                 }
-            }).then(() => {
-                this.props.listImportFeedsRequest();
             }).catch(err => {
                 this.props.setError(err);
             });

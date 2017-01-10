@@ -28,23 +28,24 @@ class BatchPartPermissionsPage extends Component {
         }
         const partsTree = [],partInGroup = [];
         partGroups && partGroups.forEach(group => {
-            const subItems = group.subItems;
+            const subItems = group.get('subItems');
             const partOption = [];
             subItems && subItems.forEach(item => {
-                partInGroup.push(item.id);
-                const key = 'part' + '_'+ item.id;
-                const {name} = webtopUtility.getPartPermissionsByPartId(parts,item.id);
+                const itemId = item.get('id');
+                partInGroup.push(itemId);
+                const key = 'part' + '_'+ itemId;
+                const {name} = webtopUtility.getPartPermissionsByPartId(parts,itemId);
                 partOption.push(<TreeNode key={key} title={name} />);
             });
             if(partOption.length){
-                partsTree.push(<TreeNode key={'group_' + group.id} title={group.name}>{partOption}</TreeNode>);
+                partsTree.push(<TreeNode key={'group_' + group.get('id')} title={group.get('name')}>{partOption}</TreeNode>);
             }
         });
         const partOutGroup = [];
         parts && parts.forEach(part => {
-            if(partInGroup.indexOf(part.id) == -1){
-                const key = 'part' + '_'+ part.id;
-                partOutGroup.push(<TreeNode key={key} title={part.name} />);
+            if(partInGroup.indexOf(part.get('id')) == -1){
+                const key = 'part' + '_'+ part.get('id');
+                partOutGroup.push(<TreeNode key={key} title={part.get('name')} />);
             }
         });
         if(partOutGroup.length){
@@ -114,7 +115,7 @@ class BatchPartPermissionsPage extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {partGroups,parts,listPartsRequest,users,userListDataRequest} = this.props;
-        if(!partGroups || !parts){
+        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
             listPartsRequest();
         }
         if(!users.count()){

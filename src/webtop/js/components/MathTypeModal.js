@@ -139,8 +139,8 @@ class MathTypeModal extends Component {
     componentWillReceiveProps(nextProps) {
         let modelId = nextProps.partId;
         if(modelId){
-            let {models} = nextProps;
-            const model = models.getById(modelId);
+            let {parts} = nextProps;
+            const model = parts.getById(modelId);
             if(model){
                 const dimensions = model.get('dimensions');
                 if (!dimensions) {
@@ -155,8 +155,8 @@ class MathTypeModal extends Component {
         if(!modelId){
             return null;
         }
-        let {models} = props;
-        const model = models.getById(modelId);
+        let {parts} = props;
+        const model = parts.getById(modelId);
         return model;
     }
 
@@ -350,7 +350,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'regions',
         'dimensions',
-        'models'
+        'parts'
     ],
     actionProps: [
         'setError',

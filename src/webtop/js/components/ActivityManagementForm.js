@@ -72,8 +72,8 @@ class ActivityManagementForm extends Component {
         const oldModelId = this.props.partId;
         const newModelId = nextProps.partId;
         if(oldModelId != newModelId){
-            const {models} = nextProps;
-            const model = models.getById(newModelId);
+            const {parts} = nextProps;
+            const model = parts.getById(newModelId);
             if(model){
                 const dimensions = model.get('dimensions');
                 if (!dimensions) {
@@ -108,7 +108,7 @@ class ActivityManagementForm extends Component {
                 let obj = {
                     type: "Part",
                     id: modelId
-                }
+                };
                 targets.push(obj);
             }
         }
@@ -174,7 +174,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'models',
+        'parts',
         'regions',
         'dimensions'
     ],

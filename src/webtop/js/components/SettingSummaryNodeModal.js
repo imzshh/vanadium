@@ -12,16 +12,16 @@ import SelectPartOrRegionModal from '../components/SelectPartOrRegionModal';
 function getPartName(partGroups,parts,id,type) {
     var partName = '',groupName = '';
     partGroups && partGroups.forEach(group => {
-        const subItems = group.subItems;
+        const subItems = group.get('subItems');
         subItems && subItems.forEach(item => {
-            if(item.id == id){
-                groupName = group.name;
+            if(item.get('id') == id){
+                groupName = group.get('name');
             }
         });
     });
     parts && parts.forEach(part => {
-        if(type == 'part' && part.id == id){
-            partName = part.name;
+        if(type == 'part' && part.get('id') == id){
+            partName = part.get('name');
         }
     });
     return partName;

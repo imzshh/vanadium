@@ -130,10 +130,10 @@ class ProductQualityPage extends Component {
     requestModelDetail(nowProps){
         const {partId} = nowProps.params;
         const {getModelDetailRequest,listPartsRequest} = this.props;
-        const {models,partGroups,parts} = nowProps;
-        if(partGroups || parts){
+        const {parts} = nowProps;
+        if(parts || parts.count()){
             if(partId){
-                const model = models.getById(partId);
+                const model = parts.getById(partId);
                 if(model){
                     const dimensions = model.get('dimensions');
                     if(!dimensions){
@@ -149,8 +149,8 @@ class ProductQualityPage extends Component {
     getModel(){
         const {partId} = this.props.params;
         if(partId){
-            const {models} = this.props;
-            const model = models.getById(partId);
+            const {parts} = this.props;
+            const model = parts.getById(partId);
             return model;
         }
         return null;
@@ -224,7 +224,6 @@ export default reduxUtility.connectComponent({
         'partGroups',
         'parts',
         'dimensions',
-        'models'
     ],
     actionProps: [
         'setError',

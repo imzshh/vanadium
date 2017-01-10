@@ -121,6 +121,9 @@ class CiiChartDataRequestSetBox extends Component {
         if(!options){
             return;
         }
+        if(!options.timeFrom || !options.timeTo){
+            return;
+        }
         ciiApi.getCiiReport(options).then(({response, body}) => {
             if(this.isMountedFlag){
                 const {onSubmit,chartSet} = this.props;

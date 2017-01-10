@@ -195,10 +195,10 @@ class SixSigmaChartDataRequestSetBox extends Component {
         const options = {
             timeFrom: timeFrom,
             timeTo: timeTo,
-            modelId: modelId,
+            modelId: modelId + '',
             regionId: regionId,
             periodType: periodType,
-            functionName: 'sixSigma',
+            functionName: 'SixSigma',
             ranges: ranges,
             dimensionCategories: [],
         };
@@ -213,6 +213,9 @@ class SixSigmaChartDataRequestSetBox extends Component {
     getSixSigmasData(){
         const options = this.setRequestArguments();
         if(!options){
+            return;
+        }
+        if(!options.timeFrom || !options.timeTo){
             return;
         }
         const {timeCondition} = this.state;

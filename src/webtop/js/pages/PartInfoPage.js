@@ -40,7 +40,7 @@ class PartInfoPage extends Component {
             marginTop: 10
         };
         const groupsList = this.parsePartGroups();
-        const groupName = currentGroup ? currentGroup.name : '';
+        const groupName = currentGroup ? currentGroup.get('name') : '';
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container"  style={{paddingTop: '60px'}}>
@@ -69,7 +69,7 @@ class PartInfoPage extends Component {
         if (!appState.appLoaded) {
             loadAppInitialBootData();
         }
-        if(!partGroups || !parts){
+        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
             listPartsRequest();
         }
     }
@@ -85,7 +85,7 @@ class PartInfoPage extends Component {
             return;
         }
 
-        if(!partGroups || !parts){
+        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
             listPartsRequest();
         }
 
@@ -153,7 +153,7 @@ class PartInfoPage extends Component {
         confirm({
             title: lang.sureDeleteCurrentGroup,
             onOk: () => {
-                partGroupsApi.deletePartGroup(group.id).then(({response,body}) => {
+                partGroupsApi.deletePartGroup(group.get('id')).then(({response,body}) => {
                     if(this.isMountedFlag){
                         message.success(lang.deletedSuccessfully);
                     }
@@ -176,13 +176,13 @@ class PartInfoPage extends Component {
         if(partGroups){
             partGroups.forEach((group,index) => {
                 const partList = [];
-                const subItems = group.subItems;
+                const subItems = group.get('subItems');
                 const groupMgrHtml = <ul className="v-group-edit-ul">
                     <li onClick={() => {this.handleEditPartGroupClick(group)}}>{lang.editGroup}</li>
                     <li onClick={() => {this.handleDeletePartGroupClick(group)}}>{lang.deleteGroup}</li>
                 </ul>;
                 groupList.push(<ul  key={'group'+ index} className='v-part-list-title'>
-                    <li>{group.name}</li>
+                    <li>{group.get('name')}</li>
                     <li>
                        <div>
 
@@ -196,11 +196,11 @@ class PartInfoPage extends Component {
                 </ul>);
                 if (subItems){
                     subItems.forEach(subItem => {
-                        partsOfGroup.push(subItem.id);
-                        const {permission,name} = webtop.getPartPermissionsByPartId(parts,subItem.id);
+                        partsOfGroup.push(subItem.get('id'));
+                        const {permission,name} = webtop.getPartPermissionsByPartId(parts,subItem.get('id'));
                         if(isAdmin || permission){
                             partList.push({
-                                id: subItem.id,
+                                id: subItem.get('id'),
                                 name: name
                             });
                         }
@@ -212,12 +212,12 @@ class PartInfoPage extends Component {
         if(parts){
             const partsOfNoGroup = [];
             parts.forEach(part => {
-                const permissions = part.permissions;
-                if(isAdmin || (permissions && permissions.length)){
-                    if(partsOfGroup.indexOf(part.id) == -1){
+                const permissions = part.get('permissions');
+                if(isAdmin || (permissions && permissions.count())){
+                    if(partsOfGroup.indexOf(part.get('id')) == -1){
                         partsOfNoGroup.push({
-                            id: part.id,
-                            name: part.name
+                            id: part.get('id'),
+                            name: part.get('name')
                         });
                     }
                 }
@@ -250,7 +250,7 @@ class PartInfoPage extends Component {
     handleSetPartGroupChange(value) {
         const {setError, lang, listPartsRequest} = this.props;
         const {currentGroup} = this.state;
-        const groupId = currentGroup ? currentGroup.id : '';
+        const groupId = currentGroup ? currentGroup.get('id') : '';
         if (!value) {
             return;
         }

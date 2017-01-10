@@ -4,7 +4,7 @@
 import DataTable from '../utilities/DataTable';
 const handlers = {
     listPartCatalogSuccess(state, action){
-        return action.partCatalog.groups;
+        return new DataTable(action.partCatalog.groups);
     },
 
     signoutSuccess() {

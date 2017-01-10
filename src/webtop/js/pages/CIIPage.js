@@ -222,6 +222,9 @@ class CIIPage extends Component {
         }
         this.setState({isLoading : true});
         let options = this._handleQuery(modelId);
+        if(!options.timeFrom || !options.timeTo){
+            return;
+        }
         ciiApi.getCiiReport(options).then(({response, body}) => {
             if(this.isMountedFlag){
                 this.setState({

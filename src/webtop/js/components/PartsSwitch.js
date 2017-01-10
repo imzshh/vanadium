@@ -23,22 +23,22 @@ class PartsSwitch extends Component {
         let nodes = [],partsInGroup = [];
         if(partGroups){
             partGroups.map(group => {
-                const subItems = group.subItems;
+                const subItems = group.get('subItems');
                 let groupObj = {
-                    label: group.name,
-                    value: 'group' + '-' + group.id
+                    label: group.get('name'),
+                    value: 'group' + '-' + group.get('id')
                 };
                 const children = [];
                 subItems.forEach(item => {
-                    partsInGroup.push(item.id);
+                    partsInGroup.push(item.get('id'));
                     if(!this.partIdNodes.length){
-                        this.partIdNodes.push(item.id);
+                        this.partIdNodes.push(item.get('id'));
                     }
-                    const {permission,name} = webtopUtility.getPartPermissionsByPartId(parts,item.id);
+                    const {permission,name} = webtopUtility.getPartPermissionsByPartId(parts,item.get('id'));
                     if(isAdmin || permission){
                         children.push({
                             label: name,
-                            value: 'part' + '-' + item.id
+                            value: 'part' + '-' + item.get('id')
                         });
                     }
                 });
@@ -55,12 +55,12 @@ class PartsSwitch extends Component {
             };
             const partsOutGroup = [];
             parts.forEach(part => {
-                const permissions = part.permissions;
-                if(isAdmin || (permissions && permissions.length)){
-                    if(partsInGroup.indexOf(part.id) == -1){
+                const permissions = part.get('permissions');
+                if(isAdmin || (permissions && permissions.count())){
+                    if(partsInGroup.indexOf(part.get('id')) == -1){
                         partsOutGroup.push({
-                            label: part.name,
-                            value: 'part' + '-' + part.id
+                            label: part.get('name'),
+                            value: 'part' + '-' + part.get('id')
                         });
                     }
                 }
@@ -79,7 +79,7 @@ class PartsSwitch extends Component {
 
     componentWillMount() {
         const {partGroups,parts,listPartsRequest} = this.props;
-        if (!partGroups || !parts) {
+        if (!partGroups || !partGroups.count() || !parts || !parts.count()) {
             listPartsRequest();
         }
     }
@@ -121,11 +121,11 @@ class PartsSwitch extends Component {
         let groupKey = 'no-group';
         if(partGroups){
             partGroups.forEach(group => {
-                const subItems = group.subItems;
+                const subItems = group.get('subItems');
                 if(subItems){
                     subItems.forEach(item => {
-                        if(item.id == partId){
-                            groupKey = 'group' + '-' + group.id;
+                        if(item.get('id') == partId){
+                            groupKey = 'group' + '-' + group.get('id');
                         }
                     });
                 }

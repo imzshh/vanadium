@@ -132,8 +132,8 @@ class MonitoringManagementPage extends Component {
     getModel(props) {
         const {partId} = props.params;
         if(partId){
-            const {models} = props;
-            const model = models.getById(partId);
+            const {parts} = props;
+            const model = parts.getById(partId);
             return model;
         }else{
             const {lang} = this.props;
@@ -292,7 +292,6 @@ export default reduxUtility.connectComponent({
         'regions',
         'parts',
         'dimensions',
-        'models'
     ],
     actionProps: [
         'setError',

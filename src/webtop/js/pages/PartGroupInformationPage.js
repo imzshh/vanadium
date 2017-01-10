@@ -38,7 +38,7 @@ class PartGroupInformationPage extends Component {
                 return options;
             }
             groups.forEach(group => {
-                options.push(<Option key={group.id} value={""+ group.id}>{group.name}</Option>);
+                options.push(<Option key={group.get('id')} value={""+ group.get('id')}>{group.get('name')}</Option>);
             });
             return options;
         };
@@ -80,7 +80,7 @@ class PartGroupInformationPage extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {partGroups,parts,listPartsRequest} = this.props;
-        if(!partGroups || !parts){
+        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
             listPartsRequest();
         }
     }
@@ -107,11 +107,11 @@ class PartGroupInformationPage extends Component {
         let partName = undefined,groupId = undefined;
         if(partGroups){
             partGroups.forEach(group => {
-                const subItems = group.subItems;
+                const subItems = group.get('subItems');
                 if(subItems){
                     subItems.forEach(item => {
-                        if(item.id == partId){
-                            groupId = group.id + '';
+                        if(item.get('id') == partId){
+                            groupId = group.get('id') + '';
                         }
                     });
                 }
@@ -119,8 +119,8 @@ class PartGroupInformationPage extends Component {
         }
         if(parts){
             parts.forEach(part => {
-                if(part.id == partId){
-                    partName = part.name;
+                if(part.get('id') == partId){
+                    partName = part.get('name');
                 }
             });
         }

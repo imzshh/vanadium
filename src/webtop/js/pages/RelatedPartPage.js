@@ -63,7 +63,7 @@ class RelatedPartPage extends Component {
         this.isMountedFlag = true;
         this.getRelatedData();
         const {partGroups,parts, listPartsRequest} = this.props;
-        if (!partGroups || !parts) {
+        if (!partGroups || !partGroups.count() || !parts || !parts.count()) {
             listPartsRequest();
         }
     }

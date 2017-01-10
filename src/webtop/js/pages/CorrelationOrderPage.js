@@ -126,9 +126,9 @@ class CorrelationOrderPage extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         const {partId} = this.props.params;
-        const {models,getModelDetailRequest} = this.props;
+        const {parts,getModelDetailRequest} = this.props;
         if(partId){
-            const model = models.getById(partId);
+            const model = parts.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
                 if(!dimensions){
@@ -148,9 +148,10 @@ class CorrelationOrderPage extends Component {
             }
         }
     }
+
     componentWillReceiveProps(nextProps) {
         const {partId,regionId} = nextProps.params;
-        const {models} = nextProps;
+        const {parts} = nextProps;
         const isUpdate = partId != this.props.params.partId ||
                 regionId != this.props.params.regionId;
         if(isUpdate){
@@ -158,16 +159,22 @@ class CorrelationOrderPage extends Component {
                 dimensionIds: null
             });
         }
+    }
+
+    componentDidUpdate(nextProps){
+        const {parts,getModelDetailRequest} = this.props;
+        const {partId} = this.props.params;
         if(partId){
-            const model = models.getById(partId);
+            const model = parts.getById(partId);
             if(model){
                 const dimensions = model.get('dimensions');
                 if(!dimensions){
-                    this.props.getModelDetailRequest({modelId:partId});
+                    getModelDetailRequest({modelId:partId});
                 }
             }
         }
     }
+
     componentWillUnmount(){
         this.isMountedFlag = false;
     }
@@ -284,8 +291,8 @@ class CorrelationOrderPage extends Component {
     getModel(){
         const {partId} = this.props.params;
         if(partId){
-            const {models} = this.props;
-            const model = models.getById(partId);
+            const {parts} = this.props;
+            const model = parts.getById(partId);
             return model;
         }
         return null;
@@ -327,7 +334,7 @@ export default reduxUtility.connectComponent({
         'currentUser',
         'error',
         'lang',
-        'models',
+        'parts',
         'dimensions',
         'regions',
     ],

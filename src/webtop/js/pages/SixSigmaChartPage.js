@@ -219,6 +219,9 @@ class SixSigmaChartPage extends Component {
         });
         const {statisticPeriodType} = this.state;
         const options = this.setRequestParams();
+        if(!options.timeFrom || !options.timeTo){
+            return;
+        }
         dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({response,body}) => {
             if(this.isMountedFlag){
                 this.setState({
@@ -270,8 +273,7 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'regions',
-        'dimensions',
-        'models'
+        'dimensions'
     ],
     actionProps: [
         'setError',
