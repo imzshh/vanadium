@@ -75,6 +75,14 @@ class SkeletonChartPage extends Component {
         )
     }
 
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
+    }
+
     componentDidMount(){
         this.isMountedFlag = true;
         const {skeletonId} = this.props.params;

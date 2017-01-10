@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Card,Tree,Icon,Modal,message} from 'antd';
 import * as stationApi from "../apis/stationApi";
 
@@ -61,11 +62,17 @@ class StationsPage extends Component {
     }
 
     componentWillMount(){
-        const {stationGroups, listStationsRequest} = this.props;
-        if (!stationGroups || !stationGroups.count()) {
-            listStationsRequest();
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }else{
+            const {stationGroups, listStationsRequest} = this.props;
+            if (!stationGroups || !stationGroups.count()) {
+                listStationsRequest();
+            }
+            this.initStationsPageRoute();
         }
-        this.initStationsPageRoute();
     }
 
     componentDidMount(){
@@ -307,6 +314,7 @@ export default reduxUtility.connectComponent({
     component: StationsPage,
     stateProps: [
         'lang',
+        'appState',
         'stationGroups'
     ],
     actionProps: [

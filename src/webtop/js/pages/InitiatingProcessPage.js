@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as typeUtility from '../utilities/typeUtility';
 import * as jsonUtility from '../utilities/jsonUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Steps,Button,Form,Input,DatePicker,Modal,Select,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
@@ -47,6 +48,14 @@ class InitiatingProcessPage extends Component {
                 </Steps>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
     }
 
     componentDidMount(){

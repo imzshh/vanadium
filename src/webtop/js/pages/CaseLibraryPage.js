@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Steps,Button,Input,Collapse,message} from 'antd';
 const Step = Steps.Step;
 const Panel = Collapse.Panel;
@@ -41,6 +41,14 @@ class CaseLibraryPage extends Component {
                 </IssueProcessTable>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
     }
 
     componentDidMount(){

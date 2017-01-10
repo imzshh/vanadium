@@ -806,6 +806,7 @@ export default {
     turnPageTimeInterval: '翻页间隔',
     twoPasswordsDiffer: '两次密码输入不一致',
     type: '类型',
+    updatedVersionAndUse: '升级为企业用户，便可使用此功能',
     updateTime: '更新时间',
     underline: '下划线',
     uploadFail: '上传失败',

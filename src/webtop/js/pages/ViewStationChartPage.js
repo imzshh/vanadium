@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Menu,Button,Input} from 'antd';
 
 import * as fixtureChartApi from '../apis/fixtureChartApi';
@@ -94,6 +95,14 @@ class ViewStationChartPage extends Component {
                 {chartHtml}
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
     }
 
     componentDidMount(){
@@ -193,7 +202,8 @@ ViewStationChartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: ViewStationChartPage,
     stateProps: [
-        'lang'
+        'lang',
+        'appState'
     ],
     actionProps: [
         'setError'
