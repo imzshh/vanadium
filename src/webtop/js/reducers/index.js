@@ -52,7 +52,10 @@ import featuresHandlers from './featuresHandlers';
 export const regionFeatures = reducerUtility.createReducer(null, featuresHandlers);
 
 import stationHandlers from './stationHandlers';
-export const stationGroups = reducerUtility.createDataTableReducer(stationHandlers);
+export const stations = reducerUtility.createDataTableReducer(stationHandlers);
+
+import stationGroupHandlers from './stationGroupHandlers';
+export const stationGroups = reducerUtility.createDataTableReducer(stationGroupHandlers);
 
 import stationsReportsHandlers from './stationsReportsHandlers';
 export const stationsReports = reducerUtility.createReducer([], stationsReportsHandlers);

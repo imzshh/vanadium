@@ -7,7 +7,7 @@ if (__MOCK_API__) {
     var idSeed = 1024;
 }
 
-export function listProductStationGroups() {
+export function getStationCatalog() {
     if (__MOCK_API__) {
         return new Promise((resolve) => {
             resolve({
