@@ -6,7 +6,8 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message} from 'antd';
 import TimeConditionSetFormModal from './TimeConditionSetFormModal';
 import CpCpkChartFormModal from './CpCpkChartFormModal';
-import * as cpPpApi from '../apis/cpPpReportApi';
+import SixSigmaChartFormModal from './SixSigmaChartFormModal';
+import * as dimensionRangeStatisticsApi from '../apis/dimensionRangeStatisticsApi';
 
 class CpCpkChartDataRequestSetBox extends Component {
 
@@ -15,6 +16,7 @@ class CpCpkChartDataRequestSetBox extends Component {
         this.state = {
             timeConditionModalVisible: false,
             cpCpkModalVisible: false,
+            sixSigmaModalVisible: false,
             timeCondition: {
                 statisticPeriodType: 2,
                 showType: 1,
@@ -24,26 +26,37 @@ class CpCpkChartDataRequestSetBox extends Component {
                 subTimeTo: undefined
             },
             cpCpkSetData: {
-                reportStatType: '0',
+                reportStatType: 'Cp',
                 directionSelected: ['x','y','z'],
                 showFormatter: 'number',
                 isLabel: true
+            },
+            thresholdSetData: {
+                spec: 1,
+                reject: 1.33
             }
         }
     }
 
     render(){
         const {lang} = this.props;
-        const {timeConditionModalVisible,timeCondition,cpCpkSetData,cpCpkModalVisible} = this.state;
+        const {timeConditionModalVisible,timeCondition,cpCpkSetData,cpCpkModalVisible,thresholdSetData,thresholdModalVisible} = this.state;
+        const thresholdSet = {
+            sixSigmaReject: thresholdSetData.reject || 1.33,
+            sixSigmaSpec: thresholdSetData.spec || 1
+        };
         return (
             <ul className="v-ul-inline-block v-ul-height">
                 <li className="v-toolbar">
                     <Button onClick={this.handleShowSetTimeConditionModalClick.bind(this)}>{lang.timeConditionSet}</Button>
                     <Button onClick={this.handleShowSetCpCpkModalClick.bind(this)}>{lang.cpCpkSet}</Button>
+                    <Button onClick={this.handleShowSetThresholdModalClick.bind(this)}>{lang.sixSigmaSet}</Button>
                     <TimeConditionSetFormModal visible={timeConditionModalVisible} onChange={this.getTimeConditionSetDataChange.bind(this)}
                                                formData={timeCondition} onShowModal={this.handleHideSetTimeConditionModalClick.bind(this)}/>
                     <CpCpkChartFormModal visible={cpCpkModalVisible} formData={cpCpkSetData} onChange={this.getCpCpkSetDataChange.bind(this)}
                                          onShowModal={this.handleHideSetCpCpkModalClick.bind(this)}/>
+                    <SixSigmaChartFormModal visible={thresholdModalVisible} onChange={this.getThresholdSetDataChange.bind(this)} onlyThreshold={true}
+                                            formData={thresholdSet} onShowModal={this.handleHideSetThresholdModalClick.bind(this)}/>
                 </li>
             </ul>
         )
@@ -59,11 +72,31 @@ class CpCpkChartDataRequestSetBox extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {timeCondition,cpCpkSetData} = this.state;
+        const {modelId} = this.props.params;
+        const {timeCondition,cpCpkSetData,chartsData,subChartsData,thresholdSetData} = this.state;
         const isUpdateDom = timeCondition != nextState.timeCondition ||
-            cpCpkSetData != nextState.cpCpkSetData;
+            cpCpkSetData != nextState.cpCpkSetData ||
+            thresholdSetData != nextState.thresholdSetData ||
+            (nextProps.params && modelId != nextProps.params.modelId);
         if(isUpdateDom){
             this.requestListCpPpReport();
+        }
+        const isUpdateData = chartsData != nextState.chartsData ||
+            subChartsData != nextState.subChartsData;
+        if(isUpdateData){
+            const {onSubmit,chartSet} = this.props;
+            let newChartSet = Object.assign({},timeCondition,cpCpkSetData,thresholdSetData);
+            if(chartSet){
+                newChartSet = Object.assign({},chartSet,newChartSet);
+            }
+
+            if(onSubmit){
+                onSubmit({
+                    chartSet: newChartSet,
+                    chartsData: chartsData,
+                    subChartsData: subChartsData
+                });
+            }
         }
     }
 
@@ -74,7 +107,7 @@ class CpCpkChartDataRequestSetBox extends Component {
     initStateSet(chartSet){
         if(chartSet){
             const {showFormatter,reportStatType,directionSelected,isLabel,statisticPeriodType,
-                    showType,timeFrom,timeTo,subTimeFrom,subTimeTo} = chartSet;
+                    showType,timeFrom,timeTo,subTimeFrom,subTimeTo,spec,reject} = chartSet;
             this.setState({
                 timeCondition: {
                     statisticPeriodType: statisticPeriodType,
@@ -89,9 +122,40 @@ class CpCpkChartDataRequestSetBox extends Component {
                     directionSelected: directionSelected,
                     showFormatter: showFormatter,
                     isLabel: isLabel
+                },
+                thresholdSetData: {
+                    spec: spec || 1,
+                    reject: reject || 1.33
                 }
             });
         }
+    }
+
+    handleShowSetThresholdModalClick() {
+        const {lang} = this.props;
+        const {modelId} = this.props.params;
+        if(!modelId){
+            message.error(lang.noSelectedPart);
+            return;
+        }
+        this.setState({
+            thresholdModalVisible: true
+        });
+    }
+
+    getThresholdSetDataChange(values){
+        this.setState({
+            thresholdSetData: {
+                spec: values.sixSigmaSpec,
+                reject: values.sixSigmaReject
+            }
+        });
+    }
+
+    handleHideSetThresholdModalClick(visible){
+        this.setState({
+            thresholdModalVisible: visible
+        });
     }
 
     handleShowSetCpCpkModalClick() {
@@ -142,36 +206,52 @@ class CpCpkChartDataRequestSetBox extends Component {
         });
     }
 
-    setRequestArguments(){
+    setRequestArguments(type){
         const {modelId,regionId} = this.props.params;
         if(!modelId){
             const {lang} = this.props;
             message.error(lang.noSelectedPart);
             return;
         }
-        const {cpCpkSetData,timeCondition} = this.state;
-        const {showFormatter,reportStatType,directionSelected} = cpCpkSetData;
-        const {statisticPeriodType,showType,timeFrom,timeTo} = timeCondition;
-        let stackedBarDisplayType = '0';
-        if(showFormatter == "percentage"){
-            stackedBarDisplayType = '1';
-        }
+        const {cpCpkSetData,timeCondition,thresholdSetData} = this.state;
+        const {reportStatType,directionSelected} = cpCpkSetData;
+        const {statisticPeriodType,showType,timeFrom,timeTo,subTimeFrom,subTimeTo} = timeCondition;
+        const {spec,reject} = thresholdSetData;
+        const rangeName = reportStatType ? reportStatType.toLocaleUpperCase() : reportStatType;
+        const periodType = statisticPeriodType == 16 ? showType : statisticPeriodType;
+        const ranges = [{
+            name: `${spec}>${rangeName}`,
+            lower: null,
+            includeLower: false,
+            upper: spec,
+            includeUpper: false,
+        },{
+            name: `${reject}>${rangeName}≥${spec}`,
+            lower: spec,
+            includeLower: true,
+            upper: reject,
+            includeUpper: false,
+        },{
+            name: `${rangeName}≥${reject}`,
+            lower: reject,
+            includeLower: true,
+            upper:  null,
+            includeUpper: false,
+        }];
         let options = {
-            statisticPeriodType: showType,
-            reportDurationType: statisticPeriodType,
-            stackedBarDisplayType: stackedBarDisplayType,
-            reportStatType: reportStatType,
+            periodType: periodType,
+            functionName: reportStatType,
+            ranges: ranges,
             dimensionCategories: directionSelected,
             timeFrom : timeFrom,
-            timeTo : timeTo
+            timeTo : timeTo,
+            regionId: regionId,
+            modelId: modelId,
         };
-        if(statisticPeriodType != 16){
-            options.timeFrom = timeTo;
-        }
-        if (regionId) {
-            options.regionId = regionId;
-        } else {
-            options.modelId = modelId;
+        if(type && type == 'sub'){
+            options.periodType = statisticPeriodType == 2 ? 1 : 2;
+            options.timeFrom = subTimeFrom;
+            options.timeTo = subTimeTo;
         }
         return options;
     }
@@ -181,24 +261,40 @@ class CpCpkChartDataRequestSetBox extends Component {
         if(!options){
             return;
         }
-        cpPpApi.listcPPpReport(options).then(({request,body}) => {
+        const {timeCondition} = this.state;
+        const {statisticPeriodType} = timeCondition;
+        dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
             if(this.isMountedFlag){
-                const {onSubmit,chartSet} = this.props;
-                const {cpCpkSetData,timeCondition} = this.state;
-                let newChartSet = Object.assign({},cpCpkSetData,timeCondition,{
-                    stackedBarDisplayType: options.stackedBarDisplayType,
-                    reportDurationType: options.reportDurationType,
-                    dimensionCategories: options.dimensionCategories
+                this.setState({
+                    chartsData: body.rangeStatistics
                 });
-                if(chartSet){
-                    newChartSet = Object.assign({},chartSet,newChartSet);
-                }
-                if(onSubmit){
-                    onSubmit({
-                        chartSet: newChartSet,
-                        reportChartData: body.commonChartDataList
+                if(statisticPeriodType == 16){
+                    this.setState({
+                        subChartsData:null
                     });
                 }
+            }
+        }).then(() => {
+            if(statisticPeriodType != 16){
+                this.requestSubListCpPpReport();
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    requestSubListCpPpReport() {
+        const options = this.setRequestArguments('sub');
+        if(!options){
+            return;
+        }
+        dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    subChartsData: body.rangeStatistics
+                });
             }
         }).catch(err => {
             if(this.isMountedFlag){

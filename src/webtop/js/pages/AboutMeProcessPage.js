@@ -43,6 +43,14 @@ class AboutMeProcessPage extends Component {
         )
     }
 
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtop.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
+    }
+
     componentDidMount(){
         this.isMountedFlag = true;
         this.getAboutMeIssueList();

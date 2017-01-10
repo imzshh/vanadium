@@ -58,6 +58,7 @@ import IssueTypeManagementPage from './pages/IssueTypeManagementPage';
 import IssueReasonManagementPage from './pages/IssueReasonManagementPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import LeadSamplesPage from './pages/LeadSamplesPage';
+import LiteVersionInfoPage from './pages/LiteVersionInfoPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import MyProcessPage from './pages/MyProcessPage';
@@ -116,6 +117,7 @@ class Root extends Component {
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
                     <Route path="/" component={WebtopApp}>
+                        <Route path="liteInfo" component={LiteVersionInfoPage}/>
                         <Route path="summary" component={SummaryChartsPage}>
                             <Route path="new" component={EditSummaryChartPage}/>
                             <Route path=":reportId" component={ViewSummaryChartPage}/>

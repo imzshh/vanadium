@@ -184,7 +184,8 @@ class ReportTimeTypeForm extends Component {
             endTime.setMonth(endTime.getMonth() - 2);
         }
         let month = endTime.getMonth() + 1;
-        let timeFrom = endTime.getFullYear() + '-' + month + '-' + endTime.getDate();
+        let timeFrom = endTime.getFullYear() + '-' + (month >= 10 ? month : '0' + month) + '-'
+            + (endTime.getDate() >= 10 ? endTime.getDate() : '0' + endTime.getDate());
         if(type == 16 || type == 'any'){
             timeFrom = startTime;
             subTimeFrom = startTime;
@@ -200,11 +201,13 @@ class ReportTimeTypeForm extends Component {
     settingDaySub(date){
         let subStart = (new DateTime(date)).addDays(0).getValue();
         let subStartMonth = subStart.getMonth() + 1;
-        let subStartTime = subStart.getFullYear() + '-' + subStartMonth + '-' + subStart.getDate();
+        let subStartTime = subStart.getFullYear() + '-' + (subStartMonth >= 10 ? subStartMonth : '0' + subStartMonth)+ '-'
+            + (subStart.getDate() >= 10 ? subStart.getDate() : '0' + subStart.getDate());
 
         subStart.setDate(subStart.getDate() + 1);
         let subEndMonth = subStart.getMonth() + 1;
-        let subEndTime = subStart.getFullYear() + '-' + subEndMonth + '-' + subStart.getDate();
+        let subEndTime = subStart.getFullYear() + '-' + (subEndMonth >= 10 ? subEndMonth : '0' + subEndMonth) + '-'
+            + (subStart.getDate() >= 10 ? subStart.getDate() : '0' + subStart.getDate());
         return {subTimeFrom:subStartTime,subTimeTo:subEndTime};
     }
 
@@ -213,12 +216,14 @@ class ReportTimeTypeForm extends Component {
         let day = subStart.getDay() || 7;
         subStart.setDate(subStart.getDate()-day + 1);
         let subStartMonth = subStart.getMonth() + 1;
-        let subStartTime = subStart.getFullYear() + '-' + subStartMonth + '-' + subStart.getDate();
+        let subStartTime = subStart.getFullYear() + '-' + (subStartMonth >= 10 ? subStartMonth : '0' + subStartMonth) + '-'
+            + (subStart.getDate() >= 10 ? subStart.getDate() : '0' + subStart.getDate());
 
         let subEnd = (new DateTime(date)).addDays(0).getValue();
         subEnd.setDate(subEnd.getDate()+(7-day));
         let subEndMonth = subEnd.getMonth() + 1;
-        let subEndTime = subEnd.getFullYear() + '-' + subEndMonth + '-' + subEnd.getDate();
+        let subEndTime = subEnd.getFullYear() + '-' + (subEndMonth >= 10 ? subEndMonth : '0' + subEndMonth) + '-'
+            + (subEnd.getDate() >= 10 ? subEnd.getDate() : '0' + subEnd.getDate());
         return {subTimeFrom:subStartTime,subTimeTo:subEndTime};
     }
 
@@ -226,8 +231,8 @@ class ReportTimeTypeForm extends Component {
         let subStart = (new DateTime(date)).addDays(0).getValue();
         let subMonth = subStart.getMonth() + 1;
         let days = new Date(subStart.getFullYear(),subStart.getMonth()+1,0).getDate();
-        let firstDay = subStart.getFullYear() + '-' + subMonth + '-1';
-        let lastDay = subStart.getFullYear() + '-' + subMonth + '-' + days;
+        let firstDay = subStart.getFullYear() + '-' + (subMonth >= 10 ? subMonth : '0' + subMonth) + '-1';
+        let lastDay = subStart.getFullYear() + '-' + (subMonth >= 10 ? subMonth : '0' + subMonth) + '-' + (days >= 10 ? days : '0' + days);
         return {subTimeFrom:firstDay,subTimeTo:lastDay};
     }
 }

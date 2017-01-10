@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,Input,message} from 'antd';
 
 import IssueProcessTable from '../components/IssueProcessTable';
@@ -36,6 +37,14 @@ class MyProcessPage extends Component {
                 </IssueProcessTable>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
     }
 
     componentDidMount(){

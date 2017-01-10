@@ -29,6 +29,14 @@ class ProblemSolvingProcessPage extends Component {
         )
     }
 
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtop.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
+    }
+
     componentDidMount(){
         const {users,userListDataRequest} = this.props;
         if(!users.count()){
@@ -45,6 +53,7 @@ export default reduxUtility.connectComponent({
     component: ProblemSolvingProcessPage,
     stateProps: [
         'lang',
+        'appState',
         'users',
         'groups'
     ],

@@ -15,7 +15,7 @@ class CpCpkChartFormModal extends Component {
         super(props);
         this.state = {
             showFormatter: 'number',
-            reportStatType: '0',
+            reportStatType: 'Cp',
             directionSelected: ['x','y','z'],
             isLabel: true
         }
@@ -35,10 +35,10 @@ class CpCpkChartFormModal extends Component {
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.arguments}>
                             <RadioGroup value={reportStatType} onChange={this.handleArgumentsChanged.bind(this)}>
-                                <RadioButton key="cp" value='0'>CP</RadioButton>
-                                <RadioButton key="cpk" value='1'>CPK</RadioButton>
-                                <RadioButton key="pp" value='2'>PP</RadioButton>
-                                <RadioButton key="ppk" value='3'>PPK</RadioButton>
+                                <RadioButton key="cp" value='Cp'>CP</RadioButton>
+                                <RadioButton key="cpk" value='Cpk'>CPK</RadioButton>
+                                <RadioButton key="pp" value='Pp'>PP</RadioButton>
+                                <RadioButton key="ppk" value='Ppk'>PPK</RadioButton>
                             </RadioGroup>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.arguments}>
@@ -67,7 +67,7 @@ class CpCpkChartFormModal extends Component {
             const {showFormatter,reportStatType,directionSelected,isLabel} = formData;
             this.setState({
                 showFormatter: showFormatter || 'number',
-                reportStatType: reportStatType || '0',
+                reportStatType: reportStatType || 'Cp',
                 directionSelected: directionSelected || ['x','y','z'],
                 isLabel: isLabel === undefined ? true : isLabel
             });

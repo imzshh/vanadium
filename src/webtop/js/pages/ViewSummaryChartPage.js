@@ -1,5 +1,6 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import * as reportApi from '../apis/reportApi';
 
 import {
@@ -81,6 +82,14 @@ class ViewSummaryChartPage extends Component {
                 </div>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
     }
 
     componentDidMount() {
@@ -197,7 +206,8 @@ ViewSummaryChartPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: ViewSummaryChartPage,
     stateProps: [
-        "lang"
+        "lang",
+        'appState'
     ],
     actionProps: [
     ]

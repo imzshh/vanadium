@@ -100,6 +100,14 @@ class CalibrationPage extends Component {
         )
     }
 
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
+    }
+
     componentDidMount(){
         this.isMountedFlag = true;
         const {fixtureId} = this.props.params;
@@ -305,6 +313,10 @@ class CalibrationPage extends Component {
         return time;
     }
 }
+
+CalibrationPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: CalibrationPage,

@@ -158,12 +158,18 @@ class CrossCorrelationPartsPage extends Component {
     }
 
     componentWillMount(){
-        let thisSampleData = webtop.getLocalStorageItem('sampleSetting');
-        if(thisSampleData){
-            thisSampleData = webtop.jsonParse(thisSampleData);
-            this.setState({
-                thisSampleData: thisSampleData
-            });
+        const {appState} = this.props;
+        const isLite = webtop.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }else{
+            let thisSampleData = webtop.getLocalStorageItem('sampleSetting');
+            if(thisSampleData){
+                thisSampleData = webtop.jsonParse(thisSampleData);
+                this.setState({
+                    thisSampleData: thisSampleData
+                });
+            }
         }
     }
 
@@ -295,6 +301,10 @@ class CrossCorrelationPartsPage extends Component {
         });
     }
 }
+
+CrossCorrelationPartsPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: CrossCorrelationPartsPage,

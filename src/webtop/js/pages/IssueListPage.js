@@ -30,6 +30,14 @@ class IssueListPage extends Component {
             </div>
         )
     }
+
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtop.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
+    }
 }
 
 IssueListPage.contextTypes = {

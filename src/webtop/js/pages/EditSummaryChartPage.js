@@ -1,5 +1,6 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import * as reportApi from '../apis/reportApi';
 import uuid from 'node-uuid';
 
@@ -103,6 +104,14 @@ class EditSummaryChartPage extends Component {
                             onShowModal={this.handleShowOrHideSettingNodeModal.bind(this)}/>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
     }
 
     componentDidMount() {
@@ -558,6 +567,7 @@ export default reduxUtility.connectComponent({
     component: EditSummaryChartPage,
     stateProps: [
         "lang",
+        'appState',
         'summaryReports'
     ],
     actionProps: [

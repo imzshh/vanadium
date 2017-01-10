@@ -123,7 +123,7 @@ class ChartDescriptionBox extends Component {
             top: '5%',
             left: '1%',
             right: '1%',
-            bottom: '18%',
+            bottom: '20%',
             containLabel: true
         };
         if(showXAxis !== undefined && !showXAxis){
@@ -206,14 +206,14 @@ class ChartDescriptionBox extends Component {
     setCpCpkChart(){
         const {data,style,animation,chartSet,lang} =this.props;
         const {chartData} = data  || {};
-        const {reportStatType,isLabel,stackedBarDisplayType,showXAxis} = chartSet || {};
+        const {showXAxis,statisticPeriodType,showType} = chartSet || {};
         let chartStyle = {
             position: 'relative',
             top: 0,
             left: 0,
             width: '100%',
             cursor: 'pointer',
-            height: 400
+            height: 600
         };
         if(style){
             chartStyle = Object.assign({}, chartStyle, style);
@@ -222,10 +222,10 @@ class ChartDescriptionBox extends Component {
             return this.setNoDataDom();
         }
         let grid = {
-            top: '8%',
+            top: '5%',
             left: '1%',
             right: '1%',
-            bottom: '1.5%',
+            bottom: '20%',
             containLabel: true
         };
         if(showXAxis !== undefined && !showXAxis){
@@ -233,12 +233,14 @@ class ChartDescriptionBox extends Component {
                 top: '15%',
                 left: '1%',
                 right: '1%',
-                bottom: '1.5%',
+                bottom: '0',
                 containLabel: true
             };
         }
-        return <CpPpReportChart chartData={chartData} animation={animation} style={chartStyle}
-                                grid={grid} chartSet={chartSet} onClick={this.handleViewChartClick.bind(this)}/>;
+        const chartLabelType = statisticPeriodType == 16 ? showType : statisticPeriodType;
+        const chartParams = chartSet ? Object.assign({},chartSet,{showType: chartLabelType}) : {showType: chartLabelType};
+        return <CpPpReportChart chartData={chartData.chartsData} subChartData={chartData.subChartsData} animation={animation} style={chartStyle}
+                                grid={grid} chartSet={chartParams} onClick={this.handleViewChartClick.bind(this)}/>;
     }
 
     setSkeletonChart(){

@@ -67,12 +67,18 @@ class CorrelationScatterPage extends Component {
     }
 
     componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
-        if(data){
-            data = webtop.jsonParse(data);
-            this.setState({
-                data: data
-            });
+        const {appState} = this.props;
+        const isLite = webtop.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }else{
+            let data = webtop.getLocalStorageItem('sampleSetting');
+            if(data){
+                data = webtop.jsonParse(data);
+                this.setState({
+                    data: data
+                });
+            }
         }
     }
 
@@ -174,6 +180,10 @@ class CorrelationScatterPage extends Component {
         });
     }
 }
+
+CorrelationScatterPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: CorrelationScatterPage,

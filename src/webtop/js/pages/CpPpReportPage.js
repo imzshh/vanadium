@@ -17,18 +17,45 @@ const RadioGroup = Radio.Group;
 const TreeNode = Tree.TreeNode;
 
 class CpPpPage extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            timeFrom: new Date('2015/8/7'),
+            timeTo: new Date('2016/2/1'),
+            periodType: 2,
+            ranges: [],
+            chartType: 'number',
+            functionName: 'Cp',
+            directionSelected: ['X','Y','Z'],
+            isLabel: true,
+            showType: 1,
+            sixSigmaSpec: 1,
+            sixSigmaReject: 1.33,
+            showXAxis: true,
+            chartsData: null,
+            subChartsData: null,
+        };
+    }
+
     render() {
         const {currentUser, appState, lang, reportChartData} = this.props;
-        const {reportIndexes,displayType} = this.state;
+        const {isLabel,subChartsData,chartsData,chartType,showType,sixSigmaSpec,sixSigmaReject,
+            showXAxis,functionName} = this.state;
         const chartSet = {
-            reportIndexes,
-            displayType
+            isLabel: isLabel,
+            showFormatter: chartType,
+            showType,
+            sixSigmaSpec,
+            sixSigmaReject,
+            showXAxis,
+            reportStatType: functionName
         };
         return (
             <div >
                 <Row>
                     <Col span="24">
-                        <CpPpReportChart chartData={reportChartData} chartSet={chartSet} />
+                        <CpPpReportChart chartData={chartsData} subChartData={subChartsData} chartSet={chartSet} />
                     </Col>
                 </Row>
             </div>
@@ -39,11 +66,13 @@ class CpPpPage extends Component {
         const {lang, location} = this.props;
         const {partId,regionId} = this.props.params;
         let options = {
-            duritionType: location.query.duritionType,
-            period: location.query.period,
-            displayType: location.query.displayType,
-            reportIndexes: location.query.reportIndexes,
-            directionSelected: location.query.directionSelected,
+            functionName: location.query.functionName,
+            periodType: location.query.periodType,
+            ranges: location.query.ranges,
+            dimensionCategories: location.query.dimensionCategories,
+            timeFrom: location.query.timeFrom,
+            timeTo: location.query.timeTo,
+            chartType: location.query.chartType
         };
         if (partId) {
             options.partId = partId;
@@ -51,26 +80,7 @@ class CpPpPage extends Component {
         if (regionId) {
             options.regionId = regionId;
         }
-        if (location.query.timeFrom && location.query.timeTo) {
-            options.timeFrom = location.query.timeFrom;
-            options.timeTo = location.query.timeTo;
-        }
         this.props.listCpPpReportReqeuest(options);
-    }
-
-    constructor() {
-        super();
-        this.state = {
-            timeFrom: new Date('2015/8/7'),
-            timeTo: new Date('2016/2/1'),
-            period: '2',
-            duritionType: '1',
-            displayType: '0',
-            reportIndexes: '0',
-            directionSelected: ['x-y-z'],
-            disabledDuritionType: true,
-            disabledTimeTo: true,
-        };
     }
 }
 

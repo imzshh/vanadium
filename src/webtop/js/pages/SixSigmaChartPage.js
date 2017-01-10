@@ -11,6 +11,7 @@ import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
 import ShowFormatterCard from '../components/ShowFormatterCard';
 import SixSigmaLimitSettingCard from '../components/SixSigmaLimitSettingCard';
 import * as sixSigmaApi from '../apis/sixSigmaApi';
+import * as dimensionRangeStatisticsApi from '../apis/dimensionRangeStatisticsApi';
 
 class SixSigmaChartPage extends Component {
 
@@ -54,8 +55,8 @@ class SixSigmaChartPage extends Component {
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         const exportUrl =`/export/SixSigmaChartExport?PartId=${partId}&statisticPeriodType=${statisticPeriodType}&showType=${showType}&SubTimeTo=${subTimeTo}&SubTimeFrom=${subTimeFrom}&timeTo=${timeTo}&Timefrom=${timeFrom}&SixSigmaSpec=${sixSigmaSpec}&SixSigmaReject=${sixSigmaReject}`;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
-        const cardSwitchHtml = <div className="sixSigmaButton"><ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}></ShowFormatterCard>
-        <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject} ></SixSigmaLimitSettingCard></div>;
+        const cardSwitchHtml = <div className="sixSigmaButton"><ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}/>
+        <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject}/></div>;
         return (
             <div>
             
@@ -106,14 +107,14 @@ class SixSigmaChartPage extends Component {
         this.isMountedFlag = true;
         const {timeTo} = this.state;
         if(timeTo){
-            this.getSixSigmasData(this.state);
+            this.getSixSigmasData();
         }
     }
 
     componentDidUpdate(nextProps,nextState){
         let isUpdate = nextProps.params.partId != this.props.params.partId;
         if(isUpdate){
-            this.getSixSigmasData(nextState);
+            this.getSixSigmasData();
         }
     }
 
@@ -164,37 +165,64 @@ class SixSigmaChartPage extends Component {
             sixSigmaReject: sixSigmaReject
         };
         webtop.setLocalStorageItem('sixSigmaChartPage',JSON.stringify(data));
-        this.getSixSigmasData(this.state);
+        this.getSixSigmasData();
     }
 
-    getSixSigmasData(nowState){
-        if (this.state.isLoading) {return false;}
-        let {partId}  = this.props.params;
+    setRequestParams(level){
+        let {partId,regionId}  = this.props.params;
         if(!partId){
             return;
         }
-        this.setState({
-            isLoading : true
-        });
-        let {showType,statisticPeriodType,timeFrom,timeTo,sixSigmaSpec,sixSigmaReject} = nowState;
-        let type = statisticPeriodType;
-        if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
-            type = showType;
-        }
+        let {showType,statisticPeriodType,timeFrom,timeTo,sixSigmaSpec,sixSigmaReject,subTimeFrom,subTimeTo} = this.state;
+        const type = statisticPeriodType == 16 ? showType : statisticPeriodType;
+        const ranges = [{
+            name: sixSigmaSpec + '>6σ',
+            lower: null,
+            includeLower: false,
+            upper: sixSigmaSpec,
+            includeUpper: false,
+        },{
+            name: sixSigmaReject + ">6σ≥" + sixSigmaSpec,
+            lower: sixSigmaSpec || 0,
+            includeLower: true,
+            upper: sixSigmaReject || 0,
+            includeUpper: false,
+        },{
+            name: "6σ≥" + sixSigmaReject,
+            lower: sixSigmaReject || 0,
+            includeLower: true,
+            upper:  null,
+            includeUpper: false,
+        }];
         let options = {
             timeFrom: timeFrom,
             timeTo: timeTo,
             modelId: partId,
-            //regionId: 1,
-            //dimensionCodes: '',
-            statisticPeriodType: type,
-            sixSigmaSpec : sixSigmaSpec,
-            sixSigmaReject : sixSigmaReject
+            regionId: regionId,
+            periodType: type,
+            functionName: 'SixSigma',
+            dimensionCategories: [],
+            ranges: ranges
         };
-        sixSigmaApi.getSixSigmasData(options).then(({response,body}) => {
+        if(level == 'sub'){
+            options.periodType = statisticPeriodType == 2 ? 1 : 2;
+            options.timeFrom = subTimeFrom;
+            options.timeTo = subTimeTo;
+        }
+        return options;
+    }
+
+    getSixSigmasData(){
+        if (this.state.isLoading) {return false;}
+        this.setState({
+            isLoading : true
+        });
+        const {statisticPeriodType} = this.state;
+        const options = this.setRequestParams();
+        dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({response,body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    chartsData: body.series,
+                    chartsData: body.rangeStatistics,
                     isLoading : false
                 });
                 if(statisticPeriodType == 16){
@@ -204,8 +232,8 @@ class SixSigmaChartPage extends Component {
                 }
             }
         }).then(() => {
-            if(statisticPeriodType != 16 || timeFrom == timeTo){
-                this.getSubSixSigmasData(partId,nowState);
+            if(statisticPeriodType != 16){
+                this.getSubSixSigmasData();
             }
             this.setState({isLoading : false});
         }).catch(err => {
@@ -219,24 +247,11 @@ class SixSigmaChartPage extends Component {
         this.setState({
             isLoading : true
         });
-        let {subTimeFrom,subTimeTo,sixSigmaSpec,sixSigmaReject} = this.state;
-        let {statisticPeriodType,timeFrom,timeTo} = nowState;
-        let subType = 2;
-        if(statisticPeriodType == 2 || statisticPeriodType == 'daily' || timeFrom == timeTo){
-            subType = 1;
-        }
-        let subOptions = {
-            timeFrom: subTimeFrom,
-            timeTo: subTimeTo,
-            modelId: modelId,
-            statisticPeriodType: subType,
-            sixSigmaSpec : sixSigmaSpec,
-            sixSigmaReject : sixSigmaReject
-        };
-        sixSigmaApi.getSixSigmasData(subOptions).then(({response,body}) => {
+        const subOptions = this.setRequestParams('sub');
+        dimensionRangeStatisticsApi.listDimensionRangeStatistics(subOptions).then(({response,body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    subChartsData: body.series,
+                    subChartsData: body.rangeStatistics,
                     isLoading : false
                 });
             }

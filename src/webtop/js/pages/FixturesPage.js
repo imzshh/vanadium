@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import * as fixtureApi from "../apis/fixtureApi";
 import {message,Modal} from "antd";
 import ThreeLevelNav from '../components/ThreeLevelNav';
@@ -93,11 +94,16 @@ class FixturesPage extends Component {
     }
 
     componentWillMount(){
-        this.getFixturesListRequest();
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
     }
 
     componentDidMount(){
         this.isMountedFlag = true;
+        this.getFixturesListRequest();
     }
 
     componentWillUnmount(){
@@ -296,7 +302,8 @@ FixturesPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: FixturesPage,
     stateProps: [
-        'lang'
+        'lang',
+        'appState'
     ],
     actionProps: [
         "setError"

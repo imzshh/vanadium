@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Steps,Button,Form,Input,Modal,DatePicker,Select,Icon,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
@@ -223,6 +224,14 @@ class ViewIssueDetailPage extends Component {
                                            onShowModal={this.handleShowOrHideReasonSetModal.bind(this)}/>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
     }
 
     componentDidMount() {
