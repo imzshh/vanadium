@@ -112,8 +112,7 @@ export function getFirstNav(data){
     if(isAdmin || sysPermission['DeviceMonitoring']){
         firstNav.push({
             id: 'stations',
-            // url: isLite ? "" : `/stations`,
-            url: `/stations`,
+            url: isLite ? "" : `/stations`,
             name: lang.frock
         });
     }
