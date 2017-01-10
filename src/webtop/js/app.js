@@ -67,7 +67,7 @@ import ParetoReportPage from './pages/ParetoReportPage';
 import PartGroupInformationPage from './pages/PartGroupInformationPage';
 import PartPage from './pages/PartPage';
 import PartPermissionsPage from './pages/PartPermissionsPage';
-import PartMessagePage from './pages/PartMessagePage';
+import PartInfoPage from './pages/PartInfoPage';
 import PersonalBasicInfoPage from './pages/PersonalBasicInfoPage';
 import PersonalSettingsPage from './pages/PersonalSettingsPage';
 import PointChartReportPage from './pages/PointChartReportPage';
@@ -152,7 +152,7 @@ class Root extends Component {
                             </Route>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
                         </Route>
-                        <Route path="parts" component={PartMessagePage}/>
+                        <Route path="parts" component={PartInfoPage}/>
                         <Route path="parts/:partId(/regions/:regionId)" component={PartPage}>
                             <Route path="details" component={DataDetailsPage}>
                                 <Route path="activityManagement" component={ActivityManagementPage}/>

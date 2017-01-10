@@ -9,13 +9,13 @@ import {Spin,Icon,Row,Col,message,Modal,Dropdown} from 'antd';
 const confirm = Modal.confirm;
 
 import AddPartSetModal from '../components/AddPartSetModal';
-import PartGrid from '../components/PartGrid';
+import Grid from '../components/Grid';
 import AddPartGroupModal from '../components/AddPartGroupModal';
 import * as modelApi from '../apis/modelApi';
 import * as partsApi from '../apis/partsApi';
 import * as partGroupsApi from '../apis/partGroupsApi';
 
-class PartMessagePage extends Component {
+class PartInfoPage extends Component {
 
     constructor(props){
         super(props);
@@ -37,8 +37,13 @@ class PartMessagePage extends Component {
                 <div className="v-main-container"  style={{paddingTop: '60px'}}>
                     <div className="v-part-message">
                         {groupsList}
-                        <PartGrid data={[{id: "add",name:lang.addPart}]} icon={<Icon type="plus" />} span={6} gutter={16}
-                              style={{marginTop: 10}} onClick={this.handleAddPartClick.bind(this)}/>
+                        <Row gutter={16} style={{marginTop: 10}}>
+                            <Col span={6}>
+                                <div className="v-part-list v-part-list-dashed-border" onClick={this.handleAddPartClick.bind(this)}>
+                                    <Icon type="plus" />{lang.addPart}
+                                </div>
+                            </Col>
+                        </Row>
                     </div>
                 </div>
                 <AddPartSetModal visible={addPartModalVisible} part={currentPart}
@@ -193,7 +198,7 @@ class PartMessagePage extends Component {
                         }
                     });
                 }
-                partList.length && groupList.push(<PartGrid data={partList} span={6} gutter={16} isLink={true} key={'part'+index}/>);
+                partList.length && groupList.push(<Grid data={partList} span={6} gutter={16} isLink={true} key={'part'+index}/>);
             });
         }
         if(parts){
@@ -213,7 +218,7 @@ class PartMessagePage extends Component {
                 groupList.push(<ul className="v-part-list-title" key={'no-group'}>
                     {lang.noGroup}
                 </ul>);
-                groupList.push(<PartGrid data={partsOfNoGroup} span={6} gutter={16} isLink={true} key={'no-part'}/>);
+                groupList.push(<Grid data={partsOfNoGroup} span={6} gutter={16} isLink={true} key={'no-part'}/>);
             }
         }
         return groupList;
@@ -267,12 +272,12 @@ class PartMessagePage extends Component {
     }
 }
 
-PartMessagePage.contextTypes = {
+PartInfoPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: PartMessagePage,
+    component: PartInfoPage,
     stateProps: [
         'lang',
         'error',
