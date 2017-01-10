@@ -17,18 +17,17 @@ class SelectPartOrRegionModal extends Component {
     }
 
     render(){
-        const {partGroups,lang,visible,appState,nodeType} = this.props;
-        const {groups,parts} = partGroups || {};
+        const {partGroups,parts,lang,visible,appState,nodeType} = this.props;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const {selectedKey} = this.state;
         let nodes = [],node_type = nodeType || "part",partInGroup = [];
-        groups && groups.forEach(group => {
+        partGroups && partGroups.forEach(group => {
             const subItems = group.subItems;
             let option = <TreeNode key={'group_'+ group.id} title={group.name}/>;
             const partOption = [];
             subItems && subItems.forEach(item => {
                 partInGroup.push(item.id);
-                const {name,permission} = webtopUtility.getPartPermissionsByPartId(partGroups,item.id);
+                const {name,permission} = webtopUtility.getPartPermissionsByPartId(parts,item.id);
                 if(isAdmin || permission){
                     partOption.push(<TreeNode key={'part_'+ item.id} title={name}/>);
                 }
@@ -71,8 +70,8 @@ class SelectPartOrRegionModal extends Component {
     }
 
     componentWillMount(){
-        const {current,partGroups,listPartsRequest} = this.props;
-        if(!partGroups){
+        const {current,partGroups,parts,listPartsRequest} = this.props;
+        if(!partGroups || !parts){
             listPartsRequest();
         }
         if(current){
@@ -121,6 +120,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'partGroups',
+        'parts',
         'appState'
     ],
     actionProps: [

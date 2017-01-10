@@ -122,9 +122,9 @@ class SelectPointsForm extends Component {
     }
 
     initDimensionsList(nowProps){
-        const {partGroups,partId,models} = nowProps;
+        const {partGroups,parts,partId,models} = nowProps;
         const {listPartsRequest,getModelDetailRequest} = this.props;
-        if(partGroups){
+        if(partGroups || parts){
             if(partId){
                 const model = models.getById(partId);
                 if(model){
@@ -255,6 +255,7 @@ export default reduxUtility.connectComponent({
         'dimensions',
         'models',
         'partGroups',
+        'parts',
         'regions'
     ],
     actionProps: [

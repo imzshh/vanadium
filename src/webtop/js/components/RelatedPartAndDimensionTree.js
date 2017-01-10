@@ -30,28 +30,27 @@ class RelatedPartAndDimensionTree extends Component {
     }
 
     componentWillMount(){
-        const {partGroups,listPartsRequest} = this.props;
-        if(!partGroups){
+        const {partGroups,parts,listPartsRequest} = this.props;
+        if(!partGroups || !parts){
             listPartsRequest();
         }
     }
 
     getPartsOrDimensions(){
-        const {showDimension,data,partGroups,lang} = this.props;
-        const {groups,parts} = partGroups || {};
+        const {showDimension,data,partGroups,parts,lang} = this.props;
         const {models,dimensions} = data || {};
         if(!data){
             return [];
         }
         const list = [],partInGroup = [];
-        groups && groups.forEach(group => {
+        partGroups && partGroups.forEach(group => {
             let option = null;
             const subItems = group.subItems;
             const partTree = [];
             subItems && subItems.forEach(partItem => {
                 partInGroup.push(partItem.id);
                 let key = 'part' + '_' + partItem.id;
-                const {name} = webtopUtility.getPartPermissionsByPartId(partGroups,partItem.id);
+                const {name} = webtopUtility.getPartPermissionsByPartId(parts,partItem.id);
                 let partOption = null;
                 models && models.forEach(item => {
                     if(partItem.id == item.id) {
@@ -126,6 +125,7 @@ export default reduxUtility.connectComponent({
     component: RelatedPartAndDimensionTree,
     stateProps: [
         'partGroups',
+        'parts',
         'lang'
     ],
     actionProps: [

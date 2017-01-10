@@ -89,10 +89,10 @@ export function getFirstNav(data){
     if(!data){
         return [];
     }
-    const {appState,partGroups,lang} = data;
+    const {appState,parts,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const partsNav = getPartPermissions(partGroups);
+    const partsNav = getPartPermissions(parts);
     const sysPermission = getSystemPermissions(appState);
     const firstNav = [];
     if(isAdmin || sysPermission['PartSummaryReport']){
@@ -234,9 +234,9 @@ export function getDetailsSubNav(data) {
     if(!data){
         return [];
     }
-    const {appState,partGroups,partId,url,lang} = data;
+    const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {permission} = getPartPermissionsByPartId(partGroups,partId);
+    const {permission} = getPartPermissionsByPartId(parts,partId);
     let detailsNavList = [];
     if(isAdmin || (permission && permission["View"])){
         detailsNavList = [{
@@ -284,9 +284,9 @@ export function getPointsSubNav(data) {
     if(!data){
         return [];
     }
-    const {appState,partGroups,partId,url,lang} = data;
+    const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {permission} = getPartPermissionsByPartId(partGroups,partId);
+    const {permission} = getPartPermissionsByPartId(parts,partId);
     let pointsNavList = [];
     if(isAdmin || (permission && permission["View"])){
         pointsNavList = [{
@@ -310,9 +310,9 @@ export function getSamplesSubNav(data){
     if(!data){
         return [];
     }
-    const {appState,partGroups,partId,url,lang} = data;
+    const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {permission} = getPartPermissionsByPartId(partGroups,partId);
+    const {permission} = getPartPermissionsByPartId(parts,partId);
     let samplesNavList = [];
     if(isAdmin || (permission && permission["View"])){
         samplesNavList.push({
@@ -342,10 +342,10 @@ export function getCorrelationSubNav(data){
     if(!data){
         return [];
     }
-    const {appState,partGroups,partId,url,lang} = data;
+    const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const {permission} = getPartPermissionsByPartId(partGroups,partId);
+    const {permission} = getPartPermissionsByPartId(parts,partId);
     let correlationNavList = [];
     if(isAdmin || (permission && permission['View'])){
         correlationNavList = [{
@@ -377,9 +377,9 @@ export function getPartSettingSubNav(data){
     if(!data){
         return [];
     }
-    const {appState,partGroups,partId,url,lang} = data;
+    const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {permission} = getPartPermissionsByPartId(partGroups,partId);
+    const {permission} = getPartPermissionsByPartId(parts,partId);
     let partSettingNavList = [];
     if(isAdmin || (permission && permission['View'])){
         partSettingNavList.push({
@@ -414,10 +414,10 @@ export function getPartsSubNav(data) {
     if(!data){
         return [];
     }
-    const {appState,partGroups,partId,url,lang} = data;
+    const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const {permission} = getPartPermissionsByPartId(partGroups,partId);
+    const {permission} = getPartPermissionsByPartId(parts,partId);
     let partsNavList = [];
     if(isAdmin || (permission && permission['View'])){
         partsNavList = [{
@@ -528,8 +528,7 @@ export function getIssueListSubNav(data) {
     return issueListNav;
 }
 
-export function getPartPermissions(partGroups){
-    const {parts} = partGroups || {};
+export function getPartPermissions(parts){
     let permissionList = null;
     if(!parts){
         return false;
@@ -546,9 +545,8 @@ export function getPartPermissions(partGroups){
     return permissionList;
 }
 
-export function getPartPermissionsByPartId(partGroups,partId){
+export function getPartPermissionsByPartId(parts,partId){
     let permissions = [],name = undefined;
-    const {parts} = partGroups || {};
     if(parts){
         parts.forEach(part => {
             if(partId == part.id){
@@ -561,7 +559,7 @@ export function getPartPermissionsByPartId(partGroups,partId){
     if(permissions && permissions.length){
         newPermissions = {};
         permissions.forEach(permission => {
-            newPermissions[permission.get('functionCode')] = permission.get('permission');
+            newPermissions[permission.functionCode] = permission.permission;
         });
     }
     return {permission:newPermissions,name};

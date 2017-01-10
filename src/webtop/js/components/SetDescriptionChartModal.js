@@ -435,11 +435,7 @@ class SetDescriptionChartModal extends Component {
     }
 
     getPartsList(){
-        const {partGroups} = this.props;
-        const {parts} = partGroups || {};
-        if(!partGroups){
-            return [];
-        }
+        const {parts} = this.props;
         const partsList = [];
         parts && parts.forEach(part => {
             partsList.push({
@@ -455,7 +451,7 @@ export default reduxUtility.connectComponent({
     component: SetDescriptionChartModal,
     stateProps: [
         'lang',
-        'partGroups'
+        'parts'
     ],
     actionProps: [
         'setError'

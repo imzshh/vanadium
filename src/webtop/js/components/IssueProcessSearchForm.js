@@ -252,7 +252,7 @@ class IssueProcessSearchForm extends Component {
 
     componentDidMount(){
         const {users,userListDataRequest,issueTypesOrReasons,listIssueTypesOrReasonsRequest,
-            groups,listGroupsRequest,partGroups,listPartsRequest} = this.props;
+            groups,listGroupsRequest,partGroups,parts,listPartsRequest} = this.props;
         if(!issueTypesOrReasons || !issueTypesOrReasons.length){
             listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
         }
@@ -262,7 +262,7 @@ class IssueProcessSearchForm extends Component {
         if(!groups || !groups.count()){
             listGroupsRequest();
         }
-        if(!partGroups){
+        if(!partGroups || !parts){
             listPartsRequest();
         }
     }
@@ -327,8 +327,7 @@ class IssueProcessSearchForm extends Component {
     }
 
     getShopsOrPartsList(){
-        const {groups,partGroups} = this.props;
-        const {parts} = partGroups || {};
+        const {groups,parts} = this.props;
         if(!groups || !groups.count()){
             return [];
         }
@@ -407,6 +406,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'partGroups',
+        'parts',
         'groups',
         'users',
         'issueTypesOrReasons'

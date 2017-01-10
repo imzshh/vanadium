@@ -46,7 +46,10 @@ import repositoriesHandlers from './repositoriesHandlers';
 export const repositories = reducerUtility.createReducer(null, repositoriesHandlers);
 
 import partHandlers from './partHandlers';
-export const partGroups = reducerUtility.createReducer(null, partHandlers);
+export const parts = reducerUtility.createReducer(null, partHandlers);
+
+import partGroupHandlers from './partGroupHandlers';
+export const partGroups = reducerUtility.createReducer(null, partGroupHandlers);
 
 import qualificationRateHandlers from './qualificationRateHandlers';
 export const qualificationRate = reducerUtility.createReducer(null, qualificationRateHandlers);
