@@ -2,19 +2,8 @@
  * Created by Administrator on 2016-7-26.
  */
 import * as apiUtility from '../utilities/apiUtility';
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
+
 export function getCalibrationDetails(fixtureId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    calibrations: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/fixtures/${fixtureId}/calibrations`
     };
@@ -22,13 +11,6 @@ export function getCalibrationDetails(fixtureId) {
 }
 
 export function addCalibration(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/fixtureCalibrations`,
         body: options
@@ -37,13 +19,6 @@ export function addCalibration(options) {
 }
 
 export function editCalibration(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/fixtureCalibrations/${options.fixtureCalibrationId}`,
         body: options
@@ -52,13 +27,6 @@ export function editCalibration(options) {
 }
 
 export function deleteCalibration(fixtureCalibrationId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/fixtureCalibrations/${fixtureCalibrationId}`
     };

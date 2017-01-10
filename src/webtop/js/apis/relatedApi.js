@@ -2,20 +2,8 @@
  * Created by Administrator on 2016-7-27.
  */
 import * as apiUtility from '../utilities/apiUtility';
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
+
 export function getRelatedData(fixtureId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    parts: [],
-                    dimensions: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/fixtures/${fixtureId}/relatedObjects`
     };
@@ -23,13 +11,6 @@ export function getRelatedData(fixtureId) {
 }
 
 export function putRelatedPart({fixtureId,partId}) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/fixtures/${fixtureId}/relatedObjects/parts/${partId}`
     };
@@ -37,13 +18,6 @@ export function putRelatedPart({fixtureId,partId}) {
 }
 
 export function deleteRelatedPart({fixtureId,partId}) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/fixtures/${fixtureId}/relatedObjects/parts/${partId}`
     };
@@ -51,13 +25,6 @@ export function deleteRelatedPart({fixtureId,partId}) {
 }
 
 export function putRelatedDimension({fixtureId,dimensionId}) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/fixtures/${fixtureId}/relatedObjects/dimensions/${dimensionId}`
     };
@@ -65,13 +32,6 @@ export function putRelatedDimension({fixtureId,dimensionId}) {
 }
 
 export function deleteRelatedDimension({fixtureId,dimensionId}) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/fixtures/${fixtureId}/relatedObjects/dimensions/${dimensionId}`
     };

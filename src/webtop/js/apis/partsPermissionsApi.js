@@ -3,21 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
-
 export function listPartPermissions(modelId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    partPermissions: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/models/${modelId}/permissions`
     };
@@ -25,15 +11,6 @@ export function listPartPermissions(modelId) {
 }
 
 export function editPartPermissions(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    partPermissions: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/models/${options.modelId}/permissions`,
         body: options
@@ -42,13 +19,6 @@ export function editPartPermissions(options) {
 }
 
 export function addPartPermissions(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/modelPermissions`,
         body: options

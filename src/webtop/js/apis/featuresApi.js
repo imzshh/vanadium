@@ -3,21 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listRegionFeatures(type, id) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    listRegionFeatures: [],
-                    codes: [],
-                }
-            });
-        });
-    }
     if (type == 'part') {
         type = 'model';
     }

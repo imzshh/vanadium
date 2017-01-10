@@ -3,20 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listDevices(pointId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    devices :[]
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/points/${pointId}/relatedDevices`
     };
@@ -24,13 +11,6 @@ export function listDevices(pointId) {
 }
 
 export function addDevice(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/points/${options.pointId}/relatedDevices`,
         body:options
@@ -39,13 +19,6 @@ export function addDevice(options) {
 }
 
 export function deleteDevice(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/points/${options.pointId}/relatedDevices/${options.deviceId}`
     };

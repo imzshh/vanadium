@@ -5,15 +5,6 @@
 import * as apiUtility from '../utilities/apiUtility';
 
 export function getModelDetail(option) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    model: null,
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/models/${option.modelId}`,
     };
@@ -21,15 +12,6 @@ export function getModelDetail(option) {
 }
 
 export function listDeletedFeatures(modelId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    dimensions: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/models/${modelId}/dimensions/deleted`
     };

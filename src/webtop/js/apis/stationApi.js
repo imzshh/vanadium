@@ -3,21 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listProductStationGroups() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    groups: []
-                }
-            });
-        });
-    }
-
     var requestOptions = {
         endPoint: `/dcas/catalogs/station`
     };
@@ -25,16 +11,6 @@ export function listProductStationGroups() {
 }
 
 export function listProductStations() {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    stations: []
-                }
-            });
-        });
-    }
-
     var requestOptions = {
         endPoint: `/dcas/stations`
     };
@@ -42,16 +18,6 @@ export function listProductStations() {
 }
 
 export function createProductStation(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    station: {}
-                }
-            });
-        });
-    }
-
     var requestOptions = {
         endPoint: `/dcas/station`,
         body: options
@@ -60,16 +26,6 @@ export function createProductStation(options) {
 }
 
 export function editProductStation(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    station: {}
-                }
-            });
-        });
-    }
-
     var requestOptions = {
         endPoint: `/dcas/station/${options.stationId}`,
         body: options
@@ -78,15 +34,6 @@ export function editProductStation(options) {
 }
 
 export function deleteProductStation(stationId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                }
-            });
-        });
-    }
-
     var requestOptions = {
         endPoint: `/dcas/station/${stationId}`
     };

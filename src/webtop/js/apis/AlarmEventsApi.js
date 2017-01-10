@@ -5,23 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 import * as jsonUtility from '../utilities/jsonUtility.js';
 import * as typeUtility from '../utilities/typeUtility.js';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listAlarmEvents(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    alarmEvents : [],
-                    totalCount: null,
-                    pageNum: null,
-                    pageSize: null
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/models/${options.modelId}/alarmEvents`,
         body: options
@@ -30,15 +14,6 @@ export function listAlarmEvents(options) {
 }
 
 export function listAlarmRules(modelId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    alarmRules: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/models/${modelId}/alarmRules`
     };
@@ -46,15 +21,6 @@ export function listAlarmRules(modelId) {
 }
 
 export function detailsAlarmRule(alarmRuleId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {
-                    alarmRule: []
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/alarmRules/${alarmRuleId}`
     };
@@ -75,13 +41,6 @@ export function detailsAlarmRule(alarmRuleId) {
 }
 
 export function deleteAlarmRule(alarmRuleId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/dcas/alarmRules/${alarmRuleId}`
     };
@@ -89,13 +48,6 @@ export function deleteAlarmRule(alarmRuleId) {
 }
 
 export function saveAlarmSetting(options) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    };
     if (!typeUtility.isString(options.alarmRule.detail)) {
             options.alarmRule.detail = jsonUtility.stringify(options.alarmRule.detail);
         }
@@ -115,13 +67,6 @@ export function saveAlarmSetting(options) {
 }
 
 export function updateAlarmSetting(options,alarmRuleId) {
-    if (__MOCK_API__) {
-        return new Promise((resolve) => {
-            resolve({
-                body: {}
-            });
-        });
-    };
     if (!typeUtility.isString(options.alarmRule.detail)) {
             options.alarmRule.detail = jsonUtility.stringify(options.alarmRule.detail);
         }

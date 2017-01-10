@@ -3,20 +3,7 @@
  */
 import * as apiUtility from '../utilities/apiUtility';
 
-if (__MOCK_API__) {
-    var idSeed = 1024;
-}
-
 export function listImportFeeds(){
-    if(__MOCK_API__){
-        return new Promise((resolve) => {
-            resolve({
-                body:{
-                    importFeeds:[]
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/importFeeds`
     };
@@ -24,15 +11,6 @@ export function listImportFeeds(){
 }
 
 export function editImportFeeds(importFeedId,options){
-    if(__MOCK_API__){
-        return new Promise((resolve) => {
-            resolve({
-                body:{
-                    importFeed:[]
-                }
-            });
-        });
-    }
     options.id=importFeedId;
     var requestOptions = {
         endPoint: `/importFeeds/${importFeedId}`,
@@ -42,15 +20,6 @@ export function editImportFeeds(importFeedId,options){
 }
 
 export function addImportFeeds(options){
-    if(__MOCK_API__){
-        return new Promise((resolve) => {
-            resolve({
-                body:{
-                    importFeed:[]
-                }
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/importFeeds`,
         body:options
@@ -59,13 +28,6 @@ export function addImportFeeds(options){
 }
 
 export function deleteImportFeeds(importFeedId){
-    if(__MOCK_API__){
-        return new Promise((resolve) => {
-            resolve({
-                body:{}
-            });
-        });
-    }
     var requestOptions = {
         endPoint: `/importFeeds/${importFeedId}`
     };
