@@ -153,9 +153,9 @@ class CIIPage extends Component {
         this.handleQueryCii();
     }
 
-    componentWillUpdate(nextProps,nextState){
-        if(nextProps.params.partId != this.props.params.partId){
-            let {partId} = nextProps.params;
+    componentDidUpdate(nextProps,nextState){
+        const {partId} = this.props.params;
+        if(nextProps.params.partId != partId){
             this.handleQueryCiiData(partId);
         }
     }
