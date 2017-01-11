@@ -131,7 +131,7 @@ class ProductQualityPage extends Component {
         const {partId} = nowProps.params;
         const {getModelDetailRequest,listPartsRequest} = this.props;
         const {parts} = nowProps;
-        if(parts || parts.count()){
+        if(parts){
             if(partId){
                 const model = parts.getById(partId);
                 if(model){

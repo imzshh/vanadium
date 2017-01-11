@@ -124,7 +124,7 @@ class SelectPointsForm extends Component {
     initDimensionsList(nowProps){
         const {parts,partId} = nowProps;
         const {listPartsRequest,getModelDetailRequest} = this.props;
-        if(parts || parts.count()){
+        if(parts){
             if(partId){
                 const model = parts.getById(partId);
                 if(model){

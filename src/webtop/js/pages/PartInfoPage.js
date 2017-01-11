@@ -30,15 +30,6 @@ class PartInfoPage extends Component {
     render(){
         const {lang} = this.props;
         const {addPartModalVisible,currentPart,partGroupModalVisible,currentGroup} = this.state;
-        const partGridStyle = {
-            marginLeft: 0,
-            marginRight: 0
-        };
-        const partGridAddStyle = {
-            marginLeft: 0,
-            marginRight: 0,
-            marginTop: 10
-        };
         const groupsList = this.parsePartGroups();
         const groupName = currentGroup ? currentGroup.get('name') : '';
         return (
@@ -46,7 +37,7 @@ class PartInfoPage extends Component {
                 <div className="v-main-container"  style={{paddingTop: '60px'}}>
                     <div className="v-part-message">
                         {groupsList}
-                        <Row gutter={16} style={{marginTop: 10}}>
+                        <Row gutter={16} style={{marginTop: 10,marginLeft: 0, marginRight: 0}}>
                             <Col span={6}>
                                 <div className="v-part-list v-part-list-dashed-border" onClick={this.handleAddPartClick.bind(this)}>
                                     <Icon type="plus" />{lang.addPart}
@@ -79,16 +70,11 @@ class PartInfoPage extends Component {
     }
 
     componentWillReceiveProps(newProps) {
-        const {appState, error,partGroups,parts,listPartsRequest} = newProps;
+        const {appState, error} = newProps;
 
         if (!appState.appLoaded) {
             return;
         }
-
-        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
-            listPartsRequest();
-        }
-
         const {router} = this.context;
         const {currentUser} = appState;
         if (!currentUser) {
@@ -103,7 +89,7 @@ class PartInfoPage extends Component {
     }
 
     handleSetPartChange(obj){
-        const {setError,lang} = this.props;
+        const {setError,lang,listPartsRequest} = this.props;
         if(obj && obj.name){
             let part = {};
             modelApi.createModel({model: obj}).then(({reponse,body}) => {
@@ -115,7 +101,11 @@ class PartInfoPage extends Component {
                     groupId: obj.groupId,
                     partId: part.id
                 };
-                this.updateCurrentPartGroupRequest(options);
+                if(options.groupId){
+                    this.updateCurrentPartGroupRequest(options);
+                }else{
+                    listPartsRequest();
+                }
             }).catch(err => {
                 setError(err);
             })
@@ -173,6 +163,10 @@ class PartInfoPage extends Component {
         const {partGroups,parts,appState,lang} = this.props;
         const groupList = [],partsOfGroup = [];
         const isAdmin = webtop.isAdminUser(appState);
+        const partGridStyle = {
+            marginLeft: 0,
+            marginRight: 0
+        };
         if(partGroups){
             partGroups.forEach((group,index) => {
                 const partList = [];
@@ -206,7 +200,7 @@ class PartInfoPage extends Component {
                         }
                     });
                 }
-                partList.length && groupList.push(<Grid data={partList} span={6} gutter={16} isLink={true} key={'part'+index}/>);
+                partList.length && groupList.push(<Grid style={partGridStyle} data={partList} span={6} gutter={16} isLink={true} key={'part'+index}/>);
             });
         }
         if(parts){
@@ -226,7 +220,7 @@ class PartInfoPage extends Component {
                 groupList.push(<ul className="v-part-list-title" key={'no-group'}>
                     {lang.noGroup}
                 </ul>);
-                groupList.push(<Grid data={partsOfNoGroup} span={6} gutter={16} isLink={true} key={'no-part'}/>);
+                groupList.push(<Grid style={partGridStyle} data={partsOfNoGroup} span={6} gutter={16} isLink={true} key={'no-part'}/>);
             }
         }
         return groupList;

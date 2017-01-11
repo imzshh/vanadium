@@ -33,19 +33,11 @@ class AddPartSetModal extends Component {
             wrapperCol: { span: 19 },
         };
 
-        const formItemLayoutNotLabel = {
-            wrapperCol: { span: 14 ,offset: 5},
-        };
-        const loopOptions = groups => {
-            const options = [];
-            if(!groups){
-                return options;
-            }
-            groups.forEach(group => {
-                options.push(<Option key={group.id} value={""+ group.id}>{group.name}</Option>);
-            });
-            return options;
-        };
+        const options = [];
+        partGroups && partGroups.forEach(group => {
+            const id = group.get('id');
+            options.push(<Option key={id} value={""+ id}>{group.get('name')}</Option>);
+        });
 
         return (
             <Modal title={lang.partMessage} visible={visible} onOk={this.handleSetPartOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
@@ -57,7 +49,7 @@ class AddPartSetModal extends Component {
                         <Form.Item {...formItemLayoutSelect} label={lang.group}>
                             <Select value={groupId} placeholder={lang.selectGroup} style={{width: 295}}
                                     onChange={this.handleSelectGroupChange.bind(this)}>
-                                {loopOptions(partGroups)}
+                                {options}
                             </Select>
                             <Button onClick={this.handleAddPartGroupClick.bind(this)} style={{float: 'right'}}>{lang.newAddGroup}</Button>
                         </Form.Item>
