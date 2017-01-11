@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "gulp server",
-    "pack": "BUILD_RELEASE=true NODE_ENV=production webpack"
+    "pack": "BUILD_RELEASE=true NODE_ENV=production webpack && gulp pack"
   },
   "author": "",
   "license": "ISC",

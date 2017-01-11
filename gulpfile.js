@@ -44,7 +44,7 @@ gulp.task("sass:watch", ["sass"], function () {
 gulp.task("html", function () {
     return gulp.src(sourceRoot + '/webtop/index.html')
         .pipe(replace('/vendors/antd/', './lib/antd-' + versions.antd + '/'))
-        .pipe(replace('/build/webtop/lib/vanadium-0.1.0/', './lib/vanadium-' + versions.vanadium + '/'))
+        .pipe(replace('/build/webtop/lib/vanadium/', './lib/vanadium-' + versions.vanadium + '/'))
         .pipe(replace('<script src="/node_modules/systemjs/dist/system.js"></script>', ''))
         .pipe(replace('/app/index.js', './lib/vanadium-' + versions.vanadium + '/js/vanadium-webtop.js'))
         .pipe(gulp.dest(destinationRoot));
@@ -67,7 +67,7 @@ gulp.task("vendors", ["vendors-antd", "vendors-babel-polyfill"], function () {
 });
 
 
-gulp.task("server", ["sass:watch", "images"], function () {
+gulp.task("server", ["html", "sass:watch", "images", "vendors"], function () {
     require('./dev-server');
 });
 
