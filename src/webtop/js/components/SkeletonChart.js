@@ -6,6 +6,7 @@ import echarts, {line, bar} from 'echarts';
 import {Card,Spin} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 
 class SkeletonChart extends Component {
 
@@ -118,7 +119,8 @@ class SkeletonChart extends Component {
                 const {dimensions,cycles,metrics} = chartData;
                 cycles.forEach(cycle => {
                     let pointYAxis = [];
-                    let xAxisLabel = cycle.code + ' / ' + cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                    const startedAt = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
+                    let xAxisLabel = cycle.code + ' / ' + startedAt;
                     features.forEach(feature => {
                         let pointX = 0,pointY = 0;
                         metrics.forEach(metric => {

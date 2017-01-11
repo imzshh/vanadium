@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import DateTime from '../utilities/DateTime';
 import {Form,Input,Modal,Radio,message} from 'antd';
 
 const FormItem = Form.Item;
@@ -22,7 +23,7 @@ class ActivityModal extends Component {
         }
         let createdAt = undefined;
         if(data.createdAt){
-            createdAt = data.createdAt.substring(0,10) + ' ' + data.createdAt.substring(11,19);
+            createdAt = DateTime.parse(data.createdAt).toString();
         }
         return (
             <Modal title={lang.viewActivity} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>

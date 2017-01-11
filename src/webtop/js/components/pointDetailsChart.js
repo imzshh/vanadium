@@ -5,6 +5,7 @@ import React, {Component, ProTypes} from  'react';
 import echarts, {line, bar} from 'echarts';
 import * as webtop from '../utilities/webtopUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import DateTime from '../utilities/DateTime';
 import {message,Dropdown,Menu} from 'antd';
 import {Link} from 'react-router';
 
@@ -232,7 +233,7 @@ class PointDetailsChart extends Component {
 
                     let yAxis = [];
                     cycles.forEach(cycle => {
-                        let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                        let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
                         xAxis.push(cycle.code + ' / ' + date);
                         metrics.forEach(metric => {
                             let addDeviationFlag = true;

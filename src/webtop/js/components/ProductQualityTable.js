@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import {Table} from 'antd';
 
 class ProductQualityTable extends Component {
@@ -209,7 +210,7 @@ class ProductQualityTable extends Component {
                         height:'35px',
                         width: '100%'
                     };
-                    let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                    let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
                     const titleHtml = <div style={divStyle}>
                         <span>{cycle.code}</span><br/>
                         <span>{date}</span>

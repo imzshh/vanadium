@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import {Button,Spin,Card,Form,message,Table} from 'antd';
 import {getMetricSet} from '../apis/metricSetApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
@@ -66,7 +67,7 @@ class DataGridPage extends Component {
                 width: 100
             }];
             cycles.forEach(item => {
-                let date = item.startedAt.substring(0,10) + ' ' + item.startedAt.substring(11,19);
+                let date = item.startedAt ? DateTime.parse(item.startedAt).toString() : '';
                 const titleHtml = <div style={headStyle}>
                     <span>{item.code}</span><br/>
                     <span>{date}</span>

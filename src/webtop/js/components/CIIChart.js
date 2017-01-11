@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 
 class CIIChart extends Component {
     render() {
@@ -61,7 +62,7 @@ class CIIChart extends Component {
         let xAxis = [], yAxis = [], targetLineYAxis = [];
         if (chartData) {
             chartData.forEach(ciiStatistic=> {
-                let date = ciiStatistic.beginTime.substring(0,10) + ' ' + ciiStatistic.beginTime.substring(11,19);
+                let date = ciiStatistic.beginTime ? DateTime.parse(ciiStatistic.beginTime).toString() : '';
                 xAxis.push(date);
                 let ciiValue =  0;
                 if (ciiStatistic.value) {

@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import {DatePicker,Modal,Input,Button,Form,Select,Icon,message} from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;
@@ -133,7 +134,7 @@ class DistributeIssueBox extends Component {
         if(formData){
             let dueTime = formData.dueTime || undefined;
             if (dueTime) {
-                dueTime = dueTime.substring(0, 10) + ' ' + dueTime.substring(11, 19);
+                dueTime = dueTime ? DateTime.parse(dueTime).toString() : '';
             }
             this.setState({
                 analyzePersonId: formData.analyzePersonId || undefined,
