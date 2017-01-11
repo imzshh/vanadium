@@ -175,7 +175,7 @@ class IssueProcessTable extends Component {
                     issueObj.verifyPerson = this.getOperatorNameByUserId(detail.verifyPersonId);
                     issueObj.type = detail.issueType;
                     issueObj.shop = shopName;
-                    issueObj.part = partNames.join(',');
+                    issueObj.part = partNames && partNames.length ? partNames.join(',') : '';
                 }
                 dataSource.push(issueObj);
             });

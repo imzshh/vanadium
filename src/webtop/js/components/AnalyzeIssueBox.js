@@ -71,7 +71,7 @@ class AnalyzeIssueBox extends Component {
                             isEdit ?
                                 <Select multiple placeholder={lang.pleaseSelectReasons} value={selectedReasons} onChange={this.handleSelectIssueReasonsChange.bind(this)}>
                                     {loopSelect(issueReasons,'name')}
-                                </Select> : <div>{selectedReasons.join(',')}</div>
+                                </Select> : <div>{selectedReasons && selectedReasons.length ? selectedReasons.join(',') : ''}</div>
                         }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.analyzeDescription} style={{lineHeight: 0}}>

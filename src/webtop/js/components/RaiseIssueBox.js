@@ -467,15 +467,16 @@ class PoseProblemBox extends Component {
         let newList = [];
         if(values && values.length){
             values.forEach(value => {
-                if(parts && parts.length){
-                    newList = [].concat(parts);
-                    const isExist = parts.isExistObj('id',value);
-                    if(!isExist){
-                        newList.push({id: value});
-                    }
-                }else{
-                    newList.push({id: value});
-                }
+                // if(parts && parts.length){
+                    // newList = [].concat(parts);
+                    // const isExist = parts.isExistObj('id',value);
+                    // if(!isExist){
+                    //     newList.push({id: value});
+                    // }
+                // }else{
+                //     newList.push({id: value});
+                // }
+                newList.push({id: value});
             });
         }
         this.setState({
@@ -534,6 +535,7 @@ class PoseProblemBox extends Component {
         trimParts(groups);
         parts && parts.forEach(part => {
             partList.push({
+                key: part.get('id'),
                 id: part.get('id'),
                 name: part.get('name')
             });
