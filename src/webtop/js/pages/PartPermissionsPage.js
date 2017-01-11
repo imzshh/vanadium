@@ -45,9 +45,7 @@ class PartPermissionsPage extends Component {
                 }
             });
         }
-        const permissionOption = [{ label: 'Apple', value: 'Apple' },
-            { label: 'Pear', value: 'Pear'},
-            { label: 'Orange', value: 'Orange'}];
+
         return (
             <div>
                 <div className='v-permission-left-nav'>
@@ -65,7 +63,7 @@ class PartPermissionsPage extends Component {
                     <div className="v-only-form">
                         <Form horizontal>
                             <Form.Item {...formItemLayout} label={lang.PartPermission}>
-                                <Tree checkable multiple value={selectedKeys} onCheck={this.handlePermissionsChange.bind(this)} selectedKeys={[]}>
+                                <Tree checkable multiple onCheck={this.handlePermissionsChange.bind(this)} selectedKeys={[]} checkedKeys={selectedKeys || []}>
                                     <TreeNode key="View" title={lang.view}/>
                                     <TreeNode key="EventManagement" title={lang.eventManagement}/>
                                     <TreeNode key="TemplateManagement" title={lang.templateManagement}/>
@@ -147,6 +145,8 @@ class PartPermissionsPage extends Component {
         permissionsApi.listPartPermissions(partId).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
+                    userId: '',
+                    selectedKeys: [],
                     partPermissionList: body.partPermissionList
                 });
             }
