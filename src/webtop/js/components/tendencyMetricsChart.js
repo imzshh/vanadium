@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import echarts, {line, bar} from 'echarts';
 import {Spin} from 'antd';
 
@@ -88,7 +89,7 @@ class TendencyMetricChart extends Component {
                         }
                     }
                     cycles.forEach(cycle => {
-                        let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                        let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
                         xAxis.push(`${lang.sampleCode}:${cycle.code}`+ " / " + `${lang.measuringTime}:${date}`);
                         metrics.forEach(metric=> {
                             let isTrendSet = Boolean(tolerance.TrendUpper && tolerance.TrendLower),

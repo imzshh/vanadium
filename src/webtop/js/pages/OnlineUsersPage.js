@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import DateTime from '../utilities/DateTime';
 import * as onlineUsersApi from '../apis/onlineUsersApi';
 import {Table,Spin,Button,Modal} from 'antd';
 const confirm = Modal.confirm;
@@ -36,10 +37,10 @@ class OnlineUsersPage extends Component {
         const dataSource = [];
         if(onlineUsers && onlineUsers.length){
             onlineUsers.forEach(user => {
-                const time = user.lastAccessedAt;
+                const time = user.lastAccessedAt ? DateTime.parse(user.lastAccessedAt).toString() : '';
                 const obj = {
                     key: user.tokenId,
-                    lastAccessedAt: time ? time.substring(0,10) + ' ' + time.substring(11,19) : ''
+                    lastAccessedAt: time
                 };
                 const userObj = Object.assign({},user,obj);
                 dataSource.push(userObj);

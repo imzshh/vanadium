@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import echarts, {line, bar} from 'echarts';
 import {Spin} from 'antd';
 
@@ -109,12 +110,12 @@ class ComparisonOfActivityChart extends Component {
                 });
                 let dimensionSeries = [],activitySeries = [];
                 cycles.forEach(cycle => {
-                    let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                    let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
                     if(activity.nextSampleCode){
                         if(activity.nextSampleCode == cycle.code){
                             isActivity = true;
                             activityAddFlag = true;
-                            let activityDate = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
+                            let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
                             activitySeries.push(0.001);
                             activitySeries.push('');
                             dimensionSeries.push('');
@@ -130,7 +131,7 @@ class ComparisonOfActivityChart extends Component {
                         }
                         if(isActivity && !activityAddFlag){
                             activityAddFlag = true;
-                            let activityDate = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
+                            let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
                             activitySeries.push(0.001);
                             activitySeries.push('');
                             dimensionSeries.push('');
@@ -179,7 +180,7 @@ class ComparisonOfActivityChart extends Component {
                     });
                 });
                 if(!isActivity){
-                    let activityDate = activity.createdAt.substring(0,10) + ' ' + activity.createdAt.substring(11,19);
+                    let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
                     activitySeries.push(0.001);
                     dimensionSeries.push('');
                     let title = activity.title;

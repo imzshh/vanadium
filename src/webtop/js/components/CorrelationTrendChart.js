@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import echarts, {line, bar} from 'echarts';
 
 class CorrelationTrendChart extends Component {
@@ -69,7 +70,7 @@ class CorrelationTrendChart extends Component {
                 let yAxis = [];
                 legendData.push(dimension.name);
                 cycles.forEach(cycle => {
-                    let date = cycle.startedAt.substring(0,10) + ' ' + cycle.startedAt.substring(11,19);
+                    let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
                     if(isShowEmpty){
                         xAxis.push(cycle.code + ' / ' + date);
                     }

@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import {Button,Form,Card,Spin,Table,message} from 'antd';
 
 import PointsSelect from '../components/PointsSelect';
@@ -67,7 +68,7 @@ class AlarmEventsPage extends Component {
             if(alarmEvents){
                 alarmEvents.forEach(item => {
                     let finishedAt = item.cycle.finishedAt;
-                    finishedAt = (finishedAt.substring(0,19)).replace('T',' ');
+                    finishedAt = finishedAt ? DateTime.parse(finishedAt).toString() : '';
                     let obj = {
                         finishedAt: finishedAt,
                         code: item.cycle.code,

@@ -4,6 +4,7 @@
 import React, {Component, ProTypes} from  'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import echarts, {line, bar} from 'echarts';
 import {Spin,message} from 'antd';
 class QualificationRateReportChart extends Component {
@@ -171,8 +172,8 @@ class QualificationRateReportChart extends Component {
             if (reportGroupType === "cycle") {
                 chartData.forEach(rate=> {
                     setRate(rate);
-                    const time = rate.beginTime;
-                    let xAxisLabel = rate.name + ' / ' + time.substring(0,10) + ' '+ time.substring(11,19);
+                    const time = rate.beginTime ? DateTime.parse(rate.beginTime).toString() : '';
+                    let xAxisLabel = rate.name + ' / ' + time;
                     xAxis.push(xAxisLabel);
                 });
             }

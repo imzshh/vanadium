@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import {Button,Table,Modal,Form,message} from 'antd';
 
 const confirm = Modal.confirm;
@@ -326,7 +327,7 @@ class AdjustmentPage extends Component {
         if(data){
             adjustmentList = data;
             adjustmentList.forEach(item => {
-                let date = (item.operatedAt).substring(0,10) + ' ' + (item.operatedAt).substring(11,19);
+                let date = item.operatedAt ? DateTime.parse(item.operatedAt).toString() : '';
                 item.key = item.id;
                 item.time = date;
             });

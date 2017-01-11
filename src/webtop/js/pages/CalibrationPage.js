@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import {Button,Table,Modal,Form,Spin,message} from 'antd';
 
 const confirm = Modal.confirm;
@@ -292,7 +293,7 @@ class CalibrationPage extends Component {
         if(data){
             calibrationList = data;
             calibrationList.forEach(item => {
-                let date = (item.operatedAt).substring(0,10) + ' ' + (item.operatedAt).substring(11,19);
+                let date = item.operatedAt ? DateTime.parse(item.operatedAt).toString() : '';
                 item.key = item.id;
                 item.time = date;
             });
