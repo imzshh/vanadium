@@ -44,7 +44,7 @@ gulp.task("sass:watch", ["sass"], function () {
 gulp.task("html", function () {
     return gulp.src(sourceRoot + '/webtop/index.html')
         .pipe(replace('/vendors/antd/', './lib/antd-' + versions.antd + '/'))
-        .pipe(replace('/build/webtop/lib/vanadium/', './lib/vanadium-' + versions.vanadium + '/'))
+        .pipe(replace('/build/webtop/lib/vanadium-' + versions.vanadium + '/', './lib/vanadium-' + versions.vanadium + '/'))
         .pipe(replace('<script src="/node_modules/systemjs/dist/system.js"></script>', ''))
         .pipe(replace('/app/index.js', './lib/vanadium-' + versions.vanadium + '/js/vanadium-webtop.js'))
         .pipe(gulp.dest(destinationRoot));

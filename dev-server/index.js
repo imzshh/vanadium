@@ -61,6 +61,8 @@ app.get('/', function (req, res) {
     res.redirect('/app/');
 });
 
+app.use(express.static(path.join(__dirname, "../")));
+
 var proxy = httpProxy.createProxyServer({});
 app.use('/api/v1', function (req, res) {
     proxy.web(req, res, {target: config.apiEndPoint + '/api/v1'});
@@ -81,7 +83,13 @@ app.use('/import', function (req, res) {
     proxy.web(req, res, {target: config.apiEndPoint + '/import'});
 });
 
-app.use('/app/', express.static(path.join(__dirname, "../build/webtop")));
+app.get('/app/index.js', function (req, res) {
+    res.sendFile(path.join(__dirname, '../src/webtop/index.js'));
+});
+
+app.get('/app/*', function (req, res) {
+    res.sendFile(path.join(__dirname, '../src/webtop/index.html'));
+});
 
 app.get('/app', function (req, res) {
     res.redirect('/app/');
