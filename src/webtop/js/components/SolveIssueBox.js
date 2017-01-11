@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Modal,Menu,Input,Button,Form,DatePicker,Select,Table,Switch,Tooltip,Icon,message} from 'antd';
+import {Modal,Menu,Input,Button,Form,DatePicker,Checkbox,Select,Table,Switch,Tooltip,Icon,message} from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;
 const confirm = Modal.confirm;
@@ -55,46 +55,47 @@ class SolveIssueBox extends Component {
             return optionHtml;
         };
         const taskColumns = [{
+            render: (item,data,index)=> {
+                  return <Checkbox checked={data.state || false} onChange={(e)=> {this.handleCompleteStatusChange(e,data)}}/>;
+            },
+            width: isEdit ? 30 : 0
+        },{
             title: lang.task,
             dataIndex: 'title',
             render: (item,data,index)=> {
-                return <span className="v-text-overflow">{data.title}</span>;
+                return <span className="v-text-overflow" style={{width: isEdit ? 50 : 80,marginRight: -20}}>{data.title}</span>;
             },
-            width: isEdit ? '15%' : '20%'
+            width: isEdit ? 50 : 80
         },{
             title: lang.remarks,
             dataIndex: 'remarks',
             render: (item,data,index)=> {
-                return <span className="v-text-overflow">{data.remarks}</span>;
+                return <span className="v-text-overflow" style={{width: isEdit ? 50 : 80,marginRight: -20}}>{data.remarks}</span>;
             },
-            width: isEdit ? '15%' : '20%'
+            width: isEdit ? 50 : 80
         },{
             title: lang.startTime,
             dataIndex: 'startTime',
-            width: '20%'
+            width: 100
         },{
             title: lang.endTime,
             dataIndex: 'endTime',
-            width: '20%'
+            width: 100
         },{
             title: lang.implementPerson,
             dataIndex: 'executorName',
             render: (item,data,index)=> {
-                return <span className="v-text-overflow">{data.executorName}</span>;
+                return <span className="v-text-overflow" style={{width: 40,marginRight: -14}}>{data.executorName}</span>;
             },
-            width: '10%'
+            width: 40
         },{
-            width: isEdit ? '20%' : '10%',
+            width: isEdit ? 60 : 40,
             render:(item,data,index) => {
                 return isEdit ?
-                        <span>
+                        <span style={{width: isEdit ? 60 : 40}}>
                             <span style={spanStyle} onClick={this.handleDeleteTaskClick.bind(this,data)}>{lang.delete}</span>
                             <span className="ant-divider" />
                             <span style={spanStyle} onClick={this.handleEditTaskClick.bind(this,data)}>{lang.edit}</span>
-                            <span className="ant-divider" />
-                            <span>
-                                <Switch checked={data.state || false} onChange={(checked)=> {this.handleCompleteStatusChange(checked,data)}} />
-                            </span>
                         </span> : <span style={spanStyle} onClick={this.handleViewTaskClick.bind(this,data)}>{lang.view}</span>;
             }
         }];
@@ -139,7 +140,7 @@ class SolveIssueBox extends Component {
                 columns: taskColumns,
                 dataSource: taskDataSource,
                 scroll: {x:true,y:scrollHeight},
-                bodyStyle: tableStyle
+                bodyStyle: tableStyle,
             };
         }
         return (
@@ -310,7 +311,7 @@ class SolveIssueBox extends Component {
         });
     }
 
-    handleCompleteStatusChange(checked,data){
+    handleCompleteStatusChange(e,data){
         const {lang} = this.props;
         confirm({
             title: lang.sureChangeCurrentTaskStatus,
@@ -320,7 +321,7 @@ class SolveIssueBox extends Component {
                     const newList = [].concat(solveTasks);
                     solveTasks.forEach((item,index) => {
                         if(item.id == data.id){
-                            newList[index].state = checked;
+                            newList[index].state = e.target.checked;
                         }
                     });
                     this.setState({

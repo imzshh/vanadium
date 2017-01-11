@@ -65,8 +65,8 @@ class UserForm extends Component {
                 controlType: Select,
                 controlChildren: this.getDepartmentsSelectOptions(),
                 fieldOptionsMapper: (fieldOptions, data) => {
-                    fieldOptions.value = fieldOptions.value + '' || '';
-                    fieldOptions.initialValue = fieldOptions.initialValue + '' || '';
+                    fieldOptions.value = fieldOptions.value ? fieldOptions.value + '' : '';
+                    fieldOptions.initialValue = fieldOptions.initialValue ? fieldOptions.initialValue + '' : '';
                     return fieldOptions;
                 }
             },

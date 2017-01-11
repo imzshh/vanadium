@@ -74,7 +74,7 @@ class SelectPartOrRegionModal extends Component {
 
     componentWillMount(){
         const {current,partGroups,parts,listPartsRequest} = this.props;
-        if(!parts || !parts.count()){
+        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
             listPartsRequest();
         }
         if(current){
