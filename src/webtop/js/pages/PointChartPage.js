@@ -75,33 +75,43 @@ class PointChartPage extends Component {
         this.getPointsChartList();
     }
 
-    componentWillReceiveProps(nextProps){
-        const {dimensionsReports,routes} = nextProps;
-        const oldReports = this.props.dimensionsReports;
-        if(dimensionsReports != oldReports){
-            if(dimensionsReports && oldReports && dimensionsReports.length < oldReports.length){
-                const url = this.getUrl(nextProps) + `/pointChart`;
-                this.context.router.push(url);
-            }else{
-                if(dimensionsReports && dimensionsReports.length){
-                    this.routePush(dimensionsReports[0].id,nextProps);
-                }
-            }
-        }
-    }
+    // componentWillReceiveProps(nextProps){
+    //     const {dimensionsReports,routes} = nextProps;
+    //     const oldReports = this.props.dimensionsReports;
+    //     if(dimensionsReports != oldReports){
+    //         if(dimensionsReports && oldReports && dimensionsReports.length < oldReports.length){
+    //             const url = this.getUrl(nextProps) + `/pointChart`;
+    //             this.context.router.push(url);
+    //         }else{
+    //             if(dimensionsReports && dimensionsReports.length){
+    //                 this.routePush(dimensionsReports[0].id,nextProps);
+    //             }
+    //         }
+    //     }
+    // }
 
     componentDidUpdate(nextProps,nextState){
-        const {dimensionsReports,routes} = nextProps;
-        const {partId,reportId} = nextProps.params;
-        if(partId != this.props.params.partId){
+        const {dimensionsReports,routes} = this.props;
+        const {partId,reportId} = this.props.params;
+        if(partId != nextProps.params.partId){
             this.getPointsChartList();
         }
-        if(dimensionsReports && dimensionsReports.length){
-            if(!reportId){
-                if(routes.length == 4 && routes[3].path == 'new'){
-                    return;
+        const oldReports = nextProps.dimensionsReports;
+        if(dimensionsReports != oldReports){
+            if(dimensionsReports && dimensionsReports.length){
+                if(oldReports && dimensionsReports.length < oldReports.length){
+                    const url = this.getUrl(this.props) + `/pointChart`;
+                    this.context.router.push(url);
+                }else{
+                    if(!reportId){
+                        if(routes.length == 4 && routes[3].path == 'new'){
+                            return;
+                        }
+                        this.routePush(dimensionsReports[0].id,this.props);
+                    }
                 }
-                this.routePush(dimensionsReports[0].id,nextProps);
+            }else{
+                this.routePush('',this.props);
             }
         }
     }
@@ -136,7 +146,7 @@ class PointChartPage extends Component {
             title: lang.sureDeleteCurrentPointChart,
             onOk:() => {
                 reportApi.deleteReportById(reportId).then(({request,body}) => {
-                    this.getPointsChartList(this.props);
+                    this.getPointsChartList();
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -163,9 +173,10 @@ class PointChartPage extends Component {
     }
 
     getPointsChartList(){
+        const {lang,listDimensionsReportsRequest} = this.props;
         const {partId} = this.props.params;
         if(!partId){
-            const {lang} = this.props;
+
             message.error(lang.noSelectedPart);
             return;
         }
@@ -174,26 +185,28 @@ class PointChartPage extends Component {
             targetId: partId,
             category: 'ProductStatusReport'
         };
-        this.props.listDimensionsReportsRequest(options);
+        listDimensionsReportsRequest(options);
     }
 
     routePush(id,nowProps){
         const {routes} = nowProps;
         const {reportId} = nowProps.params;
         let url = this.getUrl(nowProps) + `/pointChart`;
-        if(!reportId){
-            if(routes.length == 3){
+        if(routes.length == 3){
+            if(id){
                 url = url + `/${id}`;
-            }else if(routes.length == 4){
-                let fourRoute = routes[3].path;
-                if(fourRoute == 'new'){
-                    url = url + '/new';
-                }else{
+            }
+        }else if(routes.length == 4){
+            let fourRoute = routes[3].path;
+            if(fourRoute == 'new'){
+                url = url + '/new';
+            }else{
+                if(id){
                     url = url + `/${id}`;
                 }
             }
-            this.context.router.push(url);
         }
+        this.context.router.push(url);
     }
 }
 

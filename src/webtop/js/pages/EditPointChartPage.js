@@ -77,7 +77,7 @@ class EditStationChartPage extends Component {
         };
         const addImgBtn = {
             position: 'relative',
-            top: "4px",
+            top: '4px',
             left: 0,
             width: '80px',
             height: '28px'
@@ -89,7 +89,7 @@ class EditStationChartPage extends Component {
                         <li>{lang.name}</li>
                         <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
                     </ul>
-                    <div className='v-toolbar' style={{marginLeft: '240px'}}>
+                    <div className='v-toolbar' style={{marginLeft: '240px',marginTop: '-4px'}}>
                         <Button onClick={this.handleAddPointClick.bind(this)}>{lang.addPoints}</Button>
                         <Button style={addImgBtn}>
                             <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
