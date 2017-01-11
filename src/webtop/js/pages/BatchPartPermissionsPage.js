@@ -163,15 +163,17 @@ class BatchPartPermissionsPage extends Component {
         });
         partKeys.forEach(partId => {
             selectedUsersKeys.forEach(userId => {
-                const permissionObj = {
-                    assigneeId: parseInt(userId,10),
-                    assigneeType: "user",
-                    functionCode: selectedPermissionsKeys,
-                    permission: 1,
-                    resourceId: parseInt(partId,10),
-                    resourceType: "model"
-                };
-                permissions.push(permissionObj);
+                selectedPermissionsKeys && selectedPermissionsKeys.forEach(permission => {
+                    const permissionObj = {
+                        assigneeId: parseInt(userId,10),
+                        assigneeType: "user",
+                        functionCode: permission,
+                        permission: 1,
+                        resourceId: parseInt(partId,10),
+                        resourceType: "model"
+                    };
+                    permissions.push(permissionObj);
+                });
             });
         });
         const options = {

@@ -37,7 +37,7 @@ class IssueProcessTable extends Component {
             dataIndex: 'title',
             render: (item,data,index) => {
                 return <Tooltip title={data.title}>
-                    <span className="v-text-overflow">{data.title}</span>
+                    <span className="v-text-overflow" style={{width: '105px'}}>{data.title}</span>
                 </Tooltip>;
             },
             width: '130px'
@@ -54,7 +54,7 @@ class IssueProcessTable extends Component {
             dataIndex: 'part',
             render: (item,data,index) => {
                 return <Tooltip title={data.part}>
-                    <span className="v-text-overflow">{data.part}</span>
+                    <span className="v-text-overflow" style={{width: '55px'}}>{data.part}</span>
                 </Tooltip>;
             },
             width: '80px'

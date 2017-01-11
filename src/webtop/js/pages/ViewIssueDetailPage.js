@@ -512,6 +512,9 @@ class ViewIssueDetailPage extends Component {
         const {issueTitle, issueState,startedAt,updatedAt,finishedAt} = this.state;
         const {priority, dueTime} =  detail || {};
         const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
+        const isReturn = (state == 2 || state == 32 || state == 128) && state < issueState;
+        const isSave = (state == 2 || state == 32 || state == 128) && state >= issueState;
+        const isSubmit = (state == 4 || state == 64 || state == 256) && state >= issueState;
         const issue = {
             id: issueId,
             title: issueTitle,
@@ -521,8 +524,13 @@ class ViewIssueDetailPage extends Component {
             category: "QS",
             detail: detail
         };
-        if (startedAt && (state == 1 || state == 2)) {
-            issue.startedAt = currentTime;
+
+        if (state == 2 || state == 4) {
+            if(isSubmit){
+                issue.startedAt = currentTime;
+            }else{
+                issue.startedAt = startedAt;
+            }
         } else if (state == 1024) {
             issue.finishedAt  = currentTime;
         } else {
@@ -531,13 +539,11 @@ class ViewIssueDetailPage extends Component {
         issueApi.editIssue({issue, issueId}).then(({request, body}) => {
             if (this.isMountedFlag) {
                 let promptMes = lang.editSuccessfully;
-                const isReturn = (state == 2 || state == 32 || state == 128) && state < issueState;
-                const isSave = (state == 2 || state == 32 || state == 128) && state >= issueState;
                 if (isSave) {
                     promptMes = lang.saveSuccess;
                     this.setState({
                         issueState: state,
-                        startedAt,
+                        startedAt: issue.startedAt,
                         updatedAt,
                         finishedAt,
                         issueDetail: detail

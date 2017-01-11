@@ -147,7 +147,7 @@ class EditStationChartPage extends Component {
         const {partGroups,parts} = nowProps;
         const {getModelDetailRequest,listPartsRequest} = this.props;
         const {partId} = nowProps.params;
-        if(parts || parts.count()){
+        if(parts){
             if(partId){
                 const model = parts.getById(partId);
                 if(model){
