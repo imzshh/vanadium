@@ -127,7 +127,7 @@ class RegisterPage extends Component {
                 return;
             }
             this.props.clearError();
-            this.context.router.push("/launchpad")
+            this.context.router.push("/parts")
         });
     }
 }
