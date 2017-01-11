@@ -39,7 +39,7 @@ class OnlineUsersPage extends Component {
                 const time = user.lastAccessedAt;
                 const obj = {
                     key: user.tokenId,
-                    lastAccessedAt: time.substring(0,10) + ' ' + time.substring(11,19)
+                    lastAccessedAt: time ? time.substring(0,10) + ' ' + time.substring(11,19) : ''
                 };
                 const userObj = Object.assign({},user,obj);
                 dataSource.push(userObj);
@@ -52,13 +52,13 @@ class OnlineUsersPage extends Component {
         let tableParams = {
             columns: columns,
             dataSource: [],
-            scroll: {x:500}
+            scroll: {x:true}
         };
         if(dataSource && dataSource.length){
             tableParams = {
                 columns: columns,
                 dataSource: dataSource,
-                scroll: {x:500,y:tableStyle.height},
+                scroll: {x:true,y:tableStyle.height},
                 bodyStyle: tableStyle
             };
         }
