@@ -20,6 +20,7 @@ class PoseProblemBox extends Component {
         super(props);
         this.state = {
             shopId: undefined,
+            shopName: '',
             parts: [],
             issueType: [],
             dimensions: [],
@@ -35,7 +36,7 @@ class PoseProblemBox extends Component {
 
     render(){
         const {lang,style,issueTypesOrReasons,isEdit,users} = this.props;
-        const {parts,shopId,dimensions,partId,issueType,distributePersonId,selectPartModalVisible,selectDimensionModalVisible,
+        const {parts,shopId,shopName,dimensions,partId,issueType,distributePersonId,selectPartModalVisible,selectDimensionModalVisible,
                 vehicleModel,issueDescription,occurrenceTime} = this.state;
         const {shopList,partList} = this.getShopsOrPartsList();
         let issueTypes = [];
@@ -110,7 +111,7 @@ class PoseProblemBox extends Component {
             });
         }
         const distributePersons = [];
-        let dimensionDataSource = [],distributePersonName = '',shopName = '';
+        let dimensionDataSource = [],distributePersonName = '';
         if(dimensions && dimensions.length){
             dimensions.forEach(item => {
                 dimensionDataSource.push({key:item.id,name:item.name});
@@ -126,13 +127,6 @@ class PoseProblemBox extends Component {
                     name: user.get('account')
                 };
                 distributePersons.push(item);
-            });
-        }
-        if(!isEdit && shopList && shopList.length){
-            shopList.forEach(shopItem => {
-                if(shopId == shopItem.id){
-                    shopName = shopItem.name;
-                }
             });
         }
         let partTableParams = {
@@ -175,9 +169,7 @@ class PoseProblemBox extends Component {
                     <FormItem {...formItemLayout} label={lang.shop}>
                         {
                             isEdit ?
-                                <Select placeholder={lang.pleaseSelectShop} value={shopId ? shopId + '' : shopId} onChange={this.handleSelectShopsChange.bind(this)}>
-                                    {loopSelect(shopList,'id')}
-                                </Select> : <div>{shopName}</div>
+                                <Input placeholder={lang.pleaseInputShopName} value={shopName} onChange={this.handleShopNameChange.bind(this)}/> : <div>{shopName}</div>
                         }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.vehicleModel} required>
@@ -221,7 +213,7 @@ class PoseProblemBox extends Component {
                                 </div> : ''
                         }
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.type} required>
+                    <FormItem {...formItemLayout} label={lang.type}>
                         {
                             isEdit ?
                                 <Select placeholder={lang.pleaseSelectType} value={issueType} onChange={this.handleSelectIssueTypeChange.bind(this)}>
@@ -283,6 +275,7 @@ class PoseProblemBox extends Component {
             const parts = this.getPartByPartId(formData.parts);
             this.setState({
                 shopId: formData.shopId || undefined,
+                shopName: formData.shopName,
                 parts: formData.parts || [],
                 occurrenceTime: formData.occurrenceTime || null,
                 vehicleModel: formData.vehicleModel || null,
@@ -496,11 +489,17 @@ class PoseProblemBox extends Component {
         });
     }
 
-    handleSelectShopsChange(value){
+    handleShopNameChange(e){
         this.setState({
-            shopId: value ? parseInt(value,10) : value
+            shopName: e.target.value
         });
     }
+
+    // handleSelectShopsChange(value){
+    //     this.setState({
+    //         shopId: value ? parseInt(value,10) : value
+    //     });
+    // }
 
     getShopsOrPartsList(){
         const {groups,parts} = this.props;
@@ -558,12 +557,6 @@ class PoseProblemBox extends Component {
             });
             return;
         }
-        if(!issueType){
-            Modal.error({
-                title: lang.issueTypeNotNull
-            });
-            return;
-        }
         if(!distributePersonId){
             Modal.error({
                 title: lang.distributePersonNotNull
@@ -587,8 +580,8 @@ class PoseProblemBox extends Component {
 
     trimRaiseIssue(){
         const {formData} = this.props;
-        const {shopId,parts,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel} = this.state;
-        let newData = {shopId,parts,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel};
+        const {shopId,parts,shopName,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel} = this.state;
+        let newData = {shopId,shopName,parts,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel};
         if(formData){
             newData = Object.assign({},formData,newData);
         }

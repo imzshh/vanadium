@@ -141,7 +141,7 @@ class InitiatingProcessPage extends Component {
                 issueApi.editIssue({issue,issueId}).then(({request,body}) => {
                     if(this.isMountedFlag){
                         message.success(lang.addSuccessfully);
-                        this.context.router.push(`/PSProcess/issueList/aboutMeProcess`);
+                        this.context.router.push(`/PSProcess/issues/aboutMe`);
                     }
                 }).catch(err => {
                     if(this.isMountedFlag){
@@ -152,7 +152,7 @@ class InitiatingProcessPage extends Component {
                 issueApi.createIssue({issue}).then(({request, body}) => {
                     if (this.isMountedFlag) {
                         message.success(lang.addSuccessfully);
-                        this.context.router.push(`/PSProcess/issueList/aboutMeProcess`);
+                        this.context.router.push(`/PSProcess/issues/aboutMe`);
                     }
                 }).catch(err => {
                     if (this.isMountedFlag) {

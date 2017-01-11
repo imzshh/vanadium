@@ -56,16 +56,30 @@ class SolveIssueBox extends Component {
         };
         const taskColumns = [{
             render: (item,data,index)=> {
-                  return <Checkbox checked={data.state || false} onChange={(e)=> {this.handleCompleteStatusChange(e,data)}}/>;
+                  return isEdit ? <Checkbox checked={data.state || false} onChange={(e)=> {this.handleCompleteStatusChange(e,data)}}/> : <span></span>;
             },
-            width: isEdit ? 30 : 0
+            width: isEdit ? 30 : 1
         },{
             title: lang.task,
             dataIndex: 'title',
             render: (item,data,index)=> {
-                return <span className="v-text-overflow" style={{width: isEdit ? 50 : 80,marginRight: -20}}>{data.title}</span>;
+                let options = {
+                    style: {
+                        width: 50,
+                        marginRight: -20
+                    }
+                };
+                if(!isEdit){
+                    spanStyle.width = 100;
+                    spanStyle.marginRight = -20;
+                    options = {
+                        style: spanStyle,
+                        onClick: this.handleViewTaskClick.bind(this,data)
+                    };
+                }
+                return <span className="v-text-overflow" {...options}>{data.title}</span>;
             },
-            width: isEdit ? 50 : 80
+            width: isEdit ? 50 : 100
         },{
             title: lang.remarks,
             dataIndex: 'remarks',
@@ -85,18 +99,18 @@ class SolveIssueBox extends Component {
             title: lang.implementPerson,
             dataIndex: 'executorName',
             render: (item,data,index)=> {
-                return <span className="v-text-overflow" style={{width: 40,marginRight: -14}}>{data.executorName}</span>;
+                return <span className="v-text-overflow" style={{width: isEdit ? 40 : 60,marginRight: -14}}>{data.executorName}</span>;
             },
-            width: 40
+            width: isEdit ? 40 : 60
         },{
-            width: isEdit ? 60 : 40,
+            width: isEdit ? 60 : 1,
             render:(item,data,index) => {
                 return isEdit ?
-                        <span style={{width: isEdit ? 60 : 40}}>
+                        <span style={{width: 60}}>
                             <span style={spanStyle} onClick={this.handleDeleteTaskClick.bind(this,data)}>{lang.delete}</span>
                             <span className="ant-divider" />
                             <span style={spanStyle} onClick={this.handleEditTaskClick.bind(this,data)}>{lang.edit}</span>
-                        </span> : <span style={spanStyle} onClick={this.handleViewTaskClick.bind(this,data)}>{lang.view}</span>;
+                        </span> : <span></span>;
             }
         }];
         let task = {};
@@ -148,7 +162,7 @@ class SolveIssueBox extends Component {
                 <TaskFormModal data={task} disabled={isDisabledTaskModal} visible={taskModalVisible} onShowModal={this.handleShowOrHideTaskFormModal.bind(this)}
                                onChange={this.handleTaskMesSetChange.bind(this)}/>
                 <Form form={this.props.form} horizontal>
-                    <FormItem required {...formItemLayout} label={lang.plan}>
+                    <FormItem {...formItemLayout} label={lang.plan}>
                         {
                             solveTasks && solveTasks.length ?
                                 <div className="v-process-table-td">
@@ -312,36 +326,23 @@ class SolveIssueBox extends Component {
     }
 
     handleCompleteStatusChange(e,data){
-        const {lang} = this.props;
-        confirm({
-            title: lang.sureChangeCurrentTaskStatus,
-            onOk:()=>{
-                const {solveTasks} = this.state;
-                if(solveTasks && solveTasks.length){
-                    const newList = [].concat(solveTasks);
-                    solveTasks.forEach((item,index) => {
-                        if(item.id == data.id){
-                            newList[index].state = e.target.checked;
-                        }
-                    });
-                    this.setState({
-                        solveTasks: newList
-                    });
+        const {solveTasks} = this.state;
+        if(solveTasks && solveTasks.length){
+            const newList = [].concat(solveTasks);
+            solveTasks.forEach((item,index) => {
+                if(item.id == data.id){
+                    newList[index].state = e.target.checked;
                 }
-            },
-            onCancel() {},
-        });
+            });
+            this.setState({
+                solveTasks: newList
+            });
+        }
     }
 
     handleSubmitSolveIssueFormData(){
         const {onChange,lang} = this.props;
         const {verifyPersonId,solveTasks} = this.state;
-        if(!solveTasks || !solveTasks.length){
-            Modal.error({
-                title: lang.taskNotNull
-            });
-            return;
-        }
         if(!verifyPersonId){
             Modal.error({
                 title: lang.verifyPersonNotNull

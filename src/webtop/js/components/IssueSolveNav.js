@@ -38,8 +38,10 @@ export default reduxUtility.connectComponent({
     component: IssueSolveNav,
     stateProps: [
         'lang',
-        'appState'
+        'appState',
+        'pendingIssues'
     ],
     actionProps: [
+        'listPendingIssuesRequest'
     ]
 });
