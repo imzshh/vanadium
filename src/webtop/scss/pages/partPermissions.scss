@@ -2,8 +2,10 @@
 @import "../components/variables";
 
 .v-permission-left-nav {
-  @extend .v-fixed-left-bottom;
-  top: 120px;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  top: 0;
   width: 221px;
   box-sizing: border-box;
   border-right: 1px solid $border-color;
