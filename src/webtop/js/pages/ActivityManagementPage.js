@@ -122,11 +122,11 @@ class ActivityManagementPage extends Component {
         let modelId = this.props.params.partId;
         this.handleListActivities(modelId);
         if(modelId){
-            const {parts} = this.props;
+            const {parts,getModelDetailRequest} = this.props;
             const model = parts.getById(modelId);
             const dimensions = model ? model.get('dimensions') : '';
             if (!dimensions) {
-                this.props.getModelDetailRequest({modelId});
+                getModelDetailRequest({modelId});
             }
         }
     }
