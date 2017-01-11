@@ -122,7 +122,7 @@ class InitiatingProcessPage extends Component {
             return;
         }
         if (appState && appState.appLoaded && appState.currentUser) {
-            const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
+            const currentTime = new Date();
             const newDetail = Object.assign({}, detail, {raisePersonId: appState.currentUser.id});
             const issue = {
                 title: issueTitle,
