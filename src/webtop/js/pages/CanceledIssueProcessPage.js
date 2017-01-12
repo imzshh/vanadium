@@ -89,7 +89,7 @@ class CanceledIssueProcessPage extends Component {
 
     handleGetRowData(data){
         if(data && data.key){
-            const url = `/PSProcess/issueList/canceledProcess/${data.key}`;
+            const url = `/PSProcess/issues/${data.key}`;
             this.context.router.push(url);
         }
     }

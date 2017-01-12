@@ -66,7 +66,7 @@ class AnalyzeIssueBox extends Component {
         return (
             <div style={style}>
                 <Form form={this.props.form} horizontal>
-                    <FormItem required {...formItemLayout} label={lang.issueReason}>
+                    <FormItem {...formItemLayout} label={lang.issueReason}>
                         {
                             isEdit ?
                                 <Select multiple placeholder={lang.pleaseSelectReasons} value={selectedReasons} onChange={this.handleSelectIssueReasonsChange.bind(this)}>
@@ -149,12 +149,6 @@ class AnalyzeIssueBox extends Component {
     handleSubmitAnalyzeIssueFormData(){
         const {onChange,lang} = this.props;
         const {selectedReasons,solvePersonId} = this.state;
-        if(!selectedReasons || !selectedReasons.length){
-            Modal.error({
-                title: lang.issueReasonNotNull
-            });
-            return;
-        }
         if(!solvePersonId){
             Modal.error({
                 title: lang.solvePersonNotNull

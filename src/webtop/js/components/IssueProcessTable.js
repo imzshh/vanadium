@@ -30,15 +30,16 @@ class IssueProcessTable extends Component {
             tableStyle = Object.assign({},tableStyle,style);
         }
         const columns = [{
+            title: '#',
             dataIndex: 'id',
             width: '50px'
         },{
             title: lang.title,
             dataIndex: 'title',
             render: (item,data,index) => {
-                return <Tooltip title={data.title}>
+                return data.title ? <Tooltip title={data.title}>
                     <span className="v-text-overflow" style={{width: '105px'}}>{data.title}</span>
-                </Tooltip>;
+                </Tooltip> : '';
             },
             width: '130px'
         },{
@@ -53,14 +54,19 @@ class IssueProcessTable extends Component {
             title: lang.part,
             dataIndex: 'part',
             render: (item,data,index) => {
-                return <Tooltip title={data.part}>
+                return data.part ? <Tooltip title={data.part}>
                     <span className="v-text-overflow" style={{width: '55px'}}>{data.part}</span>
-                </Tooltip>;
+                </Tooltip> : '';
             },
             width: '80px'
         },{
             title: lang.shop,
-            dataIndex: 'shop',
+            dataIndex: 'shopName',
+            render: (item,data,index) => {
+                return data.shopName ? <Tooltip title={data.shopName}>
+                    <span className="v-text-overflow" style={{width: '55px'}}>{data.shopName}</span>
+                </Tooltip> : '';
+            },
             width: '80px'
         },{
             title: lang.raisePerson,
@@ -174,7 +180,7 @@ class IssueProcessTable extends Component {
                     issueObj.solvePerson = this.getOperatorNameByUserId(detail.solvePersonId);
                     issueObj.verifyPerson = this.getOperatorNameByUserId(detail.verifyPersonId);
                     issueObj.type = detail.issueType;
-                    issueObj.shop = shopName;
+                    issueObj.shopName = detail.shopName;
                     issueObj.part = partNames && partNames.length ? partNames.join(',') : '';
                 }
                 dataSource.push(issueObj);

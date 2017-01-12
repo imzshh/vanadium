@@ -13,7 +13,7 @@ class NavMenu extends Component {
         if(data && data.length){
             data.forEach(item => {
                 let title = item.name;
-                if(item.id == 'issueList'){
+                if(item.id == 'issues'){
                     let issueCount = 0;
                     if(pendingIssues){
                         issueCount = pendingIssues.length;

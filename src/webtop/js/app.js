@@ -141,15 +141,13 @@ class Root extends Component {
                         </Route>
                         <Route path="PSProcess" component={ProblemSolvingProcessPage}>
                             <Route path="caseLibrary" component={CaseLibraryPage}/>
-                            <Route path="issueList" component={IssueListPage}>
-                                <Route path="myProcess" component={MyProcessPage}/>
-                                <Route path="myProcess/:issueId" component={ViewIssueDetailPage}/>
-                                <Route path="allIssueProcess" component={AllIssueProcessPage}/>
-                                <Route path="allIssueProcess/:issueId" component={ViewIssueDetailPage}/>
-                                <Route path="aboutMeProcess" component={AboutMeProcessPage}/>
-                                <Route path="aboutMeProcess/:issueId" component={ViewIssueDetailPage}/>
-                                <Route path="canceledProcess" component={CanceledIssueProcessPage}/>
-                                <Route path="canceledProcess/:issueId" component={ViewIssueDetailPage}/>
+                            <Route path="caseLibrary/:issueId" component={ViewIssueDetailPage}/>
+                            <Route path="issues" component={IssueListPage}>
+                                <Route path="pending" component={MyProcessPage}/>
+                                <Route path="all" component={AllIssueProcessPage}/>
+                                <Route path="aboutMe" component={AboutMeProcessPage}/>
+                                <Route path="canceled" component={CanceledIssueProcessPage}/>
+                                <Route path=":issueId" component={ViewIssueDetailPage}/>
                             </Route>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
                         </Route>

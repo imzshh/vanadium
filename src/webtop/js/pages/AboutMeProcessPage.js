@@ -88,7 +88,7 @@ class AboutMeProcessPage extends Component {
 
     handleGetRowData(data){
         if(data && data.key){
-            const url = `/PSProcess/issueList/aboutMeProcess/${data.key}`;
+            const url = `/PSProcess/issues/${data.key}`;
             this.context.router.push(url);
         }
     }

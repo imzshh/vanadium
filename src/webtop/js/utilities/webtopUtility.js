@@ -464,8 +464,8 @@ export function getPSProcessSubNav(data) {
     if(isAdmin || permission){
         if(isAdmin || permission['IssueFeedback']){
             psProcessNavList.push({
-                id: 'issueList',
-                url:  url + 'issueList',
+                id: 'issues',
+                url:  url + 'issues',
                 name: lang.issueList
             });
         }
@@ -498,29 +498,29 @@ export function getIssueListSubNav(data) {
     if(isAdmin || permission){
         if(isAdmin || permission['IssueFeedback']){
             issueListNav.push({
-                id: 'aboutMeProcess',
-                url: url + 'aboutMeProcess',
+                id: 'aboutMe',
+                url: url + 'aboutMe',
                 name: lang.aboutMe
             });
         }
         if(isAdmin || permission['IssueFeedback']){
             issueListNav.push({
-                id: 'myProcess',
-                url:  url + 'myProcess',
+                id: 'pending',
+                url:  url + 'pending',
                 name: lang.myTask
             });
         }
         if(isAdmin || permission['IssueQuery']){
             issueListNav.push({
-                id: 'allIssueProcess',
-                url:  url + 'allIssueProcess',
+                id: 'all',
+                url:  url + 'all',
                 name: lang.allIssueProcess
             });
         }
         if(isAdmin || permission['IssueQuery']){
             issueListNav.push({
-                id: 'canceledProcess',
-                url:  url + 'canceledProcess',
+                id: 'canceled',
+                url:  url + 'canceled',
                 name: lang.canceledProcess
             });
         }
