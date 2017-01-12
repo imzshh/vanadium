@@ -103,14 +103,14 @@ class SelectPointsModal extends Component {
         }
     }
 
-    componentWillUpdate(nextProps,nextState){
-        const {partId} = nextState;
-        if(partId != this.state.partId && partId){
-            const {parts} = nextProps;
+    componentDidUpdate(nextProps,nextState){
+        const {partId} = this.state;
+        if(partId != nextState.partId && partId){
+            const {parts,getModelDetailRequest} = this.props;
             const model = parts.getById(partId);
             const dimensions = model ? model.get('dimensions') : null;
             if (!dimensions) {
-                this.props.getModelDetailRequest({modelId:partId});
+                getModelDetailRequest({modelId:partId});
             }
         }
     }

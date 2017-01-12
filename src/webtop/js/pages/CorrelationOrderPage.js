@@ -138,17 +138,6 @@ class CorrelationOrderPage extends Component {
         }
     }
 
-    componentWillUpdate(nextProps) {
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId;
-        if(isUpdate){
-            let options = this.setRequestAgrs(nextProps);
-            if(options){
-                this.getCorrelationData(options);
-            }
-        }
-    }
-
     componentWillReceiveProps(nextProps) {
         const {partId,regionId} = nextProps.params;
         const {parts} = nextProps;
@@ -163,7 +152,15 @@ class CorrelationOrderPage extends Component {
 
     componentDidUpdate(nextProps){
         const {parts,getModelDetailRequest} = this.props;
-        const {partId} = this.props.params;
+        const {partId,regionId} = this.props.params;
+        const isUpdate = nextProps.params.partId != partId ||
+            nextProps.params.regionId != regionId;
+        if(isUpdate){
+            let options = this.setRequestAgrs();
+            if(options){
+                this.getCorrelationData(options);
+            }
+        }
         if(partId){
             const model = parts.getById(partId);
             if(model){
@@ -187,7 +184,7 @@ class CorrelationOrderPage extends Component {
     }
 
     handleExportPdf() {
-        let options = this.setRequestAgrs(this.props);
+        let options = this.setRequestAgrs();
         if(options){
             ExportAction('correlationReport', options);
         }else{
@@ -238,13 +235,13 @@ class CorrelationOrderPage extends Component {
     }
 
     handleQuery() {
-        let options = this.setRequestAgrs(this.props);
+        let options = this.setRequestAgrs();
         this.getCorrelationData(options);
 
     }
 
-    setRequestAgrs(nowProps) {
-        const {partId} = nowProps.params;
+    setRequestAgrs() {
+        const {partId} = this.props.params;
         const {sampleFormData,topN,isPositive,greatThan,topNOrGreatThan, dimensionIds} = this.state;
         if(!partId){
             return;

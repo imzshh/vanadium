@@ -137,9 +137,9 @@ class ImportingFeedsPage extends Component{
 
     componentDidMount(){
         this.isMountedFlag = true;
-        let {importFeedList} = this.props;
+        let {importFeedList,listImportFeedsRequest} = this.props;
         if (!importFeedList || !importFeedList.length) {
-            this.props.listImportFeedsRequest();
+            listImportFeedsRequest();
         }
     }
 
