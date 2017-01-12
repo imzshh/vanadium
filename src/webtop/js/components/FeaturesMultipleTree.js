@@ -126,6 +126,14 @@ class FeaturesMultipleTree extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const {model,regionId,style} = this.props;
+        const {searchValue,selectedKeys} = this.state;
+        return nextProps.model != model || nextProps.regionId != regionId ||
+            nextProps.style != style || nextState.searchValue != searchValue ||
+            nextState.selectedKeys != selectedKeys;
+    }
+
     handleSearchChanged(e) {
         this.setState({
             searchValue: e.target.value,

@@ -11,16 +11,8 @@ import moment from "moment";
 
 class ActivityManagementForm extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            pointsVisible: false,
-            pointId: ''
-        };
-    }
-
     render(){
-        let {lang,activity} = this.props;
+        let {lang,activity,partId} = this.props;
         const {createdAt} = activity || {};
         const createdAtValue = createdAt ? moment(createdAt,"YYYY-MM-DD HH:mm:ss") : null;
         let formData = {createdAt:createdAtValue};
@@ -49,7 +41,7 @@ class ActivityManagementForm extends Component {
             valuePropName: 'targets',
             trigger: 'onTargetsChange',
             controlPropsMapper: (controlProps, data) => {
-                controlProps.modelId = this.props.partId;
+                controlProps.modelId = partId;
                 return controlProps;
             }
         },{
@@ -81,6 +73,11 @@ class ActivityManagementForm extends Component {
                 }
             }
         }
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        return nextProps.partId != this.props.partId ||
+            nextProps.activity != this.props.activity;
     }
 
     handleSave(values){

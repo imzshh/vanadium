@@ -168,7 +168,7 @@ class ImportingFeedsPage extends Component{
     }
 
     handleDelete(){
-        let {lang} = this.props;
+        let {lang,listImportFeedsRequest} = this.props;
         confirm({
             title:lang.confirmDeleteImporting,
             onOk: () => {
@@ -182,7 +182,7 @@ class ImportingFeedsPage extends Component{
                         });
                     }
                 }).then(() => {
-                    this.props.listImportFeedsRequest();
+                    listImportFeedsRequest();
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -205,8 +205,12 @@ class ImportingFeedsPage extends Component{
             editImportFeeds(importFeedId,options).then(({response, body}) => {
                 if(this.isMountedFlag){
                     message.success(lang.editSuccessfully);
-                    listImportFeedsRequest();
+                    this.setState({
+                        importFeed:body.importFeed
+                    });
                 }
+            }).then(() => {
+                listImportFeedsRequest();
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -217,10 +221,10 @@ class ImportingFeedsPage extends Component{
                     this.setState({
                         current:'' + body.importFeed.id,
                         importFeed:body.importFeed
-                    },() => {
-                        listImportFeedsRequest();
                     });
                 }
+            }).then(() => {
+                listImportFeedsRequest();
             }).catch(err => {
                 this.props.setError(err);
             });
