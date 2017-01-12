@@ -77,13 +77,6 @@ class PartsSwitch extends Component {
         )
     }
 
-    componentWillMount() {
-        const {partGroups,parts,listPartsRequest} = this.props;
-        if (!partGroups || !partGroups.count() || !parts || !parts.count()) {
-            listPartsRequest();
-        }
-    }
-
     componentDidUpdate(nextProps){
         const {partId,isInit,onPartIdChange} = nextProps;
         if(!partId && isInit){

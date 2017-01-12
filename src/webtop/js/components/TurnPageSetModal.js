@@ -32,6 +32,13 @@ class TurnPageSetModal extends Component {
         )
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const {visible,isAuto,second} = this.props;
+        return visible != nextProps.visible ||
+            isAuto != nextProps.isAuto ||
+            second != nextProps.second;
+    }
+
     handleSureFormSettingValue(){
         if(this.props.onChange){
             this.props.form.validateFields((errors, values) => {

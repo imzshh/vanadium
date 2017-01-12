@@ -59,6 +59,14 @@ class SamplesSettingModal extends Component {
         )
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const {visible,title,data,showContent} = this.props;
+        return visible != nextProps.visible ||
+            title != nextProps.title ||
+            data != nextProps.data ||
+            showContent != nextProps.showContent;
+    }
+
     handleOk(){
         const {form,onShowModal,onQuery} = this.props;
         form.validateFields((errors, values) => {

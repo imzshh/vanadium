@@ -97,6 +97,14 @@ class AddPointsBox extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const {name,isDrag} = this.props;
+        const {chartStyle,isShowEditDiv,statisticsParams,zIndex} = this.state;
+        return name != nextProps.name || isDrag != nextProps.isDrag ||
+            chartStyle != nextState.chartStyle || isShowEditDiv != nextState.isShowEditDiv ||
+            statisticsParams != nextState.statisticsParams || zIndex != nextState.zIndex;
+    }
+
     initPointComponent(nowProps){
         const {data} = nowProps;
         if(data){

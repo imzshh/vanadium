@@ -3,12 +3,13 @@
  */
 import * as fixtureApi from '../apis/fixtureApi';
 
-export function listFixturesRequest() {
+export function listFixturesRequest(stationId) {
     return dispatch => {
-        fixtureApi.listFixtures().then(({response, body}) => {
+        fixtureApi.listFixtures(stationId).then(({response, body}) => {
             dispatch({
                 type: 'listFixturesSuccess',
-                fixtures: body.groups
+                stationId: stationId,
+                fixtures: body.fixtures
             });
         }).catch(error => {
             dispatch({

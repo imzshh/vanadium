@@ -67,19 +67,27 @@ class StationsPage extends Component {
         if(isLite){
             this.context.router.push('/liteInfo');
         }else{
-            const {stationGroups, listStationsRequest} = this.props;
-            if (!stationGroups || !stationGroups.count()) {
-                listStationsRequest();
-            }
             this.initStationsPageRoute();
         }
     }
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {stationGroups,stations,listStationsRequest} = this.props;
+        const {stationGroups,stations,listStationsRequest,listFixturesRequest} = this.props;
         if (!stationGroups || !stationGroups.count() || !stations || !stations.count()) {
             listStationsRequest();
+        }
+    }
+
+    componentDidUpdate(nextProps,nextState){
+        const {stations,listFixturesRequest} = this.props;
+        const {stationId} = this.props.params;
+        if(nextProps.stations != stations){
+            if(stations && stationId){
+                const model = stations.getById(stationId);
+                const fixtures = model ? model.get('fixtures') : null;
+                !fixtures && listFixturesRequest(stationId);
+            }
         }
     }
 
@@ -87,12 +95,11 @@ class StationsPage extends Component {
         this.isMountedFlag = false;
     }
 
-    componentDidUpdate(nextProps){
-
-    }
-
     initStationsPageRoute(){
         const {stationId,fixtureId,stationReportId} = this.props.params;
+        if(!stationId){
+            return;
+        }
         const {routes} = this.props;
         if(routes){
             let url = `/stations`;
@@ -200,14 +207,17 @@ class StationsPage extends Component {
             return;
         }
         let {routes} = this.props;
-        let url = `/stations/${id}`;
-        if(routes.length == 2){
-            url = url + `/stationFixturesReport`;
-        }else if(routes.length > 2){
-            if(routes[2].path.indexOf('fixtures') != -1){
-                url = url + `/fixtures`;
-            }else if(routes[2].path.indexOf('stationFixturesReport') != -1){
+        let url = `/stations`;
+        if(id){
+            url = `/stations/${id}`;
+            if(routes.length == 2){
                 url = url + `/stationFixturesReport`;
+            }else if(routes.length > 2){
+                if(routes[2].path.indexOf('fixtures') != -1){
+                    url = url + `/fixtures`;
+                }else if(routes[2].path.indexOf('stationFixturesReport') != -1){
+                    url = url + `/stationFixturesReport`;
+                }
             }
         }
         this.context.router.push(url);
@@ -311,6 +321,7 @@ export default reduxUtility.connectComponent({
     ],
     actionProps: [
         "setError",
-        'listStationsRequest'
+        'listStationsRequest',
+        'listFixturesRequest'
     ]
 });

@@ -103,6 +103,12 @@ class AddLineBox extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const {lineStyle,isEditLine,lineStyleModalVisible,lineType} = this.state;
+        return lineStyle != nextState.lineStyle || isEditLine != nextState.isEditLine ||
+            lineStyleModalVisible != nextState.lineStyleModalVisible || lineType != nextState.lineType;
+    }
+
     handleCancelEditLine(){
         const {lineStyleModalVisible,isEditLine} = this.state;
         if(!lineStyleModalVisible && isEditLine){

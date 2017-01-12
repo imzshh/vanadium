@@ -108,7 +108,7 @@ class StationFixturesReportPage extends Component {
         if(stationsReports != oldReports){
             if(stationsReports && oldReports && stationsReports.length < oldReports.length){
                 const url = `/stations/${stationId}/stationFixturesReport`;
-                this.context.router.push(url);
+                stationId && this.context.router.push(url);
             }else{
                 if(stationsReports && stationsReports.length){
                     this.routePush(stationsReports[0].id,nextProps);
@@ -191,6 +191,9 @@ class StationFixturesReportPage extends Component {
     routePush(reportId,nowProps){
         const {routes} = nowProps;
         const {stationReportId,stationId} = nowProps.params;
+        if(!stationId){
+            return;
+        }
         if(!stationReportId){
             let url = `/stations/${stationId}/stationFixturesReport`;
             if(routes.length == 3){

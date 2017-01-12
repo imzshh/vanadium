@@ -144,18 +144,18 @@ class ViewStationChartPage extends Component {
         return fixtureSummary;
     }
 
-    getFixtrueIds(components){
-        let fixtrueIds = [];
+    getFixtureIds(components){
+        let fixtureIds = [];
         if(components){
             components.forEach(component => {
                 if(component.componentType == 'FixtureStatusInfo'){
                     if(component.componentConfig.fixtureId || component.componentConfig.fixtureId == 0){
-                        fixtrueIds.push(component.componentConfig.fixtureId);
+                        fixtureIds.push(component.componentConfig.fixtureId);
                     }
                 }
             });
         }
-        return fixtrueIds;
+        return fixtureIds;
     }
 
     getFixtureReportData(id){
@@ -163,7 +163,7 @@ class ViewStationChartPage extends Component {
         reportApi.getReportById(id).then(({request,body}) => {
             let reportData = body.report;
             if(reportData.detail){
-                fixtureIds = this.getFixtrueIds(reportData.detail.components);
+                fixtureIds = this.getFixtureIds(reportData.detail.components);
             }
             if(this.isMountedFlag){
                 this.setState({
@@ -171,7 +171,7 @@ class ViewStationChartPage extends Component {
                 });
             }
         }).then(() => {
-            if(fixtureIds){
+            if(fixtureIds && fixtureIds.length){
                 this.getFixtureSummaries(fixtureIds);
             }
         }).catch(err => {

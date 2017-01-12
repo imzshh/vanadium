@@ -75,21 +75,6 @@ class PointChartPage extends Component {
         this.getPointsChartList();
     }
 
-    // componentWillReceiveProps(nextProps){
-    //     const {dimensionsReports,routes} = nextProps;
-    //     const oldReports = this.props.dimensionsReports;
-    //     if(dimensionsReports != oldReports){
-    //         if(dimensionsReports && oldReports && dimensionsReports.length < oldReports.length){
-    //             const url = this.getUrl(nextProps) + `/pointChart`;
-    //             this.context.router.push(url);
-    //         }else{
-    //             if(dimensionsReports && dimensionsReports.length){
-    //                 this.routePush(dimensionsReports[0].id,nextProps);
-    //             }
-    //         }
-    //     }
-    // }
-
     componentDidUpdate(nextProps,nextState){
         const {dimensionsReports,routes} = this.props;
         const {partId,reportId} = this.props.params;

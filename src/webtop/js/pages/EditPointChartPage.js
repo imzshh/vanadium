@@ -30,7 +30,7 @@ class EditStationChartPage extends Component {
     render(){
         const {lang} = this.props;
         const {partId} = this.props.params;
-        const {reportName,editLine,pointsModalVisible,pointList,components,editCoordinate,selectedComponentId} = this.state;
+        const {reportName,editLine,pointsModalVisible,components,editCoordinate,selectedComponentId} = this.state;
         let addImgHtml = [],addNoteHtml = [],addPointsHtml = [],addLineHtml = [];
         if(components && components.length){
             components.forEach(component => {
@@ -439,7 +439,7 @@ class EditStationChartPage extends Component {
                 targetType: "part"
             };
             if(!reportName){
-                message.success(lang.noSettingName);
+                message.error(lang.noSettingName);
                 return;
             }
             if(!reportId){
@@ -636,7 +636,7 @@ class EditStationChartPage extends Component {
                 id: uuid.v1(),
                 componentType: 'Line',
                 beginX: e.pageX - 220,
-                beginY: e.pageY - 165,
+                beginY: e.pageY - 130,
                 width: 2,
                 r: 0,
                 g: 0,
@@ -686,7 +686,7 @@ class EditStationChartPage extends Component {
         }
         if(this.editLineFlag){
             let linePoint ={
-                top: e.pageY - 165,
+                top: e.pageY - 130,
                 left: e.pageX - 220
             };
             this.editDrawLine(linePoint);
@@ -697,7 +697,7 @@ class EditStationChartPage extends Component {
             const newLineObj = newComponents[newComponents.length - 1];
             const lineObj = Object.assign({},newLineObj);
             lineObj.endX = e.pageX - 220;
-            lineObj.endY = e.pageY - 165;
+            lineObj.endY = e.pageY - 130;
             newComponents[newComponents.length - 1] = lineObj;
             this.setState({
                 components: newComponents

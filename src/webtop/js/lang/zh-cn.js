@@ -525,6 +525,7 @@ export default {
     plant: '厂区',
     pleaseInputAtLeastOneDimensionValue: '请输入至少一个测点值',
     pleaseInputEmail:'请输入邮箱',
+    pleaseInputFixtureCode: '请输入基准号',
     pleaseWaitLoadingData: '请稍候，数据正在加载中',
     pleaseSelectAnalyzePerson: '请选择分析人',
     pleaseSelectDate: '请选择日期',

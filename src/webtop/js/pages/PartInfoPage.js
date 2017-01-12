@@ -217,7 +217,15 @@ class PartInfoPage extends Component {
             });
             if(partsOfNoGroup.length){
                 groupList.push(<ul className="v-part-list-title" key={'no-group'}>
-                    {lang.noGroup}
+                    <li>{lang.noGroup}</li>
+                    <li>
+                        <div>
+
+                        </div>
+                    </li>
+                    <li style={{textAlign: 'end'}}>
+
+                    </li>
                 </ul>);
                 groupList.push(<Grid style={partGridStyle} data={partsOfNoGroup} span={6} gutter={16} isLink={true} key={'no-part'}/>);
             }
