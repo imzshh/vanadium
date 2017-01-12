@@ -111,9 +111,6 @@ class ImportingFeedsPage extends Component{
     }
     render(){
         let {lang,importFeedList} = this.props;
-        if(!importFeedList){
-            return null;
-        }
         const loopMenu = data => data.map((item) => {
             return <MenuItem key={item.id}>{item.directory}</MenuItem>;
         });
@@ -124,9 +121,14 @@ class ImportingFeedsPage extends Component{
                     <Button onClick={this.handleDelete.bind(this)}>{lang.delete}</Button>
                 </div>
                 <div className="v-setting-left-nav">
-                    <Menu selectedKeys={[this.state.current]} onClick={this.handleSelect.bind(this)}>
-                        {loopMenu(importFeedList)}
-                    </Menu>
+                    {
+                        importFeedList && importFeedList.length ?
+                        <Menu selectedKeys={[this.state.current]} onClick={this.handleSelect.bind(this)}>
+                            {loopMenu(importFeedList)}
+                        </Menu>:
+                        <div className="v-no-data-prompt">{lang.noData}</div>
+                    }
+
                 </div>
                 <div className="v-setting-right-form v-form-container-sm">
                     <ImportingFeedsForm lang={lang} importFeed={this.state.importFeed} onSubmitData={this.handleSaveForm.bind(this)}/>
