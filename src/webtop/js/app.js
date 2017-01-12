@@ -48,7 +48,6 @@ import EditPointChartPage from './pages/EditPointChartPage';
 import EditStationChartPage from './pages/EditStationChartPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
 import FindPasswordPage from './pages/FindPasswordPage';
-import FixturesIndexPage from './pages/FixturesIndexPage';
 import FixturesPage from './pages/FixturesPage';
 import InitiatingProcessPage from './pages/InitiatingProcessPage';
 import IssueListPage from './pages/IssueListPage';

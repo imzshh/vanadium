@@ -64,7 +64,7 @@ class PartsTree extends Component {
         )
     }
 
-    componentWillMount(){
+    componentDidMount(){
         const {partGroups,parts,listPartsRequest} = this.props;
         if (!partGroups || !partGroups.count() || !parts || !parts.count()) {
             listPartsRequest();

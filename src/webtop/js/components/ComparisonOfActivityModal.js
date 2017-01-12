@@ -287,7 +287,9 @@ class ComparisonOfActivityModal extends Component {
                 });
             }
         }).catch(err => {
-            this.props.setError(err);
+            if(this.isMountedFlag) {
+                this.props.setError(err);
+            }
         });
     }
 
@@ -319,7 +321,9 @@ class ComparisonOfActivityModal extends Component {
                 });
             }
         }).catch(err => {
-            this.props.setError(err);
+            if(this.isMountedFlag) {
+                this.props.setError(err);
+            }
         });
     }
 

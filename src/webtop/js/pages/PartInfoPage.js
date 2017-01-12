@@ -12,7 +12,6 @@ import AddPartSetModal from '../components/AddPartSetModal';
 import Grid from '../components/Grid';
 import AddPartGroupModal from '../components/AddPartGroupModal';
 import * as modelApi from '../apis/modelApi';
-import * as partsApi from '../apis/partsApi';
 import * as partGroupsApi from '../apis/partGroupsApi';
 
 class PartInfoPage extends Component {

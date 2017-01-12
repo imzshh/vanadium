@@ -55,7 +55,7 @@ class DirectionsSelectBox extends Component {
         let value = e.target.value;
         let {checkValue} = this.state;
         let newArray = [].concat(checkValue);
-        let isExist = isCheckboxValue(value);
+        let isExist = this.isCheckboxValue(value);
         if(e.target.checked){
             if(!isExist){
                 newArray.push(value);
