@@ -21,7 +21,6 @@ export function loadAppInitialBootData() {
             }
             if(appBootData.license){
                 appState.license = appBootData.license;
-                appState.license.isLite = false;
             }
             appState.appLoaded = true;
             dispatch({
