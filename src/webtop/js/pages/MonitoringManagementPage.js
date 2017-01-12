@@ -6,8 +6,7 @@ import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,message,Input,Modal} from 'antd';
-import {deleteDimensions} from '../apis/dimensionsApi';
-import {listDevices} from '../apis/devicesApi';
+import {deleteDimensions,listFixtures} from '../apis/dimensionsApi';
 import {listDeletedFeatures} from '../apis/modelApi';
 
 import MonitoringManagementTable from '../components/MonitoringManagementTable';
@@ -32,13 +31,13 @@ class MonitoringManagementPage extends Component {
             deviceVisible:false,
             DeletedMonitoringVisible:false,
             feature: {},
-            devices: [],
+            fixtures: [],
             IsCreateDimension: false,
         };
     }
     render(){
         let {lang,params,appState,parts} = this.props;
-        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,devices,functionSizeVisible,queryValue,leadDimensionsModalVisible,isCreateDimension} = this.state;
+        let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,fixtures,functionSizeVisible,queryValue,leadDimensionsModalVisible,isCreateDimension} = this.state;
         const {partId,regionId} = this.props.params;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const {permission} = webtopUtility.getPartPermissionsByPartId(parts,partId);
@@ -81,7 +80,7 @@ class MonitoringManagementPage extends Component {
                             <FunctionSizeModal partId={pId} isCreateDimension={isCreateDimension} functionSizeVisible={functionSizeVisible} feature={feature} onShowModal={this.handleDisplayFeatureModal.bind(this)}/>
                             <RegionManagementModal partId={pId} regionVisible={regionVisible} dimensions={dimensions} regions={regions} onShowModal={this.handleDisplayRegionModal.bind(this)}/>
                             <DeletedMonitoringTable partId={pId} onGetFeatures={this.handleDeletedMonitoringClick.bind(this)} dimensions={deletedFeatures} DeletedMonitoringVisible={DeletedMonitoringVisible} onShowModal={this.handleDisplayDeletedMonitoringModal.bind(this)}/>
-                            <DeviceModal deviceVisible={deviceVisible} devices={devices} feature={feature} onShowModal={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
+                            <DeviceModal deviceVisible={deviceVisible} fixtures={fixtures} feature={feature} onShowModal={this.handleDisplayDeviceModal.bind(this)} onListDevices={this.getDevicesList.bind(this)}/>
                         </div> : ""
                 }
                 <div className='v-padding-left-right-ten'>
@@ -261,10 +260,10 @@ class MonitoringManagementPage extends Component {
     getDevicesList(){
         let {feature} = this.state;
         if(feature&&feature.key){
-            listDevices(feature.key).then(({response,body}) => {
+            listFixtures(feature.key).then(({response,body}) => {
                 if(this.isMountedFlag){
                     this.setState({
-                        devices:body.devices
+                        fixtures:body.fixtures
                     });
                 }
             }).catch(err => {

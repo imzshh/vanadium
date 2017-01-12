@@ -49,5 +49,26 @@ export function recoverDimension(dimensionId) {
     return apiUtility.del(requestOptions);
 }
 
+export function listFixtures(dimensionId) {
+    var requestOptions = {
+        endPoint: `/dimensions/${dimensionId}/relatedFixtures`
+    };
+    return apiUtility.get(requestOptions);
+}
+
+export function addFixture(options) {
+    var requestOptions = {
+        endPoint: `/dimensions/${options.dimensionId}/relatedFixtures`,
+        body:options
+    };
+    return apiUtility.post(requestOptions);
+}
+
+export function deleteFixture(options) {
+    var requestOptions = {
+        endPoint: `/dimensions/${options.dimensionId}/relatedFixtures/${options.fixtureId}`
+    };
+    return apiUtility.del(requestOptions);
+}
 
 
