@@ -40,7 +40,7 @@ class ActivityModal extends Component {
                             )}
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.nextSampleCode}>
-                            {getFieldDecorator('title', { initialValue: data.nextSampleCode })(
+                            {getFieldDecorator('title', { initialValue:  data.detail.nextSampleCode})(
                                 <Input disabled={true} />
                             )}
                         </FormItem>
@@ -52,7 +52,7 @@ class ActivityModal extends Component {
                             <Input type="textarea" disabled={true}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.content}>
-                            {getFieldDecorator('content', { initialValue: data.content })(
+                            {getFieldDecorator('content', { initialValue: data.detail.content })(
                                 <Input type="textarea" disabled={true} />
                             )}
                         </FormItem>

@@ -189,11 +189,12 @@ class ComparisonOfActivityModal extends Component {
             columns: columns,
             dataSource: []
         };
+        const xLength = columns.length*120;
         if(dataSource && dataSource.length){
             tableParams = {
                 columns: columns,
                 dataSource: dataSource,
-                scroll: {x: 200,y: 200},
+                scroll: {x: xLength,y: 400},
                 bodyStyle: {height:400},
                 pagination: pagination
             };

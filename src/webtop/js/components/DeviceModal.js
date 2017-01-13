@@ -4,7 +4,9 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message,Tree,Modal,Menu} from 'antd';
-import {deleteDevice,addDevice} from '../apis/devicesApi';
+import {addFixture,deleteFixture} from '../apis/dimensionsApi';
+import * as stationApi from '../apis/stationApi';
+import * as fixtureApi from "../apis/fixtureApi";
 
 const confirm = Modal.confirm;
 const TreeNode = Tree.TreeNode;
@@ -16,45 +18,25 @@ class DeviceModal extends Component {
         super(props);
         this.state = {
             visible: false,
-            current: '',
-            deviceIdArray: []
+            currentFixtures: '',
+            currentStation:'',
+            currentFixturesOfStation:[],
+            fixturesOfStation: [],
+            stations:[],
         };
     }
 
     render() {
-        let {lang,groups,appState,devices} = this.props;
-        let {visible,current} = this.state;
+        let {lang,appState,fixtures} = this.props;
+        let {visible,currentFixtures,currentStation,currentFixturesOfStation,stations,fixturesOfStation} = this.state;
 
         if (!appState.appLoaded) {
             return <div>{lang.loading}</div>;
         }
         const loopMenu = data => data.map((menu) => {
-            return <MenuItem key={menu.id}>{menu.code}</MenuItem>;
+            return <MenuItem key={menu.id}>{menu.name}</MenuItem>;
         });
-        let expandedKeys = this.state && this.state.expandedKeys;
-
-        var keys = [];
-        const loop = groups => {
-            if (!groups || !groups.count()) {
-                return null;
-            }
-            let nodes = [];
-            groups.forEach(group => {
-                if(group.get('type') == "station"){
-                    return;
-                }
-                const subGroups = group.get('subGroups');
-                const key = group.get('type') + '-' + group.get('id');
-                nodes.push(<TreeNode title={group.get('code')} key={key}>{loop(subGroups)}</TreeNode>);
-                keys.push(key);
-            });
-            return nodes;
-        };
-        const treeNodes = loop(groups);
-
-        if (!expandedKeys) {
-            expandedKeys = keys;
-        }
+        
 
         return (
             <Modal title={lang.pointRelevantDevice} visible={this.props.deviceVisible}
@@ -62,15 +44,24 @@ class DeviceModal extends Component {
                 <div className="v-toolbar v-btn-list-padding v-div-border-bottom">
                     <Button type="primary" onClick={this.handleAddDeviceClick.bind(this)}>{lang.addDevice}</Button>
                     <Button onClick={this.handleDeleteDeviceClick.bind(this)}>{lang.deleteDevice}</Button>
-                    <Modal title={lang.selectDevice} visible={visible} onCancel={this.handleSelectDeviceCancel.bind(this)} onOk={this.handleSelectDeviceOk.bind(this)}>
-                        <Tree autoExpandParent={false} multiple expandedKeys={expandedKeys} onExpand={this.handleDeviceTreeExpand.bind(this)} onSelect={this.handleDeviceTreeSelect.bind(this)}>
-                            {treeNodes}
-                        </Tree>
+                    <Modal style={{display:"InlineBlock"}}  title={lang.selectDevice} visible={visible} onCancel={this.handleSelectDeviceCancel.bind(this)} onOk={this.handleSelectDeviceOk.bind(this)}>
+                        <div className="stations-menu">
+                            <Menu  selectedKeys={[currentStation]} onClick={this.handleStationSelect.bind(this)}>
+                                {loopMenu(stations)}
+                            </Menu>
+                         </div> 
+                        <div className="stations-fixtures-menu">
+                            <Menu selectedKeys={currentFixturesOfStation} onClick={this.handleFixtureSelect.bind(this)}>
+                                {loopMenu(fixturesOfStation)}
+                            </Menu>
+                        </div> 
                     </Modal>
                 </div>
-                <Menu selectedKeys={[current]} onClick={this.handleDeviceSelect.bind(this)}>
-                    {loopMenu(devices)}
-                </Menu>
+                <div>
+                    <Menu className="fixtures-menu" selectedKeys={[currentFixtures]} onClick={this.handleDeviceSelect.bind(this)}>
+                        {loopMenu(fixtures)}
+                    </Menu>
+                </div>
             </Modal>
         )
     }
@@ -83,49 +74,39 @@ class DeviceModal extends Component {
         this.isMountedFlag = false;
     }
 
-    handleDeviceTreeExpand(expandedKeys, {expanded, node}) {
-        this.setState({expandedKeys});
-    }
-
-    handleDeviceTreeSelect(selectedKeys) {
-        let deviceIdArray = [];
-        selectedKeys.forEach(item => {
-            let keys = item.split('-');
-            if(keys[0] == "device"){
-                let deviceId = parseInt(keys[1],10);
-                deviceIdArray.push(deviceId);
-            }
-        });
-        this.setState({
-            deviceIdArray: deviceIdArray
-        });
-    }
-
     handleAddDeviceClick(){
-        const {groups, listGroupsRequest} = this.props;
-        if (!groups.count()) {
-            listGroupsRequest();
-        }
-        this.setState({
-            visible: true
+        stationApi.listProductStations().then(({response, body}) => {
+            this.setState({
+                stations : body.stations,
+                visible: true,
+                currentFixtures: '',
+                currentStation:'',
+                currentFixturesOfStation:[],
+                fixturesOfStation: [],
+            });
+        }).catch(error => {
+            message.error(error.message);
         });
     }
 
     handleDeleteDeviceClick(){
         let {lang,feature} = this.props;
-        let {current} = this.state;
+        let {currentFixtures} = this.state;
+        if(currentFixtures.length < 1){
+            return;
+        }
         let options = {
-            pointId: feature.key,
-            deviceId: current
+            dimensionId: feature.key,
+            fixtureId: currentFixtures,
         };
         confirm({
             title: lang.confirmDeleteDevice,
             onOk: () => {
-                deleteDevice(options).then(({response,body}) => {
+                deleteFixture(options).then(({response,body}) => {
                     if(this.isMountedFlag){
                         message.success(lang.deletedSuccessfully);
                         this.setState({
-                            current: ''
+                            currentFixtures: ''
                         });
                     }
                 }).then(() => {
@@ -141,28 +122,63 @@ class DeviceModal extends Component {
 
     handleDeviceSelect(selectedKeys){
         this.setState({
-            current: selectedKeys.key
+            currentFixtures: selectedKeys.key
+        });
+    }
+
+    handleStationSelect(selectedKeys){
+       const stationId = selectedKeys.key;
+       fixtureApi.listFixtures(stationId).then(({response, body}) => {
+            this.setState({
+                currentStation: stationId,
+                fixturesOfStation : body.fixtures,
+                currentFixturesOfStation : [],
+            });
+        }).catch(error => {
+            message.error(error.message);
+        });
+    }
+
+    handleFixtureSelect(selectedKeys){
+        const {currentFixturesOfStation} = this.state;
+        const selectKey = selectedKeys.key;
+        const index = currentFixturesOfStation.indexOf(selectKey);
+        if(index < 0){
+            currentFixturesOfStation.push(selectKey);
+        }
+        else{
+            currentFixturesOfStation.splice(index,1);
+        }
+        this.setState({
+            currentFixturesOfStation: currentFixturesOfStation,
         });
     }
 
     handleSelectDeviceCancel(){
         this.setState({
-            visible: false
+            visible: false,
         });
     }
 
     handleSelectDeviceOk(){
         let {lang,feature} = this.props;
-        let {deviceIdArray} = this.state;
+        let {currentFixturesOfStation} = this.state;    
+        let fixtureIds = [];
+        currentFixturesOfStation.forEach(item => {
+            fixtureIds.push(parseInt(item,10));
+        });
+        if(fixtureIds.length < 1){
+            return;
+        }
         let options = {
-            pointId: feature.key,
-            deviceIds: deviceIdArray
+            dimensionId: feature.key,
+            fixtureIds: fixtureIds, 
         };
-        addDevice(options).then(({response,body}) => {
+        addFixture(options).then(({response,body}) => {
             message.success(lang.addSuccessfully);
             if(this.isMountedFlag){
                 this.setState({
-                    current: '',
+                    currentFixtures: '',
                     visible: false
                 });
             }
@@ -185,11 +201,9 @@ export default reduxUtility.connectComponent({
     component: DeviceModal,
     stateProps: [
         'appState',
-        'groups',
         'lang'
     ],
     actionProps: [
         'setError',
-        'listGroupsRequest'
     ]
 });

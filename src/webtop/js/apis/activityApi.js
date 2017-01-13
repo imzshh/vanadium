@@ -62,5 +62,11 @@ export function listDimensionMetricSet(options) {
         endPoint: `/dcas/activities/${options.activityId}/dimensionMetricSet`,
         body: options
     };
-    return apiUtility.get(requestOptions);
+    return apiUtility.get(requestOptions).then(response => {
+        let activity = response.body.activity;
+        if (typeUtility.isString(activity.detail)) {
+            activity.detail = jsonUtility.parse(activity.detail);
+        }
+        return response;
+    });
 }
