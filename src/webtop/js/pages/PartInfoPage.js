@@ -35,15 +35,17 @@ class PartInfoPage extends Component {
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container"  style={{paddingTop: '60px'}}>
-                    <div className="v-part-message">
-                        {groupsList}
-                        <Row gutter={16} style={{marginTop: 10,marginLeft: 0, marginRight: 0}}>
-                            <Col span={6}>
-                                <div className="v-part-list v-part-list-dashed-border" onClick={this.handleAddPartClick.bind(this)}>
-                                    <Icon type="plus" />{lang.addPart}
-                                </div>
-                            </Col>
-                        </Row>
+                    <div className="v-part-info">
+                        <div className="v-part-info-content">
+                            {groupsList}
+                            <Row gutter={16} style={{marginTop: 10,marginLeft: 0, marginRight: 0}}>
+                                <Col span={6}>
+                                    <div className="v-part-list v-part-list-dashed-border" onClick={this.handleAddPartClick.bind(this)}>
+                                        <Icon type="plus" />{lang.addPart}
+                                    </div>
+                                </Col>
+                            </Row>
+                        </div>
                     </div>
                 </div>
                 <AddPartSetModal visible={addPartModalVisible} part={currentPart}
@@ -163,10 +165,6 @@ class PartInfoPage extends Component {
         const {partGroups,parts,appState,lang} = this.props;
         const groupList = [],partsOfGroup = [];
         const isAdmin = webtop.isAdminUser(appState);
-        const partGridStyle = {
-            marginLeft: 0,
-            marginRight: 0
-        };
         if(partGroups){
             partGroups.forEach((group,index) => {
                 const partList = [];
@@ -200,7 +198,7 @@ class PartInfoPage extends Component {
                         }
                     });
                 }
-                partList.length && groupList.push(<Grid style={partGridStyle} data={partList} span={6} gutter={16} isLink={true} key={'part'+index}/>);
+                partList.length && groupList.push(<Grid data={partList} span={6} gutter={16} isLink={true} key={'part'+index}/>);
             });
         }
         if(parts){
@@ -220,7 +218,7 @@ class PartInfoPage extends Component {
                 groupList.push(<ul className="v-part-list-title" key={'no-group'}>
                     {lang.noGroup}
                 </ul>);
-                groupList.push(<Grid style={partGridStyle} data={partsOfNoGroup} span={6} gutter={16} isLink={true} key={'no-part'}/>);
+                groupList.push(<Grid data={partsOfNoGroup} span={6} gutter={16} isLink={true} key={'no-part'}/>);
             }
         }
         return groupList;
