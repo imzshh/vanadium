@@ -53,8 +53,8 @@ class AddFixtureBox extends Component {
                  onDragStart={this.handleFixtureBoxDragStart.bind(this)} onMouseMove={this.handleFixtureBoxDragEnd.bind(this)} onMouseUp={this.handleMouseUp.bind(this)}>
                 <div style={subDivStyle} onClick={this.handleEditFixtureBoxClick.bind(this)}>
                     <div className="v-top">
-                        <span>{lang.station}:{stationCode}</span>
-                        <span>{lang.benchmarkCode}:{fixtureCode}</span>
+                        <span className="v-text-overflow">{lang.station}:{stationCode}</span>
+                        <span className="v-text-overflow">{lang.benchmarkCode}:{fixtureCode}</span>
                     </div>
                     <ul className="v-ul">
                         <li>{lang.arguments}</li>

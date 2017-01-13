@@ -106,10 +106,11 @@ class PointChartContentBox extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {components,statisticParams,chartType,settings,metricSet,isShowNullValue} = nextProps;
+        const {components,statisticParams,chartType,settings,metricSet,isShowNullValue,url} = nextProps;
         return components != this.props.components || statisticParams != this.props.statisticParams ||
             chartType != this.props.chartType || settings != this.props.settings ||
-            metricSet != this.props.metricSet || isShowNullValue != this.props.isShowNullValue;
+            metricSet != this.props.metricSet || isShowNullValue != this.props.isShowNullValue ||
+            url != this.props.url;
     }
 }
 

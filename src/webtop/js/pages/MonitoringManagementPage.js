@@ -105,6 +105,7 @@ class MonitoringManagementPage extends Component {
 
     componentWillReceiveProps(nextProps){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
+            nextProps.parts != this.props.parts ||
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
             const {partId} = nextProps.params;

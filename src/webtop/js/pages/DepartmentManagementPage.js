@@ -62,9 +62,13 @@ class DepartmentManagementPage extends Component{
                     <Button onClick={this.deleteDepartment.bind(this)}>{lang.delete}</Button>
                 </div>
                 <div className="v-setting-left-nav">
-                    <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
-                        {loopMenu(departments)}
-                    </Menu>
+                    {
+                        departments && departments.length ?
+                        <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
+                            {loopMenu(departments)}
+                        </Menu> :
+                        <div className="v-no-data-prompt">{lang.noData}</div>
+                    }
                 </div>
                 <div className="v-setting-right-form">
                     <div className="v-form-container-sm">

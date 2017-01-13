@@ -47,12 +47,14 @@ class FontTypeModal extends Component {
             let fontSizeStyle = {
                 fontSize: size
             };
-            let fontSizeItem = <Option key={size} value={size}><span style={fontSizeStyle}>{size}</span></Option>;
+            const fontSizeValue = size ? size + '': '';
+            let fontSizeItem = <Option key={size} value={fontSizeValue}><span style={fontSizeStyle}>{size}</span></Option>;
             fontSizeMenu.push(fontSizeItem);
         });
         fontStyleList.forEach((style,index) => {
             let newFontStyle = this.trimFontStyle(style.value);
-            let fontStyleItem = <Option key={style.value} value={style.value}><span style={newFontStyle}>{style.name}</span></Option>;
+            const fontStyleValue = style.value ? style.value + '' : '';
+            let fontStyleItem = <Option key={style.value} value={fontStyleValue}><span style={newFontStyle}>{style.name}</span></Option>;
             fontStyleMenu.push(fontStyleItem);
         });
         let fontType = this.trimFontStyle(fontStyle);

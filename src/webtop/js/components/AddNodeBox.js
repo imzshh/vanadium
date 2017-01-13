@@ -118,6 +118,16 @@ class AddNodeBox extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const {isDrag,subNode,init} = this.props;
+        const {nodeStyle,isShowNodeMovePoint,imgData,nodeData,settingNodeModalVisible,SettingSummaryNodeModal,zIndex} = this.state;
+        return subNode != nextProps.subNode || isDrag != nextProps.isDrag ||
+            init != nextProps.init || nodeStyle != nextState.nodeStyle ||
+            isShowNodeMovePoint != nextState.isShowNodeMovePoint || nodeData != nextState.nodeData ||
+            settingNodeModalVisible != nextState.settingNodeModalVisible || SettingSummaryNodeModal != nextState.SettingSummaryNodeModal ||
+            imgData != nextState.imgData || zIndex != nextState.zIndex;
+    }
+
     initAddNodeComponent(nowProps){
         const {data,init} = nowProps;
         if(data){

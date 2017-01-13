@@ -514,7 +514,7 @@ class EditSummaryChartPage extends Component {
         const {reportId} = this.props.params;
         const {components,reportTitle} = this.state;
         if(!reportTitle){
-            message.success(lang.noSettingName);
+            message.error(lang.noSettingName);
             return;
         }
         const report = {

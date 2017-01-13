@@ -406,7 +406,7 @@ class EditStationChartPage extends Component {
             };
 
             if(!reportName){
-                message.success(lang.noSettingName);
+                message.error(lang.noSettingName);
                 return;
             }
             if(!stationReportId){
@@ -558,6 +558,7 @@ class EditStationChartPage extends Component {
                 width: 240,
                 height: 105,
                 fixtureCode: obj.fixtureCode,
+                fixtureId: obj.fixtureId,
                 stationCode: obj.stationCode
             };
             list.push(fixtureObj);
@@ -582,8 +583,8 @@ class EditStationChartPage extends Component {
             const lineFrom = {
                 id: uuid.v1(),
                 componentType: 'Line',
-                beginX: e.pageX - 200,
-                beginY: e.pageY - 153,
+                beginX: e.pageX - 420,
+                beginY: e.pageY - 130,
                 width: 2,
                 r: 0,
                 g: 0,
@@ -633,8 +634,8 @@ class EditStationChartPage extends Component {
         }
         if(this.editLineFlag){
             let linePoint ={
-                top: e.pageY - 153,
-                left: e.pageX - 200
+                top: e.pageY - 130,
+                left: e.pageX - 420
             };
             this.editDrawLine(linePoint);
         }
@@ -643,8 +644,8 @@ class EditStationChartPage extends Component {
             let newComponents = [].concat(components);
             const newLineObj = newComponents[newComponents.length - 1];
             const lineObj = Object.assign({},newLineObj);
-            lineObj.endX = e.pageX - 200;
-            lineObj.endY = e.pageY - 153;
+            lineObj.endX = e.pageX - 420;
+            lineObj.endY = e.pageY - 130;
             newComponents[newComponents.length - 1] = lineObj;
             this.setState({
                 components: newComponents

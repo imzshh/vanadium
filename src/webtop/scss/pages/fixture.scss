@@ -100,67 +100,67 @@
 
 .v-fixture-show-tree {
   .v-fixtureId-menu{
-    left: 221px;
+    left: 220px;
   }
   .v-fixture-chart-left-nav {
-    left: 222px;
+    left: 220px;
   }
   .v-fixture-chart-content {
-    left: 422px;
+    left: 420px;
   }
 
   .v-fixture-content-left {
-    left: 422px;
+    left: 420px;
   }
   .v-fixture-content-right {
-    left: 722px;
+    left: 720px;
   }
   .v-fixture-tools {
-    left: 722px;
+    left: 720px;
   }
 
   .v-show-left-menu {
     .v-three-level-menu {
-      left: 422px;
+      left: 420px;
     }
   }
 
   .v-hide-left-nav {
     .v-three-level-menu {
-      left: 422px;
+      left: 420px;
     }
     .v-fixture-content-right {
-      left: 422px;
+      left: 420px;
     }
     .v-fixture-content-left {
       width: 0;
       border-right: none;
     }
     .v-fixture-tools {
-      left: 422px;
+      left: 420px;
     }
   }
 }
 
 .v-show-left-menu {
   .v-three-level-menu {
-    left: 201px;
+    left: 200px;
   }
 }
 
 .v-hide-left-nav {
   .v-three-level-menu {
-    left: 201px;
+    left: 200px;
   }
   .v-fixture-content-right {
-    left: 201px;
+    left: 200px;
   }
   .v-fixture-content-left {
     width: 0;
     border-right: none;
   }
   .v-fixture-tools {
-    left: 201px;
+    left: 200px;
   }
 }
 
@@ -187,7 +187,7 @@
     text-align: center;
     line-height: 21px;
     a {
-      color: #000000;
+      color: $primary-color;
       text-decoration: underline;
     }
   }

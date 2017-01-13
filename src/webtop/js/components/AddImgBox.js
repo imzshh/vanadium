@@ -104,6 +104,14 @@ class AddImgBox extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const {init,isDrag} = this.props;
+        const {imgStyle,isShowImgMovePoint,imgData,zIndex} = this.state;
+        return init != nextProps.init || isDrag != nextProps.isDrag ||
+            imgStyle != nextState.imgStyle || isShowImgMovePoint != nextState.isShowImgMovePoint ||
+            imgData != nextState.imgData || zIndex != nextState.zIndex;
+    }
+
     initAddImgComponent(nowProps){
         const {data,init} = nowProps;
         if(data){

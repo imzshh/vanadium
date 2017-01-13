@@ -111,9 +111,6 @@ class ImportingFeedsPage extends Component{
     }
     render(){
         let {lang,importFeedList} = this.props;
-        if(!importFeedList){
-            return null;
-        }
         const loopMenu = data => data.map((item) => {
             return <MenuItem key={item.id}>{item.directory}</MenuItem>;
         });
@@ -124,9 +121,14 @@ class ImportingFeedsPage extends Component{
                     <Button onClick={this.handleDelete.bind(this)}>{lang.delete}</Button>
                 </div>
                 <div className="v-setting-left-nav">
-                    <Menu selectedKeys={[this.state.current]} onClick={this.handleSelect.bind(this)}>
-                        {loopMenu(importFeedList)}
-                    </Menu>
+                    {
+                        importFeedList && importFeedList.length ?
+                        <Menu selectedKeys={[this.state.current]} onClick={this.handleSelect.bind(this)}>
+                            {loopMenu(importFeedList)}
+                        </Menu>:
+                        <div className="v-no-data-prompt">{lang.noData}</div>
+                    }
+
                 </div>
                 <div className="v-setting-right-form v-form-container-sm">
                     <ImportingFeedsForm lang={lang} importFeed={this.state.importFeed} onSubmitData={this.handleSaveForm.bind(this)}/>
@@ -168,7 +170,7 @@ class ImportingFeedsPage extends Component{
     }
 
     handleDelete(){
-        let {lang} = this.props;
+        let {lang,listImportFeedsRequest} = this.props;
         confirm({
             title:lang.confirmDeleteImporting,
             onOk: () => {
@@ -182,7 +184,7 @@ class ImportingFeedsPage extends Component{
                         });
                     }
                 }).then(() => {
-                    this.props.listImportFeedsRequest();
+                    listImportFeedsRequest();
                 }).catch(err => {
                     this.props.setError(err);
                 });
@@ -205,8 +207,12 @@ class ImportingFeedsPage extends Component{
             editImportFeeds(importFeedId,options).then(({response, body}) => {
                 if(this.isMountedFlag){
                     message.success(lang.editSuccessfully);
-                    listImportFeedsRequest();
+                    this.setState({
+                        importFeed:body.importFeed
+                    });
                 }
+            }).then(() => {
+                listImportFeedsRequest();
             }).catch(err => {
                 this.props.setError(err);
             });
@@ -217,10 +223,10 @@ class ImportingFeedsPage extends Component{
                     this.setState({
                         current:'' + body.importFeed.id,
                         importFeed:body.importFeed
-                    },() => {
-                        listImportFeedsRequest();
                     });
                 }
+            }).then(() => {
+                listImportFeedsRequest();
             }).catch(err => {
                 this.props.setError(err);
             });

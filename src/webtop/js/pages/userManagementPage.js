@@ -172,9 +172,12 @@ class UserManagementPage extends Component {
                     </Modal>
                 </div>
                 <div className="v-setting-left-nav">
-                    <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
-                        {loopMenu(users)}
-                    </Menu>
+                    {
+                        users && users.count() ?
+                            <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
+                                {loopMenu(users)}
+                            </Menu> : <div className="v-no-data-prompt">{lang.noData}</div>
+                    }
                 </div>
                 <div className="v-setting-right-form v-form-container-sm">
                     <UserForm lang={lang} data={userData} departments={departments} onSubmitData={this.handleUserFormSubmitData.bind(this)} />

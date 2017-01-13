@@ -74,6 +74,12 @@ class StatisticParamsModal extends Component {
         });
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const {visible} = this.props;
+        const {selectedRowKeys} = this.state;
+        return visible != nextProps.visible || selectedRowKeys != nextState.selectedRowKeys;
+    }
+
     handleTableRowsSelectedChange(selectedRowKeys,selectedRows){
         if(selectedRowKeys.length > 4){
             return;

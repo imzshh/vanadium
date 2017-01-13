@@ -177,7 +177,6 @@ class SettingSummaryNodeModal extends Component {
     }
 
     handleGetPartOrRegionData(key){
-        debugger;
         const targetType = this.props.form.getFieldValue('targetType');
         if(key){
             const data = key.split('_');

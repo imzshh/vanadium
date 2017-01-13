@@ -8,7 +8,7 @@ import * as fixtureApi from "../apis/fixtureApi";
 import {message,Modal} from "antd";
 import ThreeLevelNav from '../components/ThreeLevelNav';
 import MenuTreeEditBox from '../components/MenuTreeEditBox';
-import SettingFixtureNameModal from '../components/SettingFixtureNameModal';
+import AddFixtureModal from '../components/AddFixtureModal';
 
 function getNavData(url,lang){
     return [{
@@ -36,15 +36,15 @@ class FixturesPage extends Component {
         super(props);
         this.state = {
             fixtureModalVisible: false,
-            isAddFixtureFlag: false,
+            isAddFixtureFlag: true,
             fixtures: null,
             fixture: null
         }
     }
 
     render(){
-        const {routes,lang,params} = this.props;
-        const {fixtures,fixtureModalVisible,fixture,isAddFixtureFlag} = this.state;
+        const {routes,lang,params,stations} = this.props;
+        const {fixtureModalVisible,fixture,isAddFixtureFlag} = this.state;
         const {stationId,fixtureId} = params;
         let url = this.getUrl();
         const data = getNavData(url,lang);
@@ -54,16 +54,26 @@ class FixturesPage extends Component {
                 {this.props.children}
             </div>;
         }
-        let fixtureObj = null;
-        if(!isAddFixtureFlag){
-            fixtureObj = fixture;
-            if(!fixture && stationId && fixtures){
-                fixtures.forEach(item => {
-                    if(item.id == fixtureId){
-                        fixtureObj = item;
-                    }
+        let fixtureObj = null,fixtures = null,fixtureList = [];
+        if(stationId && stations){
+            const model = stations.getById(stationId);
+            fixtures = model ? model.get('fixtures') : null;
+            fixtures && fixtures.forEach(item => {
+                fixtureList.push({
+                    name: item.get('name'),
+                    id: item.get('id')
                 });
-            }
+                if(item.get('id') == fixtureId){
+                    fixtureObj = {
+                        stationId: item.get('stationId'),
+                        name: item.get('name'),
+                        id: item.get('id')
+                    };
+                }
+            });
+        }
+        if(isAddFixtureFlag){
+            fixtureObj = null;
         }
         return(
             <div className="v-show-left-menu">
@@ -76,12 +86,12 @@ class FixturesPage extends Component {
                             }
                             <div className="v-chart-page">
                                 <div className="v-fixtureId-menu">
-                                    <MenuTreeEditBox reports={fixtures} reportId={fixtureId} title={lang.fixture}
+                                    <MenuTreeEditBox reports={fixtureList} reportId={fixtureId} title={lang.fixture}
                                                      onAdd={this.handleAddFixture.bind(this)}
                                                      onEdit={this.handleEditFixture.bind(this)}
                                                      onDelete={this.handleDeleteFixture.bind(this)}
                                                      onSelect={this.handleFixtureIdChange.bind(this)}/>
-                                    <SettingFixtureNameModal stationId={stationId} visible={fixtureModalVisible} data={fixtureObj}
+                                    <AddFixtureModal stationId={stationId} visible={fixtureModalVisible} data={fixtureObj}
                                                              onShowModal={this.handleHideFixtureModal.bind(this)}
                                                              onChange={this.handleGetFixture.bind(this)} />
                                 </div>
@@ -112,7 +122,7 @@ class FixturesPage extends Component {
 
     componentDidUpdate(nextProps){
         const {stationId} = this.props.params;
-        if(stationId != nextProps.params.stationId && stationId){
+        if(stationId != nextProps.params.stationId){
             this.getFixturesListRequest();
         }
     }
@@ -132,8 +142,8 @@ class FixturesPage extends Component {
 
     handleEditFixture(){
         const {lang} = this.props;
-        const {fixture} = this.state;
-        if(fixture){
+        const {fixtureId} = this.props.params;
+        if(fixtureId){
             this.setState({
                 fixtureModalVisible: true,
                 isAddFixtureFlag: false
@@ -156,33 +166,20 @@ class FixturesPage extends Component {
     }
 
     handleFixtureIdChange(obj){
-        const {fixtures} = this.state;
-        let fixture = null;
-        if(fixtures){
-            fixtures.forEach(item => {
-                if(obj.key == item.id){
-                    fixture = item;
-                }
-            });
+        const {routes} = this.props;
+        const {stationId} = this.props.params;
+        let url = `/stations/${stationId}/fixtures/${obj.key}`;
+        if(routes.length > 3){
+            url = url + `/${routes[3].path}`;
         }
-        this.setState({
-            fixture: fixture
-        },() => {
-            const {routes} = this.props;
-            const {stationId} = this.props.params;
-            let url = `/stations/${stationId}/fixtures/${obj.key}`;
-            if(routes.length > 3){
-                url = url + `/${routes[3].path}`;
-            }
-            this.context.router.push(url);
-        });
+        stationId && this.context.router.push(url);
     }
 
     handleGetFixture(obj){
         const {isAddFixtureFlag} = this.state;
         if(obj){
             let fixture = {
-                name: obj.fixtureCode,
+                name: obj.name,
                 id: obj.id
             };
             if(isAddFixtureFlag){
@@ -206,25 +203,17 @@ class FixturesPage extends Component {
     }
 
     getFixturesListRequest(){
-        const {setError} = this.props;
+        const {stations,listFixturesRequest} = this.props;
         const {stationId} = this.props.params;
-        if(stationId){
-            fixtureApi.listFixtures(stationId).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        fixtures: body.fixtures
-                    });
-                }
-            }).catch(err => {
-                if(this.isMountedFlag){
-                    setError(err);
-                }
-            })
+        if(stations && stationId){
+            const model = stations.getById(stationId);
+            const fixtures = model ? model.get('fixtures') : null;
+            !fixtures && listFixturesRequest(stationId);
         }
     }
 
     createFixtureRequest(fixture){
-        const {lang,setError} = this.props;
+        const {lang,setError,listFixturesRequest} = this.props;
         if(fixture){
             const {stationId} = this.props.params;
             const options = {
@@ -238,7 +227,7 @@ class FixturesPage extends Component {
                     message.success(lang.addSuccessfully);
                 }
             }).then(() => {
-                this.getFixturesListRequest();
+                stationId && listFixturesRequest(stationId);
             }).catch(err => {
                 if(this.isMountedFlag){
                     setError(err);
@@ -248,7 +237,7 @@ class FixturesPage extends Component {
     }
 
     editFixtureRequest(fixture){
-        const {lang,setError} = this.props;
+        const {lang,setError,listFixturesRequest} = this.props;
         if(fixture){
             const {stationId} = this.props.params;
             const options = {
@@ -264,7 +253,7 @@ class FixturesPage extends Component {
                     message.success(lang.editSuccessfully);
                 }
             }).then(() => {
-                this.getFixturesListRequest();
+                stationId && listFixturesRequest(stationId);
             }).catch(err => {
                 if(this.isMountedFlag){
                     setError(err);
@@ -276,14 +265,15 @@ class FixturesPage extends Component {
     }
 
     deleteFixtureRequest(fixtureId){
-        const {lang,setError} = this.props;
+        const {lang,setError,listFixturesRequest} = this.props;
+        const {stationId} = this.props.params;
         if(fixtureId){
             fixtureApi.deleteFixture(fixtureId).then(({request,body}) => {
                 if(this.isMountedFlag){
                     message.success(lang.deletedSuccessfully);
                 }
             }).then(() => {
-                this.getFixturesListRequest();
+                stationId && listFixturesRequest(stationId);
             }).catch(err => {
                 if(this.isMountedFlag){
                     setError(err);
@@ -303,9 +293,12 @@ export default reduxUtility.connectComponent({
     component: FixturesPage,
     stateProps: [
         'lang',
-        'appState'
+        'appState',
+        'fixtures',
+        'stations'
     ],
     actionProps: [
-        "setError"
+        "setError",
+        'listFixturesRequest'
     ]
 });

@@ -208,6 +208,15 @@ class PartSummaryControl extends Component {
         )
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const {style,config,subData} = this.props;
+        const {summaryStatistics} = this.state;
+        return style != nextProps.style ||
+            config != nextProps.config ||
+            subData != nextProps.subData ||
+            summaryStatistics != nextState.summaryStatistics;
+    }
+
     componentDidMount() {
         this.isMountedFlag = true;
         const {config,subData} = this.props;

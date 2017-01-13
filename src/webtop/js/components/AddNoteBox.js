@@ -109,6 +109,15 @@ class AddNoteBox extends Component {
         }
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        const {init,isDrag} = this.props;
+        const {noteStyle,isShowNoteMovePoint,fontTypeModalVisible,fontType,text,zIndex} = this.state;
+        return init != nextProps.init || isDrag != nextProps.isDrag ||
+            noteStyle != nextState.noteStyle || isShowNoteMovePoint != nextState.isShowNoteMovePoint ||
+            fontTypeModalVisible != nextState.fontTypeModalVisible || fontType != nextState.fontType ||
+            text != nextState.text || zIndex != nextState.zIndex;
+    }
+
     initNoteComponent(nowProps){
         const {data,init} = nowProps;
         if(data){

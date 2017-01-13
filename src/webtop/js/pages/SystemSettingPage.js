@@ -26,9 +26,9 @@ class SystemSettingForm extends Component {
             wrapperCol: { span: 16}
         };
         const formActionLayout = {
-            wrapperCol: { span: 16 ,offset:9}
+            wrapperCol: { span: 16 ,offset:8}
         };
-        if (!systemSettings.length) {
+        if (!systemSettings) {
             return null;
         }
         var obj = {};
