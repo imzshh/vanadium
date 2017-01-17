@@ -38,7 +38,7 @@ class DataGridPage extends Component {
         const {partId,regionId} = this.props.params;
         let {cycles,dimensions,metrics,sampleFormData,dimensionIds,selectedDimensionIdKeys} = this.state;
         let tableStyle = {
-            height: 'calc(100vh - 320px)',
+            height: 'calc(100vh - 265px)',
             minHeight: 300
         };
         let columns = [];
