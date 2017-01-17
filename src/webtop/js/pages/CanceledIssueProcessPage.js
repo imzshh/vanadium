@@ -26,11 +26,11 @@ class CanceledIssueProcessPage extends Component {
         const {lang} = this.props;
         const {showType,issues} = this.state;
         const tableStyle = {
-            height: `calc(100vh - 300px)`,
+            height: `calc(100vh - 260px)`,
             minHeight: 300
         };
         if(showType == 'advanced'){
-            tableStyle.height = `calc(100vh - 430px)`;
+            tableStyle.height = `calc(100vh - 290px)`;
         }
         return (
             <div className="v-ps-table-content">

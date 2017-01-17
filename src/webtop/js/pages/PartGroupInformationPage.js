@@ -43,30 +43,33 @@ class PartGroupInformationPage extends Component {
             return options;
         };
         return (
-            <div className="v-part-group-info">
-                <Form horizontal>
-                    <Form.Item {...formItemLayout} label={lang.name}>
-                        <Input value={name} placeholder={lang.partName} onChange={this.handlePartNameChange.bind(this)}/>
-                    </Form.Item>
-                    <Form.Item {...formItemLayout} label={lang.group}>
-                        <Select onChange={this.handleSelectGroupChange.bind(this)} value={groupId} placeholder={lang.selectGroup}>
-                            {loopOptions(partGroups)}
-                        </Select>
-                    </Form.Item>
-                    <Form.Item {...formItemLayoutNotLabel}>
-                        <Button onClick={this.handleSavePartGroupClick.bind(this)}>{lang.save}</Button>
-                    </Form.Item>
-                </Form>
-                <div className="v-delete-part">
-                    <label className="v-delete-part-title">{lang.deletePart}</label>
-                    <p>
-                        {lang.messageDeletePart}
-                    </p>
-                    <Button onClick={this.handleDeletePartClick.bind(this)} style={{color: 'red'}}>{lang.delete}</Button>
+            <div className="v-part-info-form-page">
+                <div className="v-part-group-info">
+                    <Form horizontal>
+                        <Form.Item {...formItemLayout} label={lang.name}>
+                            <Input value={name} placeholder={lang.partName} onChange={this.handlePartNameChange.bind(this)}/>
+                        </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.group}>
+                            <Select onChange={this.handleSelectGroupChange.bind(this)} value={groupId} placeholder={lang.selectGroup}>
+                                {loopOptions(partGroups)}
+                            </Select>
+                        </Form.Item>
+                        <Form.Item {...formItemLayoutNotLabel}>
+                            <Button onClick={this.handleSavePartGroupClick.bind(this)}>{lang.save}</Button>
+                        </Form.Item>
+                    </Form>
+                    <div className="v-delete-part">
+                        <label className="v-delete-part-title">{lang.deletePart}</label>
+                        <p>
+                            {lang.messageDeletePart}
+                        </p>
+                        <Button onClick={this.handleDeletePartClick.bind(this)} style={{color: 'red'}}>{lang.delete}</Button>
+                    </div>
                 </div>
             </div>
         )
     }
+
 
     componentWillMount(){
         const {partGroups,parts,params} = this.props;
