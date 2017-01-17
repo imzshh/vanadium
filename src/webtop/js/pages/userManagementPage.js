@@ -176,8 +176,10 @@ class UserManagementPage extends Component {
                         {loopMenu(users)}
                     </Menu>
                 </div>
-                <div className="v-setting-right-form v-form-container-sm">
-                    <UserForm lang={lang} data={userData} departments={departments} onSubmitData={this.handleUserFormSubmitData.bind(this)} />
+                <div className="v-setting-right-form">
+                    <div className="v-form-container-sm">
+                        <UserForm lang={lang} data={userData} departments={departments} onSubmitData={this.handleUserFormSubmitData.bind(this)} />
+                    </div>
                 </div>
             </div>
         )

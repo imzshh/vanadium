@@ -61,6 +61,13 @@ class PartPage extends Component {
         });
     }
 
+    componentDidMount(){
+        const {parts,listPartsRequest} = this.props;
+        if(!parts || !parts.count()){
+            listPartsRequest();
+        }
+    }
+
     handleIconClick(){
         const {isShowPartsTree} = this.state;
         webtop.setLocalStorageItem('partPage_tree','' + !isShowPartsTree);
@@ -179,5 +186,6 @@ export default reduxUtility.connectComponent({
         'regions'
     ],
     actionProps: [
+        'listPartsRequest'
     ]
 });

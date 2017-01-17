@@ -37,7 +37,7 @@ class SampleManagementPage extends Component {
             pageSize: pageSize,
             total: totalCount
         };
-        const tableHeight = 'calc(100vh - 280px)';
+        const tableHeight = 'calc(100vh - 210px)';
         return (
             <div>
                 <div className='v-left-form'>

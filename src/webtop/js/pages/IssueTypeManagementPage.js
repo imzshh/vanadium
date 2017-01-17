@@ -56,7 +56,10 @@ class IssueTypeManagementPage extends Component {
                     </Modal>
                 </div>
                 <div className='v-table'>
-                    <Table  onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={issueTypes} loading={!issueTypes} columns={columns} size='middle' pagination={false} bordered></Table>
+                    <div className="v-table-width">
+                        <Table  onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={issueTypes}
+                                loading={!issueTypes} columns={columns} size='middle' pagination={false} bordered/>
+                    </div>
                 </div>
             </div>
         )

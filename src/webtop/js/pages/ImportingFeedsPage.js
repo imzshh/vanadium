@@ -128,8 +128,10 @@ class ImportingFeedsPage extends Component{
                         {loopMenu(importFeedList)}
                     </Menu>
                 </div>
-                <div className="v-setting-right-form v-form-container-sm">
-                    <ImportingFeedsForm lang={lang} importFeed={this.state.importFeed} onSubmitData={this.handleSaveForm.bind(this)}/>
+                <div className="v-setting-right-form">
+                    <div className="v-form-container-sm">
+                        <ImportingFeedsForm lang={lang} importFeed={this.state.importFeed} onSubmitData={this.handleSaveForm.bind(this)}/>
+                    </div>
                 </div>
             </div>
         )
