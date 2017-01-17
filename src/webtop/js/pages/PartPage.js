@@ -19,7 +19,7 @@ class PartPage extends Component {
     }
 
     render(){
-        const {lang,routes,params} = this.props;
+        const {lang,routes,params,parts} = this.props;
         const {partId,regionId} = this.props.params;
         const {isShowPartsTree} = this.state;
         let current = '';
@@ -34,6 +34,9 @@ class PartPage extends Component {
                     <Icon type='cross' onClick={this.handleIconClick.bind(this)}></Icon>
                     <PartsTree partId={partId} regionId={regionId} onSelect={this.getPartsTreeNode.bind(this)}></PartsTree>
                 </div>;
+        }
+        if(!parts || !parts.count()){
+            return null;
         }
         return(
             <div>

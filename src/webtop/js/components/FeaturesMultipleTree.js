@@ -120,9 +120,9 @@ class FeaturesMultipleTree extends Component {
     }
 
     componentDidMount(){
-        const {groups,listGroupsRequest} = this.props;
-        if(!groups || !groups.count()){
-            listGroupsRequest();
+        const {parts,listPartsRequest} = this.props;
+        if(!parts || !parts.count()){
+            listPartsRequest();
         }
     }
 
@@ -150,10 +150,10 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'models',
-        'groups'
+        'parts'
     ],
     actionProps: [
         'setError',
-        'listGroupsRequest'
+        'listPartsRequest'
     ]
 });
