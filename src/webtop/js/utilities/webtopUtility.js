@@ -219,7 +219,7 @@ export function getSystemManagementNav(data) {
                 id: 'onlineUsers'
             });
         }
-        if(isAdmin || permission['SystemConfiguration']){
+        if(!isLite && (isAdmin || permission['SystemConfiguration'])){
             systemManagementNavList.push({
                 url: '/admin/systemSettings',
                 name: lang.systemSettings,
