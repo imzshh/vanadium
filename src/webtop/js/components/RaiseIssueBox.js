@@ -237,7 +237,7 @@ class PoseProblemBox extends Component {
                         isEdit ?
                             <FormItem {...formItemLayoutNotLabel}>
                                 <div className="v-toolbar">
-                                    <Button onClick={this.handleSubmitRaiseIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button type="primary" onClick={this.handleSubmitRaiseIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveRaiseIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
                                 </div>
                             </FormItem> : ''

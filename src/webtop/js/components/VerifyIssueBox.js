@@ -48,7 +48,7 @@ class VerifyIssueBox extends Component {
                         isEdit ?
                             <FormItem {...formItemLayoutNotLabel}>
                                 <div className="v-toolbar">
-                                    <Button onClick={this.handleSubmitVerifyIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button type="primary" onClick={this.handleSubmitVerifyIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveVerifyIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
                                     <Button onClick={this.handleReturnVerifyIssue.bind(this)}>{lang.return}</Button>
                                 </div>

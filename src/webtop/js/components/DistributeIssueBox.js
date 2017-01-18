@@ -100,7 +100,7 @@ class DistributeIssueBox extends Component {
                         isEdit ?
                             <FormItem {...formItemLayoutNot}>
                                 <div className="v-toolbar">
-                                    <Button onClick={this.handleSubmitDistributeIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button type="primary" onClick={this.handleSubmitDistributeIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveDistributeIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
                                     <Button onClick={this.handleReturnDistributeIssueFormData.bind(this)}>{lang.return}</Button>
                                 </div>
