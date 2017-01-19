@@ -21,7 +21,7 @@ class IssueProcessTable extends Component {
     }
 
     render(){
-        const {lang,style} = this.props;
+        const {lang,style,data} = this.props;
         const {dataSource,filteredInfo} = this.state;
         let tableStyle = {
             height: 400
@@ -119,11 +119,22 @@ class IssueProcessTable extends Component {
                 pagination: pagination
             };
         }
+        let tableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
+        if(!data){
+            tableHtmlStyle = 'v-hide-div';
+            spinHtmlStyle = 'v-init-loading';
+        }
         return (
-            <Table size='middle' {...tableParams}
-                onChange={this.handleFilteredValueChange.bind(this)} onRowClick={this.handleSelectIssueProcessClick.bind(this)}>
-
-            </Table>
+            <div>
+                <div className={tableHtmlStyle}>
+                    <Table size='middle' {...tableParams}
+                           onChange={this.handleFilteredValueChange.bind(this)} onRowClick={this.handleSelectIssueProcessClick.bind(this)}>
+                    </Table>
+                </div>
+                <div className={spinHtmlStyle}>
+                    {lang.pleaseWaitLoadingData} <Spin />
+                </div>
+            </div>
         )
     }
 
