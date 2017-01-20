@@ -133,9 +133,6 @@ class DistributeIssueBox extends Component {
         const {formData} = nowProps;
         if(formData){
             let dueTime = formData.dueTime || undefined;
-            if (dueTime) {
-                dueTime = dueTime ? DateTime.parse(dueTime).toString() : '';
-            }
             this.setState({
                 analyzePersonId: formData.analyzePersonId || undefined,
                 priority: formData.priority || 2,
