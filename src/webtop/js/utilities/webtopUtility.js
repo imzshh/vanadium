@@ -219,6 +219,13 @@ export function getSystemManagementNav(data) {
                 id: 'onlineUsers'
             });
         }
+        if(!isLite && (isAdmin || permission['OnlineUserManagement'])){
+            systemManagementNavList.push({
+                url: '/admin/operationLogs',
+                name: lang.operationLog,
+                id: 'operationLogs'
+            });
+        }
         if(isAdmin || permission['SystemConfiguration']){
             systemManagementNavList.push({
                 url: '/admin/systemSettings',
