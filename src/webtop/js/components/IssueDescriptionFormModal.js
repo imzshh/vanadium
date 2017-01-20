@@ -35,8 +35,12 @@ class IssueDescriptionFormModal extends Component {
     }
 
     handleSureReturnReasonSet(){
-        const {onChange,onShowModal} = this.props;
+        const {onChange,onShowModal,lang} = this.props;
         const {sections} = this.state;
+        if(!sections || !sections.length){
+            message.error(lang.returnReasonNotNull);
+            return;
+        }
         if(onChange){
             onChange({sections:sections});
         }
