@@ -61,6 +61,7 @@ import LiteVersionInfoPage from './pages/LiteVersionInfoPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import MyProcessPage from './pages/MyProcessPage';
+import OperationLogPage from './pages/OperationLogPage';
 import OnlineUsersPage from './pages/OnlineUsersPage';
 import ParetoPage from './pages/ParetoPage';
 import ParetoReportPage from './pages/ParetoReportPage';
@@ -209,6 +210,7 @@ class Root extends Component {
                         <Route path="statisticalSettings" component={StatisticalSettingsPage}/>
                         <Route path="systemSettings" component={SystemSettingPage}/>
                         <Route path="onlineUsers" component={OnlineUsersPage}/>
+                        <Route path="operationLogs" component={OperationLogPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
                     <Router path="/exportReports" component={ExportReportContainer}>

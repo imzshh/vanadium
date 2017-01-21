@@ -110,21 +110,27 @@ class InvitationModal extends Component {
         const {lang,onHide} = this.props;
         const form = this.props.form;
         let emails = [];
+        let emailsVerify = true;
         form.validateFields((errors, values) => {
             for(let key in values){
                 let value = values[key];
                 if(!value){
                     message.error(lang.emailFormatError);
+                    emailsVerify = false;
                     return;
                 }
                 const regEmail = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
                 if(!regEmail.test(value)){
                     message.error(lang.emailFormatError);
+                    emailsVerify;
                     return;
                 }
                 emails.push(value);
             }
         });
+        if(emailsVerify || emails.length <= 0 ){
+            return;
+        }
         let datas = {"emails":emails};
         this.setState({ isLoading: true});
         accountApi.invitation(datas).then(({ response, body}) => {
