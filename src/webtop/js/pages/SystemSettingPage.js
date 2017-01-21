@@ -274,7 +274,7 @@ class SystemSettingPage extends Component{
             {name:'smtp_email',value:values.smtp_email},
             {name:'smtp_display_name',value:values.smtp_display_name},
             {name:'sms_port',value:values.sms_port},
-            {name:'sms_baud_ rate',value:values.sms_baud_rate},
+            {name:'sms_baud_rate',value:values.sms_baud_rate},
             {name:'measurement_files_backup_location',value:values.measurement_files_backup_location},
         ];
         saveSystemSettings({settings: formArray}).then(({response, body}) => {

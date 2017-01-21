@@ -252,6 +252,7 @@ class PartInfoPage extends Component {
             return;
         }
         const options = {
+            groupId: groupId,
             group: {
                 category: 'Part',
                 code: value,

@@ -71,13 +71,13 @@ class StatisticalSettingsPage extends Component {
     onSubmitData(formData, originData){
         let beginTimeOfWorkDay = formData.begin_time_of_work_day;
         let settings = [{
-            key:'begin_time_of_work_day',
+            name:'begin_time_of_work_day',
             value: beginTimeOfWorkDay ? beginTimeOfWorkDay.format("HH:mm") : null
         },{
-            key:'cp_group_capacity',
+            name:'cp_group_capacity',
             value:formData.cp_group_capacity
         }];
-        saveSystemSettings({systemSettings:settings}).then(({response,body}) => {
+        saveSystemSettings({settings:settings}).then(({response,body}) => {
             let {lang} = this.props;
             message.success(lang.saveSuccess);
         }).catch(err => {
