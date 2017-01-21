@@ -137,7 +137,6 @@ class FeaturesMultipleTree extends Component {
     handleSearchChanged(e) {
         this.setState({
             searchValue: e.target.value,
-            selectedKeys: []
         });
     }
 
