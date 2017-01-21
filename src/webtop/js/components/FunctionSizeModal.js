@@ -7,6 +7,7 @@ import {Button,Row,Col,Form,Input,InputNumber,Select,message,Modal} from 'antd';
 import {addDimensions,editDimensions} from '../apis/dimensionsApi';
 import MathTypeModal from '../components/MathTypeModal';
 import VForm from '../components/VForm';
+import {listMonitoringLevels} from '../apis/monitoringLevelApi';
 
 const createForm = Form.create;
 const FormItem = Form.Item;
@@ -19,13 +20,15 @@ class FunctionSizeForm extends Component {
         this.state = {
             mathTypeVisible: false,
             formula: null,
-            argumentsList: []
+            argumentsList: [],
+            monitoringLevelId: null,
+            monitoringLevels: [], 
         };
     }
 
     render(){
         let {lang,data,partId,isCreateDimension} = this.props;
-        let {mathTypeVisible,formula} = this.state;
+        let {mathTypeVisible,formula,monitoringLevelId,monitoringLevels} = this.state;
         const { getFieldDecorator } = this.props.form;
         let equation = this.getEquation(formula);
 
@@ -37,7 +40,16 @@ class FunctionSizeForm extends Component {
             labelCol: { span: 9 },
             wrapperCol: { span: 10 }
         };
-
+        const loopOptions = monitoringLevels => {
+            const options = [];
+            if(!monitoringLevels){
+                return options;
+            }
+            monitoringLevels.forEach(monitoringLevel => {
+                options.push(<Option key={""+ monitoringLevel.id} value={""+ monitoringLevel.id}>{monitoringLevel.name}</Option>);
+            });
+            return options;
+        };
         const basicInfo = (data,formula) => {
             if((!data.key && !isCreateDimension) || formula){
                 return <div>
@@ -163,7 +175,9 @@ class FunctionSizeForm extends Component {
                     </Row>
                     <Row style={{marginTop:'1em'}}>
                         <FormItem {...formItemLayout} label={lang.monitoringLevel}>
-                            <Select  />
+                            <Select onChange={this.handleSelectMonitoringLevelChange.bind(this)} value={monitoringLevelId} placeholder={lang.monitoringLevel}>
+                                {loopOptions(monitoringLevels)}
+                            </Select>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.description}>
                             {getFieldDecorator('description',{initialValue: data.description || ''})(
@@ -187,9 +201,24 @@ class FunctionSizeForm extends Component {
         const {data} = this.props;
         if(data){
             this.setState({
-                formula: data.formula
+                formula: data.formula,
             });
         }
+        listMonitoringLevels().then(({response,body}) => {
+            let monitoringLevels = body.monitoringLevels;
+            let monitoringLevelId = null;
+            monitoringLevels.forEach(monitoringLevel =>{
+                if(monitoringLevel.name == data.monitoringLevel){
+                    monitoringLevelId = monitoringLevel.id;
+                }
+            });
+            this.setState({
+                monitoringLevels: monitoringLevels,
+                monitoringLevelId: monitoringLevelId.toString(),
+            });
+        }).catch(err => {
+            message.error(err.message);
+        });
     }
 
     getEquation(formula){
@@ -232,15 +261,22 @@ class FunctionSizeForm extends Component {
         });
     }
 
+    handleSelectMonitoringLevelChange(value){
+        this.setState({
+            monitoringLevelId: value,
+        });
+    }
+
     handleSubmit(obj){
         let {partId,lang,data,onShowModal} = this.props;
-        let {formula} = this.state;
+        let {formula,monitoringLevelId} = this.state;
         let dimension = {
             modelId: partId,
             code:obj.name,
             name:obj.name,
             description:obj.description,
             formula:formula || [],
+            monitoringLevelId:monitoringLevelId,
             tolerances:[{
                 dimensionId:0,
                 code:'Nominal',

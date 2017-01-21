@@ -3,14 +3,16 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Table,Row,Col,Spin,Input} from 'antd';
+import {Table,Row,Col,Spin,Input,message} from 'antd';
+import {listMonitoringLevels} from '../apis/monitoringLevelApi';
 
 class MonitoringManagementTable extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            selectedKey: ''
+            selectedKey: '',
+            monitoringLevels: [], 
         }
     }
 
@@ -148,6 +150,17 @@ class MonitoringManagementTable extends Component {
         )
     }
 
+    componentWillMount(){
+        const {data} = this.props;
+        listMonitoringLevels().then(({response,body}) => {
+            this.setState({
+                monitoringLevels: body.monitoringLevels
+            });
+        }).catch(err => {
+            message.error(err.message);
+        });
+    }
+
     handleViewDimensionChartClick(data){
         const {context} = this.props;
         const {partId,regionId} = this.props.params;
@@ -188,6 +201,16 @@ class MonitoringManagementTable extends Component {
     }
 
     handleInteData(dimension){
+        const {monitoringLevels} = this.state;
+        let monitoringLevel = '';
+        let monitoringLevelId = dimension.get('monitoringLevelId');
+        if(monitoringLevels){
+            monitoringLevels.forEach(item =>{
+                if(item.id.toString() == monitoringLevelId){
+                    monitoringLevel = item.name;
+                }
+            });
+        }
         let featureName = dimension.get('code');
         let formula = dimension.get('formula');
         if(formula){
@@ -208,7 +231,7 @@ class MonitoringManagementTable extends Component {
             };
         }
         let obj = {
-            monitoringLevel: '',
+            monitoringLevel: monitoringLevel,
             description: dimension.get('description'),
             name: featureName,
             key: dimension.get('id'),
