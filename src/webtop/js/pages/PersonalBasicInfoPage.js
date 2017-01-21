@@ -115,7 +115,7 @@ class PersonalBasicInfoPage extends Component {
             if(this.isMountedFlag){
                 message.success(lang.editSuccessfully);
             }
-        },() => {
+        },(error) => {
             if(this.isMountedFlag){
                 setError(error);
             }

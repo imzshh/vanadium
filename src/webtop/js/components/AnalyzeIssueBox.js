@@ -89,7 +89,7 @@ class AnalyzeIssueBox extends Component {
                         isEdit ?
                             <FormItem {...formItemLayoutNotLabel}>
                                 <div className="v-toolbar">
-                                    <Button onClick={this.handleSubmitAnalyzeIssueFormData.bind(this)}>{lang.submit}</Button>
+                                    <Button type="primary" onClick={this.handleSubmitAnalyzeIssueFormData.bind(this)}>{lang.submit}</Button>
                                     <Button onClick={this.handleSaveAnalyzeIssueFormDataDraft.bind(this)}>{lang.saveDraft}</Button>
                                     <Button onClick={this.handleReturnAnalyzeIssue.bind(this)}>{lang.return}</Button>
                                 </div>

@@ -614,6 +614,7 @@ export default {
     returnSuccessfully: '退回成功',
     returnIssue: '问题退回',
     returnReason: '退回原因',
+    returnReasonNotNull: '退回原因不能为空',
     returnTime: '退回时间',
     saicCmmRtf:'SAIC-CMM-RTF',
     sameSide: '同一侧',

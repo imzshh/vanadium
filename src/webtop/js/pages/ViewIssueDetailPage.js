@@ -552,7 +552,7 @@ class ViewIssueDetailPage extends Component {
                     if (isReturn) {
                         promptMes = lang.returnSuccessfully;
                     }
-                    this.context.router.push(`/PSProcess/issueList/aboutMeProcess`);
+                    this.context.router.push(`/PSProcess/issues/aboutMe`);
                 }
                 message.success(promptMes);
             }

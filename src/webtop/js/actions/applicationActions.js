@@ -59,7 +59,7 @@ export function updateCurrentUser(options,suc,err) {
                 state: appState
             });
             if(err){
-                err();
+                err(error);
             }
         });
     };
