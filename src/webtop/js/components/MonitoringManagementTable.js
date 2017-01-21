@@ -125,7 +125,7 @@ class MonitoringManagementTable extends Component {
             width:200
         }];
         let tableStyle = {
-            height: 'calc(100vh - 310px)',
+            height: 'calc(100vh - 255px)',
             minHeight: 300
         };
         let tableParams = {

@@ -56,8 +56,10 @@ class IssueReasonManagementPage extends Component {
                     </Modal>
                 </div>
                 <div className='v-table'>
-                    <Table onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={issueReasons}
-                           columns={columns} loading={!issueReasons} size='middle' pagination={false} bordered></Table>
+                    <div className="v-table-width">
+                        <Table onRowClick={this.handleSelected.bind(this)} rowClassName={this.settingRowStyle.bind(this)} dataSource={issueReasons}
+                               columns={columns} loading={!issueReasons} size='middle' pagination={false} bordered/>
+                    </div>
                 </div>
             </div>
         )
@@ -142,7 +144,7 @@ class IssueReasonManagementPage extends Component {
         let {lang,listIssueTypesOrReasonsRequest} = this.props;
         let {listItem ,listItemValue} = this.state;
         let options = {};
-        const listCode = 'issueReasons'
+        const listCode = 'issueReasons';
         if(listItem.key){
             options = {
                 listItem : {

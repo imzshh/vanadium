@@ -179,8 +179,10 @@ class UserManagementPage extends Component {
                             </Menu> : <div className="v-no-data-prompt">{lang.noData}</div>
                     }
                 </div>
-                <div className="v-setting-right-form v-form-container-sm">
-                    <UserForm lang={lang} data={userData} departments={departments} onSubmitData={this.handleUserFormSubmitData.bind(this)} />
+                <div className="v-setting-right-form">
+                    <div className="v-form-container-sm">
+                        <UserForm lang={lang} data={userData} departments={departments} onSubmitData={this.handleUserFormSubmitData.bind(this)} />
+                    </div>
                 </div>
             </div>
         )

@@ -45,25 +45,24 @@
 .v-table {
   @extend .v-absolute-no-top;
   top: 50px;
-  max-width: 400px;
   padding: 10px;
   overflow: auto;
+}
+
+.v-table-width {
+  max-width: 400px;
 }
 
 .v-only-form {
   @extend .v-absolute-all;
   max-width: 400px;
   padding: 10px;
-  overflow: auto;
 }
 .v-main-form{
   @extend .v-absolute-all;
-  overflow: auto;
+  width: 600px;
   margin-right: 0;
   padding: 30px;
-  .ant-form-horizontal{
-    padding-right:500px;
-  }
 }
 
 .v-setting-content-position {

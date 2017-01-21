@@ -93,6 +93,7 @@ class MonitoringManagementPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        const {parts} = this.props;
         const {partId} = this.props.params;
         const model = this.getModel(this.props);
         if(model){
@@ -100,6 +101,9 @@ class MonitoringManagementPage extends Component {
             if (!dimensions) {
                 this.props.getModelDetailRequest({modelId:partId});
             }
+        }
+        if(!parts || !parts.count()){
+
         }
     }
 
@@ -295,6 +299,6 @@ export default reduxUtility.connectComponent({
     ],
     actionProps: [
         'setError',
-        'getModelDetailRequest'
+        'getModelDetailRequest',
     ]
 });
