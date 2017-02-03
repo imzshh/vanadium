@@ -128,7 +128,6 @@ class InvitationModal extends Component {
             }
         });
         if(!emailsVerify || emails.length <= 0 ){
-            message.error(lang.emailFormatError);
             return;
         }
         let datas = {"emails":emails};
