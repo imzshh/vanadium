@@ -122,13 +122,13 @@ class InvitationModal extends Component {
                 const regEmail = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
                 if(!regEmail.test(value)){
                     message.error(lang.emailFormatError);
-                    emailsVerify;
                     return;
                 }
                 emails.push(value);
             }
         });
-        if(emailsVerify || emails.length <= 0 ){
+        if(!emailsVerify || emails.length <= 0 ){
+            message.error(lang.emailFormatError);
             return;
         }
         let datas = {"emails":emails};
