@@ -23,7 +23,7 @@ class DeviationFormBox extends Component {
         const inputStyle = {
             margin: '5px 5px'
         };
-        let upperLimit = null,upperLimitCode = 'UT',lowerLimitCode = 'LT',lowerLimit = null,repetition = 'once',connection = null,consecutive = null,subConsecutive = null;
+        let upperLimit = null,upperLimitCode = 'UR',lowerLimitCode = 'LR',lowerLimit = null,repetition = 'once',connection = null,consecutive = null,subConsecutive = null;
         if(data && data.category == 'deviation'){
             const detail = data.detail || {};
             if(detail.upperLimit){
