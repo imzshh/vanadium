@@ -12,13 +12,14 @@ class SixSigmaFormBox extends Component {
         const { getFieldDecorator } = form;
         let amountOfCycles = null,limit = null;
         if(data && data.category == 'sixSigma'){
-            limit = data.limit;
-            amountOfCycles = data.amountOfCycles;
+            const detail = data.detail || {};
+            limit = detail.limit;
+            amountOfCycles = detail.amountOfCycles;
         }
         return (
             <ul className='v-show-ul'>
                 <li style={{marginLeft:'22px'}}>{lang.sixSigma}:</li>
-                <li>{getFieldDecorator('limit',{initialValue: limit || null})(<InputNumber min={0} max={100} />)}{lang.times}sigma</li>
+                <li>{getFieldDecorator('limit',{initialValue: limit || null})(<InputNumber min={0} max={100}/>)}{lang.times}sigma</li>
                 <br/>
                 <li>{lang.samplesCount}:</li>
                 <li>{getFieldDecorator('amountOfCycles',{initialValue: amountOfCycles || null})(<InputNumber min={0} />)}</li>
