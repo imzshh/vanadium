@@ -186,6 +186,7 @@ class Root extends Component {
                             </Route>
                             <Route path="partSetting" component={PartSettingPage}>
                                 <Route path="alarmSetting" component={AlarmSettingPage}/>
+                                <Route path="alarmSetting/:alarmId" component={AlarmSettingPage}/>
                                 <Route path="monitoringManagement" component={MonitoringManagementPage}/>
                                 <Route path="partPermissions" component={PartPermissionsPage}/>
                                 <Route path="partGroupInfo" component={PartGroupInformationPage}/>

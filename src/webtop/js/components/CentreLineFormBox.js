@@ -14,11 +14,12 @@ class CentreLineFormBox extends Component {
         const { getFieldDecorator } = form;
         let groupBy = 'amount',limit = null,capacityOfGroup = null,groupMethod = '',periodType = '';
         if(data && data.category == 'average'){
-            limit = data.limit;
-            groupBy = data.groupBy;
-            capacityOfGroup = data.capacityOfGroup;
-            groupMethod = data.groupMethod;
-            periodType = data.periodType;
+            const detail = data.detail || {};
+            limit = detail.limit;
+            groupBy = detail.groupBy;
+            capacityOfGroup = detail.capacityOfGroup;
+            groupMethod = detail.groupMethod;
+            periodType = detail.periodType;
         }
         const radioNavStyle = {
             height: '30px',
@@ -48,7 +49,7 @@ class CentreLineFormBox extends Component {
                 <li>{lang.alarmValue}:</li>
                 <li>
                     {getFieldDecorator('limit',{initialValue: limit || null})(
-                        <InputNumber min={0} />
+                        <InputNumber min={0}/>
                     )}
                 </li><br/>
                 <li className={amountShow}>{lang.samplesCount}:</li>

@@ -3,6 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as jsonUtility from '../utilities/jsonUtility.js';
+import * as typeUtility from '../utilities/typeUtility.js';
 import {InputNumber,Select,Checkbox} from 'antd';
 
 const Option = Select.Option;
@@ -17,37 +19,45 @@ class ProcessControlFormBox extends Component {
             oneSideAndOutOfTwoStdRecurrence = null,oneSideAndOutOfTwoStdBacktracking = null,oneSideAndOutOfOneStdRecurrence = null,
             oneSideAndOutOfOneStdBacktracking = null,inOneStdRecurrence = null,outOfOneStdRecurrence = null;
         if(data && data.category == 'processControl'){
-            limitType = data.limitType;
-            lowerLimit = data.lowerLimit;
-            upperLimit = data.upperLimit;
-            controlMode = data.controlMode;
-            amountOfGroups = data.amountOfGroups;
-            capacityOfGroup = data.capacityOfGroup;
-            if(data.controlSetting.outOfStd){
-                outOfStdLimit = data.controlSetting.outOfStd.limit;
+            let detail = data.detail || {};
+            if (typeUtility.isString(data.detail)) {
+                detail = jsonUtility.parse(data.detail);
             }
-            if(data.controlSetting.oneSide){
-                oneSideBacktracking = data.controlSetting.oneSide.backtracking;
-            }
-            if(data.controlSetting.monotonic){
-                monotonicBacktracking = data.controlSetting.monotonic.backtracking;
-            }
-            if(data.controlSetting.alternate){
-                alternateBacktracking = data.controlSetting.alternate.backtracking;
-            }
-            if(data.controlSetting.oneSideAndOutOfTwoStd){
-                oneSideAndOutOfTwoStdRecurrence = data.controlSetting.oneSideAndOutOfTwoStd.recurrence;
-                oneSideAndOutOfTwoStdBacktracking = data.controlSetting.oneSideAndOutOfTwoStd.backtracking;
-            }
-            if(data.controlSetting.oneSideAndOutOfOneStd){
-                oneSideAndOutOfOneStdRecurrence = data.controlSetting.oneSideAndOutOfOneStd.recurrence;
-                oneSideAndOutOfOneStdBacktracking = data.controlSetting.oneSideAndOutOfOneStd.backtracking;
-            }
-            if(data.controlSetting.inOneStd){
-                inOneStdRecurrence = data.controlSetting.inOneStd.recurrence;
-            }
-            if(data.controlSetting.outOfOneStd){
-                outOfOneStdRecurrence = data.controlSetting.outOfOneStd.recurrence;
+            limitType = detail.limitType;
+            lowerLimit = detail.lowerLimit;
+            upperLimit = detail.upperLimit;
+            controlMode = detail.controlMode;
+            amountOfGroups = detail.amountOfGroups;
+            capacityOfGroup = detail.capacityOfGroup;
+            if(detail.controlSetting){
+                const {outOfStd,oneSide,monotonic,alternate,oneSideAndOutOfTwoStd,oneSideAndOutOfOneStd,
+                    inOneStd,outOfOneStd} = detail.controlSetting || {};
+                if(outOfStd){
+                    outOfStdLimit = outOfStd.limit;
+                }
+                if(oneSide){
+                    oneSideBacktracking = oneSide.backtracking;
+                }
+                if(monotonic){
+                    monotonicBacktracking = monotonic.backtracking;
+                }
+                if(alternate){
+                    alternateBacktracking = alternate.backtracking;
+                }
+                if(oneSideAndOutOfTwoStd){
+                    oneSideAndOutOfTwoStdRecurrence = oneSideAndOutOfTwoStd.recurrence;
+                    oneSideAndOutOfTwoStdBacktracking = oneSideAndOutOfTwoStd.backtracking;
+                }
+                if(oneSideAndOutOfOneStd){
+                    oneSideAndOutOfOneStdRecurrence = oneSideAndOutOfOneStd.recurrence;
+                    oneSideAndOutOfOneStdBacktracking = oneSideAndOutOfOneStd.backtracking;
+                }
+                if(inOneStd){
+                    inOneStdRecurrence = inOneStd.recurrence;
+                }
+                if(outOfOneStd){
+                    outOfOneStdRecurrence = outOfOneStd.recurrence;
+                }
             }
         }
         const radioStyle = {
@@ -69,8 +79,8 @@ class ProcessControlFormBox extends Component {
         }
         return (
             <ul className='v-process-ul'>
-                <li>{lang.groupsCount}:{getFieldDecorator('amountOfGroups',{initialValue: amountOfGroups || null})(<InputNumber style={inputStyle} />)}</li>
-                <li>{lang.subGroupCapacity}:{getFieldDecorator('capacityOfGroup',{initialValue: capacityOfGroup || null})(<InputNumber style={inputStyle} />)}</li><br/>
+                <li>{lang.groupsCount}:{getFieldDecorator('amountOfGroups',{initialValue: amountOfGroups || 20})(<InputNumber style={inputStyle} />)}</li>
+                <li>{lang.subGroupCapacity}:{getFieldDecorator('capacityOfGroup',{initialValue: capacityOfGroup || 10})(<InputNumber style={inputStyle} />)}</li><br/>
                 <li>{lang.controlModel}:</li>
                 <li>
                     {getFieldDecorator('controlMode',{initialValue: controlMode || 'X-R'})(

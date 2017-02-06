@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Menu,Modal,Button,Tooltip,Input,InputNumber,Card,Table,Checkbox,Row,Col,message} from 'antd';
+import {Menu,Modal,Button,Tooltip,Form,Input,InputNumber,Card,Table,Checkbox,Row,Col,message} from 'antd';
 
 const confirm = Modal.confirm;
 
@@ -19,6 +19,7 @@ class AlarmSettingPage extends Component {
     constructor(props){
         super(props);
         this.state = {
+            AlarmConditionModal: Form.create()(AlarmConditionModal),
             visible: false,
             pointData: null,
             conditions: [],
@@ -28,7 +29,6 @@ class AlarmSettingPage extends Component {
             pointIds: null,
             userIndex: null,
             userId: null,
-            current: '',
             name: '',
             disabled: false,
             alarmRules: [],
@@ -40,17 +40,17 @@ class AlarmSettingPage extends Component {
 
     render(){
         const {lang,appState} = this.props;
-        const {partId} = this.props.params;
+        const {partId,alarmId} = this.props.params;
         const isLite = webtopUtility.isLiteApp(appState);
         let menuNodes = [];
-        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,current,name,
-            pointsModalVisible,usersModalVisible,pointData,searchValue} = this.state;
+        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,name,
+            pointsModalVisible,usersModalVisible,pointData,searchValue,AlarmConditionModal} = this.state;
         if(alarmRules){
             alarmRules.map((item) => {
                 if(searchValue){
                     let name = (item.name).toUpperCase();
                     let valueUp = searchValue.toUpperCase();
-                    if(name.indexOf(valueUp) != -1 || current == item.id){
+                    if(name.indexOf(valueUp) != -1 || alarmId == item.id){
                         menuNodes.push(<Menu.Item key={item.id}>{item.name}</Menu.Item>);
                     }
                 }else{
@@ -192,7 +192,7 @@ class AlarmSettingPage extends Component {
                     <div className="v-alarm-list">
                         <div className={leftNavNoData}>{lang.noData}</div>
                         <div className={leftNavStyle}>
-                            <Menu selectedKeys={[current]} onClick={this.handleSelectedMenuNode.bind(this)}>
+                            <Menu selectedKeys={[alarmId]} onClick={this.handleSelectedMenuNode.bind(this)}>
                                 {menuNodes}
                             </Menu>
                         </div>
@@ -248,7 +248,7 @@ class AlarmSettingPage extends Component {
                             {lang.inThePointsOfAbove} {lang.trigger}<InputNumber style={{margin:'5px 5px'}} value={minAbnormalTargetsCount} onChange={this.minAbnormalTargetsCountChange.bind(this)}/>{lang.pcs} {lang.immediate} {lang.alarm}
                         </li><br/>
                         <li>
-                            <Button style={{marginLeft: '260px'}} type="primary" onClick={this.handleSaveAlarmSetting.bind(this)}>{lang.save}</Button>
+                            <Button style={{marginLeft: '60px'}} type="primary" onClick={this.handleSaveAlarmSetting.bind(this)}>{lang.save}</Button>
                         </li>
                     </ul>
                 </div>
@@ -257,8 +257,31 @@ class AlarmSettingPage extends Component {
     }
 
     componentDidMount(){
+        const {alarmId} = this.props.params;
         this.isMountedFlag = true;
         this.getAlarmRules();
+        if(alarmId){
+            this.getAlarmRuleDetails(alarmId);
+        }
+    }
+
+    componentDidUpdate(nextProps,nextState){
+        const {alarmId} = this.props.params;
+        if(alarmId != nextProps.params.alarmId){
+            alarmId && this.getAlarmRuleDetails(alarmId);
+            !alarmId && this.setState({
+                conditions: [],
+                pointData: null,
+                pointIndex: null,
+                pointIds: null,
+                userIndex: null,
+                userIds: null,
+                name: '',
+                disabled: false,
+                minAbnormalTargetsCount: null,
+                followers: []
+            });
+        }
     }
 
     componentWillUnmount(){
@@ -283,7 +306,7 @@ class AlarmSettingPage extends Component {
             dimensions = model.get('dimensions');
         }
         let pointName = '';
-        if(dimensions && dimensions.length){
+        if(dimensions && dimensions.count()){
             dimensions.forEach(dimension => {
                 let featureName = dimension.get('code');
                 if(dimension.get('id') == id){
@@ -333,42 +356,34 @@ class AlarmSettingPage extends Component {
                 }else if(point.detail.groupBy == 'period'){
                     centerLine = `${lang.centreLine}${lang.statisticPeriod}：${point.detail.periodType}`;
                 }
-                description = `${lang.alarmType}：${lang.centreLineAlarm}；${centerLine}；${lang.alarmValue}：${point.detail.limit}`;
+                description = centerLine ? `${lang.alarmType}：${lang.centreLineAlarm}；${centerLine}；${lang.alarmValue}：${point.detail.limit || 0}` :
+                    `${lang.alarmType}：${lang.centreLineAlarm}；${lang.alarmValue}：${point.detail.limit}`;
+            }else if(point.category == "processControl"){
+                description = `${lang.alarmType}：${lang.centreLineAlarm}；${lang.processControlAlarm}`;
             }
-        }else if(point.category == "processControl"){
-            description = `${lang.alarmType}：${lang.centreLineAlarm}；${lang.processControlAlarm}`;
         }
         return description;
     }
 
     handleAddAlarm(){
-        this.setState({
-            conditions: [],
-            pointData: null,
-            pointIndex: null,
-            pointIds: null,
-            userIndex: null,
-            userIds: null,
-            current: '',
-            name: '',
-            disabled: false,
-            minAbnormalTargetsCount: null,
-            followers: []
-        });
+        const {partId} = this.props.params;
+        this.context.router.push(`/parts/${partId}/partSetting/alarmSetting`);
     }
 
     handleDeleteAlarm(){
         const {lang} = this.props;
-        const {current,name} = this.state;
-        if(!current){
+        const {partId,alarmId} = this.props.params;
+        const {name} = this.state;
+        if(!alarmId){
             return;
         }
         confirm({
             title: lang.sureDeleteAlarm(name),
             onOk:() => {
-                alarmApi.deleteAlarmRule(current).then(({request,body}) => {
+                alarmApi.deleteAlarmRule(alarmId).then(({request,body}) => {
                     message.success(lang.deletedSuccessfully);
                 }).then(() => {
+                    this.context.router.push(`/parts/${partId}/partSetting/alarmSetting`);
                     this.getAlarmRules();
                 }).catch(err => {
                     this.props.setError(err)
@@ -403,13 +418,10 @@ class AlarmSettingPage extends Component {
     }
 
     handleSelectedMenuNode(e){
-        this.getAlarmRuleDetails(e.key);
-        this.setState({
-            current: e.key,
-            pointData: null,
-            pointIds: null,
-            pointIndex: null
-        });
+        const {partId,alarmId} = this.props.params;
+        if(e.key && e.key != alarmId){
+            this.context.router.push(`/parts/${partId}/partSetting/alarmSetting/${e.key}`);
+        }
     }
 
     handleSelectedPointsSure(keys){
@@ -418,6 +430,7 @@ class AlarmSettingPage extends Component {
                 pointIds: keys,
                 pointData: null,
                 pointIndex: null,
+                AlarmConditionModal: Form.create()(AlarmConditionModal),
                 visible: true
             });
         }
@@ -466,9 +479,10 @@ class AlarmSettingPage extends Component {
 
     handleSettingPoint(data,index){
         this.setState({
+            AlarmConditionModal: Form.create()(AlarmConditionModal),
             visible: true,
             pointData: data.point,
-            pointIndex: index,
+            pointIndex: data.key,
             pointIds: [data.key]
         });
     }
@@ -588,7 +602,7 @@ class AlarmSettingPage extends Component {
         }
         if(pointIndex){
             list.forEach((item,index) => {
-                if(item.targetId == pointIds[0] && index == pointIndex){
+                if(item.targetId == pointIndex){
                     if(item.category != data.category){
                         item.category = data.category;
                     }
@@ -632,12 +646,12 @@ class AlarmSettingPage extends Component {
 
     handleSaveAlarmSetting(){
         const {lang} = this.props;
-        const {partId} = this.props.params;
+        const {partId,alarmId} = this.props.params;
         if(!partId){
             message.error(lang.noSelectedPart);
             return;
         }
-        const {conditions,followers,minAbnormalTargetsCount,name,current} = this.state;
+        const {conditions,followers,minAbnormalTargetsCount,name} = this.state;
         let options = {
             alarmRule: {
                 targetType: "Model",
@@ -652,9 +666,9 @@ class AlarmSettingPage extends Component {
                 disabled: false
             }
         };
-        if(current){
-            alarmApi.updateAlarmSetting(options,current).then(({request,body}) => {
-                message.success(lang.saveSuccess);
+        if(alarmId){
+            alarmApi.updateAlarmSetting(options,alarmId).then(({request,body}) => {
+                message.success(lang.editSuccessfully);
                 if(this.isMountedFlag){
                     this.setState({
                         pointData: null
@@ -682,6 +696,10 @@ class AlarmSettingPage extends Component {
         }
     }
 }
+
+AlarmSettingPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: AlarmSettingPage,

@@ -25,32 +25,33 @@ class DeviationFormBox extends Component {
         };
         let upperLimit = null,upperLimitCode = 'UT',lowerLimitCode = 'LT',lowerLimit = null,repetition = 'once',connection = null,consecutive = null,subConsecutive = null;
         if(data && data.category == 'deviation'){
-            if(data.upperLimit){
-                upperLimit = data.upperLimit;
+            const detail = data.detail || {};
+            if(detail.upperLimit){
+                upperLimit = detail.upperLimit;
             }
-            if(data.lowerLimit){
-                lowerLimit = data.lowerLimit;
+            if(detail.lowerLimit){
+                lowerLimit = detail.lowerLimit;
             }
-            if(data.upperLimitCode){
-                upperLimitCode = data.upperLimitCode;
+            if(detail.upperLimitCode){
+                upperLimitCode = detail.upperLimitCode;
             }
-            if(data.lowerLimitCode){
-                lowerLimitCode = data.lowerLimitCode;
+            if(detail.lowerLimitCode){
+                lowerLimitCode = detail.lowerLimitCode;
             }
-            if(data.recurrence == data.backtracking && data.backtracking == 1){
+            if(detail.recurrence == detail.backtracking && detail.backtracking == 1){
                 repetition = 'once';
-            }else if(data.recurrence == data.backtracking && data.backtracking > 1){
+            }else if(detail.recurrence == detail.backtracking && detail.backtracking > 1){
                 repetition = 'connection';
-                if(data.backtracking){
-                    connection = data.backtracking
+                if(detail.backtracking){
+                    connection = detail.backtracking
                 }
-            }else if(data.recurrence < data.backtracking && data.backtracking > 1){
+            }else if(detail.recurrence < detail.backtracking && detail.backtracking > 1){
                 repetition = 'consecutive';
-                if(data.backtracking){
-                    consecutive = data.backtracking;
+                if(detail.backtracking){
+                    consecutive = detail.backtracking;
                 }
-                if(data.recurrence){
-                    subConsecutive = data.recurrence;
+                if(detail.recurrence){
+                    subConsecutive = detail.recurrence;
                 }
             }
         }

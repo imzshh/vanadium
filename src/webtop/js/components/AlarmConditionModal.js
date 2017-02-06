@@ -70,6 +70,14 @@ class AlarmConditionModal extends Component {
         }
     }
 
+    componentWillReceiveProps(nextProps){
+        if(nextProps.data != this.props.data){
+            nextProps.data && this.setState({
+                alarmItemValue: nextProps.data.category
+            });
+        }
+    }
+
     handleAlarmItemChange(e){
         this.setState({
             alarmItemValue: e.target.value
@@ -185,8 +193,6 @@ class AlarmConditionModal extends Component {
         return obj;
     }
 }
-
-AlarmConditionModal = Form.create()(AlarmConditionModal);
 
 export default reduxUtility.connectComponent({
     component: AlarmConditionModal,
