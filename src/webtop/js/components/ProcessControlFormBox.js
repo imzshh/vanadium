@@ -36,37 +36,37 @@ class ProcessControlFormBox extends Component {
                     inOneStd,outOfOneStd} = detail.controlSetting || {};
                 if(outOfStd){
                     outOfStdLimit = outOfStd.limit;
-                    outOfStdChecked = outOfStd.checked;
+                    outOfStdChecked = outOfStd.enabled;
                 }
                 if(oneSide){
                     oneSideBacktracking = oneSide.backtracking;
-                    oneSideChecked = oneSide.checked;
+                    oneSideChecked = oneSide.enabled;
                 }
                 if(monotonic){
                     monotonicBacktracking = monotonic.backtracking;
-                    monotonicChecked = monotonic.checked;
+                    monotonicChecked = monotonic.enabled;
                 }
                 if(alternate){
                     alternateBacktracking = alternate.backtracking;
-                    alternateChecked = alternate.checked;
+                    alternateChecked = alternate.enabled;
                 }
                 if(oneSideAndOutOfTwoStd){
                     oneSideAndOutOfTwoStdRecurrence = oneSideAndOutOfTwoStd.recurrence;
                     oneSideAndOutOfTwoStdBacktracking = oneSideAndOutOfTwoStd.backtracking;
-                    oneSideAndOutOfTwoStdChecked = oneSideAndOutOfTwoStd.checked;
+                    oneSideAndOutOfTwoStdChecked = oneSideAndOutOfTwoStd.enabled;
                 }
                 if(oneSideAndOutOfOneStd){
                     oneSideAndOutOfOneStdRecurrence = oneSideAndOutOfOneStd.recurrence;
                     oneSideAndOutOfOneStdBacktracking = oneSideAndOutOfOneStd.backtracking;
-                    oneSideAndOutOfOneStdChecked = oneSideAndOutOfOneStd.checked;
+                    oneSideAndOutOfOneStdChecked = oneSideAndOutOfOneStd.enabled;
                 }
                 if(inOneStd){
                     inOneStdRecurrence = inOneStd.recurrence;
-                    inOneStdChecked = inOneStd.checked;
+                    inOneStdChecked = inOneStd.enabled;
                 }
                 if(outOfOneStd){
                     outOfOneStdRecurrence = outOfOneStd.recurrence;
-                    outOfOneStdChecked = outOfOneStd.checked;
+                    outOfOneStdChecked = outOfOneStd.enabled;
                 }
             }
         }

@@ -219,7 +219,11 @@ class AlarmSettingPage extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {alarmId} = this.props.params;
+        const {alarmId,partId} = this.props.params;
+        if(partId != nextProps.params.partId){
+            partId && this.getAlarmRules();
+            this.context.router.push(`/parts/${partId}/partSetting/alarmSetting`);
+        }
         if(alarmId != nextProps.params.alarmId){
             alarmId && this.getAlarmRuleDetails(alarmId);
             !alarmId && this.setState({

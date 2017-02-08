@@ -125,37 +125,37 @@ class AlarmConditionModal extends Component {
             controlSetting: {
                 outOfStd: {
                     limit:data.limit,
-                    checked: data.outOfStd
+                    enabled: data.outOfStd
                 },
                 oneSide: {
                     backtracking:data.oneSideBacktracking,
-                    checked: data.oneSide
+                    enabled: data.oneSide
                 },
                 monotonic: {
                     backtracking:data.monotonicBacktracking,
-                    checked: data.monotonic
+                    enabled: data.monotonic
                 },
                 alternate: {
                     backtracking:data.alternateBacktracking,
-                    checked: data.alternate
+                    enabled: data.alternate
                 },
                 oneSideAndOutOfTwoStd: {
                     recurrence: data.oneSideAndOutOfTwoStdRecurrence,
                     backtracking: data.oneSideAndOutOfTwoStdBacktracking,
-                    checked: data.oneSideAndOutOfTwoStd
+                    enabled: data.oneSideAndOutOfTwoStd
                 },
                 oneSideAndOutOfOneStd: {
                     recurrence: data.oneSideAndOutOfOneStdRecurrence,
                     backtracking: data.oneSideAndOutOfOneStdBacktracking,
-                    checked: data.oneSideAndOutOfOneStd
+                    enabled: data.oneSideAndOutOfOneStd
                 },
                 inOneStd: {
                     recurrence: data.inOneStdRecurrence,
-                    checked: data.inOneStd
+                    enabled: data.inOneStd
                 },
                 outOfOneStd: {
                     recurrence: data.outOfOneStdRecurrence,
-                    checked: data.outOfOneStd
+                    enabled: data.outOfOneStd
                 }
             }
         };
