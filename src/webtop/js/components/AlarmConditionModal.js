@@ -166,7 +166,7 @@ class AlarmConditionModal extends Component {
         let obj = {
             upperLimitCode: data.upperLimitCode,
             lowerLimitCode: data.lowerLimitCode,
-            repetition: data.repetition
+            repeatability: data.repeatability
         };
         if(!data.upperLimitCode || data.upperLimitCode == 'null'){
             obj.upperLimit = data.upperLimit;
@@ -174,15 +174,15 @@ class AlarmConditionModal extends Component {
         if(!data.lowerLimitCode || data.lowerLimitCode == 'null'){
             obj.lowerLimit = data.lowerLimit;
         }
-        if(data.repetition == 'once'){
+        if(data.repeatability == 'once'){
             obj.recurrence = 1;
             obj.backtracking = 1;
-        }else if(data.repetition == 'connection'){
-            obj.recurrence = data.connection;
-            obj.backtracking = data.connection;
-        }else if(data.repetition == 'consecutive'){
-            obj.recurrence = data.subConsecutive;
-            obj.backtracking = data.consecutive;
+        }else if(data.repeatability == 'always'){
+            obj.recurrence = data.always;
+            obj.backtracking = data.always;
+        }else if(data.repeatability == 'probable'){
+            obj.recurrence = data.subProbable;
+            obj.backtracking = data.probable;
         }
         return obj;
     }
