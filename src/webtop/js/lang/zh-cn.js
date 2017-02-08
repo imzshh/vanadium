@@ -610,7 +610,7 @@ export default {
     remarks: '备注',
     rejectLowerLimit: 'Reject下限',
     rejectUpperLimit: 'Reject上限',
-    repetition: '重复性',
+    repeatability: '重复性',
     reportType: '报表类型',
     reportTimeTypeSelect: '报表时间类型',
     relevantDevice:'相关设备',

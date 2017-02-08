@@ -23,7 +23,7 @@ class DeviationFormBox extends Component {
         const inputStyle = {
             margin: '5px 5px'
         };
-        let upperLimit = null,upperLimitCode = 'UR',lowerLimitCode = 'LR',lowerLimit = null,repetition = 'once',connection = null,consecutive = null,subConsecutive = null;
+        let upperLimit = null,upperLimitCode = 'UR',lowerLimitCode = 'LR',lowerLimit = null,repeatability = 'once',alwaysValue = null,probableValue = null,subProbableValue = null;
         if(data && data.category == 'deviation'){
             const detail = data.detail || {};
             if(detail.upperLimit){
@@ -39,34 +39,34 @@ class DeviationFormBox extends Component {
                 lowerLimitCode = detail.lowerLimitCode;
             }
             if(detail.recurrence == detail.backtracking && detail.backtracking == 1){
-                repetition = 'once';
+                repeatability = 'once';
             }else if(detail.recurrence == detail.backtracking && detail.backtracking > 1){
-                repetition = 'connection';
+                repeatability = 'always';
                 if(detail.backtracking){
-                    connection = detail.backtracking
+                    alwaysValue = detail.backtracking
                 }
             }else if(detail.recurrence < detail.backtracking && detail.backtracking > 1){
-                repetition = 'consecutive';
+                repeatability = 'probable';
                 if(detail.backtracking){
-                    consecutive = detail.backtracking;
+                    probableValue = detail.backtracking;
                 }
                 if(detail.recurrence){
-                    subConsecutive = detail.recurrence;
+                    subProbableValue = detail.recurrence;
                 }
             }
         }
 
-        let repetitionValue = form.getFieldValue('repetition');
-        if(!repetitionValue){
-            repetitionValue = repetition;
+        let repeatabilityValue = form.getFieldValue('repeatability');
+        if(!repeatabilityValue){
+            repeatabilityValue = repeatability;
         }
         let connectionDisabled = false,consecutiveDisabled = false;
-        if(repetitionValue == 'once'){
+        if(repeatabilityValue == 'once'){
             connectionDisabled = true;
             consecutiveDisabled = true;
-        }else if(repetitionValue == 'connection'){
+        }else if(repeatabilityValue == 'always'){
             consecutiveDisabled = true;
-        }else if(repetitionValue == 'consecutive'){
+        }else if(repeatabilityValue == 'probable'){
             connectionDisabled = true;
         }
 
@@ -120,20 +120,20 @@ class DeviationFormBox extends Component {
                         <InputNumber step={0.1} disabled={lowerLimitDisabled}/>
                     )}
                 </li><br/>
-                <li className='v-font-ver-top'>{lang.repetition}:</li>
+                <li className='v-font-ver-top'>{lang.repeatability}:</li>
                 <li>
-                    {getFieldDecorator('repetition',{initialValue: repetition})(
+                    {getFieldDecorator('repeatability',{initialValue: repeatability})(
                         isLite ?
                             <RadioGroup>
                                 <Radio style={radioStyle} key='once' value='once'>{lang.once}{lang.trigger}{lang.immediate}{lang.warn}</Radio><br/>
                             </RadioGroup> :
                         <RadioGroup>
                             <Radio style={radioStyle} key='once' value='once'>{lang.once}{lang.trigger}{lang.immediate}{lang.warn}</Radio><br/>
-                            <Radio style={radioStyle} key='connection' value='connection'>{lang.continuous}{lang.trigger}</Radio>
-                            {getFieldDecorator('connection',{initialValue: connection})(<InputNumber min={0} style={inputStyle} disabled={connectionDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}<br/>
-                            <Radio style={radioStyle} key='consecutive' value='consecutive'>{lang.continuous}</Radio>
-                            {getFieldDecorator('consecutive',{initialValue: consecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.in}，{lang.trigger}
-                            {getFieldDecorator('subConsecutive',{initialValue: subConsecutive})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}
+                            <Radio style={radioStyle} key='always' value='always'>{lang.continuous}{lang.trigger}</Radio>
+                            {getFieldDecorator('always',{initialValue: alwaysValue})(<InputNumber min={0} style={inputStyle} disabled={connectionDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}<br/>
+                            <Radio style={radioStyle} key='probable' value='probable'>{lang.continuous}</Radio>
+                            {getFieldDecorator('probable',{initialValue: probableValue})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.in}，{lang.trigger}
+                            {getFieldDecorator('subProbable',{initialValue: subProbableValue})(<InputNumber min={0} style={inputStyle} disabled={consecutiveDisabled} />)}{lang.frequency}{lang.immediate}{lang.warn}
                         </RadioGroup>
                     )}
                 </li>

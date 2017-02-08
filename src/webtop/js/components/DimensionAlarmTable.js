@@ -127,21 +127,21 @@ class DimensionAlarmTable extends Component {
             }else if(point.category == 'deviation'){
                 let upperLimit = point.detail.upperLimitCode;
                 let lowerLimit = point.detail.lowerLimitCode;
-                let repetition = `${lang.once}${lang.trigger}${lang.immediate}${lang.warn}`;
+                let repeatability = `${lang.once}${lang.trigger}${lang.immediate}${lang.warn}`;
                 if(!upperLimit){
                     upperLimit = point.detail.upperLimit || 0;
                 }
                 if(!lowerLimit){
                     lowerLimit = point.detail.lowerLimit || 0;
                 }
-                if(point.detail.repetition != 'once' && point.detail.recurrence == point.detail.backtracking){
+                if(point.detail.repeatability != 'once' && point.detail.recurrence == point.detail.backtracking){
                     if(point.detail.backtracking != 1){
-                        repetition = `${lang.continuous}${lang.trigger}${point.detail.backtracking || 0}${lang.frequency}${lang.immediate}${lang.warn}`;
+                        repeatability = `${lang.continuous}${lang.trigger}${point.detail.backtracking || 0}${lang.frequency}${lang.immediate}${lang.warn}`;
                     }else{
-                        repetition = `${lang.continuous}${point.detail.backtracking}${lang.frequency}${lang.in}，${lang.trigger}${point.detail.recurrence}${lang.frequency}${lang.immediate}${lang.warn}`;
+                        repeatability = `${lang.continuous}${point.detail.backtracking}${lang.frequency}${lang.in}，${lang.trigger}${point.detail.recurrence}${lang.frequency}${lang.immediate}${lang.warn}`;
                     }
                 }
-                description = `${lang.deviationAlarm}。${lang.upperLimit}：${upperLimit}；${lang.lowerLimit}：${lowerLimit}；${repetition}`;
+                description = `${lang.deviationAlarm}。${lang.upperLimit}：${upperLimit}；${lang.lowerLimit}：${lowerLimit}；${repeatability}`;
             }else if(point.category == "distribution"){
                 const limitValue = point.detail.limit ? point.detail.limit * 100 : 0;
                 description = `${lang.percentageAlarm}。${lang.percentage}${lang.settingValue}：${limitValue}%；${lang.samplesCount}：${point.detail.amountOfCycles || 0}`;
