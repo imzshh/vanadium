@@ -15,7 +15,7 @@ class ProcessControlFormBox extends Component {
         const {lang,form,data} = this.props;
         const { getFieldDecorator } = form;
         let limitType = 'auto',lowerLimit = null,upperLimit = null,controlMode = 'X-R',amountOfGroups = 20,capacityOfGroup = 10,
-            outOfStdLimit = 3,oneSideBacktracking = 7,monotonicBacktracking = 6,alternateBacktracking = 14,
+            outOfStdLimit = 3,oneSideRecurrence = 7,monotonicRecurrence = 6,alternateRecurrence = 14,
             oneSideAndOutOfTwoStdRecurrence = 2,oneSideAndOutOfTwoStdBacktracking = 3,oneSideAndOutOfOneStdRecurrence = 4,
             oneSideAndOutOfOneStdBacktracking = 5,inOneStdRecurrence = 15,outOfOneStdRecurrence = 8;
         let outOfStdChecked = false,oneSideChecked = false,monotonicChecked = false,alternateChecked = false,
@@ -39,15 +39,15 @@ class ProcessControlFormBox extends Component {
                     outOfStdChecked = outOfStd.enabled;
                 }
                 if(oneSide){
-                    oneSideBacktracking = oneSide.backtracking;
+                    oneSideRecurrence = oneSide.recurrence;
                     oneSideChecked = oneSide.enabled;
                 }
                 if(monotonic){
-                    monotonicBacktracking = monotonic.backtracking;
+                    monotonicRecurrence = monotonic.recurrence;
                     monotonicChecked = monotonic.enabled;
                 }
                 if(alternate){
-                    alternateBacktracking = alternate.backtracking;
+                    alternateRecurrence = alternate.recurrence;
                     alternateChecked = alternate.enabled;
                 }
                 if(oneSideAndOutOfTwoStd){
@@ -115,11 +115,11 @@ class ProcessControlFormBox extends Component {
                 <li>{getFieldDecorator('outOfStd',{valuePropName: 'checked',initialValue: outOfStdChecked || false})(<Checkbox style={radioStyle} >{lang.singlePointAwayFromTheCenterLine}{lang.exceed}</Checkbox>)}
                     {getFieldDecorator('limit',{initialValue: outOfStdLimit || 3})(<InputNumber style={inputStyle} />)}{lang.pcs}{lang.standardDeviation}</li><br/>
                 <li>{getFieldDecorator('oneSide',{valuePropName: 'checked',initialValue: oneSideChecked || false})(<Checkbox style={radioStyle} >{lang.continuous}</Checkbox>)}
-                    {getFieldDecorator('oneSideBacktracking',{initialValue: oneSideBacktracking || 7})(<InputNumber style={inputStyle} />)}{lang.pointAtTheCenterLineOnOneSide}</li><br/>
+                    {getFieldDecorator('oneSideRecurrence',{initialValue: oneSideRecurrence || 7})(<InputNumber style={inputStyle} />)}{lang.pointAtTheCenterLineOnOneSide}</li><br/>
                 <li>{getFieldDecorator('monotonic',{valuePropName: 'checked',initialValue: monotonicChecked || false})(<Checkbox style={radioStyle} >{lang.continuous}</Checkbox>)}
-                    {getFieldDecorator('monotonicBacktracking',{initialValue: monotonicBacktracking || 6})(<InputNumber style={inputStyle} />)}{lang.pointRiseOrDecline}</li><br/>
+                    {getFieldDecorator('monotonicRecurrence',{initialValue: monotonicRecurrence || 6})(<InputNumber style={inputStyle} />)}{lang.pointRiseOrDecline}</li><br/>
                 <li>{getFieldDecorator('alternate',{valuePropName: 'checked',initialValue: alternateChecked || false})(<Checkbox style={radioStyle} >{lang.continuous}</Checkbox>)}
-                    {getFieldDecorator('alternateBacktracking',{initialValue: alternateBacktracking || 14})(<InputNumber style={inputStyle} />)}{lang.pointUpAndDownAlternately}</li><br/>
+                    {getFieldDecorator('alternateRecurrence',{initialValue: alternateRecurrence || 14})(<InputNumber style={inputStyle} />)}{lang.pointUpAndDownAlternately}</li><br/>
                 <li>
                     {getFieldDecorator('oneSideAndOutOfTwoStd',{valuePropName: 'checked',initialValue: oneSideAndOutOfTwoStdChecked || false})(<Checkbox style={radioStyle} >{lang.continuous}</Checkbox>)}
                     {getFieldDecorator('oneSideAndOutOfTwoStdBacktracking',{initialValue: oneSideAndOutOfTwoStdBacktracking || 3})(<InputNumber style={inputStyle} />)}{lang.pcs}{lang.inThePoints}

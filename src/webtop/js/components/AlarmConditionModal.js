@@ -128,15 +128,15 @@ class AlarmConditionModal extends Component {
                     enabled: data.outOfStd
                 },
                 oneSide: {
-                    backtracking:data.oneSideBacktracking,
+                    recurrence:data.oneSideRecurrence,
                     enabled: data.oneSide
                 },
                 monotonic: {
-                    backtracking:data.monotonicBacktracking,
+                    recurrence:data.monotonicRecurrence,
                     enabled: data.monotonic
                 },
                 alternate: {
-                    backtracking:data.alternateBacktracking,
+                    recurrence:data.alternateRecurrence,
                     enabled: data.alternate
                 },
                 oneSideAndOutOfTwoStd: {
