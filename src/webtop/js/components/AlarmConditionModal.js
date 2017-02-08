@@ -122,57 +122,51 @@ class AlarmConditionModal extends Component {
             controlMode: data.controlMode,
             amountOfGroups: data.amountOfGroups,
             capacityOfGroup: data.capacityOfGroup,
-            controlSetting: {}
+            controlSetting: {
+                outOfStd: {
+                    limit:data.limit,
+                    enabled: data.outOfStd
+                },
+                oneSide: {
+                    backtracking:data.oneSideBacktracking,
+                    enabled: data.oneSide
+                },
+                monotonic: {
+                    backtracking:data.monotonicBacktracking,
+                    enabled: data.monotonic
+                },
+                alternate: {
+                    backtracking:data.alternateBacktracking,
+                    enabled: data.alternate
+                },
+                oneSideAndOutOfTwoStd: {
+                    recurrence: data.oneSideAndOutOfTwoStdRecurrence,
+                    backtracking: data.oneSideAndOutOfTwoStdBacktracking,
+                    enabled: data.oneSideAndOutOfTwoStd
+                },
+                oneSideAndOutOfOneStd: {
+                    recurrence: data.oneSideAndOutOfOneStdRecurrence,
+                    backtracking: data.oneSideAndOutOfOneStdBacktracking,
+                    enabled: data.oneSideAndOutOfOneStd
+                },
+                inOneStd: {
+                    recurrence: data.inOneStdRecurrence,
+                    enabled: data.inOneStd
+                },
+                outOfOneStd: {
+                    recurrence: data.outOfOneStdRecurrence,
+                    enabled: data.outOfOneStd
+                }
+            }
         };
-        if(data.outOfStd){
-            obj.controlSetting.outOfStd = {
-                limit:data.limit
-            };
-        }
-        if(data.oneSide){
-            obj.controlSetting.oneSide = {
-                backtracking:data.oneSideBacktracking
-            };
-        }
-        if(data.monotonic){
-            obj.controlSetting.monotonic = {
-                backtracking:data.monotonicBacktracking
-            };
-        }
-        if(data.alternate){
-            obj.controlSetting.alternate = {
-                backtracking:data.alternateBacktracking
-            };
-        }
-        if(data.oneSideAndOutOfTwoStd){
-            obj.controlSetting.oneSideAndOutOfTwoStd = {
-                recurrence: data.oneSideAndOutOfTwoStdRecurrence,
-                backtracking: data.oneSideAndOutOfTwoStdBacktracking
-            };
-        }
-        if(data.oneSideAndOutOfOneStd){
-            obj.controlSetting.oneSideAndOutOfOneStd = {
-                recurrence: data.oneSideAndOutOfOneStdRecurrence,
-                backtracking: data.oneSideAndOutOfOneStdBacktracking
-            };
-        }
-        if(data.inOneStd){
-            obj.controlSetting.inOneStd = {
-                recurrence: data.inOneStdRecurrence
-            };
-        }
-        if(data.outOfOneStd){
-            obj.controlSetting.outOfOneStd = {
-                recurrence: data.outOfOneStdRecurrence
-            };
-        }
         return obj;
     }
 
     trimDeviationFormData(data){
         let obj = {
             upperLimitCode: data.upperLimitCode,
-            lowerLimitCode: data.lowerLimitCode
+            lowerLimitCode: data.lowerLimitCode,
+            repetition: data.repetition
         };
         if(!data.upperLimitCode || data.upperLimitCode == 'null'){
             obj.upperLimit = data.upperLimit;

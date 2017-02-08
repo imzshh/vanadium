@@ -9,6 +9,7 @@ import {Menu,Modal,Button,Tooltip,Form,Input,InputNumber,Card,Table,Checkbox,Row
 const confirm = Modal.confirm;
 
 import AlarmConditionModal from '../components/AlarmConditionModal';
+import DimensionAlarmTable from '../components/DimensionAlarmTable';
 import SelectPointsForm from '../components/SelectPointsForm';
 import SelectUsersModal from '../components/SelectUsersModal';
 
@@ -107,44 +108,6 @@ class AlarmSettingPage extends Component {
             });
         }
 
-        const pointsColumns = [{
-            title: lang.monitoring,
-            dataIndex: 'pointName',
-            width: 150
-        },{
-            title: lang.alarmCondition,
-            dataIndex: 'alarmRule',
-            render: (text,data,index)=> {
-                return <Tooltip title={data.alarmRule}>
-                    <span className="v-text-overflow" style={{width: 200}}>{data.alarmRule}</span>
-                </Tooltip>;
-            },
-            width: 250
-        },{
-            title: lang.operation,
-            render: (text,data,index) => {
-                return <span>
-                    <a onClick={this.handleSettingPoint.bind(this,data,index)}>{lang.setting}</a>
-                    <span className="ant-divider"></span>
-                    <a onClick={this.handleDeletePoint.bind(this,data,index)}>{lang.delete}</a>
-                </span>
-            },
-            width: 100
-        }];
-        let pointsDataSource = [];
-        if(conditions){
-            conditions.forEach(point => {
-                let alarmRule = this.alarmConditionDescription(point);
-                let pointName = this.getPointName(point.targetId);
-                let obj = {
-                    key: point.targetId,
-                    point: point,
-                    alarmRule: alarmRule,
-                    pointName: pointName
-                };
-                pointsDataSource.push(obj);
-            });
-        }
         let leftNavStyle = 'v-hide-div',leftNavNoData = 'v-no-data-prompt';
         if(alarmRules && alarmRules.length){
             leftNavStyle = '';
@@ -152,9 +115,6 @@ class AlarmSettingPage extends Component {
         }
         let usersTableParams = {
             columns: usersColumns,
-            dataSource: []
-        },pointsTableParams = {
-            columns: pointsColumns,
             dataSource: []
         };
         if(userData && userData.length){
@@ -165,17 +125,9 @@ class AlarmSettingPage extends Component {
                 scroll: {x:false,y:200}
             };
         }
-        if(pointsDataSource && pointsDataSource.length){
-            pointsTableParams = {
-                columns: pointsColumns,
-                dataSource: pointsDataSource,
-                bodyStyle: {height: 200},
-                scroll: {x:false,y:200}
-            };
-        }
 
         const addUsersBtnStyle = userData && userData.length ? {marginLeft: '60px'} : null;
-        const addPointsBtnStyle = pointsDataSource && pointsDataSource.length ? {marginLeft: '60px'} : null;
+        const addPointsBtnStyle = conditions && conditions.length ? {marginLeft: '60px'} : null;
         return (
             <div>
                 <div className='v-alarm-left-nav'>
@@ -224,16 +176,17 @@ class AlarmSettingPage extends Component {
                         <br/>
                         <li className='v-font-ver-top v-alarm-form-item-title'>{lang.monitoringPoints}</li>
                         {
-                            pointsDataSource && pointsDataSource.length ?
+                            conditions && conditions.length ?
                                 <li style={{width:'auto'}}>
                                     <Card className='v-table-no-border-bottom'>
-                                        <Table pagination={false} size="middle" style={{height:"auto",margin: '-24px'}} {...pointsTableParams}/>
+                                        <DimensionAlarmTable tableData={conditions} params={{partId,alarmId}} onSet={this.handleSettingPoint.bind(this)}
+                                                             onDelete={this.handleDeletePoint.bind(this)}/>
                                     </Card>
                                 </li> : ''
                         }
 
                         {
-                            pointsDataSource && pointsDataSource.length ? <br/> : ''
+                            conditions && conditions.length ? <br/> : ''
                         }
                         <li className='v-font-ver-top' style={addPointsBtnStyle}>
                             <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
@@ -266,7 +219,11 @@ class AlarmSettingPage extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {alarmId} = this.props.params;
+        const {alarmId,partId} = this.props.params;
+        if(partId != nextProps.params.partId){
+            partId && this.getAlarmRules();
+            this.context.router.push(`/parts/${partId}/partSetting/alarmSetting`);
+        }
         if(alarmId != nextProps.params.alarmId){
             alarmId && this.getAlarmRuleDetails(alarmId);
             !alarmId && this.setState({
@@ -292,77 +249,6 @@ class AlarmSettingPage extends Component {
         this.setState({
             searchValue: e.target.value
         });
-    }
-
-    getPointName(id){
-        const {partId} = this.props.params;
-        if(!partId){
-            return null;
-        }
-        const {parts} = this.props;
-        const model = parts.getById(partId);
-        let dimensions = [];
-        if(model){
-            dimensions = model.get('dimensions');
-        }
-        let pointName = '';
-        if(dimensions && dimensions.count()){
-            dimensions.forEach(dimension => {
-                let featureName = dimension.get('code');
-                if(dimension.get('id') == id){
-                    pointName = featureName;
-                }
-            });
-        }
-        return pointName;
-    }
-
-    alarmConditionDescription(point){
-        let description = '';
-        const {lang} = this.props;
-        if(point){
-            if(point.category == 'sixSigma'){
-                description = `${lang.alarmType}：${lang.sixSigmaAlarm}；6sigma${lang.settingValue}：${point.detail.limit}；${lang.samplesCount}：${point.detail.amountOfCycles}`;
-            }else if(point.category == 'deviation'){
-                let upperLimit = point.detail.upperLimitCode;
-                let lowerLimit = point.detail.lowerLimitCode;
-                let repetition = `${lang.once}${lang.trigger}${lang.immediate}${lang.warn}`;
-                if(!upperLimit){
-                    upperLimit = point.detail.upperLimit;
-                }
-                if(!lowerLimit){
-                    lowerLimit = point.detail.lowerLimit;
-                }
-                if(point.detail.recurrence == point.detail.backtracking){
-                    if(point.detail.backtracking != 1){
-                        repetition = `${lang.continuous}${lang.trigger}${point.detail.backtracking}${lang.frequency}${lang.immediate}${lang.warn}`;
-                    }else{
-                        repetition = `${lang.continuous}${point.detail.backtracking}${lang.frequency}${lang.in}，${lang.trigger}${point.detail.recurrence}${lang.frequency}${lang.immediate}${lang.warn}`;
-                    }
-                }
-                description = `${lang.alarmType}：${lang.deviationAlarm}；${lang.upperLimit}：${upperLimit}；${lang.lowerLimit}：${lowerLimit}；${repetition}`;
-            }else if(point.category == "distribution"){
-                description = `${lang.alarmType}：${lang.percentageAlarm}；${lang.percentage}${lang.settingValue}：${point.detail.limit}；${lang.samplesCount}：${point.detail.amountOfCycles}`;
-            }else if(point.category == "average"){
-                let centerLine = ``;
-                if(point.detail.groupBy == 'amount'){
-                    let groupMethod = '';
-                    if(point.detail.groupMethod == 'moving'){
-                        groupMethod = lang.calculateOfMove;
-                    }else if(point.detail.groupMethod == 'segmented'){
-                        groupMethod = lang.sectionalizedCalculate;
-                    }
-                    centerLine = `${lang.centreLine}${lang.statisticType}：${groupMethod}；${lang.samplesCount}：${point.detail.capacityOfGroup}`;
-                }else if(point.detail.groupBy == 'period'){
-                    centerLine = `${lang.centreLine}${lang.statisticPeriod}：${point.detail.periodType}`;
-                }
-                description = centerLine ? `${lang.alarmType}：${lang.centreLineAlarm}；${centerLine}；${lang.alarmValue}：${point.detail.limit || 0}` :
-                    `${lang.alarmType}：${lang.centreLineAlarm}；${lang.alarmValue}：${point.detail.limit}`;
-            }else if(point.category == "processControl"){
-                description = `${lang.alarmType}：${lang.centreLineAlarm}；${lang.processControlAlarm}`;
-            }
-        }
-        return description;
     }
 
     handleAddAlarm(){
@@ -674,25 +560,24 @@ class AlarmSettingPage extends Component {
                         pointData: null
                     });
                 }
-                }).then(() => {
-                    this.getAlarmRules();
-                }).catch(err => {
-                    this.props.setError(err);
-                });
-        }
-        else{
-                alarmApi.saveAlarmSetting(options).then(({request,body}) => {
+            }).then(() => {
+                this.getAlarmRules();
+            }).catch(err => {
+                this.props.setError(err);
+            });
+        } else{
+            alarmApi.saveAlarmSetting(options).then(({request,body}) => {
                 message.success(lang.saveSuccess);
                 if(this.isMountedFlag){
                     this.setState({
                         pointData: null
                     });
                 }
-                }).then(() => {
-                    this.getAlarmRules();
-                }).catch(err => {
-                    this.props.setError(err);
-                });
+            }).then(() => {
+                this.getAlarmRules();
+            }).catch(err => {
+                this.props.setError(err);
+            });
         }
     }
 }
