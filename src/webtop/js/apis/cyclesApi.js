@@ -5,7 +5,7 @@ import * as apiUtility from '../utilities/apiUtility';
 
 export function getCycleDetail(cycleId) {
     var requestOptions = {
-        endPoint: `/dcas/cycle/${cycleId}`,
+        endPoint: `/dcas/cycles/${cycleId}`,
     };
     return apiUtility.get(requestOptions);
 }
