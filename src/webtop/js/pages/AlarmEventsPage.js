@@ -9,6 +9,7 @@ import {Button,Form,Card,Spin,Table,message} from 'antd';
 
 import PointsSelect from '../components/PointsSelect';
 import SamplesSettingCard from '../components/SamplesSettingCard';
+import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 
 import * as alarmEventsApi from '../apis/alarmEventsApi';
 
@@ -20,7 +21,7 @@ class AlarmEventsPage extends Component {
         super(props);
         this.state = {
             sampleVisible: false,
-            dimensionId: '',
+            dimensionIds: [],
             data: {
                 timeFrom: undefined,
                 timeTo: undefined,
@@ -28,15 +29,16 @@ class AlarmEventsPage extends Component {
                 limit: 50
             },
             alarmEventsList: {},
+            selectedDimensionIdKeys: [],
             isLoading : false
         };
     }
 
     render(){
 
-        let {lang} = this.props;
+        let {lang,parts} = this.props;
         const {partId,regionId} = this.props.params;
-        let {data,alarmEventsList} = this.state;
+        let {data,alarmEventsList,selectedDimensionIdKeys} = this.state;
         let columns = [{
             title:lang.measuringTime,
             dataIndex: 'finishedAt',
@@ -89,6 +91,11 @@ class AlarmEventsPage extends Component {
             height: 'calc(100vh - 260px)',
             minHeight: 300
         };
+        const treeStyle = {
+            minHeight: 'calc(100vh - 460px)',
+            maxHeight: 'calc(100vh - 400px)',
+            overflow:'auto'
+        };
         let alarmEventTableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
         if(!alarmEventsList){
             alarmEventTableHtmlStyle = 'v-hide-div';
@@ -107,13 +114,14 @@ class AlarmEventsPage extends Component {
                 pagination: pagination
             };
         }
+        let model = parts && parts.getById(partId);
         return (
             <div>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
-                    <Card>
-                        {lang.monitoring}：
-                        <PointsSelect partId={partId} regionId={regionId} onSelected={this.getDimensionId.bind(this)}></PointsSelect>
+                    <Card title={lang.pointSelect}>
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={selectedDimensionIdKeys}
+                                              onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -149,6 +157,7 @@ class AlarmEventsPage extends Component {
         if(partId){
             this.getModels(this.props,partId);
         }
+        this.getAlarmEventsList(1);
     }
 
     componentWillReceiveProps(nextProps){
@@ -158,12 +167,12 @@ class AlarmEventsPage extends Component {
         }
     }
 
-    componentWillUpdate(nextProps,nextState){
+    componentDidUpdate(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
             nextProps.params.regionId != this.props.params.regionId ||
-            nextState.dimensionId != this.state.dimensionId;
+            nextState.dimensionIds != this.state.dimensionIds;
         if(isUpdate){
-            this.getAlarmEventsList(1,nextProps,nextState);
+            this.getAlarmEventsList(1);
         }
     }
 
@@ -183,7 +192,7 @@ class AlarmEventsPage extends Component {
     }
 
     handleSelectPage(e){
-        this.getAlarmEventsList(e.current,this.props,this.state);
+        this.getAlarmEventsList(e.current);
     }
 
     getSamplesSettingFormData(values){
@@ -193,33 +202,51 @@ class AlarmEventsPage extends Component {
         webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
     }
 
-    getDimensionId(value){
+    getDimensionIds(values){
+        let keys = [];
+        if(values && values.length){
+            values.forEach(value => {
+                const dimensionList = value.split('_');
+                if(dimensionList[0] == 'dimension'){
+                    keys.push(dimensionList[1]);
+                }
+            });
+        }
         this.setState({
-            dimensionId: value
+            selectedDimensionIdKeys: values,
+            dimensionIds: keys
         });
     }
 
     handleSubmitClick(){
-        this.getAlarmEventsList(1,this.props,this.state);
+        this.getAlarmEventsList(1);
     }
 
-    getAlarmEventsList(pageNum,nowProps,nowState){
+    getAlarmEventsList(pageNum){
         if (this.state.isLoading) {return false;}
         if(this.isMountedFlag){
-            this.setState({isLoading : true});
+            this.setState({
+                isLoading : true
+            },() => {
+                this.getAlarmEventsRequest(pageNum);
+            });
         }
-        let {dimensionId,data} = nowState;
-        let modelId = nowProps.params.partId;
-        if(!modelId || !dimensionId){
-            return;
-        }
-        if(!dimensionId){
-            message.error(this.props.lang.noPointSelect);
+    }
+
+    getAlarmEventsRequest(pageNum){
+        let {dimensionIds,data} = this.state;
+        const {lang} = this.props;
+        let modelId = this.props.params.partId;
+        if(!modelId){
+            if(this.isMountedFlag){
+                this.setState({isLoading : false});
+            }
+            message.error(lang.noSelectedPart);
             return;
         }
         let option = {
             modelId: modelId,
-            dimensionId: dimensionId,
+            dimensionIds: dimensionIds,
             timeFrom: data.timeFrom,
             timeTo: data.timeTo,
             limit: data.limit,
