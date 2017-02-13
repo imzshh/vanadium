@@ -169,10 +169,15 @@ class AlarmEventsPage extends Component {
 
     componentDidUpdate(nextProps,nextState){
         const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId ||
-            nextState.dimensionIds != this.state.dimensionIds;
+            nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
-            this.getAlarmEventsList(1);
+            this.setState({
+                alarmEventsList: {},
+                selectedDimensionIdKeys: [],
+                dimensionIds: []
+            },() => {
+                this.getAlarmEventsList(1);
+            });
         }
     }
 
