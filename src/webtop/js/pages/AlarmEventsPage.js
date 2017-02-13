@@ -66,7 +66,7 @@ class AlarmEventsPage extends Component {
             total: 0
         };
         if(alarmEventsList){
-            let alarmEvents = alarmEventsList.alarmEvents;
+            let alarmEvents = alarmEventsList.list;
             if(alarmEvents){
                 alarmEvents.forEach(item => {
                     let finishedAt = item.cycle.finishedAt;
