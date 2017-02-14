@@ -20,7 +20,7 @@ class QualificationRateFormModal extends Component {
             isSpecSelected: true,
             isUndeterminedSelected: false,
             period: '2',
-            showType: 'number',
+            showType: 'percentage',
             periodDate: undefined
         }
     }
@@ -99,7 +99,7 @@ class QualificationRateFormModal extends Component {
                 isSpecSelected: isSpecSelected !== undefined ? isSpecSelected : true,
                 isUndeterminedSelected: isUndeterminedSelected !== undefined ? isUndeterminedSelected : false,
                 period: period || '2',
-                showType: showType || 'number',
+                showType: showType || 'percentage',
                 periodDate: periodDate || undefined
             });
         }

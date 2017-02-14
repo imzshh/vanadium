@@ -32,7 +32,7 @@ class QualificationRatePage extends Component {
                 period: '2'
             },
             regionDisabled: true,
-            showType: 'number',
+            showType: 'percentage',
             sampleFormData: {
                 timeFrom: undefined,
                 timeTo: undefined,

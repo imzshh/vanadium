@@ -28,7 +28,7 @@ class CpCpkChartDataRequestSetBox extends Component {
             cpCpkSetData: {
                 reportStatType: 'Cp',
                 directionSelected: ['x','y','z'],
-                showFormatter: 'number',
+                showFormatter: 'percentage',
                 isLabel: true
             },
             thresholdSetData: {
