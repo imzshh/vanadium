@@ -28,7 +28,7 @@ class AlarmEventsPage extends Component {
                 codes: '',
                 limit: 50
             },
-            alarmEventsList: {},
+            pagedAlarmEvents: {},
             selectedDimensionIdKeys: [],
             isLoading : false
         };
@@ -38,7 +38,7 @@ class AlarmEventsPage extends Component {
 
         let {lang,parts} = this.props;
         const {partId,regionId} = this.props.params;
-        let {data,alarmEventsList,selectedDimensionIdKeys} = this.state;
+        let {data,pagedAlarmEvents,selectedDimensionIdKeys} = this.state;
         let columns = [{
             title:lang.measuringTime,
             dataIndex: 'finishedAt',
@@ -65,8 +65,8 @@ class AlarmEventsPage extends Component {
             pageSize: 50,
             total: 0
         };
-        if(alarmEventsList){
-            let alarmEvents = alarmEventsList.list;
+        if(pagedAlarmEvents){
+            let alarmEvents = pagedAlarmEvents.list;
             if(alarmEvents){
                 alarmEvents.forEach(item => {
                     let finishedAt = item.cycle.finishedAt;
@@ -83,8 +83,8 @@ class AlarmEventsPage extends Component {
                 });
             }
             pagination = {
-                pageSize: alarmEventsList.pageSize,
-                total: alarmEventsList.totalCount
+                pageSize: pagedAlarmEvents.pageSize,
+                total: pagedAlarmEvents.totalCount
             };
         }
         let tableStyle = {
@@ -97,7 +97,7 @@ class AlarmEventsPage extends Component {
             overflow:'auto'
         };
         let alarmEventTableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
-        if(!alarmEventsList){
+        if(!pagedAlarmEvents){
             alarmEventTableHtmlStyle = 'v-hide-div';
             spinHtmlStyle = 'v-init-loading';
         }
@@ -172,7 +172,7 @@ class AlarmEventsPage extends Component {
             nextProps.params.regionId != this.props.params.regionId;
         if(isUpdate){
             this.setState({
-                alarmEventsList: {},
+                pagedAlarmEvents: {},
                 selectedDimensionIdKeys: [],
                 dimensionIds: []
             },() => {
@@ -261,7 +261,7 @@ class AlarmEventsPage extends Component {
         alarmEventsApi.listAlarmEvents(option).then(({reponse,body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    alarmEventsList: body,
+                    pagedAlarmEvents: body.alarmEvents,
                     isLoading : false
                 });
             }
