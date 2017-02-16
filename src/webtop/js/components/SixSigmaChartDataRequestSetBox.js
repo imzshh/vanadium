@@ -24,7 +24,7 @@ class SixSigmaChartDataRequestSetBox extends Component {
                 subTimeTo: undefined,
             },
             sixSigmaSetData: {
-                showFormatter: 'number',
+                showFormatter: 'percentage',
                 sixSigmaSpec: 3,
                 sixSigmaReject: 4
             }

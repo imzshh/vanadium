@@ -13,7 +13,7 @@ class ShowFormatterCard extends Component {
 
     render(){
         const {lang,data} = this.props;
-        let value = 'number';
+        let value = 'percentage';
         if(data){
             value = data;
         }

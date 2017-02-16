@@ -75,7 +75,7 @@ class SixSigmaChart extends Component {
 
     getSixSigmaChart(){
         const {chartData,subChartData,lang,animation,chartSet,grid} = this.props;
-        const {showFormatter,showType,sixSigmaSpec,sixSigmaReject,showXAxis,tooltip} = chartSet || {};
+        const {showFormatter = 'percentage',showType,sixSigmaSpec,sixSigmaReject,showXAxis,tooltip} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.sixSigma);
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '50px';
         if(chartData){

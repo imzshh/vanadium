@@ -14,7 +14,7 @@ class CpCpkChartFormModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            showFormatter: 'number',
+            showFormatter: 'percentage',
             reportStatType: 'Cp',
             directionSelected: ['x','y','z'],
             isLabel: true
@@ -66,7 +66,7 @@ class CpCpkChartFormModal extends Component {
         if(formData){
             const {showFormatter,reportStatType,directionSelected,isLabel} = formData;
             this.setState({
-                showFormatter: showFormatter || 'number',
+                showFormatter: showFormatter || 'percentage',
                 reportStatType: reportStatType || 'Cp',
                 directionSelected: directionSelected || ['x','y','z'],
                 isLabel: isLabel === undefined ? true : isLabel

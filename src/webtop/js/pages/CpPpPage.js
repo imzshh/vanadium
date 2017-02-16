@@ -34,7 +34,7 @@ class CpPpPage extends Component {
             subTimeFrom: undefined,
             subTimeTo: undefined,
             statisticPeriodType: 1,
-            stackedBarDisplayType: '0',
+            stackedBarDisplayType: '1',
             reportDurationType: 2,
             reportStatType: 'Cp',
             isLabel: true,
@@ -132,7 +132,7 @@ class CpPpPage extends Component {
                 subTimeFrom: data.subTimeFrom,
                 subTimeTo: data.subTimeTo,
                 statisticPeriodType: data.statisticPeriodType || 1,
-                stackedBarDisplayType: data.stackedBarDisplayType || '0'
+                stackedBarDisplayType: data.stackedBarDisplayType || '1'
             });
         }
     }

@@ -54,7 +54,7 @@ class QualificationRateReportPage extends Component {
             period: '2',
             periodDate: new Date('2013/3/1'),
             queryTypeDisabled: true,
-            showType: 'number',
+            showType: 'percentage',
         };
     }
 

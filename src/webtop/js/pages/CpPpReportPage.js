@@ -25,7 +25,7 @@ class CpPpPage extends Component {
             timeTo: new Date('2016/2/1'),
             periodType: 2,
             ranges: [],
-            chartType: 'number',
+            chartType: 'percentage',
             functionName: 'Cp',
             directionSelected: ['X','Y','Z'],
             isLabel: true,

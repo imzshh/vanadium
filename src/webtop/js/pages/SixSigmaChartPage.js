@@ -24,7 +24,7 @@ class SixSigmaChartPage extends Component {
             subTimeFrom: undefined,
             subTimeTo: undefined,
             showType: 1,
-            showFormatter: 'number',
+            showFormatter: 'percentage',
             chartsData: [],
             subChartsData: [],
             isLoading : false,

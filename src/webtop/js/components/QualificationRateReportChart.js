@@ -64,7 +64,7 @@ class QualificationRateReportChart extends Component {
     setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
         const {chartData,animation,chartSet} = this.props;
-        const {showType = 'number',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,isUndeterminedSelected,tooltip} = chartSet || {};
+        const {showType = 'percentage',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,isUndeterminedSelected,tooltip} = chartSet || {};
         let series = [],xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], yAxisFuchsia = [], yAxisGray = [],
             yMinValue = 0, yMaxValue = null, legend = [],isGreen = false, isGray = false, isRed = false, isFuchsia = false,isYellow =false,
             greenName = null,yellowName = null,redName = null,fuchsiaName = null;

@@ -13,7 +13,7 @@ class SixSigmaChartFormModal extends Component {
     constructor(props){
         super(props);
         this.state = {
-            showFormatter: 'number',
+            showFormatter: 'percentage',
             sixSigmaReject: 4,
             sixSigmaSpec: 3
         }

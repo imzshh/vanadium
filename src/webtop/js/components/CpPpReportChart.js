@@ -55,7 +55,7 @@ class CpPpReportChart extends Component {
 
     componentDidUpdate(nextProps,nextState) {
         const {chartData,chartSet,subChartData} =this.props;
-        const {isLabel,showFormatter,statisticPeriodType} = chartSet || {};
+        const {isLabel,showFormatter='percentage',statisticPeriodType} = chartSet || {};
         const nextChartSet = nextProps.chartSet;
         let isUpdate = nextProps.subChartData != subChartData ||
             isLabel != nextChartSet.isLabel ||
