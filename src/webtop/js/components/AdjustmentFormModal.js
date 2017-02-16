@@ -11,9 +11,9 @@ class AdjustmentFormModal extends Component {
     render(){
         const {lang,visible,formType,data} = this.props;
         let shimAdjustedX = null,shimAdjustedY = null,shimAdjustedZ = null,operatedAt = undefined,operatorName = '',reason = '',
-            nextCycleCode = '',shimTotalX = null,shimTotalY = null,shimTotalZ = null,modalTitle = lang.addCalibrationRecordOfFixture;
+            nextCycleCode = '',shimTotalX = null,shimTotalY = null,shimTotalZ = null,modalTitle = lang.addAdjustmentRecordOfFixture;
         if(formType == 'edit'){
-            modalTitle = lang.exitCalibrationRecordOfFixture;
+            modalTitle = lang.exitAdjustmentRecordOfFixture;
             if(data){
                 shimAdjustedX = data.shimAdjustedX;
                 shimAdjustedY = data.shimAdjustedY;
