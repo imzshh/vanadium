@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Button,Modal,message} from 'antd';
+import {Button,Modal,Spin,message} from 'antd';
 
 const confirm = Modal.confirm;
 
@@ -20,13 +20,19 @@ class RelatedDimensionPage extends Component {
             selectPointsModalVisible: false,
             relatedData: null,
             relatedDimensionId: null,
-            partId: null
+            partId: null,
+            isLoadingFlag: false
         };
     }
 
     render(){
         const {lang,appState} = this.props;
-        const {selectPointsModalVisible,relatedData,relatedDimensionId,partId} = this.state;
+        const {selectPointsModalVisible,relatedData,relatedDimensionId,partId,isLoadingFlag} = this.state;
+        if(isLoadingFlag){
+            return <div className="v-init-loading">
+                {lang.pleaseWaitLoadingData} <Spin />
+            </div>
+        }
         let btnDisabled = true;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const sysPermission = webtopUtility.getSystemPermissions(appState);
@@ -183,14 +189,24 @@ class RelatedDimensionPage extends Component {
     getRelatedData(){
         const {fixtureId} = this.props.params;
         if(fixtureId){
-            relatedApi.getRelatedData(fixtureId).then(({request,body}) => {
-                if(this.isMountedFlag){
-                    this.setState({
-                        relatedData: body
-                    });
-                }
-            }).catch(err => {
-                this.props.setError(err);
+            this.setState({
+                isLoadingFlag: true
+            },() => {
+                relatedApi.getRelatedData(fixtureId).then(({request,body}) => {
+                    if(this.isMountedFlag){
+                        this.setState({
+                            relatedData: body,
+                            isLoadingFlag: false
+                        });
+                    }
+                }).catch(err => {
+                    if(this.isMountedFlag){
+                        this.setState({
+                            isLoadingFlag: false
+                        });
+                        this.props.setError(err);
+                    }
+                });
             });
         }else{
             const {lang} = this.props;

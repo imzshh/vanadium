@@ -19,7 +19,7 @@ class CalibrationPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            dataSource: [],
+            dataSource: null,
             modalVisible: false,
             formModalType: 'add',
             modalData: null,

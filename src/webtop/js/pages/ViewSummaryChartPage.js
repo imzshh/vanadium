@@ -7,6 +7,7 @@ import {
     Button,
     Modal,
     Input,
+    Spin,
     message,
 } from 'antd';
 
@@ -21,13 +22,19 @@ class ViewSummaryChartPage extends Component {
             components: null,
             disabledBtn: true,
             masterComponentId: null,
-            currentComponents: null
+            currentComponents: null,
+            isLoadingFlag: false
         };
     }
 
     render() {
         const {lang} = this.props;
-        const {components,currentComponents,reportTitle,masterComponentId,disabledBtn} = this.state;
+        const {components,currentComponents,reportTitle,masterComponentId,disabledBtn,isLoadingFlag} = this.state;
+        if(isLoadingFlag){
+            return <div className="v-init-loading">
+                {lang.pleaseWaitLoadingData} <Spin />
+            </div>
+        }
         if (!components || !components.length) {
             return null;
         }
@@ -179,20 +186,32 @@ class ViewSummaryChartPage extends Component {
 
     loadReportById(reportId) {
         if (reportId) {
-            reportApi.getReportById(reportId).then(({response, body}) => {
-                if(!this.isMountedFlag){
-                    return;
-                }
-                const report = body.report;
-                if (!report) {
-                    return;
-                }
-                const reportDetail = report.detail;
-                this.setState({
-                    reportTitle: report.name,
-                    disabledBtn: true,
-                    components: this.initViewSummaryChartData(reportDetail.components),
-                    currentComponents: reportDetail.components
+            this.setState({
+                isLoadingFlag: true
+            },() => {
+                reportApi.getReportById(reportId).then(({response, body}) => {
+                    if(!this.isMountedFlag){
+                        return;
+                    }
+                    const report = body.report;
+                    if (!report) {
+                        return;
+                    }
+                    const reportDetail = report.detail;
+                    this.setState({
+                        reportTitle: report.name,
+                        disabledBtn: true,
+                        components: this.initViewSummaryChartData(reportDetail.components),
+                        currentComponents: reportDetail.components,
+                        isLoadingFlag: false
+                    });
+                }).catch(err => {
+                    if(this.isMountedFlag){
+                        this.setState({
+                            isLoadingFlag: false
+                        });
+                        this.props.setError(err);
+                    }
                 });
             });
         }
@@ -210,5 +229,6 @@ export default reduxUtility.connectComponent({
         'appState'
     ],
     actionProps: [
+        'setError'
     ]
 });

@@ -38,7 +38,7 @@ class AlarmEventsPage extends Component {
 
         let {lang,parts} = this.props;
         const {partId,regionId} = this.props.params;
-        let {data,pagedAlarmEvents,selectedDimensionIdKeys} = this.state;
+        let {data,pagedAlarmEvents,selectedDimensionIdKeys,isLoading} = this.state;
         let columns = [{
             title:lang.measuringTime,
             dataIndex: 'finishedAt',
@@ -96,11 +96,6 @@ class AlarmEventsPage extends Component {
             maxHeight: 'calc(100vh - 400px)',
             overflow:'auto'
         };
-        let alarmEventTableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
-        if(!pagedAlarmEvents){
-            alarmEventTableHtmlStyle = 'v-hide-div';
-            spinHtmlStyle = 'v-init-loading';
-        }
         let tableParams = {
             columns: columns,
             dataSource: []
@@ -130,12 +125,11 @@ class AlarmEventsPage extends Component {
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <div className={alarmEventTableHtmlStyle}>
-                        <Table {...tableParams} size='middle' onChange={this.handleSelectPage.bind(this)}> </Table>
-                    </div>
-                    <div className={spinHtmlStyle}>
+                   {
+                       isLoading ? <div className="v-init-loading">
                         {lang.pleaseWaitLoadingData} <Spin />
-                    </div>
+                    </div> : <Table {...tableParams} size='middle' onChange={this.handleSelectPage.bind(this)}> </Table>
+                    }
                 </div>
             </div>
         )
@@ -268,8 +262,8 @@ class AlarmEventsPage extends Component {
         }).catch(err => {
             if(this.isMountedFlag){
                 this.setState({isLoading : false});
+                this.props.setError(err);
             }
-            this.props.setError(err);
         });
     }
 }

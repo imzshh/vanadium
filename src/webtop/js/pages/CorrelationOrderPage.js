@@ -10,7 +10,7 @@ import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import * as typeUtility from '../utilities/typeUtility';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 
-import {Card,Form,Button,InputNumber,Radio,message,Modal} from 'antd';
+import {Card,Form,Button,InputNumber,Radio,message,Spin,Modal} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const FormItem = Form.Item;
@@ -40,7 +40,7 @@ class CorrelationOrderPage extends Component {
         const {lang} = this.props;
         const {regionId} = this.props.params;
         let model = this.getModel();
-        const {sampleFormData,topN,greatThan,topNOrGreatThan,isPositive,dimensionIds} = this.state;
+        const {sampleFormData,topN,greatThan,topNOrGreatThan,isPositive,dimensionIds,isLoading} = this.state;
         let pointIds = [];
         if(dimensionIds){
             pointIds = dimensionIds;
@@ -108,7 +108,11 @@ class CorrelationOrderPage extends Component {
                 </div>
             </div>
             <div className='v-right-chart-content'>
-                <CorrelationArrangementGrid correlationArrangements={this.state.correlationArrangements}></CorrelationArrangementGrid>
+                {
+                    isLoading ? <div className="v-init-loading">
+                        {lang.pleaseWaitLoadingData} <Spin />
+                    </div> : <CorrelationArrangementGrid correlationArrangements={this.state.correlationArrangements}/>
+                }
             </div>
         </div>
     }
@@ -228,9 +232,11 @@ class CorrelationOrderPage extends Component {
                 });
             }
         }).catch(err => {
-            this.setState({
-                isLoading : false
-            });
+            if(this.isMountedFlag){
+                this.setState({
+                    isLoading : false
+                });
+            }
         });
     }
 

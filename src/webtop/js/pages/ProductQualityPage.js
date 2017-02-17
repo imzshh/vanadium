@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card,message} from 'antd';
+import {Button,Card,message,Spin} from 'antd';
 
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import SamplesSettingCard from '../components/SamplesSettingCard';
@@ -33,7 +33,7 @@ class ProductQualityPage extends Component {
     render(){
         const {lang} = this.props;
         const {regionId} = this.props.params;
-        const {data,dimensionIds,metricSet} = this.state;
+        const {data,dimensionIds,metricSet,isLoading} = this.state;
         let model = this.getModel();
         let treeStyle = {
             minHeight: 'calc(100vh - 420px)',
@@ -71,7 +71,7 @@ class ProductQualityPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleGetProductQualityData.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={isLoading} onClick={this.handleGetProductQualityData.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
@@ -83,7 +83,12 @@ class ProductQualityPage extends Component {
                         </form>
                      </Card>
                     <div className='v-table-td'>
-                        <ProductQualityTable data={metricSet} style={tableStyle}></ProductQualityTable>
+                        {
+                            isLoading ? <div className="v-init-loading">
+                                {lang.pleaseWaitLoadingData} <Spin />
+                            </div> :
+                                <ProductQualityTable data={metricSet} style={tableStyle}></ProductQualityTable>
+                        }
                     </div>
                 </div>
             </div>
@@ -185,19 +190,22 @@ class ProductQualityPage extends Component {
 
     getProductQualityDataRequest(options){
         if (this.state.isLoading) {return false;}
-        this.setState({isLoading : true});
-        productApi.getMetricSet(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    metricSet: body.metricSet,
-                    isLoading : false
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.setState({isLoading : false});
-            }
-            this.props.setError(err);
+        this.setState({
+            isLoading : true
+        },() => {
+            productApi.getMetricSet(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        metricSet: body.metricSet,
+                        isLoading : false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({isLoading : false});
+                    this.props.setError(err);
+                }
+            });
         });
     }
 

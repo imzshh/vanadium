@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Menu,Button,Radio,Checkbox,Input,message} from 'antd';
+import {Menu,Button,Radio,Checkbox,Input,Spin,message} from 'antd';
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 
@@ -35,6 +35,7 @@ class ViewPointChartPage extends Component {
             autoRefresh: false,
             refreshTimeInterval: 15,
             metricSet: null,
+            isLoadingFlag: false,
             isShowNullValue: true,
             sampleSetData: {
                 timeFrom: undefined,
@@ -48,13 +49,18 @@ class ViewPointChartPage extends Component {
     render(){
         const {lang,appState} = this.props;
         const userSettings = (appState && appState.userSettings) || [];
-        const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,statisticParams,reportName,
+        const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,statisticParams,reportName,isLoadingFlag,
             statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
         let url = this.getUrl();
         const radioOrCheckboxStyle = {
             display:'inline-block',
             marginLeft:'8px'
         };
+        if(isLoadingFlag){
+            return <div className="v-init-loading">
+                {lang.pleaseWaitLoadingData} <Spin />
+            </div>
+        }
         return (
             <div>
                 <div className='v-pointchart-content-top-tool'>
@@ -447,26 +453,35 @@ class ViewPointChartPage extends Component {
     }
 
     getMetricSetDataRequest(sample,pointIds){
-        const {lang} = this.props;
         if(!pointIds || !pointIds.length){
             return;
         }
-        let options = {
-            timeFrom: sample.timeFrom,
-            timeTo: sample.timeTo,
-            codes: sample.codes,
-            limit: sample.limit,
-            dimensionIds: pointIds,
-            includeDimensionStatistic: true
-        };
-        metricSetApi.getMetricSet(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    metricSet: body.metricSet
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
+        this.setState({
+            isLoadingFlag: true
+        },() => {
+            let options = {
+                timeFrom: sample.timeFrom,
+                timeTo: sample.timeTo,
+                codes: sample.codes,
+                limit: sample.limit,
+                dimensionIds: pointIds,
+                includeDimensionStatistic: true
+            };
+            metricSetApi.getMetricSet(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        metricSet: body.metricSet,
+                        isLoadingFlag: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoadingFlag: false
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 }

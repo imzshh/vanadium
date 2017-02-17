@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Input,Modal,Form,DatePicker,InputNumber} from 'antd';
+import {Button,Input,Modal,Form,DatePicker,Spin,InputNumber} from 'antd';
 const createForm = Form.create;
 const FormItem = Form.Item;
 
@@ -27,13 +27,20 @@ class SkeletonChartViewAndEditBox extends Component {
             metricSet: null,
             backgroundImageBase64Data: '',
             deviationScaleTimes: 100,
-            sampleSetModalVisible: false
+            sampleSetModalVisible: false,
+            isLoadingFlag: false
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {skeletonName,components,timeFrom,timeTo,codes,limit,sampleSetModalVisible,features,backgroundImageBase64Data,metricSet,deviationScaleTimes} = this.state;
+        const {skeletonName,components,timeFrom,timeTo,codes,limit,sampleSetModalVisible,features,
+            backgroundImageBase64Data,metricSet,deviationScaleTimes,isLoadingFlag} = this.state;
+        if(isLoadingFlag){
+            return <div className="v-init-loading">
+                {lang.pleaseWaitLoadingData} <Spin />
+            </div>
+        }
         let skeletonChartStyle = {
             position: 'relative',
             top: 0,
@@ -205,22 +212,32 @@ class SkeletonChartViewAndEditBox extends Component {
         if(!pointIds || !pointIds.length){
             return;
         }
-        let options = {
-            timeFrom: sample.timeFrom,
-            timeTo: sample.timeTo,
-            codes: sample.codes,
-            limit: sample.limit,
-            dimensionIds: pointIds,
-            includeDimensionStatistic: true
-        };
-        metricSetApi.getMetricSet(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    metricSet: body.metricSet
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
+        this.setState({
+            isLoadingFlag: true
+        },() => {
+            let options = {
+                timeFrom: sample.timeFrom,
+                timeTo: sample.timeTo,
+                codes: sample.codes,
+                limit: sample.limit,
+                dimensionIds: pointIds,
+                includeDimensionStatistic: true
+            };
+            metricSetApi.getMetricSet(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        metricSet: body.metricSet,
+                        isLoadingFlag: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoadingFlag: false
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 }

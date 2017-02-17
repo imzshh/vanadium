@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Menu,Button,Input} from 'antd';
+import {Menu,Button,Spin,Input} from 'antd';
 
 import * as fixtureChartApi from '../apis/fixtureChartApi';
 import * as reportApi from '../apis/reportApi';
@@ -19,12 +19,18 @@ class ViewStationChartPage extends Component {
         this.state = {
             reportData: null,
             fixtureSummaries: null,
+            isLoadingFlag: false
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {reportData,fixtureSummaries} = this.state;
+        const {reportData,fixtureSummaries,isLoadingFlag} = this.state;
+        if(isLoadingFlag){
+            return <div className="v-init-loading">
+                {lang.pleaseWaitLoadingData} <Spin />
+            </div>
+        }
         let lineOptions = [],tableOptions = [],imgOptions = [],noteOptions = [];
         let chartHtml = <div className="v-no-data-prompt">{lang.noData}</div>;
         if(reportData && fixtureSummaries){
@@ -180,17 +186,27 @@ class ViewStationChartPage extends Component {
     }
 
     getFixtureSummaries(fixtureIds){
-        let options = {
-            fixtureIds: fixtureIds
-        };
-        fixtureChartApi.getFixtureSummaries(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    fixtureSummaries: body.fixtureSummaries
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
+        this.setState({
+            isLoadingFlag: true
+        },() => {
+            let options = {
+                fixtureIds: fixtureIds
+            };
+            fixtureChartApi.getFixtureSummaries(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        fixtureSummaries: body.fixtureSummaries,
+                        isLoadingFlag: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoadingFlag: false
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 }

@@ -6,7 +6,7 @@ import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import {Button,Table,Modal,Form,message} from 'antd';
+import {Button,Table,Modal,Spin,Form,message} from 'antd';
 
 const confirm = Modal.confirm;
 const create = Form.create;
@@ -19,7 +19,7 @@ class AdjustmentPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            dataSource: [],
+            dataSource: null,
             modalVisible: false,
             formModalType: 'add',
             modalData: null,

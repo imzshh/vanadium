@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Button,Row,Col,message,Modal,Table} from 'antd';
+import {Button,Row,Col,message,Modal,Spin,Table} from 'antd';
 import {listActivities,deleteActivity} from '../apis/activityApi';
 import ActivityManagementForm from '../components/ActivityManagementForm';
 import ComparisonOfActivityModal from '../components/ComparisonOfActivityModal';
@@ -21,14 +21,15 @@ class ActivityManagementPage extends Component {
             activities: [],
             activity: {},
             activityFormVisible: false,
-            formType: 'add'
+            formType: 'add',
+            isLoadingFlag: false
         };
     }
 
     render(){
         let {lang,routes,appState,parts} = this.props;
-        let {activities,activity,activityFormVisible,comparisonVisible,formType} = this.state;
-        if(!activities){
+        let {activities,activity,activityFormVisible,comparisonVisible,formType,isLoadingFlag} = this.state;
+        if(isLoadingFlag){
             return (
                 <div className='v-init-loading'>
                     {lang.pleaseWaitLoadingData} <Spin />
@@ -245,24 +246,34 @@ class ActivityManagementPage extends Component {
 
     handleListActivities(modelId){
         if(modelId){
-            listActivities(modelId).then(({response,body}) => {
-                let activities = body.activities;
-                activities.forEach(item => {
-                    item.key = item.id;
-                    let createdAt = item.createdAt;
-                    if(createdAt){
-                        let dateTime = createdAt.split('T');
-                        let time = dateTime[1].split('.');
-                        item.createdAt = dateTime[0] + ' ' + time[0];
+            this.setState({
+                isLoadingFlag: true
+            },() => {
+                listActivities(modelId).then(({response,body}) => {
+                    let activities = body.activities;
+                    activities.forEach(item => {
+                        item.key = item.id;
+                        let createdAt = item.createdAt;
+                        if(createdAt){
+                            let dateTime = createdAt.split('T');
+                            let time = dateTime[1].split('.');
+                            item.createdAt = dateTime[0] + ' ' + time[0];
+                        }
+                    });
+                    if(this.isMountedFlag){
+                        this.setState({
+                            activities: activities,
+                            isLoadingFlag: false
+                        });
+                    }
+                }).catch(err => {
+                    if(this.isMountedFlag){
+                        this.setState({
+                            isLoadingFlag: false
+                        });
+                        this.props.setError(err);
                     }
                 });
-                if(this.isMountedFlag){
-                    this.setState({
-                        activities: activities
-                    });
-                }
-            }).catch(err => {
-                this.props.setError(err);
             });
         }
     }

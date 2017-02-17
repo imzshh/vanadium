@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Steps,Button,Form,Input,Modal,DatePicker,Select,Icon,message} from 'antd';
+import {Steps,Button,Form,Input,Modal,DatePicker,Select,Spin,Icon,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;
@@ -36,6 +36,7 @@ class ViewIssueDetailPage extends Component {
             isShowDistributeIssueFormFlag: true,
             reasonSetModalVisible: false,
             issueState: 1,
+            isLoadingFlag: false,
             returnToState: null
         };
     }
@@ -43,9 +44,14 @@ class ViewIssueDetailPage extends Component {
     render() {
         const {lang} = this.props;
         const {
-            issueDetail, issueState, issueTitle, isShowRaiseIssueFormFlag, reasonSetModalVisible,
+            issueDetail, issueState, issueTitle, isShowRaiseIssueFormFlag, reasonSetModalVisible,isLoadingFlag,
             isShowAnalyzeIssueFormFlag, isShowSolveIssueFormFlag, isShowVerifyIssueFormFlag,isShowDistributeIssueFormFlag
         } = this.state;
+        if(isLoadingFlag){
+            return <div className="v-init-loading">
+                {lang.pleaseWaitLoadingData} <Spin />
+            </div>
+        }
         const formItemLayout = {
             labelCol: {span: 4},
             wrapperCol: {span: 20}
@@ -565,22 +571,30 @@ class ViewIssueDetailPage extends Component {
 
     getIssueProcessDetailByIssueId() {
         const {issueId} = this.props.params;
-        issueApi.viewIssue(issueId).then(({request, body}) => {
-            if (this.isMountedFlag) {
-                const issue = body.issue;
-                this.setState({
-                    issueTitle: issue.title,
-                    issueState: issue.state,
-                    startedAt: issue.startedAt,
-                    updatedAt: issue.updatedAt,
-                    finishedAt: issue.finishedAt,
-                    issueDetail: issue.detail
-                });
-            }
-        }).catch(err => {
-            if (this.isMountedFlag) {
-                this.props.setError(err);
-            }
+        this.setState({
+            isLoadingFlag: true
+        },() => {
+            issueApi.viewIssue(issueId).then(({request, body}) => {
+                if (this.isMountedFlag) {
+                    const issue = body.issue;
+                    this.setState({
+                        issueTitle: issue.title,
+                        issueState: issue.state,
+                        startedAt: issue.startedAt,
+                        updatedAt: issue.updatedAt,
+                        finishedAt: issue.finishedAt,
+                        issueDetail: issue.detail,
+                        isLoadingFlag: false
+                    });
+                }
+            }).catch(err => {
+                if (this.isMountedFlag) {
+                    this.setState({
+                        isLoadingFlag: false
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 
