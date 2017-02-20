@@ -123,12 +123,10 @@ class UserManagementPage extends Component {
             checkedKeys: [],
             selectedKeys: [],
             userId:'',
-            current:'',
             multiple:true,
             rePassword:'',
             newPassword:'',
             permissionsObj:null,
-            inputDisable:true,
             delVisible:false,
             setPwdVisible:false
         }
@@ -136,13 +134,11 @@ class UserManagementPage extends Component {
 
     render(){
         const {lang, users, departments} = this.props;
-        let inputDisable = this.state.inputDisable;
-
+        const {userId,setPwdVisible,newPassword,rePassword,delVisible} = this.state;
         let userData = {};
-        if (this.state.userId) {
-            userData = users.getById(this.state.userId);
+        if (userId) {
+            userData = users.getById(userId);
         }
-
         const loopMenu = data => data.map((item) => {
             return <MenuItem key={item.get('id')}>{item.get('name')}</MenuItem>;
         });
@@ -153,20 +149,20 @@ class UserManagementPage extends Component {
                     <Button type="primary" onClick={this.handlerAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handlerResetPwdClick.bind(this)}>{lang.changePassword}</Button>
                     <Button onClick={this.handlerDelClick.bind(this)}>{lang.delete}</Button>
-                    <Modal title={lang.setPassword} visible={this.state.setPwdVisible}
+                    <Modal title={lang.setPassword} visible={setPwdVisible}
                            onOk={this.handlerResetPwdSureClick.bind(this)} onCancel={this.handlerResetPwdCancel.bind(this)}>
                         <div className="v-modal-body-padding">
                             <Row type="flex" justify="center">
                                 <Col span='4'>{lang.newPassword}</Col>
-                                <Col span='12'><Input type="password" value={this.state.newPassword} onChange={this.handlerChangeNewPwd.bind(this)}/></Col>
+                                <Col span='12'><Input type="password" value={newPassword} onChange={this.handlerChangeNewPwd.bind(this)}/></Col>
                             </Row>
                             <Row type="flex" justify="center" style={{marginTop:'0.5em'}}>
                                 <Col span='4'>{lang.confirmPassword}</Col>
-                                <Col span='12'><Input type="password" value={this.state.rePassword} onChange={this.handlerChangeRePwd.bind(this)}/></Col>
+                                <Col span='12'><Input type="password" value={rePassword} onChange={this.handlerChangeRePwd.bind(this)}/></Col>
                             </Row>
                         </div>
                     </Modal>
-                    <Modal title={lang.confirm} visible={this.state.delVisible}
+                    <Modal title={lang.confirm} visible={delVisible}
                            onOk={this.handlerDelSureClick.bind(this)} onCancel={this.handleDelCancel.bind(this)}>
                         <p>{lang.confirmDelUser}</p>
                     </Modal>
@@ -174,7 +170,7 @@ class UserManagementPage extends Component {
                 <div className="v-setting-left-nav">
                     {
                         users && users.count() ?
-                            <Menu selectedKeys={[this.state.current]} onClick={this.handlerSelect.bind(this)}>
+                            <Menu selectedKeys={[userId + '']} onClick={this.handlerSelect.bind(this)}>
                                 {loopMenu(users)}
                             </Menu> : <div className="v-no-data-prompt">{lang.noData}</div>
                     }
@@ -206,7 +202,6 @@ class UserManagementPage extends Component {
     handleUserFormSubmitData(formData, originData) {
         const {lang} = this.props;
         let userId = this.state.userId;
-        let flag = this.state.inputDisable;
         let user = {
             account: formData.account,
             password: formData.password,
@@ -215,8 +210,7 @@ class UserManagementPage extends Component {
             mobile: formData.mobile,
             departmentId : formData.departmentId ? parseInt(formData.departmentId,10) : formData.departmentId,
         };
-
-        if(flag){
+        if(userId){
             editUser(userId, {user}).then(({response, body}) => {
                 message.success(lang.editSuccessfully);
             }).then(() => {
@@ -235,11 +229,8 @@ class UserManagementPage extends Component {
             }).then(() => {
                 this.props.userListDataRequest();
             }).then(() => {
-                let strCurrent = '' + userId;
                 this.setState({
                     userId:userId,
-                    current:strCurrent,
-                    inputDisable:true
                 });
             }).catch(err => {
                 this.props.setError(err);
@@ -277,8 +268,6 @@ class UserManagementPage extends Component {
         const userId = e.key;
         this.setState({
             userId: userId,
-            current: '' + userId,
-            inputDisable:true
         });
     }
 
@@ -311,11 +300,6 @@ class UserManagementPage extends Component {
             message.success(lang.deletedSuccessfully);
         }).then(() => {
             this.props.userListDataRequest();
-        }).then(() => {
-            this.setState({
-                userId:0,
-                current:'',
-            });
         }).catch(err => {
             this.props.setError(err);
             this.setState({
@@ -326,11 +310,9 @@ class UserManagementPage extends Component {
 
     handlerAddClick(){
         this.setState({
-            current:'',
             userId:'',
             checkedKeys:[] ,
             selectedKeys: [],
-            inputDisable:false
         });
     }
     handlerChangeNewPwd(e){
