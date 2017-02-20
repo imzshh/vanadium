@@ -45,20 +45,30 @@ class SkeletonChartSetModal extends Component {
         };
         const columns = [{
             title: lang.horizontal,
-            dataIndex: 'featureX'
+            dataIndex: 'featureX',
+            width: '50%'
         },{
             title: lang.vertical,
-            dataIndex: 'featureY'
+            dataIndex: 'featureY',
+            width: '50%'
         }];
         const dataSource = [];
         if(features && features.length){
             features.forEach(feature => {
                 let featureX = feature.displayX,featureY = feature.displayY;
-                if(feature.offsetValueX){
-                    featureX = parseInt(feature.offsetValueX,10) < 0 ? `${feature.displayX}${feature.offsetValueX}` : `${feature.displayX}+${feature.offsetValueX}`;
+                if(feature.useSpecifiedValueX){
+                    featureX = feature.specifiedValueX;
+                }else{
+                    if(feature.offsetValueX){
+                        featureX = parseInt(feature.offsetValueX,10) < 0 ? `${feature.displayX}${feature.offsetValueX}` : `${feature.displayX}+${feature.offsetValueX}`;
+                    }
                 }
-                if(feature.offsetValueY){
-                    featureY = parseInt(feature.offsetValueY,10) < 0 ? `${feature.displayY}${feature.offsetValueY}` : `${feature.displayY}+${feature.offsetValueY}`;
+                if(feature.useSpecifiedValueY){
+                    featureY = feature.specifiedValueY;
+                }else{
+                    if(feature.offsetValueY){
+                        featureY = parseInt(feature.offsetValueY,10) < 0 ? `${feature.displayY}${feature.offsetValueY}` : `${feature.displayY}+${feature.offsetValueY}`;
+                    }
                 }
                 const dimensionObj = {
                     key: `x_${feature.pointXId}_y_${feature.pointYId}`,
