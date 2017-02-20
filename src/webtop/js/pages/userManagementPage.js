@@ -200,7 +200,6 @@ class UserManagementPage extends Component {
     }
 
     handleUserFormSubmitData(formData, originData) {
-        debugger;
         const {lang} = this.props;
         let userId = this.state.userId;
         let user = {
