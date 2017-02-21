@@ -40,25 +40,25 @@ class AlarmEventsPage extends Component {
         const {partId,regionId} = this.props.params;
         let {data,pagedAlarmEvents,selectedDimensionIdKeys,isLoading} = this.state;
         let columns = [{
-            title:lang.measuringTime,
-            dataIndex: 'finishedAt',
+            title: lang.sampleCode,
+            dataIndex: 'code',
             width: 200
         },{
-            title: "VIN",
-            dataIndex: 'code',
+            title:lang.measuringTime,
+            dataIndex: 'finishedAt',
             width: 200
         },{
             title:lang.dimensionCode,
             dataIndex: 'dimensionCode',
             width: 200
         },{
+            title:lang.alarmConditionCategory,
+            dataIndex: 'alarmConditionCategory',
+            width: 400
+        },{
             title:lang.alarmContent,
             dataIndex: 'content',
             width: 300
-        },{
-            title:lang.alarmType,
-            dataIndex: 'alarmConditionType',
-            width: 400
         }];
         let dataSource = [];
         let pagination = {
@@ -66,18 +66,20 @@ class AlarmEventsPage extends Component {
             total: 0
         };
         if(pagedAlarmEvents){
-            let alarmEvents = pagedAlarmEvents.list;
+            let alarmEvents = pagedAlarmEvents && pagedAlarmEvents.list;
             if(alarmEvents){
                 alarmEvents.forEach(item => {
-                    let finishedAt = item.cycle.finishedAt;
+                    let finishedAt = item.createdAt;
                     finishedAt = finishedAt ? DateTime.parse(finishedAt).toString() : '';
+
+                    let alarmEventDetail = item.detail;
                     let obj = {
                         finishedAt: finishedAt,
-                        code: item.cycle.code,
-                        dimensionCode: item.dimension.code,
-                        alarmConditionType: item.alarmConditionType,
-                        content: item.content,
-                        key: item.cycle.id + '-' + item.dimension.id
+                        code: alarmEventDetail.cycleCode,
+                        dimensionCode: alarmEventDetail.dimensionCode,
+                        alarmConditionCategory: item.category,
+                        content: lang.deviation + ": " + alarmEventDetail.deviation + ", " + alarmEventDetail.description,
+                        key: item.cycleId + '-' + item.targetId
                     };
                     dataSource.push(obj);
                 });
