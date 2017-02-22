@@ -208,27 +208,32 @@ class PointDetailsChart extends Component {
                         if(tolerance.code == 'TrendUpper'){
                             lineObj.name = 'ut';
                             ut = parseFloat(tolerance.value);
+                            lines.push(lineObj);
                         }else if(tolerance.code == 'TrendLower'){
                             lineObj.name = 'lt';
                             lt = parseFloat(tolerance.value);
+                            lines.push(lineObj);
                         }else if(tolerance.code == 'SpecUpper'){
                             lineObj.name = 'us';
                             lineObj.itemStyle.normal.color = webtop.getYellowColor();
                             us = parseFloat(tolerance.value);
+                            lines.push(lineObj);
                         }else if(tolerance.code == 'SpecLower'){
                             lineObj.name = 'ls';
                             lineObj.itemStyle.normal.color = webtop.getYellowColor();
                             ls = parseFloat(tolerance.value);
+                            lines.push(lineObj);
                         }else if(tolerance.code == 'RejectUpper'){
                             lineObj.name = 'ur';
                             lineObj.itemStyle.normal.color = webtop.getRedColor();
                             ur = parseFloat(tolerance.value);
+                            lines.push(lineObj);
                         }else if(tolerance.code == 'RejectLower'){
                             lineObj.name = 'lr';
                             lineObj.itemStyle.normal.color = webtop.getRedColor();
                             lr = parseFloat(tolerance.value);
+                            lines.push(lineObj);
                         }
-                        lines.push(lineObj);
                     });
 
                     let yAxis = [];
