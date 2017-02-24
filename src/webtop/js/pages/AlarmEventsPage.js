@@ -54,11 +54,11 @@ class AlarmEventsPage extends Component {
         },{
             title:lang.alarmConditionCategory,
             dataIndex: 'alarmConditionCategory',
-            width: 400
+            width: 200
         },{
             title:lang.alarmContent,
             dataIndex: 'content',
-            width: 300
+            width: 500
         }];
         let dataSource = [];
         let pagination = {
