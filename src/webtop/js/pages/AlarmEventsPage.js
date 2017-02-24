@@ -90,7 +90,7 @@ class AlarmEventsPage extends Component {
             };
         }
         let tableStyle = {
-            height: 'calc(100vh - 260px)',
+            height: 'calc(100vh - 210px)',
             minHeight: 300
         };
         const treeStyle = {
