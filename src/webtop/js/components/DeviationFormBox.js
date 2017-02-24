@@ -72,11 +72,11 @@ class DeviationFormBox extends Component {
 
         let upperLimitDisabled = true,lowerLimitDisabled = true;
         let alarmLowerKey = form.getFieldValue('lowerLimitCode');
-        if(alarmLowerKey == undefined){
+        if(alarmLowerKey === undefined){
             alarmLowerKey = lowerLimitCode;
         }
         let alarmUpperKey = form.getFieldValue('upperLimitCode');
-        if(alarmUpperKey == undefined){
+        if(alarmUpperKey === undefined){
             alarmUpperKey = upperLimitCode;
         }
         if(alarmUpperKey == null || alarmUpperKey == 'null'){

@@ -42,13 +42,13 @@ class SamplesSettingModal extends Component {
                             </FormItem>
                             <FormItem {...formItemLayout} label={lang.carBodyCode}>
                                 {getFieldDecorator('codes',{initialValue: data.codes})(
-                                    <Input type="text" style={{width: '180px'}}/>
+                                    <Input type="text" placeholder={lang.carBodyCode} style={{width: '180px'}}/>
                                 )}
                             </FormItem>
                             <FormItem  {...formItemLayout} label={lang.samplesCount}>
                                 {lang.nearest}
                                 {getFieldDecorator('limit',{initialValue: data.limit})(
-                                    <InputNumber style={{marginLeft:'5px',marginRight:'5px'}}/>
+                                    <InputNumber placeholder={lang.samplesCount} style={{marginLeft:'5px',marginRight:'5px'}}/>
                                 )}
                                 {lang.samplesEnd}
                             </FormItem>
@@ -57,14 +57,6 @@ class SamplesSettingModal extends Component {
                 </Modal>
             </div>
         )
-    }
-
-    shouldComponentUpdate(nextProps,nextState){
-        const {visible,title,data,showContent} = this.props;
-        return visible != nextProps.visible ||
-            title != nextProps.title ||
-            data != nextProps.data ||
-            showContent != nextProps.showContent;
     }
 
     handleOk(){
