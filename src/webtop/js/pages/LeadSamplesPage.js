@@ -165,7 +165,7 @@ class LeadSamplesPage extends Component {
                         let dimensionObj = {
                             key: i+"_"+index,
                             deviation: item.deviation,
-                            value: item.value,
+                            actual: item.value,
                             name: dimension.code,
                         };
                         let tolerances = dimension.tolerances;
