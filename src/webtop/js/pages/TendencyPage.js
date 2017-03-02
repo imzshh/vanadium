@@ -174,7 +174,7 @@ class TendencyPage extends Component {
         }
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
-        metricSetApi.getMetricSet(options).then(({request,body}) => {
+        metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
                     tendencyMetrics: body.metricSet,

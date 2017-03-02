@@ -7,3 +7,11 @@ export function getMetricSet(options) {
     };
     return apiUtility.post(requestOptions);
 }
+
+export function getDimensionMetricSet(options) {
+    var requestOptions = {
+        endPoint: `/dcas/dimensionMetricSet`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
