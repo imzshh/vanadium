@@ -89,6 +89,8 @@ class ComparisonOfActivityChart extends Component {
                         lineObj.name = 'lr';
                         lineObj.itemStyle.normal.color = webtop.getRedColor();
                         lr = tolerance.value;
+                    }else{
+                        return;
                     }
                     for(let i=0;i<metricsLength;i++){
                         if(lineObj.name == 'ut'){
