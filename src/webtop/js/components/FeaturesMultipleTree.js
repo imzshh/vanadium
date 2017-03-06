@@ -37,8 +37,9 @@ class FeaturesMultipleTree extends Component {
                             return;
                         }
                         let featureName = dimension.get('code');
+                        let treeNodeStyle = '';
                         if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {
-                            return;
+                            treeNodeStyle = 'v-hide-tree';
                         }
                         let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
                         let titleHtml = null;
@@ -49,7 +50,7 @@ class FeaturesMultipleTree extends Component {
                         } else {
                             titleHtml = featureName;
                         }
-                        featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
+                        featureNodes.push(<TreeNode title={titleHtml} key={key} className={treeNodeStyle}></TreeNode>);
                     });
 
                     let key = "region_" + region.get('id');
@@ -73,8 +74,9 @@ class FeaturesMultipleTree extends Component {
                     }
 
                     let featureName = dimension.get('code');
+                    let treeNodeStyle = '';
                     if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {
-                        return;
+                        treeNodeStyle = 'v-hide-tree';
                     }
                     let key = 'dimension_' + dimension.get('id') + '_no-region';
                     let titleHtml = null;
@@ -85,7 +87,7 @@ class FeaturesMultipleTree extends Component {
                     } else {
                         titleHtml = featureName;
                     }
-                    featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
+                    featureNodes.push(<TreeNode title={titleHtml} key={key} className={treeNodeStyle}></TreeNode>);
                 });
 
                 treeNodes.push(<TreeNode title={lang.pointsWithoutAnyRegion} key="no-region">{featureNodes}</TreeNode>);
