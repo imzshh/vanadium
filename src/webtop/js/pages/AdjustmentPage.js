@@ -112,14 +112,11 @@ class AdjustmentPage extends Component {
                     </div>
                 </div>
                 <div className='v-fixture-content-right' ref="tableContent">
-                    <div className="v-fixture-table">
-                        <div style={{width: 1140}}>
-                            <Table {...tableParams} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
-                                   rowClassName={this.settingRowStyle.bind(this)}></Table>
-                        </div>
-                    </div>
-                    <AdjustmentFormModal visible={modalVisible} formType={formModalType} data={modalData} onIsShowModal={this.handleCancelAdjustmentFormModal.bind(this)}
-                                          onSave={this.handleSaveAdjustmentFormData.bind(this)}></AdjustmentFormModal>
+                    <Table {...tableParams} pagination={false} onRowClick={this.handleTableRowClick.bind(this)} size="middle"
+                           rowClassName={this.settingRowStyle.bind(this)}/>
+                    <AdjustmentFormModal visible={modalVisible} formType={formModalType} data={modalData}
+                                         onIsShowModal={this.handleCancelAdjustmentFormModal.bind(this)}
+                                          onSave={this.handleSaveAdjustmentFormData.bind(this)}/>
                 </div>
             </div>
         )
