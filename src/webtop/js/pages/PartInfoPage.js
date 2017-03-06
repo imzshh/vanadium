@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Link} from 'react-router';
-import {Spin,Icon,Row,Col,message,Modal,Dropdown} from 'antd';
+import {Spin,Icon,Row,Col,message,Modal,Dropdown,Button} from 'antd';
 const confirm = Modal.confirm;
 
 import AddPartSetModal from '../components/AddPartSetModal';
@@ -36,14 +36,11 @@ class PartInfoPage extends Component {
                 <div className="v-main-container"  style={{paddingTop: '60px'}}>
                     <div className="v-part-info">
                         <div className="v-part-info-content">
+                            <div className="v-toolbar">
+                                <Button onClick={this.handleAddGroupClick.bind(this)}>{lang.newAddGroup}</Button>
+                                <Button onClick={this.handleAddPartClick.bind(this)}>{lang.addPart}</Button>
+                            </div>
                             {groupsList}
-                            <Row gutter={16} style={{marginTop: 10,marginLeft: 0, marginRight: 0}}>
-                                <Col span={6}>
-                                    <div className="v-part-list v-part-list-dashed-border" onClick={this.handleAddPartClick.bind(this)}>
-                                        <Icon type="plus" />{lang.addPart}
-                                    </div>
-                                </Col>
-                            </Row>
                         </div>
                     </div>
                 </div>
@@ -139,6 +136,13 @@ class PartInfoPage extends Component {
         });
     }
 
+    handleAddGroupClick(){
+        this.setState({
+            partGroupModalVisible: true,
+            currentGroup: null
+        });
+    }
+
     handleDeletePartGroupClick(group){
         const {lang,setError,listPartsRequest} = this.props;
         confirm({
@@ -197,7 +201,7 @@ class PartInfoPage extends Component {
                         }
                     });
                 }
-                partList.length && groupList.push(<Grid data={partList} span={6} gutter={16} isLink={true} key={'part'+index}/>);
+                groupList.push(<Grid data={partList} span={6} gutter={16} isLink={true} key={'part'+index}/>);
             });
         }
         if(parts){
@@ -247,12 +251,43 @@ class PartInfoPage extends Component {
     }
 
     handleSetPartGroupChange(value) {
+        const {currentGroup} = this.state;
+        if(!value){
+            return;
+        }
+        if(currentGroup){
+            this.handleEditGroup(value);
+        }else{
+            this.handleCreateGroup(value);
+        }
+    }
+
+    handleCreateGroup(value){
+        const {setError,lang,listPartsRequest} = this.props;
+        const options = {
+            group: {
+                category: 'Part',
+                code: value,
+                name: value
+            }
+        };
+        partGroupsApi.createPartGroup(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                message.success(lang.addSuccessfully);
+            }
+        }).then(() => {
+            listPartsRequest();
+        }).catch(err => {
+            if(this.isMountedFlag){
+                setError(err);
+            }
+        });
+    }
+
+    handleEditGroup(value){
         const {setError, lang, listPartsRequest} = this.props;
         const {currentGroup} = this.state;
         const groupId = currentGroup ? currentGroup.get('id') : '';
-        if (!value) {
-            return;
-        }
         if (!groupId) {
             message.error(lang.noSelectGroup);
             return;
