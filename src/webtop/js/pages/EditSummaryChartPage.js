@@ -213,6 +213,7 @@ class EditSummaryChartPage extends Component {
                     nodeList.push(nodeObj);
                 }else if(component.componentType == 'PartPicture'){
                     const imgObj = {
+                        id: component.id,
                         type: 'PartPicture',
                         left: component.left,
                         top: component.top,
