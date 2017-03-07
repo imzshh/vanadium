@@ -37,7 +37,7 @@ class PartInfoPage extends Component {
                     <div className="v-part-info">
                         <div className="v-part-info-content">
                             <div className="v-toolbar">
-                                <Button onClick={this.handleAddGroupClick.bind(this)}>{lang.newAddGroup}</Button>
+                                <Button onClick={this.handleAddGroupClick.bind(this)}>{lang.addGroup}</Button>
                                 <Button onClick={this.handleAddPartClick.bind(this)}>{lang.addPart}</Button>
                             </div>
                             {groupsList}
