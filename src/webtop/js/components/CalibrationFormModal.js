@@ -30,7 +30,7 @@ class CalibrationFormModal extends Component {
             <Modal maskClosable={false} title={modalTitle} visible={visible} onOk={this.handleSubmitFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
-                        <Form.Item {...formItemLayout} label={lang.operatorName}>
+                        <Form.Item {...formItemLayout} label={lang.operator}>
                             {getFieldDecorator('operatorName', { initialValue: operatorName })(
                                 <Input />
                             )}

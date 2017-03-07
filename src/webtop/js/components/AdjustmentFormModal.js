@@ -36,7 +36,7 @@ class AdjustmentFormModal extends Component {
             <Modal maskClosable={false} title={modalTitle} visible={visible} onOk={this.handleSubmitFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
-                        <Form.Item {...formItemLayout} label={lang.operatorName}>
+                        <Form.Item {...formItemLayout} label={lang.operator}>
                             {getFieldDecorator('operatorName', { initialValue: operatorName })(
                                 <Input />
                             )}
@@ -81,7 +81,7 @@ class AdjustmentFormModal extends Component {
                                 <Input />
                             )}
                         </Form.Item>
-                        <Form.Item {...formItemLayout} label={lang.calibrationTime}>
+                        <Form.Item {...formItemLayout} label={lang.adjustmentTime}>
                             {getFieldDecorator('operatedAt', { initialValue: operatedAt ? moment(operatedAt,"YYYY-MM-DD HH:mm:ss") : operatedAt })(
                                 <DatePicker showTime format="YYYY-MM-DD HH:mm:ss"/>
                             )}
