@@ -17,7 +17,7 @@ class TurnPageSetModal extends Component {
         };
         const { getFieldDecorator } = this.props.form;
         return (
-            <Modal title={lang.turnPageSet} visible={visible} onOk={this.handleSureFormSettingValue.bind(this)} onCancel={this.handleHideModal.bind(this)}>
+            <Modal maskClosable={false} title={lang.turnPageSet} visible={visible} onOk={this.handleSureFormSettingValue.bind(this)} onCancel={this.handleHideModal.bind(this)}>
                 <Form horizontal>
                     <FormItem {...formItemLayout} label={lang.autoTurnPage}>
                         {getFieldDecorator('isAuto',{valuePropName: 'checked',initialValue: isAuto})(<Checkbox></Checkbox>)}

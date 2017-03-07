@@ -60,7 +60,7 @@ class StatisticParamsModal extends Component {
             };
         }
         return (
-            <Modal title={lang.statisticParams} visible={visible} onOk={this.handleSelectedOk.bind(this)} onCancel={this.handleHideModal.bind(this)}>
+            <Modal maskClosable={false} title={lang.statisticParams} visible={visible} onOk={this.handleSelectedOk.bind(this)} onCancel={this.handleHideModal.bind(this)}>
                 <Table rowSelection={rowSelection} {...tableParams} showHeader={false} pagination={false}
                        onRowClick={this.handlerRowClick.bind(this)}></Table>
             </Modal>

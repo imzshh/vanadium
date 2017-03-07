@@ -40,7 +40,7 @@ class TaskFormModal extends Component {
         }
         const dateFormat = "YYYY-MM-DD HH:mm:ss";
         return (
-            <Modal title={lang.task} visible={visible} onCancel={this.handleCancelModal.bind(this)} footer={footerBtn}>
+            <Modal maskClosable={false} title={lang.task} visible={visible} onCancel={this.handleCancelModal.bind(this)} footer={footerBtn}>
                 <div className="v-modal-body-padding">
                     <Form form={this.props.form} horizontal>
                         <FormItem {...formItemLayout} label={lang.task}>

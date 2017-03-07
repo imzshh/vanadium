@@ -75,7 +75,7 @@ class SelectPointsForm extends Component {
             };
         }
         return(
-            <Modal title={lang.pointSelect} visible={visible} onOk={this.handlerSelectPointsOk.bind(this)}
+            <Modal maskClosable={false} title={lang.pointSelect} visible={visible} onOk={this.handlerSelectPointsOk.bind(this)}
                    okText={lang.select} onCancel={this.handlerSelectPointsCancel.bind(this)}>
                 <ul className='v-top-tools'>
                     <li>

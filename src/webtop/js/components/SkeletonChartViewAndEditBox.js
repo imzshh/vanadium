@@ -76,7 +76,7 @@ class SkeletonChartViewAndEditBox extends Component {
                     </ul>
                     <div className='v-toolbar' style={{marginLeft: '240px'}}>
                         <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
-                        <Modal visible={sampleSetModalVisible} title={lang.changeSamplesSetting} onOk={this.getSampleSetFormData.bind(this)} onCancel={this.handleHideSampleSetModal.bind(this)}>
+                        <Modal maskClosable={false} visible={sampleSetModalVisible} title={lang.changeSamplesSetting} onOk={this.getSampleSetFormData.bind(this)} onCancel={this.handleHideSampleSetModal.bind(this)}>
                             <div className="v-modal-body-padding">
                                 <Form horizontal>
                                     <FormItem {...formItemLayout} label={lang.startTime}>

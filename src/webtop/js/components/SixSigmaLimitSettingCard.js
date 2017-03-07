@@ -25,7 +25,7 @@ class LimitSettingCard extends Component {
         return (
         <div className="v-sixSigma-limit-btn">
         <Button onClick={() => this.handleShowModalClick(true)}>{lang.thresholdSetting}</Button>
-        <Modal title={lang.settingSixSigmaThreshold}  visible={this.state.modalVisible} onOk={() => this.handleHideModalOK(false)} onCancel={() => this.handleHideModalCancel(false)} width="400px">
+        <Modal maskClosable={false} title={lang.settingSixSigmaThreshold}  visible={this.state.modalVisible} onOk={() => this.handleHideModalOK(false)} onCancel={() => this.handleHideModalCancel(false)} width="400px">
         <Form horizontal>
         <Form.Item>
               <div className='sixSigmaLimit-form1'><div className="sixSigmaLimit-form-green"></div>

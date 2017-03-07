@@ -43,7 +43,7 @@ class RegionManagementModal extends Component {
         });
 
         return(
-            <Modal title={lang.regionManagement} visible={regionVisible} width='600px'
+            <Modal maskClosable={false} title={lang.regionManagement} visible={regionVisible} width='600px'
                    footer={[]} onCancel={this.handlerRegionManagementCancel.bind(this)}>
                 <Form horizontal>
                     <div className="v-toolbar v-btn-list-padding ">

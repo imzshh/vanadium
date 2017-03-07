@@ -26,7 +26,7 @@ class ActivityModal extends Component {
             createdAt = DateTime.parse(data.createdAt).toString();
         }
         return (
-            <Modal title={lang.viewActivity} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
+            <Modal maskClosable={false} title={lang.viewActivity} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <FormItem {...formItemLayout} label={lang.title}>

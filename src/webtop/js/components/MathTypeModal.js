@@ -89,7 +89,7 @@ class MathTypeModal extends Component {
             };
         }
         return (
-            <Modal title={lang.mathType} visible={mathTypeVisible} width={700}
+            <Modal maskClosable={false} title={lang.mathType} visible={mathTypeVisible} width={700}
                    onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <div className="v-form-group">

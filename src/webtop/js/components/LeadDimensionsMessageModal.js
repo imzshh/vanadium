@@ -107,7 +107,7 @@ class LeadDimensionsMessage extends Component {
             };
         }
         return (
-            <Modal title={lang.leadMonitoringMessage} visible={visible} onOk={this.handleLeadDimensionsMessageOk.bind(this)}
+            <Modal maskClosable={false} title={lang.leadMonitoringMessage} visible={visible} onOk={this.handleLeadDimensionsMessageOk.bind(this)}
                     onCancel={this.handleLeadDimensionsMessageCancel.bind(this)}>
                 <div className="v-lead-dimension-modal">
                     <ul className="v-select-lead-file">

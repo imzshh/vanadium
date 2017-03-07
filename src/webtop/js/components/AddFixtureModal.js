@@ -30,7 +30,7 @@ class AddFixtureModal extends Component {
             fixtures = model ? model.get('fixtures') : null;
         }
         return (
-            <Modal title={lang.addStation} visible={visible} onOk={this.handleSettingFixtureNameOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
+            <Modal maskClosable={false} title={lang.addStation} visible={visible} onOk={this.handleSettingFixtureNameOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.station}>

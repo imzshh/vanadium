@@ -415,7 +415,7 @@ class FunctionSizeModal extends Component {
             title = lang.editMonitoringPointMessage;
         }
         return (
-            <Modal title={title} visible={functionSizeVisible} footer={[]} onCancel={this.handleFunctionSizCancel.bind(this)}>
+            <Modal maskClosable={false} title={title} visible={functionSizeVisible} footer={[]} onCancel={this.handleFunctionSizCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <FunctionSizeForm partId={partId} isCreateDimension={isCreateDimension} data={feature} model={model} lang={lang} onShowModal={onShowModal} setError={setError} getModelDetailRequest={getModelDetailRequest}/>
                 </div>

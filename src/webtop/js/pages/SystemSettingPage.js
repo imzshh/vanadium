@@ -46,7 +46,7 @@ class SystemSettingForm extends Component {
                         <div className="v-form-group-title">{lang.smtpSetting}</div>
                         <div className="v-form-group-actions">
                             <Button htmlType="button" onClick={this.emailNoTest.bind(this)}>{lang.test}</Button>
-                            <Modal title={lang.testEmailRecipients} visible={this.state.emailVisible}
+                            <Modal maskClosable={false} title={lang.testEmailRecipients} visible={this.state.emailVisible}
                                    onOk={this.handleEmailAddrSendClick.bind(this)} onCancel={this.handleEmailCancel.bind(this)}>
                                 {getFieldDecorator('emailTest', {
                                     initialValue:''
@@ -95,7 +95,7 @@ class SystemSettingForm extends Component {
                         <div className="v-form-group-title">{lang.smsSetting}</div>
                         <div className="v-form-group-actions">
                             <Button htmlType="button" onClick={this.mobileNoTest.bind(this)}>{lang.test}</Button>
-                            <Modal title={lang.phoneNumOfTestMessageRecipients} visible={this.state.mesVisible}
+                            <Modal maskClosable={false} title={lang.phoneNumOfTestMessageRecipients} visible={this.state.mesVisible}
                                    onOk={this.handleMobileNoSendClick.bind(this)} onCancel={this.handleMesCancel.bind(this)}>
                                 {getFieldDecorator('mesTest', {
                                     initialValue:''

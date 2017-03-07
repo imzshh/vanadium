@@ -27,7 +27,7 @@ class SamplesSettingModal extends Component {
         return (
             <div>
                 {sampleContent}
-                <Modal visible={visible} title={title} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
+                <Modal maskClosable={false} visible={visible} title={title} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                     <div className="v-modal-body-padding">
                         <Form horizontal>
                             <FormItem {...formItemLayout} label={lang.startTime}>

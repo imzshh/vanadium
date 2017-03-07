@@ -39,12 +39,12 @@ class DeviceModal extends Component {
         
 
         return (
-            <Modal title={lang.pointRelevantDevice} visible={this.props.deviceVisible}
+            <Modal maskClosable={false} title={lang.pointRelevantDevice} visible={this.props.deviceVisible}
                    footer={[]} onCancel={this.handleCancel.bind(this)}>
                 <div className="v-toolbar v-btn-list-padding v-div-border-bottom">
                     <Button type="primary" onClick={this.handleAddDeviceClick.bind(this)}>{lang.addDevice}</Button>
                     <Button onClick={this.handleDeleteDeviceClick.bind(this)}>{lang.deleteDevice}</Button>
-                    <Modal style={{display:"InlineBlock"}}  title={lang.selectDevice} visible={visible} onCancel={this.handleSelectDeviceCancel.bind(this)} onOk={this.handleSelectDeviceOk.bind(this)}>
+                    <Modal maskClosable={false} style={{display:"InlineBlock"}}  title={lang.selectDevice} visible={visible} onCancel={this.handleSelectDeviceCancel.bind(this)} onOk={this.handleSelectDeviceOk.bind(this)}>
                         <div className="stations-menu">
                             <Menu  selectedKeys={[currentStation]} onClick={this.handleStationSelect.bind(this)}>
                                 {loopMenu(stations)}

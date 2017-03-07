@@ -59,7 +59,7 @@ class SelectPartOrRegionModal extends Component {
         };
 
         return (
-            <Modal title={lang.selectPartOrRegion} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
+            <Modal maskClosable={false} title={lang.selectPartOrRegion} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
                 <div style={treeStyle}>
                     {
                         nodes && nodes.length ?

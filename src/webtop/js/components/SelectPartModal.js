@@ -21,7 +21,7 @@ class SelectPartModal extends Component {
         const {partId} = this.state;
 
         return (
-            <Modal title={title} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
+            <Modal maskClosable={false} title={title} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
                 <PartsTree onlyPart={true} partId={partId} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
             </Modal>
         )

@@ -46,7 +46,7 @@ class SelectPartsTableModal extends Component {
             };
         }
         return (
-            <Modal title={lang.selectPart} visible={visible} onOk={this.handleSureSelectedPart.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <Modal maskClosable={false} title={lang.selectPart} visible={visible} onOk={this.handleSureSelectedPart.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <Table rowSelection={rowSelection} {...tableParams} pagination={false} size="middle" style={{height:height + 40}}>
 
                 </Table>

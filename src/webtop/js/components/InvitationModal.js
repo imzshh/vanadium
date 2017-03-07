@@ -77,7 +77,7 @@ class InvitationModal extends Component {
             );
         });
         return (
-            <Modal title={lang.invitation} visible={visible} onOk={this.handleSureFormData.bind(this)}
+            <Modal maskClosable={false} title={lang.invitation} visible={visible} onOk={this.handleSureFormData.bind(this)}
              onCancel={this.handleCancelModal.bind(this)} okText={lang.sendInviteEmail} confirmLoading={isLoading}>
                 <Form horizontal className="v-margin-top">
                     {formItems}

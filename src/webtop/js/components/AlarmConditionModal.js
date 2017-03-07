@@ -42,7 +42,7 @@ class AlarmConditionModal extends Component {
             settingFormHtml = <ProcessControlFormBox form={this.props.form} data={data}></ProcessControlFormBox>;
         }
         return (
-            <Modal title={lang.alarmSetting} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)} visible={visible} width={800}>
+            <Modal maskClosable={false} title={lang.alarmSetting} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)} visible={visible} width={800}>
                 <div className="v-modal-body-padding">
                     <RadioGroup value={alarmItemValue} onChange={this.handleAlarmItemChange.bind(this)}>
                         <Radio style={radioNavStyle} key='deviation' value='deviation'>{lang.deviationAlarm}</Radio>

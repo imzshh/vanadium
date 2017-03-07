@@ -62,7 +62,7 @@ class SelectUsersModal extends Component {
             };
         }
         return (
-            <Modal onOk={this.handleSelectUsersOk.bind(this)} onCancel={this.handleCancelModal.bind(this)} visible={visible} title={lang.selectUsers}>
+            <Modal maskClosable={false} onOk={this.handleSelectUsersOk.bind(this)} onCancel={this.handleCancelModal.bind(this)} visible={visible} title={lang.selectUsers}>
                 <Table rowSelection={rowSelection} size='middle' {...tableParams} style={{height: 440}}>
                 </Table>
             </Modal>

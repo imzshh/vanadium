@@ -102,7 +102,7 @@ class ActivityManagementPage extends Component {
 
                     <ComparisonOfActivityModal partId={partId} regionId={regionId} activity={activity} visible={comparisonVisible}
                                                onIsShowModal={this.handleIsShowComparisonOfActivityModal.bind(this)}></ComparisonOfActivityModal>
-                    <Modal title={formTitle} visible={activityFormVisible} footer={[]}
+                    <Modal maskClosable={false} title={formTitle} visible={activityFormVisible} footer={[]}
                            onCancel={this.handleCancelActivityFormModal.bind(this)}>
                         <div className='v-form-container-sm'>
                             <ActivityManagementForm activity={activity} formType={formType} partId={this.props.params.partId}

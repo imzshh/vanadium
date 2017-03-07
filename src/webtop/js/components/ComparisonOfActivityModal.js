@@ -200,7 +200,7 @@ class ComparisonOfActivityModal extends Component {
             };
         }
         return (
-            <Modal footer={[]} onCancel={this.handleCancelModal.bind(this)} visible={visible} width={800}>
+            <Modal maskClosable={false} footer={[]} onCancel={this.handleCancelModal.bind(this)} visible={visible} width={800}>
                 <ul className='v-activity-ul'>
                     <li>{lang.samplesCount}:</li>
                     <li><InputNumber value={samples} style={{margin:'0 3px'}} onChange={this.handleSamplesChange.bind(this)}></InputNumber></li>

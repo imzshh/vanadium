@@ -40,7 +40,7 @@ class AddPartSetModal extends Component {
         });
 
         return (
-            <Modal title={lang.partMessage} visible={visible} onOk={this.handleSetPartOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
+            <Modal maskClosable={false} title={lang.partMessage} visible={visible} onOk={this.handleSetPartOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding" style={{height: 400}}>
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.name}>

@@ -92,7 +92,7 @@ class SettingSummaryNodeModal extends Component {
             marginTop: "-15px"
         };
         return (
-            <Modal title={lang.summarySetting} visible={visible} onOk={this.handleSummarySettingOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
+            <Modal maskClosable={false} title={lang.summarySetting} visible={visible} onOk={this.handleSummarySettingOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.summaryType}>
