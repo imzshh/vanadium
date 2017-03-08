@@ -101,34 +101,34 @@ class FunctionSizeForm extends Component {
                     <Row>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.trendUpperLimit}>
-                                {getFieldDecorator('TrendUpper',{initialValue: data.TrendUpper || null})(
+                                {getFieldDecorator('TrendUpper',{initialValue: data.TrendUpper})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.specUpperLimit}>
-                                {getFieldDecorator('SpecUpper',{initialValue: data.SpecUpper || null})(
+                                {getFieldDecorator('SpecUpper',{initialValue: data.SpecUpper})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.rejectUpperLimit}>
-                                {getFieldDecorator('RejectUpper',{initialValue: data.RejectUpper || null})(
+                                {getFieldDecorator('RejectUpper',{initialValue: data.RejectUpper})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                         </Col>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.trendLowerLimit}>
-                                {getFieldDecorator('TrendLower',{initialValue: data.TrendLower || null})(
+                                {getFieldDecorator('TrendLower',{initialValue: data.TrendLower})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.specLowerLimit}>
-                                {getFieldDecorator('SpecLower',{initialValue: data.SpecLower || null})(
+                                {getFieldDecorator('SpecLower',{initialValue: data.SpecLower})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.rejectLowerLimit}>
-                                {getFieldDecorator('RejectLower',{initialValue: data.RejectLower || null})(
+                                {getFieldDecorator('RejectLower',{initialValue: data.RejectLower})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
@@ -140,34 +140,34 @@ class FunctionSizeForm extends Component {
                     <Row>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.cpUpperLimit}>
-                                {getFieldDecorator('CpUpper',{initialValue: data.CpUpper || null})(
+                                {getFieldDecorator('CpUpper',{initialValue: data.CpUpper})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.cpkUpperLimit}>
-                                {getFieldDecorator('CpkUpper',{initialValue: data.CpkUpper || null})(
+                                {getFieldDecorator('CpkUpper',{initialValue: data.CpkUpper})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.sixUpperLimit}>
-                                {getFieldDecorator('SixSigmaUpper',{initialValue: data.SixSigmaUpper || null})(
+                                {getFieldDecorator('SixSigmaUpper',{initialValue: data.SixSigmaUpper})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                         </Col>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.cpLowerLimit}>
-                                {getFieldDecorator('CpLower',{initialValue: data.CpLower || null})(
+                                {getFieldDecorator('CpLower',{initialValue: data.CpLower})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.cpkLowerLimit}>
-                                {getFieldDecorator('CpkLower',{initialValue: data.CpkLower || null})(
+                                {getFieldDecorator('CpkLower',{initialValue: data.CpkLower})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.sixLowerLimit}>
-                                {getFieldDecorator('SixSigmaLower',{initialValue: data.SixSigmaLower || null})(
+                                {getFieldDecorator('SixSigmaLower',{initialValue: data.SixSigmaLower})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
@@ -175,7 +175,7 @@ class FunctionSizeForm extends Component {
                     </Row>
                     <Row style={{marginTop:'1em'}}>
                         <FormItem {...formItemLayout} label={lang.monitoringLevel}>
-                            <Select onChange={this.handleSelectMonitoringLevelChange.bind(this)} value={monitoringLevelId} placeholder={lang.monitoringLevel}>
+                            <Select onChange={this.handleSelectMonitoringLevelChange.bind(this)} value={monitoringLevelId ? monitoringLevelId + '' : ''} placeholder={lang.monitoringLevel}>
                                 {loopOptions(monitoringLevels)}
                             </Select>
                         </FormItem>
@@ -214,7 +214,7 @@ class FunctionSizeForm extends Component {
             });
             this.setState({
                 monitoringLevels: monitoringLevels,
-                monitoringLevelId: monitoringLevelId.toString(),
+                monitoringLevelId: monitoringLevelId,
             });
         }).catch(err => {
             message.error(err.message);
