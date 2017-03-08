@@ -41,7 +41,7 @@ class AddPartSetModal extends Component {
 
         return (
             <Modal title={lang.partMessage} visible={visible} onOk={this.handleSetPartOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
-                <div className="v-modal-body-padding" style={{height: 400}}>
+                <div className="v-modal-body-padding" style={{height: 90}}>
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.name}>
                             <Input value={name} placeholder={lang.partName} onChange={this.handlePartNameChange.bind(this)}/>
@@ -51,7 +51,7 @@ class AddPartSetModal extends Component {
                                     onChange={this.handleSelectGroupChange.bind(this)}>
                                 {options}
                             </Select>
-                            <Button onClick={this.handleAddPartGroupClick.bind(this)} style={{float: 'right'}}>{lang.newAddGroup}</Button>
+                            <Button onClick={this.handleAddPartGroupClick.bind(this)} style={{float: 'right'}}>{lang.addGroup}</Button>
                         </Form.Item>
                     </Form>
                     <AddPartGroupModal visible={partGroupModalVisible}
