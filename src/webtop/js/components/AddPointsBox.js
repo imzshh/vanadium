@@ -38,7 +38,7 @@ class AddPointsBox extends Component {
             statisticsParams.forEach((statistic,index) => {
                 let name = statistic;
                 if(statistic == 'sixSigma'){
-                    name = '6δ';
+                    name = '6σ';
                 }
                 let liItem = <li key={statistic}>{name}</li>;
                 let liItemValue = <li key={index}>-</li>;

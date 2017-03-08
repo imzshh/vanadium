@@ -92,7 +92,7 @@ class PointDetailsChart extends Component {
                                 itemBackgroundColor = this.getBackgroundColor(ppkValue,ppkLower,ppkUpper,'bigger');
                                 itemValue = ppk;
                             }else if(param == 'sixSigma'){
-                                name = '6δ';
+                                name = '6σ';
                                 let sixSigmaValue = parseFloat(statistic.sixSigma);
                                 itemBackgroundColor = this.getBackgroundColor(sixSigmaValue,sixSigmaLower,sixSigmaUpper);
                                 itemValue = sixSigma;
