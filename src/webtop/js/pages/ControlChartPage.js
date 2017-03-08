@@ -101,7 +101,7 @@ class ControlChartPage extends Component {
                     <ControlChart chartSet={chartSet} chartData={controlCharts} onDbClick={this.getChartPointMessage.bind(this)} animation={false}/>
                 </div>
 
-                <Modal title={<div style={{height: 12}}></div>} footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
+                <Modal maskClosable={false} title={<div style={{height: 12}}></div>} footer={[]} visible={visible} onCancel={this.handleCancelModal.bind(this)}>
                     <div className="v-control-chart-modal">
                         <ul>
                             <li>

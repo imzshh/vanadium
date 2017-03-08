@@ -22,7 +22,7 @@ class EditStationModal extends Component {
             wrapperCol: { span: 12}
         };
         return (
-            <Modal title={lang.setStation} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <Modal maskClosable={false} title={lang.setStation} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <Form style={{marginTop: "10px"}}>
                     <Form.Item {...formItemLayout} label={lang.station}>
                         <Input value={stationName} onChange={this.handleSetStationNameChange.bind(this)}/>

@@ -44,7 +44,7 @@ class IssueReasonManagementPage extends Component {
                     <Button type="primary" onClick={this.handleAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handleEditClick.bind(this)}>{lang.edit}</Button>
                     <Button onClick={this.handleDeleteClick.bind(this)}>{lang.delete}</Button>
-                    <Modal title={modelTitle} visible={visible}
+                    <Modal maskClosable={false} title={modelTitle} visible={visible}
                            onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                         <div className="v-modal-body-padding">
                             <Form horizontal >

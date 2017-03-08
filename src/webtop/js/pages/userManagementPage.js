@@ -149,7 +149,7 @@ class UserManagementPage extends Component {
                     <Button type="primary" onClick={this.handlerAddClick.bind(this)}>{lang.add}</Button>
                     <Button onClick={this.handlerResetPwdClick.bind(this)}>{lang.changePassword}</Button>
                     <Button onClick={this.handlerDelClick.bind(this)}>{lang.delete}</Button>
-                    <Modal title={lang.setPassword} visible={setPwdVisible}
+                    <Modal maskClosable={false} title={lang.setPassword} visible={setPwdVisible}
                            onOk={this.handlerResetPwdSureClick.bind(this)} onCancel={this.handlerResetPwdCancel.bind(this)}>
                         <div className="v-modal-body-padding">
                             <Row type="flex" justify="center">
@@ -162,7 +162,7 @@ class UserManagementPage extends Component {
                             </Row>
                         </div>
                     </Modal>
-                    <Modal title={lang.confirm} visible={delVisible}
+                    <Modal maskClosable={false} title={lang.confirm} visible={delVisible}
                            onOk={this.handlerDelSureClick.bind(this)} onCancel={this.handleDelCancel.bind(this)}>
                         <p>{lang.confirmDelUser}</p>
                     </Modal>

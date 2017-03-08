@@ -42,7 +42,7 @@ class LineStyleModal extends Component {
             lineStyle.strokeDasharray = "5,5";
         }
         return (
-            <Modal title={lang.settingLine} visible={visible} onOk={this.handleSettingLineOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
+            <Modal maskClosable={false} title={lang.settingLine} visible={visible} onOk={this.handleSettingLineOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.color}>

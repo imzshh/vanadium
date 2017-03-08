@@ -71,7 +71,7 @@ class FontTypeModal extends Component {
             fontStyleValue = 2;
         }
         return(
-            <Modal title={lang.fontType} visible={visible} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
+            <Modal maskClosable={false} title={lang.fontType} visible={visible} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.fontColor}>

@@ -54,7 +54,7 @@ class DeletedMonitoringTable extends Component {
             };
         }
         return(
-            <Modal title={lang.deletedMonitoring} visible={this.props.DeletedMonitoringVisible}
+            <Modal maskClosable={false} title={lang.deletedMonitoring} visible={this.props.DeletedMonitoringVisible}
                    footer={[]} onCancel={this.handleDeletedMonitoringCancel.bind(this)}>
                 <Table {...tableParams} size='middle' pagination={false} style={{height: 340}}/>
             </Modal>

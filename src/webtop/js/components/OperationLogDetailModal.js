@@ -48,7 +48,7 @@ class OperationLogDetailModal extends Component {
         
         let dataSource = this.getDataSourceByOperationLogDetail(operationLogDetail);
         return (
-            <Modal onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
+            <Modal maskClosable={false} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
                 <Table dataSource={dataSource} columns={columns} pagination={false}/>
             </Modal>
         )

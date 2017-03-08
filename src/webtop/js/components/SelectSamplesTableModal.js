@@ -51,7 +51,7 @@ class SelectSamplesTableModal extends Component {
             };
         }
         return(
-            <Modal title={lang.samplesSelect} visible={visible} onOk={this.handleSelectedSamplesOk.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <Modal maskClosable={false} title={lang.samplesSelect} visible={visible} onOk={this.handleSelectedSamplesOk.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <Table {...tableParams} rowSelection={rowSelection} size='middle' pagination={false} style={{height: 340}}/>
             </Modal>
         )

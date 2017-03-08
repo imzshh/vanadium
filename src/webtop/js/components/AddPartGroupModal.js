@@ -24,7 +24,7 @@ class AddPartGroupModal extends Component {
         };
 
         return (
-            <Modal title={lang.groupName} visible={visible} onOk={this.handleSetPartGroupOk.bind(this)}
+            <Modal maskClosable={false} title={lang.groupName} visible={visible} onOk={this.handleSetPartGroupOk.bind(this)}
                    onCancel={this.handleSetPartGroupCancel.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>

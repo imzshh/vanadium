@@ -56,7 +56,7 @@ class SkeletonChartDimensionSelectModal extends Component {
             verticalBtnTitle = verticalDimension.name;
         }
         return (
-            <Modal width="300px" title={lang.pointSelect} visible={visible} onOk={this.handleSureSet.bind(this)} onCancel={this.handleCancelSet.bind(this)}>
+            <Modal maskClosable={false} width="300px" title={lang.pointSelect} visible={visible} onOk={this.handleSureSet.bind(this)} onCancel={this.handleCancelSet.bind(this)}>
                 <div style={titleStyle}>
                     {lang.horizontal}
                     <RadioGroup value={horizontalSetType} style={radioStyle}

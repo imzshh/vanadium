@@ -55,7 +55,7 @@ class ParetoChartFormModal extends Component {
             lineHeight: '30px'
         };
         return (
-            <Modal title={lang.tendencyChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <Modal maskClosable={false} title={lang.tendencyChartSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.statisticType}>

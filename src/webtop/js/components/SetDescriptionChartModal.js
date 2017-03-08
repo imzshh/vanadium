@@ -142,7 +142,7 @@ class SetDescriptionChartModal extends Component {
         </div>;
 
         return (
-            <Modal title={titleHtml} visible={visible} footer={isEdit ? footerBtn : ''} width="650px" onCancel={this.handleSettingCancel.bind(this)}>
+            <Modal maskClosable={false} title={titleHtml} visible={visible} footer={isEdit ? footerBtn : ''} width="650px" onCancel={this.handleSettingCancel.bind(this)}>
                 {
                     isEdit ?
                         <div style={{paddingLeft: '16px'}}>

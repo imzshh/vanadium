@@ -30,7 +30,7 @@ class CpCpkChartFormModal extends Component {
             wrapperCol: { span: 12}
         };
         return (
-            <Modal title={lang.cpCpkSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <Modal maskClosable={false} title={lang.cpCpkSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.arguments}>

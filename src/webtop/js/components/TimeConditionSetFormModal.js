@@ -34,7 +34,7 @@ class TimeConditionSetFormModal extends Component {
         };
         const dateFormat = "YYYY-MM-DD";
         return (
-            <Modal title={lang.timeConditionSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <Modal maskClosable={false} title={lang.timeConditionSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <Form.Item {...formItemLayout} label={lang.timeType}>

@@ -133,6 +133,7 @@ export default {
     component: '零件',
     confineTo: '范围内',
     confirm: '确认',
+    confirmCancelSampleSet: '确认取消样本设置吗？',
     confirmDelUser: '确定要删除此用户吗？',
     confirmPassword: '确认密码',
     confirmModify:'确认修改',

@@ -111,7 +111,7 @@ class SkeletonChartSetModal extends Component {
             };
         }
         return (
-            <Modal width="850px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
+            <Modal maskClosable={false} width="850px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
                 <div className="v-skeleton-chart-box">
                     <div className="v-skeleton-chart-box-left">
                         <SkeletonChart style={chartStyle} isEdit={true} chartSet={chartSet} animation={false}/>
