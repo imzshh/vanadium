@@ -53,8 +53,8 @@ class FontTypeModal extends Component {
         });
         fontStyleList.forEach((style,index) => {
             let newFontStyle = this.trimFontStyle(style.value);
-            const fontStyleValue = style.value ? style.value + '' : '';
-            let fontStyleItem = <Option key={style.value} value={fontStyleValue}><span style={newFontStyle}>{style.name}</span></Option>;
+            const fontValue = style.value ? style.value + '' : '0';
+            let fontStyleItem = <Option key={style.value} value={fontValue}><span style={newFontStyle}>{style.name}</span></Option>;
             fontStyleMenu.push(fontStyleItem);
         });
         let fontType = this.trimFontStyle(fontStyle);
@@ -90,7 +90,7 @@ class FontTypeModal extends Component {
                             </Select>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.fontType}>
-                            <Select value={fontStyleValue} onChange={this.handleSelectFontStyleChange.bind(this)} style={{width: '120px'}} showSearch
+                            <Select value={fontStyleValue + ''} onChange={this.handleSelectFontStyleChange.bind(this)} style={{width: '120px'}} showSearch
                                     optionFilterProp="children" notFoundContent={lang.noSearchedData}>
                                 {fontStyleMenu}
                             </Select>
