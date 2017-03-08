@@ -25,8 +25,8 @@ class SelectPointsModal extends Component {
 
     render() {
         let {lang,visible} = this.props;
-        let {featureValue,selectedRows,regionId} = this.state;
-        let dataSource = [],pageSize = 15,dimensions = [],regions = [];
+        let {featureValue,selectedRows,partId,regionId} = this.state;
+        let dataSource = [],pageSize = 15,dimensions = [],regions = null;
         let model = this.getModel();
         if(model){
             dimensions = model.get('dimensions');
@@ -46,9 +46,14 @@ class SelectPointsModal extends Component {
             dataSource = data;
         }
 
-        let loopRegions = data => data.map((item) => {
-            return <Option key={item.get('id')} value={item.get('id')}>{item.get('name')}</Option>;
-        });
+        let loopRegions = data => {
+            if(!data){
+                return [];
+            }
+            data.map((item) => {
+                return <Option key={item.get('id')} value={item.get('id')}>{item.get('name')}</Option>;
+            });
+        };
         const columns = [{
             title:lang.monitoringName,
             dataIndex:'name'
@@ -61,8 +66,8 @@ class SelectPointsModal extends Component {
             tableParams = {
                 columns: columns,
                 dataSource: dataSource,
-                scroll: { y: 350 },
-                bodyStyle: {height: 350},
+                scroll: { y: 420 },
+                bodyStyle: {height: 420},
                 pagination: { pageSize: pageSize ,total:dataSource.length}
             };
         }
@@ -84,7 +89,7 @@ class SelectPointsModal extends Component {
 
                 <div className='v-select-point-content-div'>
                     <div className='v-left-part-tree'>
-                        <PartsTree noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
+                        <PartsTree noShowLevel='region' partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
                     </div>
                     <div className='v-right-point-table'>
                         <Table onRowClick={this.handleTableRowClick.bind(this)} size="middle" rowClassName={this.settingRowStyle.bind(this)} {...tableParams}/>
@@ -109,7 +114,7 @@ class SelectPointsModal extends Component {
             const {parts,getModelDetailRequest} = this.props;
             const model = parts.getById(partId);
             const dimensions = model ? model.get('dimensions') : null;
-            if (!dimensions) {
+            if (!dimensions || !dimensions.count()) {
                 getModelDetailRequest({modelId:partId});
             }
         }
@@ -130,6 +135,12 @@ class SelectPointsModal extends Component {
             this.setState({
                 partId: part[1],
                 regionId: undefined
+            });
+        }
+        if(part[0] == 'region'){
+            this.setState({
+                partId: undefined,
+                regionId: part[1]
             });
         }
     }
