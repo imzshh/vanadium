@@ -16,7 +16,7 @@ export default {
     addCalibrationTime: '请添加标定时间',
     addDevice:'添加设备',
     addFailed:'添加失败',
-    addGroup: "新增组别",
+    addGroup: "添加组别",
     addAdjustmentRecordOfFixture: '添加工装调整记录',
     addCalibrationRecordOfFixture: '添加工装标定记录',
     addImg: '添加图片',
