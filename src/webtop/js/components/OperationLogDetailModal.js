@@ -155,63 +155,63 @@ class OperationLogDetailModal extends Component {
                     },{
                         key: '5',
                         updateContent: lang.trendUpperLimit,
-                        beforeUpdate:  this.getTolerancesValueByName(beforeModifyObject.tolerances, "TrendUpper"),
-                        afterUpdate:  this.getTolerancesValueByName(afterModifyObject.tolerances, "TrendUpper"),
+                        beforeUpdate:  this.getTolerancesValueByCode(beforeModifyObject.tolerances, "TrendUpper"),
+                        afterUpdate:  this.getTolerancesValueByCode(afterModifyObject.tolerances, "TrendUpper"),
                     },{
                         key: '6',
                         updateContent: lang.trendLowerLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "TrendLower"),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "TrendLower"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "TrendLower"),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "TrendLower"),
                     },{
                         key: '7',
                         updateContent: lang.specUpperLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "SpecUpper"),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "SpecUpper"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "SpecUpper"),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "SpecUpper"),
                     },{
                         key: '8',
                         updateContent: lang.specLowerLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "SpecLower"),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "SpecLower"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "SpecLower"),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "SpecLower"),
                     },{
                         key: '9',
                         updateContent: lang.rejectUpperLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "RejectUpper"),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "RejectUpper"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "RejectUpper"),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "RejectUpper"),
                     },{
                         key: '10',
                         updateContent: lang.rejectLowerLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "RejectLower"),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "RejectLower"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "RejectLower"),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "RejectLower"),
                     },{
                         key: '11',
                         updateContent: lang.cpUpperLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "CpUpper"),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "CpUpper"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "CpUpper"),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "CpUpper"),
                     },{
                         key: '12',
                         updateContent: lang.cpLowerLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "CpLower"),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "CpLower"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "CpLower"),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "CpLower"),
                     },{
                         key: '13',
                         updateContent: lang.cpkUpperLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "CpkUpper "),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "CpkUpper"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "CpkUpper "),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "CpkUpper"),
                     },{
                         key: '14',
                         updateContent: lang.cpkLowerLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "CpkLower"),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "CpkLower"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "CpkLower"),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "CpkLower"),
                     },{
                         key: '15',
                         updateContent: lang.sixUpperLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "SixSigmaUpper"),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "SixSigmaUpper"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "SixSigmaUpper"),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "SixSigmaUpper"),
                     },{
                         key: '16',
                         updateContent: lang.sixLowerLimit,
-                        beforeUpdate: this.getTolerancesValueByName(beforeModifyObject.tolerances, "SixSigmaLower"),
-                        afterUpdate: this.getTolerancesValueByName(afterModifyObject.tolerances, "SixSigmaLower"),
+                        beforeUpdate: this.getTolerancesValueByCode(beforeModifyObject.tolerances, "SixSigmaLower"),
+                        afterUpdate: this.getTolerancesValueByCode(afterModifyObject.tolerances, "SixSigmaLower"),
                     }];
                 break;
             case "Group":
@@ -328,13 +328,13 @@ class OperationLogDetailModal extends Component {
         return dataSource;
     }
 
-    getTolerancesValueByName(tolerances,name){
+    getTolerancesValueByCode(tolerances,name){
         let value = 0;
         if(!tolerances || tolerances.length < 1){
             return value;
         }
         tolerances.forEach(tolerance => {
-            if(tolerance.name.toLowerCase() == name.toLowerCase()){
+            if(tolerance.code.toLowerCase() == name.toLowerCase()){
                 value = tolerance.value;
             }
         });
