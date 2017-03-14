@@ -26,7 +26,7 @@ class LeadDimensionsMessage extends Component {
         const actionUrl = `/Import/DimensionsPreview?modelId=${partId}&callback=parent.__callback`;
         const columns = [{
             title: lang.monitoringName,
-            dataIndex: 'name',
+            dataIndex: 'code',
             width: 120
         },{
             title: 'UT',
@@ -154,7 +154,7 @@ class LeadDimensionsMessage extends Component {
             dimensions.forEach((dimension,index) => {
                 let dimensionObj = {
                     key: index,
-                    name: dimension.name,
+                    code: dimension.code,
                     description: dimension.description
                 };
                 let tolerances = dimension.tolerances;
