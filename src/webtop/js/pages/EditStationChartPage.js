@@ -26,6 +26,7 @@ class EditStationChartPage extends Component {
             selectedComponentId: null,
             editCoordinate: null
         };
+        this.isSaveStationChartFinishedFlag = true;
     }
 
     render(){
@@ -392,7 +393,10 @@ class EditStationChartPage extends Component {
     }
 
     handleSaveStationChartSettingClick(){
-        const {lang} = this.props;
+        if(!this.isSaveStationChartFinishedFlag){
+            return;
+        }
+        const {lang,listStationsReportsRequest} = this.props;
         const {stationId,stationReportId} = this.props.params;
         const {reportName} = this.state;
         if(stationId){
@@ -409,9 +413,11 @@ class EditStationChartPage extends Component {
                 message.error(lang.noSettingName);
                 return;
             }
+            this.isSaveStationChartFinishedFlag = false;
             if(!stationReportId){
                 createReport({report:options}).then(({request,body}) => {
                     if(this.isMountedFlag){
+                        this.isSaveStationChartFinishedFlag = true;
                         message.success(lang.addSuccessfully);
                         const report = body.report;
                         if(report){
@@ -425,19 +431,22 @@ class EditStationChartPage extends Component {
                         targetId: stationId,
                         category: 'StationFixturesReport'
                     };
-                    this.props.listStationsReportsRequest(options);
+                    listStationsReportsRequest && listStationsReportsRequest(options);
                 }).catch(err => {
+                    this.isSaveStationChartFinishedFlag = true;
                     this.props.setError(err);
                 });
             }else{
                 options.id = stationReportId;
                 updateReport({report:options,reportId: stationReportId}).then(({request,body}) => {
                     if(this.isMountedFlag){
+                        this.isSaveStationChartFinishedFlag = true;
                         message.success(lang.editSuccessfully);
                         const url = `/stations/${stationId}/stationFixturesReport/${stationReportId}`;
                         this.context.router.push(url);
                     }
                 }).catch(err => {
+                    this.isSaveStationChartFinishedFlag = true;
                     this.props.setError(err);
                 });
             }

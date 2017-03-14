@@ -25,6 +25,7 @@ class EditStationChartPage extends Component {
             editLine: false,
             editCoordinate: null
         };
+        this.isSavePointChartFinishedFlag = true;
     }
 
     render(){
@@ -426,7 +427,10 @@ class EditStationChartPage extends Component {
     }
 
     handleSaveStationChartSettingClick(){
-        const {lang} = this.props;
+        if(!this.isSavePointChartFinishedFlag){
+            return;
+        }
+        const {lang,listDimensionsReportsRequest} = this.props;
         const {partId,reportId} = this.props.params;
         const {reportName} = this.state;
         if(partId){
@@ -442,9 +446,11 @@ class EditStationChartPage extends Component {
                 message.error(lang.noSettingName);
                 return;
             }
+            this.isSavePointChartFinishedFlag = false;
             if(!reportId){
                 createReport({report:options}).then(({request,body}) => {
                     if(this.isMountedFlag){
+                        this.isSavePointChartFinishedFlag = true;
                         message.success(lang.addSuccessfully);
                         const report = body.report;
                         if(report){
@@ -458,20 +464,27 @@ class EditStationChartPage extends Component {
                         targetId: partId,
                         category: 'ProductStatusReport'
                     };
-                    this.props.listDimensionsReportsRequest(options);
+                    listDimensionsReportsRequest && listDimensionsReportsRequest(options);
                 }).catch(err => {
-                    this.props.setError(err);
+                    if(this.isMountedFlag){
+                        this.isSavePointChartFinishedFlag = true;
+                        this.props.setError(err);
+                    }
                 });
             }else{
                 options.id = reportId;
                 updateReport({report:options,reportId: reportId}).then(({request,body}) => {
                     if(this.isMountedFlag){
+                        this.isSavePointChartFinishedFlag = true;
                         message.success(lang.editSuccessfully);
                         const url = this.getUrl() + `/pointChart/${reportId}`;
                         this.context.router.push(url);
                     }
                 }).catch(err => {
-                    this.props.setError(err);
+                    if(this.isMountedFlag){
+                        this.isSavePointChartFinishedFlag = true;
+                        this.props.setError(err);
+                    }
                 });
             }
         }
