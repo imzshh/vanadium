@@ -115,9 +115,12 @@ class VerifyIssueBox extends Component {
     }
 
     trimVerifyIssue(){
-        const {formData} = this.props;
+        const {formData,lang} = this.props;
         const {verifyDescription,verifyResult} = this.state;
         let newData = {verifyDescription,verifyResult};
+        if(verifyResult != lang.valid){
+            return formData;
+        }
         if(formData){
             newData = Object.assign({},formData,newData);
         }

@@ -429,7 +429,12 @@ class ViewIssueDetailPage extends Component {
     }
 
     handleCreateVerifyIssue(data) {
-        this.handleEditIssue(data, 1024);
+        const {lang} = this.props;
+        if(data && data.verifyResult == lang.valid){
+            this.handleEditIssue(data, 1024);
+        }else{
+            this.handleEditIssue(data, 128);
+        }
     }
 
     handleSaveVerifyIssueDraft(data) {
