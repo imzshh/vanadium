@@ -503,7 +503,7 @@ class PoseProblemBox extends Component {
 
     getShopsOrPartsList(){
         const {groups,parts} = this.props;
-        if(!groups || !groups.count()){
+        if(!parts || !parts.count()){
             return [];
         }
         const partList = [],shopList = [];
