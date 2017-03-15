@@ -131,24 +131,27 @@ class CorrelationScatterPage extends Component {
     handleGetCorrelationScatterData(data,firstDimensionIds,secondDimensionIds){
         if (this.state.isLoading) {return false;}
         const {partId,regionId} = this.props.params;
+        const dimensionIds = [];
         if(!firstDimensionIds || !secondDimensionIds){
             const {lang} = this.props;
             message.error(lang.noPointSelect);
             return null;
         }
+        dimensionIds.push(parseInt(firstDimensionIds,10));
+        dimensionIds.push(parseInt(secondDimensionIds,10));
         this.setState({isLoading : true});
         let options = {
-            limit: data.limit,
+            limit: data.limit ? parseInt(data.limit,10) : data.limit,
             timeFrom: data.timeFrom,
             timeTo: data.timeTo,
             codes: data.codes,
             includeMetricSet: true,
-            dimensionIds: [firstDimensionIds,secondDimensionIds]
+            dimensionIds: dimensionIds
         };
         if(regionId){
-            options.regionId = regionId;
+            options.regionId = regionId ? parseInt(regionId,10) : regionId;
         }else if(partId && !regionId){
-            options.modelId = partId;
+            options.modelId = partId ? parseInt(partId,10) : partId;
         }
         correlationApi.getCorrelationMatrixData(options).then(({response, body}) => {
             if(this.isMountedFlag){

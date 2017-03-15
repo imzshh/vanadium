@@ -21,6 +21,7 @@ class SkeletonChartPage extends Component {
             searchValue: '',
             isAddSkeletonChart: false
         };
+        this.isSaveSkeletonChartFinishedFlag = true;
     }
 
     render(){
@@ -142,8 +143,15 @@ class SkeletonChartPage extends Component {
     }
 
     handleShowOrHideSkeletonChartSetModal(visible){
-        this.setState({
-            skeletonChartSetModalVisible: visible
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureCancelSkeletonChartSet,
+            onOk: () => {
+                this.setState({
+                    skeletonChartSetModalVisible: visible
+                });
+            },
+            onCancel() {},
         });
     }
 
@@ -223,6 +231,9 @@ class SkeletonChartPage extends Component {
     }
 
     createSkeletonChart(data){
+        if(!this.isSaveSkeletonChartFinishedFlag){
+            return;
+        }
         const {lang} = this.props;
         if(!data){
             return;
@@ -230,18 +241,34 @@ class SkeletonChartPage extends Component {
         const options = {
             report: data
         };
+        this.isSaveSkeletonChartFinishedFlag = false;
         reportApi.createReport(options).then(({request,body}) => {
+            this.isSaveSkeletonChartFinishedFlag = true;
             if(this.isMountedFlag){
-                message.success(lang.addSuccessfully);
+                this.setState({
+                    skeletonChartSetModalVisible: false
+                },() => {
+                    message.success(lang.addSuccessfully);
+                });
             }
         }).then(() => {
             this.getSkeletonChartReportsList();
         }).catch(err => {
-            this.props.setError(err);
+            this.isSaveSkeletonChartFinishedFlag = true;
+            if(this.isMountedFlag){
+                this.setState({
+                    skeletonChartSetModalVisible: false
+                },() => {
+                    this.props.setError(err);
+                });
+            }
         });
     }
 
     updateCurrentSkeletonChart(skeletonChartData){
+        if(!this.isSaveSkeletonChartFinishedFlag){
+            return;
+        }
         const {lang} = this.props;
         const {skeletonId} = this.props.params;
         if(!skeletonChartData || !skeletonId){
@@ -251,12 +278,25 @@ class SkeletonChartPage extends Component {
             reportId: skeletonId,
             report: skeletonChartData
         };
+        this.isSaveSkeletonChartFinishedFlag = false;
         reportApi.updateReport(options).then(({request,body}) => {
+            this.isSaveSkeletonChartFinishedFlag = true;
             if(this.isMountedFlag){
-                message.success(lang.editSuccessfully);
+                this.setState({
+                    skeletonChartSetModalVisible: false
+                },() => {
+                    message.success(lang.editSuccessfully);
+                });
             }
         }).catch(err => {
-            this.props.setError(err);
+            this.isSaveSkeletonChartFinishedFlag = true;
+            if(this.isMountedFlag){
+                this.setState({
+                    skeletonChartSetModalVisible: false
+                },() => {
+                    this.props.setError(err);
+                });
+            }
         });
     }
 

@@ -787,6 +787,7 @@ export default {
     table: '报表',
     targetLine:'目标线',
     sureCancelIssue:(issueTitle) => {return `您确认要取消“${issueTitle}”流程吗？`},
+    sureCancelSkeletonChartSet: '您确认取消轮廓图设置吗？',
     sureChangeCurrentTaskStatus: '您确认要改变当前任务状态吗？',
     sureDeleteAlarm:(alarmName) => {return `您确认要删除报警“${alarmName}”吗？`},
     sureDeleteCurrentFixture:'您确认要删除当前基准吗？',

@@ -25,6 +25,8 @@ class SkeletonChartSetModal extends Component {
             components: [],
             features: [],
             backgroundImageBase64Data: '',
+            imageWidth: 0,
+            imageHeight: 0,
             dimensionsModalVisible: false,
             isAddDimension: false,
             selectedDimensionRow: null,
@@ -234,11 +236,15 @@ class SkeletonChartSetModal extends Component {
         let self = this,ireg = /image\/.*/i;
         if(f.type.match(ireg)){
             reader.onload = (function(file) {
-                return function(e) {
+                return function(en) {
                     let result = this.result;
                     let data = result.substring(result.indexOf('base64,') + 7);
+                    var image = new Image();
+                    image.src = en.target.result;
                     self.setState({
-                        backgroundImageBase64Data: data
+                        backgroundImageBase64Data: data,
+                        imageWidth: image.width ? image.width : 0,
+                        imageHeight: image.height ? image.height : 0,
                     });
                 };
             })(f);
@@ -355,7 +361,7 @@ class SkeletonChartSetModal extends Component {
 
     sureSkeletonChartSetData(){
         const {data,params,lang} = this.props;
-        const {name,components,features,axisXMin,axisXMax,axisXAutoRange,
+        const {name,components,features,axisXMin,axisXMax,axisXAutoRange,imageWidth,imageHeight,
             axisYMin,axisYMax,axisYAutoRange,deviationScaleTimes,backgroundImageBase64Data} = this.state;
         if(!name){
             message.error(lang.noSettingName);
@@ -377,8 +383,8 @@ class SkeletonChartSetModal extends Component {
                         id: componentId,
                         left: component.left || 10,
                         top: component.top || 10,
-                        width: component.width || 500,
-                        height: component.height || 500,
+                        width: imageWidth || component.width || 500,
+                        height: imageHeight || component.height || 500,
                         zIndex: 0,
                         componentType: "SkeletonChart",
                         componentConfig: {
@@ -474,9 +480,6 @@ class SkeletonChartSetModal extends Component {
         }
         if(onSure){
             onSure(options)
-        }
-        if(onShowModal){
-            onShowModal(false);
         }
     }
 
