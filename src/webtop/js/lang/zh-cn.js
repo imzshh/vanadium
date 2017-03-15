@@ -301,6 +301,7 @@ export default {
     impactOnProduction: '对生产的影响',
     implementPerson: '实施人',
     implementPersonNotNull: '实施人不能为空',
+    importFailed: '导入失败',
     importingFeedManagement: '导入设置',
     importSuccessfully: '导入成功',
     in: '中',

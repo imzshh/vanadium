@@ -132,6 +132,16 @@ class LeadDimensionsMessage extends Component {
         )
     }
 
+    componentWillReceiveProps(nextProps){
+        if(nextProps.visible != this.props.visible && nextProps.visible){
+            this.setState({
+                dimensions: [],
+                dataSource: [],
+                fileName: ''
+            });
+        }
+    }
+
     handleSubmitDimensionsFile(){
         window.__callback = (data) => {
             if(data){
@@ -173,7 +183,7 @@ class LeadDimensionsMessage extends Component {
     }
 
     handleLeadDimensionsMessageOk(){
-        const {lang,partId} = this.props;
+        const {lang,partId,onShowModal,getModelDetailRequest} = this.props;
         const {dimensions} = this.state;
         if(dimensions && dimensions.length){
             const options = {
@@ -182,13 +192,15 @@ class LeadDimensionsMessage extends Component {
             };
             importDimensions(options).then(({request,body}) => {
                 message.success(lang.importSuccessfully);
+                if(onShowModal){
+                    onShowModal(false);
+                }
+            }).then(() => {
+                getModelDetailRequest && getModelDetailRequest({modelId: partId});
             }).catch(err => {
+                message.error(lang.importFailed);
                 this.props.setError(err);
             });
-        }
-        const {onShowModal} = this.props;
-        if(onShowModal){
-            onShowModal(false);
         }
     }
 
@@ -206,6 +218,7 @@ export default reduxUtility.connectComponent({
         'lang'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'getModelDetailRequest'
     ]
 });
