@@ -47,7 +47,7 @@ class CorrelationScatterChart extends Component {
     setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
         const {data,animation} = this.props;
-        let yAxis = [],legendData = [],xAxis = [],minValue = 0,maxValue = 0;
+        let yAxis = [],legendData = [],xAxis = [],minValueX = null,maxValueX = 0,minValueY = null,maxValueY = 0;
         if (data) {
             const {dimensions,cycles,metrics} = data;
             if(!cycles.length || !metrics.length){
@@ -66,20 +66,28 @@ class CorrelationScatterChart extends Component {
                         if(metric.flag == 0 || metric.flag == 2){
                             deviationFlag = false;
                         }
-                        if(deviationFlag){
-                            minValue = metric.deviation > minValue ? minValue : metric.deviation;
-                            maxValue = metric.deviation > maxValue ? metric.deviation : maxValue;
-                        }
                         if(dimensions.length == 2){
                             if (dimensions[0].id == metric.dimensionId) {
+                                if(!minValueX && minValueX !== 0 && (metric.deviation || metric.deviation === 0)){
+                                    minValueX = metric.deviation;
+                                }
                                 if(deviationFlag){
                                     xAxis.push(metric.deviation);
+                                    minValueX = metric.deviation > minValueX ? minValueX : metric.deviation;
+                                    maxValueX = metric.deviation > maxValueX ? metric.deviation : maxValueX;
                                 }
                                 deviations[0] = metric.deviation;
                                 if(metric.flag == 4 || metric.flag == 8){
                                     limitStyle.normal.color =  webtop.getGrayColor();
                                 }
                             } else if (dimensions[1].id == metric.dimensionId) {
+                                if(!minValueY && minValueY !== 0 && (metric.deviation || metric.deviation === 0)){
+                                    minValueY = metric.deviation;
+                                }
+                                if(deviationFlag){
+                                    minValueY = metric.deviation > minValueY ? minValueY : metric.deviation;
+                                    maxValueY = metric.deviation > maxValueY ? metric.deviation : maxValueY;
+                                }
                                 deviations[1] = metric.deviation;
                                 if(metric.flag == 4 || metric.flag == 8){
                                     limitStyle.normal.color =  webtop.getGrayColor();
@@ -119,15 +127,15 @@ class CorrelationScatterChart extends Component {
             },
             grid: {
                 left: '1%',
-                right: '1%',
+                right: '2%',
                 bottom: '1%',
                 containLabel: true
             },
             xAxis: [
                 {
                     type: 'value',
-                    min: (minValue - 0.1).toFixed(1),
-                    max: (maxValue + 0.1).toFixed(1),
+                    min: (minValueX ? minValueX - 0.1 : -0.1).toFixed(1),
+                    max: (maxValueX + 0.1).toFixed(1),
                     data: xAxis,
                     boundaryGap: true
                 }
@@ -135,8 +143,8 @@ class CorrelationScatterChart extends Component {
             yAxis: [
                 {
                     type: 'value',
-                    min: (minValue - 0.1).toFixed(1),
-                    max: (maxValue + 0.1).toFixed(1),
+                    min: (minValueY ? minValueY - 0.1 : -0.1).toFixed(1),
+                    max: (maxValueY + 0.1).toFixed(1),
                     boundaryGap: true
                 }
             ],
