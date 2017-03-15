@@ -177,7 +177,8 @@ class CorrelationMatrixPage extends Component {
 
     handleChartTypeChange(e){
         this.setState({
-            chartType: e.target.value
+            chartType: e.target.value,
+            metricSet: null
         });
     }
 
