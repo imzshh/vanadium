@@ -29,6 +29,7 @@ class EditSummaryChartPage extends Component {
             settingNodeModalVisible: false,
             SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal)
         };
+        this.isSaveSummaryChartFinishedFlag = true;
     }
 
     render() {
@@ -511,9 +512,12 @@ class EditSummaryChartPage extends Component {
     }
 
     handleBtnSaveChartClick() {
-        const {lang} = this.props;
+        const {lang,listSummaryReportsRequest} = this.props;
         const {reportId} = this.props.params;
         const {components,reportTitle} = this.state;
+        if(!this.isSaveSummaryChartFinishedFlag){
+            return;
+        }
         if(!reportTitle){
             message.error(lang.noSettingName);
             return;
@@ -526,20 +530,24 @@ class EditSummaryChartPage extends Component {
                 components: this.trimWillSaveStationChartData(components)
             }
         };
+        this.isSaveSummaryChartFinishedFlag = false;
         if(reportId){
             report.id = reportId;
             reportApi.updateReport({report,reportId}).then(({response, body}) => {
                 if(this.isMountedFlag){
+                    this.isSaveSummaryChartFinishedFlag = true;
                     message.success(lang.editSuccessfully);
                     const url = `/summary/${reportId}`;
                     this.context.router.push(url);
                 }
             }).catch(err => {
+                this.isSaveSummaryChartFinishedFlag = true;
                 this.props.setError(err);
             });
         }else{
             reportApi.createReport({report}).then(({response, body}) => {
                 if(this.isMountedFlag){
+                    this.isSaveSummaryChartFinishedFlag = true;
                     message.success(lang.addSuccessfully);
                     const report = body.report;
                     if(report){
@@ -552,8 +560,9 @@ class EditSummaryChartPage extends Component {
                     targetType: 'Shop',
                     category: 'PartSummaryReport'
                 };
-                this.props.listSummaryReportsRequest(options);
+                listSummaryReportsRequest && listSummaryReportsRequest(options);
             }).catch(err => {
+                this.isSaveSummaryChartFinishedFlag = true;
                 this.props.setError(err);
             });
         }
