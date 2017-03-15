@@ -1,4 +1,5 @@
 export default {
+    abandon: '弃用',
     aboutMe: '与我相关',
     accessTime: '访问时间',
     account: '账号',
@@ -238,6 +239,7 @@ export default {
     download: '下载',
     edit: '编辑',
     editActivity: '修改事件日志',
+    enabled: '启用',
     example: '实例',
     exitAdjustmentRecordOfFixture: '修改工装调整记录',
     exitCalibrationRecordOfFixture: '修改工装标定记录',
