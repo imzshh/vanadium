@@ -74,7 +74,8 @@ class ProductQualityTable extends Component {
             dataIndex: 'name',
             sorter: (a, b) => a.name - b.name,
             render: (item,data,index) => {
-                return <span style={spanOneStyle}>{data.name}</span>;
+                const newStyle = Object.assign({},spanOneStyle,{width: 130});
+                return <span style={newStyle}>{data.name}</span>;
             },
             width: 130
         },{
@@ -202,7 +203,9 @@ class ProductQualityTable extends Component {
                     lt = value;
                 }
             });
-            dataSourceItem.specValue = ls + '/' + us;
+            const lsValue = ls || ls === 0 ? ls : '--';
+            const usValue = us || us === 0 ? us : '--';
+            dataSourceItem.specValue = lsValue + '/' + usValue;
             cycles.forEach(cycle => {
                 if(index == 0){
                     const divStyle = {

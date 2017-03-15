@@ -94,10 +94,22 @@ class CorrelationScatterChart extends Component {
                                 }
                             }
                         }else if(dimensions.length == 1){
+                            if(dimensions[0].id != metric.dimensionId){
+                                return;
+                            }
+                            if(!minValueX && minValueX !== 0 && (metric.deviation || metric.deviation === 0)){
+                                minValueX = metric.deviation;
+                                minValueY = metric.deviation;
+                            }
                             if(deviationFlag){
                                 xAxis.push(metric.deviation);
+                                minValueX = metric.deviation > minValueX ? minValueX : metric.deviation;
+                                maxValueX = metric.deviation > maxValueX ? metric.deviation : maxValueX;
+                                minValueY = metric.deviation > minValueY ? minValueY : metric.deviation;
+                                maxValueY = metric.deviation > maxValueY ? metric.deviation : maxValueY;
                             }
-                            deviations[0] = deviations[1] = metric.deviation;
+                            deviations[0] = metric.deviation;
+                            deviations[1] = metric.deviation;
                             if(metric.flag == 4 || metric.flag == 8){
                                 limitStyle.normal.color =  webtop.getGrayColor();
                             }
