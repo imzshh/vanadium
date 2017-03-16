@@ -788,6 +788,7 @@ export default {
     systemSettings: '系统设置',
     table: '报表',
     targetLine:'目标线',
+    sureCancelAlarmSet: '您确认取消报警设置吗？',
     sureCancelIssue:(issueTitle) => {return `您确认要取消“${issueTitle}”流程吗？`},
     sureCancelSkeletonChartSet: '您确认取消轮廓图设置吗？',
     sureChangeCurrentTaskStatus: '您确认要改变当前任务状态吗？',

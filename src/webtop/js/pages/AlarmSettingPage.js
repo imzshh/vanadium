@@ -510,13 +510,21 @@ class AlarmSettingPage extends Component {
             });
         }
         this.setState({
-            conditions: list
+            conditions: list,
+            visible: false
         });
     }
 
     handleShowAlarmSettingModal(visible){
-        this.setState({
-            visible: visible
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureCancelAlarmSet,
+            onOk: () => {
+                this.setState({
+                    visible: visible
+                });
+            },
+            onCancel: () => {}
         });
     }
 
