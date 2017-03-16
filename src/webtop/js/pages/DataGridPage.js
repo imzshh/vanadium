@@ -74,7 +74,7 @@ class DataGridPage extends Component {
     }
 
     componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
+        let data = webtop.getLocalStorageItem('dataGridSampleSetting');
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
@@ -139,7 +139,7 @@ class DataGridPage extends Component {
         this.setState({
             sampleFormData: values
         });
-        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+        webtop.setLocalStorageItem('dataGridSampleSetting',JSON.stringify(values));
     }
 
     handleQuery(){
