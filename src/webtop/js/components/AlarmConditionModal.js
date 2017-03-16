@@ -91,9 +91,6 @@ class AlarmConditionModal extends Component {
                 this.props.onChange(data);
             }
         });
-        if(this.props.onShowModal){
-            this.props.onShowModal(false);
-        }
     }
 
     handleCancel(){
