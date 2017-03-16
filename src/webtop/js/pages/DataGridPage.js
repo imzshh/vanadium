@@ -6,8 +6,8 @@ import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import {Button,Spin,Card,Form,message,Table} from 'antd';
-import {getMetricSet} from '../apis/metricSetApi';
+import {Button,Spin,Card,Form,message,Table,Dropdown,Icon,Popover} from 'antd';
+import {getMetricSet,abandonDimension} from '../apis/metricSetApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 
@@ -31,6 +31,7 @@ class DataGridPage extends Component {
             metrics: [],
             isLoading : false
         };
+        this.isAbandonedOrEnabledFinishFlag = true;
     }
 
     render(){
@@ -48,7 +49,7 @@ class DataGridPage extends Component {
             width: '100%'
         };
         const spanStyle = {
-            display: 'inline-block',
+            display: 'block',
             height: '35px',
             lineHeight: '35px',
             textAlign: 'center',
@@ -77,7 +78,23 @@ class DataGridPage extends Component {
                     key:item.id,
                     dataIndex:'cycles_'+ item.id,
                     render: (key,data,index) => {
-                        return <span style={spanStyle}>{data['cycles_'+ item.id]}</span>;
+                        const btnHtml = this.setAbandonDimensionBtn({
+                            cycleId: item.id,
+                            dimensionId: data.id,
+                            dimensionFlag: data['flag_'+item.id+'_'+data.id]
+                        });
+                        const value = data['cycles_'+ item.id];
+                        if(!value && value !== 0){
+                            return <span style={spanStyle} className="v-table-click-span">
+                                {value}
+                            </span>;
+                        }
+                        const currentStyle = data['flag_'+item.id+'_'+data.id] == 4 ? 'v-table-click-span v-abandon-bg' : 'v-table-click-span';
+                        return <Popover placement="top" title='' content={btnHtml} trigger="hover">
+                                <span style={spanStyle} className={currentStyle}>
+                                    {value}
+                            </span>
+                            </Popover>;
                     },
                     width: 140
                 };
@@ -93,6 +110,7 @@ class DataGridPage extends Component {
                 metrics.forEach(item => {
                     if(menu.key == item.dimensionId){
                         menu['cycles_' + item.cycleId] = '';
+                        menu['flag_' + item.cycleId + '_'+item.dimensionId] = item.flag;
                         if(item.deviation){
                             menu['cycles_' + item.cycleId] = item.deviation
                         }
@@ -122,7 +140,7 @@ class DataGridPage extends Component {
             maxHeight: 'calc(100vh - 400px)',
             overflow:'auto'
         };
-        let dataGridTableHtmlStyle = 'v-table-td',spinHtmlStyle = 'v-hide-div';
+        let dataGridTableHtmlStyle = 'v-table-td v-correlation-table-tr',spinHtmlStyle = 'v-hide-div';
         if(!dimensions){
             dataGridTableHtmlStyle = 'v-hide-div';
             spinHtmlStyle = 'v-init-loading';
@@ -209,6 +227,41 @@ class DataGridPage extends Component {
         this.isMountedFlag = false;
     }
 
+    setAbandonDimensionBtn(data){
+        const {lang} = this.props;
+        let title = lang.abandon;
+        if(data.dimensionFlag == 4){
+            title = lang.enabled;
+        }
+        return(<span className="v-abandon-btn" onClick={() => {this.handleAbandonOrEnabledDimensionClick(data)}}>
+            {title}
+        </span>);
+    }
+
+    handleAbandonOrEnabledDimensionClick(data){
+        if(!this.isAbandonedOrEnabledFinishFlag){
+            return;
+        }
+        const {dimensionFlag} = data || {};
+        const {setError} = this.props;
+        const options = {
+            cycleId: data.cycleId,
+            dimensionId: data.dimensionId,
+            flag: dimensionFlag == 4 ? 1 : 4
+        };
+        this.isAbandonedOrEnabledFinishFlag = false;
+        abandonDimension(options).then(() => {
+
+        }).then(() => {
+            this.getGridData(this.props);
+        }).catch(err => {
+            this.isAbandonedOrEnabledFinishFlag = true;
+            if(this.isMountedFlag){
+                setError && setError(err);
+            }
+        });
+    }
+
     getModels(nowProps,partId){
         const {parts} = nowProps;
         let model = parts.getById(partId);
@@ -265,6 +318,7 @@ class DataGridPage extends Component {
             };
             getMetricSet(options).then(({response,body}) => {
                 let result = body.metricSet;
+                this.isAbandonedOrEnabledFinishFlag = true;
                 if(this.isMountedFlag){
                     this.setState({
                         cycles: result.cycles,
@@ -274,6 +328,7 @@ class DataGridPage extends Component {
                     });
                 }
             }).catch(err => {
+                this.isAbandonedOrEnabledFinishFlag = true;
                 if(this.isMountedFlag) {
                     this.setState({isLoading: false});
                 }

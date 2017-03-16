@@ -15,3 +15,11 @@ export function getDimensionMetricSet(options) {
     };
     return apiUtility.post(requestOptions);
 }
+
+export function abandonDimension(options) {
+    var requestOptions = {
+        endPoint: `/dcas/cycles/${options.cycleId}/metrics/${options.dimensionId}/flag`,
+        body: options
+    };
+    return apiUtility.post(requestOptions);
+}
