@@ -335,10 +335,6 @@ class PointDetailsChart extends Component {
                 },
                 yAxis: {
                     type: 'value',
-                    show: false,
-                    axisLabel: {
-                        margin:0
-                    }
                 },
                 series: series
             };
