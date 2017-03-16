@@ -9,24 +9,6 @@ const RadioGroup = Radio.Group;
 
 import SelectPartOrRegionModal from '../components/SelectPartOrRegionModal';
 
-function getPartName(partGroups,parts,id,type) {
-    var partName = '',groupName = '';
-    partGroups && partGroups.forEach(group => {
-        const subItems = group.get('subItems');
-        subItems && subItems.forEach(item => {
-            if(item.get('id') == id){
-                groupName = group.get('name');
-            }
-        });
-    });
-    parts && parts.forEach(part => {
-        if(type == 'part' && part.get('id') == id){
-            partName = part.get('name');
-        }
-    });
-    return partName;
-}
-
 class SettingSummaryNodeModal extends Component {
 
     constructor(props){
@@ -70,18 +52,14 @@ class SettingSummaryNodeModal extends Component {
             display: 'block'
         };
         const type = this.props.form.getFieldValue('targetType') || 'Node';
-        let btnDisabled = false,current = '',id = null,selectedType = '';
+        let btnDisabled = false,currentSelected = '';
         if(type == 'Node'){
             btnDisabled = true;
         }
         if(type == 'Part' && partId){
-            id = partId;
-            selectedType = 'part';
-            current = `part_${partId}`;
+            currentSelected = `part_${partId}`;
         }else if(type == 'Region' && regionId){
-            id = regionId;
-            selectedType = 'region';
-            current = `region_${regionId}`;
+            currentSelected = `region_${regionId}`;
         }
         const radioStyle = {
             display: 'block',
@@ -91,6 +69,7 @@ class SettingSummaryNodeModal extends Component {
         const checkBoxStyle = {
             marginTop: "-15px"
         };
+        const currentName = this.getPartOrRegionName(currentSelected);
         return (
             <Modal maskClosable={false} title={lang.summarySetting} visible={visible} onOk={this.handleSummarySettingOk.bind(this)} onCancel={this.handleSettingCancel.bind(this)}>
                 <div className="v-modal-body-padding">
@@ -105,9 +84,9 @@ class SettingSummaryNodeModal extends Component {
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayoutNotLabel}>
-                            <Button style={{width: '210px'}} onClick={this.handleSelectPartOrRegionClick.bind(this)} disabled={btnDisabled}>{id && (partGroups || parts)? getPartName(partGroups,parts,id,selectedType) : lang.selectPartOrRegion}</Button>
+                            <Button style={{width: '210px'}} onClick={this.handleSelectPartOrRegionClick.bind(this)} disabled={btnDisabled}>{currentName || lang.selectPartOrRegion}</Button>
                             <SelectPartOrRegionModal visible={selectPartOrRegionModalVisible} onSelected={this.handleGetPartOrRegionData.bind(this)}
-                                                     nodeType={type ? type.toLocaleLowerCase() : type} current={current} onShowModal={this.handleShowOrHideSelectPartOrRegionModal.bind(this)}/>
+                                                     nodeType={type ? type.toLocaleLowerCase() : type} current={currentSelected} onShowModal={this.handleShowOrHideSelectPartOrRegionModal.bind(this)}/>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.title}>
                             {getFieldDecorator('title',{initialValue: data.title || ''})(<Input />)}
@@ -147,6 +126,38 @@ class SettingSummaryNodeModal extends Component {
         if(nextProps.data != this.props.data){
             this.initTargetId(nextProps);
         }
+    }
+
+    getPartOrRegionName(currentValue) {
+        let type = '',id = '';
+        if(currentValue){
+            const values = currentValue.split('_');
+            type = values[0];
+            id = values[1];
+        }
+        const {partGroups,parts} = this.props;
+        let currentName = '',groupName = '';
+        partGroups && partGroups.forEach(group => {
+            const subItems = group.get('subItems');
+            subItems && subItems.forEach(item => {
+                if(item.get('id') == id){
+                    groupName = group.get('name');
+                }
+            });
+        });
+        parts && parts.forEach(part => {
+            if(type == 'part' && part.get('id') == id){
+                currentName = part.get('name');
+            }else if(type == 'region'){
+                const regions = part.get('regions');
+                regions && regions.forEach(item => {
+                    if(item.get('id') == id){
+                        currentName = item.get('code');
+                    }
+                });
+            }
+        });
+        return currentName;
     }
 
     initTargetId(nowProps){

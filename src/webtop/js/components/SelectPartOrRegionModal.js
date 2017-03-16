@@ -32,7 +32,12 @@ class SelectPartOrRegionModal extends Component {
                 partInGroup.push(itemId);
                 const {name,permission} = webtopUtility.getPartPermissionsByPartId(parts,itemId);
                 if(isAdmin || permission){
-                    partOption.push(<TreeNode key={'part_'+ itemId} title={name}/>);
+                    const regionOption = this.getRegionsNode(itemId);
+                    if(regionOption && regionOption.length){
+                        partOption.push(<TreeNode key={'part_'+ itemId} title={name}>{regionOption}</TreeNode>);
+                    }else{
+                        partOption.push(<TreeNode key={'part_'+ itemId} title={name}/>);
+                    }
                 }
             });
             if(partOption.length){
@@ -45,7 +50,12 @@ class SelectPartOrRegionModal extends Component {
             const permissions = part.get('permissions');
             if(isAdmin || (permissions && permissions.count())){
                 if(partInGroup.indexOf(part.get('id')) == -1){
-                    partOutGroup.push(<TreeNode key={'part_'+ part.get('id')} title={part.get('name')}/>);
+                    const regionOption = this.getRegionsNode(part.get('id'));
+                    if(regionOption && regionOption.length){
+                        partOutGroup.push(<TreeNode key={'part_'+ part.get('id')} title={part.get('name')}>{regionOption}</TreeNode>);
+                    }else{
+                        partOutGroup.push(<TreeNode key={'part_'+ part.get('id')} title={part.get('name')}/>);
+                    }
                 }
             }
         });
@@ -95,6 +105,23 @@ class SelectPartOrRegionModal extends Component {
                 selectedKey: current
             });
         }
+    }
+
+    getRegionsNode(partId){
+        const {parts} = this.props;
+        const nodeList = [];
+        if(!parts || !parts.count()){
+            return nodeList;
+        }
+        parts.forEach(part => {
+            const regions = part.get('regions');
+            if(part.get('id') === partId){
+                regions && regions.forEach(item => {
+                    nodeList.push(<TreeNode key={'region_'+ item.get('id')} title={item.get('code')}/>);
+                });
+            }
+        });
+        return nodeList;
     }
 
     handleSelectedTreeNode(key){

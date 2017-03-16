@@ -241,7 +241,6 @@ class PointDetailsChart extends Component {
                         let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
                         xAxis.push(cycle.code + ' / ' + date);
                         metrics.forEach(metric => {
-                            let addDeviationFlag = true;
                             let limitStyle = {
                                 normal: {
                                     color: webtop.getGreenColor()
@@ -249,35 +248,32 @@ class PointDetailsChart extends Component {
                             };
                             if (metric.cycleId == cycle.id) {
                                 if(metric.flag == 0 || metric.flag == 2){
-                                    addDeviationFlag = false;
+                                    if(isShowNullValue && dimension.id == metric.dimensionId){
+                                        limitStyle.normal.color =  webtop.getGreenColor();
+                                        yAxis.push({value:'',itemStyle: limitStyle});
+                                    }
+                                    return;
                                 }
                                 if (dimension.id == metric.dimensionId) {
-                                    if(addDeviationFlag){
-                                        let deviation = parseFloat(metric.deviation);
-                                        if(deviation > ut && us > deviation){
-                                            limitStyle.normal.color =  webtop.getYellowColor();
-                                        }else if(deviation > us){
-                                            limitStyle.normal.color =  webtop.getRedColor();
-                                        }else if(deviation > ls && lt > deviation){
-                                            limitStyle.normal.color =  webtop.getYellowColor();
-                                        }else if(deviation < ls){
-                                            limitStyle.normal.color =  webtop.getRedColor();
-                                        }else if(deviation < ut){
-                                            limitStyle.normal.color =  webtop.getGreenColor();
-                                        }else if(deviation > lt){
-                                            limitStyle.normal.color =  webtop.getGreenColor();
-                                        }
-                                        if(metric.flag == 4 || metric.flag == 8){
-                                            limitStyle.normal.color =  webtop.getGrayColor();
-                                        }
-                                        isShowChart = true;
-                                        yAxis.push({value:metric.deviation,itemStyle: limitStyle});
-                                    }else{
-                                        if(isShowNullValue){
-                                            limitStyle.normal.color =  webtop.getGreenColor();
-                                            yAxis.push({value:'',itemStyle: limitStyle});
-                                        }
+                                    let deviation = parseFloat(metric.deviation);
+                                    if(deviation > ut && us > deviation){
+                                        limitStyle.normal.color =  webtop.getYellowColor();
+                                    }else if(deviation > us){
+                                        limitStyle.normal.color =  webtop.getRedColor();
+                                    }else if(deviation > ls && lt > deviation){
+                                        limitStyle.normal.color =  webtop.getYellowColor();
+                                    }else if(deviation < ls){
+                                        limitStyle.normal.color =  webtop.getRedColor();
+                                    }else if(deviation < ut){
+                                        limitStyle.normal.color =  webtop.getGreenColor();
+                                    }else if(deviation > lt){
+                                        limitStyle.normal.color =  webtop.getGreenColor();
                                     }
+                                    if(metric.flag == 4 || metric.flag == 8){
+                                        limitStyle.normal.color =  webtop.getGrayColor();
+                                    }
+                                    isShowChart = true;
+                                    yAxis.push({value:metric.deviation,itemStyle: limitStyle});
                                 }
                             }
                         });
@@ -386,33 +382,30 @@ class PointDetailsChart extends Component {
                     });
                     cycles.forEach(cycle => {
                         metrics.forEach(metric => {
-                            let addDeviationFlag = true;
                             let colorStyle = webtop.getGreenColor();
                             if (metric.cycleId == cycle.id) {
                                 if(metric.flag == 0 || metric.flag == 2){
-                                    addDeviationFlag = false;
+                                    return;
                                 }
                                 if (dimension.id == metric.dimensionId) {
-                                    if(addDeviationFlag){
-                                        let deviation = parseFloat(metric.deviation);
-                                        if(deviation > ut && us > deviation){
-                                            colorStyle =  webtop.getYellowColor();
-                                        }else if(deviation > us){
-                                            colorStyle =  webtop.getRedColor();
-                                        }else if(deviation > ls && lt > deviation){
-                                            colorStyle =  webtop.getYellowColor();
-                                        }else if(deviation < ls){
-                                            colorStyle =  webtop.getRedColor();
-                                        }else if(deviation < ut){
-                                            colorStyle =  webtop.getGreenColor();
-                                        }else if(deviation > lt){
-                                            colorStyle =  webtop.getGreenColor();
-                                        }
-                                        if(metric.flag == 4 || metric.flag == 8){
-                                            colorStyle.normal.color =  webtop.getGrayColor();
-                                        }
-                                        dimensionObj = {value:metric.deviation,itemStyle: colorStyle};
+                                    let deviation = parseFloat(metric.deviation);
+                                    if(deviation > ut && us > deviation){
+                                        colorStyle =  webtop.getYellowColor();
+                                    }else if(deviation > us){
+                                        colorStyle =  webtop.getRedColor();
+                                    }else if(deviation > ls && lt > deviation){
+                                        colorStyle =  webtop.getYellowColor();
+                                    }else if(deviation < ls){
+                                        colorStyle =  webtop.getRedColor();
+                                    }else if(deviation < ut){
+                                        colorStyle =  webtop.getGreenColor();
+                                    }else if(deviation > lt){
+                                        colorStyle =  webtop.getGreenColor();
                                     }
+                                    if(metric.flag == 4 || metric.flag == 8){
+                                        colorStyle = webtop.getGrayColor();
+                                    }
+                                    dimensionObj = {value:metric.deviation,itemStyle: {normal: {color: colorStyle}}};
                                 }
                             }
                         });
