@@ -138,7 +138,7 @@ class AlarmEventsPage extends Component {
     }
 
     componentWillMount(){
-        let data = webtop.getLocalStorageItem('sampleSetting');
+        let data = webtop.getLocalStorageItem('alarmEventsSampleSetting');
         if(data){
             data = webtop.jsonParse(data);
             this.setState({
@@ -200,7 +200,7 @@ class AlarmEventsPage extends Component {
         this.setState({
             data: values
         });
-        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+        webtop.setLocalStorageItem('alarmEventsSampleSetting',JSON.stringify(values));
     }
 
     getDimensionIds(values){

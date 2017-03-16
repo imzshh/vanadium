@@ -132,7 +132,7 @@ class ParetoPage extends Component {
     }
 
     componentWillMount(){
-        let sampleFormData = webtop.getLocalStorageItem('sampleSetting');
+        let sampleFormData = webtop.getLocalStorageItem('paretoSampleSetting');
         let data = webtop.getLocalStorageItem('paretoPage');
         if(sampleFormData){
             sampleFormData = webtop.jsonParse(sampleFormData);
@@ -212,7 +212,7 @@ class ParetoPage extends Component {
         this.setState({
             sampleFormData: values
         });
-        webtop.setLocalStorageItem('sampleSetting',JSON.stringify(values));
+        webtop.setLocalStorageItem('paretoSampleSetting',JSON.stringify(values));
     }
     getStatisticTypeValue(e) {
         this.setState({
