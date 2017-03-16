@@ -39,7 +39,7 @@ class SampleRecordingForm extends Component {
                         <DatePicker showTime format="YYYY-MM-DD HH:mm:ss" />
                     )}
                 </FormItem>
-                <FormItem {...formItemLayout} label={lang.sampleCode} style={{ paddingBottom: '15px' }} required>
+                <FormItem {...formItemLayout} label={lang.sampleCode} style={{ paddingBottom: '15px' }}>
                     {getFieldDecorator('sampleCode')(<Input type="text" style={{ width: 200 }} />)}
                 </FormItem>
                 <div style={btnStyle}>
