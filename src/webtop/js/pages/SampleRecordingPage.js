@@ -166,12 +166,10 @@ class SampleRecordingPage extends Component {
         let metrics = []
         var dimensionWrap = this.refs.dimensions;
         dimensionWrap.querySelectorAll('input').forEach((d) => {
-            if (d.value.trim() != '') {
-                metrics.push({
-                    dimensionId: parseInt(d.name.substr(12)),
-                    actual: parseFloat(d.value.trim())
-                })
-            }
+            metrics.push({
+                dimensionId: parseInt(d.name.substr(12)),
+                actual: parseFloat(d.value.trim())
+            });
         });
         if (metrics.length === 0) {
             message.error(lang.pleaseInputAtLeastOneDimensionValue);
