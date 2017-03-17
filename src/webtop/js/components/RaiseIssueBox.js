@@ -14,14 +14,14 @@ import SelectPartsTableModal from '../components/SelectPartsTableModal';
 import SelectPointsForm from '../components/SelectPointsForm';
 import moment from 'moment';
 
-class PoseProblemBox extends Component {
+class RaiseIssueBox extends Component {
 
     constructor(props){
         super(props);
         this.state = {
             shopId: undefined,
             shopName: '',
-            parts: [],
+            liteParts: [],
             issueType: [],
             dimensions: [],
             issueDescription: {},
@@ -36,7 +36,7 @@ class PoseProblemBox extends Component {
 
     render(){
         const {lang,style,issueTypesOrReasons,isEdit,users} = this.props;
-        const {parts,shopId,shopName,dimensions,partId,issueType,distributePersonId,selectPartModalVisible,selectDimensionModalVisible,
+        const {liteParts,shopId,shopName,dimensions,partId,issueType,distributePersonId,selectPartModalVisible,selectDimensionModalVisible,
                 vehicleModel,issueDescription,occurrenceTime} = this.state;
         const {shopList,partList} = this.getShopsOrPartsList();
         let issueTypes = [];
@@ -99,9 +99,9 @@ class PoseProblemBox extends Component {
         let partIds = [];
         if(partList){
             partList.forEach(part => {
-                if(parts && parts.length){
+                if(liteParts && liteParts.length){
                     partIds = [];
-                    parts.forEach(item => {
+                    liteParts.forEach(item => {
                         partIds.push(item.id);
                         if(item.id == part.id){
                             partDataSource.push(part);
@@ -181,7 +181,7 @@ class PoseProblemBox extends Component {
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.part}>
                         {
-                            parts && parts.length ?
+                            liteParts && liteParts.length ?
                                 <div className="v-process-table-td">
                                     <Table {...partTableParams} pagination={false} size="middle"
                                             onRowClick={this.handleSelectPartsTableRow.bind(this)} rowClassName={this.settingRowStyle.bind(this)}/>
@@ -276,7 +276,7 @@ class PoseProblemBox extends Component {
             this.setState({
                 shopId: formData.shopId || undefined,
                 shopName: formData.shopName,
-                parts: formData.parts || [],
+                liteParts: formData.parts || [],
                 occurrenceTime: formData.occurrenceTime || null,
                 vehicleModel: formData.vehicleModel || null,
                 distributePersonId: formData.distributePersonId || null,
@@ -321,16 +321,16 @@ class PoseProblemBox extends Component {
         confirm({
             title: lang.sureDeleteSelectedPart,
             onOk:()=>{
-                const {parts} = this.state;
-                if(parts && parts.length){
-                    let newList = [].concat(parts);
-                    parts.forEach((part,index) => {
+                const {liteParts} = this.state;
+                if(liteParts && liteParts.length){
+                    let newList = [].concat(liteParts);
+                    liteParts.forEach((part,index) => {
                         if(data.key == part.id){
                             newList.splice(index,1);
                         }
                     });
                     this.setState({
-                        parts: newList
+                        liteParts: newList
                     });
                 }
             },
@@ -343,7 +343,7 @@ class PoseProblemBox extends Component {
         confirm({
             title: lang.sureDeleteSelectedDimension,
             onOk:()=>{
-                const {partId,dimensions,parts} = this.state;
+                const {partId,dimensions,liteParts} = this.state;
                 if(partId && dimensions){
                     let newList = [].concat(dimensions);
                     if(dimensions.length){
@@ -354,8 +354,8 @@ class PoseProblemBox extends Component {
                         });
                     }
                     let newParts = [];
-                    if(parts && parts.length){
-                        newParts = [].concat(parts);
+                    if(liteParts && liteParts.length){
+                        newParts = [].concat(liteParts);
                         newParts.forEach(part => {
                             if(part.id == partId){
                                 part.dimensions = newList;
@@ -364,7 +364,7 @@ class PoseProblemBox extends Component {
                     }
                     this.setState({
                         dimensions: newList,
-                        parts: newParts
+                        liteParts: newParts
                     });
                 }
             },
@@ -372,18 +372,18 @@ class PoseProblemBox extends Component {
         });
     }
 
-    getPartByPartId(parts,partId){
+    getPartByPartId(liteParts,partId){
         let dimensions = [],modelId = partId;
-        if(parts && parts.length){
+        if(liteParts && liteParts.length){
             if(partId){
-                parts.forEach(part => {
+                liteParts.forEach(part => {
                     if(part.id == partId){
                         dimensions = part.dimensions;
                     }
                 });
             }else{
-                modelId = parts[0].id;
-                dimensions = parts[0].dimensions;
+                modelId = liteParts[0].id;
+                dimensions = liteParts[0].dimensions;
             }
         }
         return {dimensions,modelId};
@@ -396,8 +396,8 @@ class PoseProblemBox extends Component {
     }
 
     handleSelectPartsTableRow(row){
-        const {parts} = this.state;
-        const part = this.getPartByPartId(parts,row.key);
+        const {liteParts} = this.state;
+        const part = this.getPartByPartId(liteParts,row.key);
         this.setState({
             partId: row.key,
             dimensions: part.dimensions
@@ -431,7 +431,7 @@ class PoseProblemBox extends Component {
     }
 
     handleSelectDimensionsChange(selectedKeys,selectedRows){
-        const {parts,partId} = this.state;
+        const {liteParts,partId} = this.state;
         let newParts = [],dimensions = [];
         if(selectedRows && selectedRows.length){
             selectedRows.forEach(row => {
@@ -441,8 +441,8 @@ class PoseProblemBox extends Component {
                 });
             });
         }
-        if(parts && parts.length){
-            newParts = [].concat(parts);
+        if(liteParts && liteParts.length){
+            newParts = [].concat(liteParts);
             newParts.forEach(part => {
                 if(part.id == partId){
                     part.dimensions = dimensions;
@@ -450,19 +450,19 @@ class PoseProblemBox extends Component {
             });
         }
         this.setState({
-            parts: newParts,
+            liteParts: newParts,
             dimensions: dimensions
         });
     }
 
     handleSelectPartsChange(values){
-        const {parts} = this.state;
+        const {liteParts} = this.state;
         let newList = [];
         if(values && values.length){
             values.forEach(value => {
-                // if(parts && parts.length){
-                    // newList = [].concat(parts);
-                    // const isExist = parts.isExistObj('id',value);
+                // if(liteParts && liteParts.length){
+                    // newList = [].concat(liteParts);
+                    // const isExist = liteParts.isExistObj('id',value);
                     // if(!isExist){
                     //     newList.push({id: value});
                     // }
@@ -473,7 +473,7 @@ class PoseProblemBox extends Component {
             });
         }
         this.setState({
-            parts: newList
+            liteParts: newList
         });
     }
 
@@ -580,8 +580,8 @@ class PoseProblemBox extends Component {
 
     trimRaiseIssue(){
         const {formData} = this.props;
-        const {shopId,parts,shopName,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel} = this.state;
-        let newData = {shopId,shopName,parts,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel};
+        const {shopId,liteParts,shopName,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel} = this.state;
+        let newData = {shopId,shopName,parts:liteParts,issueType,distributePersonId,issueDescription,occurrenceTime,vehicleModel};
         if(formData){
             newData = Object.assign({},formData,newData);
         }
@@ -590,7 +590,7 @@ class PoseProblemBox extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: PoseProblemBox,
+    component: RaiseIssueBox,
     stateProps: [
         'lang',
         'models',
