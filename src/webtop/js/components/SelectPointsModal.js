@@ -45,15 +45,10 @@ class SelectPointsModal extends Component {
             });
             dataSource = data;
         }
-
-        let loopRegions = data => {
-            if(!data){
-                return [];
-            }
-            data.map((item) => {
-                return <Option key={item.get('id')} value={item.get('id')}>{item.get('name')}</Option>;
-            });
-        };
+        const regionOptions = [];
+        regions && regions.forEach(item => {
+            regionOptions.push(<Option key={item.get('id')} value={item.get('id') + ''}>{item.get('name')}</Option>);
+        });
         const columns = [{
             title:lang.monitoringName,
             dataIndex:'name'
@@ -79,8 +74,8 @@ class SelectPointsModal extends Component {
                         <Button style={{width:'100%'}} onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
                     </li>
                     <li>
-                        <Select value={regionId} allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
-                                onChange={this.handlerSelectRegion.bind(this)}>{loopRegions(regions)}</Select>
+                        <Select value={regionId ? regionId + '' : undefined} allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
+                                onChange={this.handlerSelectRegion.bind(this)}>{regionOptions}</Select>
                     </li>
                     <li>
                         <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handeChangeValue.bind(this)}/>
