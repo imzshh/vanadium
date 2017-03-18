@@ -36,11 +36,12 @@ class DimensionAlarmTable extends Component {
         }];
         let pointsDataSource = [];
         if(tableData){
-            tableData.forEach(point => {
+            tableData.forEach((point,index) => {
                 let alarmRule = this.alarmConditionDescription(point);
                 let pointName = this.getPointName(point.targetId);
                 let obj = {
-                    key: point.targetId,
+                    key: index,
+                    targetId: point.targetId,
                     point: point,
                     alarmRule: alarmRule,
                     pointName: pointName

@@ -26,6 +26,7 @@ class AlarmSettingPage extends Component {
             conditions: [],
             pointsModalVisible: false,
             usersModalVisible: false,
+            targetId: null,
             pointIndex: null,
             pointIds: null,
             userIndex: null,
@@ -229,6 +230,7 @@ class AlarmSettingPage extends Component {
             !alarmId && this.setState({
                 conditions: [],
                 pointData: null,
+                targetId: null,
                 pointIndex: null,
                 pointIds: null,
                 userIndex: null,
@@ -315,6 +317,7 @@ class AlarmSettingPage extends Component {
             this.setState({
                 pointIds: keys,
                 pointData: null,
+                targetId: null,
                 pointIndex: null,
                 AlarmConditionModal: Form.create()(AlarmConditionModal),
                 visible: true
@@ -369,7 +372,8 @@ class AlarmSettingPage extends Component {
             visible: true,
             pointData: data.point,
             pointIndex: data.key,
-            pointIds: [data.key]
+            targetId: data.targetId,
+            pointIds: [data.targetId]
         });
     }
 
@@ -377,7 +381,7 @@ class AlarmSettingPage extends Component {
         const {conditions} = this.state;
         let list = [];
         conditions.forEach((item,i) => {
-            let isDelete = item.targetId == data.key && index == i;
+            let isDelete = item.targetId == data.targetId && index == i;
             if(!isDelete){
                 list.push(item);
             }
@@ -478,7 +482,7 @@ class AlarmSettingPage extends Component {
     }
 
     getPointList(data){
-        const {conditions,pointIndex,pointIds} = this.state;
+        const {conditions,targetId,pointIndex,pointIds} = this.state;
         if(!pointIds || !pointIds.length){
             return;
         }
@@ -486,9 +490,9 @@ class AlarmSettingPage extends Component {
         if(conditions && conditions.length){
             list = [].concat(conditions);
         }
-        if(pointIndex){
+        if(targetId){
             list.forEach((item,index) => {
-                if(item.targetId == pointIndex){
+                if(item.targetId == targetId && pointIndex === index){
                     if(item.category != data.category){
                         item.category = data.category;
                     }
