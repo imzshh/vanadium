@@ -109,7 +109,8 @@ class SkeletonChart extends Component {
                     normal: {
                         color: webtop.getGreenColor(),
                         lineStyle:{
-                            width:1
+                            width:1,
+                            color: webtop.getGreenColor(),
                         }
                     }
                 },
