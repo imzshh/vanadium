@@ -557,7 +557,7 @@ class ViewIssueDetailPage extends Component {
                         startedAt: issue.startedAt,
                         updatedAt,
                         finishedAt,
-                        issueDetail: detail
+                        issueDetail: body.issue.detail
                     });
                 } else {
                     if (isReturn) {
