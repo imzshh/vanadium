@@ -149,7 +149,7 @@ class ControlChart extends Component {
 
         let limitStyle = {
             color: webtop.getRedColor(),
-            lineStyle:{width:1}
+            lineStyle:{type: 'dashed',width:1}
         };
 
         let topOption = {
