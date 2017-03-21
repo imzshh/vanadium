@@ -231,7 +231,7 @@ export function getSystemManagementNav(data) {
         if(!isLite && (isAdmin || permission['SystemConfiguration'])){
             systemManagementNavList.push({
                 url: '/admin/systemSettings',
-                name: lang.systemSettings,
+                name: lang.systemSet,
                 id: 'systemSettings'
             });
         }

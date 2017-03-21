@@ -20,6 +20,7 @@ exportModule(require('./fixtureActions'));
 exportModule(require('./groupActions'));
 exportModule(require('./importingFeedsActions'));
 exportModule(require('./issueActions'));
+exportModule(require('./languageTypeActions'));
 exportModule(require('./listActions'));
 exportModule(require('./modelActions'));
 exportModule(require('./partActions'));

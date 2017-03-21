@@ -67,33 +67,33 @@ class ViewPointChartPage extends Component {
                     <ul className="v-report-name-ul">
                         <li>{lang.name}</li>
                         <li><Input value={reportName} disabled={true}/></li>
+                        <li className='v-toolbar'>
+                            <Button.Group>
+                                <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
+                                <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
+                            </Button.Group>
+                            <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
+                            <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
+                            <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
+                            <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
+                            <Button onClick={this.handleExportPointChart.bind(this)}>{lang.export}</Button>
+                            <RadioGroup value={chartType} style={radioOrCheckboxStyle}
+                                        onChange={this.handleChartSwitchClick.bind(this)}>
+                                <RadioButton key="line" value='line'>{lang.line}</RadioButton>
+                                <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
+                            </RadioGroup>
+                            <Checkbox style={radioOrCheckboxStyle} defaultChecked={isShowNullValue}
+                                      onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
+                            <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
+                                                 onQuery={this.getSampleSetFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
+                            <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
+                                                  data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}/>
+                            <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
+                                              onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}/>
+                            <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
+                                             onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}/>
+                        </li>
                     </ul>
-                    <div className='v-toolbar' style={{marginLeft: '240px'}}>
-                        <Button.Group>
-                            <Button onClick={this.handlePageUp.bind(this)}>{lang.previousPage}</Button>
-                            <Button onClick={this.handlePageDown.bind(this)}>{lang.nextPage}</Button>
-                        </Button.Group>
-                        <Button onClick={this.handleShowTurnPageSetModal.bind(this)}>{lang.turnPageSet}</Button>
-                        <Button onClick={this.handleShowRefreshSetModal.bind(this)}>{lang.refreshSet}</Button>
-                        <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
-                        <Button onClick={this.handleShowStatisticParamsModal.bind(this)}>{lang.statisticParams}</Button>
-                        <Button onClick={this.handleExportPointChart.bind(this)}>{lang.export}</Button>
-                        <RadioGroup value={chartType} style={radioOrCheckboxStyle}
-                                    onChange={this.handleChartSwitchClick.bind(this)}>
-                            <RadioButton key="line" value='line'>{lang.line}</RadioButton>
-                            <RadioButton key="bar" value='bar'>{lang.bar}</RadioButton>
-                        </RadioGroup>
-                        <Checkbox style={radioOrCheckboxStyle} defaultChecked={isShowNullValue}
-                                  onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
-                        <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
-                                             onQuery={this.getSampleSetFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
-                        <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
-                                              data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}/>
-                        <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
-                                          onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}/>
-                        <RefreshSetModal visible={refreshSetModalVisible} isAuto={autoRefresh} second={refreshTimeInterval}
-                                         onIsShowModal={this.handleShowOrHideRefreshSettModal.bind(this)} onChange={this.handleGetRefreshSetChangeValue.bind(this)}/>
-                    </div>
                 </div>
                 <div className="v-pointchart-content-chart">
                     <PointChartContentBox components={components} url={url} statisticParams={statisticParams} chartType={chartType} settings={userSettings}

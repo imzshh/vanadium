@@ -4,6 +4,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Menu} from 'antd';
 const SubMenu = Menu.SubMenu;
+import LanguageSwitchBox from '../components/LanguageSwitchBox';
 import NavMenu from '../components/NavMenu';
 import InvitationModal from '../components/InvitationModal';
 
@@ -66,6 +67,7 @@ class TopNav extends Component {
                 }
                 <div className="v-pull-right">
                     <InvitationModal visible={InvitationModalVisible} onHide={this.handleInvitationModal.bind(this)}/>
+                    <LanguageSwitchBox/>
                     <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>{lang.invitation}</a>
                     <div className="v-account-nav-list">
                         {userSettingHtml}
@@ -80,12 +82,12 @@ class TopNav extends Component {
             InvitationModalVisible : true,
         });
     }
+
     handleInvitationModal(){
         this.setState({
             InvitationModalVisible : false,
         });
     }
-
 }
 
 export default reduxUtility.connectComponent({

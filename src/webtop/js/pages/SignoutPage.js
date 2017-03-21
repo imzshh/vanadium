@@ -13,6 +13,7 @@ class SignoutPage extends Component {
   }
 
   renderSignoutStatus() {
+    const {lang} = this.props;
     const {currentUser} = this.props.appState;
 
     if (!currentUser) {
@@ -20,11 +21,12 @@ class SignoutPage extends Component {
     }
 
     return (
-      <div>正在退出……</div>
+      <div>{lang.signOuting}</div>
     )
   }
 
   renderSigninActions() {
+    const {lang} = this.props;
     const {currentUser} = this.props.appState;
 
     if (currentUser) {
@@ -32,7 +34,7 @@ class SignoutPage extends Component {
     }
 
     return (
-      <Link to="/signin">登录</Link>
+      <Link to="/signin">{lang.login}</Link>
     )
   }
 

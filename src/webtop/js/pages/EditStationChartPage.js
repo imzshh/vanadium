@@ -89,17 +89,17 @@ class EditStationChartPage extends Component {
                     <ul className="v-station-report-name-ul">
                         <li>{lang.name}</li>
                         <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
+                        <li className='v-toolbar'>
+                            <Button onClick={this.handleAddFixtureClick.bind(this)}>{lang.addStation}</Button>
+                            <Button style={addImgBtn}>
+                                <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
+                                <div style={addImgDiv}>{lang.addImg}</div>
+                            </Button>
+                            <Button onClick={this.handleAddLineClick.bind(this)}>{lang.addLine}</Button>
+                            <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
+                            <Button onClick={this.handleSaveStationChartSettingClick.bind(this)}>{lang.save}</Button>
+                        </li>
                     </ul>
-                    <div className='v-toolbar' style={{marginLeft: '248px'}}>
-                        <Button onClick={this.handleAddFixtureClick.bind(this)}>{lang.addStation}</Button>
-                        <Button style={addImgBtn}>
-                            <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
-                            <div style={addImgDiv}>{lang.addImg}</div>
-                        </Button>
-                        <Button onClick={this.handleAddLineClick.bind(this)}>{lang.addLine}</Button>
-                        <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
-                        <Button onClick={this.handleSaveStationChartSettingClick.bind(this)}>{lang.save}</Button>
-                    </div>
                     <SettingFixtureNameModal stationId={stationId} visible={settingFixtureModalVisible} onShowModal={this.handleShowOrHideFixtureModal.bind(this)}
                                              onChange={this.handleGetFixture.bind(this)} />
                 </div>

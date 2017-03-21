@@ -63,7 +63,7 @@ class QualificationRateReportChart extends Component {
 
     setChart(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {chartData,animation,chartSet} = this.props;
+        const {chartData,animation,chartSet,lang} = this.props;
         const {showType = 'percentage',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,isUndeterminedSelected,tooltip} = chartSet || {};
         let series = [],xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], yAxisFuchsia = [], yAxisGray = [],
             yMinValue = 0, yMaxValue = null, legend = [],isGreen = false, isGray = false, isRed = false, isFuchsia = false,isYellow =false,
@@ -180,7 +180,7 @@ class QualificationRateReportChart extends Component {
             else if (reportGroupType === 'region') {
                 chartData.forEach(rate=> {
                     setRate(rate);
-                    let name = rate.name || "总体";
+                    let name = rate.name || lang.overall;
                     xAxis.push(name);
                 });
             } else if (reportGroupType === "period") {

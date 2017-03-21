@@ -85,16 +85,16 @@ class EditSummaryChartPage extends Component {
                     <ul className="v-station-report-name-ul">
                         <li>{lang.name}</li>
                         <li><Input value={reportTitle} onChange={this.handleReportNameChange.bind(this)}/></li>
+                        <li className='v-toolbar'>
+                            <Button onClick={this.handleAddNodeClick.bind(this)}>{lang.addNode}</Button>
+                            <Button style={addImgBtn}>
+                                <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
+                                <div style={addImgDiv}>{lang.addImg}</div>
+                            </Button>
+                            <Button onClick={this.handleBackUpLevel.bind(this)}>{lang.backSuperior}</Button>
+                            <Button onClick={this.handleBtnSaveChartClick.bind(this)}>{lang.save}</Button>
+                        </li>
                     </ul>
-                    <div className='v-toolbar' style={{marginLeft: '250px'}}>
-                        <Button onClick={this.handleAddNodeClick.bind(this)}>{lang.addNode}</Button>
-                        <Button style={addImgBtn}>
-                            <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
-                            <div style={addImgDiv}>{lang.addImg}</div>
-                        </Button>
-                        <Button onClick={this.handleBackUpLevel.bind(this)}>{lang.backSuperior}</Button>
-                        <Button onClick={this.handleBtnSaveChartClick.bind(this)}>{lang.save}</Button>
-                    </div>
                 </div>
                 <div className="v-summary-chart-content" onDragOver={this.handleDragOver.bind(this)}
                      onMouseMove={this.handleSvgMouseMoveClick.bind(this)} onMouseUp={this.handleSvgMouseUpClick.bind(this)}>
