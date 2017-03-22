@@ -3,13 +3,9 @@
  */
 import * as applicationBootDataApi from '../apis/applicationBootDataApi';
 
-export function loadAppInitialBootData() {
+export function loadAppInitialBootData(callback) {
     return (dispatch, getState) => {
         let appState = (getState() && getState().appState) || {};
-        if (getState().appState.appLoaded) {
-            console.warn('App initial state has loaded. Should not load again.');
-            return;
-        }
         applicationBootDataApi.getApplicationBootData().then(({response, body}) => {
             const appBootData = body.applicationBootData;
             let currentUser = appBootData.userProfile;
@@ -27,12 +23,14 @@ export function loadAppInitialBootData() {
                 type: 'changeAppState',
                 state: appState
             });
+            callback && callback();
         }).catch(error => {
             appState.appLoaded = true;
             dispatch({
                 type: 'changeAppState',
                 state: appState
             });
+            callback && callback(error);
         });
     };
 }

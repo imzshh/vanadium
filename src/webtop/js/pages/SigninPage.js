@@ -85,13 +85,20 @@ class SigninPage extends Component {
     }
 
     __hSigninFormSubmit(values) {
-        this.props.signinRequest(values, (error) => {
+        const {loadAppInitialBootData,signinRequest} = this.props;
+        signinRequest && signinRequest(values, (error) => {
             if (error) {
                 message.error(error.message);
                 return;
             }
-            this.props.clearError();
-            this.context.router.push("/parts")
+            loadAppInitialBootData && loadAppInitialBootData((err) => {
+                if (err) {
+                    message.error(error.message);
+                    return;
+                }
+                this.props.clearError();
+                this.context.router.push("/parts");
+            });
         });
     }
 }
@@ -108,5 +115,6 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'clearError',
         'signinRequest',
+        'loadAppInitialBootData'
     ]
 });

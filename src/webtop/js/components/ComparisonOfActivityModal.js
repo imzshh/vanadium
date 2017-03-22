@@ -43,134 +43,167 @@ class ComparisonOfActivityModal extends Component {
         },{
             title: lang.average + before,
             dataIndex: 'averageBefore',
+            sorter: (a, b) => a.averageBefore - b.averageBefore,
             width: 120
         },{
             title: lang.average + after,
             dataIndex: 'averageAfter',
+            sorter: (a, b) => a.averageAfter - b.averageAfter,
             width: 120
         },{
             title: lang.average + lang.diff,
             dataIndex: 'averageDiff',
+            sorter: (a, b) => a.averageDiff - b.averageDiff,
             width: 120
         },{
             title: 'σ' + before,
             dataIndex: 'sigmaBefore',
+            sorter: (a, b) => a.sigmaBefore - b.sigmaBefore,
             width: 120
         },{
             title: 'σ' + after,
             dataIndex: 'sigmaAfter',
+            sorter: (a, b) => a.sigmaBefore - b.sigmaBefore,
             width: 120
         },{
             title: 'σ' + lang.diff,
             dataIndex: 'sigmaDiff',
+            sorter: (a, b) => a.sigmaDiff - b.sigmaDiff,
             width: 120
         },{
             title: '6σ' + before,
             dataIndex: 'sixSigmaBefore',
+            sorter: (a, b) => a.sixSigmaBefore - b.sixSigmaBefore,
             width: 120
         },{
             title: '6σ' + after,
             dataIndex: 'sixSigmaAfter',
+            sorter: (a, b) => a.sixSigmaAfter - b.sixSigmaAfter,
             width: 120
         },{
             title: '6σ' + lang.diff,
             dataIndex: 'sixSigmaDiff',
+            sorter: (a, b) => a.sixSigmaDiff - b.sixSigmaDiff,
             width: 120
         },{
             title: 'CP' + before,
             dataIndex: 'cpBefore',
+            sorter: (a, b) => a.cpBefore - b.cpBefore,
             width: 120
         },{
             title: 'CP' + after,
             dataIndex: 'cpAfter',
+            sorter: (a, b) => a.cpAfter - b.cpAfter,
             width: 120
         },{
             title: 'CP' + lang.diff,
             dataIndex: 'cpDiff',
+            sorter: (a, b) => a.cpDiff - b.cpDiff,
             width: 120
         },{
             title: 'CPK' + before,
             dataIndex: 'cpkBefore',
+            sorter: (a, b) => a.cpkBefore - b.cpkBefore,
             width: 120
         },{
             title: 'CPK' + after,
             dataIndex: 'cpkAfter',
+            sorter: (a, b) => a.cpkAfter - b.cpkAfter,
             width: 120
         },{
             title: 'CPK' + lang.diff,
             dataIndex: 'cpkDiff',
+            sorter: (a, b) => a.cpkDiff - b.cpkDiff,
             width: 120
         },{
             title: 'PP' + before,
             dataIndex: 'ppBefore',
+            sorter: (a, b) => a.ppBefore - b.ppBefore,
             width: 120
         },{
             title: 'PP' + after,
             dataIndex: 'ppAfter',
+            sorter: (a, b) => a.ppAfter - b.ppAfter,
             width: 120
         },{
             title: 'PP' + lang.diff,
             dataIndex: 'ppDiff',
+            sorter: (a, b) => a.ppDiff - b.ppDiff,
             width: 120
         },{
             title: 'PPK' + before,
             dataIndex: 'ppkBefore',
+            sorter: (a, b) => a.ppkBefore - b.ppkBefore,
             width: 120
         },{
             title: 'PPK' + after,
             dataIndex: 'ppkAfter',
+            sorter: (a, b) => a.ppkAfter - b.ppkAfter,
             width: 120
         },{
             title: 'PPK' + lang.diff,
             dataIndex: 'ppkDiff',
+            sorter: (a, b) => a.ppkDiff - b.ppkDiff,
             width: 120
         },{
             title: lang.minimal + before,
             dataIndex: 'minimalBefore',
+            sorter: (a, b) => a.minimalBefore - b.minimalBefore,
             width: 120
         },{
             title: lang.minimal + after,
             dataIndex: 'minimalAfter',
+            sorter: (a, b) => a.minimalAfter - b.minimalAfter,
             width: 120
         },{
             title: lang.minimal + lang.diff,
             dataIndex: 'minimalDiff',
+            sorter: (a, b) => a.minimalDiff - b.minimalDiff,
             width: 120
         },{
             title: lang.maximal + before,
             dataIndex: 'maximalBefore',
+            sorter: (a, b) => a.maximalBefore - b.maximalBefore,
             width: 120
         },{
             title: lang.maximal + after,
             dataIndex: 'maximalAfter',
+            sorter: (a, b) => a.maximalAfter - b.maximalAfter,
             width: 120
         },{
             title: lang.maximal + lang.diff,
             dataIndex: 'maximalDiff',
+            sorter: (a, b) => a.maximalDiff - b.maximalDiff,
             width: 120
         },{
             title: lang.range + before,
             dataIndex: 'rangeBefore',
+            sorter: (a, b) => a.rangeBefore - b.rangeBefore,
             width: 120
         },{
             title: lang.range + after,
             dataIndex: 'rangeAfter',
+            sorter: (a, b) => a.rangeAfter - b.rangeAfter,
             width: 120
         },{
             title: lang.range + lang.diff,
             dataIndex: 'rangeDiff',
+            sorter: (a, b) => a.rangeDiff - b.rangeDiff,
             width: 120
         },{
             title: lang.percentageOfPass + before,
             dataIndex: 'percentageInSpecBefore',
+            sorter: (a, b) => a.percentageInSpecBefore - b.percentageInSpecBefore,
             width: 120
         },{
             title: lang.percentageOfPass + after,
             dataIndex: 'percentageInSpecAfter',
+            sorter: (a, b) => a.percentageInSpecAfter - b.percentageInSpecAfter,
             width: 120
         },{
             title: lang.percentageOfPass + lang.diff,
             dataIndex: 'percentageInSpecDiff',
+            sorter: (a, b) => a.percentageInSpecDiff - b.percentageInSpecDiff,
             width: 120
         }];
 
