@@ -6,7 +6,8 @@ export function languageTypeSwitch(type) {
     return dispatch => {
         webtopUtility.setLocalStorageItem('languageTypeStorage',type);
         dispatch({
-            type: type || 'language-chinese'
+            type: 'switchLanguage',
+            langType: type || 'language-chinese'
         });
     };
 }
