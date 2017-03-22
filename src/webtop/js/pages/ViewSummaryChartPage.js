@@ -79,10 +79,10 @@ class ViewSummaryChartPage extends Component {
                     <ul className="v-station-report-name-ul">
                         <li>{lang.name}</li>
                         <li><Input value={reportTitle} disabled={true}/></li>
+                        <li className='v-toolbar'>
+                            <Button onClick={this.handleBackUpLevel.bind(this)} disabled={disabledBtn}>{lang.backSuperior}</Button>
+                        </li>
                     </ul>
-                    <div className='v-toolbar' style={{marginLeft: '250px'}}>
-                        <Button onClick={this.handleBackUpLevel.bind(this)} disabled={disabledBtn}>{lang.backSuperior}</Button>
-                    </div>
                 </div>
                 <div className="v-summary-chart-content">
                     {chartHtml}

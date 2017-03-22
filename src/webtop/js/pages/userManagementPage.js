@@ -72,7 +72,7 @@ class UserForm extends Component {
             },
             {
                 id: 'permittedFunctionCodes',
-                label: lang.permissions,
+                label: lang.permission,
                 controlType: SystemFunctionTree,
                 valuePropName: 'selectedKeys',
                 trigger: 'onSelectedKeysChange',

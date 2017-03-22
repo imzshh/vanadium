@@ -53,6 +53,9 @@ class CorrelationOrderPage extends Component {
             labelCol: { span: 5 },
             wrapperCol: { span: 19}
         };
+        const correlationFormItemLayout = {
+            wrapperCol: { span: 24}
+        };
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let topNum = 0,greatThanNum = 0;
 
@@ -75,13 +78,22 @@ class CorrelationOrderPage extends Component {
                     <Form horizontal>
                         <FormItem {...formItemLayout}>
                             <RadioGroup onChange={this.handleAmountChanged.bind(this)} value={topNOrGreatThan}>
-                                <Radio key="topN" value='topN'>{lang.showBefore}<InputNumber value={topN} disabled={disabled}
-                                                                                             onChange={this.onTopNChanged.bind(this)}/>个测点</Radio>
-                                <Radio key="greatThan" value='greatThan'>显示系数大于<InputNumber value={greatThan} step={0.01} disabled={!disabled}
-                                                                                    onChange={this.onGreatThanChanged.bind(this)}/>的测点</Radio>
+                                <Radio key="topN" value='topN'>
+                                    {lang.showTop}
+                                    <InputNumber value={topN} disabled={disabled}
+                                                  onChange={this.onTopNChanged.bind(this)}/>
+                                    {lang.dimensions}
+                                </Radio>
+                                <Radio key="greatThan" value='greatThan'>
+                                    {lang.displayFactorGT}
+                                    <InputNumber value={greatThan} step={0.01} disabled={!disabled}
+                                                   onChange={this.onGreatThanChanged.bind(this)}/>
+                                    {lang.dimensions}
+                                </Radio>
                             </RadioGroup>
                         </FormItem>
-                        <FormItem label={lang.correlation} {...formItemLayout}>
+                        <FormItem {...correlationFormItemLayout}>
+                            {lang.correlation}：
                             <RadioGroup onChange={this.onPositiveChanged.bind(this)} value={this.state.isPositive}>
                                 <RadioButton key="true" value={true}>{lang.positiveCorrelation}</RadioButton>
                                 <RadioButton key="false" value={false}>{lang.negativeCorrelation}</RadioButton>

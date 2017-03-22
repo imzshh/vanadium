@@ -89,17 +89,17 @@ class EditStationChartPage extends Component {
                     <ul className="v-report-name-ul">
                         <li>{lang.name}</li>
                         <li><Input value={reportName} onChange={this.handleReportNameChange.bind(this)}/></li>
+                        <li className='v-toolbar'>
+                            <Button onClick={this.handleAddPointClick.bind(this)}>{lang.addPoints}</Button>
+                            <Button style={addImgBtn}>
+                                <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
+                                <div style={addImgDiv}>{lang.addImg}</div>
+                            </Button>
+                            <Button onClick={this.handleAddLineClick.bind(this)}>{lang.addLine}</Button>
+                            <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
+                            <Button onClick={this.handleSaveStationChartSettingClick.bind(this)}>{lang.save}</Button>
+                        </li>
                     </ul>
-                    <div className='v-toolbar' style={{marginLeft: '240px',marginTop: '-4px'}}>
-                        <Button onClick={this.handleAddPointClick.bind(this)}>{lang.addPoints}</Button>
-                        <Button style={addImgBtn}>
-                            <input type="file" style={fileStyle} onChange={this.handleAddImgClick.bind(this)}/>
-                            <div style={addImgDiv}>{lang.addImg}</div>
-                        </Button>
-                        <Button onClick={this.handleAddLineClick.bind(this)}>{lang.addLine}</Button>
-                        <Button onClick={this.handleAddNoteClick.bind(this)}>{lang.addNote}</Button>
-                        <Button onClick={this.handleSaveStationChartSettingClick.bind(this)}>{lang.save}</Button>
-                    </div>
                     <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
                                       onSelect={this.handleSelectedDimensions.bind(this)} />
                 </div>

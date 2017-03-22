@@ -106,7 +106,7 @@ export function getFirstNav(data){
         firstNav.push({
             id: 'parts',
             url: `/parts`,
-            name: lang.part
+            name: lang.partNav
         });
     }
     if(isAdmin || sysPermission['DeviceMonitoring']){
@@ -231,7 +231,7 @@ export function getSystemManagementNav(data) {
         if(!isLite && (isAdmin || permission['SystemConfiguration'])){
             systemManagementNavList.push({
                 url: '/admin/systemSettings',
-                name: lang.systemSettings,
+                name: lang.systemSet,
                 id: 'systemSettings'
             });
         }
@@ -274,7 +274,7 @@ export function getDetailsSubNav(data) {
             id: 'pareto'
         },{
             url: url + 'activityManagement',
-            name: lang.activity,
+            name: lang.activityNav,
             id: 'activityManagement'
         },{
             url: url + 'alarmEvents',
@@ -432,11 +432,11 @@ export function getPartsSubNav(data) {
         partsNavList = [{
             id: 'pointChart',
             url: url + 'pointChart',
-            name: lang.monitoringPointsChart
+            name: lang.dimensionChartNav
         },{
             id: 'skeleton',
             url: isLite ? "" : url + 'skeleton',
-            name: lang.skeletonChart
+            name: lang.skeletonNav
         },{
             id: 'details',
             url: url + 'details',
@@ -444,15 +444,15 @@ export function getPartsSubNav(data) {
         },{
             id: 'points',
             url:  url + 'points',
-            name: lang.monitoring
+            name: lang.monitoringNav
         },{
             id: 'samples',
             url:  url + 'samples',
-            name: lang.sample
+            name: lang.sampleNav
         },{
             id: 'correlation',
             url:  url + 'correlation',
-            name: lang.correlation
+            name: lang.correlationNav
         },{
             id: 'partSetting',
             url:  url + 'partSetting',

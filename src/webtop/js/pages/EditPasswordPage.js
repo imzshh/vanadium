@@ -73,6 +73,7 @@ class EditPasswordForm extends Component {
         });
     }
     handlerEdit(){
+        const {lang} = this.props;
         let oldPassword = this.state.oldPassword;
         let newPassword = this.state.newPassword;
         let confirmPassword = this.state.confirmPassword;
@@ -83,7 +84,7 @@ class EditPasswordForm extends Component {
                     newPassword:confirmPassword
                 };
                 editPwd(options).then(({response, body}) => {
-                    message.success('密码修改成功');
+                    message.success(lang.passwordResetSuccessfully);
                     if(this.isMountedFlag){
                         this.setState({
                             oldPassword:'',
@@ -95,10 +96,10 @@ class EditPasswordForm extends Component {
                     this.props.setError(err);
                 });
             }else{
-                message.error('新密码输入不一致');
+                message.error(lang.twoPasswordsDiffer);
             }
         }else{
-            message.error('原密码不能为空');
+            message.error(lang.oldPasswordNotNull);
         }
     }
 }

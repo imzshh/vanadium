@@ -73,30 +73,30 @@ class SkeletonChartViewAndEditBox extends Component {
                     <ul className="v-report-name-ul">
                         <li>{lang.name}</li>
                         <li><Input value={skeletonName} disabled={true}/></li>
+                        <li className='v-toolbar'>
+                            <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
+                            <Modal maskClosable={false} visible={sampleSetModalVisible} title={lang.changeSamplesSetting} onOk={this.getSampleSetFormData.bind(this)} onCancel={this.handleHideSampleSetModal.bind(this)}>
+                                <div className="v-modal-body-padding">
+                                    <Form horizontal>
+                                        <FormItem {...formItemLayout} label={lang.startTime}>
+                                            <DatePicker showTime value={timeFrom ? moment(timeFrom,dateFormat) : null} onChange={this.handleSetTimeFromChange.bind(this)} format={dateFormat}/>
+                                        </FormItem>
+                                        <FormItem {...formItemLayout} label={lang.endTime}>
+                                            <DatePicker showTime value={timeTo ? moment(timeTo,dateFormat) : null} onChange={this.handleSetTimeToChange.bind(this)} format={dateFormat}/>
+                                        </FormItem>
+                                        <FormItem {...formItemLayout} label={lang.carBodyCode}>
+                                            <Input type="text" value={codes} onChange={this.handleSetCodesChange.bind(this)} style={{width: '180px'}}/>
+                                        </FormItem>
+                                        <FormItem  {...formItemLayout} label={lang.samplesCount}>
+                                            {lang.nearest}
+                                            <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} value={limit} onChange={this.handleSetLimitChange.bind(this)}/>
+                                            {lang.samplesEnd}
+                                        </FormItem>
+                                    </Form>
+                                </div>
+                            </Modal>
+                        </li>
                     </ul>
-                    <div className='v-toolbar' style={{marginLeft: '240px'}}>
-                        <Button onClick={this.handleShowSampleSetModal.bind(this)}>{lang.sampleSet}</Button>
-                        <Modal maskClosable={false} visible={sampleSetModalVisible} title={lang.changeSamplesSetting} onOk={this.getSampleSetFormData.bind(this)} onCancel={this.handleHideSampleSetModal.bind(this)}>
-                            <div className="v-modal-body-padding">
-                                <Form horizontal>
-                                    <FormItem {...formItemLayout} label={lang.startTime}>
-                                        <DatePicker showTime value={timeFrom ? moment(timeFrom,dateFormat) : null} onChange={this.handleSetTimeFromChange.bind(this)} format={dateFormat}/>
-                                    </FormItem>
-                                    <FormItem {...formItemLayout} label={lang.endTime}>
-                                        <DatePicker showTime value={timeTo ? moment(timeTo,dateFormat) : null} onChange={this.handleSetTimeToChange.bind(this)} format={dateFormat}/>
-                                    </FormItem>
-                                    <FormItem {...formItemLayout} label={lang.carBodyCode}>
-                                        <Input type="text" value={codes} onChange={this.handleSetCodesChange.bind(this)} style={{width: '180px'}}/>
-                                    </FormItem>
-                                    <FormItem  {...formItemLayout} label={lang.samplesCount}>
-                                        {lang.nearest}
-                                        <InputNumber style={{marginLeft:'5px',marginRight:'5px'}} value={limit} onChange={this.handleSetLimitChange.bind(this)}/>
-                                        {lang.samplesEnd}
-                                    </FormItem>
-                                </Form>
-                            </div>
-                        </Modal>
-                    </div>
                 </div>
                 <div className="v-pointchart-content-chart">
                     <SkeletonChart style={skeletonChartStyle} isEdit={false} chartSet={chartSet} chartData={metricSet} animation={false}/>

@@ -201,8 +201,9 @@ class AlarmSettingPage extends Component {
                         <li>
                             {lang.inThePointsOfAbove} {lang.trigger}<InputNumber style={{margin:'5px 5px'}} value={minAbnormalTargetsCount} onChange={this.minAbnormalTargetsCountChange.bind(this)}/>{lang.pcs} {lang.immediate} {lang.alarm}
                         </li><br/>
+                        <li className='v-alarm-form-item-title'></li>
                         <li>
-                            <Button style={{marginLeft: '60px'}} type="primary" onClick={this.handleSaveAlarmSetting.bind(this)}>{lang.save}</Button>
+                            <Button type="primary" onClick={this.handleSaveAlarmSetting.bind(this)}>{lang.save}</Button>
                         </li>
                     </ul>
                 </div>
