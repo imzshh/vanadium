@@ -13,6 +13,8 @@ import {
 const createForm = Form.create;
 const FormItem = Form.Item;
 
+import LanguageSwitchBox from '../components/LanguageSwitchBox';
+
 class SigninForm extends Component {
     render() {
         const {lang} = this.props;
@@ -67,6 +69,9 @@ class SigninPage extends Component {
         return (
             <div className="v-signin-page">
                 <div className="v-signin-form-container">
+                    <div className="v-language-switch-btn">
+                        <LanguageSwitchBox type="menu"/>
+                    </div>
                     <h2>{lang.login}</h2>
                     <SigninForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)}/>
                     <div className="v-form-actions">

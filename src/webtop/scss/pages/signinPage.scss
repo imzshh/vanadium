@@ -4,6 +4,7 @@
     padding-top: 50px;
 
     .v-signin-form-container {
+        position: relative;
         margin: 0 auto 0;
         width: 420px;
         padding: 180px 60px 60px;
@@ -22,6 +23,15 @@
             margin-top: 10px;
             border-color: $main-color;
             background-color: $main-color;
+        }
+
+        .v-language-switch-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            .ant-menu-root {
+                border-radius: 10px;
+            }
         }
     }
 }

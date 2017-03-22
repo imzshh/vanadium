@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Select,Menu} from 'antd';
 const Option = Select.Option;
 const SubMenu = Menu.SubMenu;
@@ -38,6 +39,16 @@ class LanguageSwitchBox extends Component {
                 <Option value='language-english'>{lang.langEnglish}</Option>
             </Select>
         )
+    }
+
+    componentWillMount(){
+        const {languageTypeSwitch} = this.props;
+        let lang = webtopUtility.getLocalStorageItem('languageTypeStorage');
+        lang && this.setState({
+            langType: lang
+        },() => {
+            languageTypeSwitch && languageTypeSwitch(lang);
+        });
     }
 
     handleSwitchLanguageChange(value){
