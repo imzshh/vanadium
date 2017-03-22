@@ -418,3 +418,24 @@ body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
   margin: 0 20px;
   min-width: 100px;
 }
+
+.v-language-switch-menu {
+  float: left;
+  list-style: none;
+  font-size: 12px;
+  .ant-menu {
+    line-height: 50px;
+  }
+  .ant-menu-horizontal > .ant-menu-item-selected,
+  .ant-menu-horizontal > .ant-menu-submenu-selected {
+    border-bottom: none !important;
+  }
+  .ant-menu-submenu-horizontal {
+    .ant-menu{
+      margin-top: 0;
+    }
+    .ant-menu-submenu-title{
+      text-align: center;
+    }
+  }
+}

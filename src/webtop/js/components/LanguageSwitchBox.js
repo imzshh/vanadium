@@ -3,8 +3,9 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Select} from 'antd';
+import {Select,Menu} from 'antd';
 const Option = Select.Option;
+const SubMenu = Menu.SubMenu;
 
 class LanguageSwitchBox extends Component {
 
@@ -16,8 +17,21 @@ class LanguageSwitchBox extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,type} = this.props;
         const {langType} = this.state;
+        if(type == 'menu'){
+            return (
+                <div className='v-language-switch-menu'>
+                    <Menu selectedKeys={[langType]} mode="horizontal" className='v-navMenu-li-border'
+                          onSelect={this.handleSwitchLanguageChange.bind(this)}>
+                        <SubMenu title={lang.languageSwitch}>
+                            <Menu.Item key='language-chinese'>{lang.langZHCN}</Menu.Item>
+                            <Menu.Item key='language-english'>{lang.langEnglish}</Menu.Item>
+                        </SubMenu>
+                    </Menu>
+                </div>
+            )
+        }
         return (
             <Select value={langType} onChange={this.handleSwitchLanguageChange.bind(this)} className='v-language-switch-select'>
                 <Option value='language-chinese'>{lang.langZHCN}</Option>
@@ -27,11 +41,16 @@ class LanguageSwitchBox extends Component {
     }
 
     handleSwitchLanguageChange(value){
+        const {type} = this.props;
+        let selectedValue = value;
+       if(type == 'menu'){
+           selectedValue = value.key;
+       }
         this.setState({
-            langType: value
+            langType: selectedValue
         },() => {
             const {languageTypeSwitch} = this.props;
-            languageTypeSwitch && languageTypeSwitch(value);
+            languageTypeSwitch && languageTypeSwitch(selectedValue);
         });
     }
 }

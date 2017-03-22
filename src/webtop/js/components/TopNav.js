@@ -67,7 +67,7 @@ class TopNav extends Component {
                 }
                 <div className="v-pull-right">
                     <InvitationModal visible={InvitationModalVisible} onHide={this.handleInvitationModal.bind(this)}/>
-                    <LanguageSwitchBox/>
+                    <LanguageSwitchBox type="menu"/>
                     <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>{lang.invitation}</a>
                     <div className="v-account-nav-list">
                         {userSettingHtml}

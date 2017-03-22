@@ -335,7 +335,7 @@ export default {
     issueTypeNotNull : 'Issue type can not be empty',
     issueTypeManagement:'Issue type management',
     issueState: 'Issue state',
-    languageSwitch: 'Language switch',
+    languageSwitch: 'Language Switch',
     langEnglish: 'English',
     langZHCN: 'Chinese',
     last: 'Last',
