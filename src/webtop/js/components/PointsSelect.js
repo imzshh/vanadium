@@ -2,34 +2,22 @@
  * Created by Administrator on 2016/6/13 0013.
  */
 import React, {Component} from 'react';
-import {Select} from 'antd';
+import {Select,TreeSelect} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';
-
-const Option = Select.Option;
 
 class PointsSelect extends Component {
 
     render(){
-        let {width,lang,regionId,value} = this.props;
+        let {width,lang,value} = this.props;
         if(!width){
             width = "60%";
         }
-        let data = this.handlerGetPoint(regionId);
-        let options = [];
-        if(data){
-            data.forEach(item => {
-                options.push(<Option key={item.key} value={item.key + ''}>{item.name}</Option>);
-            });
-        }
-        let selectHtml = <Select allowClear={true} showSearch optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }}
-                                 onChange={this.handleSelectChange.bind(this)}>{options}</Select>;
-        if(value){
-            selectHtml = <Select allowClear={true} showSearch value={value} optionFilterProp="children" placeholder={lang.pleaseSelectPoints} style={{ width: width }}
-                                 onChange={this.handleSelectChange.bind(this)}>{options}</Select>;
-        }
+        let data = this.handlerGetPoint();
         return (
             <div style={{display: 'inline'}}>
-                {selectHtml}
+                <TreeSelect allowClear={true} treeData={data} value={value || undefined} treeDefaultExpandAll
+                            placeholder={lang.pleaseSelectPoints} style={{ width: width }} dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                            onSelect={this.handleSelectChange.bind(this)}/>
             </div>
         )
     }
@@ -51,46 +39,63 @@ class PointsSelect extends Component {
         }
     }
 
-    handlerGetPoint(regionId){
+    handlerGetPoint(){
         let dataSource = [];
-        let {dimensions,regions} = this.props;
+        let {dimensions,regions,lang} = this.props;
         let model = this.getModel(this.props);
         if(model){
             dimensions = model.get('dimensions');
             regions = model.get('regions');
         }
         if(!dimensions){
-            return;
+            return dataSource;
         }
-        if(regionId){
-            if (regions) {
-                regions.forEach(region => {
-                    if(regionId == region.get('id')){
-                        let dimensionIdsOfRegion = region.get('dimensionIds');
-                        dimensions.forEach(dimension => {
-                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                                return;
-                            }
-                            let featureName = dimension.get('code');
-                            let obj = {
-                                name: featureName,
-                                key: dimension.get('id')
-                            };
-                            dataSource.push(obj);
-                        });
+        const dimensionIdsInRegions = [];
+        if (regions) {
+            regions.forEach(region => {
+                let dimensionIdsOfRegion = region.get('dimensionIds');
+                const regionChildren = [];
+                dimensions.forEach(dimension => {
+                    if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
+                        return;
                     }
+                    let obj = {
+                        label: dimension.get('code'),
+                        value: dimension.get('id') + '',
+                        key: 'dimension_'+ dimension.get('id')
+                    };
+                    dimensionIdsInRegions.push(dimension.get('id'));
+                    regionChildren.push(obj);
                 });
-            }
-        }else{
-            dimensions.forEach(dimension => {
-                let featureName = dimension.get('code');
-                let obj = {
-                    name: featureName,
-                    key: dimension.get('id')
-                };
-                dataSource.push(obj);
+                regionChildren.length && dataSource.push({
+                    label: region.get('code'),
+                    value: region.get('id') + '',
+                    key: 'region_'+ region.get('id'),
+                    disabled: true,
+                    children: regionChildren
+                });
             });
         }
+        const dimensionsNoRegion = [];
+        dimensions.forEach(dimension => {
+            if(dimensionIdsInRegions.indexOf(dimension.get('id')) !== -1){
+                return;
+            }
+            let featureName = dimension.get('code');
+            let obj = {
+                label: featureName,
+                value: dimension.get('id') + '',
+                key: 'dimension_'+ dimension.get('id')
+            };
+            dimensionsNoRegion.push(obj);
+        });
+        dimensionsNoRegion.length && dataSource.push({
+            label: lang.pointsWithoutAnyRegion,
+            value: 'no-region',
+            key: 'no-region',
+            disabled: true,
+            children: dimensionsNoRegion
+        });
         return dataSource;
     }
 }

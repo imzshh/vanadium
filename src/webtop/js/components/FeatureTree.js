@@ -24,6 +24,7 @@ class FeatureTree extends Component {
             dimensions = model.get('dimensions');
         }
         if (dimensions) {
+            const dimensionIdsInRegion = [];
             if (regions) {
                 regions.forEach(region => {
                     if (regionId && region.get('id') != regionId) {
@@ -49,6 +50,7 @@ class FeatureTree extends Component {
                         } else {
                             titleHtml = featureName;
                         }
+                        dimensionIdsInRegion.push(dimension.get('id'));
                         featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                         selectedKeys.push(key);
                     });
@@ -62,14 +64,7 @@ class FeatureTree extends Component {
             if (!regionId) {
                 featureNodes = [];
                 dimensions.forEach(dimension => {
-                    let isInAnyRegion = false;
-                    regions.forEach(region => {
-                        let dimensionIdsOfRegion = region.get('dimensionIds');
-                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
-                            isInAnyRegion = true;
-                        }
-                    });
-                    if (isInAnyRegion) {
+                    if (dimensionIdsInRegion.indexOf(dimension.get('id')) !== -1) {
                         return;
                     }
 

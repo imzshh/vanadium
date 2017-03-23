@@ -43,12 +43,12 @@ class CorrelationScatterPage extends Component {
         return (
             <div>
                 <div className='v-left-form' >
-                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.firstPointSelect}>
-                        <PointsSelect partId={partId} width='100%' regionId={regionId} value={firstDimensionIds} onSelected={this.getFirstDimensionIds.bind(this)}></PointsSelect>
+                        <PointsSelect partId={partId} width='100%' regionId={regionId} value={firstDimensionIds} onSelected={this.getFirstDimensionIds.bind(this)}/>
                     </Card>
                     <Card title={lang.secondPointSelect}>
-                        <PointsSelect partId={partId} width='100%' regionId={regionId} value={secondDimensionIds} onSelected={this.getSecondDimensionIds.bind(this)}></PointsSelect>
+                        <PointsSelect partId={partId} width='100%' regionId={regionId} value={secondDimensionIds} onSelected={this.getSecondDimensionIds.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -58,9 +58,9 @@ class CorrelationScatterPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card title={lang.scatter} extra={cardButtonHtml}>
-                        <CorrelationScatterChart data={metricSet} animation={false}></CorrelationScatterChart>
+                        <CorrelationScatterChart data={metricSet} animation={false}/>
                     </Card>
-                    <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet}></PointsCorrelationTable>
+                    <PointsCorrelationTable lang={lang} correlations={correlations} metricSet={metricSet} noCheck={true}/>
                 </div>
             </div>
         )
