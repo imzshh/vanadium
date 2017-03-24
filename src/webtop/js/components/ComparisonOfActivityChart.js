@@ -54,167 +54,110 @@ class ComparisonOfActivityChart extends Component {
                 return;
             }
             const isNextSampleCode = this.isNextSampleCodeInCycles(cycles,detail.nextSampleCode);
-            let metricsLength = metrics.length + 1;
-            dimensions.forEach(dimension => {
-                let limitSeries = [];
-                const tolerances = dimension.tolerances;
-                let ur = '',lr = '',ut = '',lt = '',us = '',ls = '';
-                tolerances.forEach(tolerance => {
-                    if(tolerance.code == 'Nominal'){
-                        return;
+            const cycleObj = this.getCycleData(cycles);
+            const dimensionObj = this.getDimensionData(dimensions,metrics);
+            let dimensionSeries = [],activitySeries = [],limitSeries = [];
+            metrics.forEach(metric => {
+                let deviationFlag = true;
+                let limitStyle = {
+                    normal: {
+                        color: webtop.getGreenColor()
                     }
-                    let lineObj = {
-                        symbol: 'none',
-                        type: 'line',
-                        data: [],
-                        itemStyle: {normal: {color: webtop.getGreenColor(),lineStyle:{width:1}}}
-                    };
-                    if(tolerance.code == 'TrendUpper'){
-                        lineObj.name = 'ut';
-                        ut = tolerance.value;
-                    }else if(tolerance.code == 'TrendLower'){
-                        lineObj.name = 'lt';
-                        lt = tolerance.value;
-                    }else if(tolerance.code == 'SpecUpper'){
-                        lineObj.name = 'us';
-                        lineObj.itemStyle.normal.color = webtop.getYellowColor();
-                        us = tolerance.value;
-                    }else if(tolerance.code == 'SpecLower'){
-                        lineObj.name = 'ls';
-                        lineObj.itemStyle.normal.color = webtop.getYellowColor();
-                        ls = tolerance.value;
-                    }else if(tolerance.code == 'RejectUpper'){
-                        lineObj.name = 'ur';
-                        lineObj.itemStyle.normal.color = webtop.getRedColor();
-                        ur = tolerance.value;
-                    }else if(tolerance.code == 'RejectLower'){
-                        lineObj.name = 'lr';
-                        lineObj.itemStyle.normal.color = webtop.getRedColor();
-                        lr = tolerance.value;
-                    }else{
-                        return;
-                    }
-                    for(let i=0;i<metricsLength;i++){
-                        if(lineObj.name == 'ut'){
-                            lineObj.data.push(ut);
-                        }else if(lineObj.name == 'lt'){
-                            lineObj.data.push(lt);
-                        }else if(lineObj.name == 'us'){
-                            lineObj.data.push(us);
-                        }else if(lineObj.name == 'ls'){
-                            lineObj.data.push(ls);
-                        }else if(lineObj.name == 'ur'){
-                            lineObj.data.push(ur);
-                        }else if(lineObj.name == 'lr'){
-                            lineObj.data.push(lr);
-                        }
-                    }
-                    limitSeries.push(lineObj);
-                });
-                let dimensionSeries = [],activitySeries = [];
-                cycles.forEach(cycle => {
-                    metrics.forEach(metric => {
-                        let deviationFlag = true;
-                        let limitStyle = {
-                            normal: {
-                                color: webtop.getGreenColor()
-                            }
-                        };
-                        if (metric.cycleId == cycle.id) {
-                            let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
-                            if(isNextSampleCode){
-                                if(!isActivity){
-                                    isActivity = true;
-                                    let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
-                                    activitySeries.push(0.001);
-                                    activitySeries.push('');
-                                    dimensionSeries.push('');
-                                    xAxis.push(detail.nextSampleCode + ' / ' + activityDate);
-                                }else{
-                                    activitySeries.push('');
-                                }
-                            }else{
-                                let time1 = new Date(cycle.startedAt);
-                                let time2 = new Date(activity.createdAt);
-                                if(time2 < time1 && !isActivity){
-                                    isActivity = true;
-                                    let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
-                                    activitySeries.push(0.001);
-                                    activitySeries.push('');
-                                    dimensionSeries.push('');
-                                    xAxis.push(activity.title + ' / ' + activityDate);
-                                }else{
-                                    activitySeries.push('');
-                                }
-                            }
-                            xAxis.push(cycle.code + ' / ' + date);
-                            if(metric.flag == 0 || metric.flag == 2){
-                                deviationFlag = false;
-                            }
-                            if (dimension.id == metric.dimensionId) {
-                                if(deviationFlag){
-                                    if(metric.deviation > ut && us > metric.deviation){
-                                        limitStyle.normal.color =  webtop.getYellowColor();
-                                    }else if(metric.deviation > us){
-                                        limitStyle.normal.color =  webtop.getRedColor();
-                                    }else if(metric.deviation > ls && lt > metric.deviation){
-                                        limitStyle.normal.color =  webtop.getYellowColor();
-                                    }else if(metric.deviation < ls){
-                                        limitStyle.normal.color =  webtop.getRedColor();
-                                    }else if(metric.deviation < ut){
-                                        limitStyle.normal.color =  webtop.getGreenColor();
-                                    }else if(metric.deviation > lt){
-                                        limitStyle.normal.color =  webtop.getGreenColor();
-                                    }
-                                    if(metric.flag == 4 || metric.flag == 8){
-                                        limitStyle.normal.color =  webtop.getGrayColor();
-                                    }
-                                    dimensionSeries.push({value:metric.deviation,itemStyle: limitStyle});
-                                }else{
-                                    limitStyle.normal.color =  webtop.getGreenColor();
-                                    dimensionSeries.push({value:'',itemStyle: limitStyle});
-                                }
-                            }
-                        }
-                    });
-                });
-                if(!isActivity){
-                    let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
-                    activitySeries.push(0.001);
-                    dimensionSeries.push('');
-                    let title = activity.title;
-                    if(detail && detail.nextSampleCode){
-                        title = detail.nextSampleCode
-                    }
-                    xAxis.push(title + ' / ' + activityDate);
-                }
-                let dimensionObj = {
-                    name: 'value',
-                    type: chartType,
-                    data: dimensionSeries
                 };
-                series.push(dimensionObj);
-                limitSeries.forEach(limit => {
-                    series.push(limit);
-                });
-                if(activity){
-                    let activityObj = {
-                        type: 'line',
-                        symbol: 'circle',
-                        stack: 'activity',
-                        symbolSize: 10,
-                        showAllSymbol:true,
-                        tooltip : {
-                            show: false,
-                            trigger: 'item',
-                            formatter: null
-                        },
-                        data:activitySeries,
-                        itemStyle: {normal: {color: webtop.getRedColor()}}
-                    };
-                    series.push(activityObj);
+                const currentCycle = cycleObj['cycle_'+ metric.cycleId];
+                if (currentCycle) {
+                    if(isNextSampleCode){
+                        if(!isActivity){
+                            isActivity = true;
+                            let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
+                            activitySeries.push(0.001);
+                            activitySeries.push('');
+                            dimensionSeries.push('');
+                            xAxis.push(detail.nextSampleCode + ' / ' + activityDate);
+                        }else{
+                            activitySeries.push('');
+                        }
+                    }else{
+                        let time1 = new Date(currentCycle.startedAt);
+                        let time2 = new Date(activity.createdAt);
+                        if(time2 < time1 && !isActivity){
+                            isActivity = true;
+                            let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
+                            activitySeries.push(0.001);
+                            activitySeries.push('');
+                            dimensionSeries.push('');
+                            xAxis.push(activity.title + ' / ' + activityDate);
+                        }else{
+                            activitySeries.push('');
+                        }
+                    }
+                    xAxis.push(currentCycle.code + ' / ' + currentCycle.date);
+                    if(metric.flag == 0 || metric.flag == 2){
+                        deviationFlag = false;
+                    }
+                    const currentDimension = dimensionObj['dimension_'+metric.dimensionId];
+                    if (currentDimension) {
+                        limitSeries = currentDimension.limitSeries;
+                        if(deviationFlag){
+                            if(metric.deviation > currentDimension.ut && currentDimension.us >= metric.deviation){
+                                limitStyle.normal.color =  webtop.getYellowColor();
+                            }else if(metric.deviation > currentDimension.us){
+                                limitStyle.normal.color =  webtop.getRedColor();
+                            }else if(metric.deviation >= currentDimension.ls && currentDimension.lt > metric.deviation){
+                                limitStyle.normal.color =  webtop.getYellowColor();
+                            }else if(metric.deviation < currentDimension.ls){
+                                limitStyle.normal.color =  webtop.getRedColor();
+                            }else if(metric.deviation <= currentDimension.ut){
+                                limitStyle.normal.color =  webtop.getGreenColor();
+                            }else if(metric.deviation >= currentDimension.lt){
+                                limitStyle.normal.color =  webtop.getGreenColor();
+                            }
+                            if(metric.flag == 4 || metric.flag == 8){
+                                limitStyle.normal.color =  webtop.getGrayColor();
+                            }
+                            dimensionSeries.push({value:metric.deviation,itemStyle: limitStyle});
+                        }else{
+                            limitStyle.normal.color =  webtop.getGreenColor();
+                            dimensionSeries.push({value:'',itemStyle: limitStyle});
+                        }
+                    }
                 }
             });
+
+            if(!isActivity){
+                let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
+                activitySeries.push(0.001);
+                dimensionSeries.push('');
+                let title = activity.title;
+                if(detail && detail.nextSampleCode){
+                    title = detail.nextSampleCode
+                }
+                xAxis.push(title + ' / ' + activityDate);
+            }
+            let dimensionObjSeries = {
+                name: 'value',
+                type: chartType,
+                data: dimensionSeries
+            };
+            series.push(dimensionObjSeries);
+            series = series.concat(limitSeries);
+            if(activity){
+                let activityObj = {
+                    type: 'line',
+                    symbol: 'circle',
+                    stack: 'activity',
+                    symbolSize: 10,
+                    showAllSymbol:true,
+                    tooltip : {
+                        show: false,
+                        trigger: 'item',
+                        formatter: null
+                    },
+                    data:activitySeries,
+                    itemStyle: {normal: {color: webtop.getRedColor()}}
+                };
+                series.push(activityObj);
+            }
         }
 
         const option = {
@@ -269,6 +212,92 @@ class ComparisonOfActivityChart extends Component {
             }
         });
         return isNextSampleCodeInCycles;
+    }
+
+    getCycleData(cycles){
+        const cycleObj = {};
+        cycles && cycles.forEach(item => {
+            let date = item.startedAt ? DateTime.parse(item.startedAt).toString() : '';
+            cycleObj['cycle_'+item.id] = {
+                startedAt: item.startedAt,
+                date: date,
+                code: item.code
+            }
+        });
+        return cycleObj;
+    }
+
+    getDimensionData(dimensions,metrics){
+        const dimensionObj = {};
+        dimensions && dimensions.forEach(dimension => {
+            const tolerances = dimension.tolerances;
+            const limitSeries = [];
+            let ur = '',lr = '',ut = '',lt = '',us = '',ls = '';
+            tolerances.forEach(tolerance => {
+                if (tolerance.code == 'Nominal') {
+                    return;
+                }
+                let lineObj = {
+                    symbol: 'none',
+                    type: 'line',
+                    data: [],
+                    itemStyle: {normal: {color: webtop.getGreenColor(), lineStyle: {width: 1}}}
+                };
+                if (tolerance.code == 'TrendUpper') {
+                    lineObj.name = 'ut';
+                    ut = tolerance.value;
+                } else if (tolerance.code == 'TrendLower') {
+                    lineObj.name = 'lt';
+                    lt = tolerance.value;
+                } else if (tolerance.code == 'SpecUpper') {
+                    lineObj.name = 'us';
+                    lineObj.itemStyle.normal.color = webtop.getYellowColor();
+                    us = tolerance.value;
+                } else if (tolerance.code == 'SpecLower') {
+                    lineObj.name = 'ls';
+                    lineObj.itemStyle.normal.color = webtop.getYellowColor();
+                    ls = tolerance.value;
+                } else if (tolerance.code == 'RejectUpper') {
+                    lineObj.name = 'ur';
+                    lineObj.itemStyle.normal.color = webtop.getRedColor();
+                    ur = tolerance.value;
+                } else if (tolerance.code == 'RejectLower') {
+                    lineObj.name = 'lr';
+                    lineObj.itemStyle.normal.color = webtop.getRedColor();
+                    lr = tolerance.value;
+                } else {
+                    return;
+                }
+                const metricsLength = metrics ? metrics.length + 1: 0;
+                for(let i=0;i<metricsLength;i++){
+                    if(lineObj.name == 'ut'){
+                        lineObj.data.push(ut);
+                    }else if(lineObj.name == 'lt'){
+                        lineObj.data.push(lt);
+                    }else if(lineObj.name == 'us'){
+                        lineObj.data.push(us);
+                    }else if(lineObj.name == 'ls'){
+                        lineObj.data.push(ls);
+                    }else if(lineObj.name == 'ur'){
+                        lineObj.data.push(ur);
+                    }else if(lineObj.name == 'lr'){
+                        lineObj.data.push(lr);
+                    }
+                }
+                limitSeries.push(lineObj);
+            });
+            dimensionObj['dimension_'+dimension.id] = {
+                limitSeries: limitSeries,
+                ur,
+                lr,
+                us,
+                ls,
+                ut,
+                lt
+            };
+        });
+
+        return dimensionObj;
     }
 }
 
