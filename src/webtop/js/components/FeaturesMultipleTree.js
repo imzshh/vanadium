@@ -25,6 +25,7 @@ class FeaturesMultipleTree extends Component {
             dimensions = model.get('dimensions');
         }
         if (dimensions) {
+            const dimensionIdsInRegion = [];
             if (regions) {
                 regions.forEach(region => {
                     if (regionId && region.get('id') != regionId) {
@@ -50,6 +51,7 @@ class FeaturesMultipleTree extends Component {
                         } else {
                             titleHtml = featureName;
                         }
+                        dimensionIdsInRegion.push(dimension.get('id'));
                         featureNodes.push(<TreeNode title={titleHtml} key={key} className={treeNodeStyle}></TreeNode>);
                     });
 
@@ -62,17 +64,9 @@ class FeaturesMultipleTree extends Component {
             if (!regionId) {
                 featureNodes = [];
                 dimensions.forEach(dimension => {
-                    let isInAnyRegion = false;
-                    regions.forEach(region => {
-                        let dimensionIdsOfRegion = region.get('dimensionIds');
-                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
-                            isInAnyRegion = true;
-                        }
-                    });
-                    if (isInAnyRegion) {
+                    if (dimensionIdsInRegion.indexOf(dimension.get('id')) !== -1) {
                         return;
                     }
-
                     let featureName = dimension.get('code');
                     let treeNodeStyle = '';
                     if (searchValue && featureName.toUpperCase().indexOf(searchValue.toUpperCase()) === -1) {

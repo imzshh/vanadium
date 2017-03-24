@@ -26,7 +26,7 @@ class MonitoringManagementTable extends Component {
             )
         }
         let dataSource = [];
-        if (dimensions&&regions) {
+        if (dimensions && regions && regionId) {
             dataSource = [];
             regions.forEach(region => {
                 if (regionId && region.get('id') != regionId) {
