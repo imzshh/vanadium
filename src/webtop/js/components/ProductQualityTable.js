@@ -72,7 +72,6 @@ class ProductQualityTable extends Component {
         },{
             title: lang.monitoringName,
             dataIndex: 'name',
-            sorter: (a, b) => a.name - b.name,
             render: (item,data,index) => {
                 const newStyle = Object.assign({},spanOneStyle,{width: 130});
                 return <span style={newStyle}>{data.name}</span>;
@@ -81,7 +80,6 @@ class ProductQualityTable extends Component {
         },{
             title: lang.spec,
             dataIndex: 'specValue',
-            sorter: (a, b) => a.trend - b.trend,
             render: (item,data,index) => {
                 return <span style={Object.assign({},spanOneStyle,{width:90})}>{data.specValue}</span>;
             },
@@ -89,7 +87,6 @@ class ProductQualityTable extends Component {
         },{
             title: lang.monitoringDescription,
             dataIndex: 'description',
-            sorter: (a, b) => a.description - b.description,
             render: (item,data,index) => {
                 return <span style={Object.assign({},spanOneStyle,{width:200})}>{data.description}</span>;
             },
@@ -186,25 +183,31 @@ class ProductQualityTable extends Component {
                 pp: statistic.pp ? parseFloat(statistic.pp).toFixed(2) : statistic.pp,
                 ppk: statistic.ppk ? parseFloat(statistic.ppk).toFixed(2) : statistic.ppk
             };
-            let us = null,ls = null,ur = null,lr = null,ut = null,lt = null;
+            let usValue = null,lsValue = null,urValue = null,lrValue = null,utValue = null,ltValue = null;
             tolerances.forEach(tolerance => {
                 const value = tolerance.value ? tolerance.value : '';
                 if(tolerance.code == 'SpecUpper'){
-                    us = value;
+                    usValue = value;
+                    dataSourceItem.us = value;
                 }else if(tolerance.code == 'SpecLower'){
-                    ls = value;
+                    lsValue = value;
+                    dataSourceItem.ls = value;
                 }else if(tolerance.code == 'RejectUpper'){
-                    ur = value;
+                    urValue = value;
+                    dataSourceItem.ur = value;
                 }else if(tolerance.code == 'RejectLower'){
-                    lr = value;
+                    lrValue = value;
+                    dataSourceItem.lr = value;
                 }else if(tolerance.code == 'TrendUpper'){
-                    ut = value;
+                    utValue = value;
+                    dataSourceItem.ut = value;
                 }else if(tolerance.code == 'TrendLower'){
-                    lt = value;
+                    ltValue = value;
+                    dataSourceItem.lt = value;
                 }
             });
-            const lsValue = ls || ls === 0 ? ls : '--';
-            const usValue = us || us === 0 ? us : '--';
+            lsValue = lsValue || lsValue === 0 ? lsValue : '--';
+            usValue = usValue || usValue === 0 ? usValue : '--';
             dataSourceItem.specValue = lsValue + '/' + usValue;
             cycles.forEach(cycle => {
                 if(index == 0){
@@ -212,6 +215,15 @@ class ProductQualityTable extends Component {
                         textAlign: 'center',
                         height:'35px',
                         width: '100%'
+                    };
+                    const spanStyle = {
+                        display: 'block',
+                        height: '35px',
+                        lineHeight: '35px',
+                        width: 140,
+                        textAlign: 'center',
+                        margin: 0,
+                        wordBreak: 'break-all'
                     };
                     let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
                     const titleHtml = <div style={divStyle}>
@@ -222,28 +234,24 @@ class ProductQualityTable extends Component {
                         title:  titleHtml,
                         dataIndex: `deviation_${cycle.id}`,
                         render: (text,record,index) => {
-                            let spanStyle = {
-                                display: 'block',
-                                height: '35px',
-                                lineHeight: '35px',
-                                width: 140,
-                                textAlign: 'center',
-                                margin: 0,
-                                wordBreak: 'break-all'
-                            };
+                            const {ut,lt,us,ls,ur,lr} = record || {};
+                            const currentText = Math.abs(parseFloat(text));
+                            let currentBG;
+
                             if(text == undefined || text == 'undefined'){
                                 text = "　";
-                                // spanStyle.margin = '0 0 -6px';
-                            }else if(Math.abs(parseFloat(text)) < ut){
-                                spanStyle.backgroundColor = webtop.getGreenColor();
-                            }else if(Math.abs(parseFloat(text)) > ut && Math.abs(parseFloat(text)) < us){
-                                spanStyle.backgroundColor = webtop.getYellowColor();
-                            }else if(Math.abs(parseFloat(text)) > us && Math.abs(parseFloat(text)) < ur){
-                                spanStyle.backgroundColor = webtop.getRedColor();
-                            }else if(Math.abs(parseFloat(text)) > ur){
-                                spanStyle.backgroundColor = webtop.getPurpleColor();
+                            }else if((ut || ut === 0) && (lt || lt === 0) && currentText <= ut && currentText >= lt){
+                                currentBG = webtop.getGreenColor();
+                            }else if(((ut || ut === 0) && (us || us === 0) && currentText > ut && currentText <= us) ||
+                                ((lt || lt === 0) && (ls || ls === 0) && currentText < lt && currentText >= ls)){
+                                currentBG = webtop.getYellowColor();
+                            }else if((((us || us === 0) && (ur || ur === 0) && currentText > us && currentText <= ur) ||
+                                ((ls || ls === 0) && (lr || lr === 0) && currentText < ls && currentText >= lr))){
+                                currentBG = webtop.getRedColor();
+                            }else if((((ur || ur === 0) && currentText > ur) || ((lr || lr === 0) && currentText < lr))){
+                                currentBG = webtop.getPurpleColor();
                             }
-                            return <span style={spanStyle}>{text}</span>;
+                            return <span style={Object.assign({},spanStyle,{backgroundColor: currentBG})}>{text}</span>;
                         },
                         width: 140
                     };
