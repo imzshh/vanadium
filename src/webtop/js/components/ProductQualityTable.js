@@ -12,7 +12,7 @@ class ProductQualityTable extends Component {
 
     render(){
         const {style} = this.props;
-        let tableData = this.trimProductQuality();
+        let tableData = this.getDimensionData();
         let columns = [],dataSource = [];
         if(tableData){
             columns = tableData.columns;
@@ -33,17 +33,75 @@ class ProductQualityTable extends Component {
             };
         }
         return (
-            <Table {...tableParams} size='middle' pagination={false}></Table>
+            <Table {...tableParams} size='middle' pagination={false}/>
         )
     }
 
-    trimProductQuality(){
-        const {data,lang} = this.props;
+    getDimensionData() {
+        const {data} = this.props;
         if(!data){
             return null;
         }
         const {dimensions,cycles,metrics} = data;
-        let dataSource = [];
+        const dataSource = [];
+        const {columns,cycleObj} = this.getCycleData(cycles);
+        const metricObj = this.getMetricData(metrics,cycleObj);
+        dimensions && dimensions.forEach(dimension => {
+            let reject = 0,spec = 0;
+            let {tolerances,statistic} = dimension;
+            let dataSourceItem = {
+                key: dimension.id,
+                name: dimension.name,
+                description: dimension.description,
+                reject: statistic.amoutOutOfReject,
+                spec: statistic.amoutOutOfSpec,
+                maximal: statistic.maximal ? parseFloat(statistic.maximal).toFixed(2) : statistic.maximal,
+                minimal: statistic.minimal ? parseFloat(statistic.minimal).toFixed(2) : statistic.minimal,
+                range: statistic.range ? parseFloat(statistic.range).toFixed(2) : statistic.range,
+                average: statistic.average ? parseFloat(statistic.average).toFixed(2) : statistic.average,
+                sixSigma: statistic.sixSigma ? parseFloat(statistic.sixSigma).toFixed(2) : statistic.sixSigma,
+                cp: statistic.cp ? parseFloat(statistic.cp).toFixed(2) : statistic.cp,
+                cpk: statistic.cpk ? parseFloat(statistic.cpk).toFixed(2) : statistic.cpk,
+                pp: statistic.pp ? parseFloat(statistic.pp).toFixed(2) : statistic.pp,
+                ppk: statistic.ppk ? parseFloat(statistic.ppk).toFixed(2) : statistic.ppk
+            };
+            let usValue = null,lsValue = null,urValue = null,lrValue = null,utValue = null,ltValue = null;
+            tolerances.forEach(tolerance => {
+                const value = tolerance.value ? tolerance.value : '';
+                if(tolerance.code == 'SpecUpper'){
+                    usValue = value;
+                    dataSourceItem.us = value;
+                }else if(tolerance.code == 'SpecLower'){
+                    lsValue = value;
+                    dataSourceItem.ls = value;
+                }else if(tolerance.code == 'RejectUpper'){
+                    urValue = value;
+                    dataSourceItem.ur = value;
+                }else if(tolerance.code == 'RejectLower'){
+                    lrValue = value;
+                    dataSourceItem.lr = value;
+                }else if(tolerance.code == 'TrendUpper'){
+                    utValue = value;
+                    dataSourceItem.ut = value;
+                }else if(tolerance.code == 'TrendLower'){
+                    ltValue = value;
+                    dataSourceItem.lt = value;
+                }
+            });
+            lsValue = lsValue || lsValue === 0 ? lsValue : '--';
+            usValue = usValue || usValue === 0 ? usValue : '--';
+            dataSourceItem.specValue = lsValue + '/' + usValue;
+            if(metricObj['dimension_'+ dimension.id]){
+                dataSourceItem = Object.assign({},dataSourceItem,metricObj['dimension_'+ dimension.id]);
+            }
+            dataSource.push(dataSourceItem);
+        });
+        return {dataSource,columns};
+    }
+
+    getCycleData(cycles){
+        const {lang} = this.props;
+        const cycleObj = {};
         let spanOneStyle = {
             display: 'block',
             height: '35px',
@@ -164,108 +222,70 @@ class ProductQualityTable extends Component {
             },
             width: 80
         }];
-        dimensions.forEach((dimension,index) => {
-            let reject = 0,spec = 0;
-            let {tolerances,statistic} = dimension;
-            let dataSourceItem = {
-                key: dimension.id + '_' + index,
-                name: dimension.name,
-                description: dimension.description,
-                reject: statistic.amoutOutOfReject,
-                spec: statistic.amoutOutOfSpec,
-                maximal: statistic.maximal ? parseFloat(statistic.maximal).toFixed(2) : statistic.maximal,
-                minimal: statistic.minimal ? parseFloat(statistic.minimal).toFixed(2) : statistic.minimal,
-                range: statistic.range ? parseFloat(statistic.range).toFixed(2) : statistic.range,
-                average: statistic.average ? parseFloat(statistic.average).toFixed(2) : statistic.average,
-                sixSigma: statistic.sixSigma ? parseFloat(statistic.sixSigma).toFixed(2) : statistic.sixSigma,
-                cp: statistic.cp ? parseFloat(statistic.cp).toFixed(2) : statistic.cp,
-                cpk: statistic.cpk ? parseFloat(statistic.cpk).toFixed(2) : statistic.cpk,
-                pp: statistic.pp ? parseFloat(statistic.pp).toFixed(2) : statistic.pp,
-                ppk: statistic.ppk ? parseFloat(statistic.ppk).toFixed(2) : statistic.ppk
+        cycles && cycles.forEach(cycle => {
+            const divStyle = {
+                textAlign: 'center',
+                height:'35px',
+                width: '100%'
             };
-            let usValue = null,lsValue = null,urValue = null,lrValue = null,utValue = null,ltValue = null;
-            tolerances.forEach(tolerance => {
-                const value = tolerance.value ? tolerance.value : '';
-                if(tolerance.code == 'SpecUpper'){
-                    usValue = value;
-                    dataSourceItem.us = value;
-                }else if(tolerance.code == 'SpecLower'){
-                    lsValue = value;
-                    dataSourceItem.ls = value;
-                }else if(tolerance.code == 'RejectUpper'){
-                    urValue = value;
-                    dataSourceItem.ur = value;
-                }else if(tolerance.code == 'RejectLower'){
-                    lrValue = value;
-                    dataSourceItem.lr = value;
-                }else if(tolerance.code == 'TrendUpper'){
-                    utValue = value;
-                    dataSourceItem.ut = value;
-                }else if(tolerance.code == 'TrendLower'){
-                    ltValue = value;
-                    dataSourceItem.lt = value;
-                }
-            });
-            lsValue = lsValue || lsValue === 0 ? lsValue : '--';
-            usValue = usValue || usValue === 0 ? usValue : '--';
-            dataSourceItem.specValue = lsValue + '/' + usValue;
-            cycles.forEach(cycle => {
-                if(index == 0){
-                    const divStyle = {
-                        textAlign: 'center',
-                        height:'35px',
-                        width: '100%'
-                    };
-                    const spanStyle = {
-                        display: 'block',
-                        height: '35px',
-                        lineHeight: '35px',
-                        width: 140,
-                        textAlign: 'center',
-                        margin: 0,
-                        wordBreak: 'break-all'
-                    };
-                    let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
-                    const titleHtml = <div style={divStyle}>
-                        <span>{cycle.code}</span><br/>
-                        <span>{date}</span>
-                    </div>;
-                    let columnsItem = {
-                        title:  titleHtml,
-                        dataIndex: `deviation_${cycle.id}`,
-                        render: (text,record,index) => {
-                            const {ut,lt,us,ls,ur,lr} = record || {};
-                            const currentText = Math.abs(parseFloat(text));
-                            let currentBG;
+            const spanStyle = {
+                display: 'block',
+                height: '35px',
+                lineHeight: '35px',
+                width: 140,
+                textAlign: 'center',
+                margin: 0,
+                wordBreak: 'break-all'
+            };
+            let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
+            const titleHtml = <div style={divStyle}>
+                <span>{cycle.code}</span><br/>
+                <span>{date}</span>
+            </div>;
+            let columnsItem = {
+                title:  titleHtml,
+                dataIndex: `deviation_${cycle.id}`,
+                render: (text,record,index) => {
+                    const {ut,lt,us,ls,ur,lr} = record || {};
+                    const currentText = Math.abs(parseFloat(text));
+                    let currentBG;
 
-                            if(text == undefined || text == 'undefined'){
-                                text = "　";
-                            }else if((ut || ut === 0) && (lt || lt === 0) && currentText <= ut && currentText >= lt){
-                                currentBG = webtop.getGreenColor();
-                            }else if(((ut || ut === 0) && (us || us === 0) && currentText > ut && currentText <= us) ||
-                                ((lt || lt === 0) && (ls || ls === 0) && currentText < lt && currentText >= ls)){
-                                currentBG = webtop.getYellowColor();
-                            }else if((((us || us === 0) && (ur || ur === 0) && currentText > us && currentText <= ur) ||
-                                ((ls || ls === 0) && (lr || lr === 0) && currentText < ls && currentText >= lr))){
-                                currentBG = webtop.getRedColor();
-                            }else if((((ur || ur === 0) && currentText > ur) || ((lr || lr === 0) && currentText < lr))){
-                                currentBG = webtop.getPurpleColor();
-                            }
-                            return <span style={Object.assign({},spanStyle,{backgroundColor: currentBG})}>{text}</span>;
-                        },
-                        width: 140
-                    };
-                    columns.push(columnsItem);
-                }
-                metrics.forEach(metric => {
-                    if(cycle.id == metric.cycleId && metric.dimensionId == dimension.id){
-                        dataSourceItem[`deviation_${cycle.id}`] = metric.deviation;
+                    if(text == undefined || text == 'undefined'){
+                        text = "　";
+                    }else if((ut || ut === 0) && (lt || lt === 0) && currentText <= ut && currentText >= lt){
+                        currentBG = webtop.getGreenColor();
+                    }else if(((ut || ut === 0) && (us || us === 0) && currentText > ut && currentText <= us) ||
+                        ((lt || lt === 0) && (ls || ls === 0) && currentText < lt && currentText >= ls)){
+                        currentBG = webtop.getYellowColor();
+                    }else if((((us || us === 0) && (ur || ur === 0) && currentText > us && currentText <= ur) ||
+                        ((ls || ls === 0) && (lr || lr === 0) && currentText < ls && currentText >= lr))){
+                        currentBG = webtop.getRedColor();
+                    }else if((((ur || ur === 0) && currentText > ur) || ((lr || lr === 0) && currentText < lr))){
+                        currentBG = webtop.getPurpleColor();
                     }
-                });
-            });
-            dataSource.push(dataSourceItem);
+                    return <span style={Object.assign({},spanStyle,{backgroundColor: currentBG})}>{text}</span>;
+                },
+                width: 140
+            };
+            columns.push(columnsItem);
+            cycleObj['cycle_'+cycle.id] = true;
         });
-        return {columns:columns,dataSource:dataSource};
+        return {columns,cycleObj};
+    }
+
+    getMetricData(metrics,cycleObj){
+        const metricObj = {};
+        metrics && metrics.forEach(metric => {
+            let currentDimension = metricObj['dimension_'+metric.dimensionId];
+            if(!currentDimension){
+                currentDimension = {};
+            }
+            if(cycleObj['cycle_'+metric.cycleId] && currentDimension){
+                currentDimension[`deviation_${metric.cycleId}`] = metric.deviation;
+            }
+            metricObj['dimension_'+metric.dimensionId] = currentDimension;
+        });
+        return metricObj;
     }
 }
 

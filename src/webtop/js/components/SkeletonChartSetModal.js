@@ -35,7 +35,7 @@ class SkeletonChartSetModal extends Component {
     }
 
     render() {
-        const {lang,visible,params} = this.props;
+        const {lang,visible,params,metricSet} = this.props;
         const {name,axisXMin,axisXMax,axisYMin,axisYMax,dimensionsModalVisible,deviationScaleTimes,isAddDimension,
             axisXAutoRange,axisYAutoRange,components,features,backgroundImageBase64Data,selectedDimensionRow} = this.state;
         const chartStyle = {
@@ -116,7 +116,7 @@ class SkeletonChartSetModal extends Component {
             <Modal maskClosable={false} width="850px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
                 <div className="v-skeleton-chart-box">
                     <div className="v-skeleton-chart-box-left">
-                        <SkeletonChart style={chartStyle} isEdit={true} chartSet={chartSet} animation={false}/>
+                        <SkeletonChart style={chartStyle} isEdit={true} chartData={metricSet} chartSet={chartSet} animation={false}/>
                     </div>
                     <div className="v-skeleton-chart-box-right-form">
                         <ul className="v-skeleton-form-ul">

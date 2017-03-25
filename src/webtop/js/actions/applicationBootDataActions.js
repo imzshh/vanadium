@@ -5,6 +5,10 @@ import * as applicationBootDataApi from '../apis/applicationBootDataApi';
 
 export function loadAppInitialBootData(callback) {
     return (dispatch, getState) => {
+        if (getState().appState.appLoaded && getState().appState.appLoadedBootData) {
+            console.warn('App initial state has loaded. Should not load again.');
+            return;
+        }
         let appState = (getState() && getState().appState) || {};
         applicationBootDataApi.getApplicationBootData().then(({response, body}) => {
             const appBootData = body.applicationBootData;
@@ -19,6 +23,7 @@ export function loadAppInitialBootData(callback) {
                 appState.license = appBootData.license;
             }
             appState.appLoaded = true;
+            appState.appLoadedBootData = true;
             dispatch({
                 type: 'changeAppState',
                 state: appState

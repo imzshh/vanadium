@@ -10,7 +10,8 @@ class CrossCorrelationPartsChart extends Component {
     render() {
         let divStyle = {
             height: 'calc(100vh - 280px)',
-            minHeight: 300
+            minHeight: 300,
+            overflow: 'hidden'
         };
         return <div ref="container" style={divStyle}></div>
     }
@@ -46,63 +47,80 @@ class CrossCorrelationPartsChart extends Component {
     setChart(){
         const {data,animation,isShowEmpty,chartType,correlationDimensions} = this.props;
         const myChart = this.myChart = echarts.init(this.refs.container);
-        let series = [],legendData = [],xAxis = [];
+        let series = [],legend = [],xAxis = [];
         if (data) {
-            data.forEach((dataItem,dataIndex) => {
-                const {dimensions,cycles,metrics} = dataItem;
-                if(!cycles.length || !metrics.length){
-                    return;
-                }
-                dimensions.forEach(dimension => {
-                    let isSelectedDimension = false;
-                    correlationDimensions.forEach(correlationDimension => {
-                        let correlationDimensionId = null;
-                        if(dataIndex == 0){
-                            correlationDimensionId = correlationDimension.dimensionId1;
-                        }else if(dataIndex == 1){
-                            correlationDimensionId = correlationDimension.dimensionId2;
-                        }
-                        if(dimension.id == correlationDimensionId){
-                            isSelectedDimension = true;
-                        }
-                    });
-                    if(!isSelectedDimension){
+            const {dimensions,cycles,metrics} = data[0] || {};
+            const metricSet2 = data[1] || {};
+            const dimensions2 = metricSet2.dimensions;
+            const cycles2 = metricSet2.cycles;
+            const metrics2 = metricSet2.metrics;
+            if(!cycles.length || !metrics.length){
+                return;
+            }
+            const cycleObj = this.getCycleData(cycles,cycles2);
+            const {dimensionObj,legendData} = this.getDimensionData(dimensions,dimensions2);
+            if(legendData){
+                legend = legendData;
+            }
+            metrics && metrics.forEach(metric => {
+                let deviation = metric.deviation;
+                const cCycle = cycleObj['cycle_'+metric.cycleId];
+                if (cCycle) {
+                    if(metric.deviation === undefined && !isShowEmpty){
+                        deviation = '';
                         return;
                     }
-
-                    let yAxis = [];
-                    legendData.push(dimension.name);
-                    cycles.forEach(cycle => {
-                        xAxis.push(cycle.code);
-                        let flag = true;
-                        metrics.forEach(metric => {
-                            if (metric.cycleId == cycle.id) {
-                                if(metric.deviation === undefined){
-                                    flag = false;
-                                }
-                                if (dimension.id == metric.dimensionId) {
-                                    if(flag){
-                                        yAxis.push(metric.deviation);
-                                    }else{
-                                        if(isShowEmpty){
-                                            yAxis.push('');
-                                        }
-                                    }
-                                }
-                            }
-                        });
-                    });
-                    let obj = {
-                        name: dimension.name,
-                        type: chartType,
-                        symbol: 'circle',
-                        symbolSize: 6,
-                        showAllSymbol:true,
-                        data: yAxis
-                    };
-                    series.push(obj);
-                });
+                    if(chartType == 'scatter'){
+                        dimensionObj['dimension1_'+ metric.dimensionId] && dimensionObj['dimension1_'+ metric.dimensionId].push(deviation);
+                        xAxis.push(cCycle.code);
+                        return;
+                    }
+                    const cDimension = dimensionObj['dimension_'+ metric.dimensionId];
+                    if (cDimension) {
+                        dimensionObj['dimension_'+ metric.dimensionId].data.push(deviation);
+                        xAxis.push(cCycle.code);
+                    }
+                }
             });
+            metrics2 && metrics2.forEach(metric => {
+                let deviation = metric.deviation;
+                const cCycle = cycleObj['cycle_'+metric.cycleId];
+                if (cCycle) {
+                    if(metric.deviation === undefined && !isShowEmpty){
+                        deviation = '';
+                        return;
+                    }
+                    if(chartType == 'scatter'){
+                        dimensionObj['dimension2_'+ metric.dimensionId] && dimensionObj['dimension2_'+ metric.dimensionId].push(deviation);
+                        return;
+                    }
+                    const cDimension = dimensionObj['dimension_'+ metric.dimensionId];
+                    if (cDimension) {
+                        dimensionObj['dimension_'+ metric.dimensionId].data.push(deviation);
+                        xAxis.push(cCycle.code);
+                    }
+                }
+            });
+            if(chartType == 'scatter'){
+                const keys = Object.keys(dimensionObj);
+                if(keys && keys.length){
+                    const scatterYAxis = [];
+                    const dim1 = dimensionObj[keys[0]];
+                    const dim2 = dimensionObj[keys[1]];
+                    for (let i = 0; i< dim1.length; i++){
+                        scatterYAxis.push([dim1[i],dim2[i]]);
+                    }
+                    series.push({
+                        name: legendData[0],
+                        type: 'scatter',
+                        data: scatterYAxis
+                    });
+                }
+            }else{
+                Object.keys(dimensionObj).forEach(key => {
+                    series.push(dimensionObj[key]);
+                });
+            }
         }
         const option = {
             animation: animation,
@@ -110,7 +128,7 @@ class CrossCorrelationPartsChart extends Component {
                 trigger: 'axis'
             },
             legend: {
-                data: legendData,
+                data: legend,
                 orient: 'horizontal',
                 selectedMode: false,
                 left: 'center'
@@ -135,8 +153,86 @@ class CrossCorrelationPartsChart extends Component {
             ],
             series: series
         };
-
         myChart.setOption(option);
+    }
+
+    getCycleData(cycles1,cycles2){
+        const cycleObj = {};
+        cycles1 && cycles1.forEach(item1 => {
+            cycleObj['cycle_'+item1.id] = {
+                code: item1.code
+            };
+        });
+        cycles2 && cycles2.forEach(item2 => {
+            cycleObj['cycle_'+item2.id] = {
+                code: item2.code
+            };
+        });
+        return cycleObj;
+    }
+
+    getDimensionData(dimensions1,dimensions2){
+        const {chartType,correlationDimensions} = this.props;
+        const dimensionObj = {};
+        const legendData = [];
+        let legendScatter = '';
+        if(chartType == 'scatter'){
+            if(correlationDimensions && correlationDimensions.length){
+                dimensionObj['dimension1_'+correlationDimensions[0].dimensionId1] = [];
+                dimensionObj['dimension2_'+correlationDimensions[0].dimensionId2] = [];
+            }
+        }
+        const cDimensionObj = this.getCorrelationDimensions();
+        dimensions1 && dimensions1.forEach(dimension1 => {
+            if(!cDimensionObj['dimension1_'+dimension1.id] || dimensionObj['dimension_'+dimension1.id]){
+                return;
+            }
+            if(chartType == 'scatter' && dimensionObj['dimension1_'+dimension1.id]){
+                legendScatter = dimension1.name;
+                return;
+            }
+            legendData.push(dimension1.name);
+            dimensionObj['dimension_'+dimension1.id] = {
+                name: dimension1.name,
+                type: chartType || 'line',
+                symbol: 'circle',
+                symbolSize: 6,
+                showAllSymbol:true,
+                data: []
+            };
+        });
+        dimensions2 && dimensions2.forEach(dimension2 => {
+            if(!cDimensionObj['dimension2_'+dimension2.id] || dimensionObj['dimension_'+dimension2.id]){
+                return;
+            }
+            if(chartType == 'scatter' && dimensionObj['dimension2_'+dimension2.id]){
+                legendScatter = legendScatter + ' : ' +dimension2.name;
+                return;
+            }
+            legendData.push(dimension2.name);
+            dimensionObj['dimension_'+dimension2.id] = {
+                name: dimension2.name,
+                type: chartType || 'line',
+                symbol: 'circle',
+                symbolSize: 6,
+                showAllSymbol:true,
+                data: []
+            };
+        });
+        if(chartType == 'scatter'){
+            return {dimensionObj,legendData:[legendScatter]};
+        }
+        return {dimensionObj,legendData};
+    }
+
+    getCorrelationDimensions(){
+        const {correlationDimensions} = this.props;
+        const correlationDimensionObj = {};
+        correlationDimensions && correlationDimensions.forEach(correlationDimension => {
+            correlationDimensionObj['dimension1_'+correlationDimension.dimensionId1] = true;
+            correlationDimensionObj['dimension2_'+correlationDimension.dimensionId2] = true;
+        });
+        return correlationDimensionObj;
     }
 }
 

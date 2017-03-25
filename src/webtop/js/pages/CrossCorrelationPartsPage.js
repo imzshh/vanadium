@@ -81,7 +81,8 @@ class CrossCorrelationPartsPage extends Component {
                     </RadioGroup>
                 </div>
                 <div style={inlineStyle}>
-                    <Checkbox checked={checked} onChange={this.handleShowAllSamplesData.bind(this)}>{lang.showAllSamplesData}</Checkbox>
+                    <Checkbox checked={checked} disabled={chartType == 'scatter'}
+                              onChange={this.handleShowAllSamplesData.bind(this)}>{lang.showAllSamplesData}</Checkbox>
                 </div>
             </div>;
         }
@@ -97,22 +98,22 @@ class CrossCorrelationPartsPage extends Component {
                 <div className='v-left-form '>
                     <Card title={lang.sampleSettingOfThisPart} extra={<span onClick={this.showSampleSettingOfThisPartModalClick.bind(this)}>{lang.changeSamplesSetting}</span>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={thisSampleData} visible={thisSampleModalVisible}
-                                             onQuery={this.getSamplesSettingOfThisPartData.bind(this)} onShowModal={this.hideSampleSettingOfThisPartModalClick.bind(this)}></SamplesSettingModal>
+                                             onQuery={this.getSamplesSettingOfThisPartData.bind(this)} onShowModal={this.hideSampleSettingOfThisPartModalClick.bind(this)}/>
                     </Card>
                     <Card title={lang.sampleCompare} extra={<span onClick={this.showSamplesSettingCompareModalClick.bind(this)}>{lang.changeSamplesSetting}</span>}>
                         <SamplesSettingModal title={lang.changeSamplesSetting} showContent={true} data={compareSampleData} visible={compareSampleModalVisible}
-                                             onQuery={this.getSamplesSettingCompareData.bind(this)} onShowModal={this.hideSamplesSettingCompareModalClick.bind(this)}></SamplesSettingModal>
+                                             onQuery={this.getSamplesSettingCompareData.bind(this)} onShowModal={this.hideSamplesSettingCompareModalClick.bind(this)}/>
                         <div className='v-part-select-form'>
                             <PartsSwitch width partId={secondPartId} showItem='part' isInit={false}
-                                         onPartIdChange={this.handleGetPartId.bind(this)}></PartsSwitch>
+                                         onPartIdChange={this.handleGetPartId.bind(this)}/>
                         </div>
                     </Card>
                     <Card title={lang.samplesSelect}>
                         <SelectSamplesTable key='66' firstPartId={partId} firstSampleSetting={thisSampleData} secondPartId={secondPartId}
-                                            secondSampleSetting={compareSampleData} onChange={this.handleSamplesChange.bind(this)}></SelectSamplesTable>
+                                            secondSampleSetting={compareSampleData} onChange={this.handleSamplesChange.bind(this)}/>
                     </Card>
                     <Card title={lang.pointSelect}>
-                        <SelectDimensionsTable key="88" firstPartId={partId} secondPartId={secondPartId} onChange={this.handleDimensionsChange.bind(this)}></SelectDimensionsTable>
+                        <SelectDimensionsTable key="88" firstPartId={partId} secondPartId={secondPartId} onChange={this.handleDimensionsChange.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -288,6 +289,7 @@ class CrossCorrelationPartsPage extends Component {
             if(this.isMountedFlag){
                 this.setState({
                     correlations: body.correlations,
+                    correlationDimensions: null,
                     metricSet1: body.metricSet1,
                     metricSet2: body.metricSet2,
                     isLoading : false
