@@ -60,52 +60,41 @@ class CorrelationTrendChart extends Component {
         const {chartData,animation,chartSet} = this.props;
         const {isShowEmpty,tooltip} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.container);
-        let series = [],legendData = [],xAxis = [];
+        let series = [],xAxis = [],legendData =[];
         if (chartData) {
             const {dimensions,cycles,metrics} = chartData;
             if(!cycles.length || !metrics.length){
                 return;
             }
-            dimensions.forEach(dimension => {
-                let yAxis = [];
-                legendData.push(dimension.name);
-                cycles.forEach(cycle => {
-                    let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
-                    if(isShowEmpty){
-                        xAxis.push(cycle.code + ' / ' + date);
+            const cycleObj = this.getCycleData(cycles);
+            const dimensionData = this.getDimensionData(dimensions);
+            const dimensionObj = dimensionData.dimensionObj;
+            legendData = dimensionData.legendData;
+
+            metrics.forEach(metric => {
+                const currentCycle = cycleObj['cycle_'+ metric.cycleId];
+                let deviation = metric.deviation;
+                if (currentCycle) {
+                    if((metric.flag == 0 || metric.flag == 2) && !isShowEmpty){
+                        return;
                     }
-                    let deviationFlag = true;
-                    metrics.forEach(metric => {
-                        if (metric.cycleId == cycle.id) {
-                            if(metric.flag == 0 || metric.flag == 2){
-                                deviationFlag = false;
-                            }
-                            if (dimension.id == metric.dimensionId) {
-                                if(deviationFlag){
-                                    yAxis.push(metric.deviation);
-                                    if(!isShowEmpty){
-                                        xAxis.push(cycle.code + ' / ' + date);
-                                    }
-                                }else{
-                                    if(isShowEmpty){
-                                        yAxis.push('');
-                                    }
-                                }
-                            }
+                    if (dimensionObj['dimension_'+metric.dimensionId]) {
+                        if(metric.flag == 0 || metric.flag == 2){
+                            deviation = '';
                         }
-                    });
-                });
-                let obj = {
-                    name: dimension.name,
-                    type: 'line',
-                    symbol: 'circle',
-                    symbolSize: 6,
-                    showAllSymbol:true,
-                    data: yAxis
-                };
-                series.push(obj);
+                        dimensionObj['dimension_'+metric.dimensionId].data.push(deviation);
+                        xAxis.push(currentCycle.code + ' / ' + currentCycle.startedAt);
+                    }
+                }
+            });
+
+            dimensions.forEach(item => {
+                if(dimensionObj['dimension_'+item.id]){
+                    series.push(dimensionObj['dimension_'+item.id]);
+                }
             });
         }
+
         const option = {
             animation: animation,
             tooltip: {
@@ -140,6 +129,35 @@ class CorrelationTrendChart extends Component {
         };
 
         myChart.setOption(option);
+    }
+
+    getCycleData(cycles){
+        const cycleObj = {};
+        cycles && cycles.forEach(item => {
+            let date = item.startedAt ? DateTime.parse(item.startedAt).toString() : '';
+            cycleObj['cycle_'+item.id] = {
+                startedAt: date,
+                code: item.code
+            }
+        });
+        return cycleObj;
+    }
+
+    getDimensionData(dimensions){
+        const dimensionObj = {};
+        const legendData = [];
+        dimensions && dimensions.forEach(dimension => {
+            legendData.push(dimension.name);
+            dimensionObj['dimension_'+dimension.id] = {
+                name: dimension.name,
+                type: 'line',
+                symbol: 'circle',
+                symbolSize: 6,
+                showAllSymbol:true,
+                data: []
+            };
+        });
+        return {dimensionObj,legendData};
     }
 }
 

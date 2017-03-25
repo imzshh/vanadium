@@ -728,6 +728,7 @@ export default {
     showValue: '显示值',
     skeletonChart: '轮廓图',
     skeletonChartEdit: '编辑轮廓图',
+    skeletonNav: '轮廓图',
     sigma: '标准差',
     sigmaValue: '标准值',
     sigmaControlChart:'标准差控制图',

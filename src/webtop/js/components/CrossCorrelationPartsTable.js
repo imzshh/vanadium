@@ -39,40 +39,51 @@ class CrossCorrelationPartsTable extends Component {
             if(!cycles.length || !metrics.length){
                 return;
             }
-            dimensions.forEach((dimension,dimensionIndex) => {
-                if(dimensionIndex == 0){
-                    columns[0] = {
-                        title: lang.monitoring,
-                        dataIndex: 'name',
-                        width: 120
-                    };
-                }
+            columns = this.getCycleData(cycles);
+            const metricObj = this.getMetricData(metrics);
+            dimensions && dimensions.forEach(dimension => {
                 let dataSourceObj = {
                     key: dimension.id,
                     name: dimension.name
                 };
-                cycles.forEach(cycle => {
-                    if(dimensionIndex == 0){
-                        let columnsObj = {
-                            title: cycle.code,
-                            dataIndex: 'cycle_' + cycle.id,
-                            width: 80
-                        };
-                        columns.push(columnsObj);
-                    }
-                    
-                    metrics.forEach(metric => {
-                        if (metric.cycleId == cycle.id) {
-                            if (dimension.id == metric.dimensionId) {
-                                dataSourceObj['cycle_' + cycle.id] = metric.deviation
-                            }
-                        }
-                    });
-                });
+                if(metricObj['dimension_'+dimension.id]){
+                    dataSourceObj = Object.assign({},dataSourceObj,metricObj['dimension_'+dimension.id]);
+                }
                 dataSource.push(dataSourceObj);
             });
         }
         return {columns,dataSource};
+    }
+
+    getCycleData(cycles){
+        const {lang} = this.props;
+        const columns = [{
+            title: lang.monitoring,
+            dataIndex: 'name',
+            width: 120
+        }];
+        cycles && cycles.forEach(cycle => {
+            let columnsObj = {
+                title: cycle.code,
+                dataIndex: 'cycle_' + cycle.id,
+                width: 80
+            };
+            columns.push(columnsObj);
+        });
+        return columns;
+    }
+
+    getMetricData(metrics){
+        const metricObj = {};
+        metrics && metrics.forEach(metric => {
+            let dimensionObj = metricObj['dimension_' + metric.dimensionId];
+            if(!dimensionObj){
+                dimensionObj = {};
+            }
+            dimensionObj['cycle_' + metric.cycleId] = metric.deviation;
+            metricObj['dimension_' + metric.dimensionId] = dimensionObj;
+        });
+        return metricObj;
     }
 }
 

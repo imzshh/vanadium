@@ -18,8 +18,35 @@ class PointDetailsChart extends Component {
         let pointName = '',specLower = '-',specUpper = '-',average = '-',cp = '-',cpk = '-',pp = '-',ppk = '-',sixSigma = '-',range = '-',percentageInSpec = '-';
         let ulChildren = [],ulChildrenValue = [],topHtml = '';
         if(data){
+            if(settings && settings.length){
+                settings.forEach(setting => {
+                    if(setting.value){
+                        if(setting.name == 'cpLower'){
+                            cpLower = parseFloat(setting.value);
+                        }else if(setting.name == 'cpUpper'){
+                            cpUpper = parseFloat(setting.value);
+                        }else if(setting.name == 'ppLower'){
+                            ppLower = parseFloat(setting.value);
+                        }else if(setting.name == 'ppUpper'){
+                            ppUpper = parseFloat(setting.value);
+                        }else if(setting.name == 'ppkLower'){
+                            ppkLower = parseFloat(setting.value);
+                        }else if(setting.name == 'ppkUpper'){
+                            ppkUpper = parseFloat(setting.value);
+                        }else if(setting.name == 'sixSigmaLower'){
+                            sixSigmaLower = parseFloat(setting.value);
+                        }else if(setting.name == 'sixSigmaUpper'){
+                            sixSigmaUpper = parseFloat(setting.value);
+                        }else if(setting.name == 'cpkLower'){
+                            cpkLower = parseFloat(setting.value);
+                        }else if(setting.name == 'cpkUpper'){
+                            cpkUpper = parseFloat(setting.value);
+                        }
+                    }
+                });
+            }
             const {dimensions} = data;
-            dimensions.forEach(dimension => {
+            dimensions && dimensions.forEach(dimension => {
                 if(dimension.id == pointId){
                     pointName = dimension.name;
                     const {tolerances,statistic} = dimension;
@@ -43,33 +70,7 @@ class PointDetailsChart extends Component {
                         <li>AV:{average}</li>
                         <li>{specUpper}</li>
                     </ul>;
-                    if(settings && settings.length){
-                        settings.forEach(setting => {
-                            if(setting.value){
-                                if(setting.name == 'cpLower'){
-                                    cpLower = parseFloat(setting.value);
-                                }else if(setting.name == 'cpUpper'){
-                                    cpUpper = parseFloat(setting.value);
-                                }else if(setting.name == 'ppLower'){
-                                    ppLower = parseFloat(setting.value);
-                                }else if(setting.name == 'ppUpper'){
-                                    ppUpper = parseFloat(setting.value);
-                                }else if(setting.name == 'ppkLower'){
-                                    ppkLower = parseFloat(setting.value);
-                                }else if(setting.name == 'ppkUpper'){
-                                    ppkUpper = parseFloat(setting.value);
-                                }else if(setting.name == 'sixSigmaLower'){
-                                    sixSigmaLower = parseFloat(setting.value);
-                                }else if(setting.name == 'sixSigmaUpper'){
-                                    sixSigmaUpper = parseFloat(setting.value);
-                                }else if(setting.name == 'cpkLower'){
-                                    cpkLower = parseFloat(setting.value);
-                                }else if(setting.name == 'cpkUpper'){
-                                    cpkUpper = parseFloat(setting.value);
-                                }
-                            }
-                        });
-                    }
+
                     if(statisticParams){
                         statisticParams.forEach((param,index) => {
                             let name = param;
@@ -183,231 +184,199 @@ class PointDetailsChart extends Component {
 
     setChart(){
         const {data,chartType,animation,pointId,isShowNullValue,settings,position} = this.props;
+        let series = [],xAxis = [],isShowChart = false,dimensionName = '';
         if(data){
-            let series = [],xAxis = [],pointName = '',isShowChart = false;
             const {dimensions,cycles,metrics} = data;
             if(!cycles.length || !metrics.length){
                 return;
             }
-            dimensions.forEach(dimension => {
-                if(dimension.id == pointId){
-                    pointName = dimension.name;
-                    let lines = [];
-                    const {tolerances,statistic} = dimension;
-                    let ur = '',lr = '',ut = '',lt = '',us = '',ls = '';
-                    tolerances.forEach(tolerance => {
-                        if(tolerance.code == 'Nominal'){
-                            return;
-                        }
-                        let lineObj = {
-                            symbol: 'none',
-                            type: 'line',
-                            data: [],
-                            itemStyle: {normal: {color: webtop.getGreenColor(),lineStyle:{width:1}}}
-                        };
-                        if(tolerance.code == 'TrendUpper'){
-                            lineObj.name = 'ut';
-                            ut = parseFloat(tolerance.value);
-                            lines.push(lineObj);
-                        }else if(tolerance.code == 'TrendLower'){
-                            lineObj.name = 'lt';
-                            lt = parseFloat(tolerance.value);
-                            lines.push(lineObj);
-                        }else if(tolerance.code == 'SpecUpper'){
-                            lineObj.name = 'us';
-                            lineObj.itemStyle.normal.color = webtop.getYellowColor();
-                            us = parseFloat(tolerance.value);
-                            lines.push(lineObj);
-                        }else if(tolerance.code == 'SpecLower'){
-                            lineObj.name = 'ls';
-                            lineObj.itemStyle.normal.color = webtop.getYellowColor();
-                            ls = parseFloat(tolerance.value);
-                            lines.push(lineObj);
-                        }else if(tolerance.code == 'RejectUpper'){
-                            lineObj.name = 'ur';
-                            lineObj.itemStyle.normal.color = webtop.getRedColor();
-                            ur = parseFloat(tolerance.value);
-                            lines.push(lineObj);
-                        }else if(tolerance.code == 'RejectLower'){
-                            lineObj.name = 'lr';
-                            lineObj.itemStyle.normal.color = webtop.getRedColor();
-                            lr = parseFloat(tolerance.value);
-                            lines.push(lineObj);
-                        }
-                    });
-
-                    let yAxis = [];
-                    cycles.forEach(cycle => {
-                        let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
-                        xAxis.push(cycle.code + ' / ' + date);
-                        metrics.forEach(metric => {
-                            let limitStyle = {
-                                normal: {
-                                    color: webtop.getGreenColor()
-                                }
-                            };
-                            if (metric.cycleId == cycle.id) {
-                                if(metric.flag == 0 || metric.flag == 2){
-                                    if(isShowNullValue && dimension.id == metric.dimensionId){
-                                        limitStyle.normal.color =  webtop.getGreenColor();
-                                        yAxis.push({value:'',itemStyle: limitStyle});
-                                    }
-                                    return;
-                                }
-                                if (dimension.id == metric.dimensionId) {
-                                    let deviation = parseFloat(metric.deviation);
-                                    if(deviation > ut && us > deviation){
-                                        limitStyle.normal.color =  webtop.getYellowColor();
-                                    }else if(deviation > us){
-                                        limitStyle.normal.color =  webtop.getRedColor();
-                                    }else if(deviation > ls && lt > deviation){
-                                        limitStyle.normal.color =  webtop.getYellowColor();
-                                    }else if(deviation < ls){
-                                        limitStyle.normal.color =  webtop.getRedColor();
-                                    }else if(deviation < ut){
-                                        limitStyle.normal.color =  webtop.getGreenColor();
-                                    }else if(deviation > lt){
-                                        limitStyle.normal.color =  webtop.getGreenColor();
-                                    }
-                                    if(metric.flag == 4 || metric.flag == 8){
-                                        limitStyle.normal.color =  webtop.getGrayColor();
-                                    }
-                                    isShowChart = true;
-                                    yAxis.push({value:metric.deviation,itemStyle: limitStyle});
-                                }
-                            }
-                        });
-                    });
-                    let obj = {
-                        name: pointName,
-                        type: 'bar',
-                        data: yAxis
-                    };
-                    if(chartType == 'line'){
-                        obj.type = 'line';
-                        obj.symbol = 'circle';
-                        obj.symbolSize = 2;
-                        obj.lineStyle ={normal: {color: webtop.getGrayColor(), width: 1}};
-                        obj.showAllSymbol = true;
+            const cycleObj = this.getCycleData(cycles);
+            const dimensionObj = this.getDimensionData(dimensions);
+            let yAxis = [],utAxis = [],ltAxis = [],usAxis = [],lsAxis =[],urAxis = [],lrAxis = [];
+            metrics.forEach(metric => {
+                let limitStyle = {
+                    normal: {
+                        color: webtop.getGreenColor()
                     }
-                    series.push(obj);
-                    let yAxisLength = yAxis.length;
-                    lines.forEach(line => {
-                        for(let i=0;i < yAxisLength;i++){
-                            if(line.name == 'ut'){
-                                line.data.push(ut);
-                            }else if(line.name == 'lt'){
-                                line.data.push(lt);
-                            }else if(line.name == 'us'){
-                                line.data.push(us);
-                            }else if(line.name == 'ls'){
-                                line.data.push(ls);
-                            }else if(line.name == 'ur'){
-                                line.data.push(ur);
-                            }else if(line.name == 'lr'){
-                                line.data.push(lr);
-                            }
+                };
+                const cCycle = cycleObj['cycle_'+metric.cycleId];
+                const currentDimension = dimensionObj['dimension_'+metric.dimensionId];
+                if (cCycle) {
+                    if(metric.flag == 0 || metric.flag == 2){
+                        if(isShowNullValue && currentDimension){
+                            limitStyle.normal.color =  webtop.getGreenColor();
+                            yAxis.push({value:'',itemStyle: limitStyle});
+                            utAxis.push(currentDimension.ut);
+                            ltAxis.push(currentDimension.lt);
+                            usAxis.push(currentDimension.us);
+                            lsAxis.push(currentDimension.ls);
+                            urAxis.push(currentDimension.ur);
+                            lrAxis.push(currentDimension.lr);
+                            xAxis.push(cCycle.code + ' / ' + cCycle.startedAt);
                         }
-                        series.push(line);
-                    });
+                        return;
+                    }
+                    if (currentDimension) {
+                        let deviation = parseFloat(metric.deviation);
+                        if(deviation > currentDimension.ut && currentDimension.us >= deviation){
+                            limitStyle.normal.color =  webtop.getYellowColor();
+                        }else if(deviation > currentDimension.us){
+                            limitStyle.normal.color =  webtop.getRedColor();
+                        }else if(deviation >= currentDimension.ls && currentDimension.lt > deviation){
+                            limitStyle.normal.color =  webtop.getYellowColor();
+                        }else if(deviation < currentDimension.ls){
+                            limitStyle.normal.color =  webtop.getRedColor();
+                        }else if(deviation <= currentDimension.ut){
+                            limitStyle.normal.color =  webtop.getGreenColor();
+                        }else if(deviation >= currentDimension.lt){
+                            limitStyle.normal.color =  webtop.getGreenColor();
+                        }
+                        if(metric.flag == 4 || metric.flag == 8){
+                            limitStyle.normal.color =  webtop.getGrayColor();
+                        }
+                        isShowChart = true;
+                        yAxis.push({value:metric.deviation,itemStyle: limitStyle});
+                        utAxis.push(currentDimension.ut);
+                        ltAxis.push(currentDimension.lt);
+                        usAxis.push(currentDimension.us);
+                        lsAxis.push(currentDimension.ls);
+                        urAxis.push(currentDimension.ur);
+                        lrAxis.push(currentDimension.lr);
+                        xAxis.push(cCycle.code + ' / ' + cCycle.startedAt);
+                        dimensionName = currentDimension.dimensionName;
+                    }
                 }
             });
-            const option = {
-                animation: animation,
-                tooltip: {
-                    trigger: 'axis',
-                    position: position
-                },
-                grid: {
-                    top: '10%',
-                    left: '0',
-                    right: '8%',
-                    bottom: '0',
-                    containLabel: true
-                },
-                xAxis: {
-                    type: 'category',
-                    show:false,
-                    axisLabel: {
-                        margin:0
-                    },
-                    data:xAxis
-                },
-                yAxis: {
-                    type: 'value',
-                },
-                series: series
+            let obj = {
+                name: dimensionName,
+                type: 'bar',
+                data: yAxis
             };
-            if(isShowChart){
-                const myChart = echarts.init(this.refs.container);
-                myChart.setOption(option);
-                window.dataLoadOverFlag = true;
+            if(chartType == 'line'){
+                obj.type = 'line';
+                obj.symbol = 'circle';
+                obj.symbolSize = 2;
+                obj.lineStyle ={normal: {color: webtop.getGrayColor(), width: 1}};
+                obj.showAllSymbol = true;
             }
+            series.push(obj);
+            series.push({
+                name: 'ut',
+                symbol: 'none',
+                type: 'line',
+                data: utAxis,
+                itemStyle: {normal: {color: webtop.getGreenColor(),lineStyle:{width:1}}}
+            });
+            series.push({
+                name: 'lt',
+                symbol: 'none',
+                type: 'line',
+                data: ltAxis,
+                itemStyle: {normal: {color: webtop.getGreenColor(),lineStyle:{width:1}}}
+            });
+            series.push({
+                name: 'us',
+                symbol: 'none',
+                type: 'line',
+                data: usAxis,
+                itemStyle: {normal: {color: webtop.getYellowColor(),lineStyle:{width:1}}}
+            });
+            series.push({
+                name: 'ls',
+                symbol: 'none',
+                type: 'line',
+                data: lsAxis,
+                itemStyle: {normal: {color: webtop.getYellowColor(),lineStyle:{width:1}}}
+            });
+            series.push({
+                name: 'ur',
+                symbol: 'none',
+                type: 'line',
+                data: urAxis,
+                itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}}
+            });
+            series.push({
+                name: 'lr',
+                symbol: 'none',
+                type: 'line',
+                data: lrAxis,
+                itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}}
+            });
+        }
+
+        const option = {
+            animation: animation,
+            tooltip: {
+                trigger: 'axis',
+                position: position
+            },
+            grid: {
+                top: '10%',
+                left: '0',
+                right: '8%',
+                bottom: '0',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                show:false,
+                axisLabel: {
+                    margin:0
+                },
+                data:xAxis
+            },
+            yAxis: {
+                type: 'value',
+            },
+            series: series
+        };
+        if(isShowChart){
+            const myChart = echarts.init(this.refs.container);
+            myChart.setOption(option);
+            window.dataLoadOverFlag = true;
         }
     }
 
     getLastBuild(){
         let dimensionObj = null;
-        const {data,pointId} = this.props;
+        const {data} = this.props;
         if(data){
             const {dimensions,cycles,metrics} = data;
             if(!cycles.length || !metrics.length){
                 return null;
             }
-            dimensions.forEach(dimension => {
-                if(dimension.id == pointId){
-                    const {tolerances} = dimension;
-                    let ur = '',lr = '',ut = '',lt = '',us = '',ls = '';
-                    tolerances.forEach(tolerance => {
-                        if(tolerance.code == 'Nominal'){
-                            return null;
+            const cycleObj = this.getCycleData(cycles);
+            const dimensionData = this.getDimensionData(dimensions);
+            metrics.forEach(metric => {
+                let colorStyle = webtop.getGreenColor();
+                const currentCycle = cycleObj['cycle_'+metric.cycleId];
+                if (currentCycle) {
+                    if(metric.flag == 0 || metric.flag == 2){
+                        return;
+                    }
+                    if (dimensionData['dimension_'+metric.dimensionId]) {
+                        let deviation = parseFloat(metric.deviation);
+                        if(deviation > currentCycle.ut && currentCycle.us >= deviation){
+                            colorStyle =  webtop.getYellowColor();
+                        }else if(deviation > currentCycle.us){
+                            colorStyle =  webtop.getRedColor();
+                        }else if(deviation >= currentCycle.ls && currentCycle.lt > deviation){
+                            colorStyle =  webtop.getYellowColor();
+                        }else if(deviation < currentCycle.ls){
+                            colorStyle =  webtop.getRedColor();
+                        }else if(deviation <= currentCycle.ut){
+                            colorStyle =  webtop.getGreenColor();
+                        }else if(deviation >= currentCycle.lt){
+                            colorStyle =  webtop.getGreenColor();
                         }
-                        if(tolerance.code == 'TrendUpper'){
-                            ut = parseFloat(tolerance.value);
-                        }else if(tolerance.code == 'TrendLower'){
-                            lt = parseFloat(tolerance.value);
-                        }else if(tolerance.code == 'SpecUpper'){
-                            us = parseFloat(tolerance.value);
-                        }else if(tolerance.code == 'SpecLower'){
-                            ls = parseFloat(tolerance.value);
-                        }else if(tolerance.code == 'RejectUpper'){
-                            ur = parseFloat(tolerance.value);
-                        }else if(tolerance.code == 'RejectLower'){
-                            lr = parseFloat(tolerance.value);
+                        if(metric.flag == 4 || metric.flag == 8){
+                            colorStyle = webtop.getGrayColor();
                         }
-                    });
-                    cycles.forEach(cycle => {
-                        metrics.forEach(metric => {
-                            let colorStyle = webtop.getGreenColor();
-                            if (metric.cycleId == cycle.id) {
-                                if(metric.flag == 0 || metric.flag == 2){
-                                    return;
-                                }
-                                if (dimension.id == metric.dimensionId) {
-                                    let deviation = parseFloat(metric.deviation);
-                                    if(deviation > ut && us > deviation){
-                                        colorStyle =  webtop.getYellowColor();
-                                    }else if(deviation > us){
-                                        colorStyle =  webtop.getRedColor();
-                                    }else if(deviation > ls && lt > deviation){
-                                        colorStyle =  webtop.getYellowColor();
-                                    }else if(deviation < ls){
-                                        colorStyle =  webtop.getRedColor();
-                                    }else if(deviation < ut){
-                                        colorStyle =  webtop.getGreenColor();
-                                    }else if(deviation > lt){
-                                        colorStyle =  webtop.getGreenColor();
-                                    }
-                                    if(metric.flag == 4 || metric.flag == 8){
-                                        colorStyle = webtop.getGrayColor();
-                                    }
-                                    dimensionObj = {value:metric.deviation,itemStyle: {normal: {color: colorStyle}}};
-                                }
-                            }
-                        });
-                    });
+                        dimensionObj = {value:metric.deviation,itemStyle: {normal: {color: colorStyle}}};
+                    }
                 }
             });
+
         }
         return dimensionObj;
     }
@@ -433,6 +402,57 @@ class PointDetailsChart extends Component {
             }
         }
         return backgroundColor;
+    }
+
+    getCycleData(cycles){
+        const cycleObj = {};
+        cycles && cycles.forEach(item => {
+            let date = item.startedAt ? DateTime.parse(item.startedAt).toString() : '';
+            cycleObj['cycle_'+item.id] = {
+                startedAt: date,
+                code: item.code
+            }
+        });
+        return cycleObj;
+    }
+
+    getDimensionData(dimensions){
+        const {pointId} = this.props;
+        const dimensionObj = {};
+        dimensions && dimensions.forEach(dimension => {
+            if (dimension.id == pointId) {
+                const {tolerances} = dimension;
+                let ur = '', lr = '', ut = '', lt = '', us = '', ls = '';
+                tolerances.forEach(tolerance => {
+                    if (tolerance.code == 'Nominal') {
+                        return null;
+                    }
+                    if (tolerance.code == 'TrendUpper') {
+                        ut = parseFloat(tolerance.value);
+                    } else if (tolerance.code == 'TrendLower') {
+                        lt = parseFloat(tolerance.value);
+                    } else if (tolerance.code == 'SpecUpper') {
+                        us = parseFloat(tolerance.value);
+                    } else if (tolerance.code == 'SpecLower') {
+                        ls = parseFloat(tolerance.value);
+                    } else if (tolerance.code == 'RejectUpper') {
+                        ur = parseFloat(tolerance.value);
+                    } else if (tolerance.code == 'RejectLower') {
+                        lr = parseFloat(tolerance.value);
+                    }
+                });
+                dimensionObj['dimension_'+dimension.id] = {
+                    dimensionName: dimension.code,
+                    ut,
+                    lt,
+                    us,
+                    ls,
+                    ur,
+                    lr
+                }
+            }
+        });
+        return dimensionObj;
     }
 }
 

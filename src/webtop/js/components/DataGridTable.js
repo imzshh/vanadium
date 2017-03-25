@@ -78,30 +78,34 @@ class DataGridTable extends Component {
         }
         let dataSource = [];
         if(dimensions){
+            const metricObj = {};
+            metrics.forEach(item => {
+                let currentDimension = metricObj['dimension_'+item.dimensionId];
+                if(!currentDimension){
+                    currentDimension = {};
+                }
+                currentDimension['cycles_' + item.cycleId] = '';
+                currentDimension['flag_' + item.cycleId + '_'+item.dimensionId] = item.flag;
+                if(item.deviation){
+                    currentDimension['cycles_' + item.cycleId] = item.deviation
+                }
+                metricObj['dimension_'+item.dimensionId] = currentDimension;
+            });
             dimensions.forEach(menu => {
                 if(!menu.key){
                     menu.key = menu.id;
                 }
-                metrics.forEach(item => {
-                    if(menu.key == item.dimensionId){
-                        menu['cycles_' + item.cycleId] = '';
-                        menu['flag_' + item.cycleId + '_'+item.dimensionId] = item.flag;
-                        if(item.deviation){
-                            menu['cycles_' + item.cycleId] = item.deviation
-                        }
-                    }
-                });
+                if(metricObj['dimension_'+menu.key]){
+                    menu = Object.assign({},menu,metricObj['dimension_'+menu.key]);
+                }
+                dataSource.push(menu);
             });
-
-            dataSource = dimensions;
             if(dimensionIds && dimensionIds.length){
                 let array = [];
-                dimensionIds.forEach(dimensionId => {
-                    dimensions.forEach(item => {
-                        if(dimensionId == item.key && array.indexOf(item) == -1){
-                            array.push(item);
-                        }
-                    });
+                dimensions.forEach(item => {
+                    if(dimensionIds.indexOf(item.key) !== -1 && array.indexOf(item) == -1){
+                        array.push(item);
+                    }
                 });
                 dataSource = array;
             }

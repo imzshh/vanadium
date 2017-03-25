@@ -19,7 +19,8 @@ class SkeletonChartPage extends Component {
             skeletonChartData: null,
             skeletonChartSetModalVisible: false,
             searchValue: '',
-            isAddSkeletonChart: false
+            isAddSkeletonChart: false,
+            metricSet: null
         };
         this.isSaveSkeletonChartFinishedFlag = true;
     }
@@ -27,7 +28,7 @@ class SkeletonChartPage extends Component {
     render(){
         const {lang,params,parts,appState} = this.props;
         const {partId} = params;
-        const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData,isAddSkeletonChart} = this.state;
+        const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData,isAddSkeletonChart,metricSet} = this.state;
         const isAdmin = webtopUtility.isAdminUser(appState);
         const {permission} = webtopUtility.getPartPermissionsByPartId(parts,partId);
         let skeletonId = '',hasTemplateManagement = false,leftNavStyle = "v-point-chart-only-view";
@@ -56,7 +57,8 @@ class SkeletonChartPage extends Component {
                                     <Button onClick={this.handleNewAddSkeletonChartClick.bind(this)}>{lang.newAdd}</Button>
                                     <Button onClick={this.handleEditCurrentSkeletonChart.bind(this)}>{lang.edit}</Button>
                                     <Button onClick={this.handleDeleteCurrentSkeletonChart.bind(this)}>{lang.delete}</Button>
-                                    <SkeletonChartSetModal data={isAddSkeletonChart ? null : skeletonChartData} visible={skeletonChartSetModalVisible} params={params}
+                                    <SkeletonChartSetModal data={isAddSkeletonChart ? null : skeletonChartData} visible={skeletonChartSetModalVisible}
+                                                           params={params} metricSet={isAddSkeletonChart ? null : metricSet}
                                                            onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
                                 </div>
                             </div> : ""
@@ -71,7 +73,7 @@ class SkeletonChartPage extends Component {
                         </Menu>
                     </div>
                 </div>
-                <SkeletonChartViewAndEditBox data={skeletonChartData} onChange={this.saveSkeletonChartSetData.bind(this)}/>
+                <SkeletonChartViewAndEditBox data={skeletonChartData} onChange={this.saveSkeletonChartSetData.bind(this)} onMetricSet={this.handleGetSkeletonChartData.bind(this)}/>
             </div>
         )
     }
@@ -102,6 +104,12 @@ class SkeletonChartPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleGetSkeletonChartData(metricSet){
+        this.setState({
+            metricSet: metricSet
+        });
     }
 
     handleSureSkeletonChartSet(options){

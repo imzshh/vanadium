@@ -52,11 +52,7 @@ export function registerRequest(options, callback) {
 }
 
 export function signinRequest(options, callback) {
-    return (dispatch, getState) => {
-        if (getState().appState.appLoaded) {
-            console.warn('App initial state has loaded. Should not load again.');
-            return;
-        }
+    return dispatch => {
         accountApi.signin(options).then(({response, body}) => {
             webtopUtility.setAccessToken(body.accessToken);
             // dispatch({

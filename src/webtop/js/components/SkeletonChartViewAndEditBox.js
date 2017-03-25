@@ -202,6 +202,7 @@ class SkeletonChartViewAndEditBox extends Component {
     }
 
     getMetricSetDataRequest(sample,features){
+        const {onMetricSet} = this.props;
         const pointIds = [];
         if(features && features.length){
             features.forEach(feature => {
@@ -228,6 +229,8 @@ class SkeletonChartViewAndEditBox extends Component {
                     this.setState({
                         metricSet: body.metricSet,
                         isLoadingFlag: false
+                    },() => {
+                        onMetricSet && onMetricSet(body.metricSet);
                     });
                 }
             }).catch(err => {

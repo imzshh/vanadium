@@ -53,69 +53,73 @@ class CorrelationScatterChart extends Component {
             if(!cycles.length || !metrics.length){
                 return;
             }
-            cycles.forEach(cycle => {
-                let deviations = [];
-                let deviationFlag = true;
+            const cycleObj = this.getCycleData(cycles);
+            const metricObj = {};
+            metrics.forEach(metric => {
+                if(!metricObj['cycle_'+metric.cycleId]){
+                    metricObj['cycle_'+metric.cycleId] = [];
+                }
+                let deviations = metricObj['cycle_'+metric.cycleId];
                 let limitStyle = {
                     normal: {
                         color: webtop.getGreenColor()
                     }
                 };
-                metrics.forEach(metric => {
-                    if (metric.cycleId == cycle.id) {
-                        if(metric.flag == 0 || metric.flag == 2){
-                            deviationFlag = false;
-                        }
-                        if(dimensions.length == 2){
-                            if (dimensions[0].id == metric.dimensionId) {
-                                if(!minValueX && minValueX !== 0 && (metric.deviation || metric.deviation === 0)){
-                                    minValueX = metric.deviation;
-                                }
-                                if(deviationFlag){
-                                    xAxis.push(metric.deviation);
-                                    minValueX = metric.deviation > minValueX ? minValueX : metric.deviation;
-                                    maxValueX = metric.deviation > maxValueX ? metric.deviation : maxValueX;
-                                }
-                                deviations[0] = metric.deviation;
-                                if(metric.flag == 4 || metric.flag == 8){
-                                    limitStyle.normal.color =  webtop.getGrayColor();
-                                }
-                            } else if (dimensions[1].id == metric.dimensionId) {
-                                if(!minValueY && minValueY !== 0 && (metric.deviation || metric.deviation === 0)){
-                                    minValueY = metric.deviation;
-                                }
-                                if(deviationFlag){
-                                    minValueY = metric.deviation > minValueY ? minValueY : metric.deviation;
-                                    maxValueY = metric.deviation > maxValueY ? metric.deviation : maxValueY;
-                                }
-                                deviations[1] = metric.deviation;
-                                if(metric.flag == 4 || metric.flag == 8){
-                                    limitStyle.normal.color =  webtop.getGrayColor();
-                                }
-                            }
-                        }else if(dimensions.length == 1){
-                            if(dimensions[0].id != metric.dimensionId){
-                                return;
-                            }
+                let deviationFlag = true;
+                if (cycleObj['cycle_'+ metric.cycleId]) {
+                    if(metric.flag == 0 || metric.flag == 2){
+                        deviationFlag = false;
+                    }
+                    if(dimensions.length == 2){
+                        if (dimensions[0].id == metric.dimensionId) {
                             if(!minValueX && minValueX !== 0 && (metric.deviation || metric.deviation === 0)){
                                 minValueX = metric.deviation;
-                                minValueY = metric.deviation;
                             }
                             if(deviationFlag){
                                 xAxis.push(metric.deviation);
                                 minValueX = metric.deviation > minValueX ? minValueX : metric.deviation;
                                 maxValueX = metric.deviation > maxValueX ? metric.deviation : maxValueX;
+                            }
+                            deviations[0] = metric.deviation;
+                            if(metric.flag == 4 || metric.flag == 8){
+                                limitStyle.normal.color =  webtop.getGrayColor();
+                            }
+                        } else if (dimensions[1].id == metric.dimensionId) {
+                            if(!minValueY && minValueY !== 0 && (metric.deviation || metric.deviation === 0)){
+                                minValueY = metric.deviation;
+                            }
+                            if(deviationFlag){
                                 minValueY = metric.deviation > minValueY ? minValueY : metric.deviation;
                                 maxValueY = metric.deviation > maxValueY ? metric.deviation : maxValueY;
                             }
-                            deviations[0] = metric.deviation;
                             deviations[1] = metric.deviation;
                             if(metric.flag == 4 || metric.flag == 8){
                                 limitStyle.normal.color =  webtop.getGrayColor();
                             }
                         }
+                    }else if(dimensions.length == 1){
+                        if(dimensions[0].id != metric.dimensionId){
+                            return;
+                        }
+                        if(!minValueX && minValueX !== 0 && (metric.deviation || metric.deviation === 0)){
+                            minValueX = metric.deviation;
+                            minValueY = metric.deviation;
+                        }
+                        if(deviationFlag){
+                            xAxis.push(metric.deviation);
+                            minValueX = metric.deviation > minValueX ? minValueX : metric.deviation;
+                            maxValueX = metric.deviation > maxValueX ? metric.deviation : maxValueX;
+                            minValueY = metric.deviation > minValueY ? minValueY : metric.deviation;
+                            maxValueY = metric.deviation > maxValueY ? metric.deviation : maxValueY;
+                        }
+                        deviations[0] = metric.deviation;
+                        deviations[1] = metric.deviation;
+                        if(metric.flag == 4 || metric.flag == 8){
+                            limitStyle.normal.color =  webtop.getGrayColor();
+                        }
                     }
-                });
+                }
+                metricObj['cycle_'+metric.cycleId] = deviations;
                 if(deviationFlag){
                     yAxis.push({value:deviations,itemStyle: limitStyle});
                 }
@@ -171,6 +175,13 @@ class CorrelationScatterChart extends Component {
         myChart.setOption(option);
     }
 
+    getCycleData(cycles){
+        const cycleObj = {};
+        cycles && cycles.forEach(item => {
+            cycleObj['cycle_'+item.id] = true;
+        });
+        return cycleObj;
+    }
 }
 
 module.exports = CorrelationScatterChart;
