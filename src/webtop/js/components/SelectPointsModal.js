@@ -57,7 +57,7 @@ class SelectPointsModal extends Component {
             columns: columns,
             dataSource: []
         };
-        if(dataSource && dataSource.length){
+        if(dataSource){
             tableParams = {
                 columns: columns,
                 dataSource: dataSource,
@@ -84,7 +84,7 @@ class SelectPointsModal extends Component {
 
                 <div className='v-select-point-content-div'>
                     <div className='v-left-part-tree'>
-                        <PartsTree noShowLevel='region' partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
+                        <PartsTree noShowLevel='region' partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}/>
                     </div>
                     <div className='v-right-point-table'>
                         <Table onRowClick={this.handleTableRowClick.bind(this)} size="middle" rowClassName={this.settingRowStyle.bind(this)} {...tableParams}/>
@@ -181,52 +181,47 @@ class SelectPointsModal extends Component {
 
     handlerGetPoint(dimensions,regions,regionId){
         let dataSource = [];
-        if(regionId){
-            if (regions) {
-                regions.forEach(region => {
-                    if(regionId == region.get('id')){
-                        let dimensionIdsOfRegion = region.get('dimensionIds');
-                        dimensions.forEach(dimension => {
-                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                                return;
-                            }
-                            let featureName = dimension.get('code');
-                            let obj = {
-                                name: featureName,
-                                key: dimension.get('id')
-                            };
-                            dataSource.push(obj);
-                        });
-                    }
-                });
-            }
-        }else{
-            dimensions.forEach(dimension => {
-                let featureName = dimension.get('code');
-                let obj = {
-                    name: featureName,
-                    key: dimension.get('id')
-                };
+        const dimensionIds = this.getDimensionInRegions(regions,regionId);
+        dimensions.forEach(dimension => {
+            let featureName = dimension.get('code');
+            let obj = {
+                name: featureName,
+                key: dimension.get('id')
+            };
+            if(regionId){
+                if(dimensionIds.length && dimensionIds.indexOf(dimension.get('id')) > -1){
+                    dataSource.push(obj);
+                }
+            }else{
                 dataSource.push(obj);
-            });
-        }
+            }
+        });
         return dataSource;
     }
 
+    getDimensionInRegions(regions,regionId){
+        const dimensionIds = [];
+        regions && regions.forEach(region => {
+            if(regionId == region.get('id')){
+                let dimensionIdsOfRegion = region.get('dimensionIds');
+                dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(item => {
+                    dimensionIds.push(item);
+                });
+            }
+        });
+        return dimensionIds;
+    }
+
     handlerSelectPointsOk(){
+        const {onSelectPoints,onIsShowModal} = this.props;
         let dimensionId = this.state.dimensionId;
-        if(this.props.onSelectPoints){
-            this.props.onSelectPoints(dimensionId);
-        }
-        if(this.props.onIsShowModal){
-            this.props.onIsShowModal(false);
-        }
+        onSelectPoints && onSelectPoints(dimensionId);
+        onIsShowModal && onIsShowModal(false);
     }
 
     handlerSelectPointsCancel(){
-        if(this.props.onIsShowModal){
-            this.props.onIsShowModal(false);
-        }
+        const {onIsShowModal} = this.props;
+        onIsShowModal && onIsShowModal(false);
     }
 }
 export default reduxUtility.connectComponent({

@@ -25,7 +25,8 @@ class RegionManagementModal extends Component {
             pointList: [],
             regionName: null,
             monitoringCurrent:null,
-            points: null
+            points: null,
+            dimensionObj: {}
         };
     }
 
@@ -103,18 +104,28 @@ class RegionManagementModal extends Component {
         )
     }
 
-    componentDidMount(){
-        this.isMountedFlag = true;
-        const {regionsCurrent} = this.state;
-        this.handlerGetRegionsAndPoints(regionsCurrent,this.props);
+    componentWillMount(){
+        const {dimensions} = this.props;
+        this.getDimensionData(dimensions);
     }
 
-    componentWillUpdate(nextProps,nextState){
+    componentDidMount(){
+        this.isMountedFlag = true;
+        this.handlerGetRegionsAndPoints();
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.dimensions !== this.props.dimensions){
+            this.getDimensionData(nextProps.dimensions);
+        }
+    }
+
+    componentDidUpdate(nextProps,nextState){
         const isUpadte = nextState.regionsCurrent != this.state.regionsCurrent ||
             nextProps.dimensions != this.props.dimensions ||
             nextProps.regions != this.props.regions;
         if(isUpadte){
-            this.handlerGetRegionsAndPoints(nextState.regionsCurrent,nextProps);
+            this.handlerGetRegionsAndPoints();
         }
     }
 
@@ -165,8 +176,9 @@ class RegionManagementModal extends Component {
         });
     }
 
-    handlerGetRegionsAndPoints(regionId,nowProps){
-        let {dimensions,regions} = nowProps;
+    handlerGetRegionsAndPoints(){
+        const {regionsCurrent,dimensionObj} = this.state;
+        const {dimensions,regions} = this.props;
         let regionList = [];
         let pointList = [];
         let regionName = '';
@@ -177,19 +189,19 @@ class RegionManagementModal extends Component {
                     name:region.get('name')
                 };
                 regionList.push(regionObj);
-                if(regionId == region.get('id')){
+                if(regionsCurrent == region.get('id')){
                     regionName = region.get('name');
                     let dimensionIdsOfRegion = region.get('dimensionIds');
-                    dimensions.forEach(dimension => {
-                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                            return;
+                    dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(dimensionId => {
+                        const currentDimension = dimensionObj['dimension_'+dimensionId];
+                        if (currentDimension) {
+                            let featureName = currentDimension.code;
+                            let pointObj = {
+                                name: featureName,
+                                key: dimensionId
+                            };
+                            pointList.push(pointObj);
                         }
-                        let featureName = dimension.get('code');
-                        let pointObj = {
-                            name: featureName,
-                            key: dimension.get('id')
-                        };
-                        pointList.push(pointObj);
                     });
                 }
             });
@@ -198,6 +210,18 @@ class RegionManagementModal extends Component {
             regionList: regionList,
             pointList: pointList,
             regionName: regionName
+        });
+    }
+
+    getDimensionData(dimensions){
+        const dimensionObj = {};
+        dimensions && dimensions.forEach(item => {
+            dimensionObj['dimension_'+item.get('id')] = {
+                code: item.get('code')
+            };
+        });
+        this.setState({
+            dimensionObj: dimensionObj
         });
     }
 

@@ -4,8 +4,6 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import HistogramChart from '../components/HistogramChart';
-import * as typeUtility from '../utilities/typeUtility';
-import  FeatureTree from '../components/FeatureTree';
 import * as histogramApi from  '../apis/histogramApi';
 
 import {

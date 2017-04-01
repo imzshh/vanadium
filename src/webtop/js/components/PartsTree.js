@@ -20,19 +20,20 @@ class PartsTree extends Component {
             selectedKey = 'region_' + regionId;
         }
         let nodes = [],partsInGroup = [];
-        if(partGroups){
+        if(partGroups && parts){
+            const {partObj} = webtopUtility.getPartPermissionsByPartId(parts);
             partGroups.map(group => {
                 const subItems = group.get('subItems');
                 let key = 'group' + '_' + group.get('id');
-                let option = <TreeNode key={key} title={group.get('name')}></TreeNode>;
+                let option = <TreeNode key={key} title={group.get('name')}/>;
                 if(subItems){
                     const partTrees = [];
                     subItems.forEach(item => {
                         partsInGroup.push(item.get('id'));
-                        const {permission,name} = webtopUtility.getPartPermissionsByPartId(parts,item.get('id'));
-                        if(isAdmin || permission){
-                            const partKey = 'part' + '_' + item.get('id');
-                            partTrees.push(<TreeNode key={partKey} title={name}></TreeNode>);
+                        const partKey = 'part_' + item.get('id');
+                        const currentPart = partObj[partKey];
+                        if(isAdmin || (currentPart && currentPart.permission)){
+                            partTrees.push(<TreeNode key={partKey} title={currentPart.name}/>);
                         }
                     });
                     option = <TreeNode key={key} title={group.get('name')}>{partTrees}</TreeNode>;
@@ -48,7 +49,7 @@ class PartsTree extends Component {
                 if(isAdmin || (permissions && permissions.count())){
                     if(partsInGroup.indexOf(part.get('id')) == -1){
                         const partKey = 'part'+ '_'+ part.get('id');
-                        partsOutGroup.push(<TreeNode key={partKey} title={part.get('name')}></TreeNode>);
+                        partsOutGroup.push(<TreeNode key={partKey} title={part.get('name')}/>);
                     }
                 }
             });

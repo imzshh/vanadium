@@ -82,7 +82,8 @@ class SelectPointsForm extends Component {
                         <Button style={{width:'100%'}} onClick={this.handlerGetAllPoint.bind(this)}>{lang.allPoints}</Button>
                     </li>
                     <li>
-                        <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children" placeholder={lang.pointRegion}
+                        <Select allowClear={true} style={{width:'100%'}} showSearch optionFilterProp="children"
+                                value={regionId ? regionId + '': undefined} placeholder={lang.pointRegion}
                                 onChange={this.handlerSelectRegion.bind(this)}>{regions ? loopRegions(regions) : []}</Select>
                     </li>
                     <li>
@@ -154,13 +155,11 @@ class SelectPointsForm extends Component {
     }
 
     getModel(props) {
-        let modelId = props.partId;
-        if(!modelId){
+        const {partId,parts} = props || {};
+        if(!partId || !parts){
             return null;
         }
-        const {parts} = props;
-        const model = parts.getById(modelId);
-        return model;
+        return parts.getById(partId);
     }
 
     handleChangeValue(e){
@@ -183,40 +182,35 @@ class SelectPointsForm extends Component {
 
     handlerGetPoint(dimensions,regions,regionId){
         let dataSource = [];
-        if(regionId){
-            if (regions) {
-                regions.forEach(region => {
-                    if(regionId == region.get('id')){
-                        let dimensionIdsOfRegion = region.get('dimensionIds');
-                        dimensions.forEach(dimension => {
-                            if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                                return;
-                            }
-                            let featureName = dimension.get('code');
-                            let obj = {
-                                name: featureName,
-                                key: dimension.get('id'),
-                                tolerances: dimension.get('tolerances')
-                            };
-                            dataSource.push(obj);
-                        });
-                    }
-                });
+        const dimensionsInRegion = this.getDimensionDataInRegion(regions,regionId);
+        dimensions && dimensions.forEach(dimension => {
+            let featureName = dimension.get('code');
+            let obj = {
+                name: featureName,
+                key: dimension.get('id'),
+                tolerances: dimension.get('tolerances')
+            };
+            if(regionId){
+                dimensionsInRegion.indexOf(dimension.get('id')) > -1 && dataSource.push(obj);
+            }else{
+                dataSource.push(obj);
             }
-        }else{
-            if(dimensions){
-                dimensions.forEach(dimension => {
-                    let featureName = dimension.get('code');
-                    let obj = {
-                        name: featureName,
-                        key: dimension.get('id'),
-                        tolerances: dimension.get('tolerances')
-                    };
-                    dataSource.push(obj);
-                });
-            }
-        }
+        });
         return dataSource;
+    }
+
+    getDimensionDataInRegion(regions,regionId){
+        const dimensionsInRegion = [];
+        regions && regions.forEach(item => {
+            if(regionId != item.get('id')){
+                return;
+            }
+            let dimensionIdsOfRegion = item.get('dimensionIds');
+            dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(dimension => {
+                dimensionsInRegion.push(dimension);
+            });
+        });
+        return dimensionsInRegion;
     }
 
     handlerSelectPointsOk(){

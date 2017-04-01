@@ -155,9 +155,9 @@ class PartSummaryControl extends Component {
                 }else if(statistic.statisticType == 'AmountOfAlarmMetric'){
                     let statistics = statistic.statistics,value = '';
                     if(statistics && statistics.length){
-                        statistics.forEach(statistic => {
-                            if(statistic.name == 'AmountOfAlarmMetric'){
-                                value = statistic.value
+                        statistics.forEach(item => {
+                            if(item.name == 'AmountOfAlarmMetric'){
+                                value = item.value
                             }
                         });
                     }

@@ -93,13 +93,13 @@ class MonitoringManagementPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {parts} = this.props;
+        const {parts,getModelDetailRequest} = this.props;
         const {partId} = this.props.params;
         const model = this.getModel(this.props);
         if(model){
             const dimensions = model.get('dimensions');
-            if (!dimensions) {
-                this.props.getModelDetailRequest({modelId:partId});
+            if (!dimensions || !dimensions.count()) {
+                getModelDetailRequest({modelId:partId});
             }
         }
         if(!parts || !parts.count()){
@@ -108,11 +108,9 @@ class MonitoringManagementPage extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.parts != this.props.parts ||
-            nextProps.params.regionId != this.props.params.regionId;
+        const {partId} = nextProps.params;
+        const isUpdate = partId != this.props.params.partId;
         if(isUpdate){
-            const {partId} = nextProps.params;
             const model = this.getModel(nextProps);
             if(model){
                 const dimensions = model.get('dimensions');

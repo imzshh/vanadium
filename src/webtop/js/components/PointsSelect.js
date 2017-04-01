@@ -7,25 +7,39 @@ import * as reduxUtility from '../utilities/reduxUtility';
 
 class PointsSelect extends Component {
 
-    render(){
-        let {width,lang,value} = this.props;
-        if(!width){
-            width = "60%";
+    constructor(props){
+        super(props);
+        this.state = {
+            dataSource: []
         }
-        let data = this.handlerGetPoint();
+    }
+
+    render(){
+        const {width,lang,value} = this.props;
+        const {dataSource} = this.state;
         return (
             <div style={{display: 'inline'}}>
-                <TreeSelect allowClear={true} treeData={data} value={value || undefined} treeDefaultExpandAll
-                            placeholder={lang.pleaseSelectPoints} style={{ width: width }} dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                <TreeSelect allowClear={true} treeData={dataSource} value={value || undefined} treeDefaultExpandAll
+                            placeholder={lang.pleaseSelectPoints} style={{ width: width || "60%" }} dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
                             onSelect={this.handleSelectChange.bind(this)}/>
             </div>
         )
     }
 
-    getModel(nowProps){
-        const {partId} = nowProps;
+    componentDidMount(){
+        this.handlerGetPoint();
+    }
+
+    componentDidUpdate(nextProps){
+        if(nextProps.dimensions !== this.props.dimensions){
+            this.handlerGetPoint();
+        }
+    }
+
+    getModel(){
+        const {partId} = this.props;
         if(partId){
-            const {parts} = nowProps;
+            const {parts} = this.props;
             let model = parts.getById(partId);
             return model;
         }
@@ -41,31 +55,21 @@ class PointsSelect extends Component {
 
     handlerGetPoint(){
         let dataSource = [];
-        let {dimensions,regions,lang} = this.props;
-        let model = this.getModel(this.props);
+        let {lang} = this.props;
+        let model = this.getModel();
+        let dimensions = [],regions = [];
         if(model){
             dimensions = model.get('dimensions');
             regions = model.get('regions');
         }
-        if(!dimensions){
-            return dataSource;
-        }
-        const dimensionIdsInRegions = [];
+        const {dimensionsInRegionObj,dimensionsNoRegion} = this.getDimensionData(dimensions,regions);
         if (regions) {
             regions.forEach(region => {
                 let dimensionIdsOfRegion = region.get('dimensionIds');
                 const regionChildren = [];
-                dimensions.forEach(dimension => {
-                    if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                        return;
-                    }
-                    let obj = {
-                        label: dimension.get('code'),
-                        value: dimension.get('id') + '',
-                        key: 'dimension_'+ dimension.get('id')
-                    };
-                    dimensionIdsInRegions.push(dimension.get('id'));
-                    regionChildren.push(obj);
+                dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(dimensionId => {
+                    const currentDimension = dimensionsInRegionObj['dimension_'+dimensionId];
+                    currentDimension && regionChildren.push(currentDimension);
                 });
                 regionChildren.length && dataSource.push({
                     label: region.get('code'),
@@ -76,19 +80,6 @@ class PointsSelect extends Component {
                 });
             });
         }
-        const dimensionsNoRegion = [];
-        dimensions.forEach(dimension => {
-            if(dimensionIdsInRegions.indexOf(dimension.get('id')) !== -1){
-                return;
-            }
-            let featureName = dimension.get('code');
-            let obj = {
-                label: featureName,
-                value: dimension.get('id') + '',
-                key: 'dimension_'+ dimension.get('id')
-            };
-            dimensionsNoRegion.push(obj);
-        });
         dimensionsNoRegion.length && dataSource.push({
             label: lang.pointsWithoutAnyRegion,
             value: 'no-region',
@@ -96,7 +87,40 @@ class PointsSelect extends Component {
             disabled: true,
             children: dimensionsNoRegion
         });
-        return dataSource;
+        this.setState({
+            dataSource
+        });
+    }
+
+    getRegionData(regions){
+        let dimensionIdList = [];
+        regions && regions.forEach(region => {
+            const dimensionIdsOfRegion = region.get('dimensionIds');
+            dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(id => {
+                dimensionIdList.push(id);
+            });
+        });
+        return dimensionIdList;
+    }
+
+    getDimensionData(dimensions,regions){
+        const dimensionsInRegionObj = {};
+        const dimensionsNoRegion = [];
+        const dimensionIdsInRegion = this.getRegionData(regions);
+        dimensions && dimensions.forEach(dimension => {
+            let featureName = dimension.get('code');
+            let obj = {
+                label: featureName,
+                value: dimension.get('id') + '',
+                key: 'dimension_'+ dimension.get('id')
+            };
+            if(dimensionIdsInRegion.indexOf(dimension.get('id')) !== -1){
+                dimensionsInRegionObj['dimension_'+dimension.get('id')] = obj;
+                return;
+            }
+            dimensionsNoRegion.push(obj);
+        });
+        return {dimensionsInRegionObj,dimensionsNoRegion}
     }
 }
 

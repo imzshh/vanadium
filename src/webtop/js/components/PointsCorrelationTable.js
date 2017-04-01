@@ -113,57 +113,32 @@ class PointsCorrelationTable extends Component {
             if(pointIds.length && dimensions && correlations){
                 dimensions.forEach(dimension => {
                     const dimensionId = dimension.get('id');
-                    pointIds.forEach(pointId => {
-                        const dataIndex = 'dimension_' + dimensionId;
-                        if(pointId == dimensionId){
-                            let column = {
-                                title: dimension.get('name'),
-                                dataIndex: dataIndex,
-                                sorter: (a, b) => a[dataIndex] - b[dataIndex],
-                                render: (item,data,index) => {
-                                    return <span style={spanStyle}>{data[dataIndex]}</span>;
-                                },
-                                width: 140
+                    const dataIndex = 'dimension_' + dimensionId;
+                    if(pointIds.indexOf(dimension.get('id')) > -1){
+                        let column = {
+                            title: dimension.get('name'),
+                            dataIndex: dataIndex,
+                            sorter: (a, b) => a[dataIndex] - b[dataIndex],
+                            render: (item,data,index) => {
+                                return <span style={spanStyle}>{data[dataIndex]}</span>;
+                            },
+                            width: 140
+                        };
+                        if(chartType == 'scatter'){
+                            column.render = (item,data,index) => {
+                                const dimensionIds = [parseInt(pointId,10),data.key];
+                                return <span style={spanStyle} className="v-table-click-span"
+                                             onClick={this.handleViewDimensionsScatter.bind(this,dimensionIds)}>{data[dataIndex]}</span>;
                             };
-                            if(chartType == 'scatter'){
-                                column.render = (item,data,index) => {
-                                    const dimensionIds = [parseInt(pointId,10),data.key];
-                                    return <span style={spanStyle} className="v-table-click-span"
-                                                 onClick={this.handleViewDimensionsScatter.bind(this,dimensionIds)}>{data[dataIndex]}</span>;
-                                };
-                            }
-                            columns.push(column);
                         }
-                    });
-                });
-                dimensions.forEach(dimension =>{
-                    const dimensionId = dimension.get('id');
+                        columns.push(column);
+                    }
                     let obj = {
                         key: dimensionId,
                         name: dimension.get('name')
                     };
-                    correlations.forEach(correlation => {
-                        let dataIndex = null,pointId = null;
-                        if(correlation.dimensionId1 == dimensionId){
-                            dataIndex = 'dimension_' + correlation.dimensionId2;
-                            pointId = correlation.dimensionId2;
-                        }else if(correlation.dimensionId2 == dimensionId){
-                            dataIndex = 'dimension_' + correlation.dimensionId1;
-                            pointId = correlation.dimensionId1;
-                        }
-                        let value = '';
-                        if(correlation.correlation){
-                            if(correlation.correlation != 1){
-                                value = (correlation.correlation).toFixed(4);
-                            }else{
-                                value = correlation.correlation;
-                            }
-                        }
-                        if(dataIndex && pointIds.indexOf(''+ pointId) != -1){
-                            obj[dataIndex] = value;
-                        }
-                    });
-                    dataSource.push(obj);
+                    const listItem = this.getCorrelationData(dimensionId,obj,pointIds);
+                    dataSource.push(listItem);
                 });
             }
         }
@@ -179,39 +154,50 @@ class PointsCorrelationTable extends Component {
                     },
                     width: 140
                 };
-             columns.push(column);
-            });
-            dimensions.forEach(dimension => {
+                columns.push(column);
                 let obj = {
                     key: dimension.id,
                     name: dimension.name
                 };
-                correlations.forEach(correlation => {
-                    let dataIndex = null;
-                    if(correlation.dimensionId1 == dimension.id){
-                        dataIndex = 'dimension_' + correlation.dimensionId2;
-                    }else if(correlation.dimensionId2 == dimension.id){
-                        dataIndex = 'dimension_' + correlation.dimensionId1;
-                    }
-                    let value = '';
-                    if(correlation.correlation){
-                        if(correlation.correlation != 1){
-                            value = (correlation.correlation).toFixed(4);
-                        }else{
-                            value = correlation.correlation;
-                        }
-                    }
-                    if(dataIndex){
-                        obj[dataIndex] = value;
-                    }
-                });
-                dataSource.push(obj);
+                const listItem = this.getCorrelationData(dimension.id,obj);
+                dataSource.push(listItem);
             });
         }
         return {
             dataSource: dataSource,
             columns: columns
         };
+    }
+
+    getCorrelationData(dimensionId,obj,pointIds){
+        const {correlations} = this.props;
+        const currentObj = obj || {};
+        correlations && correlations.forEach(correlation => {
+            let dataIndex = null,pointId = null;
+            if(correlation.dimensionId1 == dimensionId){
+                dataIndex = 'dimension_' + correlation.dimensionId2;
+                pointId = correlation.dimensionId2;
+            }else if(correlation.dimensionId2 == dimensionId){
+                dataIndex = 'dimension_' + correlation.dimensionId1;
+                pointId = correlation.dimensionId1;
+            }
+            let value = '';
+            if(correlation.correlation){
+                if(correlation.correlation != 1){
+                    value = (correlation.correlation).toFixed(4);
+                }else{
+                    value = correlation.correlation;
+                }
+            }
+            if(pointIds){
+                if(dataIndex && pointIds.indexOf(''+ pointId) != -1){
+                    currentObj[dataIndex] = value;
+                }
+            }else{
+                dataIndex && (currentObj[dataIndex] = value);
+            }
+        });
+        return currentObj;
     }
 }
 

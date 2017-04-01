@@ -555,13 +555,17 @@ export function getPartPermissions(parts){
 }
 
 export function getPartPermissionsByPartId(parts,partId){
-    let permissions = null,name = undefined;
+    let permissions = null,name = undefined,partObj = {};
     if(parts){
         parts.forEach(part => {
             if(partId == part.get('id')){
                 permissions = part.get('permissions');
                 name = part.get('name');
             }
+            partObj['part_'+part.get('id')] = {
+                name: part.get('name'),
+                permission: permissions && permissions.count() ? true : false
+            };
         });
     }
     let newPermissions = null;
@@ -571,7 +575,7 @@ export function getPartPermissionsByPartId(parts,partId){
             newPermissions[permission.get('functionCode')] = permission.get('permission');
         });
     }
-    return {permission:newPermissions,name};
+    return {permission:newPermissions,name,partObj};
 }
 
 export function setLocalStorageItem(key,value){

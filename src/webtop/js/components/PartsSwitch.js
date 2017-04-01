@@ -22,6 +22,7 @@ class PartsSwitch extends Component {
         const isAdmin = webtopUtility.isAdminUser(appState);
         let nodes = [],partsInGroup = [];
         if(partGroups){
+            const {partObj} = webtopUtility.getPartPermissionsByPartId(parts);
             partGroups.map(group => {
                 const subItems = group.get('subItems');
                 let groupObj = {
@@ -34,10 +35,10 @@ class PartsSwitch extends Component {
                     if(!this.partIdNodes.length){
                         this.partIdNodes.push(item.get('id'));
                     }
-                    const {permission,name} = webtopUtility.getPartPermissionsByPartId(parts,item.get('id'));
-                    if(isAdmin || permission){
+                    const currentObj = partObj['part_'+item.get('id')];
+                    if(isAdmin || (currentObj && currentObj.permission)){
                         children.push({
-                            label: name,
+                            label: currentObj.name,
                             value: 'part' + '-' + item.get('id')
                         });
                     }
