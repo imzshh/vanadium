@@ -52,8 +52,8 @@ class WebtopApp extends Component {
         if(!groups){
             listGroupsRequest();
         }
-        const {partGroups,parts,listPartsRequest} = this.props;
-        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
+        const {parts,listPartsRequest} = this.props;
+        if(!parts || !parts.count()){
             listPartsRequest();
         }
     }

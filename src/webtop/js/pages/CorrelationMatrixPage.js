@@ -89,7 +89,8 @@ class CorrelationMatrixPage extends Component {
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}>
                     </SamplesSettingCard>
                     <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={pointIds}
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId}
+                                              model={model} current={pointIds} partId={partId}
                                               onPointIdChange={this.getTrendDimensionIds.bind(this)}>
                         </FeaturesMultipleTree>
                     </Card>
@@ -136,7 +137,6 @@ class CorrelationMatrixPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getDimensions(this.props);
     }
 
     componentWillReceiveProps(nextProps) {
@@ -147,21 +147,6 @@ class CorrelationMatrixPage extends Component {
             this.setState({
                 dimensionIds: null
             });
-            this.getDimensions(nextProps);
-        }
-    }
-
-    getDimensions(nowProps){
-        const {partId} = nowProps.params;
-        const {parts} = nowProps;
-        if(partId){
-            const model = parts.getById(partId);
-            if(model){
-                const dimensions = model.get('dimensions');
-                if(!dimensions || !dimensions.count()){
-                    this.props.getModelDetailRequest({modelId:partId});
-                }
-            }
         }
     }
 

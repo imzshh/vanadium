@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
 import {
     Button,
@@ -74,6 +75,86 @@ class SampleRecordingForm extends Component {
 
 SampleRecordingForm = createForm()(SampleRecordingForm);
 
+class SampleItem extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            actual: null
+        };
+    }
+
+    render(){
+        const {feature} = this.props;
+        const {actual} = this.state;
+        if(!feature){
+            return null;
+        }
+        const formItemLayout = {
+            labelCol: {span: 7},
+            wrapperCol: {span: 15}
+        };
+        const labelName = `${feature.get('code')}`;
+        const fieldName = `dimensionId_${feature.get('id')}`;
+        const tolerances = feature.get('tolerances');
+        let ut = 1,lt = -1,us = 1.5,ls = -1.5,ur = 2,lr = -2;
+        tolerances && tolerances.forEach(tolerance => {
+            switch (tolerance.code){
+                case 'RejectLower':
+                    lr = tolerance.value;
+                    break;
+                case 'RejectUpper':
+                    ur = tolerance.value;
+                    break;
+                case 'SpecLower':
+                    ls = tolerance.value;
+                    break;
+                case 'SpecUpper':
+                    us = tolerance.value;
+                    break;
+                case 'TrendLower':
+                    lt = tolerance.value;
+                    break;
+                case 'TrendUpper':
+                    ut = tolerance.value;
+                    break;
+            }
+        });
+        let deviation = null;
+        const nominal = feature.get('nominal');
+        if((actual || actual === 0) && (nominal || nominal === 0)){
+            deviation = (nominal - actual).toFixed(2);
+        }
+        let color = webtopUtility.getGreenColor();
+        if(deviation || deviation === 0){
+            if((deviation >= us && deviation < ur) || (deviation <= ls && deviation > lr)){
+                color = webtopUtility.getYellowColor();
+            }else if (deviation >= ur || deviation <= lr){
+                color = webtopUtility.getRedColor();
+            }
+        }
+        return (
+            <FormItem {...formItemLayout} label={labelName} key={feature.get('id')} >
+                <Input type="number" name={fieldName} step="0.01" style={{ width: 100 }}
+                       onChange={this.handleChangeCycleActual.bind(this)}/>
+                <span className="v-record-sample-span" style={{color: color}}>{deviation}</span>
+                <span className="v-record-sample-span">{nominal}</span>
+            </FormItem>
+        );
+    }
+
+    handleChangeCycleActual(e){
+        this.setState({
+            actual: e.target.value
+        });
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        return this.props.feature != nextProps.feature ||
+                this.state.actual != nextState.actual;
+    }
+}
+
 class SampleRecordingPage extends Component {
     render() {
         const {lang, parts, params} = this.props;
@@ -115,18 +196,19 @@ class SampleRecordingPage extends Component {
         }
         let featuresFormItems = [];
         dimensions.forEach(feature => {
-            const labelName = `${feature.get('code')}`;
-            const fieldName = `dimensionId_${feature.get('id')}`;
             featuresFormItems.push(
-                <FormItem {...formItemLayout} label={labelName} key={feature.get('id')} >
-                    <Input type="number" name={fieldName} step="0.01" style={{ width: 200 }} />
-                </FormItem>
+                <SampleItem feature={feature} key={feature.get('id')}/>
             );
         });
         return (
             <div style={wrapStyle}>
                 <SampleRecordingForm lang={lang} onSubmit={this.handleFormSubmit.bind(this)}/>
                 <div style={dimensionsWrap} ref="dimensions">
+                    <FormItem {...formItemLayout} label={lang.monitoringName} key='dimensionName' >
+                        <span className="v-record-sample-span" >{lang.actual}</span>
+                        <span className="v-record-sample-span">{lang.deviation}</span>
+                        <span className="v-record-sample-span">{lang.nominal}</span>
+                    </FormItem>
                     {featuresFormItems}
                 </div>
             </div>
@@ -163,12 +245,12 @@ class SampleRecordingPage extends Component {
         if(!partId){
             return;
         }
-        let metrics = []
+        let metrics = [];
         var dimensionWrap = this.refs.dimensions;
         dimensionWrap.querySelectorAll('input').forEach((d) => {
             metrics.push({
                 dimensionId: parseInt(d.name.substr(12)),
-                actual: parseFloat(d.value.trim())
+                actual: d.value || d.value === 0 ? parseFloat(d.value.trim()) : d.value
             });
         });
         if (metrics.length === 0) {

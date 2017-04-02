@@ -54,7 +54,6 @@ class FeatureTree extends Component {
                         featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                         selectedKeys.push(key);
                     });
-
                     let key = "region_" + region.get('id');
                     treeNodes.push(<TreeNode title={region.get('name')} key={key}>{featureNodes}</TreeNode>);
                     keys.push(key);

@@ -54,12 +54,9 @@ class PartInfoPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {appState,loadAppInitialBootData,partGroups,parts,listPartsRequest} = this.props;
+        const {appState,loadAppInitialBootData} = this.props;
         if (!appState.appLoaded) {
             loadAppInitialBootData();
-        }
-        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
-            listPartsRequest();
         }
     }
 
