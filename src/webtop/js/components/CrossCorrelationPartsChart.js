@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as webtop from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import echarts, {line, bar} from 'echarts';
 
 class CrossCorrelationPartsChart extends Component {
@@ -47,7 +48,7 @@ class CrossCorrelationPartsChart extends Component {
     setChart(){
         const {data,animation,isShowEmpty,chartType,correlationDimensions} = this.props;
         const myChart = this.myChart = echarts.init(this.refs.container);
-        let series = [],legend = [],xAxis = [];
+        let series = [],legend = [],xAxis = [],minValueX = null,maxValueX = 0,minValueY = null,maxValueY = 0;
         if (data) {
             const {dimensions,cycles,metrics} = data[0] || {};
             const metricSet2 = data[1] || {};
@@ -72,13 +73,18 @@ class CrossCorrelationPartsChart extends Component {
                     }
                     if(chartType == 'scatter'){
                         dimensionObj['dimension1_'+ metric.dimensionId] && dimensionObj['dimension1_'+ metric.dimensionId].push(deviation);
-                        xAxis.push(cCycle.code);
+                        if(!minValueX && minValueX !== 0 && (deviation || deviation === 0)){
+                            minValueX = deviation;
+                        }
+                        xAxis.push(deviation);
+                        minValueX = deviation > minValueX ? minValueX : deviation;
+                        maxValueX = deviation > maxValueX ? deviation : maxValueX;
                         return;
                     }
                     const cDimension = dimensionObj['dimension_'+ metric.dimensionId];
                     if (cDimension) {
                         dimensionObj['dimension_'+ metric.dimensionId].data.push(deviation);
-                        xAxis.push(cCycle.code);
+                        xAxis.push(cCycle.code + ' / ' + cCycle.startedAt);
                     }
                 }
             });
@@ -92,12 +98,17 @@ class CrossCorrelationPartsChart extends Component {
                     }
                     if(chartType == 'scatter'){
                         dimensionObj['dimension2_'+ metric.dimensionId] && dimensionObj['dimension2_'+ metric.dimensionId].push(deviation);
+                        if(!minValueY && minValueY !== 0 && (deviation || deviation === 0)){
+                            minValueY = deviation;
+                        }
+                        minValueY = deviation > minValueY ? minValueY : deviation;
+                        maxValueY = deviation > maxValueY ? deviation : maxValueY;
                         return;
                     }
                     const cDimension = dimensionObj['dimension_'+ metric.dimensionId];
                     if (cDimension) {
                         dimensionObj['dimension_'+ metric.dimensionId].data.push(deviation);
-                        xAxis.push(cCycle.code);
+                        xAxis.push(cCycle.code + ' / ' + cCycle.startedAt);
                     }
                 }
             });
@@ -122,10 +133,29 @@ class CrossCorrelationPartsChart extends Component {
                 });
             }
         }
+        const optionXAxis = {
+            type: 'category',
+            show:false,
+            data:xAxis
+        };
+        if(chartType == 'scatter'){
+            optionXAxis.show = true;
+            optionXAxis.type = 'value';
+            optionXAxis.min = (minValueX ? minValueX - 0.1 : -0.1).toFixed(1);
+            optionXAxis.max = (maxValueX + 0.1).toFixed(1);
+        }
+        const optionYAxis = {
+            type: 'value'
+        };
+        if(chartType == 'scatter'){
+            optionYAxis.min = (minValueY ? minValueY - 0.1 : -0.1).toFixed(1);
+            optionYAxis.max = (maxValueY + 0.1).toFixed(1);
+        }
         const option = {
             animation: animation,
             tooltip: {
-                trigger: 'axis'
+                trigger: 'axis',
+                confine: true
             },
             legend: {
                 data: legend,
@@ -135,22 +165,12 @@ class CrossCorrelationPartsChart extends Component {
             },
             grid: {
                 left: '1%',
-                right: '1%',
+                right: '2%',
                 bottom: '1%',
                 containLabel: true
             },
-            xAxis: [
-                {
-                    type: 'category',
-                    show:false,
-                    data:xAxis
-                }
-            ],
-            yAxis: [
-                {
-                    type: 'value'
-                }
-            ],
+            xAxis: optionXAxis,
+            yAxis: optionYAxis,
             series: series
         };
         myChart.setOption(option);
@@ -159,13 +179,17 @@ class CrossCorrelationPartsChart extends Component {
     getCycleData(cycles1,cycles2){
         const cycleObj = {};
         cycles1 && cycles1.forEach(item1 => {
+            const date1 = item1.startedAt ? DateTime.parse(item1.startedAt).toString() : '';
             cycleObj['cycle_'+item1.id] = {
-                code: item1.code
+                code: item1.code,
+                startedAt: date1
             };
         });
         cycles2 && cycles2.forEach(item2 => {
+            const date2 = item2.startedAt ? DateTime.parse(item2.startedAt).toString() : '';
             cycleObj['cycle_'+item2.id] = {
-                code: item2.code
+                code: item2.code,
+                startedAt: date2
             };
         });
         return cycleObj;

@@ -123,7 +123,8 @@ class MathTypeModal extends Component {
                         <div className="v-form-group-title">{lang.argumentsBinding}</div>
                     </div>
                     <Table {...tableParams} size="middle" onRowClick={this.handleGetRowData.bind(this)} bordered={true} pagination={false} style={{height: 240}}/>
-                    <SelectPointsForm partId={this.props.partId} visible={pointsVisible} onShowModal={this.handleDisplayPointsModal.bind(this)} onSelect={this.handleGetPoint.bind(this)}/>
+                    <SelectPointsForm partId={this.props.partId} visible={pointsVisible} radio={true}
+                                      onShowModal={this.handleDisplayPointsModal.bind(this)} onSelect={this.handleGetPoint.bind(this)}/>
                 </div>
             </Modal>
         )
@@ -150,24 +151,23 @@ class MathTypeModal extends Component {
         }
     }
 
-    getModel(props) {
-        let modelId = props.partId;
-        if(!modelId){
+    getModel() {
+        const {partId,parts} = this.props;
+        if(!partId || !parts){
             return null;
         }
-        let {parts} = props;
-        const model = parts.getById(modelId);
-        return model;
+        return parts.getById(partId);
     }
 
     getParametersTableData(formula){
-        let model = this.getModel(this.props);
+        let model = this.getModel();
         let dimensions = null;
         let dataSource = [];
         if(model){
             dimensions = model.get('dimensions');
         }
         if(dimensions&&formula){
+            const dimensionObj = this.getDimensionData(dimensions);
             let parameters = formula.parameters;
             if(parameters&&parameters.length){
                 parameters.forEach(parameter => {
@@ -177,22 +177,29 @@ class MathTypeModal extends Component {
                         pointName: '',
                         id: ''
                     };
-                    if (pointId) {
-                        dimensions.forEach(dimension => {
-                            let id = dimension.get("id");
-                            let featureName = dimension.get("code");
-                            if (pointId == id) {
-                                obj.name = parameter.name;
-                                obj.pointName = featureName;
-                                obj.id = id;
-                            }
-                        });
+                    const currentPoint = dimensionObj['dimension_'+pointId];
+                    if (currentPoint) {
+                        obj.pointName = currentPoint.featureName;
+                        obj.id = currentPoint.id;
                     }
                     dataSource.push(obj);
                 });
             }
         }
         return dataSource;
+    }
+
+    getDimensionData(dimensions){
+        const dimensionObj = {};
+        dimensions && dimensions.forEach(dimension => {
+            let id = dimension.get("id");
+            let featureName = dimension.get("code");
+            dimensionObj['dimension_'+id] = {
+                featureName: featureName,
+                id: id
+            };
+        });
+        return dimensionObj;
     }
 
     handleClickArgs(text,value,e){
@@ -224,7 +231,6 @@ class MathTypeModal extends Component {
         array.forEach(item => {
             if(item.name == ele){
                 isExit = true;
-                return;
             }
         });
         return isExit;

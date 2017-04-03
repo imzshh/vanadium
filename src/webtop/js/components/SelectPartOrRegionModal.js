@@ -21,6 +21,7 @@ class SelectPartOrRegionModal extends Component {
         const isAdmin = webtopUtility.isAdminUser(appState);
         const {selectedKey} = this.state;
         let nodes = [],node_type = nodeType || "part",partInGroup = [];
+        const {partObj} = webtopUtility.getPartPermissionsByPartId(parts);
         partGroups && partGroups.forEach(group => {
             const groupId = group.get('id');
             const groupName = group.get('name');
@@ -30,13 +31,13 @@ class SelectPartOrRegionModal extends Component {
             subItems && subItems.forEach(item => {
                 const itemId = item.get('id');
                 partInGroup.push(itemId);
-                const {name,permission} = webtopUtility.getPartPermissionsByPartId(parts,itemId);
-                if(isAdmin || permission){
+                const currentPart = partObj['part_'+itemId];
+                if(isAdmin || (currentPart && currentPart.permission)){
                     const regionOption = this.getRegionsNode(itemId);
                     if(regionOption && regionOption.length){
-                        partOption.push(<TreeNode key={'part_'+ itemId} title={name}>{regionOption}</TreeNode>);
+                        partOption.push(<TreeNode key={'part_'+ itemId} title={currentPart.name}>{regionOption}</TreeNode>);
                     }else{
-                        partOption.push(<TreeNode key={'part_'+ itemId} title={name}/>);
+                        partOption.push(<TreeNode key={'part_'+ itemId} title={currentPart.name}/>);
                     }
                 }
             });

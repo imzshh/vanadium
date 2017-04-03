@@ -38,7 +38,7 @@ class CorrelationOrderPage extends Component {
 
     render() {
         const {lang} = this.props;
-        const {regionId} = this.props.params;
+        const {regionId,partId} = this.props.params;
         let model = this.getModel();
         const {sampleFormData,topN,greatThan,topNOrGreatThan,isPositive,dimensionIds,isLoading} = this.state;
         let pointIds = [];
@@ -56,7 +56,6 @@ class CorrelationOrderPage extends Component {
         const correlationFormItemLayout = {
             wrapperCol: { span: 24}
         };
-        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let topNum = 0,greatThanNum = 0;
 
         if(disabled){
@@ -73,7 +72,7 @@ class CorrelationOrderPage extends Component {
         const exportData = this.getExportData(greatThanNum,topNum);
         return <div>
             <div className='v-left-form'>
-                <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                 <Card>
                     <Form horizontal>
                         <FormItem {...formItemLayout}>
@@ -102,8 +101,9 @@ class CorrelationOrderPage extends Component {
                     </Form>
                 </Card>
                 <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={pointIds}
-                                              onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId}
+                                              model={model} current={pointIds} partId={partId}
+                                              onPointIdChange={this.getDimensionIds.bind(this)}/>
                 </Card>
                 <div className='v-btn'>
                     <div className="v-query-btn">

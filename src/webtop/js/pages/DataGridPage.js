@@ -49,9 +49,10 @@ class DataGridPage extends Component {
         return (
             <div>
                 <div className='v-left-form'>
-                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <SamplesSettingCard data={sampleFormData} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={selectedDimensionIdKeys}
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId}
+                                              model={model} current={selectedDimensionIdKeys} partId={partId}
                                               onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
@@ -86,10 +87,6 @@ class DataGridPage extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.getGridData(this.props);
-        const {partId} = this.props.params;
-        if(partId){
-            this.getModels(this.props,partId);
-        }
     }
 
     componentWillReceiveProps(nextProps){
@@ -99,24 +96,10 @@ class DataGridPage extends Component {
         if(isUpdate){
             this.getGridData(nextProps);
         }
-        if(partId != this.props.params.partId){
-            this.getModels(nextProps,partId);
-        }
     }
 
     componentWillUnmount(){
         this.isMountedFlag = false;
-    }
-
-    getModels(nowProps,partId){
-        const {parts} = nowProps;
-        let model = parts.getById(partId);
-        if(model){
-            let dimensions = model.get('dimensions');
-            if(!dimensions){
-                this.props.getModelDetailRequest({modelId:partId});
-            }
-        }
     }
 
     getDimensionIds(values){

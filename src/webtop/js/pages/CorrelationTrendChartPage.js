@@ -35,7 +35,7 @@ class CorrelationTrendChartPage extends Component {
     render(){
 
         const {lang} = this.props;
-        const {regionId} = this.props.params;
+        const {regionId,partId} = this.props.params;
         const {data,dimensionIds,metricSet,correlations,isShowEmpty} = this.state;
         let pointIds = [];
         if(dimensionIds){
@@ -55,7 +55,7 @@ class CorrelationTrendChartPage extends Component {
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
                         <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={pointIds}
-                                              onPointIdChange={this.getDimensionIds.bind(this)}/>
+                                              partId={partId} onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -85,7 +85,6 @@ class CorrelationTrendChartPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getDimensions(this.props);
     }
 
     componentWillReceiveProps(nextProps) {
@@ -96,21 +95,6 @@ class CorrelationTrendChartPage extends Component {
             this.setState({
                 dimensionIds: null
             });
-            this.getDimensions(nextProps);
-        }
-    }
-
-    getDimensions(nowProps){
-        const {partId} = nowProps.params;
-        const {parts} = nowProps;
-        if(partId){
-            const model = parts.getById(partId);
-            if(model){
-                const dimensions = model.get('dimensions');
-                if(!dimensions){
-                    this.props.getModelDetailRequest({modelId:partId});
-                }
-            }
         }
     }
 
@@ -216,7 +200,6 @@ export default reduxUtility.connectComponent({
         'parts'
     ],
     actionProps: [
-        'setError',
-        'getModelDetailRequest'
+        'setError'
     ]
 });

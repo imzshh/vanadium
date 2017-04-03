@@ -43,6 +43,8 @@ class RelatedPartAndDimensionTree extends Component {
             return [];
         }
         const list = [],partInGroup = [];
+        const {partObj} = webtopUtility.getPartPermissionsByPartId(parts);
+        const dimensionObj = this.getDimensionData(dimensions);
         partGroups && partGroups.forEach(group => {
             let option = null;
             const subItems = group.get('subItems');
@@ -50,25 +52,18 @@ class RelatedPartAndDimensionTree extends Component {
             subItems && subItems.forEach(partItem => {
                 const partItemId = partItem.get('id');
                 partInGroup.push(partItemId);
-                let key = 'part' + '_' + partItemId;
-                const {name} = webtopUtility.getPartPermissionsByPartId(parts,partItemId);
+                let key = 'part_' + partItemId;
                 let partOption = null;
+                const currentPart = partObj[key];
                 if(showDimension){
-                    let dimensionsTree = [];
-                    dimensions && dimensions.forEach(dimension => {
-                        if (dimension.modelId == partItemId) {
-                            let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
-                            let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}/>;
-                            dimensionsTree.push(dimensionNode);
-                        }
-                    });
+                    let dimensionsTree = dimensionObj['part_'+partItemId] || [];
                     if (dimensionsTree.length) {
-                        partOption = <TreeNode key={key} title={name}>{dimensionsTree}</TreeNode>;
+                        partOption = <TreeNode key={key} title={currentPart ? currentPart.name : ''}>{dimensionsTree}</TreeNode>;
                     }
                 }else{
                     models && models.forEach(item => {
                         if(partItemId == item.id) {
-                            partOption = <TreeNode key={key} title={name} />;
+                            partOption = <TreeNode key={key} title={currentPart ? currentPart.name : ''} />;
                         }
                     });
                 }
@@ -86,14 +81,7 @@ class RelatedPartAndDimensionTree extends Component {
                 let key = 'part' + '_' + partId;
                 let partOption = null;
                 if(showDimension){
-                    let dimensionsTree = [];
-                    dimensions && dimensions.forEach(dimension => {
-                        if (dimension.modelId == partId) {
-                            let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
-                            let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}/>;
-                            dimensionsTree.push(dimensionNode);
-                        }
-                    });
+                    let dimensionsTree = dimensionObj['part_'+partId] || [];
                     if (dimensionsTree.length) {
                         partOption = <TreeNode key={key} title={part.get('name')}>{dimensionsTree}</TreeNode>;
                     }
@@ -111,6 +99,23 @@ class RelatedPartAndDimensionTree extends Component {
             list.push(<TreeNode key='no-group' title={lang.noGroup}>{partOutGroup}</TreeNode>);
         }
         return list;
+    }
+
+    getDimensionData(dimensions){
+        const dimensionObj = {};
+        dimensions && dimensions.forEach(dimension => {
+            let currentDimension = dimensionObj['part_'+dimension.modelId];
+            if(!currentDimension){
+                currentDimension = [];
+            }
+            if (currentDimension) {
+                let dimensionKey = `dimension_${dimension.id}_part_${dimension.modelId}`;
+                let dimensionNode = <TreeNode key={dimensionKey} title={dimension.name}/>;
+                currentDimension.push(dimensionNode);
+            }
+            dimensionObj['part_'+dimension.modelId] = currentDimension;
+        });
+        return dimensionObj;
     }
 
     handleSelectedTreeNode(key){

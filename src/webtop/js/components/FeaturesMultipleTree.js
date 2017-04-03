@@ -116,9 +116,19 @@ class FeaturesMultipleTree extends Component {
     }
 
     componentDidMount(){
-        const {parts,listPartsRequest} = this.props;
+        const {parts,listPartsRequest,partId,dimensions,getModelDetailRequest} = this.props;
         if(!parts || !parts.count()){
-            listPartsRequest();
+            listPartsRequest && listPartsRequest();
+        }
+        if(partId && (!dimensions || !dimensions.count())){
+            getModelDetailRequest && getModelDetailRequest({modelId:partId});
+        }
+    }
+
+    componentWillReceiveProps(nextProps) {
+        const {getModelDetailRequest} = this.props;
+        if(nextProps.partId != this.props.partId){
+            getModelDetailRequest && getModelDetailRequest({modelId:nextProps.partId});
         }
     }
 
@@ -153,10 +163,12 @@ export default reduxUtility.connectComponent({
         'appState',
         'lang',
         'models',
+        'dimensions',
         'parts'
     ],
     actionProps: [
         'setError',
-        'listPartsRequest'
+        'listPartsRequest',
+        'getModelDetailRequest'
     ]
 });

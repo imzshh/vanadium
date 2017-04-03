@@ -22,15 +22,15 @@ class FunctionSizeForm extends Component {
             formula: null,
             argumentsList: [],
             monitoringLevelId: null,
-            monitoringLevels: [], 
+            monitoringLevels: [],
+            equation: ''
         };
     }
 
     render(){
         let {lang,data,partId,isCreateDimension} = this.props;
-        let {mathTypeVisible,formula,monitoringLevelId,monitoringLevels} = this.state;
+        let {mathTypeVisible,formula,monitoringLevelId,monitoringLevels,equation} = this.state;
         const { getFieldDecorator } = this.props.form;
-        let equation = this.getEquation(formula);
 
         const formItemLayout = {
             labelCol: { span: 4 },
@@ -202,6 +202,8 @@ class FunctionSizeForm extends Component {
         if(data){
             this.setState({
                 formula: data.formula,
+            },() => {
+                this.getEquation(data.formula);
             });
         }
         listMonitoringLevels().then(({response,body}) => {
@@ -228,26 +230,35 @@ class FunctionSizeForm extends Component {
         if(model){
             dimensions = model.get('dimensions');
         }
+        const dimensionObj = this.getDimensionData(dimensions);
         if(dimensions&&formula){
             equation = formula.equation;
             let parameters = formula.parameters;
             if(parameters&&parameters.length){
                 parameters.forEach(parameter => {
                     let pointId = parameter.pointId;
-                    dimensions.forEach(dimension => {
-                        let id = dimension.get("id");
-                        if(pointId == id && equation.indexOf(parameter.name) != -1){
-                            let featureName = dimension.get("code");
-                            let reg = new RegExp(parameter.name, "g");
-                            equation = equation.replace(reg,featureName);
-                        }
-                    });
+                    const currentDimension = dimensionObj['dimension_'+pointId];
+                    if(currentDimension && equation.indexOf(parameter.name) != -1){
+                        let reg = new RegExp(parameter.name, "g");
+                        equation = equation.replace(reg,currentDimension.name);
+                    }
                 });
             }
         }
-        return equation;
+        this.setState({
+            equation: equation
+        });
     }
 
+    getDimensionData(dimensions){
+        const dimensionObj = {};
+        dimensions && dimensions.forEach(item => {
+            dimensionObj['dimension_'+item.get("id")] = {
+                name: item.get("code")
+            };
+        });
+        return dimensionObj;
+    }
 
     handleEditFormulas(){
         this.setState({
@@ -387,6 +398,8 @@ class FunctionSizeForm extends Component {
     handleFormulaChange(formula){
         this.setState({
             formula: formula
+        },() => {
+            this.getEquation(formula);
         });
     }
 

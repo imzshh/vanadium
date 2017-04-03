@@ -54,12 +54,9 @@ class PartInfoPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {appState,loadAppInitialBootData,partGroups,parts,listPartsRequest} = this.props;
+        const {appState,loadAppInitialBootData} = this.props;
         if (!appState.appLoaded) {
             loadAppInitialBootData();
-        }
-        if(!partGroups || !partGroups.count() || !parts || !parts.count()){
-            listPartsRequest();
         }
     }
 
@@ -169,6 +166,7 @@ class PartInfoPage extends Component {
         const groupList = [],partsOfGroup = [];
         const isAdmin = webtop.isAdminUser(appState);
         if(partGroups){
+            const {partObj} = webtop.getPartPermissionsByPartId(parts);
             partGroups.forEach((group,index) => {
                 const partList = [];
                 const subItems = group.get('subItems');
@@ -192,11 +190,11 @@ class PartInfoPage extends Component {
                 if (subItems){
                     subItems.forEach(subItem => {
                         partsOfGroup.push(subItem.get('id'));
-                        const {permission,name} = webtop.getPartPermissionsByPartId(parts,subItem.get('id'));
-                        if(isAdmin || permission){
+                        const currentPart = partObj['part_'+subItem.get('id')];
+                        if(isAdmin || (currentPart && currentPart.permission)){
                             partList.push({
                                 id: subItem.get('id'),
-                                name: name
+                                name: currentPart.name
                             });
                         }
                     });

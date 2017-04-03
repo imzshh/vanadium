@@ -102,28 +102,27 @@ class SixSigmaChart extends Component {
                     yAxis.push(item.value);
                 });
                 if(subChartData){
-                    subChartData.forEach((subMenu,subIndex) => {
-                        if(index == subIndex){
-                            let subItems = subMenu.statistics;
-                            subItems.forEach(subItem => {
-                                let subDateTime = subItem.beginTime ? DateTime.parse(subItem.beginTime).toString() : "";
-                                let xSubData = subDateTime.substring(0,10);
-                                if(showType == 2 || showType == 'daily'){
-                                    xSubData = subDateTime;
-                                    bottomMargin = '100px';
-                                }else if(showType == 4 || showType == 'weekly'){
-                                    let dateArray = (subDateTime.substring(0,10)).split('-');
-                                    let day = new Date(parseInt(dateArray[0]),parseInt(dateArray[1])-1,parseInt(dateArray[2])).getDay();
-                                    let week = lang.week;
-                                    xSubData = 'WK' + this.getWeekNumber(subDateTime) + '/' + week[day];
-                                }
-                                if(subIndex == 0){
-                                    xAxis.push(xSubData);
-                                }
-                                yAxis.push(subItem.value);
-                            });
-                        }
-                    });
+                    const subMenu = subChartData[index];
+                    if(subMenu){
+                        let subItems = subMenu.statistics;
+                        subItems.forEach(subItem => {
+                            let subDateTime = subItem.beginTime ? DateTime.parse(subItem.beginTime).toString() : "";
+                            let xSubData = subDateTime.substring(0,10);
+                            if(showType == 2 || showType == 'daily'){
+                                xSubData = subDateTime;
+                                bottomMargin = '100px';
+                            }else if(showType == 4 || showType == 'weekly'){
+                                let dateArray = (subDateTime.substring(0,10)).split('-');
+                                let day = new Date(parseInt(dateArray[0]),parseInt(dateArray[1])-1,parseInt(dateArray[2])).getDay();
+                                let week = lang.week;
+                                xSubData = 'WK' + this.getWeekNumber(subDateTime) + '/' + week[day];
+                            }
+                            if(index == 0){
+                                xAxis.push(xSubData);
+                            }
+                            yAxis.push(subItem.value);
+                        });
+                    }
                 }
                 let colorBar = webtop.getGreenColor();
                 if(menu.name == "6σ≥"+sixSigmaReject){

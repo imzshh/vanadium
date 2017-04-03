@@ -32,7 +32,7 @@ class ProductQualityPage extends Component {
 
     render(){
         const {lang} = this.props;
-        const {regionId} = this.props.params;
+        const {regionId,partId} = this.props.params;
         const {data,dimensionIds,metricSet,isLoading} = this.state;
         let model = this.getModel();
         let treeStyle = {
@@ -44,7 +44,6 @@ class ProductQualityPage extends Component {
             height: 'calc(100vh - 260px)',
             minHeight: 300
         };
-        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let pointIds = [];
         
         dimensionIds.forEach(dimensionId => {
@@ -65,9 +64,11 @@ class ProductQualityPage extends Component {
         return (
             <div>
                 <div className='v-left-form'>
-                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
+                    <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}/>
                     <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree lang={lang} regionId={regionId} model={model} style={treeStyle} current={dimensionIds} onPointIdChange={this.getDimensionIds.bind(this)}></FeaturesMultipleTree>
+                        <FeaturesMultipleTree lang={lang} regionId={regionId} model={model} style={treeStyle}
+                                              current={dimensionIds} partId={partId}
+                                              onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
@@ -87,7 +88,7 @@ class ProductQualityPage extends Component {
                             isLoading ? <div className="v-init-loading">
                                 {lang.pleaseWaitLoadingData} <Spin />
                             </div> :
-                                <ProductQualityTable data={metricSet} style={tableStyle}></ProductQualityTable>
+                                <ProductQualityTable data={metricSet} style={tableStyle}/>
                         }
                     </div>
                 </div>
@@ -107,14 +108,9 @@ class ProductQualityPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.requestModelDetail(this.props);
-    }
-
-    componentWillReceiveProps(nextProps) {
-        const isUpdate = nextProps.params.partId != this.props.params.partId ||
-            nextProps.params.regionId != this.props.params.regionId;
-        if(isUpdate){
-            this.requestModelDetail(nextProps);
+        const {listPartsRequest,parts} = this.props;
+        if(!parts || !parts.count()){
+            listPartsRequest && listPartsRequest();
         }
     }
 
@@ -130,25 +126,6 @@ class ProductQualityPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
-    }
-
-    requestModelDetail(nowProps){
-        const {partId} = nowProps.params;
-        const {getModelDetailRequest,listPartsRequest} = this.props;
-        const {parts} = nowProps;
-        if(parts){
-            if(partId){
-                const model = parts.getById(partId);
-                if(model){
-                    const dimensions = model.get('dimensions');
-                    if(!dimensions){
-                        getModelDetailRequest({modelId:partId});
-                    }
-                }
-            }
-        }else{
-            listPartsRequest();
-        }
     }
 
     getModel(){

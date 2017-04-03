@@ -7,7 +7,7 @@ import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
 import {Button,Form,Card,Spin,Table,message} from 'antd';
 
-import PointsSelect from '../components/PointsSelect';
+import AlarmEventTable from '../components/AlarmEventTable';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 
@@ -39,85 +39,19 @@ class AlarmEventsPage extends Component {
         let {lang,parts} = this.props;
         const {partId,regionId} = this.props.params;
         let {data,pagedAlarmEvents,selectedDimensionIdKeys,isLoading} = this.state;
-        let columns = [{
-            title: lang.sampleCode,
-            dataIndex: 'code',
-            width: 200
-        },{
-            title:lang.measuringTime,
-            dataIndex: 'finishedAt',
-            width: 200
-        },{
-            title:lang.dimensionCode,
-            dataIndex: 'dimensionCode',
-            width: 200
-        },{
-            title:lang.alarmConditionCategory,
-            dataIndex: 'alarmConditionCategory',
-            width: 200
-        },{
-            title:lang.alarmContent,
-            dataIndex: 'content',
-            width: 500
-        }];
-        let dataSource = [];
-        let pagination = {
-            pageSize: 50,
-            total: 0
-        };
-        if(pagedAlarmEvents){
-            let alarmEvents = pagedAlarmEvents && pagedAlarmEvents.list;
-            if(alarmEvents){
-                alarmEvents.forEach(item => {
-                    let finishedAt = item.createdAt;
-                    finishedAt = finishedAt ? DateTime.parse(finishedAt).toString() : '';
-
-                    let alarmEventDetail = item.detail;
-                    let obj = {
-                        finishedAt: finishedAt,
-                        code: alarmEventDetail.cycleCode,
-                        dimensionCode: alarmEventDetail.dimensionCode,
-                        alarmConditionCategory: item.category,
-                        content: lang.deviation + ": " + alarmEventDetail.deviation + ", " + alarmEventDetail.description,
-                        key: item.cycleId + '-' + item.targetId
-                    };
-                    dataSource.push(obj);
-                });
-            }
-            pagination = {
-                pageSize: pagedAlarmEvents.pageSize,
-                total: pagedAlarmEvents.totalCount
-            };
-        }
-        let tableStyle = {
-            height: 'calc(100vh - 210px)',
-            minHeight: 300
-        };
         const treeStyle = {
             minHeight: 'calc(100vh - 460px)',
             maxHeight: 'calc(100vh - 400px)',
             overflow:'auto'
         };
-        let tableParams = {
-            columns: columns,
-            dataSource: []
-        };
-        if(dataSource && dataSource.length){
-            tableParams = {
-                columns: columns,
-                dataSource: dataSource,
-                bodyStyle: tableStyle,
-                scroll: {x:1300,y:tableStyle.height},
-                pagination: pagination
-            };
-        }
         let model = parts && parts.getById(partId);
         return (
             <div>
                 <div className='v-left-form' >
                     <SamplesSettingCard data={data} onChange={this.getSamplesSettingFormData.bind(this)}></SamplesSettingCard>
                     <Card title={lang.pointSelect}>
-                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId} model={model} current={selectedDimensionIdKeys}
+                        <FeaturesMultipleTree style={treeStyle} multiple={true} lang={lang} regionId={regionId}
+                                              model={model} current={selectedDimensionIdKeys} partId={partId}
                                               onPointIdChange={this.getDimensionIds.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
@@ -130,7 +64,7 @@ class AlarmEventsPage extends Component {
                    {
                        isLoading ? <div className="v-init-loading">
                         {lang.pleaseWaitLoadingData} <Spin />
-                    </div> : <Table {...tableParams} size='middle' onChange={this.handleSelectPage.bind(this)}> </Table>
+                    </div> : <AlarmEventTable tableData={pagedAlarmEvents} onSelect={this.handleSelectPage.bind(this)}/>
                     }
                 </div>
             </div>
@@ -149,18 +83,7 @@ class AlarmEventsPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        const {partId} = this.props.params;
-        if(partId){
-            this.getModels(this.props,partId);
-        }
         this.getAlarmEventsList(1);
-    }
-
-    componentWillReceiveProps(nextProps){
-        const {partId} = nextProps.params;
-        if(partId != this.props.params.partId){
-            this.getModels(nextProps,partId);
-        }
     }
 
     componentDidUpdate(nextProps,nextState){
@@ -179,17 +102,6 @@ class AlarmEventsPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
-    }
-
-    getModels(nowProps,partId){
-        const {parts} = nowProps;
-        let model = parts.getById(partId);
-        if(model){
-            let dimensions = model.get('dimensions');
-            if(!dimensions){
-                this.props.getModelDetailRequest({modelId:partId});
-            }
-        }
     }
 
     handleSelectPage(e){
@@ -280,7 +192,6 @@ export default reduxUtility.connectComponent({
         'parts'
     ],
     actionProps: [
-        'setError',
-        'getModelDetailRequest'
+        'setError'
     ]
 });

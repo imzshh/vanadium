@@ -7,7 +7,6 @@ import * as webtop from '../utilities/webtopUtility';
 import {Modal,Table,Row,Col,Input,Button,Card,message} from 'antd';
 
 import ControlChart from '../components/ControlChart';
-import FeatureTree from  '../components/FeatureTree';
 import ControlChartSetBox from '../components/ControlChartSetBox';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 

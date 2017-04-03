@@ -37,6 +37,10 @@ class ProductQualityTable extends Component {
         )
     }
 
+    shouldComponentUpdate(nextProps,nextState){
+        return this.props.data != nextProps.data;
+    }
+
     getDimensionData() {
         const {data} = this.props;
         if(!data){

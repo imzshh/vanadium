@@ -54,7 +54,6 @@ class FeatureTree extends Component {
                         featureNodes.push(<TreeNode title={titleHtml} key={key}></TreeNode>);
                         selectedKeys.push(key);
                     });
-
                     let key = "region_" + region.get('id');
                     treeNodes.push(<TreeNode title={region.get('name')} key={key}>{featureNodes}</TreeNode>);
                     keys.push(key);
@@ -176,46 +175,36 @@ class FeatureTree extends Component {
     }
 
     getFirstPointId(regions,dimensions,regionId){
-        let pointIdKeys = [];
-        if (dimensions) {
-            if (regions) {
-                regions.forEach(region => {
-                    if (regionId && region.get('id') != regionId) {
-                        return;
-                    }
-                    let dimensionIdsOfRegion = region.get('dimensionIds');
-                    dimensions.forEach(dimension => {
-                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) === -1) {
-                            return;
-                        }
-                        let key = 'dimension_' + dimension.get('id') + '_region_' + region.get('id');
-                        if(!pointIdKeys.length){
-                            pointIdKeys.push(key);
-                        }
-                    });
-                });
+        const pointIdKeys = [];
+        const dimensionObjInRegion = this.getDimensionDataInRegion(regions);
+        dimensions && dimensions.forEach(item => {
+            if(pointIdKeys.length){
+                return;
             }
-
-            if (!regionId) {
-                dimensions.forEach(dimension => {
-                    let isInAnyRegion = false;
-                    regions.forEach(region => {
-                        let dimensionIdsOfRegion = region.get('dimensionIds');
-                        if (dimensionIdsOfRegion.indexOf(dimension.get('id')) !== -1) {
-                            isInAnyRegion = true;
-                        }
-                    });
-                    if (isInAnyRegion) {
-                        return;
-                    }
-                    let key = 'dimension_' + dimension.get('id') + '_no-region';
-                    if(!pointIdKeys.length){
-                        pointIdKeys.push(key);
-                    }
-                });
+            const currentDimension = dimensionObjInRegion['dimension_'+item.get('id')];
+            let key = null;
+            if(regionId && currentDimension && currentDimension.regionId == regionId){
+                key = 'dimension_' + currentDimension.dimensionId + '_region_' + currentDimension.regionId;
+            }else if(!regionId && currentDimension){
+                key = 'dimension_' + currentDimension.dimensionId + '_no-region';
             }
-        }
+            !pointIdKeys.length && key && pointIdKeys.push(key);
+        });
         return pointIdKeys;
+    }
+
+    getDimensionDataInRegion(regions){
+        const dimensionObjInRegion = {};
+        regions && regions.forEach(region => {
+            let dimensionIdsOfRegion = region.get('dimensionIds');
+            dimensionIdsOfRegion && dimensionIdsOfRegion.forEach(item => {
+                dimensionIdsOfRegion['dimension_'+item] = {
+                    regionId: region.get('id'),
+                    dimensionId: item
+                };
+            });
+        });
+        return dimensionObjInRegion;
     }
 }
 
