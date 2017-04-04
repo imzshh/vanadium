@@ -101,8 +101,9 @@ class PointsCorrelationTable extends Component {
         if(tableColumns && tableColumns.length){
             let dimensionIdObj = {};
             tableColumns.forEach(item => {
-                const pointId = (item.split('_'))[1];
-                if(!dimensionIdObj['pointId'+ pointId]){
+                const point = item.split('_');
+                const pointId = point[1];
+                if(point[0] == 'dimension' && !dimensionIdObj['pointId'+ pointId]){
                     dimensionIdObj['pointId'+ pointId] = 1;
                     pointIds.push(pointId);
                 }
@@ -114,7 +115,7 @@ class PointsCorrelationTable extends Component {
                 dimensions.forEach(dimension => {
                     const dimensionId = dimension.get('id');
                     const dataIndex = 'dimension_' + dimensionId;
-                    if(pointIds.indexOf(dimension.get('id')) > -1){
+                    if(pointIds.indexOf(dimension.get('id') + '') > -1){
                         let column = {
                             title: dimension.get('name'),
                             dataIndex: dataIndex,
@@ -126,7 +127,7 @@ class PointsCorrelationTable extends Component {
                         };
                         if(chartType == 'scatter'){
                             column.render = (item,data,index) => {
-                                const dimensionIds = [parseInt(pointId,10),data.key];
+                                const dimensionIds = [parseInt(dimensionId,10),data.key];
                                 return <span style={spanStyle} className="v-table-click-span"
                                              onClick={this.handleViewDimensionsScatter.bind(this,dimensionIds)}>{data[dataIndex]}</span>;
                             };
