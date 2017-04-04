@@ -122,11 +122,6 @@ class TendencyMetricChart extends Component {
                         return;
                     }
 
-                    if (isFirstDimension) {
-                        let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
-                        xAxis.push(`${lang.sampleCode}:${cycle.code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
-                    }
-
                     let isTrendSet = Boolean(tolerance.TrendUpper && tolerance.TrendLower),
                         isSpecSet = Boolean(tolerance.SpecUpper && tolerance.SpecLower),
                         isRejectSet = Boolean(tolerance.RejectUpper && tolerance.RejectLower);
@@ -235,6 +230,10 @@ class TendencyMetricChart extends Component {
                                 minValue = minValue < value ? minValue : value;
                             }
                         }
+                        if (isFirstDimension) {
+                            let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
+                            xAxis.push(`${lang.sampleCode}:${cycle.code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
+                        }
                         yAxis.push({
                             value: value, itemStyle: {
                                 normal: {
@@ -260,6 +259,10 @@ class TendencyMetricChart extends Component {
                         }
                         if(minValue){
                             minValue = minValue < deviation ? minValue : deviation;
+                        }
+                        if (isFirstDimension) {
+                            let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
+                            xAxis.push(`${lang.sampleCode}:${cycle.code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
                         }
                         yAxis.push({
                             value: deviation,
