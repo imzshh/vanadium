@@ -2,7 +2,7 @@ import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Menu} from 'antd';
+import {Menu,Icon,Badge} from 'antd';
 const SubMenu = Menu.SubMenu;
 import LanguageSwitchBox from '../components/LanguageSwitchBox';
 import NavMenu from '../components/NavMenu';
@@ -69,6 +69,10 @@ class TopNav extends Component {
                     <InvitationModal visible={InvitationModalVisible} onHide={this.handleInvitationModal.bind(this)}/>
                     <LanguageSwitchBox type="menu"/>
                     <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>{lang.invitation}</a>
+                    <a href="javascript:;"  className="v-notification-icon"
+                       onClick={this.handleOpenNotificationClick.bind(this)}>
+                        <Badge count={10}><Icon type="notification"></Icon></Badge>
+                    </a>
                     <div className="v-account-nav-list">
                         {userSettingHtml}
                     </div>
@@ -87,6 +91,11 @@ class TopNav extends Component {
         this.setState({
             InvitationModalVisible : false,
         });
+    }
+
+    handleOpenNotificationClick(){
+        const {context} = this.props;
+        context && context.router && context.router.push('/notifications');
     }
 }
 

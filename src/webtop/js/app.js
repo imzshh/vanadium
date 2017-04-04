@@ -61,6 +61,7 @@ import LiteVersionInfoPage from './pages/LiteVersionInfoPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import MyProcessPage from './pages/MyProcessPage';
+import NotificationPage from './pages/NotificationPage';
 import OperationLogPage from './pages/OperationLogPage';
 import OnlineUsersPage from './pages/OnlineUsersPage';
 import ParetoPage from './pages/ParetoPage';
@@ -117,6 +118,7 @@ class Root extends Component {
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
                     <Route path="/" component={WebtopApp}>
+                        <Route path="notifications" component={NotificationPage}/>
                         <Route path="liteInfo" component={LiteVersionInfoPage}/>
                         <Route path="summary" component={SummaryChartsPage}>
                             <Route path="new" component={EditSummaryChartPage}/>
