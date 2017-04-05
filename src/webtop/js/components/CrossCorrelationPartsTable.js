@@ -18,12 +18,17 @@ class CrossCorrelationPartsTable extends Component {
             dataSource: [],
             columns: columns
         };
+        let xValue = 0;
+        if(columns){
+            const columnLength = columns.length;
+            xValue = 120 + 80*(columnLength - 1);
+        }
         if(dataSource && dataSource.length){
             tableParams = {
                 dataSource: dataSource,
                 columns: columns,
                 bodyStyle: tableStyle,
-                scroll: {x:200,y:200}
+                scroll: {x:xValue,y:tableStyle.height}
             };
         }
         return(

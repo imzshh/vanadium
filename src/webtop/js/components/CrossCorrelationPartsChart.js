@@ -9,11 +9,16 @@ import echarts, {line, bar} from 'echarts';
 class CrossCorrelationPartsChart extends Component {
 
     render() {
+        const {chartType} = this.props;
         let divStyle = {
             height: 'calc(100vh - 280px)',
             minHeight: 300,
             overflow: 'hidden'
         };
+        if(chartType == 'scatter'){
+            divStyle.width = 'calc(100vh - 280px)';
+            divStyle.minWidth = 300;
+        }
         return <div ref="container" style={divStyle}></div>
     }
 

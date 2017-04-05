@@ -103,7 +103,7 @@ class DataGridTable extends Component {
             if(dimensionIds && dimensionIds.length){
                 let array = [];
                 dimensions.forEach(item => {
-                    if(dimensionIds.indexOf(item.key) !== -1 && array.indexOf(item) == -1){
+                    if(dimensionIds.indexOf(item.key + '') !== -1 && array.indexOf(item) == -1){
                         array.push(item);
                     }
                 });
