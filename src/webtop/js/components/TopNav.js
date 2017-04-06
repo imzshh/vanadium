@@ -17,9 +17,14 @@ class TopNav extends Component {
     }
 
     render() {
-        const {lang,current,context,appState,parts,routes,noNav} = this.props;
+        const {lang,current,context,appState,parts,routes,noNav,unreadNotifications} = this.props;
         const {InvitationModalVisible} = this.state;
         let userSettingHtml = '';
+        let notificationCount = 0;
+        if(unreadNotifications){
+            const {totalCount} = unreadNotifications || {};
+            notificationCount = totalCount || 0;
+        }
         const menuStyle = {
             backgroundColor: '#ffffff'
         };
@@ -62,7 +67,7 @@ class TopNav extends Component {
                 {
                     noNav ? "" :
                         <div className='v-menu v-nav-no-border-bottom'>
-                            <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}></NavMenu>
+                            <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}/>
                         </div>
                 }
                 <div className="v-pull-right">
@@ -71,7 +76,10 @@ class TopNav extends Component {
                     <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>{lang.invitation}</a>
                     <a href="javascript:;"  className="v-notification-icon"
                        onClick={this.handleOpenNotificationClick.bind(this)}>
-                        <Badge count={10}><Icon type="notification"></Icon></Badge>
+                        {
+                            notificationCount ? <Badge count={notificationCount}><Icon type="notification"/></Badge> :
+                                <Icon type="notification"/>
+                        }
                     </a>
                     <div className="v-account-nav-list">
                         {userSettingHtml}
@@ -79,6 +87,17 @@ class TopNav extends Component {
                 </div>
             </div>
         )
+    }
+
+    componentDidMount(){
+        const {listNotificationsRequest} = this.props;
+        const options = {
+            category: '',
+            state: 1,
+            pageNum: 1,
+            pageSize: 50,
+        };
+        listNotificationsRequest && listNotificationsRequest(options);
     }
 
     handleInviteLabelClick(){
@@ -104,8 +123,10 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'parts',
-        'lang'
+        'lang',
+        'unreadNotifications'
     ],
     actionProps: [
+        'listNotificationsRequest'
     ]
 });

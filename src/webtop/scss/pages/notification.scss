@@ -1,0 +1,45 @@
+@import "../components/variables";
+
+.v-notification-left-nav {
+  width: 220px;
+  position: absolute;
+  left: 0;
+  top: 50px;
+  bottom: 0;
+  background-color: $nav-color;
+  overflow: auto;
+  .ant-menu {
+    background-color: $nav-color;
+  }
+  .ant-menu-item {
+    border-right: none;
+    left: 0;
+  }
+}
+
+.v-right-content {
+  position: absolute;
+  left: 220px;
+  right: 0;
+  top: 50px;
+  bottom: 0;
+}
+
+.v-notification-icon {
+  position: relative;
+  cursor: pointer;
+  padding-left: 20px;
+  font-size: 15px;
+  color: $dark-color;
+  &:hover{
+    color: $primary-color;
+  }
+}
+
+.v-notification-item {
+  display: block;
+  height: 60px;
+  line-height: 60px;
+  margin: 0 20px;
+  border-bottom: 1px solid $border-color;
+}
