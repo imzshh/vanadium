@@ -19,10 +19,10 @@ class DimensionAlarmTable extends Component {
             dataIndex: 'alarmRule',
             render: (text,data,index)=> {
                 return <Tooltip title={data.alarmRule}>
-                    <span className="v-text-overflow" style={{width: 200}}>{data.alarmRule}</span>
+                    <span className="v-text-overflow" style={{width: 225}}>{data.alarmRule}</span>
                 </Tooltip>;
             },
-            width: 250
+            width: 240
         },{
             title: lang.operation,
             render: (text,data,index) => {
@@ -32,7 +32,7 @@ class DimensionAlarmTable extends Component {
                     <a onClick={this.handleDeletePoint.bind(this,data,index)}>{lang.delete}</a>
                 </span>
             },
-            width: 100
+            width: 110
         }];
         let pointsDataSource = [];
         if(tableData){
@@ -57,8 +57,8 @@ class DimensionAlarmTable extends Component {
             pointsTableParams = {
                 columns: pointsColumns,
                 dataSource: pointsDataSource,
-                bodyStyle: {height: 200},
-                scroll: {x:false,y:200}
+                bodyStyle: {maxHeight: 200},
+                scroll: {x:false,y:true}
             };
         }
         return (
@@ -83,6 +83,7 @@ class DimensionAlarmTable extends Component {
 
     shouldComponentUpdate(nextProps,nextState){
         return nextProps.tableData != this.props.tableData ||
+            nextProps.lang != this.props.lang ||
             nextProps.dimensions != this.props.dimensions;
     }
 
