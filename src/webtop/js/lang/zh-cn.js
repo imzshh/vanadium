@@ -359,6 +359,7 @@ export default {
     lowerLimit: '下限',
     lowerControlLimit:'下控制限',
     mailBox:'邮箱',
+    makeReport: '生成报表',
     managements: '管理',
     mathType:'公式编辑器',
     maximal: '最大值',

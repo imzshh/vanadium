@@ -1,0 +1,71 @@
+@import "../components/variables";
+
+.v-make-report-page {
+  position: relative;
+  top: 50px;
+  margin: 0 auto;
+  width: 800px;
+  height: 100%;
+  border: 1px solid $border-color;
+}
+
+.v-make-report-tool {
+  width: 100%;
+  border-bottom: 1px solid $border-color;
+}
+
+.v-tool-list {
+  li {
+    display: inline-block;
+    padding: 5px 8px;
+    font-size: 20px;
+    cursor: pointer;
+    &:hover {
+      color: #FFFFFF;
+      background-color: $primary-color;
+    }
+  }
+}
+
+.v-report-header {
+  height: 100px;
+  padding: 8px 5px;
+  width: 100%;
+}
+
+.v-title-font {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.v-title-font-sub {
+  font-size: 18px;
+}
+
+.v-report-table {
+  margin-top: 5px;
+  position: relative;
+}
+
+.v-report-table-title {
+  display: inline-block;
+  border: 1px solid $border-color;
+  width: 50px;
+  li {
+    height: 31px;
+    width: 100%;
+    text-align: center;
+    line-height: 31px;
+  }
+  li:not(:last-child) {
+    border-bottom: 1px solid $border-color;
+  }
+}
+
+.v-report-table-content {
+  position: absolute;
+  left: 50px;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}

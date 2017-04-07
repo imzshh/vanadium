@@ -362,6 +362,7 @@ export default {
     lowerLimit: 'Lower limit',
     lowerControlLimit:'Lower control',
     mailBox:'MailBox',
+    makeReport: 'Make Report',
     managements: 'Management',
     mathType:'Formula editor',
     maximal: 'Max',
