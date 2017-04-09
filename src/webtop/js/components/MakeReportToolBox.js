@@ -3,7 +3,6 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import DateTime from '../utilities/DateTime';
 import {Button,message,Select,Icon,Modal,Table} from 'antd';
 
 class MakeReportToolBox extends Component {
@@ -12,6 +11,9 @@ class MakeReportToolBox extends Component {
         const {lang} = this.props;
         return (
             <div className="v-make-report-tool">
+                <div className="v-make-report-tool-title">
+                    {lang.chart}
+                </div>
                 <ul className="v-tool-list">
                     <li onClick={() => {this.handleSetReportBox({type: 'bar'})}}>
                         <Icon type="bar-chart"/>

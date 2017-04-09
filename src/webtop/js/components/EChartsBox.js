@@ -12,37 +12,38 @@ import {Table,Icon} from 'antd';
 class EchartsBox extends Component {
 
     render(){
-        const {style,header,footer} = this.props;
+        const {data,style} = this.props;
+        const {footer,chartStyle} = data || {};
         const defaultStyle = {
             width: '100%',
-            height: 100
+            height: 200
         };
         return (
-            <div>
-                <EChartsHeaderBox data={header}/>
-                <div ref="report" style={style || defaultStyle}>
-
-                </div>
+            <div style={style} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div ref="report" style={chartStyle || defaultStyle}/>
                 <EChartsFooterBox data={footer}/>
             </div>
         )
     }
 
     componentDidMount(){
-        const {options} = this.props;
+        const {data} = this.props;
+        const {options} = data || {};
         const myChart = this.myChart = echarts.init(this.refs.report);
         if(options){
             myChart.setOption(options);
         }
     }
 
-    shouldComponentUpdate(nextProps,nextState){
-        return nextProps.options != this.props.options ||
-            nextProps.style != this.props.style;
-    }
+    // shouldComponentUpdate(nextProps,nextState){
+    //     console.log(nextProps.style != this.props.style,nextProps.style,this.props.style);
+    //     return nextProps.options != this.props.options ||
+    //         nextProps.style != this.props.style;
+    // }
 
     componentDidUpdate(nextProps){
-        const {options} = this.props;
+        const {data} = this.props;
+        const {options} = data || {};
         let myChart = this.myChart;
         if(!myChart){
             myChart = echarts.init(this.refs.report);
@@ -50,6 +51,11 @@ class EchartsBox extends Component {
         if(options){
             myChart.setOption(options);
         }
+    }
+
+    handleSelectCurrentComponent(){
+        const {onSure} = this.props;
+        onSure && onSure();
     }
 }
 
