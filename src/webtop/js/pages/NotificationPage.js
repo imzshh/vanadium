@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
 import * as webtopUtility from '../utilities/webtopUtility';
+import NotificationDetailsModal from '../components/NotificationDetailsModal';
 import {Button,Menu,Icon,message} from 'antd';
 const SubMenu = Menu.SubMenu;
 
@@ -17,12 +18,15 @@ class NotificationPage extends Component {
             notificationState: 0,
             pageNum: 1,
             pageSize: 50,
-            totalCount: 0
+            totalCount: 0,
+            detailsVisible: false,
+            notificationItem: null
         };
     }
 
     render(){
         const {lang} = this.props;
+        const {detailsVisible,notificationItem} = this.state;
         const notificationItems = this.parseNotificationList();
         return (
             <div className="v-app-wrap">
@@ -43,6 +47,8 @@ class NotificationPage extends Component {
                     <ul className="v-right-content">
                         {notificationItems}
                     </ul>
+                    <NotificationDetailsModal visible={detailsVisible} params={notificationItem}
+                                              onCancel={this.handleHideNotificationDetailsModal.bind(this)}/>
                 </div>
             </div>
         )
@@ -107,11 +113,27 @@ class NotificationPage extends Component {
             if(item.state == 1){
                 iconType = "mail";
             }
-            notificationItems.push(<li key={item.id} className="v-notification-item">
+            notificationItems.push(<li key={item.id} className="v-notification-item" onClick={() => this.handleViewNotificationDetailsClick(item)}>
                 <span style={{fontSize: '15px'}}><Icon type={iconType} /></span><span style={{margin: '0 10px'}}>{createdAt}</span>
             </li>);
         });
         return notificationItems;
+    }
+
+    handleViewNotificationDetailsClick(item){
+        if(item){
+            this.setState({
+                detailsVisible: true,
+                notificationItem: item
+            });
+        }
+    }
+
+    handleHideNotificationDetailsModal(){
+        this.setState({
+            detailsVisible: false,
+            notificationItem: null
+        });
     }
 
     getNotificationsData(state,pageNum){
