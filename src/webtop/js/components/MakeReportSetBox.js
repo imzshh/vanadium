@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
+import SampleSetForm from './reportSetComponents/SampleSetForm';
 import {Button,message,Select,Icon,Modal,Table} from 'antd';
 
 class MakeReportSetBox extends Component {
@@ -12,7 +13,7 @@ class MakeReportSetBox extends Component {
         const {lang} = this.props;
         return (
             <div className="v-make-report-set">
-
+                <SampleSetForm data={{}}/>
             </div>
         )
     }

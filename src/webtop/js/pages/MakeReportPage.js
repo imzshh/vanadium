@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import MakeReportToolBox from '../components/MakeReportToolBox';
+import MakeReportSetBox from '../components/MakeReportSetBox';
 import EChartsBox from '../components/EChartsBox';
 import {Button,message,Select,Input,Modal,Table} from 'antd';
 import uuid from 'node-uuid'
@@ -41,7 +42,7 @@ class MakeReportPage extends Component {
                              onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}>
                             {reportItems}
                         </div>
-
+                        <MakeReportSetBox />
                     </div>
                 </div>
             </div>
