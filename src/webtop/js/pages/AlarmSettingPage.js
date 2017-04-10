@@ -122,13 +122,13 @@ class AlarmSettingPage extends Component {
             usersTableParams = {
                 columns: usersColumns,
                 dataSource: userData,
-                bodyStyle: {height: 200},
-                scroll: {x:false,y:200}
+                bodyStyle: {maxHeight: 200},
+                scroll: {x:false,y:true}
             };
         }
 
-        const addUsersBtnStyle = userData && userData.length ? {marginLeft: '60px'} : null;
-        const addPointsBtnStyle = conditions && conditions.length ? {marginLeft: '60px'} : null;
+        const addUsersBtnStyle = userData && userData.length ? 'v-font-ver-top v-alarm-form-item-btn' : 'v-font-ver-top';
+        const addPointsBtnStyle = conditions && conditions.length ? 'v-font-ver-top v-alarm-form-item-btn' : 'v-font-ver-top';
         return (
             <div>
                 <div className='v-alarm-left-nav'>
@@ -170,9 +170,10 @@ class AlarmSettingPage extends Component {
                         {
                             userData && userData.length ? <br/> : ''
                         }
-                        <li className='v-font-ver-top' style={addUsersBtnStyle}>
+                        <li className={addUsersBtnStyle}>
                             <Button onClick={this.handleAddUsers.bind(this)}>{lang.addUsers}</Button>
-                            <SelectUsersModal onChange={this.getUserList.bind(this)} visible={usersModalVisible} onShowModal={this.handleShowOrHideUserModal.bind(this)}></SelectUsersModal>
+                            <SelectUsersModal onChange={this.getUserList.bind(this)} visible={usersModalVisible}
+                                              onShowModal={this.handleShowOrHideUserModal.bind(this)}/>
                         </li>
                         <br/>
                         <li className='v-font-ver-top v-alarm-form-item-title'>{lang.monitoringPoints}</li>
@@ -189,19 +190,21 @@ class AlarmSettingPage extends Component {
                         {
                             conditions && conditions.length ? <br/> : ''
                         }
-                        <li className='v-font-ver-top' style={addPointsBtnStyle}>
+                        <li className={addPointsBtnStyle}>
                             <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
                             <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleDisplayPointsSelectedModal.bind(this)}
                                               partId={partId} onSelect={this.handleSelectedPointsSure.bind(this)}/>
                             <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
-                                                 onChange={this.getAlarmSettingFormValues.bind(this)}></AlarmConditionModal>
+                                                 onChange={this.getAlarmSettingFormValues.bind(this)}/>
                         </li>
                         <br/>
-                        <li className='v-alarm-form-item-title'></li>
+                        <li className='v-alarm-form-item-title'/>
                         <li>
-                            {lang.inThePointsOfAbove} {lang.trigger}<InputNumber style={{margin:'5px 5px'}} value={minAbnormalTargetsCount} onChange={this.minAbnormalTargetsCountChange.bind(this)}/>{lang.pcs} {lang.immediate} {lang.alarm}
+                            {lang.inThePointsOfAbove} {lang.trigger}<InputNumber style={{margin:'5px 5px'}}
+                                                                                 value={minAbnormalTargetsCount}
+                                                                                 onChange={this.minAbnormalTargetsCountChange.bind(this)}/>{lang.pcs} {lang.immediate} {lang.alarm}
                         </li><br/>
-                        <li className='v-alarm-form-item-title'></li>
+                        <li className='v-alarm-form-item-title'/>
                         <li>
                             <Button type="primary" onClick={this.handleSaveAlarmSetting.bind(this)}>{lang.save}</Button>
                         </li>
