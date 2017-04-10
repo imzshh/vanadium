@@ -39,12 +39,9 @@ class MonitoringManagementPage extends Component {
         let {lang,params,appState,parts} = this.props;
         let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,fixtures,functionSizeVisible,queryValue,leadDimensionsModalVisible,isCreateDimension} = this.state;
         const {partId,regionId} = this.props.params;
-        const isAdmin = webtopUtility.isAdminUser(appState);
-        const {permission} = webtopUtility.getPartPermissionsByPartId(parts,partId);
-        let pId = '',rId = '',hasDimensionManagement = false;
-        if(isAdmin || (permission && permission["DimensionManagement"])){
-            hasDimensionManagement = true;
-        }
+        const part = partId && parts.getById(partId);
+        const isPermission = webtopUtility.isPermissionOfDimensionManagement(appState,part);
+        let pId = '',rId = '';
         if(partId){
             pId = partId;
         }
@@ -62,7 +59,7 @@ class MonitoringManagementPage extends Component {
         return (
             <div ref='container'>
                 {
-                    hasDimensionManagement ?
+                    isPermission ?
                         <div className="v-toolbar v-btn-list-padding">
                             <Button onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
                             <Button onClick={this.handlerNewDimensionClick.bind(this)}>{lang.createDimension}</Button>

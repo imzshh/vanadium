@@ -243,7 +243,8 @@ export function getDetailsSubNav(data) {
     }
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {permission} = getPartPermissionsByPartId(parts,partId);
+    const part = partId && parts && parts.getById(partId);
+    const permission = getPartPermissionsByPart(part);
     let detailsNavList = [];
     if(isAdmin || (permission && permission["View"])){
         detailsNavList = [{
@@ -293,7 +294,8 @@ export function getPointsSubNav(data) {
     }
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {permission} = getPartPermissionsByPartId(parts,partId);
+    const part = partId && parts && parts.getById(partId);
+    const permission = getPartPermissionsByPart(part);
     let pointsNavList = [];
     if(isAdmin || (permission && permission["View"])){
         pointsNavList = [{
@@ -319,7 +321,8 @@ export function getSamplesSubNav(data){
     }
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {permission} = getPartPermissionsByPartId(parts,partId);
+    const part = partId && parts && parts.getById(partId);
+    const permission = getPartPermissionsByPart(part);
     let samplesNavList = [];
     if(isAdmin || (permission && permission["View"])){
         samplesNavList.push({
@@ -352,7 +355,8 @@ export function getCorrelationSubNav(data){
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const {permission} = getPartPermissionsByPartId(parts,partId);
+    const part = partId && parts && parts.getById(partId);
+    const permission = getPartPermissionsByPart(part);
     let correlationNavList = [];
     if(isAdmin || (permission && permission['View'])){
         correlationNavList = [{
@@ -386,7 +390,8 @@ export function getPartSettingSubNav(data){
     }
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
-    const {permission} = getPartPermissionsByPartId(parts,partId);
+    const part = partId && parts && parts.getById(partId);
+    const permission = getPartPermissionsByPart(part);
     let partSettingNavList = [];
     if(isAdmin || (permission && permission['View'])){
         partSettingNavList.push({
@@ -424,7 +429,8 @@ export function getPartsSubNav(data) {
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
-    const {permission} = getPartPermissionsByPartId(parts,partId);
+    const part = partId && parts && parts.getById(partId);
+    const permission = getPartPermissionsByPart(part);
     let partsNavList = [];
     if(isAdmin || (permission && permission['View'])){
         partsNavList = [{
@@ -552,24 +558,18 @@ export function getPartPermissions(parts){
     return permissionList;
 }
 
-export function getPartPermissionsByPartId(parts,partId){
-    let permissions = null,name = undefined;
-    if(parts){
-        parts.forEach(part => {
-            if(partId == part.get('id')){
-                permissions = part.get('permissions');
-                name = part.get('name');
-            }
-        });
+export function getPartPermissionsByPart(part){
+    let permissionsObj = null;
+    if(part){
+        const permissions = part.get('permissions');
+        if(permissions && permissions.count()){
+            permissionsObj = {};
+            permissions.forEach(permission => {
+                permissionsObj[permission.get('functionCode')] = permission.get('permission');
+            });
+        }
     }
-    let newPermissions = null;
-    if(permissions && permissions.count()){
-        newPermissions = {};
-        permissions.forEach(permission => {
-            newPermissions[permission.get('functionCode')] = permission.get('permission');
-        });
-    }
-    return {permission:newPermissions,name};
+    return permissionsObj;
 }
 
 export function canAccessPart(part) {
@@ -598,6 +598,34 @@ export function isExistRelatedPermission(appState) {
     const isAdmin = isAdminUser(appState);
     const sysPermission = getSystemPermissions(appState);
     return isAdmin || sysPermission['DeviceMonitoring'] === 1;
+}
+
+export function isPermissionOfSampleManagement(appState,part) {
+    return isPermission(appState,part,'SampleManagement');
+}
+
+export function isPermissionOfEventManagement(appState,part) {
+    return isPermission(appState,part,'EventManagement');
+}
+
+export function isPermissionOfDimensionManagement(appState,part) {
+    return isPermission(appState,part,'DimensionManagement');
+}
+
+export function isPermissionOfTemplateManagement(appState,part) {
+    return isPermission(appState,part,'TemplateManagement');
+}
+
+export function isPermission(appState,part,type) {
+    if(!appState && !type){
+        return false;
+    }
+    const isAdmin = isAdminUser(appState);
+    const permission = getPartPermissionsByPart(part);
+    if(!isAdmin){
+        return permission && permission[type];
+    }
+    return isAdmin;
 }
 
 export function setLocalStorageItem(key,value){
