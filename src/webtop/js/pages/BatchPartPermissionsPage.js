@@ -27,7 +27,6 @@ class BatchPartPermissionsPage extends Component {
             return null;
         }
         const partsTree = [],partInGroup = [];
-        const {partObj} = webtopUtility.getPartPermissionsByPartId(parts);
         partGroups && partGroups.forEach(group => {
             const subItems = group.get('subItems');
             const partOption = [];
@@ -35,8 +34,8 @@ class BatchPartPermissionsPage extends Component {
                 const itemId = item.get('id');
                 partInGroup.push(itemId);
                 const key = 'part_'+ itemId;
-                const currentPart = partObj[key];
-                currentPart && partOption.push(<TreeNode key={key} title={currentPart.name} />);
+                const currentPart = parts.getById(itemId);
+                currentPart && partOption.push(<TreeNode key={key} title={currentPart.get('name')} />);
             });
             if(partOption.length){
                 partsTree.push(<TreeNode key={'group_' + group.get('id')} title={group.get('name')}>{partOption}</TreeNode>);

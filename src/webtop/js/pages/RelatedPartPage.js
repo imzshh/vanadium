@@ -24,27 +24,24 @@ class RelatedPartPage extends Component {
     }
 
     render(){
-        const {lang,appState} = this.props;
+        const {lang,appState,parts} = this.props;
         const {selectPartModalVisible,relatedData,relatedPartId,isLoadingFlag} = this.state;
         if(isLoadingFlag){
             return <div className="v-init-loading">
                 {lang.pleaseWaitLoadingData} <Spin />
             </div>
         }
-        let btnDisabled = true;
-        const isAdmin = webtopUtility.isAdminUser(appState);
-        const sysPermission = webtopUtility.getSystemPermissions(appState);
-        if(isAdmin || sysPermission['DeviceMonitoring'] != 1){
-            btnDisabled = false;
-        }
+        const isRelatedPermission = webtopUtility.isExistRelatedPermission(appState);
+        const currentPart = relatedPartId && parts.getById(relatedPartId);
+        const isPartPermission = webtopUtility.isExistPartPermission(appState,currentPart);
         return (
             <div className='v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
-                        <Button onClick={this.handleShowSelectPartModal.bind(this)} disabled={btnDisabled}>{lang.addRelated}</Button>
-                        <Button onClick={this.handleDeleteSelectedRelatedPart.bind(this)} disabled={btnDisabled}>{lang.cancelRelated}</Button>
-                        <Button onClick={this.handleViewPoints.bind(this)}>{lang.view}</Button>
+                        <Button onClick={this.handleShowSelectPartModal.bind(this)} disabled={!isRelatedPermission}>{lang.addRelated}</Button>
+                        <Button onClick={this.handleDeleteSelectedRelatedPart.bind(this)} disabled={!isRelatedPermission}>{lang.cancelRelated}</Button>
+                        <Button onClick={this.handleViewPoints.bind(this)} disabled={!isPartPermission}>{lang.view}</Button>
                     </div>
                     <SelectPartModal title={lang.selectRelatedPart} visible={selectPartModalVisible}
                                      onIsShowModal={this.handleShowOrHideSelectPartModal.bind(this)} onSelected={this.handleGetSelectedPart.bind(this)}></SelectPartModal>

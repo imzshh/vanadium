@@ -18,10 +18,8 @@ class SelectPartOrRegionModal extends Component {
 
     render(){
         const {partGroups,parts,lang,visible,appState,nodeType} = this.props;
-        const isAdmin = webtopUtility.isAdminUser(appState);
         const {selectedKey} = this.state;
         let nodes = [],node_type = nodeType || "part",partInGroup = [];
-        const {partObj} = webtopUtility.getPartPermissionsByPartId(parts);
         partGroups && partGroups.forEach(group => {
             const groupId = group.get('id');
             const groupName = group.get('name');
@@ -31,13 +29,13 @@ class SelectPartOrRegionModal extends Component {
             subItems && subItems.forEach(item => {
                 const itemId = item.get('id');
                 partInGroup.push(itemId);
-                const currentPart = partObj['part_'+itemId];
-                if(isAdmin || (currentPart && currentPart.permission)){
+                const currentPart = parts.getById(itemId);
+                if(webtopUtility.isExistPartPermission(appState,currentPart)){
                     const regionOption = this.getRegionsNode(itemId);
                     if(regionOption && regionOption.length){
-                        partOption.push(<TreeNode key={'part_'+ itemId} title={currentPart.name}>{regionOption}</TreeNode>);
+                        partOption.push(<TreeNode key={'part_'+ itemId} title={currentPart && currentPart.get('name')}>{regionOption}</TreeNode>);
                     }else{
-                        partOption.push(<TreeNode key={'part_'+ itemId} title={currentPart.name}/>);
+                        partOption.push(<TreeNode key={'part_'+ itemId} title={currentPart && currentPart.get('name')}/>);
                     }
                 }
             });
@@ -48,8 +46,7 @@ class SelectPartOrRegionModal extends Component {
         });
         const partOutGroup = [];
         parts && parts.forEach(part => {
-            const permissions = part.get('permissions');
-            if(isAdmin || (permissions && permissions.count())){
+            if(webtopUtility.isExistPartPermission(appState,part)){
                 if(partInGroup.indexOf(part.get('id')) == -1){
                     const regionOption = this.getRegionsNode(part.get('id'));
                     if(regionOption && regionOption.length){

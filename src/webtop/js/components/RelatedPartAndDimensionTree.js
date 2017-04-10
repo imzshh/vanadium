@@ -43,7 +43,6 @@ class RelatedPartAndDimensionTree extends Component {
             return [];
         }
         const list = [],partInGroup = [];
-        const {partObj} = webtopUtility.getPartPermissionsByPartId(parts);
         const dimensionObj = this.getDimensionData(dimensions);
         partGroups && partGroups.forEach(group => {
             let option = null;
@@ -54,16 +53,16 @@ class RelatedPartAndDimensionTree extends Component {
                 partInGroup.push(partItemId);
                 let key = 'part_' + partItemId;
                 let partOption = null;
-                const currentPart = partObj[key];
+                const currentPart = parts.getById(partItemId);
                 if(showDimension){
                     let dimensionsTree = dimensionObj['part_'+partItemId] || [];
                     if (dimensionsTree.length) {
-                        partOption = <TreeNode key={key} title={currentPart ? currentPart.name : ''}>{dimensionsTree}</TreeNode>;
+                        partOption = <TreeNode key={key} title={currentPart ? currentPart.get('name') : ''}>{dimensionsTree}</TreeNode>;
                     }
                 }else{
                     models && models.forEach(item => {
                         if(partItemId == item.id) {
-                            partOption = <TreeNode key={key} title={currentPart ? currentPart.name : ''} />;
+                            partOption = <TreeNode key={key} title={currentPart ? currentPart.get('name') : ''} />;
                         }
                     });
                 }

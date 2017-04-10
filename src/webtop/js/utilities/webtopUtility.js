@@ -553,17 +553,13 @@ export function getPartPermissions(parts){
 }
 
 export function getPartPermissionsByPartId(parts,partId){
-    let permissions = null,name = undefined,partObj = {};
+    let permissions = null,name = undefined;
     if(parts){
         parts.forEach(part => {
             if(partId == part.get('id')){
                 permissions = part.get('permissions');
                 name = part.get('name');
             }
-            partObj['part_'+part.get('id')] = {
-                name: part.get('name'),
-                permission: part.get('permissions') && (part.get('permissions')).count() ? true : false
-            };
         });
     }
     let newPermissions = null;
@@ -573,7 +569,35 @@ export function getPartPermissionsByPartId(parts,partId){
             newPermissions[permission.get('functionCode')] = permission.get('permission');
         });
     }
-    return {permission:newPermissions,name,partObj};
+    return {permission:newPermissions,name};
+}
+
+export function canAccessPart(part) {
+    if(!part){
+        return false;
+    }
+    return part.get('permissions') && (part.get('permissions')).count();
+}
+
+export function isExistPartPermission(appState,part) {
+    if(!appState){
+        return false;
+    }
+    const isAdmin = isAdminUser(appState);
+    const isPartPermission = canAccessPart(part);
+    if(!isAdmin){
+        return part && isPartPermission;
+    }
+    return isAdmin;
+}
+
+export function isExistRelatedPermission(appState) {
+    if(!appState){
+        return false;
+    }
+    const isAdmin = isAdminUser(appState);
+    const sysPermission = getSystemPermissions(appState);
+    return isAdmin || sysPermission['DeviceMonitoring'] === 1;
 }
 
 export function setLocalStorageItem(key,value){
