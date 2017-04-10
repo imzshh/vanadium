@@ -96,19 +96,17 @@ export function getFirstNav(data){
     const sysPermission = getSystemPermissions(appState);
     const firstNav = [];
     if(isAdmin || sysPermission['PartSummaryReport']){
-        firstNav.push({
-            id: 'summary',
-            url: isLite ? "" : `/summary`,
-            name: lang.summaryCharts
-        });
+        // firstNav.push({
+        //     id: 'summary',
+        //     url: isLite ? "" : `/summary`,
+        //     name: lang.summaryCharts
+        // });
     }
-    if(isAdmin || (partsNav && partsNav.length)){
-        firstNav.push({
-            id: 'parts',
-            url: `/parts`,
-            name: lang.partNav
-        });
-    }
+    firstNav.push({
+        id: 'parts',
+        url: `/parts`,
+        name: lang.partNav
+    });
     if(isAdmin || sysPermission['DeviceMonitoring']){
         firstNav.push({
             id: 'stations',
@@ -564,7 +562,7 @@ export function getPartPermissionsByPartId(parts,partId){
             }
             partObj['part_'+part.get('id')] = {
                 name: part.get('name'),
-                permission: permissions && permissions.count() ? true : false
+                permission: part.get('permissions') && (part.get('permissions')).count() ? true : false
             };
         });
     }

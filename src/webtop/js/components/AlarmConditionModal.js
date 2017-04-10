@@ -3,9 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Card,Modal,Form,Radio} from 'antd';
+import {Card,Modal,Form,Tabs,Radio} from 'antd';
 
 const RadioGroup = Radio.Group;
+const TabPane = Tabs.TabPane;
 
 import DeviationFormBox from '../components/DeviationFormBox';
 import DistributionFormBox from '../components/DistributionFormBox';
@@ -25,37 +26,36 @@ class AlarmConditionModal extends Component {
     render(){
         const {lang,visible,data} = this.props;
         const {alarmItemValue} = this.state;
-        let settingFormHtml = '';
-        const radioNavStyle = {
-            height: '30px',
-            lineHeight: '30px'
-        };
-        if(alarmItemValue == 'deviation'){
-            settingFormHtml = <DeviationFormBox form={this.props.form} data={data}></DeviationFormBox>;
-        }else if(alarmItemValue == 'distribution'){
-            settingFormHtml = <DistributionFormBox form={this.props.form} data={data}></DistributionFormBox>;
-        }else if(alarmItemValue == 'sixSigma'){
-            settingFormHtml = <SixSigmaFormBox form={this.props.form} data={data}></SixSigmaFormBox>;
-        }else if(alarmItemValue == 'average'){
-            settingFormHtml = <CentreLineFormBox form={this.props.form} data={data}></CentreLineFormBox>;
-        }else if(alarmItemValue == 'processControl'){
-            settingFormHtml = <ProcessControlFormBox form={this.props.form} data={data}></ProcessControlFormBox>;
-        }
         return (
             <Modal maskClosable={false} title={lang.alarmSetting} onOk={this.handleOk.bind(this)} onCancel={this.handleCancel.bind(this)} visible={visible} width={800}>
                 <div className="v-modal-body-padding">
-                    <RadioGroup value={alarmItemValue} onChange={this.handleAlarmItemChange.bind(this)}>
-                        <Radio style={radioNavStyle} key='deviation' value='deviation'>{lang.deviationAlarm}</Radio>
-                        <Radio style={radioNavStyle} key='distribution' value='distribution'>{lang.percentageAlarm}</Radio>
-                        <Radio style={radioNavStyle} key='sixSigma' value='sixSigma'>{lang.sixSigmaAlarm}</Radio>
-                        <Radio style={radioNavStyle} key='average' value='average'>{lang.centreLineAlarm}</Radio>
-                        <Radio style={radioNavStyle} key='processControl' value='processControl'>{lang.processControlAlarm}</Radio>
-                    </RadioGroup>
-                    <Card>
-                        <Form>
-                            {settingFormHtml}
-                        </Form>
-                    </Card>
+                    <Tabs activeKey={alarmItemValue} onChange={this.handleAlarmItemChange.bind(this)}>
+                        <TabPane tab={lang.deviationAlarm} key="deviation">
+                            <Form>
+                                <DeviationFormBox form={this.props.form} data={data}/>
+                            </Form>
+                        </TabPane>
+                        <TabPane tab={lang.percentageAlarm} key="distribution">
+                            <Form>
+                                <DistributionFormBox form={this.props.form} data={data}/>
+                            </Form>
+                        </TabPane>
+                        <TabPane tab={lang.sixSigmaAlarm} key="sixSigma">
+                            <Form>
+                                <SixSigmaFormBox form={this.props.form} data={data}/>
+                            </Form>
+                        </TabPane>
+                        <TabPane tab={lang.centreLineAlarm} key="average">
+                            <Form>
+                                <CentreLineFormBox form={this.props.form} data={data} />
+                            </Form>
+                        </TabPane>
+                        <TabPane tab={lang.processControlAlarm} key="processControl">
+                            <Form>
+                                <ProcessControlFormBox form={this.props.form} data={data}/>
+                            </Form>
+                        </TabPane>
+                    </Tabs>
                 </div>
             </Modal>
         )
@@ -78,9 +78,9 @@ class AlarmConditionModal extends Component {
         }
     }
 
-    handleAlarmItemChange(e){
+    handleAlarmItemChange(key){
         this.setState({
-            alarmItemValue: e.target.value
+            alarmItemValue: key
         });
     }
 
@@ -88,6 +88,7 @@ class AlarmConditionModal extends Component {
         this.props.form.validateFields((errors, values) => {
             if(this.props.onChange){
                 let data = this.getAlarmConditionData(values);
+                console.log('alarm',data);
                 this.props.onChange(data);
             }
         });

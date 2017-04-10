@@ -118,11 +118,11 @@ class Root extends Component {
                 <Router ref="router" history={hashHistory}>
                     <Route path="/" component={WebtopApp}>
                         <Route path="liteInfo" component={LiteVersionInfoPage}/>
-                        <Route path="summary" component={SummaryChartsPage}>
-                            <Route path="new" component={EditSummaryChartPage}/>
-                            <Route path=":reportId" component={ViewSummaryChartPage}/>
-                            <Route path=":reportId/edit" component={EditSummaryChartPage}/>
-                        </Route>
+                        {/*<Route path="summary" component={SummaryChartsPage}>*/}
+                            {/*<Route path="new" component={EditSummaryChartPage}/>*/}
+                            {/*<Route path=":reportId" component={ViewSummaryChartPage}/>*/}
+                            {/*<Route path=":reportId/edit" component={EditSummaryChartPage}/>*/}
+                        {/*</Route>*/}
                         <Route path='stations' component={StationsPage}/>
                         <Route path='stations' component={StationsPage}>
                             <Route path="stationFixturesReport" component={StationFixturesReportPage}/>
