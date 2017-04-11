@@ -26,27 +26,24 @@ class RelatedDimensionPage extends Component {
     }
 
     render(){
-        const {lang,appState} = this.props;
+        const {lang,appState,parts} = this.props;
         const {selectPointsModalVisible,relatedData,relatedDimensionId,partId,isLoadingFlag} = this.state;
         if(isLoadingFlag){
             return <div className="v-init-loading">
                 {lang.pleaseWaitLoadingData} <Spin />
             </div>
         }
-        let btnDisabled = true;
-        const isAdmin = webtopUtility.isAdminUser(appState);
-        const sysPermission = webtopUtility.getSystemPermissions(appState);
-        if(isAdmin || sysPermission['DeviceMonitoring'] != 1){
-            btnDisabled = false;
-        }
+        const isRelatedPermission = webtopUtility.isExistRelatedPermission(appState);
+        const currentPart = partId && parts.getById(partId);
+        const isPartPermission = webtopUtility.isExistPartPermission(appState,currentPart);
         return (
             <div className='v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
-                        <Button onClick={this.handleShowSelectPointsModal.bind(this)} disabled={btnDisabled}>{lang.addRelated}</Button>
-                        <Button onClick={this.handleDeleteSelectedRelatedDimension.bind(this)} disabled={btnDisabled}>{lang.cancelRelated}</Button>
-                        <Button onClick={this.handleViewPoints.bind(this)}>{lang.view}</Button>
+                        <Button onClick={this.handleShowSelectPointsModal.bind(this)} disabled={!isRelatedPermission}>{lang.addRelated}</Button>
+                        <Button onClick={this.handleDeleteSelectedRelatedDimension.bind(this)} disabled={!isRelatedPermission}>{lang.cancelRelated}</Button>
+                        <Button onClick={this.handleViewPoints.bind(this)} disabled={!isPartPermission}>{lang.view}</Button>
                     </div>
                     <SelectPointsModal visible={selectPointsModalVisible} onIsShowModal={this.handleShowOrHideSelectPointsModal.bind(this)}
                                        onSelectPoints={this.handleGetSelectedPoint.bind(this)}></SelectPointsModal>

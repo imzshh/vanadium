@@ -20,11 +20,10 @@ class PointChartPage extends Component {
     render(){
         const {lang,dimensionsReports,parts,appState} = this.props;
         const {reportId,partId} = this.props.params;
-        const isAdmin = webtopUtility.isAdminUser(appState);
-        const {permission} = webtopUtility.getPartPermissionsByPartId(parts,partId);
-        let hasTemplateManagement = false,leftNavStyle = "v-point-chart-only-view";
-        if(isAdmin || (permission && permission["TemplateManagement"])){
-            hasTemplateManagement = true;
+        const part = partId && parts.getById(partId);
+        const isPermission = webtopUtility.isPermissionOfTemplateManagement(appState,part);
+        let leftNavStyle = "v-point-chart-only-view";
+        if(isPermission){
             leftNavStyle = "v-pointchart-left-nav";
         }
         const {searchValue} = this.state;
@@ -47,7 +46,7 @@ class PointChartPage extends Component {
             <div className='v-page-content'>
                 <div className={leftNavStyle}>
                     {
-                        hasTemplateManagement ?
+                        isPermission ?
                             <div className="v-pointChart-btn">
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleNewAddDimensionChartClick.bind(this)}>{lang.newAdd}</Button>

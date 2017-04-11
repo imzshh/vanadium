@@ -19,10 +19,8 @@ class PartsSwitch extends Component {
 
     render(){
         const {partGroups,parts,partId,regionId,appState,lang} = this.props;
-        const isAdmin = webtopUtility.isAdminUser(appState);
         let nodes = [],partsInGroup = [];
         if(partGroups){
-            const {partObj} = webtopUtility.getPartPermissionsByPartId(parts);
             partGroups.map(group => {
                 const subItems = group.get('subItems');
                 let groupObj = {
@@ -35,10 +33,10 @@ class PartsSwitch extends Component {
                     if(!this.partIdNodes.length){
                         this.partIdNodes.push(item.get('id'));
                     }
-                    const currentObj = partObj['part_'+item.get('id')];
-                    if(isAdmin || (currentObj && currentObj.permission)){
+                    const currentObj = parts.getById(item.get('id'));
+                    if(webtopUtility.isExistPartPermission(appState,currentObj)){
                         children.push({
-                            label: currentObj.name,
+                            label: currentObj.get('name'),
                             value: 'part' + '-' + item.get('id')
                         });
                     }
@@ -56,8 +54,7 @@ class PartsSwitch extends Component {
             };
             const partsOutGroup = [];
             parts.forEach(part => {
-                const permissions = part.get('permissions');
-                if(isAdmin || (permissions && permissions.count())){
+                if(webtopUtility.isExistPartPermission(appState,part)){
                     if(partsInGroup.indexOf(part.get('id')) == -1){
                         partsOutGroup.push({
                             label: part.get('name'),

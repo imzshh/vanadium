@@ -37,12 +37,8 @@ class ActivityManagementPage extends Component {
             )
         }
         const {partId,regionId} = this.props.params;
-        const isAdmin = webtopUtility.isAdminUser(appState);
-        const {permission} = webtopUtility.getPartPermissionsByPartId(parts,partId);
-        let hasEventManagement = false;
-        if(isAdmin || (permission && permission['EventManagement'])){
-            hasEventManagement = true;
-        }
+        const part = partId && parts.getById(partId);
+        const isPermission = webtopUtility.isPermissionOfEventManagement(appState,part);
         let formTitle = lang.addActivity;
         if(activity.key){
             formTitle = lang.editActivity;
@@ -95,9 +91,9 @@ class ActivityManagementPage extends Component {
         return (
             <div>
                 <div className="v-toolbar v-btn-list-padding">
-                    <Button type="primary" onClick={this.handleAddClick.bind(this)} disabled={!hasEventManagement}>{lang.add}</Button>
-                    <Button onClick={this.handleEditClick.bind(this)} disabled={!hasEventManagement}>{lang.edit}</Button>
-                    <Button onClick={this.handleDeleteClick.bind(this)} disabled={!hasEventManagement}>{lang.delete}</Button>
+                    <Button type="primary" onClick={this.handleAddClick.bind(this)} disabled={!isPermission}>{lang.add}</Button>
+                    <Button onClick={this.handleEditClick.bind(this)} disabled={!isPermission}>{lang.edit}</Button>
+                    <Button onClick={this.handleDeleteClick.bind(this)} disabled={!isPermission}>{lang.delete}</Button>
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
 
                     <ComparisonOfActivityModal partId={partId} regionId={regionId} activity={activity} visible={comparisonVisible}

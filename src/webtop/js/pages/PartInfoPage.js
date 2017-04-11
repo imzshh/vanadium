@@ -54,9 +54,12 @@ class PartInfoPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {appState,loadAppInitialBootData} = this.props;
+        const {appState,loadAppInitialBootData,parts,listPartsRequest} = this.props;
         if (!appState.appLoaded) {
             loadAppInitialBootData();
+        }
+        if(appState.appLoaded){
+            listPartsRequest()
         }
     }
 
@@ -166,7 +169,6 @@ class PartInfoPage extends Component {
         const groupList = [],partsOfGroup = [];
         const isAdmin = webtop.isAdminUser(appState);
         if(partGroups){
-            const {partObj} = webtop.getPartPermissionsByPartId(parts);
             partGroups.forEach((group,index) => {
                 const partList = [];
                 const subItems = group.get('subItems');
@@ -190,11 +192,11 @@ class PartInfoPage extends Component {
                 if (subItems){
                     subItems.forEach(subItem => {
                         partsOfGroup.push(subItem.get('id'));
-                        const currentPart = partObj['part_'+subItem.get('id')];
-                        if(isAdmin || (currentPart && currentPart.permission)){
+                        const currentPart = parts.getById(subItem.get('id'));
+                        if(webtop.isExistPartPermission(appState,currentPart)){
                             partList.push({
                                 id: subItem.get('id'),
-                                name: currentPart.name
+                                name: currentPart.get('name')
                             });
                         }
                     });
@@ -205,8 +207,7 @@ class PartInfoPage extends Component {
         if(parts){
             const partsOfNoGroup = [];
             parts.forEach(part => {
-                const permissions = part.get('permissions');
-                if(isAdmin || (permissions && permissions.count())){
+                if(webtop.isExistPartPermission(appState,part)){
                     if(partsOfGroup.indexOf(part.get('id')) == -1){
                         partsOfNoGroup.push({
                             id: part.get('id'),
