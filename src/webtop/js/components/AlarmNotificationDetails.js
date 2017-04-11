@@ -22,7 +22,7 @@ class AlarmNotificationDetails extends Component {
         const {alarmReport} = this.state;
         const {detail,createdAt} = params || {};
         const {alarmRuleName,modelCode,cycleCode} = detail || {};
-        const list = this.parseAlarmReport(alarmReport);
+        const {alarmDimensions,alarmCount} = this.parseAlarmReport(alarmReport);
         return (
             <div className="v-notification-details">
                 <div className="v-alarm-notification-title">
@@ -43,8 +43,11 @@ class AlarmNotificationDetails extends Component {
                         </Col>
                     </Row>
                 </div>
+                <div className="v-alarm-notification-sub-title">
+                    {lang.abnormalDimensions(alarmCount || 0)}
+                </div>
                 <div className="v-alarm-notification-content">
-                    {list}
+                    {alarmDimensions}
                 </div>
             </div>
         )
@@ -100,9 +103,9 @@ class AlarmNotificationDetails extends Component {
                     const key = item.dimensionId + '_' + index;
                     alarmList.push(<div className="v-alarm-info" key={key}>
                         <span className="v-alarm-notification-tag"/>
-                        <span>
+                        <div className="v-alarm-notification-item-detail">
                             {alarm.description}
-                        </span>
+                        </div>
                     </div>);
                 });
                 alarmDimensions.push(<div className="v-alarm-notification-item" key={item.dimensionId}>
@@ -113,7 +116,7 @@ class AlarmNotificationDetails extends Component {
                 </div>);
             });
         }
-        return alarmDimensions;
+        return {alarmDimensions,alarmCount};
     }
 }
 

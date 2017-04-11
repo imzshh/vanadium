@@ -19,12 +19,16 @@ class NotificationDetailsModal extends Component {
 
     render(){
         const {lang,visible,params} = this.props;
-
+        const {type} = params || {};
+        let modalContent = '';
+        if(type == 'CycleAlarmDetectionReportCreated'){
+            modalContent = <AlarmNotificationDetails params={params}/>;
+        }
         return (
-            <Modal maskClosable={false} visible={visible} title={"报警通知"} footer={null}
+            <Modal maskClosable={false} visible={visible} title={lang.notificationDetails} footer={null}
                    onOk={this.handleOkModal.bind(this)} onCancel={this.handleHideModal.bind(this)} >
                 <div className="v-notification-details">
-                    <AlarmNotificationDetails params={params}/>
+                    {modalContent}
                 </div>
             </Modal>
         )

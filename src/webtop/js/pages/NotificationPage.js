@@ -26,15 +26,27 @@ class NotificationPage extends Component {
 
     render(){
         const {lang} = this.props;
-        const {detailsVisible,notificationItem} = this.state;
+        const {detailsVisible,notificationItem,notificationState} = this.state;
+        let key = 'all';
+        switch (notificationState){
+            case 0:
+                key = 'all';
+                break;
+            case 1:
+                key = 'unread';
+                break;
+            case 2:
+                key = 'read';
+                break;
+        }
         const notificationItems = this.parseNotificationList();
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">
                     <div className="v-notification-left-nav">
-                        <Menu onClick={this.handleSelectNotificationState.bind(this)}>
+                        <Menu selectedKeys={[key]} onClick={this.handleSelectNotificationState.bind(this)}>
                             <Menu.Item key='all'>
-                                <Icon type="inbox" />{lang.allNotifications}
+                                <Icon type="notification" />{lang.allNotifications}
                             </Menu.Item>
                             <Menu.Item key='read'>
                                 <Icon type="inbox" />{lang.readNotifications}
@@ -118,7 +130,7 @@ class NotificationPage extends Component {
                 <span style={{fontSize: '15px'}}><Icon type={iconType} /></span>
                 <span style={{margin: '0 10px'}}>{title}</span>
                 <span style={{margin: '0 10px'}}>{description}</span>
-                <span style={{margin: '0 10px'}}>{createdAt}</span>
+                <span style={{margin: '0 10px',float: 'right'}}>{createdAt}</span>
             </li>);
         });
         return notificationItems;

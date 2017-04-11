@@ -1,5 +1,6 @@
 export default {
     abandon: '弃用',
+    abnormalDimensions: (count) => `${count}个异常测点`,
     aboutMe: '与我相关',
     accessTime: '访问时间',
     account: '账号',
@@ -494,6 +495,7 @@ export default {
     noSettingPareto: '未设置排列图',
     noSettingUserName: '未设置用户姓名',
     notification: '通知',
+    notificationDetails: '通知详情',
     noTopLevelDirectory: '不存在顶级目录',
     number: '数值',
     occurrenceTime: '发生时间',

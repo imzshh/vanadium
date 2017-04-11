@@ -3,6 +3,7 @@
  */
 export default {
     abandon: 'Abandon',
+    abnormalDimensions: (count) => `${count} abnormal dimensions`,
     aboutMe: 'About me',
     accessTime: 'Access time',
     account: 'Account',
@@ -497,6 +498,7 @@ export default {
     noSettingPareto: 'No permutations are set',
     noSettingUserName: 'User name not set',
     notification: 'Notifications',
+    notificationDetails: 'Notification details',
     noTopLevelDirectory: 'No top-level directory',
     number: 'Number',
     occurrenceTime: 'Occurrence time',
