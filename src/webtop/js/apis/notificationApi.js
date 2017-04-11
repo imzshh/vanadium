@@ -17,3 +17,11 @@ export function detailAlarmNotification(options) {
     };
     return apiUtility.get(requestOptions);
 }
+
+export function setNotificationState(options) {
+    var requestOptions = {
+        endPoint: `/notifications/${options.notificationId}/state`,
+        body: options,
+    };
+    return apiUtility.post(requestOptions);
+}

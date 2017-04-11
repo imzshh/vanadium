@@ -68,7 +68,7 @@ class AlarmNotificationDetails extends Component {
     }
 
     getNotificationDetailsRequest(){
-        const {params,setError} = this.props;
+        const {params,setError,onSet} = this.props;
         if(!params){
             return null;
         }
@@ -78,6 +78,8 @@ class AlarmNotificationDetails extends Component {
                 this.setState({
                     alarmReport: body.report
                 });
+            }).then(() => {
+                onSet && onSet();
             }).catch(err => {
                 setError && setError(err);
             });

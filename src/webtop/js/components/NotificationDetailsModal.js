@@ -22,7 +22,7 @@ class NotificationDetailsModal extends Component {
         const {type} = params || {};
         let modalContent = '';
         if(type == 'CycleAlarmDetectionReportCreated'){
-            modalContent = <AlarmNotificationDetails params={params}/>;
+            modalContent = <AlarmNotificationDetails params={params} onSet={this.handleSetNotificationState.bind(this)}/>;
         }
         return (
             <Modal maskClosable={false} visible={visible} title={lang.notificationDetails} footer={null}
@@ -36,6 +36,11 @@ class NotificationDetailsModal extends Component {
 
     componentDidMount() {
 
+    }
+
+    handleSetNotificationState(){
+        const {onSetState} = this.props;
+        onSetState && onSetState();
     }
 
     handleOkModal(){
