@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Menu,Modal,Button,Tooltip,Form,Input,InputNumber,Card,Table,Checkbox,Row,Col,message} from 'antd';
+import {Menu,Modal,Button,Tooltip,Form,Input,Switch,InputNumber,Card,Table,Checkbox,Row,Col,message} from 'antd';
 
 const confirm = Modal.confirm;
 
@@ -34,7 +34,7 @@ class AlarmSettingPage extends Component {
             name: '',
             disabled: false,
             alarmRules: [],
-            minAbnormalTargetsCount: null,
+            minAbnormalTargetsCount: 1,
             followers: [],
             searchValue: ''
         };
@@ -45,7 +45,7 @@ class AlarmSettingPage extends Component {
         const {partId,alarmId} = this.props.params;
         const isLite = webtopUtility.isLiteApp(appState);
         let menuNodes = [];
-        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,name,
+        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,name,disabled,
             pointsModalVisible,usersModalVisible,pointData,searchValue,AlarmConditionModal} = this.state;
         if(alarmRules){
             alarmRules.map((item) => {
@@ -206,6 +206,11 @@ class AlarmSettingPage extends Component {
                         </li><br/>
                         <li className='v-alarm-form-item-title'/>
                         <li>
+                            <Switch checked={disabled || false} checkedChildren={lang.enabled} unCheckedChildren={lang.disabled} style={{width: 60}}
+                                        onChange={this.handleSwitchEnableOrDisabled.bind(this)}/>
+                        </li><br/>
+                        <li className='v-alarm-form-item-title'/>
+                        <li>
                             <Button type="primary" onClick={this.handleSaveAlarmSetting.bind(this)}>{lang.save}</Button>
                         </li>
                     </ul>
@@ -241,7 +246,7 @@ class AlarmSettingPage extends Component {
                 userIds: null,
                 name: '',
                 disabled: false,
-                minAbnormalTargetsCount: null,
+                minAbnormalTargetsCount: 1,
                 followers: []
             });
         }
@@ -249,6 +254,12 @@ class AlarmSettingPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleSwitchEnableOrDisabled(checked){
+        this.setState({
+            disabled: checked
+        });
     }
 
     handleSearchChanged(e){
@@ -339,12 +350,13 @@ class AlarmSettingPage extends Component {
         alarmApi.detailsAlarmRule(alarmRuleId).then(({request,body}) => {
             const data = body.alarmRule;
             if(this.isMountedFlag){
+                const minCount = data.detail.minAbnormalTargetsCount;
                 this.setState({
                     name: data.name,
-                    disabled: data.disabled,
+                    disabled: data.disabled || false,
                     followers: data.followers || [],
                     conditions: data.conditions || [],
-                    minAbnormalTargetsCount: data.detail.minAbnormalTargetsCount || ''
+                    minAbnormalTargetsCount: minCount || minCount === 0 ? minCount : 1
                 });
             }
         }).catch(err => {
@@ -553,7 +565,7 @@ class AlarmSettingPage extends Component {
             message.error(lang.noSelectedPart);
             return;
         }
-        const {conditions,followers,minAbnormalTargetsCount,name} = this.state;
+        const {conditions,followers,minAbnormalTargetsCount,name,disabled} = this.state;
         let options = {
             alarmRule: {
                 targetType: "Model",
@@ -565,7 +577,7 @@ class AlarmSettingPage extends Component {
                     minAbnormalTargetsCount: minAbnormalTargetsCount
                 },
                 followers: followers,
-                disabled: false
+                disabled: disabled || false
             }
         };
         if(alarmId){
