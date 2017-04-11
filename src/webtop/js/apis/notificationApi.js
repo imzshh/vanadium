@@ -10,3 +10,10 @@ export function listNotifications(options) {
     };
     return apiUtility.get(requestOptions);
 }
+
+export function detailAlarmNotification(options) {
+    var requestOptions = {
+        endPoint: `/dcas/cycles/${options.cycleId}/alarmDetectionReports/${options.alarmRuleId}`
+    };
+    return apiUtility.get(requestOptions);
+}

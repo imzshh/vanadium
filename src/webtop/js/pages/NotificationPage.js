@@ -109,12 +109,16 @@ class NotificationPage extends Component {
         const notificationItems = [];
         notificationList && notificationList.forEach(item => {
             const createdAt = item.createdAt ? DateTime.parse(item.createdAt).toString() : '';
+            const {title,description} = item.detail || {};
             let iconType = "inbox";
             if(item.state == 1){
                 iconType = "mail";
             }
             notificationItems.push(<li key={item.id} className="v-notification-item" onClick={() => this.handleViewNotificationDetailsClick(item)}>
-                <span style={{fontSize: '15px'}}><Icon type={iconType} /></span><span style={{margin: '0 10px'}}>{createdAt}</span>
+                <span style={{fontSize: '15px'}}><Icon type={iconType} /></span>
+                <span style={{margin: '0 10px'}}>{title}</span>
+                <span style={{margin: '0 10px'}}>{description}</span>
+                <span style={{margin: '0 10px'}}>{createdAt}</span>
             </li>);
         });
         return notificationItems;

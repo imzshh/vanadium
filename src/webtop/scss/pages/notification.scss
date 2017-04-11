@@ -47,3 +47,52 @@
     background-color: $border-color;
   }
 }
+
+.v-notification-details {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.v-alarm-notification-title {
+  height: 50px;
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 14px;
+  border-bottom: 1px solid $border-color;
+}
+
+.v-align-right {
+  text-align: right;
+}
+
+.v-align-left {
+  text-align: left;
+}
+
+.v-alarm-notification-content {
+  width: 100%;
+  height: 300px;
+  overflow: auto;
+}
+
+.v-alarm-notification-item {
+  .v-item-title {
+     font-size: 15px;
+     font-weight: 600;
+     padding-left: 8px;
+  }
+  .v-alarm-info {
+    font-size: 14px;
+    padding-left: 8px;
+  }
+  border-bottom: 1px solid $border-color;
+}
+
+.v-alarm-notification-tag {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  background-color: $red-color;
+}

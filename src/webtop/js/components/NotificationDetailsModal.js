@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
 import * as webtopUtility from '../utilities/webtopUtility';
+import AlarmNotificationDetails from './AlarmNotificationDetails';
 import {Button,Menu,Icon,Modal,message} from 'antd';
 
 class NotificationDetailsModal extends Component {
@@ -17,11 +18,14 @@ class NotificationDetailsModal extends Component {
     }
 
     render(){
-        const {lang,visible} = this.props;
-        return (
-            <Modal maskClosable={false} visible={visible}
-                   onOk={this.handleOkModal.bind(this)} onCancel={this.handleHideModal.bind(this)} >
+        const {lang,visible,params} = this.props;
 
+        return (
+            <Modal maskClosable={false} visible={visible} title={"报警通知"} footer={null}
+                   onOk={this.handleOkModal.bind(this)} onCancel={this.handleHideModal.bind(this)} >
+                <div className="v-notification-details">
+                    <AlarmNotificationDetails params={params}/>
+                </div>
             </Modal>
         )
     }

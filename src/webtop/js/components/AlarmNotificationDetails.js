@@ -1,0 +1,129 @@
+/**
+ * Created by benyue.liu on 2017/4/10.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../utilities/reduxUtility';
+import DateTime from '../utilities/DateTime';
+import * as webtopUtility from '../utilities/webtopUtility';
+import * as notificationApi from '../apis/notificationApi';
+import {Button,Menu,Icon,Row,Col,message} from 'antd';
+
+class AlarmNotificationDetails extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            alarmReport: null
+        };
+    }
+
+    render(){
+        const {lang,params} = this.props;
+        const {alarmReport} = this.state;
+        const {detail,createdAt} = params || {};
+        const {alarmRuleName,modelCode,cycleCode} = detail || {};
+        const list = this.parseAlarmReport(alarmReport);
+        return (
+            <div className="v-notification-details">
+                <div className="v-alarm-notification-title">
+                    <Row>
+                        <Col span={12} className="v-align-left">
+                            {cycleCode}
+                        </Col>
+                        <Col span={12} className="v-align-right">
+                            {createdAt ? DateTime.parse(createdAt).toString() : ''}
+                        </Col>
+                    </Row>
+                    <Row>
+                        <Col span={12} className="v-align-left">
+                            {lang.part}：{modelCode}
+                        </Col>
+                        <Col span={12} className="v-align-right">
+                            {lang.alarmRule}：{alarmRuleName}
+                        </Col>
+                    </Row>
+                </div>
+                <div className="v-alarm-notification-content">
+                    {list}
+                </div>
+            </div>
+        )
+    }
+
+    componentDidMount(){
+        this.getNotificationDetailsRequest();
+    }
+
+    componentDidUpdate(nextProps){
+        const {params} = this.props;
+        const {detail} = params || {};
+        const nextParams = nextProps.params || {};
+        const nextDetail = nextParams.detail || {};
+        if(params && (detail.cycleId != nextDetail.cycleId || detail.alarmRuleId != nextDetail.alarmRuleId)){
+            this.getNotificationDetailsRequest();
+        }
+    }
+
+    getNotificationDetailsRequest(){
+        const {params,setError} = this.props;
+        if(!params){
+            return null;
+        }
+        const {type,detail} = params || {};
+        if(type === 'CycleAlarmDetectionReportCreated' && detail){
+            notificationApi.detailAlarmNotification(detail).then(({response,body}) => {
+                this.setState({
+                    alarmReport: body.report
+                });
+            }).catch(err => {
+                setError && setError(err);
+            });
+        }
+    }
+
+    parseAlarmReport(report){
+        if(!report){
+            return [];
+        }
+        const {lang} = this.props;
+        const {cycle,model,alarmRule,abnormalMetrics} = report || {};
+        let alarmCount = 0,alarmDimensions = [];
+        if(abnormalMetrics && abnormalMetrics.length) {
+            alarmCount = abnormalMetrics.length;
+            abnormalMetrics.forEach(item => {
+                const alarmEvents = item.alarmEvents;
+                const alarmList = [];
+                alarmEvents && alarmEvents.forEach((alarm, index) => {
+                    if (alarm.conditionCategory != "deviation") {
+                        return;
+                    }
+                    const key = item.dimensionId + '_' + index;
+                    alarmList.push(<div className="v-alarm-info" key={key}>
+                        <span className="v-alarm-notification-tag"/>
+                        <span>
+                            {alarm.description}
+                        </span>
+                    </div>);
+                });
+                alarmDimensions.push(<div className="v-alarm-notification-item" key={item.dimensionId}>
+                    <div className="v-item-title">
+                        {item.dimensionCode} , {lang.deviation}：{item.deviation}
+                    </div>
+                    {alarmList}
+                </div>);
+            });
+        }
+        return alarmDimensions;
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: AlarmNotificationDetails,
+    stateProps: [
+        'lang',
+        'appState'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

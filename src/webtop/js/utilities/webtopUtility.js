@@ -102,7 +102,7 @@ export function getFirstNav(data){
             name: lang.summaryCharts
         });
     }
-    if(isAdmin || (partsNav && partsNav.length)){
+    if(isAdmin || (partsNav && partsNav.count())){
         firstNav.push({
             id: 'parts',
             url: `/parts`,
