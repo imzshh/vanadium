@@ -113,38 +113,80 @@ class ControlChart extends Component {
         let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
             yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
         let topSubGroups = [],bottomSubGroups = [];
+        let topMin = null,topMax = null;
+        let bottomMin = null,bottomMax = null;
         if(chartData && chartData.length){
             let tCenter = (chartData[0].lowerLimit + chartData[0].upperLimit)/2 ;
+            const lowerLimitTopValue = chartData[0].lowerLimit ? parseFloat(chartData[0].lowerLimit).toFixed(2) : chartData[0].lowerLimit;
+            const upperLimitTopValue = chartData[0].upperLimit ? parseFloat(chartData[0].upperLimit).toFixed(2) : chartData[0].upperLimit;
             topSubGroups = chartData[0].subGroups;
             topTitle = chartData[0].controlChartMode;
             topSubGroups.forEach(group => {
                 let xName = lang.subGroupCode + ":" + group.name;
                 topSubGroupCode.push(xName);
                 topCenter.push(tCenter ? parseFloat(tCenter).toFixed(2) : tCenter);
-                topLowerLimit.push(chartData[0].lowerLimit ? parseFloat(chartData[0].lowerLimit).toFixed(2) : chartData[0].lowerLimit);
-                topUpperLimit.push(chartData[0].upperLimit ? parseFloat(chartData[0].upperLimit).toFixed(2) : chartData[0].upperLimit);
+                topLowerLimit.push(lowerLimitTopValue);
+                topUpperLimit.push(upperLimitTopValue);
                 let topColor = webtop.getGreenColor();
                 if(chartData[0].lowerLimit > group.value || chartData[0].upperLimit < group.value){
                     topColor = webtop.getRedColor();
                 }
-                yTopAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: topColor}}});
+                const tValue = group.value;
+                if(tValue || tValue === 0){
+                    if(!topMin && topMin !== 0){
+                        topMin = chartData[0].lowerLimit;
+                    }
+                    if(!topMax && topMax !== 0){
+                        topMax = chartData[0].upperLimit;
+                    }
+                    topMin = Math.min(topMin,tValue);
+                    topMax = Math.max(topMax,tValue);
+                }
+                yTopAxis.push({value:tValue ? parseFloat(tValue).toFixed(2) : tValue, itemStyle: {normal: {color: topColor}}});
             });
+            if(topMax - tCenter >= tCenter - topMin){
+                topMin = (2*tCenter - topMax - 0.1).toFixed(2);
+                topMax = (topMax + 0.1).toFixed(2);
+            }else{
+                topMax = (2*tCenter - topMin + 0.1).toFixed(2);
+                topMin = (topMin - 0.1).toFixed(2);
+            }
 
             bottomSubGroups = chartData[1].subGroups;
             bottomTitle = chartData[1].controlChartMode;
             let bCenter = (chartData[1].lowerLimit + chartData[1].upperLimit)/2 ;
+            const lowerLimitBottomValue = chartData[1].lowerLimit ? parseFloat(chartData[1].lowerLimit).toFixed(2) : chartData[1].lowerLimit;
+            const upperLimitBottomValue = chartData[1].upperLimit ? parseFloat(chartData[1].upperLimit).toFixed(2) : chartData[1].upperLimit;
             bottomSubGroups.forEach(group => {
                 let xname = lang.subGroupCode + ":" + group.name;
                 bottomSubGroupCode.push(xname);
                 bottomCenter.push(bCenter ? parseFloat(bCenter).toFixed(2) : bCenter);
-                bottomLowerLimit.push(chartData[1].lowerLimit ? parseFloat(chartData[1].lowerLimit).toFixed(2) : chartData[1].lowerLimit);
-                bottomUpperLimit.push(chartData[1].upperLimit ? parseFloat(chartData[1].upperLimit).toFixed(2) : chartData[1].upperLimit);
+                bottomLowerLimit.push(lowerLimitBottomValue);
+                bottomUpperLimit.push(upperLimitBottomValue);
                 let bottomColor = webtop.getGreenColor();
                 if(chartData[1].lowerLimit > group.value || chartData[1].upperLimit < group.value){
                     bottomColor = webtop.getRedColor();
                 }
-                yBottomAxis.push({value:group.value ? parseFloat(group.value).toFixed(2) : group.value, itemStyle: {normal: {color: bottomColor}}});
+                const bValue = group.value;
+                if(bValue || bValue === 0){
+                    if(!bottomMin && bottomMin !== 0){
+                        bottomMin = chartData[1].lowerLimit;
+                    }
+                    if(!bottomMax && bottomMax !== 0){
+                        bottomMax = chartData[1].upperLimit;
+                    }
+                    bottomMin = Math.min(bottomMin,bValue);
+                    bottomMax = Math.max(bottomMax,bValue);
+                }
+                yBottomAxis.push({value:bValue ? parseFloat(bValue).toFixed(2) : bValue, itemStyle: {normal: {color: bottomColor}}});
             });
+            if(bottomMax - bCenter >= bCenter - bottomMin){
+                bottomMin = (2*bCenter - bottomMax - 0.1).toFixed(2);
+                bottomMax = (bottomMax + 0.1).toFixed(2);
+            }else{
+                bottomMax = (2*bCenter - bottomMin + 0.1).toFixed(2);
+                bottomMin = (bottomMin - 0.1).toFixed(2);
+            }
         }
 
         let limitStyle = {
@@ -171,7 +213,9 @@ class ControlChart extends Component {
                     data:topSubGroupCode
                 },
             yAxis:{
-                    type: 'value'
+                    type: 'value',
+                    min: topMin,
+                    max: topMax,
                 },
             series: [
                 {
@@ -226,7 +270,9 @@ class ControlChart extends Component {
                     data:bottomSubGroupCode
                 },
             yAxis: {
-                    type: 'value'
+                    type: 'value',
+                    min: bottomMin,
+                    max: bottomMax,
                 },
             series: [
                 {
