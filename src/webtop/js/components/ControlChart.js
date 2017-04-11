@@ -114,7 +114,7 @@ class ControlChart extends Component {
             yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
         let topSubGroups = [],bottomSubGroups = [];
         let topMin = null,topMax = null;
-        let bottomMin = null,bottomMax = null
+        let bottomMin = null,bottomMax = null;
         if(chartData && chartData.length){
             let tCenter = (chartData[0].lowerLimit + chartData[0].upperLimit)/2 ;
             const lowerLimitTopValue = chartData[0].lowerLimit ? parseFloat(chartData[0].lowerLimit).toFixed(2) : chartData[0].lowerLimit;
@@ -131,19 +131,26 @@ class ControlChart extends Component {
                 if(chartData[0].lowerLimit > group.value || chartData[0].upperLimit < group.value){
                     topColor = webtop.getRedColor();
                 }
-                const tValue = group.value ? parseFloat(group.value).toFixed(2) : group.value;
+                const tValue = group.value;
                 if(tValue || tValue === 0){
                     if(!topMin && topMin !== 0){
-                        topMin = lowerLimitTopValue;
+                        topMin = chartData[0].lowerLimit;
                     }
                     if(!topMax && topMax !== 0){
-                        topMax = upperLimitTopValue;
+                        topMax = chartData[0].upperLimit;
                     }
                     topMin = Math.min(topMin,tValue);
                     topMax = Math.max(topMax,tValue);
                 }
-                yTopAxis.push({value:tValue, itemStyle: {normal: {color: topColor}}});
+                yTopAxis.push({value:tValue ? parseFloat(tValue).toFixed(2) : tValue, itemStyle: {normal: {color: topColor}}});
             });
+            if(topMax - tCenter >= tCenter - topMin){
+                topMin = (2*tCenter - topMax - 0.1).toFixed(2);
+                topMax = (topMax + 0.1).toFixed(2);
+            }else{
+                topMax = (2*tCenter - topMin + 0.1).toFixed(2);
+                topMin = (topMin - 0.1).toFixed(2);
+            }
 
             bottomSubGroups = chartData[1].subGroups;
             bottomTitle = chartData[1].controlChartMode;
@@ -160,19 +167,26 @@ class ControlChart extends Component {
                 if(chartData[1].lowerLimit > group.value || chartData[1].upperLimit < group.value){
                     bottomColor = webtop.getRedColor();
                 }
-                const bValue = group.value ? parseFloat(group.value).toFixed(2) : group.value;
+                const bValue = group.value;
                 if(bValue || bValue === 0){
                     if(!bottomMin && bottomMin !== 0){
-                        bottomMin = lowerLimitBottomValue;
+                        bottomMin = chartData[1].lowerLimit;
                     }
                     if(!bottomMax && bottomMax !== 0){
-                        bottomMax = upperLimitBottomValue;
+                        bottomMax = chartData[1].upperLimit;
                     }
                     bottomMin = Math.min(bottomMin,bValue);
                     bottomMax = Math.max(bottomMax,bValue);
                 }
-                yBottomAxis.push({value:bValue, itemStyle: {normal: {color: bottomColor}}});
+                yBottomAxis.push({value:bValue ? parseFloat(bValue).toFixed(2) : bValue, itemStyle: {normal: {color: bottomColor}}});
             });
+            if(bottomMax - bCenter >= bCenter - bottomMin){
+                bottomMin = (2*bCenter - bottomMax - 0.1).toFixed(2);
+                bottomMax = (bottomMax + 0.1).toFixed(2);
+            }else{
+                bottomMax = (2*bCenter - bottomMin + 0.1).toFixed(2);
+                bottomMin = (bottomMin - 0.1).toFixed(2);
+            }
         }
 
         let limitStyle = {
