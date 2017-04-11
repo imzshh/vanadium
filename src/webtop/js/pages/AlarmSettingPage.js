@@ -32,7 +32,7 @@ class AlarmSettingPage extends Component {
             userIndex: null,
             userId: null,
             name: '',
-            disabled: false,
+            enabled: true,
             alarmRules: [],
             minAbnormalTargetsCount: 1,
             followers: [],
@@ -45,7 +45,7 @@ class AlarmSettingPage extends Component {
         const {partId,alarmId} = this.props.params;
         const isLite = webtopUtility.isLiteApp(appState);
         let menuNodes = [];
-        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,name,disabled,
+        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,name,enabled,
             pointsModalVisible,usersModalVisible,pointData,searchValue,AlarmConditionModal} = this.state;
         if(alarmRules){
             alarmRules.map((item) => {
@@ -206,7 +206,7 @@ class AlarmSettingPage extends Component {
                         </li><br/>
                         <li className='v-alarm-form-item-title'/>
                         <li>
-                            <Switch checked={disabled || false} checkedChildren={lang.enabled} unCheckedChildren={lang.disabled} style={{width: 60}}
+                            <Switch checked={enabled || false} checkedChildren={lang.enabled} unCheckedChildren={lang.disabled} style={{width: 60}}
                                         onChange={this.handleSwitchEnableOrDisabled.bind(this)}/>
                         </li><br/>
                         <li className='v-alarm-form-item-title'/>
@@ -245,7 +245,7 @@ class AlarmSettingPage extends Component {
                 userIndex: null,
                 userIds: null,
                 name: '',
-                disabled: false,
+                enabled: true,
                 minAbnormalTargetsCount: 1,
                 followers: []
             });
@@ -258,7 +258,7 @@ class AlarmSettingPage extends Component {
 
     handleSwitchEnableOrDisabled(checked){
         this.setState({
-            disabled: checked
+            enabled: checked
         });
     }
 
@@ -353,7 +353,7 @@ class AlarmSettingPage extends Component {
                 const minCount = data.detail.minAbnormalTargetsCount;
                 this.setState({
                     name: data.name,
-                    disabled: data.disabled || false,
+                    enabled: !data.disabled,
                     followers: data.followers || [],
                     conditions: data.conditions || [],
                     minAbnormalTargetsCount: minCount || minCount === 0 ? minCount : 1
@@ -524,7 +524,7 @@ class AlarmSettingPage extends Component {
                     targetId: item,
                     category: data.category,
                     detail: data.data,
-                    disabled: false
+                    enabled: true
                 };
                 list.push(obj);
             });
@@ -565,7 +565,7 @@ class AlarmSettingPage extends Component {
             message.error(lang.noSelectedPart);
             return;
         }
-        const {conditions,followers,minAbnormalTargetsCount,name,disabled} = this.state;
+        const {conditions,followers,minAbnormalTargetsCount,name,enabled} = this.state;
         let options = {
             alarmRule: {
                 targetType: "Model",
@@ -577,7 +577,7 @@ class AlarmSettingPage extends Component {
                     minAbnormalTargetsCount: minAbnormalTargetsCount
                 },
                 followers: followers,
-                disabled: disabled || false
+                disabled: !enabled
             }
         };
         if(alarmId){
