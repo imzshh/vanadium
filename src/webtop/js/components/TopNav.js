@@ -114,7 +114,7 @@ class TopNav extends Component {
 
     handleOpenNotificationClick(){
         const {context} = this.props;
-        context && context.router && context.router.push('/notifications');
+        context && context.router && context.router.push('/notifications/unread');
     }
 }
 

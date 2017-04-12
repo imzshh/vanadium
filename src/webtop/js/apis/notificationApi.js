@@ -25,3 +25,11 @@ export function setNotificationState(options) {
     };
     return apiUtility.post(requestOptions);
 }
+
+export function getNotification(options) {
+    var requestOptions = {
+        endPoint: `/notifications/${options.notificationId}`,
+        body: options,
+    };
+    return apiUtility.get(requestOptions);
+}

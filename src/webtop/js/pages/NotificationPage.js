@@ -22,11 +22,8 @@ class NotificationPage extends Component {
                             <Menu.Item key='all'>
                                 <Icon type="notification" />{lang.allNotifications}
                             </Menu.Item>
-                            <Menu.Item key='read'>
-                                <Icon type="inbox" />{lang.readNotifications}
-                            </Menu.Item>
                             <Menu.Item key='unread'>
-                                <Icon type="mail" />{lang.unreadNotifications}
+                                <div className="v-notification-unread-tag"/>{lang.unreadNotifications}
                             </Menu.Item>
                         </Menu>
                     </div>
@@ -34,6 +31,13 @@ class NotificationPage extends Component {
                 </div>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {routes} = this.props;
+        if(routes && routes.length < 3){
+            this.context.router.push(`/notifications/unread`);
+        }
     }
 
     handleSelectNotificationState(item){

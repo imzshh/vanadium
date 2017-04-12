@@ -23,12 +23,6 @@ export function listNotificationsRequest(options,callback) {
                         notifications: body.notifications
                     };
                     break;
-                case 2:
-                    notificationObj = {
-                        type: 'listReadNotificationsSuccess',
-                        notifications: body.notifications
-                    };
-                    break;
             }
             dispatch(notificationObj);
             callback && callback();
