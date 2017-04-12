@@ -61,6 +61,7 @@ import LiteVersionInfoPage from './pages/LiteVersionInfoPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import MyProcessPage from './pages/MyProcessPage';
+import NotificationDetailsPage from './pages/NotificationDetailsPage';
 import NotificationListPage from './pages/NotificationListPage';
 import NotificationPage from './pages/NotificationPage';
 import OperationLogPage from './pages/OperationLogPage';
@@ -121,8 +122,8 @@ class Root extends Component {
                     <Route path="/" component={WebtopApp}>
                         <Route path="notifications" component={NotificationPage}>
                             <Route path="all" component={NotificationListPage}/>
-                            <Route path="read" component={NotificationListPage}/>
                             <Route path="unread" component={NotificationListPage}/>
+                            <Route path=":notificationId" component={NotificationDetailsPage}/>
                         </Route>
                         <Route path="liteInfo" component={LiteVersionInfoPage}/>
                         {/*<Route path="summary" component={SummaryChartsPage}>*/}

@@ -25,24 +25,20 @@ class AlarmNotificationDetails extends Component {
         const {alarmDimensions,alarmCount} = this.parseAlarmReport(alarmReport);
         return (
             <div className="v-notification-details">
-                <div className="v-alarm-notification-title">
-                    <Row>
-                        <Col span={12} className="v-align-left">
-                            {cycleCode}
-                        </Col>
-                        <Col span={12} className="v-align-right">
-                            {createdAt ? DateTime.parse(createdAt).toString() : ''}
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span={12} className="v-align-left">
-                            {lang.part}：{modelCode}
-                        </Col>
-                        <Col span={12} className="v-align-right">
-                            {lang.alarmRule}：{alarmRuleName}
-                        </Col>
-                    </Row>
-                </div>
+                <ul className="v-notification-details-title">
+                    <li>
+                        <span>{lang.sampleCode}：</span>{cycleCode}
+                    </li>
+                    <li>
+                        <span>{lang.occurrenceTime}：</span>{createdAt ? DateTime.parse(createdAt).toString() : ''}
+                    </li>
+                    <li>
+                        <span>{lang.part}：</span>{modelCode}
+                    </li>
+                    <li>
+                        <span>{lang.alarmRule}：</span>{alarmRuleName}
+                    </li>
+                </ul>
                 <div className="v-alarm-notification-sub-title">
                     {lang.abnormalDimensions(alarmCount || 0)}
                 </div>
@@ -72,14 +68,16 @@ class AlarmNotificationDetails extends Component {
         if(!params){
             return null;
         }
-        const {type,detail} = params || {};
+        const {type,detail,state} = params || {};
         if(type === 'CycleAlarmDetectionReportCreated' && detail){
             notificationApi.detailAlarmNotification(detail).then(({response,body}) => {
                 this.setState({
                     alarmReport: body.report
                 });
             }).then(() => {
-                onSet && onSet();
+                if(state !== 2){
+                    onSet && onSet();
+                }
             }).catch(err => {
                 setError && setError(err);
             });

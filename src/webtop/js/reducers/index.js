@@ -60,9 +60,6 @@ export const qualificationRate = reducerUtility.createReducer(null, qualificatio
 import regionHandlers from './regionHandlers';
 export const regions = reducerUtility.createDataTableReducer(regionHandlers);
 
-import readNotificationHandlers from './readNotificationHandlers';
-export const readNotifications = reducerUtility.createReducer({}, readNotificationHandlers);
-
 import reportsHandlers from './reportsHandlers';
 export const reports = reducerUtility.createReducer([], reportsHandlers);
 
