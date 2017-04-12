@@ -2,7 +2,7 @@ import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Menu} from 'antd';
+import {Menu,Icon,Badge} from 'antd';
 const SubMenu = Menu.SubMenu;
 import LanguageSwitchBox from '../components/LanguageSwitchBox';
 import NavMenu from '../components/NavMenu';
@@ -17,9 +17,14 @@ class TopNav extends Component {
     }
 
     render() {
-        const {lang,current,context,appState,parts,routes,noNav} = this.props;
+        const {lang,current,context,appState,parts,routes,noNav,unreadNotifications} = this.props;
         const {InvitationModalVisible} = this.state;
         let userSettingHtml = '';
+        let notificationCount = 0;
+        if(unreadNotifications){
+            const {totalCount} = unreadNotifications || {};
+            notificationCount = totalCount || 0;
+        }
         const menuStyle = {
             backgroundColor: '#ffffff'
         };
@@ -62,19 +67,37 @@ class TopNav extends Component {
                 {
                     noNav ? "" :
                         <div className='v-menu v-nav-no-border-bottom'>
-                            <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}></NavMenu>
+                            <NavMenu data={data} current={selectKey} routes={routes} routeLevel={1} context={context}/>
                         </div>
                 }
                 <div className="v-pull-right">
                     <InvitationModal visible={InvitationModalVisible} onHide={this.handleInvitationModal.bind(this)}/>
                     <LanguageSwitchBox type="menu"/>
                     <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>{lang.invitation}</a>
+                    <a href="javascript:;"  className="v-notification-icon"
+                       onClick={this.handleOpenNotificationClick.bind(this)}>
+                        {
+                            notificationCount ? <Badge count={notificationCount}><Icon type="notification"/></Badge> :
+                                <Icon type="notification"/>
+                        }
+                    </a>
                     <div className="v-account-nav-list">
                         {userSettingHtml}
                     </div>
                 </div>
             </div>
         )
+    }
+
+    componentDidMount(){
+        const {listNotificationsRequest} = this.props;
+        const options = {
+            category: '',
+            state: 1,
+            pageNum: 1,
+            pageSize: 50,
+        };
+        listNotificationsRequest && listNotificationsRequest(options);
     }
 
     handleInviteLabelClick(){
@@ -88,6 +111,11 @@ class TopNav extends Component {
             InvitationModalVisible : false,
         });
     }
+
+    handleOpenNotificationClick(){
+        const {context} = this.props;
+        context && context.router && context.router.push('/notifications');
+    }
 }
 
 export default reduxUtility.connectComponent({
@@ -95,8 +123,10 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'parts',
-        'lang'
+        'lang',
+        'unreadNotifications'
     ],
     actionProps: [
+        'listNotificationsRequest'
     ]
 });

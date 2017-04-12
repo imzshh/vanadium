@@ -66,7 +66,10 @@ class NavMenu extends Component {
                         }
                     }
                 });
-                const openUrl = path || defaultPath;
+                let openUrl = path || defaultPath;
+                if(routes[1] && routes[1].path === 'notifications'){
+                    openUrl = '/notifications';
+                }
                 openUrl && context && context.router.push(openUrl);
             }
         }

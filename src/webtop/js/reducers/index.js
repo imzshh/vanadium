@@ -45,6 +45,9 @@ export const metrics = reducerUtility.createDataTableReducer(metricsSetHandlers)
 import modelHandlers from './modelHandlers';
 export const models = reducerUtility.createDataTableReducer(modelHandlers);
 
+import notificationHandlers from './notificationHandlers';
+export const notifications = reducerUtility.createReducer({}, notificationHandlers);
+
 import partHandlers from './partHandlers';
 export const parts = reducerUtility.createDataTableReducer(partHandlers);
 
@@ -56,6 +59,9 @@ export const qualificationRate = reducerUtility.createReducer(null, qualificatio
 
 import regionHandlers from './regionHandlers';
 export const regions = reducerUtility.createDataTableReducer(regionHandlers);
+
+import readNotificationHandlers from './readNotificationHandlers';
+export const readNotifications = reducerUtility.createReducer({}, readNotificationHandlers);
 
 import reportsHandlers from './reportsHandlers';
 export const reports = reducerUtility.createReducer([], reportsHandlers);
@@ -77,6 +83,9 @@ export const summaryReports = reducerUtility.createReducer([], summaryReportsHan
 
 import systemSettingHandlers from './systemSettingHandlers';
 export const systemSettings = reducerUtility.createReducer([], systemSettingHandlers);
+
+import unreadNotificationHandlers from './unreadNotificationHandlers';
+export const unreadNotifications = reducerUtility.createReducer({}, unreadNotificationHandlers);
 
 import userHandlers from './userHandlers';
 export const users = reducerUtility.createDataTableReducer(userHandlers);
