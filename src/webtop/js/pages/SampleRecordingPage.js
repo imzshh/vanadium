@@ -19,62 +19,6 @@ import {
 const createForm = Form.create;
 const FormItem = Form.Item;
 
-class SampleRecordingForm extends Component {
-    render() {
-        const {lang} = this.props;
-        const {getFieldDecorator} = this.props.form;
-        const formItemLayout = {
-            labelCol: {span: 7},
-            wrapperCol: {span: 15}
-        };
-        const btnStyle = {
-            position: 'absolute',
-            top: 0,
-            right: 0
-        };
-
-        return (
-            <Form ref="form" onSubmit={this.handleFormSubmit.bind(this)}>
-                <FormItem {...formItemLayout} label={lang.measuringTime} required>
-                    {getFieldDecorator('startDate')(
-                        <DatePicker showTime format="YYYY-MM-DD HH:mm:ss" />
-                    )}
-                </FormItem>
-                <FormItem {...formItemLayout} label={lang.sampleCode} style={{ paddingBottom: '15px' }}>
-                    {getFieldDecorator('sampleCode')(<Input type="text" style={{ width: 200 }} />)}
-                </FormItem>
-                <div style={btnStyle}>
-                    <Button type="primary" htmlType="submit">{lang.ok}</Button>
-                </div>
-            </Form>
-        )
-    }
-
-    handleFormSubmit(event) {
-        event.preventDefault();
-        var curForm = event.target;
-        this.props.form.validateFields((errors, values) => {
-            if (! values.startDate) {
-                const {lang} = this.props;
-                message.error(lang.pleaseSelectDate);
-                return false;
-            }
-            
-            let submitValue = {
-                cycle: {
-                    startedAt: values.startDate.format('YYYY-MM-DD HH:mm:ss'),
-                    code: values.sampleCode
-                }
-            };
-            this.props.onSubmit(submitValue, () => {
-                this.props.form.resetFields();
-            });
-        });
-    }
-}
-
-SampleRecordingForm = createForm()(SampleRecordingForm);
-
 class SampleItem extends Component {
 
     constructor(props){
@@ -137,10 +81,20 @@ class SampleItem extends Component {
             <FormItem {...formItemLayout} label={labelName} key={feature.get('id')} >
                 <Input type="number" name={fieldName} step="0.01" style={{ width: 100 }}
                        onChange={this.handleChangeCycleActual.bind(this)}/>
-                <span className="v-record-sample-span" style={{color: color}}>{deviation}</span>
+                <span className="v-record-sample-span deviation" style={{color: color}}>{deviation}</span>
                 <span className="v-record-sample-span">{nominal}</span>
             </FormItem>
         );
+    }
+
+    componentWillMount(){
+        const {feature} = this.props;
+        if(feature){
+            const actual = feature.get('actual');
+            this.setState({
+                actual: actual
+            });
+        }
     }
 
     handleChangeCycleActual(e){
@@ -156,8 +110,15 @@ class SampleItem extends Component {
 }
 
 class SampleRecordingPage extends Component {
+
     render() {
         const {lang, parts, params} = this.props;
+        const {getFieldDecorator} = this.props.form;
+        const btnStyle = {
+            position: 'absolute',
+            top: 0,
+            right: 0
+        };
         const wrapStyle = {
             maxWidth: '720px',
             height: '100%',
@@ -201,9 +162,21 @@ class SampleRecordingPage extends Component {
             );
         });
         return (
-            <div style={wrapStyle}>
-                <SampleRecordingForm lang={lang} onSubmit={this.handleFormSubmit.bind(this)}/>
-                <div style={dimensionsWrap} ref="dimensions">
+            <div style={wrapStyle}  ref="dimensions">
+                <Form ref="form" onSubmit={this.handleFormSubmit.bind(this)}>
+                    <FormItem {...formItemLayout} label={lang.measuringTime} required>
+                        {getFieldDecorator('startDate')(
+                            <DatePicker showTime format="YYYY-MM-DD HH:mm:ss" style={{ width: 200 }}/>
+                        )}
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.sampleCode} style={{ paddingBottom: '15px' }}>
+                        {getFieldDecorator('sampleCode')(<Input type="text" style={{ width: 200 }} />)}
+                    </FormItem>
+                    <div style={btnStyle}>
+                        <Button type="primary" htmlType="submit">{lang.ok}</Button>
+                    </div>
+                </Form>
+                <div style={dimensionsWrap}>
                     <FormItem {...formItemLayout} label={lang.monitoringName} key='dimensionName' >
                         <span className="v-record-sample-span" >{lang.actual}</span>
                         <span className="v-record-sample-span">{lang.deviation}</span>
@@ -215,31 +188,53 @@ class SampleRecordingPage extends Component {
         )
     }
 
-    componentWillMount () {
-        this.checkAndGetFeatures(this.props);
+    componentDidMount () {
+        this.checkAndGetFeatures();
     }
 
-    componentWillReceiveProps(nextProps) {
-        this.checkAndGetFeatures(nextProps);
+    componentDidUpdate(nextProps) {
+        this.checkAndGetFeatures();
     }
 
-    checkAndGetFeatures (props) {
-        const {partId} = props.params;
+    handleFormSubmit(event) {
+        event.preventDefault();
+        var curForm = event.target;
+        this.props.form.validateFields((errors, values) => {
+            if (! values.startDate) {
+                const {lang} = this.props;
+                message.error(lang.pleaseSelectDate);
+                return false;
+            }
+
+            let submitValue = {
+                cycle: {
+                    startedAt: values.startDate.format('YYYY-MM-DD HH:mm:ss'),
+                    code: values.sampleCode
+                }
+            };
+            this.submitForm(submitValue, () => {
+                this.props.form.resetFields();
+            });
+        });
+    }
+
+    checkAndGetFeatures () {
+        const {partId} = this.props.params;
         if(!partId){
             return;
         }
-        const {parts} = props;
+        const {parts,getModelDetailRequest} = this.props;
         const model = parts.getById(partId);
         if(!model){
             return;
         }
         const dimensions = model.get('dimensions');
         if (!dimensions) {
-            props.getModelDetailRequest({modelId:partId});
+            getModelDetailRequest && getModelDetailRequest({modelId:partId});
         }
     } 
 
-    handleFormSubmit (values, callback) {
+    submitForm (values, callback) {
         const {partId} = this.props.params;
         const {parts,lang} = this.props;
         if(!partId){
@@ -247,7 +242,10 @@ class SampleRecordingPage extends Component {
         }
         let metrics = [];
         var dimensionWrap = this.refs.dimensions;
-        dimensionWrap.querySelectorAll('input').forEach((d) => {
+        dimensionWrap.querySelectorAll('input').forEach((d,index) => {
+            if(index <= 1){
+                return;
+            }
             metrics.push({
                 dimensionId: parseInt(d.name.substr(12)),
                 actual: d.value || d.value === 0 ? parseFloat(d.value.trim()) : d.value
@@ -267,13 +265,16 @@ class SampleRecordingPage extends Component {
             this.props.clearError();
             message.success(lang.saveSuccess);
             callback();
+            dimensionWrap.querySelectorAll('.deviation').forEach(c => {
+                c.innerHTML = '';
+            });
             dimensionWrap.querySelectorAll('input').forEach((d) => {
                 d.value = '';
             });
         });
     }
 }
-
+SampleRecordingPage = createForm()(SampleRecordingPage);
 export default reduxUtility.connectComponent({
     component: SampleRecordingPage,
     stateProps: [
