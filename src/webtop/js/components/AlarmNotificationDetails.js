@@ -97,9 +97,6 @@ class AlarmNotificationDetails extends Component {
                 const alarmEvents = item.alarmEvents;
                 const alarmList = [];
                 alarmEvents && alarmEvents.forEach((alarm, index) => {
-                    if (alarm.conditionCategory != "deviation") {
-                        return;
-                    }
                     const key = item.dimensionId + '_' + index;
                     alarmList.push(<div className="v-alarm-info" key={key}>
                         <span className="v-alarm-notification-tag"/>
