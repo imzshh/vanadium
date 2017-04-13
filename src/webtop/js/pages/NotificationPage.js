@@ -23,7 +23,7 @@ class NotificationPage extends Component {
                                 <Icon type="notification" />{lang.allNotifications}
                             </Menu.Item>
                             <Menu.Item key='unread'>
-                                <div className="v-notification-unread-tag"/>{lang.unreadNotifications}
+                                <Icon type="mail" />{lang.unreadNotifications}
                             </Menu.Item>
                         </Menu>
                     </div>

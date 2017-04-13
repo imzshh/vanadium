@@ -73,13 +73,16 @@ class TopNav extends Component {
                 <div className="v-pull-right">
                     <InvitationModal visible={InvitationModalVisible} onHide={this.handleInvitationModal.bind(this)}/>
                     <LanguageSwitchBox type="menu"/>
-                    <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>{lang.invitation}</a>
+                    <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>
+                        <span style={{position: 'relative'}}>{lang.invitation}</span></a>
                     <a href="javascript:;"  className="v-notification-icon"
                        onClick={this.handleOpenNotificationClick.bind(this)}>
-                        {
-                            notificationCount ? <Badge count={notificationCount}><Icon type="notification"/></Badge> :
-                                <Icon type="notification"/>
-                        }
+                            {
+                                notificationCount ? <Badge count={notificationCount}>
+                                    <Icon type="notification"/>
+                                </Badge> :
+                                    <Icon type="notification"/>
+                            }
                     </a>
                     <div className="v-account-nav-list">
                         {userSettingHtml}
