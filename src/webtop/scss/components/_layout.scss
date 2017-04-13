@@ -88,11 +88,13 @@
       }
     }
   }
+}
 
-  .v-invitation-link {
-    position: relative;
-    font-size: 12px;
-  }
+.v-invitation-link {
+  float: left;
+  display: inline-block;
+  height: 50px;
+  line-height: 50px;
 }
 
 .v-two-level-menu {

@@ -81,7 +81,7 @@ class NotificationListPage extends Component {
             const {title,description} = item.detail || {};
             notificationItems.push(<li key={item.id} className="v-notification-item" onClick={() => this.handleViewNotificationDetailsClick(item)}>
                 {
-                    item.state === 1 ? <div className="v-notification-unread-tag2"/> : ''
+                    item.state === 1 ? <div className="v-notification-unread-tag"/> : ''
                 }
                 <div className="v-item-time">{createdAt}</div>
                 <div className="v-item-content">

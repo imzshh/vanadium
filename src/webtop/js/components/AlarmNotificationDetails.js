@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
-import * as webtopUtility from '../utilities/webtopUtility';
+import {Link} from "react-router";
 import * as notificationApi from '../apis/notificationApi';
 import {Button,Menu,Icon,Row,Col,message} from 'antd';
 
@@ -21,19 +21,21 @@ class AlarmNotificationDetails extends Component {
         const {lang,params} = this.props;
         const {alarmReport} = this.state;
         const {detail,createdAt} = params || {};
-        const {alarmRuleName,modelCode,cycleCode} = detail || {};
+        const {alarmRuleName,modelCode,cycleCode,modelId,cycleId} = detail || {};
         const {alarmDimensions,alarmCount} = this.parseAlarmReport(alarmReport);
         return (
             <div className="v-notification-details">
                 <ul className="v-notification-details-title">
                     <li>
-                        <span>{lang.sampleCode}：</span>{cycleCode}
+                        <span>{lang.sampleCode}：</span>
+                        <Link to={`/parts/${modelId}/samples/sampleDetail/${cycleId}`}>{cycleCode}</Link>
                     </li>
                     <li>
                         <span>{lang.occurrenceTime}：</span>{createdAt ? DateTime.parse(createdAt).toString() : ''}
                     </li>
                     <li>
-                        <span>{lang.part}：</span>{modelCode}
+                        <span>{lang.part}：</span>
+                        <Link to={`/parts/${modelId}/pointChart`}>{modelCode}</Link>
                     </li>
                     <li>
                         <span>{lang.alarmRule}：</span>{alarmRuleName}
@@ -107,7 +109,7 @@ class AlarmNotificationDetails extends Component {
                 });
                 alarmDimensions.push(<div className="v-alarm-notification-item" key={item.dimensionId}>
                     <div className="v-item-title">
-                        {item.dimensionCode} , {lang.deviation}：{item.deviation}
+                        <Link to={`/parts/${model.id}/points/${item.dimensionId}/tendency`}>{item.dimensionCode}</Link> , {lang.deviation}：{item.deviation}
                     </div>
                     {alarmList}
                 </div>);
