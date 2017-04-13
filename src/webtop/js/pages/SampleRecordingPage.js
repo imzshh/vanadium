@@ -157,6 +157,9 @@ class SampleRecordingPage extends Component {
         }
         let featuresFormItems = [];
         dimensions.forEach(feature => {
+            if(feature.get('formula')){
+                return;
+            }
             featuresFormItems.push(
                 <SampleItem feature={feature} key={feature.get('id')}/>
             );
