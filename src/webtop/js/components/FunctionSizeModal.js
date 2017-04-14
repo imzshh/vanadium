@@ -85,7 +85,7 @@ class FunctionSizeForm extends Component {
                         )}
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.theoreticalValue}>
-                        {getFieldDecorator("Nominal",{initialValue: data.Nominal})(
+                        {getFieldDecorator("Nominal",{initialValue: data.Nominal || ''})(
                             <InputNumber step={0.01} />
                         )}
                     </FormItem>
@@ -101,34 +101,34 @@ class FunctionSizeForm extends Component {
                     <Row>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.trendUpperLimit}>
-                                {getFieldDecorator('TrendUpper',{initialValue: data.TrendUpper})(
+                                {getFieldDecorator('TrendUpper',{initialValue: data.TrendUpper || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.specUpperLimit}>
-                                {getFieldDecorator('SpecUpper',{initialValue: data.SpecUpper})(
+                                {getFieldDecorator('SpecUpper',{initialValue: data.SpecUpper || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.rejectUpperLimit}>
-                                {getFieldDecorator('RejectUpper',{initialValue: data.RejectUpper})(
+                                {getFieldDecorator('RejectUpper',{initialValue: data.RejectUpper || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                         </Col>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.trendLowerLimit}>
-                                {getFieldDecorator('TrendLower',{initialValue: data.TrendLower})(
+                                {getFieldDecorator('TrendLower',{initialValue: data.TrendLower || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.specLowerLimit}>
-                                {getFieldDecorator('SpecLower',{initialValue: data.SpecLower})(
+                                {getFieldDecorator('SpecLower',{initialValue: data.SpecLower || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.rejectLowerLimit}>
-                                {getFieldDecorator('RejectLower',{initialValue: data.RejectLower})(
+                                {getFieldDecorator('RejectLower',{initialValue: data.RejectLower || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
@@ -140,34 +140,34 @@ class FunctionSizeForm extends Component {
                     <Row>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.cpUpperLimit}>
-                                {getFieldDecorator('CpUpper',{initialValue: data.CpUpper})(
+                                {getFieldDecorator('CpUpper',{initialValue: data.CpUpper || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.cpkUpperLimit}>
-                                {getFieldDecorator('CpkUpper',{initialValue: data.CpkUpper})(
+                                {getFieldDecorator('CpkUpper',{initialValue: data.CpkUpper || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.sixUpperLimit}>
-                                {getFieldDecorator('SixSigmaUpper',{initialValue: data.SixSigmaUpper})(
+                                {getFieldDecorator('SixSigmaUpper',{initialValue: data.SixSigmaUpper || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                         </Col>
                         <Col span='12'>
                             <FormItem {...formNumLayout} label={lang.cpLowerLimit}>
-                                {getFieldDecorator('CpLower',{initialValue: data.CpLower})(
+                                {getFieldDecorator('CpLower',{initialValue: data.CpLower || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.cpkLowerLimit}>
-                                {getFieldDecorator('CpkLower',{initialValue: data.CpkLower})(
+                                {getFieldDecorator('CpkLower',{initialValue: data.CpkLower || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
                             <FormItem {...formNumLayout} label={lang.sixLowerLimit}>
-                                {getFieldDecorator('SixSigmaLower',{initialValue: data.SixSigmaLower})(
+                                {getFieldDecorator('SixSigmaLower',{initialValue: data.SixSigmaLower || ''})(
                                     <InputNumber step={0.01} />
                                 )}
                             </FormItem>
