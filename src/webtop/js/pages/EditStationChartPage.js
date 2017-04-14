@@ -27,6 +27,10 @@ class EditStationChartPage extends Component {
             editCoordinate: null
         };
         this.isSaveStationChartFinishedFlag = true;
+        this.stationChartBoxCoordinate = {
+            y: 130,
+            x: 420,
+        };
     }
 
     render(){
@@ -45,11 +49,13 @@ class EditStationChartPage extends Component {
                                                        onChange={this.handleGetEditedFixtureStyleData.bind(this)} onDelete={this.handleDeleteCurrentFixtureComponent.bind(this)}/>;
                     addFixtureHtml.push(fixtureHtml);
                 }else if(component.componentType == 'PartPicture'){
-                    const imgHtml = <AddImgBox data={component} key={component.id} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
+                    const imgHtml = <AddImgBox data={component} key={component.id} init={this.stationChartBoxCoordinate} isDrag={!editLine} editCoordinate={coordinate}
+                                               onChange={this.handleGetEditedImgStyleData.bind(this)}
                                                onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
                     addImgHtml.push(imgHtml);
                 }else if(component.componentType == 'Note'){
-                    const noteHtml = <AddNoteBox data={component} key={component.id} init={{x:200,y:153}} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedNoteStyleData.bind(this)}
+                    const noteHtml = <AddNoteBox data={component} key={component.id} init={this.stationChartBoxCoordinate} isDrag={!editLine} editCoordinate={coordinate}
+                                                 onChange={this.handleGetEditedNoteStyleData.bind(this)}
                                                  onEditNote={this.handleEditCurrentNoteStyle.bind(this)} onDelete={this.handleDeleteCurrentNoteComponent.bind(this)}/>;
                     addNoteHtml.push(noteHtml);
                 }else if(component.componentType == 'Line'){
@@ -586,14 +592,15 @@ class EditStationChartPage extends Component {
     handleSvgMouseDownClick(e){
         e = e || window.event;
         const {editLine,components} = this.state;
+        const {x,y} = this.stationChartBoxCoordinate || {};
         let newComponents = [].concat(components);
         if(editLine) {
             this.drawLineFlag = true;
             const lineFrom = {
                 id: uuid.v1(),
                 componentType: 'Line',
-                beginX: e.pageX - 420,
-                beginY: e.pageY - 130,
+                beginX: e.pageX - x,
+                beginY: e.pageY - y,
                 width: 2,
                 r: 0,
                 g: 0,
@@ -633,6 +640,7 @@ class EditStationChartPage extends Component {
 
     handleSvgMouseMoveClick(e){
         e = e || window.event;
+        const {x,y} = this.stationChartBoxCoordinate || {};
         if(this.editFlag){
             this.setState({
                 editCoordinate: {
@@ -643,8 +651,8 @@ class EditStationChartPage extends Component {
         }
         if(this.editLineFlag){
             let linePoint ={
-                top: e.pageY - 130,
-                left: e.pageX - 420
+                top: e.pageY - y,
+                left: e.pageX - x
             };
             this.editDrawLine(linePoint);
         }
@@ -653,8 +661,8 @@ class EditStationChartPage extends Component {
             let newComponents = [].concat(components);
             const newLineObj = newComponents[newComponents.length - 1];
             const lineObj = Object.assign({},newLineObj);
-            lineObj.endX = e.pageX - 420;
-            lineObj.endY = e.pageY - 130;
+            lineObj.endX = e.pageX - x;
+            lineObj.endY = e.pageY - y;
             newComponents[newComponents.length - 1] = lineObj;
             this.setState({
                 components: newComponents

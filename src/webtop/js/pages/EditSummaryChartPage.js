@@ -30,6 +30,10 @@ class EditSummaryChartPage extends Component {
             SettingSummaryNodeModal: createForm()(SettingSummaryNodeModal)
         };
         this.isSaveSummaryChartFinishedFlag = true;
+        this.summaryChartBoxCoordinate = {
+            y: 90,
+            x: 200,
+        };
     }
 
     render() {
@@ -67,12 +71,13 @@ class EditSummaryChartPage extends Component {
                     coordinate = editCoordinate;
                 }
                 if(component.type == 'PartPicture'){
-                    const imgHtml = <AddImgBox data={component} key={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
+                    const imgHtml = <AddImgBox data={component} key={component.id} init={this.summaryChartBoxCoordinate} isDrag={true} editCoordinate={coordinate}
                                                onChange={this.handleGetEditedImgStyleData.bind(this)}
                                                onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
                     addImgHtml.push(imgHtml);
                 }else if(component.type == 'PartSummary'){
-                    const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} parentId={component.id} init={{x:200,y:103}} isDrag={true} editCoordinate={coordinate}
+                    const nodeHtml = <AddNodeBox subNode={component.subComponents} data={component} key={component.id} parentId={component.id}
+                                                 init={this.summaryChartBoxCoordinate} isDrag={true} editCoordinate={coordinate}
                                                  onEditNode={this.handleEditCurrentNodeStyle.bind(this)} onDelete={this.handleDeleteCurrentNodeComponent.bind(this)}
                                                  onAddSubNode={this.handleSettingSubNode.bind(this)} onChange={this.handleGetEditedNodeStyleData.bind(this)} />;
                     addNodeHtml.push(nodeHtml);

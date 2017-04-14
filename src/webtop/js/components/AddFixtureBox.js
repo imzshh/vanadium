@@ -168,7 +168,7 @@ class AddFixtureBox extends Component {
             return;
         }
         const {initStyle,fixtureStyle,stationCode,fixtureCode} = this.state;
-        const moveToY = e.pageY - initStyle.y + 8 > 0 ? e.pageY - initStyle.y + 8 : fixtureStyle.top;
+        const moveToY = e.pageY - initStyle.y > 0 ? e.pageY - initStyle.y : fixtureStyle.top;
         const moveToX = e.pageX - initStyle.x > 0 ? e.pageX - initStyle.x : fixtureStyle.left;
         const {onChange,data} = this.props;
         if(onChange){

@@ -295,7 +295,7 @@ class AddNoteBox extends Component {
         e = e || window.event;
         const {init} = this.props;
         const {initNoteStyle,noteStyle} = this.state;
-        const moveToY = e.pageY - initNoteStyle.y + 8 > init.y ? e.pageY - initNoteStyle.y + 8 : noteStyle.top;
+        const moveToY = e.pageY - initNoteStyle.y > init.y ? e.pageY - initNoteStyle.y : noteStyle.top;
         const moveToX = e.pageX - initNoteStyle.x > init.x ? e.pageX - initNoteStyle.x : noteStyle.left;
         const newStyle = {
             top: moveToY,

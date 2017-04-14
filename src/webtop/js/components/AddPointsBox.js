@@ -171,7 +171,7 @@ class AddPointsBox extends Component {
         }
         e = e || window.event;
         const {initPointStyle,chartStyle,pointId,statisticsParams} = this.state;
-        const moveToY = e.pageY - initPointStyle.y + 8 > 0 ? e.pageY - initPointStyle.y + 8 : chartStyle.top;
+        const moveToY = e.pageY - initPointStyle.y > 0 ? e.pageY - initPointStyle.y : chartStyle.top;
         const moveToX = e.pageX - initPointStyle.x > 0 ? e.pageX - initPointStyle.x : chartStyle.left;
         const {onChange,data} = this.props;
         if(onChange){

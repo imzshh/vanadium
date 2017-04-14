@@ -233,7 +233,7 @@ class AddImgBox extends Component {
         }
         const {init,onChange,data} = this.props;
         const {initImgStyle,imgStyle,imgData} = this.state;
-        const moveToY = e.pageY - initImgStyle.y + 8 > init.y ? e.pageY - initImgStyle.y + 8 : imgStyle.top;
+        const moveToY = e.pageY - initImgStyle.y > init.y ? e.pageY - initImgStyle.y : imgStyle.top;
         const moveToX = e.pageX - initImgStyle.x > init.x ? e.pageX - initImgStyle.x : imgStyle.left;
         if(onChange){
             const newData = {

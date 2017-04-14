@@ -285,7 +285,7 @@ class AddNodeBox extends Component {
         e = e || window.event;
         const {init,onChange,data} = this.props;
         const {initNodeStyle,nodeStyle,imgData,nodeData} = this.state;
-        const moveToY = e.pageY - initNodeStyle.y + 8 > init.y ? e.pageY - initNodeStyle.y + 8 : nodeStyle.top;
+        const moveToY = e.pageY - initNodeStyle.y > init.y ? e.pageY - initNodeStyle.y : nodeStyle.top;
         const moveToX = e.pageX - initNodeStyle.x > init.x ? e.pageX - initNodeStyle.x : nodeStyle.left;
         if(onChange){
             const newData = {

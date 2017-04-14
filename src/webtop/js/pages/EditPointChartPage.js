@@ -26,6 +26,10 @@ class EditStationChartPage extends Component {
             editCoordinate: null
         };
         this.isSavePointChartFinishedFlag = true;
+        this.pointChartBoxCoordinate = {
+            y: 130,
+            x: 220
+        };
     }
 
     render(){
@@ -45,11 +49,11 @@ class EditStationChartPage extends Component {
                                                     onChange={this.handleGetEditedPointStyleData.bind(this)} onDelete={this.handleDeleteCurrentPointComponent.bind(this)}/>;
                     addPointsHtml.push(pointHtml);
                 }else if(component.componentType == 'PartPicture'){
-                    const imgHtml = <AddImgBox data={component} key={component.id} init={{x:220,y:165}} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
+                    const imgHtml = <AddImgBox data={component} key={component.id} init={this.pointChartBoxCoordinate} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedImgStyleData.bind(this)}
                                                onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
                     addImgHtml.push(imgHtml);
                 }else if(component.componentType == 'Note'){
-                    const noteHtml = <AddNoteBox data={component} key={component.id} init={{x:220,y:165}} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedNoteStyleData.bind(this)}
+                    const noteHtml = <AddNoteBox data={component} key={component.id} init={this.pointChartBoxCoordinate} isDrag={!editLine} editCoordinate={coordinate} onChange={this.handleGetEditedNoteStyleData.bind(this)}
                                                  onEditNote={this.handleEditCurrentNoteStyle.bind(this)} onDelete={this.handleDeleteCurrentNoteComponent.bind(this)}/>;
                     addNoteHtml.push(noteHtml);
                 }else if(component.componentType == 'Line'){
@@ -103,7 +107,7 @@ class EditStationChartPage extends Component {
                     <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleShowOrHideDimensionModal.bind(this)} partId={partId}
                                       onSelect={this.handleSelectedDimensions.bind(this)} />
                 </div>
-                <div className="v-pointchart-content-chart" onDragOver={this.handleDragOver.bind(this)} onMouseDown={this.handleSvgMouseDownClick.bind(this)}
+                <div id="point_chart" className="v-pointchart-content-chart" onDragOver={this.handleDragOver.bind(this)} onMouseDown={this.handleSvgMouseDownClick.bind(this)}
                      onMouseMove={this.handleSvgMouseMoveClick.bind(this)} onMouseUp={this.handleSvgMouseUpClick.bind(this)}>
                     {addImgHtml}
                     {addNoteHtml}
@@ -116,6 +120,11 @@ class EditStationChartPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        const $div = document.getElementById('point_chart');
+        this.pointChartBoxCoordinate = {
+            y: $div.offsetTop,
+            x: $div.offsetLeft,
+        };
         const {reportId} = this.props.params;
         if(reportId){
             this.getPointsChartDataRequest(reportId);
@@ -641,6 +650,7 @@ class EditStationChartPage extends Component {
 
     handleSvgMouseDownClick(e){
         e = e || window.event;
+        const {x,y} = this.pointChartBoxCoordinate || {};
         const {editLine,components} = this.state;
         let newLineCoordinate = [].concat(components);
         if(editLine) {
@@ -648,8 +658,8 @@ class EditStationChartPage extends Component {
             const lineFrom = {
                 id: uuid.v1(),
                 componentType: 'Line',
-                beginX: e.pageX - 220,
-                beginY: e.pageY - 130,
+                beginX: e.pageX - x,
+                beginY: e.pageY - y,
                 width: 2,
                 r: 0,
                 g: 0,
@@ -689,6 +699,7 @@ class EditStationChartPage extends Component {
 
     handleSvgMouseMoveClick(e){
         e = e || window.event;
+        const {x,y} = this.pointChartBoxCoordinate || {};
         if(this.editFlag){
             this.setState({
                 editCoordinate: {
@@ -699,8 +710,8 @@ class EditStationChartPage extends Component {
         }
         if(this.editLineFlag){
             let linePoint ={
-                top: e.pageY - 130,
-                left: e.pageX - 220
+                top: e.pageY - y,
+                left: e.pageX - x
             };
             this.editDrawLine(linePoint);
         }
@@ -709,8 +720,8 @@ class EditStationChartPage extends Component {
             let newComponents = [].concat(components);
             const newLineObj = newComponents[newComponents.length - 1];
             const lineObj = Object.assign({},newLineObj);
-            lineObj.endX = e.pageX - 220;
-            lineObj.endY = e.pageY - 130;
+            lineObj.endX = e.pageX - x;
+            lineObj.endY = e.pageY - y;
             newComponents[newComponents.length - 1] = lineObj;
             this.setState({
                 components: newComponents
