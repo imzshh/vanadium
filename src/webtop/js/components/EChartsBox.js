@@ -2,26 +2,22 @@
  * Created by benyue.liu on 2017/4/6.
  */
 import React, {Component, PropTypes} from 'react';
-import * as reduxUtility from '../utilities/reduxUtility';
-import DateTime from '../utilities/DateTime';
-import EChartsHeaderBox from '../components/EChartsHeaderBox';
-import EChartsFooterBox from '../components/EChartsFooterBox';
 import echarts, {line, bar} from 'echarts';
-import {Table,Icon} from 'antd';
 
 class EchartsBox extends Component {
 
     render(){
-        const {data,style} = this.props;
-        const {footer,chartStyle} = data || {};
-        const defaultStyle = {
-            width: '100%',
+        const {style} = this.props;
+        let defaultStyle = {
+            width: 600,
             height: 200
         };
+        if(style){
+            defaultStyle = Object.assign(defaultStyle,style);
+        }
         return (
-            <div style={style} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <div ref="report" style={chartStyle || defaultStyle}/>
-                <EChartsFooterBox data={footer}/>
+            <div className="v-cursor-move" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div ref="report" className="v-report-chart"/>
             </div>
         )
     }
@@ -35,12 +31,6 @@ class EchartsBox extends Component {
         }
     }
 
-    // shouldComponentUpdate(nextProps,nextState){
-    //     console.log(nextProps.style != this.props.style,nextProps.style,this.props.style);
-    //     return nextProps.options != this.props.options ||
-    //         nextProps.style != this.props.style;
-    // }
-
     componentDidUpdate(nextProps){
         const {data} = this.props;
         const {options} = data || {};
@@ -50,6 +40,7 @@ class EchartsBox extends Component {
         }
         if(options){
             myChart.setOption(options);
+            myChart.resize();
         }
     }
 

@@ -15,25 +15,25 @@ class MakeReportToolBox extends Component {
                     {lang.chart}
                 </div>
                 <ul className="v-tool-list">
-                    <li onClick={() => {this.handleSetReportBox({type: 'bar'})}}>
+                    <li onDragEnd={() => {this.handleSetReportBox({type: 'bar'})}} draggable={true}>
                         <Icon type="bar-chart"/>
                     </li>
-                    <li onClick={() => {this.handleSetReportBox({type: 'dot'})}}>
+                    <li onDragEnd={() => {this.handleSetReportBox({type: 'dot'})}} draggable={true}>
                         <Icon type="dot-chart"/>
                     </li>
-                    <li onClick={() => {this.handleSetReportBox({type: 'line'})}}>
+                    <li onDragEnd={() => {this.handleSetReportBox({type: 'line'})}} draggable={true}>
                         <Icon type="line-chart"/>
                     </li>
-                    <li onClick={() => {this.handleSetReportBox({type: 'picture'})}}>
+                    <li onDragEnd={() => {this.handleSetReportBox({type: 'picture'})}} draggable={true}>
                         <Icon type="picture"/>
                     </li>
-                    <li onClick={() => {this.handleSetReportBox({type: 'save'})}}>
+                    <li onDragEnd={() => {this.handleSetReportBox({type: 'save'})}} draggable={true}>
                         <Icon type="save"/>
                     </li>
-                    <li onClick={() => {this.handleSetReportBox({type: 'export'})}}>
+                    <li onDragEnd={() => {this.handleSetReportBox({type: 'export'})}} draggable={true}>
                         <Icon type="export"/>
                     </li>
-                    <li onClick={() => {this.handleSetReportBox({type: 'printer'})}}>
+                    <li onDragEnd={() => {this.handleSetReportBox({type: 'printer'})}} draggable={true}>
                         <Icon type="printer"/>
                     </li>
                 </ul>
