@@ -6,6 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import MakeReportToolBox from './MakeReportToolBox';
 import MakeReportSetBox from './MakeReportSetBox';
 import ZoomComponent from './reportSetComponents/ZoomComponent';
+import ImageBox from './reportSetComponents/ImageBox';
 import EChartsBox from './EChartsBox';
 import uuid from 'node-uuid'
 
@@ -34,12 +35,16 @@ class MakeReportBox extends Component {
         const reportItems = [];
         currentReport && currentReport.forEach((item,index) => {
             if(currentComponentId === item.id){
-                reportItems.push(<ZoomComponent style={item.style}
-                                                key={index} onZoom={this.handleListenZoomComponent.bind(this)}/>);
+                reportItems.push(<ZoomComponent style={item.style} key={index}
+                                                onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
             if(item.type == 'bar' || item.type == 'line'){
                 reportItems.push(<EChartsBox data={item.details} style={item.style}
                                              key={item.id} onSure={() => this.handleSureComponent(item.id,index)}/>);
+            }else if(item.type == 'picture'){
+                const {imgData = ''} = item.details || {};
+                reportItems.push(<ImageBox style={item.style} imgData={imgData}
+                                             key={item.id} onSet={() => this.handleSureComponent(item.id,index)}/>);
             }
         });
         return (
@@ -72,6 +77,7 @@ class MakeReportBox extends Component {
 
     handleSureComponent(id,index){
         const {currentReport} = this.state;
+        this.isComponentMove = true;
         if(index || index === 0){
             if(currentReport && currentReport[index]){
                 const style = currentReport[index].style;
@@ -86,6 +92,14 @@ class MakeReportBox extends Component {
             currentComponentIndex: index
         });
     }
+
+    // handleShowOrHideZoomComponent(){
+    //     this.setState({
+    //         currentComponentId: null,
+    //         currentComponentIndex: null,
+    //         currentComponentStyle: null
+    //     });
+    // }
 
     /*---------------------------------- drag or drop start ---------------------------------*/
     handleListenDragOver(ev){
@@ -119,13 +133,13 @@ class MakeReportBox extends Component {
                 zoomX: e.pageX,
                 zoomY: e.pageY,
             };
-            return true;
         }
-        this.initComponentMoveXY = {
-            x: e.pageX,
-            y: e.pageY
-        };
-        this.isComponentMove = true;
+        if(this.isComponentMove){
+            this.initComponentMoveXY = {
+                x: e.pageX,
+                y: e.pageY
+            };
+        }
         return true;
     }
 
@@ -149,6 +163,7 @@ class MakeReportBox extends Component {
         this.curentComponentXY = null;
         this.zoomComponentType = null;
         this.zoomComponentXY = null;
+        return false;
     }
     /*---------------------------------- move end ---------------------------------*/
 
@@ -168,10 +183,10 @@ class MakeReportBox extends Component {
                 zoomX: e.pageX - zoomX,
                 zoomY: e.pageY - zoomY
             });
-            if(changeStyle.height < 30){
+            if(changeStyle.height < 10){
                 changeStyle.height = style.height;
             }
-            if(changeStyle.width < 30){
+            if(changeStyle.width < 10){
                 changeStyle.width = style.width;
             }
             componentItem.style = changeStyle;
@@ -321,13 +336,22 @@ class MakeReportBox extends Component {
                             type: 'line',
                             data: [20,9,18,31,12]
                         }]
-                    },
-                    header: {
-
-                    },
-                    footer: {
-
                     }
+                }
+            });
+        }else if(type == 'picture'){
+            reportComponents.push({
+                type: type,
+                style: {
+                    position: 'absolute',
+                    top: y ? y - 100 - top : 0,
+                    left: x ? x - 100 - left : 0,
+                    width: 200,
+                    height: 200
+                },
+                id: uuid.v1(),
+                details: {
+                    imageData: ''
                 }
             });
         }
