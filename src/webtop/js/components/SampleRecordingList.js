@@ -123,16 +123,17 @@ class SampleRecordingList extends Component {
                 </div>
             )
         }
+        const dimensionsOfNoFormula = [];
+        dimensions.forEach(feature => {
+            if(feature.get('formula')){
+                return null;
+            }
+            const len = dimensionsOfNoFormula.length;
+            dimensionsOfNoFormula.push(<SampleItem feature={feature} key={feature.get('id')} index={len} onEnter={this.handleListenEnter.bind(this)}/>);
+        });
         return (
             <div>
-                {
-                    dimensions.map((feature,index) => {
-                        if(feature.get('formula')){
-                            return null;
-                        }
-                         return <SampleItem feature={feature} key={feature.get('id')} index={index} onEnter={this.handleListenEnter.bind(this)}/>;
-                    })
-                }
+                {dimensionsOfNoFormula}
             </div>
         )
     }
