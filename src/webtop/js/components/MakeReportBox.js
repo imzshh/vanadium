@@ -16,6 +16,7 @@ class MakeReportBox extends Component {
         super(props);
         this.state = {
             currentReport: [],
+            currentComponent: null,
             currentComponentId: null,
             currentComponentIndex: null,
             currentComponentStyle: null,
@@ -31,14 +32,14 @@ class MakeReportBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {currentReport,currentComponentId} = this.state;
+        const {currentReport,currentComponentId,currentComponent} = this.state;
         const reportItems = [];
         currentReport && currentReport.forEach((item,index) => {
             if(currentComponentId === item.id){
                 reportItems.push(<ZoomComponent style={item.style} key={index}
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
-            if(item.type == 'bar' || item.type == 'line'){
+            if(item.type == 'histogram' || item.type == 'line'){
                 reportItems.push(<EChartsBox data={item.details} style={item.style}
                                              key={item.id} onSure={() => this.handleSureComponent(item.id,index)}/>);
             }else if(item.type == 'picture'){
@@ -55,7 +56,7 @@ class MakeReportBox extends Component {
                      onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
                     {reportItems}
                 </div>
-                <MakeReportSetBox />
+                <MakeReportSetBox component={currentComponent}/>
             </div>
         )
     }
@@ -252,18 +253,19 @@ class MakeReportBox extends Component {
         if(currentReport){
             reportComponents = [].concat(currentReport);
         }
-        const {type} = data || {};
+        const {type,config,style} = data || {};
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};
         const {top = 0,left = 0} = this.boxCoordinate || {};
-        if(type == 'bar'){
+        if(type == 'histogram'){
+            const {width = 600,height = 200} = style || {};
             reportComponents.push({
                 type: type,
                 style: {
                     position: 'absolute',
-                    top: y ? y - 100 - top : 0,
-                    left: x ? x - 300 - left : 0,
-                    width: 600,
-                    height: 200
+                    top: y ? y - height/2 - top : 0,
+                    left: x ? x - width/2 - left : 0,
+                    width: width,
+                    height: height
                 },
                 id: uuid.v1(),
                 details: {
@@ -356,7 +358,8 @@ class MakeReportBox extends Component {
             });
         }
         this.setState({
-            currentReport: reportComponents
+            currentReport: reportComponents,
+            currentComponent: data
         });
     }
     /*---------------------------------- init component end ---------------------------------*/

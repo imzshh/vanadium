@@ -49,6 +49,14 @@
   overflow: auto;
 }
 
+.v-form-item-before {
+  margin-right: 5px;
+}
+
+.v-form-item-after {
+  margin-left: 5px;
+}
+
 .v-tool-list {
   li {
     display: inline-block;
@@ -174,10 +182,11 @@
 }
 
 .v-report-upload-input {
+  display: block;
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
 }
