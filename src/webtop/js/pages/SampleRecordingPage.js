@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
+import SampleRecordingList from '../components/SampleRecordingList';
 import {
     Button,
     Col,
@@ -18,96 +19,6 @@ import {
 
 const createForm = Form.create;
 const FormItem = Form.Item;
-
-class SampleItem extends Component {
-
-    constructor(props){
-        super(props);
-        this.state = {
-            actual: null
-        };
-    }
-
-    render(){
-        const {feature} = this.props;
-        const {actual} = this.state;
-        if(!feature){
-            return null;
-        }
-        const formItemLayout = {
-            labelCol: {span: 7},
-            wrapperCol: {span: 15}
-        };
-        const labelName = `${feature.get('code')}`;
-        const fieldName = `dimensionId_${feature.get('id')}`;
-        const tolerances = feature.get('tolerances');
-        let ut = 1,lt = -1,us = 1.5,ls = -1.5,ur = 2,lr = -2;
-        tolerances && tolerances.forEach(tolerance => {
-            switch (tolerance.code){
-                case 'RejectLower':
-                    lr = tolerance.value;
-                    break;
-                case 'RejectUpper':
-                    ur = tolerance.value;
-                    break;
-                case 'SpecLower':
-                    ls = tolerance.value;
-                    break;
-                case 'SpecUpper':
-                    us = tolerance.value;
-                    break;
-                case 'TrendLower':
-                    lt = tolerance.value;
-                    break;
-                case 'TrendUpper':
-                    ut = tolerance.value;
-                    break;
-            }
-        });
-        let deviation = null;
-        const nominal = feature.get('nominal');
-        if((actual || actual === 0) && (nominal || nominal === 0)){
-            deviation = (actual - nominal).toFixed(2);
-        }
-        let color = webtopUtility.getGreenColor();
-        if(deviation || deviation === 0){
-            if((deviation >= us && deviation < ur) || (deviation <= ls && deviation > lr)){
-                color = webtopUtility.getYellowColor();
-            }else if (deviation >= ur || deviation <= lr){
-                color = webtopUtility.getRedColor();
-            }
-        }
-        return (
-            <FormItem {...formItemLayout} label={labelName} key={feature.get('id')} >
-                <Input type="number" name={fieldName} step="0.01" style={{ width: 100 }}
-                       onChange={this.handleChangeCycleActual.bind(this)}/>
-                <span className="v-record-sample-span deviation" style={{color: color}}>{deviation}</span>
-                <span className="v-record-sample-span">{nominal}</span>
-            </FormItem>
-        );
-    }
-
-    componentWillMount(){
-        const {feature} = this.props;
-        if(feature){
-            const actual = feature.get('actual');
-            this.setState({
-                actual: actual
-            });
-        }
-    }
-
-    handleChangeCycleActual(e){
-        this.setState({
-            actual: e.target.value
-        });
-    }
-
-    shouldComponentUpdate(nextProps,nextState){
-        return this.props.feature != nextProps.feature ||
-                this.state.actual != nextState.actual;
-    }
-}
 
 class SampleRecordingPage extends Component {
 
@@ -125,12 +36,6 @@ class SampleRecordingPage extends Component {
             margin: '20px auto',
             position: 'relative'
         };
-        const msgStyle = {
-            fontSize: '14px',
-            textAlign: 'center',
-            marginTop: '40px',
-            color: '#999'
-        };
         const dimensionsWrap = {
             maxHeight: '70%',
             width: '100%',
@@ -140,43 +45,22 @@ class SampleRecordingPage extends Component {
             labelCol: {span: 7},
             wrapperCol: {span: 15}
         };
-        if(!params.partId){
-            return null;
-        }
-        const model = parts.getById(params.partId);
-        if (! model) {
-            return null;
-        }
-        const dimensions = model.get('dimensions');
-        if (! dimensions) {
-            return (
-                <div style={msgStyle}>
-                    {lang.pleaseWaitLoadingData} <Spin />
-                </div>
-            )
-        }
-        let featuresFormItems = [];
-        dimensions.forEach(feature => {
-            if(feature.get('formula')){
-                return;
-            }
-            featuresFormItems.push(
-                <SampleItem feature={feature} key={feature.get('id')}/>
-            );
-        });
+        const model = params.partId && parts.getById(params.partId);
+        const dimensions = model && model.get('dimensions');
+
         return (
             <div style={wrapStyle}  ref="dimensions">
-                <Form ref="form" onSubmit={this.handleFormSubmit.bind(this)}>
+                <Form ref="form">
                     <FormItem {...formItemLayout} label={lang.measuringTime} required>
                         {getFieldDecorator('startDate')(
-                            <DatePicker showTime format="YYYY-MM-DD HH:mm:ss" style={{ width: 200 }}/>
+                            <DatePicker showTime format="YYYY-MM-DD HH:mm:ss" style={{ width: 200 }} onOk={this.handleNextInputFocus.bind(this)}/>
                         )}
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.sampleCode} style={{ paddingBottom: '15px' }}>
-                        {getFieldDecorator('sampleCode')(<Input type="text" style={{ width: 200 }} />)}
+                        {getFieldDecorator('sampleCode')(<Input type="text" style={{ width: 200 }} onKeyDown={this.handleListEnter.bind(this)}/>)}
                     </FormItem>
                     <div style={btnStyle}>
-                        <Button type="primary" htmlType="submit">{lang.ok}</Button>
+                        <Button type="primary" onClick={this.handleFormSubmit.bind(this)}>{lang.ok}</Button>
                     </div>
                 </Form>
                 <div style={dimensionsWrap}>
@@ -185,7 +69,7 @@ class SampleRecordingPage extends Component {
                         <span className="v-record-sample-span">{lang.deviation}</span>
                         <span className="v-record-sample-span">{lang.nominal}</span>
                     </FormItem>
-                    {featuresFormItems}
+                    <SampleRecordingList dimensions={dimensions} onEnter={this.handleDimensionInputListerEnter.bind(this)}/>
                 </div>
             </div>
         )
@@ -193,10 +77,12 @@ class SampleRecordingPage extends Component {
 
     componentDidMount () {
         this.checkAndGetFeatures();
+        this.$inputs = this.refs.dimensions.querySelectorAll('input');
     }
 
     componentDidUpdate(nextProps) {
         this.checkAndGetFeatures();
+        this.$inputs = this.refs.dimensions.querySelectorAll('input');
     }
 
     handleFormSubmit(event) {
@@ -221,12 +107,12 @@ class SampleRecordingPage extends Component {
         });
     }
 
-    checkAndGetFeatures () {
-        const {partId} = this.props.params;
+    checkAndGetFeatures (props) {
+        const {parts,params,getModelDetailRequest} = props || this.props;
+        const {partId} = params || {};
         if(!partId){
             return;
         }
-        const {parts,getModelDetailRequest} = this.props;
         const model = parts.getById(partId);
         if(!model){
             return;
@@ -235,7 +121,28 @@ class SampleRecordingPage extends Component {
         if (!dimensions) {
             getModelDetailRequest && getModelDetailRequest({modelId:partId});
         }
-    } 
+    }
+
+    handleNextInputFocus(){
+        const $inputs = this.$inputs;
+        $inputs && $inputs[1].focus();
+    }
+
+    handleListEnter(){
+        const $inputs = this.$inputs;
+        $inputs && $inputs[2].focus();
+    }
+
+    handleDimensionInputListerEnter(index){
+        const $inputs = this.$inputs;
+        if($inputs){
+            $inputs.forEach((item,i) => {
+                if(index + 2 == i && i < $inputs.length - 1){
+                    $inputs[i+1].focus();
+                }
+            });
+        }
+    }
 
     submitForm (values, callback) {
         const {partId} = this.props.params;
@@ -245,7 +152,11 @@ class SampleRecordingPage extends Component {
         }
         let metrics = [];
         var dimensionWrap = this.refs.dimensions;
-        dimensionWrap.querySelectorAll('input').forEach((d,index) => {
+        const $inputs = this.$inputs;
+        if(!$inputs){
+            return;
+        }
+        $inputs.forEach((d,index) => {
             if(index <= 1){
                 return;
             }
@@ -271,13 +182,15 @@ class SampleRecordingPage extends Component {
             dimensionWrap.querySelectorAll('.deviation').forEach(c => {
                 c.innerHTML = '';
             });
-            dimensionWrap.querySelectorAll('input').forEach((d) => {
+            $inputs.forEach((d) => {
                 d.value = '';
             });
         });
     }
 }
+
 SampleRecordingPage = createForm()(SampleRecordingPage);
+
 export default reduxUtility.connectComponent({
     component: SampleRecordingPage,
     stateProps: [
