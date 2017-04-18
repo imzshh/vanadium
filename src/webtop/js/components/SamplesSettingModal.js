@@ -17,7 +17,7 @@ class SamplesSettingModal extends Component {
         const { getFieldDecorator } = this.props.form;
         const formItemLayout = {
             labelCol: { span: 7 },
-            wrapperCol: { span: 15}
+            wrapperCol: { span: 11}
         };
         let sampleContent = '';
         if(showContent){
@@ -42,7 +42,7 @@ class SamplesSettingModal extends Component {
                             </FormItem>
                             <FormItem {...formItemLayout} label={lang.carBodyCode}>
                                 {getFieldDecorator('codes',{initialValue: data.codes})(
-                                    <Input type="text" placeholder={lang.carBodyCode} style={{width: '180px'}}/>
+                                    <Input type="text" placeholder={lang.carBodyCode}/>
                                 )}
                             </FormItem>
                             <FormItem  {...formItemLayout} label={lang.samplesCount}>
