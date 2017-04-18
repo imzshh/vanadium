@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+import DateTime from '../utilities/DateTime';
 import {Button,Row,Col,message,Modal,Spin,Table} from 'antd';
 import {listActivities,deleteActivity} from '../apis/activityApi';
 import ActivityManagementForm from '../components/ActivityManagementForm';
@@ -48,16 +49,16 @@ class ActivityManagementPage extends Component {
             activitiesTableData.push({
                 "id" : e.id,
                 "key" : e.key,
-                "createdAt" : e.createdAt,
+                "occurredAt" : e.occurredAt,
                 "content" : e.detail.content,
-                "nextSampleCode" : e.detail.nextSampleCode,
+                "nextCycleCode" : e.detail.nextCycleCode,
                 "title" : e.title,
                 "targets" : e.targets
             });
         });
         let columns = [{
             title: lang.time,
-            dataIndex: 'createdAt',
+            dataIndex: 'occurredAt',
             width: 200
         },{
             title: lang.title,
@@ -69,7 +70,7 @@ class ActivityManagementPage extends Component {
             width: 300
         },{
             title: lang.nextSampleCode,
-            dataIndex: 'nextSampleCode',
+            dataIndex: 'nextCycleCode',
             width: 200
         }];
         const tableHeight = {
@@ -249,11 +250,9 @@ class ActivityManagementPage extends Component {
                     let activities = body.activities;
                     activities.forEach(item => {
                         item.key = item.id;
-                        let createdAt = item.createdAt;
-                        if(createdAt){
-                            let dateTime = createdAt.split('T');
-                            let time = dateTime[1].split('.');
-                            item.createdAt = dateTime[0] + ' ' + time[0];
+                        let occurredAt = item.occurredAt;
+                        if(occurredAt){
+                            item.occurredAt = (new DateTime(occurredAt)).toString();
                         }
                     });
                     if(this.isMountedFlag){

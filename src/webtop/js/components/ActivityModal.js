@@ -21,9 +21,9 @@ class ActivityModal extends Component {
         if(!data){
             return null;
         }
-        let createdAt = undefined;
-        if(data.createdAt){
-            createdAt = DateTime.parse(data.createdAt).toString();
+        let occurredAt = undefined;
+        if(data.occurredAt){
+            occurredAt = DateTime.parse(data.occurredAt).toString();
         }
         return (
             <Modal maskClosable={false} title={lang.viewActivity} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
@@ -35,12 +35,12 @@ class ActivityModal extends Component {
                             )}
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.time}>
-                            {getFieldDecorator('createdAt', { initialValue: createdAt })(
+                            {getFieldDecorator('occurredAt', { initialValue: occurredAt })(
                                 <Input disabled={true} />
                             )}
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.nextSampleCode}>
-                            {getFieldDecorator('title', { initialValue:  data.detail.nextSampleCode})(
+                            {getFieldDecorator('title', { initialValue:  data.detail.nextCycleCode})(
                                 <Input disabled={true} />
                             )}
                         </FormItem>

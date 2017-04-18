@@ -76,7 +76,7 @@ class ActivityTargetsFormControl extends Component {
         let dataSource = [];
         if(targets&&dimensions){
             targets.forEach(item => {
-                if(item.type == "Point"){
+                if(item.type == "Dimension"){
                     dimensions.forEach(dimension => {
                         let id = dimension.get('id');
                         if(item.id == id){
@@ -116,7 +116,7 @@ class ActivityTargetsFormControl extends Component {
             let index = this.handleGetPointsIndex(pointList,item.key);
             if(index === -1){
                 let obj = {
-                    type: "Point",
+                    type: "Dimension",
                     id: item.key
                 };
                 pointList.push(obj);

@@ -13,17 +13,17 @@ class ActivityManagementForm extends Component {
 
     render(){
         let {lang,activity,partId} = this.props;
-        const {createdAt} = activity || {};
-        const createdAtValue = createdAt ? moment(createdAt,"YYYY-MM-DD HH:mm:ss") : null;
-        let formData = {createdAt:createdAtValue};
+        const {occurredAt} = activity || {};
+        const occurredAtValue = occurredAt ? moment(occurredAt,"YYYY-MM-DD HH:mm:ss") : null;
+        let formData = {occurredAt:occurredAtValue};
         if(activity){
-            formData = Object.assign({},activity,{createdAt:createdAtValue});
+            formData = Object.assign({},activity,{occurredAt:occurredAtValue});
         }
         let items = [{
             id: 'title',
             label: lang.title
         },{
-            id: 'createdAt',
+            id: 'occurredAt',
             label: lang.time,
             controlType: DatePicker,
             controlPropsMapper: (controlProps, data) => {
@@ -32,7 +32,7 @@ class ActivityManagementForm extends Component {
                 return controlProps;
             }
         },{
-            id: 'nextSampleCode',
+            id: 'nextCycleCode',
             label: lang.nextSampleCode
         },{
             id: 'targets',
@@ -86,7 +86,7 @@ class ActivityManagementForm extends Component {
         if(!modelId){
             return null;
         }
-        if(!values.createdAt)
+        if(!values.occurredAt)
         {
             message.error(lang.pleaseSelectTime);
             return null;
@@ -96,14 +96,14 @@ class ActivityManagementForm extends Component {
         
         if(targets){
             targets.forEach(item => {
-                if(item.type == "Part"){
+                if(item.type == "Model"){
                     exitTargetTypeIsPart = true;
                 }
             });
 
             if(!exitTargetTypeIsPart){
                 let obj = {
-                    type: "Part",
+                    type: "Model",
                     id: modelId
                 };
                 targets.push(obj);
@@ -111,7 +111,7 @@ class ActivityManagementForm extends Component {
         }
         else{
             targets = [{
-                type: "Part",
+                type: "Model",
                 id: modelId
             }];
         }
@@ -120,11 +120,11 @@ class ActivityManagementForm extends Component {
             modelId: modelId,
             activity: {
                 title: values.title || '',
-                createdAt: values.createdAt ? values.createdAt.format("YYYY-MM-DD HH:mm:ss") : '',
+                occurredAt: values.occurredAt ? values.occurredAt.format("YYYY-MM-DD HH:mm:ss") : '',
                 targets: targets,
                 detail : {
                     content: values.content || '',
-                    nextSampleCode: values.nextSampleCode || '',
+                    nextCycleCode: values.nextCycleCode || '',
                 }
             }
         };
