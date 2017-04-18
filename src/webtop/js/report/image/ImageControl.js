@@ -1,9 +1,9 @@
 /**
- * Created by benyue.liu on 2017/4/14.
+ * Created by benyue.liu on 2017/4/18.
  */
 import React, {Component, PropTypes} from 'react';
 
-class ImageBox extends Component {
+class ImageControl extends Component {
 
     constructor(props){
         super(props);
@@ -30,8 +30,8 @@ class ImageBox extends Component {
     }
 
     handleSelectCurrentImageComponent(){
-        const {onSet} = this.props;
-        onSet && onSet();
+        const {onSet,lang} = this.props;
+        onSet && onSet({});
     }
 
     handleUploadImageClick(e){
@@ -58,4 +58,4 @@ class ImageBox extends Component {
     }
 }
 
-module.exports = ImageBox;
+module.exports = ImageControl;

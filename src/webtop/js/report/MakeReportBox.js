@@ -4,11 +4,11 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import MakeReportToolBox from './MakeReportToolBox';
-import MakeReportSetBox from './MakeReportSetBox';
-import ZoomComponent from './reportSetComponents/ZoomComponent';
-import ImageBox from './reportSetComponents/ImageBox';
-import EChartsBox from './EChartsBox';
-import uuid from 'node-uuid'
+import ReportParamsSetBox from './ReportParamsSetBox';
+import ZoomComponent from './ZoomComponent';
+import ImageControl from './image/ImageControl';
+import ControlChartControl from './controlChart/ControlChartControl';
+import HistogramChartControl from './histogramChart/HistogramChartControl';
 
 class MakeReportBox extends Component {
 
@@ -17,7 +17,7 @@ class MakeReportBox extends Component {
         this.state = {
             currentReport: [],
             currentComponent: null,
-            currentComponentId: null,
+            currentComponentFormConfig: null,
             currentComponentIndex: null,
             currentComponentStyle: null,
         };
@@ -32,20 +32,24 @@ class MakeReportBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {currentReport,currentComponentId,currentComponent} = this.state;
+        const {currentReport,currentComponent,currentComponentFormConfig} = this.state;
+        const {config,id} = currentComponent || {};
         const reportItems = [];
         currentReport && currentReport.forEach((item,index) => {
-            if(currentComponentId === item.id){
+            if(id === item.id){
                 reportItems.push(<ZoomComponent style={item.style} key={index}
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
-            if(item.type == 'histogram' || item.type == 'line'){
-                reportItems.push(<EChartsBox data={item.details} style={item.style}
-                                             key={item.id} onSure={() => this.handleSureComponent(item.id,index)}/>);
+            if(item.type == 'controlChart'){
+                reportItems.push(<ControlChartControl params={item.config} style={item.style}
+                                             key={item.id} onSure={(config) => this.handleSureComponent(config,item,index)}/>);
+            }else if(item.type == 'histogramChart'){
+                reportItems.push(<HistogramChartControl params={item.config} style={item.style}
+                                                        key={item.id} onSure={(config) => this.handleSureComponent(config,item,index)}/>);
             }else if(item.type == 'picture'){
-                const {imgData = ''} = item.details || {};
-                reportItems.push(<ImageBox style={item.style} imgData={imgData}
-                                             key={item.id} onSet={() => this.handleSureComponent(item.id,index)}/>);
+                const {imgData = ''} = item.config || {};
+                reportItems.push(<ImageControl style={item.style} imgData={imgData}
+                                             key={item.id} onSet={(config) => this.handleSureComponent(config,item,index)}/>);
             }
         });
         return (
@@ -56,7 +60,7 @@ class MakeReportBox extends Component {
                      onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
                     {reportItems}
                 </div>
-                <MakeReportSetBox component={currentComponent}/>
+                <ReportParamsSetBox formConfig={currentComponentFormConfig} formValues={config}/>
             </div>
         )
     }
@@ -76,7 +80,7 @@ class MakeReportBox extends Component {
         });
     }
 
-    handleSureComponent(id,index){
+    handleSureComponent(config,item,index){
         const {currentReport} = this.state;
         this.isComponentMove = true;
         if(index || index === 0){
@@ -89,8 +93,9 @@ class MakeReportBox extends Component {
             }
         }
         this.setState({
-            currentComponentId: id,
-            currentComponentIndex: index
+            currentComponent: item,
+            currentComponentIndex: index,
+            currentComponentFormConfig: config
         });
     }
 
@@ -170,13 +175,14 @@ class MakeReportBox extends Component {
 
     /*---------------------------------- zoom component setting start ---------------------------------*/
     listenComponentZoom(e){
-        const {currentReport,currentComponentId,currentComponentIndex} = this.state;
+        const {currentReport,currentComponent,currentComponentIndex} = this.state;
+        const {id} = currentComponent || {};
         const {zoomX,zoomY} = this.zoomComponentXY || {};
         const type = this.zoomComponentType;
         if(!type || !currentComponentIndex && currentComponentIndex !== 0){
             return;
         }
-        if(currentReport && currentComponentId){
+        if(currentReport && id){
             const list = [].concat(currentReport);
             const componentItem = list[currentComponentIndex];
             const style = componentItem.style || {};
@@ -246,120 +252,31 @@ class MakeReportBox extends Component {
     /*---------------------------------- zoom component setting end ---------------------------------*/
 
     /*---------------------------------- init component start ---------------------------------*/
-    handleSetReport(data){
+    handleSetReport(component){
+        if(!component){
+            return null;
+        }
         const {currentReport} = this.state;
         this.isEndDragFlag = false;
         let reportComponents = [];
         if(currentReport){
             reportComponents = [].concat(currentReport);
         }
-        const {type,config,style} = data || {};
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};
         const {top = 0,left = 0} = this.boxCoordinate || {};
-        if(type == 'histogram'){
-            const {width = 600,height = 200} = style || {};
-            reportComponents.push({
-                type: type,
-                style: {
-                    position: 'absolute',
-                    top: y ? y - height/2 - top : 0,
-                    left: x ? x - width/2 - left : 0,
-                    width: width,
-                    height: height
-                },
-                id: uuid.v1(),
-                details: {
-                    options: {
-                        animation: false,
-                        tooltip: {
-                            trigger: 'axis'
-                        },
-                        grid: {
-                            left: 50,
-                            right: 0,
-                            top: 5,
-                            bottom: 5
-                        },
-                        xAxis: {
-                            type: 'category',
-                            show: false,
-                            data: [1,2,3,4,5]
-                        },
-                        yAxis: {
-                            type: 'value'
-                        },
-                        series: [{
-                            name: '销量',
-                            type: 'bar',
-                            label: {
-                                normal: {
-                                    show: true,
-                                    position: 'inside'
-                                }
-                            },
-                            data: [20,9,18,31,12]
-                        }]
-                    }
-                }
-            });
-        }else if(type == 'line'){
-            reportComponents.push({
-                type: type,
-                style: {
-                    position: 'absolute',
-                    top: y ? y - 100 - top : 0,
-                    left: x ? x - 300 - left : 0,
-                    width: 600,
-                    height: 200
-                },
-                id: uuid.v1(),
-                details: {
-                    options: {
-                        animation: false,
-                        tooltip: {
-                            trigger: 'axis'
-                        },
-                        grid: {
-                            left: 50,
-                            right: 0,
-                            top: 5,
-                            bottom: 5
-                        },
-                        xAxis: {
-                            type: 'category',
-                            show: false,
-                            data: [1,2,3,4,5]
-                        },
-                        yAxis: {
-                            type: 'value'
-                        },
-                        series: [{
-                            name: '销量',
-                            type: 'line',
-                            data: [20,9,18,31,12]
-                        }]
-                    }
-                }
-            });
-        }else if(type == 'picture'){
-            reportComponents.push({
-                type: type,
-                style: {
-                    position: 'absolute',
-                    top: y ? y - 100 - top : 0,
-                    left: x ? x - 100 - left : 0,
-                    width: 200,
-                    height: 200
-                },
-                id: uuid.v1(),
-                details: {
-                    imageData: ''
-                }
-            });
-        }
+        const {style} = component || {};
+        const {width,height} = style || {};
+        component.style = {
+            position: 'absolute',
+            top: y ? y - top : 0,
+            left: x ? x - left : 0,
+            width: width,
+            height: height
+        };
+        reportComponents.push(component);
         this.setState({
             currentReport: reportComponents,
-            currentComponent: data
+            currentComponent: component
         });
     }
     /*---------------------------------- init component end ---------------------------------*/
@@ -373,13 +290,14 @@ class MakeReportBox extends Component {
             yValue = e.pageY - initXY.y;
         }
         if((xValue || xValue === 0) && (yValue || yValue === 0)){
-            const {currentReport,currentComponentId,currentComponentIndex} = this.state;
+            const {currentReport,currentComponent,currentComponentIndex} = this.state;
+            const {id} = currentComponent || {};
             const xy = this.curentComponentXY;
             const {x,y} = xy || {};
             if(!currentComponentIndex && currentComponentIndex !== 0){
                 return;
             }
-            if(currentReport && currentComponentId){
+            if(currentReport && id){
                 const list = [].concat(currentReport);
                 const componentItem = list[currentComponentIndex];
                 const style = componentItem.style || {};

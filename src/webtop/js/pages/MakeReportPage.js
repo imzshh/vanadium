@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import MakeReportBox from '../components/MakeReportBox';
+import MakeReportBox from '../report/MakeReportBox';
 
 class MakeReportPage extends Component {
 
