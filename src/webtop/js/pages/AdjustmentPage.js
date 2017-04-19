@@ -20,6 +20,7 @@ class AdjustmentPage extends Component {
         super(props);
         this.state = {
             dataSource: null,
+            isLoading: true,
             modalVisible: false,
             formModalType: 'add',
             modalData: null,
@@ -29,12 +30,12 @@ class AdjustmentPage extends Component {
 
     render(){
         const {lang,appState} = this.props;
-        const {dataSource,modalVisible,formModalType,modalData,AdjustmentFormModal} = this.state;
+        const {dataSource,modalVisible,formModalType,modalData,AdjustmentFormModal,isLoading} = this.state;
         const tableStyle = {
             minHeight: 300,
             height: 'calc(100vh - 240px)'
         };
-        if(!dataSource){
+        if(isLoading){
             return (
                 <div className='v-init-loading'>
                     {lang.pleaseWaitLoadingData} <Spin />
@@ -251,6 +252,11 @@ class AdjustmentPage extends Component {
             };
             adjustmentApi.addAdjustment({adjustment: options}).then(({request,body}) => {
                 message.success(lang.addSuccessfully);
+                if(this.isMountedFlag){
+                    this.setState({
+                        modalVisible: false
+                    });
+                }
             }).then(() => {
                 this.getAdjustmentDetailsOfFixture(fixtureId);
             }).catch(err => {
@@ -285,6 +291,11 @@ class AdjustmentPage extends Component {
             };
             adjustmentApi.editAdjustment(options).then(({request,body}) => {
                 message.success(lang.editSuccessfully);
+                if(this.isMountedFlag){
+                    this.setState({
+                        modalVisible: false
+                    });
+                }
             }).then(() => {
                 this.getAdjustmentDetailsOfFixture(fixtureId);
             }).catch(err => {
@@ -307,15 +318,25 @@ class AdjustmentPage extends Component {
     }
 
     getAdjustmentDetailsOfFixture(fixtureId){
-        adjustmentApi.getAdjustmentDetails(fixtureId).then(({request,body}) => {
-            let data = this.perfectAdjustment(body.adjustments);
-            if(this.isMountedFlag){
-                this.setState({
-                    dataSource: data
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
+        this.setState({
+            isLoading: true
+        },() => {
+            adjustmentApi.getAdjustmentDetails(fixtureId).then(({request,body}) => {
+                let data = this.perfectAdjustment(body.adjustments);
+                if(this.isMountedFlag){
+                    this.setState({
+                        dataSource: data,
+                        isLoading: false
+                    });
+                }
+            }).catch(err => {
+                this.props.setError(err);
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading: false
+                    });
+                }
+            });
         });
     }
 

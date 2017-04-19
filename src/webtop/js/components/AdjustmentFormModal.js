@@ -100,9 +100,6 @@ class AdjustmentFormModal extends Component {
                     values.operatedAt = values.operatedAt.format("YYYY-MM-DD HH:mm:ss");
                     onSave(values);
                 }
-                if(onIsShowModal){
-                    onIsShowModal(false);
-                }
             }else{
                 const {lang} = this.props;
                 message.error(lang.addAdjustmentTime);
