@@ -40,7 +40,7 @@ class FontTypeModal extends Component {
             let familyStyle = {
                 fontFamily: family.value
             };
-            let familyItem = <Option key={index} value={family.value}><span style={familyStyle}>{family.name}</span></Option>;
+            let familyItem = <Option key={index} value={family.value} name={family.name}><span style={familyStyle}>{family.name}</span></Option>;
             familyMenu.push(familyItem);
         });
         fontSizeList.forEach((size,index) => {
@@ -48,13 +48,13 @@ class FontTypeModal extends Component {
                 fontSize: size
             };
             const fontSizeValue = size ? size + '': '';
-            let fontSizeItem = <Option key={size} value={fontSizeValue}><span style={fontSizeStyle}>{size}</span></Option>;
+            let fontSizeItem = <Option key={size} value={fontSizeValue} name={size}><span style={fontSizeStyle}>{size}</span></Option>;
             fontSizeMenu.push(fontSizeItem);
         });
         fontStyleList.forEach((style,index) => {
             let newFontStyle = this.trimFontStyle(style.value);
             const fontValue = style.value ? style.value + '' : '0';
-            let fontStyleItem = <Option key={style.value} value={fontValue}><span style={newFontStyle}>{style.name}</span></Option>;
+            let fontStyleItem = <Option key={style.value} value={fontValue} name={style.name}><span style={newFontStyle}>{style.name}</span></Option>;
             fontStyleMenu.push(fontStyleItem);
         });
         let fontType = this.trimFontStyle(fontStyle);
@@ -79,18 +79,21 @@ class FontTypeModal extends Component {
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.fontFamily}>
                             <Select value={fontFamily} onChange={this.handleSelectFamilyChange.bind(this)} style={{width: '120px'}} showSearch
+                                    filterOption={(input, option) => option.props.name.indexOf(input) >= 0}
                                     optionFilterProp="children" notFoundContent={lang.noSearchedData}>
                                 {familyMenu}
                             </Select>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.fontSize}>
                             <Select value={fontSize} onChange={this.handleSelectFontSizeChange.bind(this)} style={{width: '120px'}} showSearch
+                                    filterOption={(input, option) => option.props.name.indexOf(input) >= 0}
                                     optionFilterProp="children" notFoundContent={lang.noSearchedData}>
                                 {fontSizeMenu}
                             </Select>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.fontType}>
                             <Select value={fontStyleValue + ''} onChange={this.handleSelectFontStyleChange.bind(this)} style={{width: '120px'}} showSearch
+                                    filterOption={(input, option) => option.props.name.indexOf(input) >= 0}
                                     optionFilterProp="children" notFoundContent={lang.noSearchedData}>
                                 {fontStyleMenu}
                             </Select>

@@ -19,12 +19,12 @@ class SampleSetControl extends Component {
     render(){
         const {lang,data} = this.props;
         return (
-            <div className="v-report-sample-setting">
-                <div className="v-report-sample-setting-title">
+            <div className="v-report-setting">
+                <div className="v-report-setting-title">
                     <a onClick={this.handleShowModalClick.bind(this)}>{lang.changeSamplesSetting}</a>
                     <span>{lang.sampleSet}</span>
                 </div>
-                <div className="v-report-sample-setting-content">
+                <div className="v-report-setting-content">
                     <SamplesSettingModal title={lang.changeSamplesSetting} data={data} visible={this.state.modalVisible} showContent={true}
                                          onQuery={this.getFormData.bind(this)} onShowModal={this.handleHideModal.bind(this)}/>
                 </div>

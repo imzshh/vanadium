@@ -3,13 +3,13 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
-import {getControlChartConfig} from './ControlChartControlConfig';
 import echarts, {line, bar} from 'echarts';
 
 class ControlChartControl extends Component {
 
     render(){
-        const {style} = this.props;
+        const {params} = this.props;
+        const {style} = params || {};
         let defaultStyle = {
             width: 600,
             height: 200
@@ -27,8 +27,6 @@ class ControlChartControl extends Component {
     componentDidMount(){
         this.myChart = echarts.init(this.refs.controlChart);
         this.setControlChart();
-        // const {onSure,lang} = this.props;
-        // onSure && onSure(getControlChartConfig(lang));
     }
 
     componentDidUpdate(nextProps){
@@ -36,8 +34,16 @@ class ControlChartControl extends Component {
     }
 
     handleSelectCurrentComponent(){
-        const {onSure,lang} = this.props;
-        onSure && onSure(getControlChartConfig(lang));
+        const {onSet,params} = this.props;
+        const {style} = params || {};
+        let defaultStyle = {
+            width: 600,
+            height: 200
+        };
+        if(style){
+            defaultStyle = Object.assign(defaultStyle,style);
+        }
+        onSet && onSet(defaultStyle);
     }
 
     setControlChart(){

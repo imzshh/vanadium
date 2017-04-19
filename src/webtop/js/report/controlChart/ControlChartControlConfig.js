@@ -4,7 +4,6 @@
 export function getControlChartConfig(lang) {
     return [{
         id: 'sampleSet',
-        label: lang.startTime,
         controlType: 'SampleSet',
         controlProps: {
             value: {
@@ -40,6 +39,17 @@ export function getControlChartConfig(lang) {
         controlType: 'InputNumber',
         controlProps: {
             value: 5
+        }
+    },{
+        id: 'style',
+        controlType: 'SizeSet',
+        controlProps: {
+            value: {
+                top: '',
+                left: '',
+                width: 600,
+                height: 200
+            }
         }
     }];
 }

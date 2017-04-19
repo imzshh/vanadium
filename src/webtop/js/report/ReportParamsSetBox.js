@@ -5,6 +5,8 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,DatePicker,Input,Select,Radio,Form,InputNumber} from 'antd';
 import SampleSetControl from './SampleSetControl';
+import SizeSettingControl from './SizeSettingControl';
+import UpLoadButton from './UpLoadButton';
 const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -13,16 +15,9 @@ import moment from 'moment';
 
 class MakeReportSetBox extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-
-        };
-    }
-
     render(){
-        const {formConfig} = this.props;
-        const values = this.state || {};
+        const {formConfig,formValues} = this.props;
+        const values = formValues || {};
         if(!formConfig){
             return  <div className="v-make-report-set" />;
         }
@@ -59,9 +54,14 @@ class MakeReportSetBox extends Component {
                                 case 'Input':
                                     ControlType = Input;
                                     break;
+                                case 'UpLoadButton':
+                                    ControlType = UpLoadButton;
+                                    break;
                             }
                             if(controlType == 'SampleSet'){
                                 return <SampleSetControl data={value} key={id} onChange={(e) => this.handleListenFormValueChange(e,item)}/>;
+                            }else if(controlType == 'SizeSet'){
+                                return <SizeSettingControl data={value} key={id} onChange={(e) => this.handleListenFormValueChange(e,item)}/>
                             }
                             if(!ControlType){
                                 return null;
@@ -81,23 +81,12 @@ class MakeReportSetBox extends Component {
         )
     }
 
-    componentWillMount(){
-        const {formValues} = this.props;
-        this.parseConfig(formValues);
-    }
-
-    componentWillReceiveProps(nextProps){
-        const {formValues} = nextProps;
-        if(formValues != this.props.formValues){
-            this.parseConfig(formValues);
-        }
-    }
-
     handleSubmitForm(){
 
     }
 
     handleListenFormValueChange(value,item){
+        const {formValues,onChange} = this.props;
         const {controlType,controlProps,id} = item || {};
         let currentValue = value;
         switch (controlType){
@@ -117,13 +106,20 @@ class MakeReportSetBox extends Component {
             case 'Input':
                 currentValue = value.target.value;
                 break;
+            case 'UpLoadButton':
+                currentValue = value;
+                break;
+        }
+        let values = {
+            [id]: currentValue
+        };
+        if(formValues){
+            values = Object.assign({},formValues,values);
         }
         console.log("currentValue",{
             [id]: currentValue
         });
-        this.setState({
-            [id]: currentValue
-        });
+        onChange && onChange(values);
     }
 
     getChildrenOptions(children,controlType){
@@ -148,13 +144,6 @@ class MakeReportSetBox extends Component {
             });
         }
         return options;
-    }
-
-    parseConfig(formValues){
-        if(!formValues){
-            return null;
-        }
-        this.setState(formValues);
     }
 }
 

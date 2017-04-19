@@ -5,38 +5,6 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Icon} from 'antd';
 import uuid from 'node-uuid';
-const tools = {
-    'histogramChart': {
-        style: {
-            width: 600,
-            height: 200
-        },
-        config: {
-            sampleSet: {
-                timeFrom: '',
-                timeTo: '',
-                codes: '',
-                limit: 50,
-            },
-            dimensionId: ''
-        }
-    },
-    'controlChart': {
-        style: {
-            width: 600,
-            height: 200
-        },
-        config: {
-            sampleSet: {
-                timeFrom: '',
-                timeTo: '',
-                codes: '',
-                limit: 50,
-            },
-            dimensionId: ''
-        }
-    }
-};
 
 class MakeReportToolBox extends Component {
 
@@ -53,12 +21,12 @@ class MakeReportToolBox extends Component {
                         <Icon type="bar-chart"/>
                     </li>
                     <li onDragEnd={() => {this.handleSetReportBox('controlChart')}} draggable={true}>
-                        <Icon type="dot-chart"/>
-                    </li>
-                    <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
                         <Icon type="line-chart"/>
                     </li>
-                    <li onDragEnd={() => {this.handleSetReportBox({type: 'picture'})}} draggable={true}>
+                    <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
+                        <Icon type="file-text"/>
+                    </li>
+                    <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
                         <Icon type="picture"/>
                     </li>
                 </ul>
@@ -68,11 +36,11 @@ class MakeReportToolBox extends Component {
 
     handleSetReportBox(type){
         const {onSet} = this.props;
-        const component = tools[type];
-        if(component){
-            component.id = uuid.v1();
-            component.type = type;
-            onSet && onSet(component);
+        if(type){
+            onSet && onSet({
+                type: type,
+                id: uuid.v1()
+            });
         }
     }
 }

@@ -3,13 +3,13 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
-import {getHistogramChartConfig} from './HistogramChartControlConfig';
 import echarts, {line, bar} from 'echarts';
 
 class HistogramChartControl extends Component {
 
     render(){
-        const {style} = this.props;
+        const {params} = this.props;
+        const {style} = params || {};
         let defaultStyle = {
             width: 600,
             height: 200
@@ -27,8 +27,6 @@ class HistogramChartControl extends Component {
     componentDidMount(){
         this.myChart = echarts.init(this.refs.histogramChart);
         this.setHistogramChart();
-        // const {onSure,lang} = this.props;
-        // onSure && onSure(getHistogramChartConfig(lang));
     }
 
     componentDidUpdate(nextProps){
@@ -36,8 +34,16 @@ class HistogramChartControl extends Component {
     }
 
     handleSelectCurrentComponent(){
-        const {onSure,lang} = this.props;
-        onSure && onSure(getHistogramChartConfig(lang));
+        const {onSet,params} = this.props;
+        const {style} = params || {};
+        let defaultStyle = {
+            width: 600,
+            height: 200
+        };
+        if(style){
+            defaultStyle = Object.assign(defaultStyle,style);
+        }
+        onSet && onSet(defaultStyle);
     }
 
     setHistogramChart(){

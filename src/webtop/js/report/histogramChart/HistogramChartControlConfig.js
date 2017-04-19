@@ -14,5 +14,16 @@ export function getHistogramChartConfig(lang) {
                 limit: ''
             }
         }
+    },{
+        id: 'style',
+        controlType: 'SizeSet',
+        controlProps: {
+            value: {
+                top: '',
+                left: '',
+                width: 600,
+                height: 200
+            }
+        }
     }];
 }
