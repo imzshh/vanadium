@@ -1,0 +1,54 @@
+@import "../components/variables";
+
+.v-make-report-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.v-make-report-tool {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  width: 200px;
+  height: 100%;
+  box-sizing: border-box;
+  border-right: 1px solid $border-color;
+  overflow: auto;
+}
+
+.v-make-report-content {
+  position: absolute;
+  top: 50px;
+  left: 200px;
+  right: 300px;
+  min-width: 800px;
+  height: 100%;
+  box-sizing: border-box;
+  border-right: 1px solid $border-color;
+  overflow: auto;
+}
+
+.v-make-report-set {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  width: 300px;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  .ant-tabs-bar {
+    margin-bottom: 0;
+  }
+}
+
+.v-report-chart {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.v-cursor-move {
+  cursor: move;
+  background-color: #FFFFFF;
+}

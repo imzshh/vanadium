@@ -12,7 +12,7 @@ class SizeSettingControl extends Component {
         const {lang,data} = this.props;
         const {top,left,width,height} = data || {};
         const formItemLayout = {
-            labelCol: {span: 8},
+            labelCol: {span: 5},
             wrapperCol: {span: 16},
         };
         return (
@@ -22,16 +22,16 @@ class SizeSettingControl extends Component {
                 </div>
                 <div className="v-report-setting-content">
                     <FormItem {...formItemLayout} label="Top">
-                        <InputNumber step={0.1} value={top} onChange={(value) => this.handleListenSizeChange({top: value})}/>
+                        <InputNumber step={1} value={top} onChange={(value) => this.handleListenSizeChange({top: value})}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label="Left">
-                        <InputNumber step={0.1} value={left} onChange={(value) => this.handleListenSizeChange({left: value})}/>
+                        <InputNumber step={1} value={left} onChange={(value) => this.handleListenSizeChange({left: value})}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label="Width">
-                        <InputNumber step={0.1} value={width} onChange={(value) => this.handleListenSizeChange({width: value})}/>
+                        <InputNumber min={0} step={1} value={width} onChange={(value) => this.handleListenSizeChange({width: value})}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label="Height">
-                        <InputNumber step={0.1} value={height} onChange={(value) => this.handleListenSizeChange({height: value})}/>
+                        <InputNumber min={0} step={1} value={height} onChange={(value) => this.handleListenSizeChange({height: value})}/>
                     </FormItem>
                 </div>
             </div>

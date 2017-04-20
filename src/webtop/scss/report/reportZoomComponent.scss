@@ -1,0 +1,56 @@
+@import "../components/variables";
+
+.v-report-zoom {
+  border: 1px solid $primary-color;
+  li {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    z-index: 10;
+    background-color: $primary-color;
+  }
+  .v-zoom-nw-resize {
+    cursor: nw-resize;
+    left: -5px;
+    top: -5px;
+  }
+  .v-zoom-n-resize {
+    cursor: n-resize;
+    left: 50%;
+    top: -5px;
+    margin-left: -5px;
+  }
+  .v-zoom-ne-resize {
+    cursor: ne-resize;
+    right: -5px;
+    top: -5px;
+  }
+  .v-zoom-w-resize {
+    cursor: w-resize;
+    left: -5px;
+    top: 50%;
+    margin-top: -5px;
+  }
+  .v-zoom-e-resize {
+    cursor: e-resize;
+    right: -5px;
+    top: 50%;
+    margin-top: -5px;
+  }
+  .v-zoom-sw-resize {
+    cursor: sw-resize;
+    left: -5px;
+    bottom: -5px;
+  }
+  .v-zoom-s-resize {
+    cursor: s-resize;
+    left: 50%;
+    bottom: -5px;
+    margin-left: -5px;
+  }
+  .v-zoom-se-resize {
+    cursor: se-resize;
+    right: -5px;
+    bottom: -5px;
+  }
+}

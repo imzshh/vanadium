@@ -1,0 +1,29 @@
+@import "../components/variables";
+
+.v-form-item-before {
+  margin-right: 5px;
+}
+
+.v-form-item-after {
+  margin-left: 5px;
+}
+
+.v-report-setting {
+  .v-report-setting-title {
+    padding: 5px 8px;
+    width: 100%;
+    cursor: pointer;
+    background-color: $border-color;
+    box-sizing: border-box;
+    label {
+      font-size: 12px;
+    }
+    a,span {
+      color: $primary-color;
+      float: right;
+    }
+  }
+  .v-report-setting-content {
+    padding: 8px;
+  }
+}

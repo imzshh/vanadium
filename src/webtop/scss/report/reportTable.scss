@@ -1,0 +1,29 @@
+@import "../components/variables";
+
+.v-report-table {
+  margin-top: 5px;
+  position: relative;
+}
+
+.v-report-table-title {
+  display: inline-block;
+  border: 1px solid $border-color;
+  width: 50px;
+  li {
+    height: 31px;
+    width: 100%;
+    text-align: center;
+    line-height: 31px;
+  }
+  li:not(:last-child) {
+    border-bottom: 1px solid $border-color;
+  }
+}
+
+.v-report-table-content {
+  position: absolute;
+  left: 50px;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
