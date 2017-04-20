@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import GroupControl from './GroupControl';
 import {Icon} from 'antd';
 import uuid from 'node-uuid';
 
@@ -13,23 +14,25 @@ class MakeReportToolBox extends Component {
 
         return (
             <div className="v-make-report-tool">
-                <div className="v-make-report-tool-title">
-                    {lang.chart}
-                </div>
-                <ul className="v-tool-list">
-                    <li onDragEnd={() => {this.handleSetReportBox('histogramChart')}} draggable={true}>
-                        <Icon type="bar-chart"/>
-                    </li>
-                    <li onDragEnd={() => {this.handleSetReportBox('controlChart')}} draggable={true}>
-                        <Icon type="line-chart"/>
-                    </li>
-                    <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
-                        <Icon type="file-text"/>
-                    </li>
-                    <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
-                        <Icon type="picture"/>
-                    </li>
-                </ul>
+                <GroupControl title={lang.chart}>
+                    <ul className="v-tool-list v-tool-margin">
+                        <li onDragEnd={() => {this.handleSetReportBox('tendencyChart')}} draggable={true}>
+                            <Icon type="line-chart"/><span>{lang.tendencyChart}</span>
+                        </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('histogramChart')}} draggable={true}>
+                            <Icon type="bar-chart"/><span>{lang.histogramChart}</span>
+                        </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('controlChart')}} draggable={true}>
+                            <Icon type="line-chart"/><span>{lang.controlChart}</span>
+                        </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
+                            <Icon type="file-text"/><span>{lang.text}</span>
+                        </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
+                            <Icon type="picture"/><span>{lang.image}</span>
+                        </li>
+                    </ul>
+                </GroupControl>
             </div>
         )
     }

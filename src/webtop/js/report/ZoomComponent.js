@@ -6,10 +6,14 @@ import React, {Component, PropTypes} from 'react';
 class ZoomComponent extends Component {
 
     render() {
-        const {style} = this.props;
+        const {current} = this.props;
+        const {config,type} = current || {};
+        if(type == 'dimensionChart'){
+            return null;
+        }
         let defaultStyle = {};
-        if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
+        if(config && config.style){
+            defaultStyle = Object.assign(defaultStyle,config.style);
         }
         return <ul className="v-report-zoom" style={defaultStyle}>
             <li className="v-zoom-nw-resize" onMouseDown={this.handleZoomComponent.bind(this,'nw')}/>
@@ -24,8 +28,9 @@ class ZoomComponent extends Component {
     }
 
     handleZoomComponent(type){
-        const {onZoom,style} = this.props;
-        onZoom && onZoom(type,style);
+        const {onZoom,current} = this.props;
+        const {config} = current || {};
+        onZoom && onZoom(type,config && config.style);
     }
 }
 

@@ -1,7 +1,7 @@
 export function getImageConfig(lang) {
     return [{
         id: 'imageData',
-        label: lang.uploadImg,
+        label: lang.image,
         controlType: 'UpLoadButton',
         controlProps: {
             value: '',

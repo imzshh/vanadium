@@ -4,7 +4,7 @@
 export function getHistogramChartConfig(lang) {
     return [{
         id: 'sampleSet',
-        label: lang.startTime,
+        label: lang.sample,
         controlType: 'SampleSet',
         controlProps: {
             value: {

@@ -3,13 +3,11 @@
  */
 export function getTextConfig(lang) {
     return [{
-        id: 'imageData',
-        label: lang.uploadImg,
-        controlType: 'UpLoadButton',
+        id: 'fontType',
+        label: lang.font,
+        controlType: 'TextSet',
         controlProps: {
-            value: '',
-            title: lang.selectImage,
-            type: 'image'
+            value: ''
         }
     },{
         id: 'style',

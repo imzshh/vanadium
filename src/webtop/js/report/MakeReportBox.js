@@ -4,13 +4,14 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {getFormConfig} from './reportFormConfigIndex';
-import MakeReportToolBox from './MakeReportToolBox';
-import ReportParamsSetBox from './ReportParamsSetBox';
-import ZoomComponent from './ZoomComponent';
-import ImageControl from './image/ImageControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import HistogramChartControl from './histogramChart/HistogramChartControl';
+import ImageControl from './image/ImageControl';
+import MakeReportToolBox from './MakeReportToolBox';
+import ReportParamsSetBox from './ReportParamsSetBox';
+import TendencyChartControl from './tendencyChart/TendencyChartControl';
 import TextControl from './text/TextControl';
+import ZoomComponent from './ZoomComponent';
 
 class MakeReportBox extends Component {
 
@@ -36,19 +37,22 @@ class MakeReportBox extends Component {
         const {lang} = this.props;
         const {currentReport,currentComponent,initZoomComponent} = this.state;
         const {id,type} = currentComponent || {};
-        const currentConfig = currentComponent && currentComponent.config;
         let formValues = {};
         let formConfig = getFormConfig(lang,type);
         const reportItems = [];
         currentReport && currentReport.forEach((item,index) => {
             const {config,type} = item || {};
             let ComponentType = null;
+            let zIndex = null;
             switch (type){
                 case 'controlChart':
                     ComponentType = ControlChartControl;
                     break;
                 case 'histogramChart':
                     ComponentType = HistogramChartControl;
+                    break;
+                case 'tendencyChart':
+                    ComponentType = TendencyChartControl;
                     break;
                 case 'image':
                     ComponentType = ImageControl;
@@ -61,11 +65,12 @@ class MakeReportBox extends Component {
                 return null;
             }
             if(id === item.id){
+                zIndex = 5;
                 formValues = item.config;
-                initZoomComponent && reportItems.push(<ZoomComponent key={index} style={currentConfig.style}
+                initZoomComponent && reportItems.push(<ZoomComponent key={index} current={currentComponent}
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
-            reportItems.push(<ComponentType params={config} key={item.id}
+            reportItems.push(<ComponentType params={config} key={item.id} zIndex={zIndex}
                                                 onSet={(style) => this.handleSureComponent(item,index,style)}/>);
         });
         return (
@@ -76,7 +81,8 @@ class MakeReportBox extends Component {
                      onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
                     {reportItems}
                 </div>
-                <ReportParamsSetBox formConfig={formConfig} formValues={formValues} onChange={this.handleFormParamsChange.bind(this)}/>
+                <ReportParamsSetBox formConfig={formConfig} formValues={formValues}
+                                    onChange={this.handleFormParamsChange.bind(this)}/>
             </div>
         )
     }

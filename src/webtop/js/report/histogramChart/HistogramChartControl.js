@@ -8,7 +8,7 @@ import echarts, {line, bar} from 'echarts';
 class HistogramChartControl extends Component {
 
     render(){
-        const {params} = this.props;
+        const {params,zIndex} = this.props;
         const {style} = params || {};
         let defaultStyle = {
             width: 600,
@@ -16,6 +16,9 @@ class HistogramChartControl extends Component {
         };
         if(style){
             defaultStyle = Object.assign(defaultStyle,style);
+        }
+        if(zIndex){
+            defaultStyle = Object.assign(defaultStyle,style,{zIndex: zIndex});
         }
         return (
             <div className="v-cursor-move" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>

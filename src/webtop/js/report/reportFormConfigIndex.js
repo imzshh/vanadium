@@ -4,6 +4,8 @@
 import {getControlChartConfig} from './controlChart/ControlChartControlConfig';
 import {getHistogramChartConfig} from './histogramChart/HistogramChartControlConfig';
 import {getImageConfig} from './image/ImageControlConfig';
+import {getTendencyChartConfig} from './tendencyChart/TendencyChartControlConfig';
+import {getTextConfig} from './text/TextControlConfig';
 
 export function getFormConfig(lang,type) {
     if(!type){
@@ -12,7 +14,9 @@ export function getFormConfig(lang,type) {
     const config = {
         'controlChart': getControlChartConfig(lang),
         'histogramChart': getHistogramChartConfig(lang),
-        'image': getImageConfig(lang)
+        'image': getImageConfig(lang),
+        'tendencyChart': getTendencyChartConfig(lang),
+        'text': getTextConfig(lang),
     };
     return config[type];
 }

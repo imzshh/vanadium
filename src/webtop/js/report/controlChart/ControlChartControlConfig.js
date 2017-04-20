@@ -3,7 +3,19 @@
  */
 export function getControlChartConfig(lang) {
     return [{
+        id: 'style',
+        controlType: 'SizeSet',
+        controlProps: {
+            value: {
+                top: '',
+                left: '',
+                width: 600,
+                height: 200
+            }
+        }
+    },{
         id: 'sampleSet',
+        label: lang.sample,
         controlType: 'SampleSet',
         controlProps: {
             value: {
@@ -39,17 +51,6 @@ export function getControlChartConfig(lang) {
         controlType: 'InputNumber',
         controlProps: {
             value: 5
-        }
-    },{
-        id: 'style',
-        controlType: 'SizeSet',
-        controlProps: {
-            value: {
-                top: '',
-                left: '',
-                width: 600,
-                height: 200
-            }
         }
     }];
 }
