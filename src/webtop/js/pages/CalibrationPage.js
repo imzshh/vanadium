@@ -20,6 +20,7 @@ class CalibrationPage extends Component {
         super(props);
         this.state = {
             dataSource: null,
+            isLoading: true,
             modalVisible: false,
             formModalType: 'add',
             modalData: null,
@@ -29,12 +30,12 @@ class CalibrationPage extends Component {
 
     render(){
         const {lang,appState} = this.props;
-        const {dataSource,modalVisible,formModalType,modalData,CalibrationFormModal} = this.state;
+        const {dataSource,modalVisible,formModalType,modalData,CalibrationFormModal,isLoading} = this.state;
         const tableStyle = {
             minHeight: 300,
             height: 'calc(100vh - 250px)'
         };
-        if(!dataSource){
+        if(isLoading){
             return (
                 <div className='v-init-loading'>
                     {lang.pleaseWaitLoadingData} <Spin />
@@ -222,6 +223,11 @@ class CalibrationPage extends Component {
             };
             calibrationApi.addCalibration({calibration: options}).then(({request,body}) => {
                 message.success(lang.addSuccessfully);
+                if(this.isMountedFlag){
+                    this.setState({
+                        modalVisible: false
+                    });
+                }
             }).then(() => {
                 this.getCalibrationDetailsOfFixture(fixtureId);
             }).catch(err => {
@@ -251,6 +257,11 @@ class CalibrationPage extends Component {
             };
             calibrationApi.editCalibration(options).then(({request,body}) => {
                 message.success(lang.editSuccessfully);
+                if(this.isMountedFlag){
+                    this.setState({
+                        modalVisible: false
+                    });
+                }
             }).then(() => {
                 this.getCalibrationDetailsOfFixture(fixtureId);
             }).catch(err => {
@@ -273,15 +284,25 @@ class CalibrationPage extends Component {
     }
 
     getCalibrationDetailsOfFixture(fixtureId){
-        calibrationApi.getCalibrationDetails(fixtureId).then(({request,body}) => {
-            let data = this.perfectCalibration(body.calibrations);
-            if(this.isMountedFlag){
-                this.setState({
-                    dataSource: data
-                });
-            }
-        }).catch(err => {
-           this.props.setError(err);
+        this.setState({
+            isLoading: true
+        },() => {
+            calibrationApi.getCalibrationDetails(fixtureId).then(({request,body}) => {
+                let data = this.perfectCalibration(body.calibrations);
+                if(this.isMountedFlag){
+                    this.setState({
+                        dataSource: data,
+                        isLoading: false
+                    });
+                }
+            }).catch(err => {
+                this.props.setError(err);
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoading: false
+                    });
+                }
+            });
         });
     }
 
