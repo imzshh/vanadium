@@ -524,6 +524,7 @@ export default {
     orderMode :'Arrangement',
     page: 'Page',
     pandect:'Overview',
+    paperType: 'Paper type',
     paramSelect: 'Select params',
     paretoChart:'Pareto',
     paretoChartSet:'Pareto settings',

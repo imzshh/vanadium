@@ -45,6 +45,12 @@ class MakeReportSetBox extends Component {
                             <FormItem {...formItemLayout} label={lang.endTime}>
                                 <DatePicker />
                             </FormItem>
+                            <FormItem {...formItemLayout} label={lang.paperType}>
+                                <Select defaultValue={'a4'}>
+                                    <Option value={'a4'}>A4</Option>
+                                    <Option value={'auto'}>自定义</Option>
+                                </Select>
+                            </FormItem>
                         </Form>
                     </TabPane>
                     <TabPane key="page" tab={lang.page}>

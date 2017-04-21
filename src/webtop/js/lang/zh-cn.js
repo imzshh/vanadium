@@ -521,6 +521,7 @@ export default {
     orderMode :'排列',
     page: '页面',
     pandect:'总览',
+    paperType: '纸张类型',
     paramSelect: '参数选择',
     paretoChart:'排列图',
     paretoChartSet:'排列图设置',
