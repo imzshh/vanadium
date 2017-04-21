@@ -15,6 +15,13 @@ export function getHistogramChartConfig(lang) {
             }
         }
     },{
+        id: 'dimensionId',
+        label: lang.dimension,
+        controlType: 'SelectDimension',
+        controlProps: {
+            value: ''
+        }
+    },{
         id: 'style',
         controlType: 'SizeSet',
         controlProps: {

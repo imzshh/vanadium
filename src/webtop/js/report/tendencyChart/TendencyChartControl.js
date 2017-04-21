@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as chartUtility from '../../utilities/chartUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
 
@@ -11,26 +12,30 @@ class TendencyChartControl extends Component {
     constructor(props){
         super(props);
         this.state = {
-            isLoading: false,
             tendencyMetrics: null
-        }
+        };
+        this.initTendencyStyle = {
+            width: 600,
+            height: 200
+        };
     }
 
     render(){
         const {params,zIndex} = this.props;
         const {style} = params || {};
-        let defaultStyle = {
-            width: 600,
-            height: 200
+        const {width,height} = this.initTendencyStyle;
+        let divStyle = {
+            width: width,
+            height: height
         };
         if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
+            divStyle = Object.assign(divStyle,style);
         }
         if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,style,{zIndex: zIndex});
+            divStyle = Object.assign(divStyle,{zIndex: zIndex});
         }
         return (
-            <div className="v-cursor-move" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+            <div className="v-cursor-move" style={divStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <div ref="tendencyChart" className="v-report-chart"/>
             </div>
         )
@@ -39,11 +44,25 @@ class TendencyChartControl extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.tendencyChart);
-        this.setHistogramChart();
+        this.listMetricsRequest();
+        this.setTendencyChart();
     }
 
-    componentDidUpdate(nextProps){
-        this.setHistogramChart();
+    componentDidUpdate(nextProps,nextState){
+        let myChart = this.myChart;
+        const {dimensionId,sampleSet,chartType,valueType,isShowNullValue} = this.props.params || {};
+        const {tendencyMetrics} = this.state;
+        const nextParams = nextProps.params || {};
+        const isUpdateData = nextParams.dimensionId != dimensionId || nextParams.sampleSet != sampleSet;
+        const isUpdateChart = nextParams.chartType != chartType || nextParams.valueType != valueType ||
+            nextParams.isShowNullValue != isShowNullValue || tendencyMetrics != nextState.tendencyMetrics;
+        if(isUpdateData){
+            this.listMetricsRequest();
+        }
+        if(isUpdateChart){
+            this.setTendencyChart();
+        }
+        myChart && myChart.resize();
     }
 
     componentWillUnmount(){
@@ -53,89 +72,53 @@ class TendencyChartControl extends Component {
     handleSelectCurrentComponent(){
         const {onSet,params} = this.props;
         const {style} = params || {};
-        let defaultStyle = {
-            width: 600,
-            height: 200
-        };
+        let initStyle = this.initTendencyStyle;
         if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
+            initStyle = Object.assign({},initStyle,style);
         }
-        onSet && onSet(defaultStyle);
+        onSet && onSet(initStyle);
     }
 
-    setHistogramChart(){
-        const {lang} = this.props;
-        const option = {
-            animation: false,
-            tooltip: {
-                trigger: 'axis'
-            },
-            grid: {
-                top: '10px',
-                left: '1%',
-                right: '1%',
-                bottom: '1%',
-                containLabel: true
-            },
-            xAxis: {
-                type: 'category',
-                data: [1,2,3,4,5],
-                boundaryGap: ['5%', '5%']
-            },
-            yAxis:{
-                type: 'value',
-                boundaryGap: ['5%', '5%'],
-                min: 0
-            },
-            series: [
-                {
-                    name: lang.amount,
-                    type: 'line',
-                    stack: 'report',
-                    data: [20,9,18,31,12]
-                },
-            ]
-        };
+    setTendencyChart(){
+        const {lang,params} = this.props;
+        const chartSet = params ? Object.assign({},params,{lang}) : {lang};
+        const {tendencyMetrics} = this.state;
+        const option = chartUtility.setMetricChart(tendencyMetrics,chartSet);
         let myChart = this.myChart;
-        if(!myChart){
-            myChart = echarts.init(this.refs.tendencyChart);
-        }
         if(myChart){
             myChart.setOption(option);
-            myChart.resize();
         }
     }
 
     listMetricsRequest(){
         const options = this.setRequestArgs();
         if(!options){
-            const {lang} = this.props;
+            return null;
         }
         metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    tendencyMetrics: body.metricSet,
-                    isLoading : false
+                    tendencyMetrics: body.metricSet
                 });
             }
         }).catch(err => {
             if(this.isMountedFlag){
-                this.setState({isLoading : false});
+                this.props.setError(err);
             }
         });
     }
 
     setRequestArgs(){
-        const {pointId} = this.props.params;
+        const {dimensionId,sampleSet} = this.props.params;
+        const {timeFrom,timeTo,codes,limit} = sampleSet || {};
         let options = null;
-        if(pointId){
-            const {sampleFormData} = this.state;
+        if(dimensionId){
             options = {
-                timeFrom: sampleFormData.timeFrom,
-                timeTo: sampleFormData.timeTo,
-                codes: sampleFormData.codes,
-                limit: sampleFormData.limit,
-                dimensionIds: [parseInt(pointId,10)],
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes,
+                limit: limit,
+                dimensionIds: [parseInt(dimensionId,10)],
                 includeDimensionStatistic: true
             };
         }

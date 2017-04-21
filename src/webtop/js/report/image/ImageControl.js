@@ -5,18 +5,24 @@ import React, {Component, PropTypes} from 'react';
 
 class ImageControl extends Component {
 
+    constructor(props){
+        super(props);
+        this.initImageStyle = {
+            width: 200,
+            height: 200
+        }
+    }
+
     render() {
         const {params,zIndex} = this.props;
         const {style,imageData = ''} = params || {};
-        let defaultStyle = {
-            width: 200,
-            height: 200
-        };
+        const {width,height} = this.initImageStyle;
+        let defaultStyle = {width,height};
         if(style){
             defaultStyle = Object.assign(defaultStyle,style);
         }
         if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,style,{zIndex: zIndex});
+            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         return <div style={defaultStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
             <img src={'data:image/jpg;base64,' + imageData} alt="No image selected" width={defaultStyle.width}
@@ -27,14 +33,11 @@ class ImageControl extends Component {
     handleSelectCurrentImageComponent(){
         const {onSet,params} = this.props;
         const {style} = params || {};
-        let defaultStyle = {
-            width: 200,
-            height: 200
-        };
+        let initStyle = this.initImageStyle;
         if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
+            initStyle = Object.assign({},initStyle,style);
         }
-        onSet && onSet(defaultStyle);
+        onSet && onSet(initStyle);
     }
 }
 

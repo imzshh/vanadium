@@ -26,6 +26,13 @@ export function getControlChartConfig(lang) {
             }
         }
     },{
+        id: 'dimensionId',
+        label: lang.dimension,
+        controlType: 'SelectDimension',
+        controlProps: {
+            value: ''
+        }
+    },{
         id: 'controlChartModes',
         label: lang.controlChartModel,
         controlType: 'Select',

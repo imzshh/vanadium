@@ -91,6 +91,7 @@ export default {
     backSignin:'BackSignin',
     bar: 'Bar',
     baseLine: 'BaseLine',
+    basic:'Basic',
     basicInfo:'BasicInfo',
     batchPermissionsManagement: 'batch permissions management',
     before: 'before',

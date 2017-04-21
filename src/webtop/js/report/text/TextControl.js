@@ -12,24 +12,29 @@ class TextControl extends Component {
         this.state = {
             textValue: ''
         };
+        this.initTextStyle = {
+            width: 200,
+            height: 30
+        }
     }
 
     render() {
         const {params,zIndex} = this.props;
         const {textValue} = this.state;
         const {style,text,fontType} = params || {};
-        let defaultStyle = {
-            width: 200,
-            height: 50
+        const {width,height} = this.initTextStyle;
+        let divStyle = {
+            width: width,
+            height: height
         };
         if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
+            divStyle = Object.assign(divStyle,style);
         }
         if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,style,{zIndex: zIndex});
+            divStyle = Object.assign(divStyle,{zIndex: zIndex});
         }
         let fontStyle = fontUtility.trimFontType(fontType);
-        return <div style={defaultStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
+        return <div style={divStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
             <Input type="textarea" value={textValue} style={fontStyle} onChange={this.handleTextareaChange.bind(this)}/>
         </div>
     }
@@ -53,14 +58,11 @@ class TextControl extends Component {
     handleSelectCurrentImageComponent(){
         const {onSet,params} = this.props;
         const {style} = params || {};
-        let defaultStyle = {
-            width: 200,
-            height: 50
-        };
+        let initStyle = this.initTextStyle;
         if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
+            initStyle = Object.assign({},initStyle,style);
         }
-        onSet && onSet(defaultStyle);
+        onSet && onSet(initStyle);
     }
 }
 

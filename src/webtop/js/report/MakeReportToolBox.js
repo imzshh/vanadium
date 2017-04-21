@@ -14,6 +14,16 @@ class MakeReportToolBox extends Component {
 
         return (
             <div className="v-make-report-tool">
+                <GroupControl title={lang.basic}>
+                    <ul className="v-tool-list v-tool-margin">
+                        <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
+                            <Icon type="file-text"/><span>{lang.text}</span>
+                        </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
+                            <Icon type="picture"/><span>{lang.image}</span>
+                        </li>
+                    </ul>
+                </GroupControl>
                 <GroupControl title={lang.chart}>
                     <ul className="v-tool-list v-tool-margin">
                         <li onDragEnd={() => {this.handleSetReportBox('tendencyChart')}} draggable={true}>
@@ -24,12 +34,6 @@ class MakeReportToolBox extends Component {
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('controlChart')}} draggable={true}>
                             <Icon type="line-chart"/><span>{lang.controlChart}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
-                            <Icon type="file-text"/><span>{lang.text}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
-                            <Icon type="picture"/><span>{lang.image}</span>
                         </li>
                     </ul>
                 </GroupControl>
