@@ -37,17 +37,17 @@ class CalibrationFormModal extends Component {
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibratedX}>
                             {getFieldDecorator('calibratedX', { initialValue: calibratedX })(
-                                <InputNumber />
+                                <InputNumber step={0.01}/>
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibratedY}>
                             {getFieldDecorator('calibratedY', { initialValue: calibratedY })(
-                                <InputNumber />
+                                <InputNumber step={0.01}/>
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibratedZ}>
                             {getFieldDecorator('calibratedZ', { initialValue: calibratedZ })(
-                                <InputNumber />
+                                <InputNumber step={0.01}/>
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.calibrationTime}>

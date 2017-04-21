@@ -43,32 +43,32 @@ class AdjustmentFormModal extends Component {
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimAdjustedX}>
                             {getFieldDecorator('shimAdjustedX', { initialValue: shimAdjustedX })(
-                                <InputNumber />
+                                <InputNumber step={0.1}/>
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimAdjustedY}>
                             {getFieldDecorator('shimAdjustedY', { initialValue: shimAdjustedY })(
-                                <InputNumber />
+                                <InputNumber step={0.1}/>
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimAdjustedZ}>
                             {getFieldDecorator('shimAdjustedZ', { initialValue: shimAdjustedZ })(
-                                <InputNumber />
+                                <InputNumber step={0.1}/>
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimTotalX}>
                             {getFieldDecorator('shimTotalX', { initialValue: shimTotalX })(
-                                <InputNumber />
+                                <InputNumber min={0} step={0.1}/>
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimTotalY}>
                             {getFieldDecorator('shimTotalY', { initialValue: shimTotalY })(
-                                <InputNumber />
+                                <InputNumber min={0} step={0.1}/>
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.shimTotalZ}>
                             {getFieldDecorator('shimTotalZ', { initialValue: shimTotalZ })(
-                                <InputNumber />
+                                <InputNumber min={0} step={0.1}/>
                             )}
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.adjustmentReason}>
