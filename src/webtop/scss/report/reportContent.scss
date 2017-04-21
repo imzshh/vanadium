@@ -1,1 +1,41 @@
 @import "../components/variables";
+
+.v-report-content-header {
+  position: absolute;
+  top: 50px;
+  left: 200px;
+  right: 300px;
+  height: 40px;
+  min-width: 800px;
+  box-sizing: border-box;
+  border: 1px solid $border-color;
+  li {
+    display: inline-block;
+    font-size: 16px;
+    padding: 5px 8px;
+    cursor: pointer;
+    &:hover {
+      color: $primary-color;
+    }
+    .ant-input-number {
+      margin-right: 0;
+      width: 40px;
+      .ant-input-number-handler-wrap {
+        display: none;
+      }
+    }
+    input {
+      text-align: center;
+    }
+  }
+}
+
+.v-text-span {
+  position: relative;
+  display: inline-block;
+  padding: 5px 8px;
+  width: 100%;
+  cursor: text;
+  font-size: 12px;
+  line-height: 1.5;
+}

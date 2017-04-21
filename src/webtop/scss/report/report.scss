@@ -19,11 +19,11 @@
 
 .v-make-report-content {
   position: absolute;
-  top: 50px;
+  top: 90px;
   left: 200px;
   right: 300px;
+  bottom: 0;
   min-width: 800px;
-  height: 100%;
   box-sizing: border-box;
   border-right: 1px solid $border-color;
   overflow: auto;

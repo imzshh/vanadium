@@ -7,6 +7,9 @@ import * as webtopUtility from '../utilities/webtopUtility';
 import {Select,Menu} from 'antd';
 const Option = Select.Option;
 const SubMenu = Menu.SubMenu;
+import moment from 'moment';
+import 'moment/locale/zh-cn';
+
 
 class LanguageSwitchBox extends Component {
 
@@ -44,9 +47,14 @@ class LanguageSwitchBox extends Component {
     componentWillMount(){
         const {languageTypeSwitch} = this.props;
         let lang = webtopUtility.getLocalStorageItem('languageTypeStorage');
+        let localeValue = 'zh-cn';
+        if(lang == 'language-english'){
+            localeValue = 'en';
+        }
         lang && this.setState({
             langType: lang
         },() => {
+            moment.locale(localeValue);
             languageTypeSwitch && languageTypeSwitch(lang);
         });
     }
@@ -54,12 +62,17 @@ class LanguageSwitchBox extends Component {
     handleSwitchLanguageChange(value){
         const {type} = this.props;
         let selectedValue = value;
-       if(type == 'menu'){
-           selectedValue = value.key;
-       }
+        let localeValue = 'zh-cn';
+        if(type == 'menu'){
+            selectedValue = value.key;
+        }
+        if(selectedValue == 'language-english'){
+            localeValue = 'en';
+        }
         this.setState({
             langType: selectedValue
         },() => {
+            moment.locale(localeValue);
             const {languageTypeSwitch} = this.props;
             languageTypeSwitch && languageTypeSwitch(selectedValue);
         });

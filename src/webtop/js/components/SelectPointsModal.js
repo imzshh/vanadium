@@ -19,7 +19,9 @@ class SelectPointsModal extends Component {
             Visible:false,
             regionId:undefined,
             partId: null,
-            featureValue: ''
+            featureValue: '',
+            dimensionId: '',
+            dimensionName: ''
         }
     }
 
@@ -157,7 +159,8 @@ class SelectPointsModal extends Component {
             key = '';
         }
         this.setState({
-            dimensionId: key
+            dimensionId: key,
+            dimensionName: data.name
         });
     }
 
@@ -213,9 +216,13 @@ class SelectPointsModal extends Component {
     }
 
     handlerSelectPointsOk(){
-        const {onSelectPoints,onIsShowModal} = this.props;
-        let dimensionId = this.state.dimensionId;
+        const {onSelectPoints,onIsShowModal,onSelect} = this.props;
+        const {dimensionId,dimensionName} = this.state;
         onSelectPoints && onSelectPoints(dimensionId);
+        onSelect && onSelect({
+            dimensionId,
+            dimensionName
+        });
         onIsShowModal && onIsShowModal(false);
     }
 

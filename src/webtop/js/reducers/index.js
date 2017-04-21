@@ -84,4 +84,6 @@ export const users = reducerUtility.createDataTableReducer(userHandlers);
 import userSettingHandlers from './userSettingHandlers';
 export const userSettings = reducerUtility.createDataTableReducer(null, userSettingHandlers);
 
+export * from './antdLangHandlers';
+
 export * from './langReducer';

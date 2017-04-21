@@ -35,7 +35,11 @@ class TextControl extends Component {
         }
         let fontStyle = fontUtility.trimFontType(fontType);
         return <div style={divStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
-            <Input type="textarea" value={textValue} style={fontStyle} onChange={this.handleTextareaChange.bind(this)}/>
+            {
+                zIndex || !textValue ? <Input type="textarea" value={textValue} style={fontStyle}
+                                onChange={this.handleTextareaChange.bind(this)}/> :
+                    <span className="v-text-span" style={fontStyle}>{textValue}</span>
+            }
         </div>
     }
 
