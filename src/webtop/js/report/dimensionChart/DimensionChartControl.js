@@ -3,94 +3,180 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as chartUtility from '../../utilities/chartUtility';
+import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
 
 class DimensionChartControl extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            metrics: null
+        }
+    }
+
     render(){
         const {params,zIndex} = this.props;
-        const {style} = params || {};
-        let defaultStyle = {
-            width: 600,
-            height: 200
-        };
+        const {metrics} = this.state;
+        const {style,controlType} = params || {};
+        let defaultStyle = {};
         if(style){
             defaultStyle = Object.assign(defaultStyle,style);
         }
         if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,style,{zIndex: zIndex});
+            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
+        }
+        const {dimensions} = metrics || {};
+        let dimensionName = '';
+        let rangeValue = '-';
+        let meanValue = '-';
+        if(dimensions){
+            const {statistic,code,name} = dimensions[0] || {};
+            const {range,average} = statistic || {};
+            dimensionName = code || name;
+            rangeValue = range ? range.toFixed(2) : '-';
+            meanValue = average ? average.toFixed(2) : '-';
+        }
+        if(controlType != 'two'){
+            return (
+                <ul className="v-dimension-control-two" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                    <li>{dimensionName}</li>
+                    <li>
+                        <ul className="v-dimension-control-header">
+                            <li>Range:{rangeValue}</li>
+                            <li>Mean:{meanValue}</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <div ref="dimensionChart" className="v-report-chart"/>
+                    </li>
+                </ul>
+            )
         }
         return (
-            <div>
-                <div className="v-cursor-move" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+            <ul className="v-dimension-control" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <li>
+                    <ul className="v-dimension-control-header">
+                        <li>-1.50</li>
+                        <li>AV:23.50</li>
+                        <li>1.50</li>
+                    </ul>
+                </li>
+                <li>
                     <div ref="dimensionChart" className="v-report-chart"/>
-                </div>
-            </div>
+                </li>
+                <li>asdjahsdjah</li>
+                <li>
+                    <ul className="v-dimension-control-footer">
+                        <li>CP</li>
+                        <li>6σ</li>
+                        <li>LST</li>
+                        <li>ACC</li>
+                    </ul>
+                </li>
+                <li>
+                    <ul className="v-dimension-control-footer">
+                        <li>5.32</li>
+                        <li>7.4</li>
+                        <li>6.45</li>
+                        <li>3.33</li>
+                    </ul>
+                </li>
+            </ul>
         )
     }
 
     componentDidMount(){
-        this.myChart = echarts.init(this.refs.controlChart);
-        this.setControlChart();
+        this.isMountedFlag = true;
+        this.myChart = echarts.init(this.refs.dimensionChart);
+        this.listMetricsRequest();
+        this.setDimensionChart();
     }
 
-    componentDidUpdate(nextProps){
-        this.setControlChart();
+    componentDidUpdate(nextProps,nextState){
+        let myChart = this.myChart;
+        const {dimensionId,sampleSet,chartType,isShowNullValue} = this.props.params || {};
+        const {metrics} = this.state;
+        const nextParams = nextProps.params || {};
+        const isUpdateData = nextParams.dimensionId != dimensionId || nextParams.sampleSet != sampleSet;
+        const isUpdateChart = nextParams.chartType != chartType ||
+            nextParams.isShowNullValue != isShowNullValue || metrics != nextState.metrics;
+        if(isUpdateData){
+            this.listMetricsRequest();
+        }
+        if(isUpdateChart){
+            this.setDimensionChart();
+        }
+        myChart && myChart.resize();
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleSelectCurrentComponent(){
         const {onSet,params} = this.props;
         const {style} = params || {};
-        let defaultStyle = {
-            width: 600,
-            height: 200
-        };
+        let defaultStyle = {};
         if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
+            defaultStyle = style;
         }
         onSet && onSet(defaultStyle);
     }
 
-    setControlChart(){
-        const options = {
-            animation: false,
-            tooltip: {
-                trigger: 'axis'
-            },
-            grid: {
-                left: 50,
-                right: 0,
-                top: 5,
-                bottom: 5,
-            },
-            xAxis: {
-                type: 'category',
-                show: false,
-                data: [1,2,3,4,5]
-            },
-            yAxis: {
-                type: 'value'
-            },
-            series: [{
-                name: '销量',
-                type: 'bar',
-                label: {
-                    normal: {
-                        show: true,
-                        position: 'inside'
-                    }
-                },
-                data: [20,9,18,31,12]
-            }]
-        };
+    setDimensionChart(){
+        const {lang,params} = this.props;
+        const chartSet = params ? Object.assign({},params,{lang}) : {lang};
+        const {metrics} = this.state;
+        const option = chartUtility.setMetricChart(metrics,chartSet);
         let myChart = this.myChart;
-        if(!myChart){
-            myChart = echarts.init(this.refs.controlChart);
-        }
         if(myChart){
-            myChart.setOption(options);
-            myChart.resize();
+            // option.xAxis.show = true;
+            // option.xAxis.axisLabel = {
+            //     rotate: 90,
+            //         interval: 0,
+            //         textStyle: {
+            //         fontSize: 2
+            //     }
+            // };
+            myChart.setOption(option);
         }
+    }
+
+    listMetricsRequest(){
+        const options = this.setRequestArgs();
+        if(!options){
+            return null;
+        }
+        metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.setState({
+                    metrics: body.metricSet
+                });
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.props.setError(err);
+            }
+        });
+    }
+
+    setRequestArgs(){
+        const {dimensionId,sampleSet} = this.props.params;
+        const {timeFrom,timeTo,codes,limit} = sampleSet || {};
+        let options = null;
+        if(dimensionId){
+            options = {
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                codes: codes,
+                limit: limit,
+                dimensionIds: [parseInt(dimensionId,10)],
+                includeDimensionStatistic: true
+            };
+        }
+        return options;
     }
 }
 export default reduxUtility.connectComponent({

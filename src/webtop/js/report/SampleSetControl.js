@@ -18,9 +18,10 @@ class SampleSetControl extends Component {
 
     render(){
         const {lang,value} = this.props;
+        const {modalVisible} = this.state;
         return (
             <div>
-                <SamplesSettingModal title={lang.changeSamplesSetting} data={value} visible={this.state.modalVisible} showContent={false}
+                <SamplesSettingModal title={lang.changeSamplesSetting} data={value} visible={modalVisible} showContent={false}
                                      onQuery={this.getFormData.bind(this)} onShowModal={this.handleHideModal.bind(this)}/>
                 <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
                     {lang.sampleSet}

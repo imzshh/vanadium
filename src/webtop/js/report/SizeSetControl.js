@@ -10,8 +10,8 @@ const FormItem = Form.Item;
 class SizeSetControl extends Component {
 
     render(){
-        const {lang,data,size} = this.props;
-        const {top,left,width,height} = data || {};
+        const {lang,value,noWH} = this.props;
+        const {top,left,width,height} = value || {};
         const formItemLayout = {
             labelCol: {span: 8},
             wrapperCol: {span: 16},
@@ -24,21 +24,25 @@ class SizeSetControl extends Component {
                 <FormItem {...formItemLayout} label="Left">
                     <InputNumber step={1} value={left} onChange={(value) => this.handleListenSizeChange({left: value})}/>
                 </FormItem>
-                <FormItem {...formItemLayout} label="Width">
-                    <InputNumber min={0} step={1} value={width} onChange={(value) => this.handleListenSizeChange({width: value})}/>
-                </FormItem>
-                <FormItem {...formItemLayout} label="Height">
-                    <InputNumber min={0} step={1} value={height} onChange={(value) => this.handleListenSizeChange({height: value})}/>
-                </FormItem>
+                {
+                    !noWH ? <FormItem {...formItemLayout} label="Width">
+                        <InputNumber min={0} step={1} value={width} onChange={(value) => this.handleListenSizeChange({width: value})}/>
+                    </FormItem> : ''
+                }
+                {
+                    !noWH ? <FormItem {...formItemLayout} label="Height">
+                        <InputNumber min={0} step={1} value={height} onChange={(value) => this.handleListenSizeChange({height: value})}/>
+                    </FormItem> : ''
+                }
             </GroupControl>
         )
     }
 
-    handleListenSizeChange(value){
-        const {onChange,data} = this.props;
-        let currentValue = value;
-        if(data){
-            currentValue = Object.assign({},data,value);
+    handleListenSizeChange(v){
+        const {onChange,value} = this.props;
+        let currentValue = v;
+        if(value){
+            currentValue = Object.assign({},value,v);
         }
         onChange && onChange(currentValue);
     }

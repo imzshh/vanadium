@@ -10,6 +10,7 @@ import SelectDimensionControl from './SelectDimensionControl';
 import TextSetControl from './TextSetControl';
 import UpLoadButton from './UpLoadButton';
 import GroupControl from './GroupControl';
+import StatisticParamsSetControl from './StatisticParamsSetControl';
 const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -159,12 +160,15 @@ class MakeReportSetBox extends Component {
                 case 'SelectDimension':
                     ControlType = SelectDimensionControl;
                     break;
+                case 'StatisticParamsSet':
+                    ControlType = StatisticParamsSetControl;
+                    break;
             }
             if(!ControlType){
                 return null;
             }
             if(controlType == 'SizeSet'){
-                formItems.push(<ControlType data={value} key={id} onChange={(e) => this.handleListenFormValueChange(e,item)}/>);
+                formItems.push(<ControlType {...controlProps} key={id} onChange={(e) => this.handleListenFormValueChange(e,item)}/>);
                 return null;
             }
             itemGroup.push(<FormItem {...formItemLayout} label={label} key={id}>

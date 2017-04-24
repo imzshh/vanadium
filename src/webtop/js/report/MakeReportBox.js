@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {getFormConfig} from './reportFormConfigIndex';
 import ControlChartControl from './controlChart/ControlChartControl';
+import DimensionChartControl from './dimensionChart/DimensionChartControl';
 import HistogramChartControl from './histogramChart/HistogramChartControl';
 import ImageControl from './image/ImageControl';
 import MakeReportToolBox from './MakeReportToolBox';
@@ -13,6 +14,7 @@ import ReportParamsSetBox from './ReportParamsSetBox';
 import TendencyChartControl from './tendencyChart/TendencyChartControl';
 import TextControl from './text/TextControl';
 import ZoomComponent from './ZoomComponent';
+import {Form} from 'antd';
 
 class MakeReportBox extends Component {
 
@@ -24,7 +26,8 @@ class MakeReportBox extends Component {
             currentComponentStyle: null,
             currentComponentIndex: null,
             initZoomComponent: false,
-            pageComponent: []
+            pageComponent: [],
+            ReportParamsSetBox: Form.create()(ReportParamsSetBox)
         };
         this.initComponentMoveXY = null;
         this.isComponentMove = false;
@@ -37,7 +40,7 @@ class MakeReportBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {currentReport,currentComponent,initZoomComponent,pageComponent} = this.state;
+        const {currentReport,currentComponent,initZoomComponent,pageComponent,ReportParamsSetBox} = this.state;
         const {id,type} = currentComponent || {};
         let formValues = {};
         let formConfig = getFormConfig(lang,type);
@@ -55,6 +58,9 @@ class MakeReportBox extends Component {
                     break;
                 case 'tendencyChart':
                     ComponentType = TendencyChartControl;
+                    break;
+                case 'dimensionChart':
+                    ComponentType = DimensionChartControl;
                     break;
                 case 'image':
                     ComponentType = ImageControl;
@@ -144,7 +150,8 @@ class MakeReportBox extends Component {
         this.setState({
             currentComponent: item,
             currentComponentIndex: index,
-            initZoomComponent: true
+            initZoomComponent: true,
+            ReportParamsSetBox: Form.create()(ReportParamsSetBox)
         });
     }
 

@@ -4,26 +4,27 @@
 import * as webtopUtility from './webtopUtility';
 import DateTime from './DateTime';
 
+export function parseCycles(cycles) {
+    const cycleObj = {};
+    cycles && cycles.forEach(cycle => {
+        let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
+        cycleObj['cycle_'+cycle.id] = {
+            startedAt: date,
+            code: cycle.code
+        }
+    });
+    return cycleObj;
+}
+
 export function setMetricChart(chartData,chartSet){
     const {chartType = 'line', valueType = 'deviation', isShowNullValue = false,lang} = chartSet || {};
     let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
     let maxValue = null,minValue = null;
     if(chartData){
-        let {metrics,dimensions,cycles} = chartData;
-        if (!metrics) {
-            metrics = [];
-        }
-        if (!dimensions) {
-            dimensions = [];
-        }
-        if (!cycles) {
-            cycles = [];
-        }
-
+        let {dimensions} = chartData;
         var isFirstDimension = true;
-
-        dimensions.forEach(dimension => {
-            const {statistic,tolerances} = dimension;
+        dimensions && dimensions.forEach(dimension => {
+            const {statistic,tolerances,metrics} = dimension;
             let tolerance =  {};
             if(tolerances){
                 tolerances.forEach(item => {
@@ -31,195 +32,71 @@ export function setMetricChart(chartData,chartSet){
                 });
                 maxValue = tolerance.RejectUpper;
                 minValue = tolerance.RejectLower;
-                if(valueType == 'measured'){
-                    maxValue = tolerance.RejectUpper + tolerance.Nominal;
-                    minValue = tolerance.RejectLower + tolerance.Nominal;
-                }
             }
-
-            var metricsOfDimension = dimension.metrics;
-            if (!metricsOfDimension && metrics) {
-                metricsOfDimension = [];
-                metrics.forEach(function (metric) {
-                    if (metric.dimensionId == dimension.id) {
-                        metricsOfDimension.push(metric);
-                    }
-                });
+            const ut = valueType == 'deviation' ? tolerance.TrendUpper : tolerance.TrendUpper + tolerance.Nominal;
+            const lt = valueType == 'deviation' ? tolerance.TrendLower : tolerance.TrendLower + tolerance.Nominal;
+            const us = valueType == 'deviation' ? tolerance.SpecUpper : tolerance.SpecUpper + tolerance.Nominal;
+            const ls = valueType == 'deviation' ? tolerance.SpecLower : tolerance.SpecLower + tolerance.Nominal;
+            const ur = valueType == 'deviation' ? tolerance.RejectUpper : tolerance.RejectUpper + tolerance.Nominal;
+            const lr = valueType == 'deviation' ? tolerance.RejectLower : tolerance.RejectLower + tolerance.Nominal;
+            let baseLineValue = '';
+            if((ut || ut === 0) && (lt || lt === 0)){
+                baseLineValue = (ut + lt)/2;
+            }else if((us || us === 0) && (ls || ls === 0)){
+                baseLineValue = (us + ls)/2;
+            }else if((ur || ur === 0) && (lr || lr === 0)){
+                baseLineValue = (ur + lr)/2;
             }
-
-            metricsOfDimension.forEach(function (metric) {
-                var cycle = metric.cycle;
-                if (!cycle) {
-                    cycles.find(function (item) {
-                        return item.id == metric.cycleId;
-                    })
-                }
-
-                if (!cycle) {
-                    return;
-                }
-
-                let isTrendSet = Boolean(tolerance.TrendUpper && tolerance.TrendLower),
-                    isSpecSet = Boolean(tolerance.SpecUpper && tolerance.SpecLower),
-                    isRejectSet = Boolean(tolerance.RejectUpper && tolerance.RejectLower);
-
-                var barColor = webtopUtility.getRedColor(), value = metric.deviation;
-                if (isTrendSet && !isSpecSet && !isRejectSet) {
-                    if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                        barColor = webtopUtility.getGreenColor();
+            metrics && metrics.forEach(function (metric) {
+                if (metric.dimensionId == dimension.id) {
+                    let barColor = webtopUtility.getGreenColor(),
+                        value = '';
+                    if (tolerance.flag == "Abandoned" || metric.flag == 4 || metric.flag == 8) {
+                        barColor = webtopUtility.getGrayColor();
                     }
-                }
-                if (!isTrendSet && isSpecSet && !isRejectSet) {
-                    if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                        barColor = webtopUtility.getGreenColor();
-                    }
-                }
-                if (!isTrendSet && !isSpecSet && isRejectSet) {
-                    if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
-                        barColor = webtopUtility.getGreenColor();
-                    }
-                    else {
-                        barColor = webtopUtility.getFuchsiaColor();
-                    }
-                }
-                if (isTrendSet && isSpecSet && !isRejectSet) {
-                    if (tolerance.SpecLower < tolerance.TrendLower && tolerance.SpecUpper > tolerance.TrendUpper) {
-                        if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                            barColor = webtopUtility.getGreenColor();
-                        }
-                        else if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                            barColor = webtopUtility.getYellowColor();
-                        }
-                    }
-                    else {
-                        if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                            barColor = webtopUtility.getGreenColor();
-                        }
-                        else if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                            barColor = webtopUtility.getYellowColor();
-                        }
-                    }
-                }
-                if (isTrendSet && !isSpecSet && isRejectSet) {
-                    if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                        barColor = webtopUtility.getGreenColor();
-                    }
-                    else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
-                        barColor = webtopUtility.getRedColor();
-                    }
-                    else {
-                        barColor = webtopUtility.getFuchsiaColor();
-                    }
-                }
-                if (!isTrendSet && isSpecSet && isRejectSet) {
-                    if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                        barColor = webtopUtility.getGreenColor();
-                    }
-                    else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
-                        barColor = webtopUtility.getRedColor();
-                    }
-                    else {
-                        barColor = webtopUtility.getFuchsiaColor();
-                    }
-                }
-                if (isTrendSet && isSpecSet && isRejectSet) {
-                    if (tolerance.SpecLower < tolerance.TrendLower && tolerance.SpecUpper > tolerance.TrendUpper) {
-                        if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                            barColor = webtopUtility.getGreenColor();
-                        }
-                        else if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                            barColor = webtopUtility.getYellowColor();
-                        }
-                        else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
-                            barColor = webtopUtility.getRedColor();
-                        }
-                        else {
-                            barColor = webtopUtility.getFuchsiaColor();
-                        }
-                    }
-                    else {
-                        if (tolerance.SpecLower <= value && value <= tolerance.SpecUpper) {
-                            barColor = webtopUtility.getGreenColor();
-                        }
-                        else if (tolerance.TrendLower <= value && value <= tolerance.TrendUpper) {
-                            barColor = webtopUtility.getYellowColor();
-                        }
-                        else if (tolerance.RejectLower <= value && value <= tolerance.RejectUpper) {
-                            barColor = webtopUtility.getRedColor();
-                        }
-                        else {
-                            barColor = webtopUtility.getFuchsiaColor();
-                        }
-                    }
-                }
-                if (tolerance.flag == "Abandoned" || metric.flag == 4 || metric.flag == 8) {
-                    barColor = webtopUtility.getGrayColor();
-                }
-
-                if (valueType == 'measured' && ((metric && metric.actual) || isShowNullValue)) {
-                    let value = '';
                     if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
-                        value = metric.actual;
-                        if(maxValue){
-                            maxValue = maxValue > value ? maxValue : value;
+                        if(valueType == 'measured'){
+                            value = metric.actual;
+                        }else if(valueType == 'deviation'){
+                            value = metric.deviation;
                         }
-                        if(minValue){
-                            minValue = minValue < value ? minValue : value;
+                        if(value || value === 0 || isShowNullValue){
+                            if(value || value === 0){
+                                if(maxValue || maxValue === 0){
+                                    maxValue = maxValue > value ? maxValue : value;
+                                }
+                                if(minValue || minValue === 0){
+                                    minValue = minValue < value ? minValue : value;
+                                }
+                            }
+                            if(tolerance.TrendLower <= value && value <= tolerance.TrendUpper){
+                                barColor = webtopUtility.getGreenColor();
+                            }else if(tolerance.SpecLower <= value && value <= tolerance.SpecUpper){
+                                barColor = webtopUtility.getYellowColor();
+                            }else if(tolerance.RejectLower <= value && value <= tolerance.RejectUpper){
+                                barColor = webtopUtility.getRedColor();
+                            }else{
+                                barColor = webtopUtility.getFuchsiaColor();
+                            }
+                            if (isFirstDimension) {
+                                const date = metric.time ? DateTime.parse(metric.time).toString() : '';
+                                const code = metric.code || metric.name || '';
+                                xAxis.push(`${lang.sampleCode}:${code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
+                            }
+                            yAxis.push({value: value,itemStyle: {normal: {color: barColor}}});
+                            utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
                         }
                     }
-                    if (isFirstDimension) {
-                        let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
-                        xAxis.push(`${lang.sampleCode}:${cycle.code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
-                    }
-                    yAxis.push({
-                        value: value, itemStyle: {
-                            normal: {
-                                color: barColor,
-                            }
-                        },
-                        metric: metric,
-                    });
-                    utAxis.push({value: tolerance.TrendUpper + tolerance.Nominal,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                    ltAxis.push({value: tolerance.TrendLower + tolerance.Nominal,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                    usAxis.push({value: tolerance.SpecUpper + tolerance.Nominal,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                    lsAxis.push({value: tolerance.SpecLower + tolerance.Nominal,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                    urAxis.push({value: tolerance.RejectUpper + tolerance.Nominal, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
-                    lrAxis.push({value: tolerance.RejectLower + tolerance.Nominal, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
-                }
-                else if (valueType == 'deviation' && ((metric && metric.deviation) || isShowNullValue)) {
-                    let deviation = '';
-                    if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
-                        deviation = metric.deviation;
-                    }
-                    if(maxValue){
-                        maxValue = maxValue > deviation ? maxValue : deviation;
-                    }
-                    if(minValue){
-                        minValue = minValue < deviation ? minValue : deviation;
-                    }
-                    if (isFirstDimension) {
-                        let date = cycle.startedAt ? DateTime.parse(cycle.startedAt).toString() : '';
-                        xAxis.push(`${lang.sampleCode}:${cycle.code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
-                    }
-                    yAxis.push({
-                        value: deviation,
-                        itemStyle: {
-                            normal: {
-                                color: barColor,
-                            }
-                        },
-                        metric: metric,
-                    });
-                    utAxis.push({value: tolerance.TrendUpper, itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                    ltAxis.push({value: tolerance.TrendLower, itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                    usAxis.push({value: tolerance.SpecUpper, itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                    lsAxis.push({value: tolerance.SpecLower, itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                    urAxis.push({value: tolerance.RejectUpper, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
-                    lrAxis.push({value: tolerance.RejectLower, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
                 }
             });
-
             isFirstDimension = false;
+            maxValue = (maxValue + 0.1).toFixed(2);
+            minValue = (minValue - 0.1).toFixed(2);
         });
     }
     const option = {
@@ -242,8 +119,8 @@ export function setMetricChart(chartData,chartSet){
         },
         yAxis: {
             type: 'value',
-            min: minValue ? Math.floor(minValue) : minValue,
-            max: maxValue ? Math.ceil(maxValue) : maxValue
+            min: minValue,
+            max: maxValue
         },
         series: [
             {

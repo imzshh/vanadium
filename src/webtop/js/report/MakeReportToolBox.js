@@ -35,6 +35,9 @@ class MakeReportToolBox extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('controlChart')}} draggable={true}>
                             <Icon type="line-chart"/><span>{lang.controlChart}</span>
                         </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('dimensionChart')}} draggable={true}>
+                            <Icon type="line-chart"/><span>{lang.dimensionChartNav}</span>
+                        </li>
                     </ul>
                 </GroupControl>
             </div>
