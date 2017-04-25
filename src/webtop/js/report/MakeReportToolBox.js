@@ -22,6 +22,9 @@ class MakeReportToolBox extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
                             <Icon type="picture"/><span>{lang.image}</span>
                         </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('line')}} draggable={true}>
+                            <Icon type="minus"/><span>{lang.straightLine}</span>
+                        </li>
                     </ul>
                 </GroupControl>
                 <GroupControl title={lang.chart}>
@@ -37,6 +40,13 @@ class MakeReportToolBox extends Component {
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('dimensionChart')}} draggable={true}>
                             <Icon type="line-chart"/><span>{lang.dimensionChartNav}</span>
+                        </li>
+                    </ul>
+                </GroupControl>
+                <GroupControl title={lang.others}>
+                    <ul className="v-tool-list v-tool-margin">
+                        <li onDragEnd={() => {this.handleSetReportBox('node')}} draggable={true}>
+                            <Icon type="credit-card"/><span>{lang.node}</span>
                         </li>
                     </ul>
                 </GroupControl>

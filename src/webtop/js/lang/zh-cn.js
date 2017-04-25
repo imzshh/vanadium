@@ -796,6 +796,7 @@ export default {
     statisticPeriod: '统计周期',
     statisticType: '统计方式',
     step: '步骤',
+    straightLine: '直线',
     subGroupCapacity:'子组样本容量',
     subGroupCode:'子组号',
     submit: '提交',

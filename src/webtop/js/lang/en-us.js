@@ -799,6 +799,7 @@ export default {
     statisticPeriod: 'Statistical period',
     statisticType: 'Statistical type',
     step: 'Step',
+    straightLine: 'Straight line',
     subGroupCapacity:'Sub group capacity',
     subGroupCode:'Sub group code',
     submit: 'Submit',

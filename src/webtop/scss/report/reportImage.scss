@@ -4,6 +4,19 @@
   border: 1px solid $border-color;
   background-color: #FFFFFF;
   cursor: move;
+  overflow: hidden;
+}
+
+.v-report-image-text {
+  display: table;
+  width: 100%;
+  height: 100%;
+}
+
+.v-report-image-center {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: center;
 }
 
 .v-report-upload-input {

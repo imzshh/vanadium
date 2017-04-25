@@ -5,6 +5,8 @@ import {getControlChartConfig} from './controlChart/ControlChartControlConfig';
 import {getDimensionChartConfig} from './dimensionChart/DimensionChartControlConfig';
 import {getHistogramChartConfig} from './histogramChart/HistogramChartControlConfig';
 import {getImageConfig} from './image/ImageControlConfig';
+import {getLineConfig} from './line/LineControlConfig';
+import {getNodeConfig} from './node/NodeControlConfig';
 import {getTendencyChartConfig} from './tendencyChart/TendencyChartControlConfig';
 import {getTextConfig} from './text/TextControlConfig';
 
@@ -17,6 +19,8 @@ export function getFormConfig(lang,type) {
         'dimensionChart': getDimensionChartConfig(lang),
         'histogramChart': getHistogramChartConfig(lang),
         'image': getImageConfig(lang),
+        'line': getLineConfig(lang),
+        'node': getNodeConfig(lang),
         'tendencyChart': getTendencyChartConfig(lang),
         'text': getTextConfig(lang),
     };

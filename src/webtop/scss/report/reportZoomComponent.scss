@@ -54,3 +54,16 @@
     bottom: -5px;
   }
 }
+
+.v-report-line-zoom {
+  li {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    z-index: 10;
+    background-color: $primary-color;
+  }
+  .v-zoom-line-resize {
+    cursor: move;
+  }
+}

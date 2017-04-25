@@ -8,7 +8,9 @@ import ControlChartControl from './controlChart/ControlChartControl';
 import DimensionChartControl from './dimensionChart/DimensionChartControl';
 import HistogramChartControl from './histogramChart/HistogramChartControl';
 import ImageControl from './image/ImageControl';
+import LineControl from './line/LineControl';
 import MakeReportToolBox from './MakeReportToolBox';
+import NodeControl from './node/NodeControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import TendencyChartControl from './tendencyChart/TendencyChartControl';
@@ -53,17 +55,23 @@ class MakeReportBox extends Component {
                 case 'controlChart':
                     ComponentType = ControlChartControl;
                     break;
-                case 'histogramChart':
-                    ComponentType = HistogramChartControl;
-                    break;
-                case 'tendencyChart':
-                    ComponentType = TendencyChartControl;
-                    break;
                 case 'dimensionChart':
                     ComponentType = DimensionChartControl;
                     break;
+                case 'histogramChart':
+                    ComponentType = HistogramChartControl;
+                    break;
                 case 'image':
                     ComponentType = ImageControl;
+                    break;
+                case 'line':
+                    ComponentType = LineControl;
+                    break;
+                case 'node':
+                    ComponentType = NodeControl;
+                    break;
+                case 'tendencyChart':
+                    ComponentType = TendencyChartControl;
                     break;
                 case 'text':
                     ComponentType = TextControl;
@@ -186,12 +194,29 @@ class MakeReportBox extends Component {
                 zoomX: e.pageX,
                 zoomY: e.pageY,
             };
+            return true;
         }
         if(this.isComponentMove){
             this.initComponentMoveXY = {
                 x: e.pageX,
                 y: e.pageY
             };
+            return true;
+        }
+        if(this.state.currentComponent){
+            this.setState({
+                currentComponent: null,
+                currentComponentStyle: null,
+                currentComponentIndex: null,
+                initZoomComponent: false,
+            });
+            this.initComponentMoveXY = null;
+            this.isComponentMove = false;
+            this.curentComponentXY = null;
+            this.dragOrDropInitXY = null;
+            this.zoomComponentType = null;
+            this.zoomComponentXY = null;
+            this.boxCoordinate = null;
         }
         return true;
     }
@@ -237,10 +262,10 @@ class MakeReportBox extends Component {
                 zoomX: e.pageX - zoomX,
                 zoomY: e.pageY - zoomY
             });
-            if(changeStyle.height < 10){
+            if(changeStyle.height < 10 && currentComponent.type != 'line'){
                 changeStyle.height = style.height;
             }
-            if(changeStyle.width < 10){
+            if(changeStyle.width < 10 && currentComponent.type != 'line'){
                 changeStyle.width = style.width;
             }
             componentItem.config.style = changeStyle;
@@ -255,7 +280,7 @@ class MakeReportBox extends Component {
         const {currentComponentStyle} = this.state;
         const newStyle = currentComponentStyle ? Object.assign({},currentComponentStyle) : {};
         newStyle.position = 'absolute';
-        const {top,left,width,height} = newStyle || {};
+        const {top,left,width,height,beginX,beginY,endX,endY} = newStyle || {};
         const type = this.zoomComponentType;
         const {zoomX = 0,zoomY = 0} = zoomXY || {};
         switch (type){
@@ -292,6 +317,14 @@ class MakeReportBox extends Component {
             case 'se':
                 newStyle.width = width + zoomX;
                 newStyle.height = height + zoomY;
+                break;
+            case 'left':
+                newStyle.beginX = beginX + zoomX;
+                newStyle.beginY = beginY + zoomY;
+                break;
+            case 'right':
+                newStyle.endX = endX + zoomX;
+                newStyle.endY = endY + zoomY;
                 break;
         }
         return newStyle;

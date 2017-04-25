@@ -4,13 +4,15 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,DatePicker,Checkbox,Input,Select,Radio,Form,InputNumber,Tabs} from 'antd';
+import GroupControl from './GroupControl';
+import LineSetControl from './LineSetControl';
+import NodeSetControl from './NodeSetControl';
 import SampleSetControl from './SampleSetControl';
-import SizeSetControl from './SizeSetControl';
 import SelectDimensionControl from './SelectDimensionControl';
+import SizeSetControl from './SizeSetControl';
+import StatisticParamsSetControl from './StatisticParamsSetControl';
 import TextSetControl from './TextSetControl';
 import UpLoadButton from './UpLoadButton';
-import GroupControl from './GroupControl';
-import StatisticParamsSetControl from './StatisticParamsSetControl';
 const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -85,18 +87,18 @@ class MakeReportSetBox extends Component {
         const {controlType,controlProps,id} = item || {};
         let currentValue = value;
         switch (controlType){
+            case 'Checkbox':
+                currentValue = value.target.checked;
+                break;
             case 'DatePicker':
                 const format = controlProps.format || "YYYY-MM-DD HH:mm:ss";
                 currentValue = value.format(format);
                 break;
-            case 'RadioGroup':
-                currentValue = value.target.value;
-                break;
             case 'Input':
                 currentValue = value.target.value;
                 break;
-            case 'Checkbox':
-                currentValue = value.target.checked;
+            case 'RadioGroup':
+                currentValue = value.target.value;
                 break;
         }
         let values = {
@@ -125,43 +127,49 @@ class MakeReportSetBox extends Component {
             controlProps.value = value;
             const format = controlProps.format || "YYYY-MM-DD HH:mm:ss";
             switch (controlType){
-                case 'DatePicker':
-                    ControlType = DatePicker;
-                    controlProps.value = value ? moment(value || '',format) : null;
-                    break;
-                case 'InputNumber':
-                    ControlType = InputNumber;
-                    break;
-                case 'Select':
-                    ControlType = Select;
-                    break;
                 case 'Checkbox':
                     ControlType = Checkbox;
                     controlProps.checked = value;
                     break;
-                case 'RadioGroup':
-                    ControlType = RadioGroup;
+                case 'DatePicker':
+                    ControlType = DatePicker;
+                    controlProps.value = value ? moment(value || '',format) : null;
                     break;
                 case 'Input':
                     ControlType = Input;
                     break;
-                case 'UpLoadButton':
-                    ControlType = UpLoadButton;
+                case 'InputNumber':
+                    ControlType = InputNumber;
                     break;
-                case 'TextSet':
-                    ControlType = TextSetControl;
+                case 'LineSet':
+                    ControlType = LineSetControl;
+                    break;
+                case 'NodeSet':
+                    ControlType = NodeSetControl;
+                    break;
+                case 'RadioGroup':
+                    ControlType = RadioGroup;
                     break;
                 case 'SampleSet':
                     ControlType = SampleSetControl;
                     break;
-                case 'SizeSet':
-                    ControlType = SizeSetControl;
+                case 'Select':
+                    ControlType = Select;
                     break;
                 case 'SelectDimension':
                     ControlType = SelectDimensionControl;
                     break;
+                case 'SizeSet':
+                    ControlType = SizeSetControl;
+                    break;
                 case 'StatisticParamsSet':
                     ControlType = StatisticParamsSetControl;
+                    break;
+                case 'TextSet':
+                    ControlType = TextSetControl;
+                    break;
+                case 'UpLoadButton':
+                    ControlType = UpLoadButton;
                     break;
             }
             if(!ControlType){

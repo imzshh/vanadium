@@ -8,12 +8,37 @@ class ZoomComponent extends Component {
     render() {
         const {current} = this.props;
         const {config,type} = current || {};
-        if(type == 'dimensionChart'){
-            return null;
-        }
         let defaultStyle = {};
         if(config && config.style){
             defaultStyle = Object.assign(defaultStyle,config.style);
+        }
+        if(type == 'dimensionChart'){
+            return null;
+        }else if(type == 'line'){
+            const {position,beginX,beginY,endX,endY} = defaultStyle || {};
+            const ulStyle = {
+                position: position || 'absolute',
+                top: beginY < endY ? beginY : endY,
+                left: beginX < endX ? beginX : endX,
+                width: Math.abs(beginX - endX),
+                height: Math.abs(beginY - endY),
+            };
+            const leftStyle = {
+                left: beginX ? beginX - 5 : -5,
+                top: beginY ? beginY - 5 : -5,
+            };
+            const rightStyle = {
+                left: endX ? endX - 5 : -5,
+                top: endY ? endY - 5 : -5,
+            };
+            return (
+                <ul className="v-report-line-zoom" style={ulStyle}>
+                    <li className="v-zoom-line-resize" style={leftStyle}
+                        onMouseDown={this.handleZoomComponent.bind(this,'left')}/>
+                    <li className="v-zoom-line-resize" style={rightStyle}
+                        onMouseDown={this.handleZoomComponent.bind(this,'right')}/>
+                </ul>
+            )
         }
         return <ul className="v-report-zoom" style={defaultStyle}>
             <li className="v-zoom-nw-resize" onMouseDown={this.handleZoomComponent.bind(this,'nw')}/>
@@ -27,10 +52,10 @@ class ZoomComponent extends Component {
         </ul>
     }
 
-    handleZoomComponent(type){
+    handleZoomComponent(zoomType){
         const {onZoom,current} = this.props;
         const {config} = current || {};
-        onZoom && onZoom(type,config && config.style);
+        onZoom && onZoom(zoomType,config && config.style);
     }
 }
 
