@@ -470,7 +470,7 @@ export default {
     noDepartment: 'No department',
     noFinishedAllTask: 'Did not complete all tasks',
     noFixturesData: 'No benchmark data',
-    noGroup: "Not grouped",
+    noGroup: "Ungrouped",
     noLogin: 'Not signed in',
     nominal: 'Nominal',
     normal: 'Normal',
