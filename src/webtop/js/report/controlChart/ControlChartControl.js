@@ -40,6 +40,7 @@ class ControlChartControl extends Component {
     }
 
     componentDidMount(){
+        this.isMountedFlag = true;
         this.topChart = echarts.init(this.refs.controlChartTop);
         this.bottomChart = echarts.init(this.refs.controlChartBottom);
         this.getControlChartsData();
@@ -62,6 +63,10 @@ class ControlChartControl extends Component {
         }
         topChart && topChart.resize();
         bottomChart && bottomChart.resize();
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleSelectCurrentComponent(){

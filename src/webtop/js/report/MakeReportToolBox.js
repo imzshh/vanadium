@@ -47,6 +47,12 @@ class MakeReportToolBox extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('sixSigmaChart')}} draggable={true}>
                             <Icon type="line-chart"/><span>{lang.sixSigmaReport}</span>
                         </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('ciiChart')}} draggable={true}>
+                            <Icon type="line-chart"/><span>{lang.ciiReport}</span>
+                        </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('paretoChart')}} draggable={true}>
+                            <Icon type="line-chart"/><span>{lang.paretoChart}</span>
+                        </li>
                     </ul>
                 </GroupControl>
                 <GroupControl title={lang.others}>

@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {getFormConfig} from './reportFormConfigIndex';
 import ControlChartControl from './controlChart/ControlChartControl';
+import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
 import DimensionChartControl from './dimensionChart/DimensionChartControl';
 import HistogramChartControl from './histogramChart/HistogramChartControl';
@@ -12,6 +13,7 @@ import ImageControl from './image/ImageControl';
 import LineControl from './line/LineControl';
 import MakeReportToolBox from './MakeReportToolBox';
 import NodeControl from './node/NodeControl';
+import ParetoChartControl from './paretoChart/ParetoChartControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import SixSigmaChartControl from './sixSigmaChart/SixSigmaChartControl';
@@ -57,6 +59,9 @@ class MakeReportBox extends Component {
                 case 'controlChart':
                     ComponentType = ControlChartControl;
                     break;
+                case 'ciiChart':
+                    ComponentType = CIIChartControl;
+                    break;
                 case 'cpOrPpChart':
                     ComponentType = CpOrPpChartControl;
                     break;
@@ -74,6 +79,9 @@ class MakeReportBox extends Component {
                     break;
                 case 'node':
                     ComponentType = NodeControl;
+                    break;
+                case 'paretoChart':
+                    ComponentType = ParetoChartControl;
                     break;
                 case 'sixSigmaChart':
                     ComponentType = SixSigmaChartControl;

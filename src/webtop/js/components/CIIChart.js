@@ -64,7 +64,7 @@ class CIIChart extends Component {
             chartData.forEach(ciiStatistic=> {
                 let date = ciiStatistic.beginTime ? DateTime.parse(ciiStatistic.beginTime).toString() : '';
                 xAxis.push(date);
-                let ciiValue =  0;
+                let ciiValue =  '';
                 if (ciiStatistic.value) {
                     ciiValue = ciiStatistic.value.toFixed(2);
                 }

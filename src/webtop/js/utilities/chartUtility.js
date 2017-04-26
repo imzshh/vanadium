@@ -16,6 +16,7 @@ export function parseCycles(cycles) {
     return cycleObj;
 }
 
+/*--------------------------------------------- Tendency chart setting start ---------------------------------------------*/
 export function setMetricChart(chartData,chartSet){
     const {chartType = 'line', valueType = 'deviation', isShowNullValue = false,lang} = chartSet || {};
     let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
@@ -49,12 +50,9 @@ export function setMetricChart(chartData,chartSet){
             }
             metrics && metrics.forEach(function (metric) {
                 if (metric.dimensionId == dimension.id) {
-                    let barColor = webtopUtility.getGreenColor(),
-                        value = '';
-                    if (tolerance.flag == "Abandoned" || metric.flag == 4 || metric.flag == 8) {
-                        barColor = webtopUtility.getGrayColor();
-                    }
                     if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
+                        let barColor = webtopUtility.getGreenColor(),
+                            value = '';
                         if(valueType == 'measured'){
                             value = metric.actual;
                         }else if(valueType == 'deviation'){
@@ -178,7 +176,9 @@ export function setMetricChart(chartData,chartSet){
     };
     return option;
 }
+/*--------------------------------------------- Tendency chart setting end ---------------------------------------------*/
 
+/*--------------------------------------------- Histogram chart setting start ---------------------------------------------*/
 export function setHistogramChart(chartData,chartSet) {
     const {lang} = chartSet || {};
     let xAxis = [], yAxis = [];
@@ -233,7 +233,9 @@ export function setHistogramChart(chartData,chartSet) {
     };
     return option;
 }
+/*--------------------------------------------- Histogram chart setting end ---------------------------------------------*/
 
+/*--------------------------------------------- Control chart setting start ---------------------------------------------*/
 export function setControlChart(chartData,chartSet) {
     const {lang} = chartSet || {};
     let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
@@ -389,7 +391,74 @@ export function setControlChart(chartData,chartSet) {
     };
     return {topOption,bottomOption};
 }
+/*--------------------------------------------- Control chart setting end ---------------------------------------------*/
 
+/*--------------------------------------------- Cii chart setting start ---------------------------------------------*/
+export function setCIIChart(chartData,chartSet) {
+    const {targetLineValue,lang} =chartSet || {};
+    let xAxis = [], yAxis = [], targetLineYAxis = [];
+    if (chartData) {
+        chartData.forEach(ciiStatistic=> {
+            let date = ciiStatistic.beginTime ? DateTime.parse(ciiStatistic.beginTime).toString() : '';
+            xAxis.push(date);
+            let ciiValue =  '';
+            if (ciiStatistic.value) {
+                ciiValue = ciiStatistic.value.toFixed(2);
+            }
+            let colorVal = webtopUtility.getGreenColor();
+            if(ciiValue>targetLineValue){
+                colorVal = webtopUtility.getRedColor();
+            }
+            yAxis.push({value: ciiValue, itemStyle: {normal: {color: colorVal}}});
+            targetLineYAxis.push(targetLineValue);
+        });
+    }
+
+    const option = {
+        animation: false,
+        tooltip: {
+            trigger: 'axis'
+        },
+        grid: {
+            top: 5,
+            left: '1%',
+            right: 0,
+            bottom: 0,
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: xAxis,
+            boundaryGap: ['5%', '5%'],
+        },
+        yAxis: {
+            type: 'value',
+            boundaryGap: ['5%', '5%'],
+        },
+        series: [
+            {
+                name: "CII",
+                type: 'line',
+                symbol: 'circle',
+                symbolSize: 6,
+                showAllSymbol:true,
+                itemStyle: {normal: {color: webtopUtility.getGrayColor(),lineStyle:{width:1}}},
+                data: yAxis,
+            },
+            {
+                name: lang.targetLine,
+                type: 'line',
+                symbol: 'none',
+                itemStyle: {normal: {color: webtopUtility.getRedColor(),lineStyle:{width:1}}},
+                data: targetLineYAxis,
+            },
+        ]
+    };
+    return option;
+}
+/*--------------------------------------------- Cii chart setting end ---------------------------------------------*/
+
+/*--------------------------------------------- CP/CPK/PP/PPK/SixSigma chart setting start ---------------------------------------------*/
 export function setRangeStatisticsChart(chartData,subChartData,chartSet){
     const {showFormatter,timeType,threshold,reportStatType,lang} = chartSet || {};
     const {spec,reject} = threshold || {};
@@ -509,7 +578,125 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
     };
     return option;
 }
+/*--------------------------------------------- CP/CPK/PP/PPK/SixSigma chart setting end ---------------------------------------------*/
 
+/*--------------------------------------------- Pareto chart setting start ---------------------------------------------*/
+function getBaseLineValue(baseLineSet,statType) {
+    var baseLineNames = {
+        Average: 'avgLine',
+        Range: 'rangeLine',
+        Sigma: 'sigmaLine',
+        SixSigma: 'sixSigmaLine',
+        CP: 'cpLine',
+        CPK: 'cpkLine',
+        PP: 'ppLine',
+        PPK: 'ppkLine',
+        SPEC: 'specLine',
+    };
+    return baseLineSet[baseLineNames[statType]];
+}
+
+export function setParetoChart(chartData,chartSet) {
+    const {baseLineSet,displayLine,lang} = chartSet || {};
+    const {statType} = baseLineSet || {};
+    let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
+    if (chartData) {
+        let dataPointList = chartData;
+        let baseLineValue = getBaseLineValue(baseLineSet,statType);
+        let totalCount = dataPointList.length, index = 0;
+        let splitIndex = Math.ceil(totalCount * displayLine / 100);
+        dataPointList.forEach(data=> {
+            let value = parseFloat(data.value).toFixed(2);
+            yLowBaseLineValue.push(-baseLineValue);
+            yUpBaseLineValue.push(baseLineValue);
+            xAxis.push(data.key);
+            if (splitIndex == index) {
+                yAxis.push({value: value, itemStyle: {normal: {color: webtopUtility.getBlackColor()}}});
+            } else {
+                if (statType == "Average") {
+                    if (Math.abs(value) <= baseLineValue) {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                    } else {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                    }
+                } else if (statType == "Range" || statType == "Sigma" || statType == "SixSigma") {
+                    yMinValue = 0;
+                    // 极差值、标准差的值越小越好
+                    if (value <= baseLineValue) {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                    }
+                    else {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                    }
+                } else if (statType == "CP" || statType == "CPK" || statType == "SPEC" || statType == "PP" || statType == "PPK") {
+                    yMinValue = 0;
+                    if(statType == "CPK" || statType == "PPK"){
+                        yMinValue = null;
+                    }
+                    // CP、CPK的值越大越好
+                    if (value >= baseLineValue) {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                    }
+                    else {
+                        yAxis.push({value: value, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                    }
+                }
+            }
+            index++;
+        });
+    }
+
+    const option = {
+        animation: false,
+        tooltip: {
+            trigger: 'axis'
+        },
+        grid: {
+            top: 5,
+            left: '1%',
+            right: 0,
+            bottom: 0,
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: xAxis,
+            show: false
+        },
+        yAxis: {
+            type: 'value',
+            min:yMinValue,
+        },
+        series: [
+            {
+                name: statType,
+                type: 'bar',
+                stack: 'report',
+                data: yAxis,
+            },
+            {
+                name: "upBaseline",
+                type: 'line',
+                symbol: 'none',
+                itemStyle: {normal: {color: webtopUtility.getRedColor(),lineStyle:{width:1}}},
+                stack: 'upBaseline',
+                data: yUpBaseLineValue,
+            },
+            {
+                name: "lowBaseline",
+                type: 'line',
+                symbol: 'none',
+                itemStyle: {normal: {color: webtopUtility.getRedColor(),lineStyle:{width:1}}},
+                stack: 'lowBaseline',
+                data: yLowBaseLineValue,
+            }
+        ]
+    };
+    return option;
+}
+/*--------------------------------------------- Pareto chart setting end ---------------------------------------------*/
+
+/*--------------------------------------------- Percent setting start ---------------------------------------------*/
 export function getPercentData(data){
     if(!data || !data.length){
         return;
@@ -543,7 +730,9 @@ export function getPercentData(data){
     data[2].data = three;
     return data;
 }
+/*--------------------------------------------- Percent setting end ---------------------------------------------*/
 
+/*--------------------------------------------- WeekNumber setting start ---------------------------------------------*/
 export function getWeekNumber(date){
     if(!date){
         return;
@@ -575,3 +764,4 @@ export function getWeekNumber(date){
     }
     return week;
 }
+/*--------------------------------------------- WeekNumber setting end ---------------------------------------------*/

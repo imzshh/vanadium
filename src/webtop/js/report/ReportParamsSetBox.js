@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,DatePicker,Checkbox,Input,Select,Radio,Form,InputNumber,Tabs} from 'antd';
+import BaseLineSetControl from './BaseLineSetControl';
 import GroupControl from './GroupControl';
 import LineSetControl from './LineSetControl';
 import NodeSetControl from './NodeSetControl';
@@ -127,10 +128,13 @@ class MakeReportSetBox extends Component {
             const {controlType,controlProps,id,label,children,itemBefore,itemAfter} = item || {};
             let ControlType = null;
             let controlChildren = this.getChildrenOptions(children,controlType);
-            const value = values[id] || controlProps.value;
+            const value = values[id] === undefined ? controlProps.value : values[id];
             controlProps.value = value;
             const format = controlProps.format || "YYYY-MM-DD HH:mm:ss";
             switch (controlType){
+                case 'BaseLineSet':
+                    ControlType = BaseLineSetControl;
+                    break;
                 case 'Checkbox':
                     ControlType = Checkbox;
                     controlProps.checked = value;
@@ -193,6 +197,10 @@ class MakeReportSetBox extends Component {
             }
             if(controlType == 'SizeSet'){
                 formItems.push(<ControlType {...controlProps} key={id} onChange={(e) => this.handleListenFormValueChange(e,item)}/>);
+                return null;
+            }
+            if(controlType == 'BaseLineSet'){
+                itemGroup.push(<ControlType {...controlProps} key={id} onChange={(e) => this.handleListenFormValueChange(e,item)}/>);
                 return null;
             }
             itemGroup.push(<FormItem {...formItemLayout} label={label} key={id}>
