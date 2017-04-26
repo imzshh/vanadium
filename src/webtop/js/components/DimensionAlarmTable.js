@@ -124,7 +124,9 @@ class DimensionAlarmTable extends Component {
         let description = '';
         const {lang} = this.props;
         if(point){
-            if(point.category == 'sixSigma'){
+            if(point.category == 'Sigma'){
+                description = `${lang.sigmaAlarm}。sigma${lang.alarmLine}：${point.detail.limit || 0}；${lang.samplesCount}：${point.detail.amountOfCycles || 0}`;
+            }else if(point.category == 'sixSigma'){
                 description = `${lang.sixSigmaAlarm}。6sigma${lang.settingValue}：${point.detail.limit || 0}；${lang.samplesCount}：${point.detail.amountOfCycles || 0}`;
             }else if(point.category == 'deviation'){
                 let upperLimit = point.detail.upperLimitCode;

@@ -10,6 +10,7 @@ const TabPane = Tabs.TabPane;
 
 import DeviationFormBox from '../components/DeviationFormBox';
 import DistributionFormBox from '../components/DistributionFormBox';
+import SigmaFormBox from '../components/SigmaFormBox';
 import SixSigmaFormBox from '../components/SixSigmaFormBox';
 import CentreLineFormBox from '../components/CentreLineFormBox';
 import ProcessControlFormBox from '../components/ProcessControlFormBox';
@@ -40,9 +41,9 @@ class AlarmConditionModal extends Component {
                                 <DistributionFormBox form={this.props.form} data={data}/>
                             </Form>
                         </TabPane>
-                        <TabPane tab={lang.sixSigmaAlarm} key="sixSigma">
+                        <TabPane tab={lang.sigmaAlarm} key="Sigma">
                             <Form>
-                                <SixSigmaFormBox form={this.props.form} data={data}/>
+                                <SigmaFormBox form={this.props.form} data={data}/>
                             </Form>
                         </TabPane>
                         <TabPane tab={lang.centreLineAlarm} key="average">
@@ -88,7 +89,6 @@ class AlarmConditionModal extends Component {
         this.props.form.validateFields((errors, values) => {
             if(this.props.onChange){
                 let data = this.getAlarmConditionData(values);
-                console.log('alarm',data);
                 this.props.onChange(data);
             }
         });
@@ -108,8 +108,18 @@ class AlarmConditionModal extends Component {
             data = this.trimProcessControlFormData(data);
         }else if(alarmItemValue == 'distribution'){
             data.limit = data.limit / 100;
+        }else if(alarmItemValue == 'Sigma'){
+            data = this.trimSigmaFormData(data);
         }
         return {data:data,category:alarmItemValue};
+    }
+
+    trimSigmaFormData(data){
+        const {limit,amountOfCycles} = data || {};
+        return {
+            limit: limit,
+            amountOfCycles: amountOfCycles
+        }
     }
 
     trimProcessControlFormData(data){
