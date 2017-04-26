@@ -9,11 +9,15 @@ import LineSetControl from './LineSetControl';
 import NodeSetControl from './NodeSetControl';
 import SampleSetControl from './SampleSetControl';
 import SelectDimensionControl from './SelectDimensionControl';
+import SelectPartControl from './SelectPartControl';
 import SizeSetControl from './SizeSetControl';
 import StatisticParamsSetControl from './StatisticParamsSetControl';
 import TextSetControl from './TextSetControl';
+import ThresholdSetControl from './ThresholdSetControl';
+import TimeTypeSetControl from './TimeTypeSetControl';
 import UpLoadButton from './UpLoadButton';
 const FormItem = Form.Item;
+const CheckboxGroup = Checkbox.Group;
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const Option = Select.Option;
@@ -131,6 +135,9 @@ class MakeReportSetBox extends Component {
                     ControlType = Checkbox;
                     controlProps.checked = value;
                     break;
+                case 'CheckboxGroup':
+                    ControlType = CheckboxGroup;
+                    break;
                 case 'DatePicker':
                     ControlType = DatePicker;
                     controlProps.value = value ? moment(value || '',format) : null;
@@ -159,6 +166,9 @@ class MakeReportSetBox extends Component {
                 case 'SelectDimension':
                     ControlType = SelectDimensionControl;
                     break;
+                case 'SelectPart':
+                    ControlType = SelectPartControl;
+                    break;
                 case 'SizeSet':
                     ControlType = SizeSetControl;
                     break;
@@ -167,6 +177,12 @@ class MakeReportSetBox extends Component {
                     break;
                 case 'TextSet':
                     ControlType = TextSetControl;
+                    break;
+                case 'ThresholdSet':
+                    ControlType = ThresholdSetControl;
+                    break;
+                case 'TimeTypeSet':
+                    ControlType = TimeTypeSetControl;
                     break;
                 case 'UpLoadButton':
                     ControlType = UpLoadButton;
@@ -199,11 +215,14 @@ class MakeReportSetBox extends Component {
         if(children){
             options = [];
             children.forEach((item,index) => {
-                const {value,id,label} = item || {};
+                const {value,id,label,childrenControlType,style} = item || {};
                 let CurrentComponent = null;
                 switch (controlType){
                     case 'RadioGroup':
                         CurrentComponent = RadioButton;
+                        if(childrenControlType == 'Radio'){
+                            CurrentComponent = Radio;
+                        }
                         break;
                     case 'Select':
                         CurrentComponent = Option;
@@ -212,7 +231,7 @@ class MakeReportSetBox extends Component {
                 if(!CurrentComponent){
                     return null;
                 }
-                options.push(<CurrentComponent value={value} key={id || value || index}>{label}</CurrentComponent>);
+                options.push(<CurrentComponent value={value} key={id || value || index} style={style}>{label}</CurrentComponent>);
             });
         }
         return options;

@@ -2,11 +2,13 @@
  * Created by benyue.liu on 2017/4/19.
  */
 import {getControlChartConfig} from './controlChart/ControlChartControlConfig';
+import {getCpOrPpChartConfig} from './cpOrPpChart/CpOrPpChartControlConfig';
 import {getDimensionChartConfig} from './dimensionChart/DimensionChartControlConfig';
 import {getHistogramChartConfig} from './histogramChart/HistogramChartControlConfig';
 import {getImageConfig} from './image/ImageControlConfig';
 import {getLineConfig} from './line/LineControlConfig';
 import {getNodeConfig} from './node/NodeControlConfig';
+import {getSixSigmaChartConfig} from './sixSigmaChart/SixSigmaChartControlConfig';
 import {getTendencyChartConfig} from './tendencyChart/TendencyChartControlConfig';
 import {getTextConfig} from './text/TextControlConfig';
 
@@ -16,11 +18,13 @@ export function getFormConfig(lang,type) {
     }
     const config = {
         'controlChart': getControlChartConfig(lang),
+        'cpOrPpChart': getCpOrPpChartConfig(lang),
         'dimensionChart': getDimensionChartConfig(lang),
         'histogramChart': getHistogramChartConfig(lang),
         'image': getImageConfig(lang),
         'line': getLineConfig(lang),
         'node': getNodeConfig(lang),
+        'sixSigmaChart': getSixSigmaChartConfig(lang),
         'tendencyChart': getTendencyChartConfig(lang),
         'text': getTextConfig(lang),
     };

@@ -10,7 +10,7 @@ const create = Form.create;
 const FormItem = Form.Item;
 const Option = Select.Option;
 
-class ReportTimeTypeForm extends Component {
+class TimeAndShowFormatterForm extends Component {
 
     constructor(props){
         super(props);
@@ -237,4 +237,4 @@ class ReportTimeTypeForm extends Component {
     }
 }
 
-module.exports = ReportTimeTypeForm;
+module.exports = TimeAndShowFormatterForm;
