@@ -604,6 +604,7 @@ export default {
     productQualityReport: '产品质量报表',
     promptMessage: '提示信息',
     psProcess: '问题解决',
+    qualificationRateChart: '合格率报表',
     query: '查询',
     queryByRegion: '按区域查询',
     queryBySample: '按样本查询',

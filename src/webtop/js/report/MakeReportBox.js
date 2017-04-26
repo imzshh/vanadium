@@ -14,6 +14,7 @@ import LineControl from './line/LineControl';
 import MakeReportToolBox from './MakeReportToolBox';
 import NodeControl from './node/NodeControl';
 import ParetoChartControl from './paretoChart/ParetoChartControl';
+import QualificationRateChartControl from './qualificationRateChart/QualificationRateChartControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import SixSigmaChartControl from './sixSigmaChart/SixSigmaChartControl';
@@ -82,6 +83,9 @@ class MakeReportBox extends Component {
                     break;
                 case 'paretoChart':
                     ComponentType = ParetoChartControl;
+                    break;
+                case 'qualificationRateChart':
+                    ComponentType = QualificationRateChartControl;
                     break;
                 case 'sixSigmaChart':
                     ComponentType = SixSigmaChartControl;

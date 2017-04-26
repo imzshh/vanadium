@@ -8,6 +8,7 @@ import BaseLineSetControl from './BaseLineSetControl';
 import GroupControl from './GroupControl';
 import LineSetControl from './LineSetControl';
 import NodeSetControl from './NodeSetControl';
+import ProductionTrendSetControl from './ProductionTrendSetControl';
 import SampleSetControl from './SampleSetControl';
 import SelectDimensionControl from './SelectDimensionControl';
 import SelectPartControl from './SelectPartControl';
@@ -157,6 +158,9 @@ class MakeReportSetBox extends Component {
                     break;
                 case 'NodeSet':
                     ControlType = NodeSetControl;
+                    break;
+                case 'ProductionTrendSet':
+                    ControlType = ProductionTrendSetControl;
                     break;
                 case 'RadioGroup':
                     ControlType = RadioGroup;

@@ -580,6 +580,253 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
 }
 /*--------------------------------------------- CP/CPK/PP/PPK/SixSigma chart setting end ---------------------------------------------*/
 
+/*--------------------------------------------- Qualification rate chart setting start ---------------------------------------------*/
+export function setQualificationRateChart(chartData,chartSet) {
+    const {showFormatter = 'percentage',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,isUndeterminedSelected,lang} = chartSet || {};
+    let series = [],xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], yAxisFuchsia = [], yAxisGray = [],
+        yMinValue = 0, yMaxValue = null, legend = [],isGreen = false, isGray = false, isRed = false, isFuchsia = false,isYellow =false,
+        greenName = null,yellowName = null,redName = null,fuchsiaName = null;
+    if (chartData) {
+        function setRate(rate) {
+            let greenData = 0, yellowData = 0, redData = 0,fuchsiaData = 0, grayData = 0, total = 0;
+            let {
+                measuredCount,
+                undeterminedCount,
+                inTrendCount,
+                inSpecCount,
+                inRejectCount
+            } = rate;
+
+            if(isUndeterminedSelected){
+                grayData = undeterminedCount;
+                legend.push('Undetermined');
+                isGray = true;
+            }
+            if(!isTrendSelected && !isRejectSelected){
+                isGreen = true;
+                isRed = true;
+                greenName = '≤Spec';
+                redName = '>Spec';
+
+                greenData = inSpecCount;
+                legend.push(greenName);
+                redData = measuredCount - inSpecCount;
+                legend.push(redName);
+            }
+            else if(isTrendSelected && !isRejectSelected){
+                isGreen = true;
+                isYellow = true;
+                isRed = true;
+                greenName = '≤Trend';
+                yellowName = 'Trend~Spec';
+                redName = '>Spec';
+                greenData = inTrendCount;
+                legend.push(greenName);
+                yellowData = inSpecCount - inTrendCount;
+                legend.push(yellowName);
+                redData = measuredCount - inSpecCount;
+                legend.push(redName);
+            }
+            else if(!isTrendSelected && isRejectSelected){
+                isGreen = true;
+                isRed = true;
+                isFuchsia = true;
+                greenName = '≤Spec';
+                redName = 'Spec~Reject';
+                fuchsiaName = '>Reject';
+                greenData = inSpecCount;
+                legend.push(greenName);
+                redData = inRejectCount - inSpecCount;
+                legend.push(redName);
+                fuchsiaData = measuredCount - inRejectCount;
+                legend.push(fuchsiaName);
+            }
+            else if(isTrendSelected && isRejectSelected){
+                isGreen = true;
+                isYellow = true;
+                isRed = true;
+                isFuchsia = true;
+                greenName = '≤Trend';
+                yellowName = 'Trend~Spec';
+                redName = 'Spec~Reject';
+                fuchsiaName = '>Reject';
+                greenData = inTrendCount;
+                legend.push(greenName);
+                yellowData = inSpecCount - inTrendCount;
+                legend.push(yellowName);
+                redData = inRejectCount - inSpecCount;
+                legend.push(redName);
+                fuchsiaData = measuredCount - inRejectCount;
+                legend.push(fuchsiaName);
+            }
+            if (showFormatter == 'number') {
+                yAxisGreen.push(greenData);
+                yAxisYellow.push(yellowData);
+                yAxisRed.push(redData);
+                yAxisFuchsia.push(fuchsiaData);
+                yAxisGray.push(grayData);
+            } else {
+                yMinValue = 0;
+                yMaxValue = 100;
+                total = (greenData + yellowData + redData + fuchsiaData + grayData);
+                yAxisGreen.push({
+                    value: (greenData * 100 / total).toFixed(2)
+                });
+                yAxisYellow.push({
+                    value: (yellowData * 100 / total).toFixed(2)
+                });
+                yAxisRed.push({
+                    value: (redData * 100 / total).toFixed(2)
+                });
+                yAxisFuchsia.push({
+                    value: (fuchsiaData * 100 / total).toFixed(2)
+                });
+                yAxisGray.push({
+                    value: (grayData * 100 / total).toFixed(2)
+                });
+            }
+        }
+
+        if (reportGroupType === "cycle") {
+            chartData.forEach(rate=> {
+                setRate(rate);
+                const time = rate.beginTime ? DateTime.parse(rate.beginTime).toString() : '';
+                let xAxisLabel = rate.name + ' / ' + time;
+                xAxis.push(xAxisLabel);
+            });
+        }
+        else if (reportGroupType === 'region') {
+            chartData.forEach(rate=> {
+                setRate(rate);
+                let name = rate.name || lang.overall;
+                xAxis.push(name);
+            });
+        } else if (reportGroupType === "period") {
+            chartData.forEach(rate=> {
+                setRate(rate);
+                xAxis.push(rate.formattedBeginTime || rate.beginTime);
+            });
+        }
+        if (isGreen) {
+            const greenObj = {
+                key: 1,
+                name: greenName,
+                type: 'bar',
+                stack: 'report',
+                data: yAxisGreen,
+                itemStyle: {
+                    normal: {
+                        color: webtopUtility.getGreenColor(),
+                    }
+                }
+            };
+            series.push(greenObj);
+        }
+        if (isYellow) {
+            const yellowObj = {
+                key: 2,
+                name: yellowName,
+                type: 'bar',
+                stack: 'report',
+                data: yAxisYellow,
+                itemStyle: {
+                    normal: {
+                        color: webtopUtility.getYellowColor(),
+                    }
+                }
+            };
+            series.push(yellowObj);
+        }
+        if (isRed) {
+            const redObj = {
+                key: 3,
+                name: redName,
+                type: 'bar',
+                stack: 'report',
+                data: yAxisRed,
+                itemStyle: {
+                    normal: {
+                        color: webtopUtility.getRedColor(),
+                    }
+                }
+            };
+            series.push(redObj);
+        }
+        if (isFuchsia) {
+            const fuchsiaObj = {
+                key: 4,
+                name: fuchsiaName,
+                type: 'bar',
+                stack: 'report',
+                data: yAxisFuchsia,
+                itemStyle: {
+                    normal: {
+                        color: webtopUtility.getFuchsiaColor(),
+                    }
+                }
+            };
+            series.push(fuchsiaObj);
+        }
+        if (isUndeterminedSelected) {
+            const grayObj = {
+                key: 5,
+                name: 'Undetermined',
+                type: 'bar',
+                stack: 'report',
+                data: yAxisGray,
+                itemStyle: {
+                    normal: {
+                        color: webtopUtility.getGrayColor(),
+                    }
+                }
+            };
+            series.push(grayObj);
+        }
+    }
+    let isShowXLabel = true;
+    if(reportGroupType == 'cycle'){
+        isShowXLabel = false;
+    }
+    const option = {
+        animation: false,
+        tooltip: {
+            trigger: 'axis'
+        },
+        legend: {
+            data: legend,
+            show: legend && legend.length ? true : false,
+            orient: 'horizontal',
+            left: 'center',
+            selectedMode: false,
+        },
+        grid: {
+            top: legend && legend.length ? 30 : 5,
+            left: '1%',
+            right: 0,
+            bottom: 0,
+            containLabel: true
+        },
+        xAxis: [
+            {
+                type: 'category',
+                data: xAxis,
+                show: isShowXLabel
+            }
+        ],
+        yAxis: [
+            {
+                type: 'value',
+                boundaryGap: ['5%', '5%'],
+                min: yMinValue,
+                max: yMaxValue
+            }
+        ],
+        series: series
+    };
+    return option;
+}
+/*--------------------------------------------- Qualification rate chart setting end ---------------------------------------------*/
+
 /*--------------------------------------------- Pareto chart setting start ---------------------------------------------*/
 function getBaseLineValue(baseLineSet,statType) {
     var baseLineNames = {

@@ -607,6 +607,7 @@ export default {
     productQualityReport: 'Product quality report',
     promptMessage: 'Prompt information',
     psProcess: 'Issue process',
+    qualificationRateChart: 'Qualification rate chart',
     query: 'Query',
     queryByRegion: 'Search by region',
     queryBySample: 'Search by sample',
