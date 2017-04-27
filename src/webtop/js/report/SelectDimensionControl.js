@@ -43,25 +43,22 @@ class SelectDimensionControl extends Component {
     }
 
     getDimensionDetails(){
-        const {setError,value} = this.props;
+        const {setError,value,detailsDimensionRequest,dimension} = this.props;
         if(!value){
             return null;
         }
-        dimensionsApi.detailsDimension(value).then(({response,body}) => {
-            if(this.isMountedFlag){
-                let dimensionName = '';
-                if(body && body.dimension){
-                    dimensionName = body.dimension.code || body.dimension.name;
-                }
+        if(dimension && dimension.count()){
+            const data = dimension.getById(value);
+            if(data){
                 this.setState({
-                    dimensionName: dimensionName
+                    dimensionName: data.get('code') || data.get('name')
                 });
+            }else{
+                detailsDimensionRequest && detailsDimensionRequest(value);
             }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                setError && setError(err);
-            }
-        });
+        }else{
+            detailsDimensionRequest && detailsDimensionRequest(value);
+        }
     }
 
     handleHideModal(){
@@ -89,9 +86,11 @@ class SelectDimensionControl extends Component {
 export default reduxUtility.connectComponent({
     component: SelectDimensionControl,
     stateProps: [
-        'lang'
+        'lang',
+        'dimension'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'detailsDimensionRequest'
     ]
 });

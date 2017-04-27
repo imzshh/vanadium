@@ -42,22 +42,32 @@ class MakeReportSetBox extends Component {
             labelCol: {span: 8},
             wrapperCol: {span: 16},
         };
+        const reportFormItemLayout = {
+            labelCol: {span: 8},
+            wrapperCol: {span: 15},
+        };
         const formItems = this.parseFormConfig();
         return (
             <div className="v-make-report-set">
                 <Tabs activeKey={settingTab} onChange={this.handleSwitchSettingTab.bind(this)}>
                     <TabPane key="report" tab={lang.report}>
                         <Form horizontal style={{marginTop: 8}}>
-                            <FormItem {...formItemLayout} label={lang.startTime}>
+                            <FormItem {...reportFormItemLayout} label={lang.startTime}>
                                 <DatePicker />
                             </FormItem>
-                            <FormItem {...formItemLayout} label={lang.endTime}>
+                            <FormItem {...reportFormItemLayout} label={lang.endTime}>
                                 <DatePicker />
                             </FormItem>
-                            <FormItem {...formItemLayout} label={lang.paperType}>
+                            {/*<FormItem {...reportFormItemLayout} label={lang.paperDirection}>*/}
+                                {/*<Select defaultValue={'horizontal'}>*/}
+                                    {/*<Option value={'horizontal'}>{lang.horizontalDir}</Option>*/}
+                                    {/*<Option value={'vertical'}>{lang.verticalDir}</Option>*/}
+                                {/*</Select>*/}
+                            {/*</FormItem>*/}
+                            <FormItem {...reportFormItemLayout} label={lang.paperType}>
                                 <Select defaultValue={'a4'}>
                                     <Option value={'a4'}>A4</Option>
-                                    <Option value={'auto'}>自定义</Option>
+                                    <Option value={'auto'}>{lang.userDefined}</Option>
                                 </Select>
                             </FormItem>
                         </Form>
@@ -92,6 +102,7 @@ class MakeReportSetBox extends Component {
         const {formValues,onChange} = this.props;
         const {controlType,controlProps,id} = item || {};
         let currentValue = value;
+        let imgStyle = null;
         switch (controlType){
             case 'Checkbox':
                 currentValue = value.target.checked;
@@ -106,12 +117,22 @@ class MakeReportSetBox extends Component {
             case 'RadioGroup':
                 currentValue = value.target.value;
                 break;
+            case 'UpLoadButton':
+                currentValue = value.imgData;
+                imgStyle = {
+                    width: value.width,
+                    height: value.height
+                };
+                break;
         }
         let values = {
             [id]: currentValue
         };
         if(formValues){
-            values = Object.assign({},formValues,values);
+            const {style} = formValues || {};
+            values = Object.assign({},formValues,{
+                style: style && imgStyle ? Object.assign({},style,imgStyle) : style
+            },values);
         }
         onChange && onChange(values);
     }

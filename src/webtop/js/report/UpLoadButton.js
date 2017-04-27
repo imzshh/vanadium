@@ -36,10 +36,20 @@ class UpLoadButton extends Component {
         if(f.type && f.type.match(ireg)){
             reader.onload = (function(file) {
                 return function(e) {
+                    const {onChange} = self.props;
                     let result = this.result;
                     let data = result.substring(result.indexOf('base64,') + 7);
-                    const {onChange} = self.props;
-                    onChange && onChange(data);
+                    const imageObj = new Image();
+                    imageObj.onload = function(){
+                        const width = imageObj.width;
+                        const height = imageObj.height;
+                        onChange && onChange({
+                            imgData: data,
+                            width,
+                            height
+                        });
+                    };
+                    imageObj.src= result;
                 };
             })(f);
             reader.readAsDataURL(f);

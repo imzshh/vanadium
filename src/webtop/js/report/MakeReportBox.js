@@ -30,7 +30,7 @@ class MakeReportBox extends Component {
         super(props);
         this.state = {
             currentReport: [],
-            currentComponent: null,
+            currentComponentId: null,
             currentComponentStyle: null,
             currentComponentIndex: null,
             initZoomComponent: false,
@@ -49,10 +49,9 @@ class MakeReportBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {currentReport,currentComponent,initZoomComponent,pageComponent,ReportParamsSetBox,currentPageId} = this.state;
-        const {id,type} = currentComponent || {};
+        const {currentReport,currentComponentId,initZoomComponent,pageComponent,ReportParamsSetBox,currentPageId} = this.state;
         let formValues = {};
-        let formConfig = getFormConfig(lang,type);
+        let formConfig = [];
         const reportItems = [];
         let componentList = pageComponent ? [].concat(pageComponent) : [];
         componentList.forEach((item,index) => {
@@ -103,10 +102,11 @@ class MakeReportBox extends Component {
             if(!ComponentType){
                 return null;
             }
-            if(id === item.id){
+            if(currentComponentId === item.id){
                 zIndex = 5;
                 formValues = item.config;
-                initZoomComponent && reportItems.push(<ZoomComponent key={index} current={currentComponent}
+                formConfig = getFormConfig(lang,type);
+                initZoomComponent && reportItems.push(<ZoomComponent key={index} current={item}
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
             reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex}
@@ -118,10 +118,12 @@ class MakeReportBox extends Component {
                 <MakeReportToolBox onSet={this.handleSetReport.bind(this)}/>
                 <ReportHeaderToolControl report={currentReport} page={pageComponent} pageId={currentPageId}
                                          onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
-                <div id="make_report" className="v-make-report-content" onMouseDown={this.handleListenMouseDown.bind(this)}
-                     onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
-                     onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
-                    {reportItems}
+                <div id="make_report" className="v-make-report-content">
+                    <div id="make_report_canvas" className="v-report-content-size" onMouseDown={this.handleListenMouseDown.bind(this)}
+                         onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
+                         onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
+                        {reportItems}
+                    </div>
                 </div>
                 <ReportParamsSetBox formConfig={formConfig} formValues={formValues}
                                     onChange={this.handleFormParamsChange.bind(this)}/>
@@ -131,9 +133,10 @@ class MakeReportBox extends Component {
 
     componentDidMount() {
         const $div = document.getElementById('make_report');
+        const $canvas = document.getElementById('make_report_canvas');
         this.boxCoordinate = {
-            top: $div.offsetTop,
-            left: $div.offsetLeft,
+            top: $div.offsetTop + $canvas.offsetTop,
+            left: $div.offsetLeft + $canvas.offsetLeft,
         };
         this.initReportPage();
     }
@@ -172,7 +175,7 @@ class MakeReportBox extends Component {
             newList[currentComponentIndex] = selectComponent;
             this.setState({
                 pageComponent: newList,
-                currentComponent: selectComponent,
+                currentComponentId: selectComponent.id,
                 currentComponentStyle: values.style
             });
         }
@@ -186,7 +189,7 @@ class MakeReportBox extends Component {
     }
 
     handleInitComponentSet(item,index){
-        const {pageComponent} = this.state;
+        const {pageComponent,currentComponentId} = this.state;
         const {config} = item || {};
         if(config && config.style){
             this.curentComponentXY = {
@@ -196,15 +199,19 @@ class MakeReportBox extends Component {
         }
         const newList = [].concat(pageComponent);
         newList[index] = item;
-        this.setState({
-            currentComponent: item,
+        const currentState = {
+            currentComponentId: item.id,
             pageComponent: newList,
-            ReportParamsSetBox: Form.create()(ReportParamsSetBox)
-        });
+        };
+        if(currentComponentId != item.id){
+            currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
+        }
+        this.setState(currentState);
     }
 
     handleSureComponent(item,index){
         this.isComponentMove = true;
+        const {currentComponentId,pageComponent} = this.state;
         if(index || index === 0){
             const {config} = item || {};
             if(config && config.style){
@@ -214,16 +221,18 @@ class MakeReportBox extends Component {
                 };
             }
         }
-        const {pageComponent} = this.state;
         const newList = [].concat(pageComponent);
         newList[index] = item;
-        this.setState({
-            currentComponent: item,
+        const currentState = {
+            currentComponentId: item.id,
             currentComponentIndex: index,
             pageComponent: newList,
             initZoomComponent: true,
-            ReportParamsSetBox: Form.create()(ReportParamsSetBox)
-        });
+        };
+        if(currentComponentId != item.id){
+            currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
+        }
+        this.setState(currentState);
     }
 
     /*---------------------------------- drag or drop start ---------------------------------*/
@@ -266,9 +275,9 @@ class MakeReportBox extends Component {
             };
             return true;
         }
-        if(this.state.currentComponent){
+        if(this.state.currentComponentId){
             this.setState({
-                currentComponent: null,
+                currentComponentId: null,
                 currentComponentStyle: null,
                 currentComponentIndex: null,
                 initZoomComponent: false,
@@ -309,14 +318,13 @@ class MakeReportBox extends Component {
 
     /*---------------------------------- zoom component setting start ---------------------------------*/
     listenComponentZoom(e){
-        const {pageComponent,currentComponent,currentComponentIndex} = this.state;
-        const {id} = currentComponent || {};
+        const {pageComponent,currentComponentId,currentComponentIndex} = this.state;
         const {zoomX,zoomY} = this.zoomComponentXY || {};
         const type = this.zoomComponentType;
         if(!type || !currentComponentIndex && currentComponentIndex !== 0){
             return;
         }
-        if(pageComponent && id){
+        if(pageComponent && currentComponentId){
             const list = [].concat(pageComponent);
             const componentItem = list[currentComponentIndex];
             const style = (componentItem.config && componentItem.config.style) || {};
@@ -324,10 +332,10 @@ class MakeReportBox extends Component {
                 zoomX: e.pageX - zoomX,
                 zoomY: e.pageY - zoomY
             });
-            if(changeStyle.height < 10 && currentComponent.type != 'line'){
+            if(changeStyle.height < 10){
                 changeStyle.height = style.height;
             }
-            if(changeStyle.width < 10 && currentComponent.type != 'line'){
+            if(changeStyle.width < 10){
                 changeStyle.width = style.width;
             }
             componentItem.config.style = changeStyle;
@@ -417,7 +425,7 @@ class MakeReportBox extends Component {
         reportComponents.push(component);
         this.setState({
             pageComponent: reportComponents,
-            currentComponent: component,
+            currentComponentId: component.id,
             currentComponentIndex: len,
             initZoomComponent: false
         });
@@ -433,14 +441,13 @@ class MakeReportBox extends Component {
             yValue = e.pageY - initXY.y;
         }
         if((xValue || xValue === 0) && (yValue || yValue === 0)){
-            const {pageComponent,currentComponent,currentComponentIndex} = this.state;
-            const {id} = currentComponent || {};
+            const {pageComponent,currentComponentId,currentComponentIndex} = this.state;
             const xy = this.curentComponentXY;
             const {x,y} = xy || {};
             if(!currentComponentIndex && currentComponentIndex !== 0){
                 return;
             }
-            if(pageComponent && id){
+            if(pageComponent && currentComponentId){
                 const list = [].concat(pageComponent);
                 const componentItem = list[currentComponentIndex];
                 const {config} = componentItem || {};

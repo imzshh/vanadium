@@ -12,6 +12,9 @@ export const departments = reducerUtility.createReducer([],departmentsHandlers);
 import devicesHandlers from './devicesHandlers';
 export const devicesList = reducerUtility.createReducer([],devicesHandlers);
 
+import dimensionHandlers from './dimensionHandlers';
+export const dimension = reducerUtility.createDataTableReducer(dimensionHandlers);
+
 import dimensionsHandlers from './dimensionsHandlers';
 export const dimensions = reducerUtility.createDataTableReducer(dimensionsHandlers);
 

@@ -23,8 +23,20 @@
   left: 200px;
   right: 300px;
   bottom: 0;
-  min-width: 800px;
+  background-color: #eeeeee;
   overflow: auto;
+}
+
+.v-report-content-size {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 990px;
+  height: 700px;
+  margin-left: -495px;
+  margin-top: -350px;
+  background-color: #FFFFFF;
+  overflow: hidden;
 }
 
 .v-make-report-set {
