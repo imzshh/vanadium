@@ -14,8 +14,9 @@ class LineControl extends Component {
     }
 
     render() {
-        const {params,zIndex} = this.props;
-        const {style,lineType} = params || {};
+        const {component,zIndex} = this.props;
+        const {config} = component || {};
+        const {style,lineType} = config || {};
         console.log('style',style);
         const {position,beginX,beginY,endX,endY} = style || {};
         const {width=2,type,r=0,g=0,b=0} = lineType || {};
@@ -55,8 +56,9 @@ class LineControl extends Component {
     }
 
     handleSelectLineComponent(){
-        const {onSet,params} = this.props;
-        const {style} = params || {};
+        const {onSet,component} = this.props;
+        const {config} = component || {};
+        const {style} = config || {};
         let initStyle = this.initLineStyle;
         if(style){
             initStyle = Object.assign({},initStyle,style);

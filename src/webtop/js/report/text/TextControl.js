@@ -5,6 +5,29 @@ import React, {Component, PropTypes} from 'react';
 import * as fontUtility from '../../utilities/fontUtility';
 import {Input} from 'antd';
 
+function integratedTextData(component,textValue) {
+    const {config} = component;
+    const {style,text,fontType} = config || {};
+    const initStyle = {
+        width: 200,
+        height: 30
+    };
+    const initFontType = {
+        r: 0,
+        g: 0,
+        b: 0,
+        fontStyle: 0,
+        fontSize: 10,
+        fontName: ''
+    };
+    const textConfig = {
+        style: style ? Object.assign({},initStyle,style) : initStyle,
+        text: textValue || text,
+        fontType: fontType ? Object.assign({},initFontType,fontType) : initFontType
+    };
+    return Object.assign({},component,{config: textConfig});
+}
+
 class TextControl extends Component {
 
     constructor(props){
@@ -12,21 +35,14 @@ class TextControl extends Component {
         this.state = {
             textValue: ''
         };
-        this.initTextStyle = {
-            width: 200,
-            height: 30
-        }
     }
 
     render() {
-        const {params,zIndex} = this.props;
+        const {component,zIndex} = this.props;
         const {textValue} = this.state;
-        const {style,text,fontType} = params || {};
-        const {width,height} = this.initTextStyle;
-        let divStyle = {
-            width: width,
-            height: height
-        };
+        const {config} = integratedTextData(component) || {};
+        const {style,fontType} = config || {};
+        let divStyle = {width: 200,height: 30};
         if(style){
             divStyle = Object.assign(divStyle,style);
         }
@@ -36,37 +52,44 @@ class TextControl extends Component {
         let fontStyle = fontUtility.trimFontType(fontType);
         return <div style={divStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
             {
-                zIndex || !textValue ? <Input type="textarea" value={textValue} style={fontStyle}
-                                onChange={this.handleTextareaChange.bind(this)}/> :
+                zIndex || !textValue ? <Input type="textarea" value={textValue} style={fontStyle} onBlur={this.handleInputBlur.bind(this)}
+                                onChange={this.handleTextChange.bind(this)}/> :
                     <span className="v-text-span" style={fontStyle}>{textValue}</span>
             }
         </div>
     }
 
-    handleTextareaChange(e){
+    componentDidMount(){
+        const {component,onInitSet,index} = this.props;
+        const textData = integratedTextData(component) || {};
+        const {config} = textData || {};
+        this.setState({
+            textValue: config ? config.text : ''
+        },() => {
+            onInitSet && onInitSet(textData,index);
+        });
+    }
+
+    handleTextChange(e){
         e = e || window.event;
         e.stopPropagation();
-        const {params,onChange} = this.props;
-        let value = {
-            text: e.target.value
-        };
-        if(params){
-            value = Object.assign({},params,value);
-            this.setState({
-                textValue: e.target.value
-            });
-        }
-        // onChange && onChange(value);
+        this.setState({
+            textValue: e.target.value
+        });
+
+    }
+
+    handleInputBlur(){
+        const {component,onInitSet,index} = this.props;
+        const {textValue} = this.state;
+        const textData = integratedTextData(component,textValue) || {};
+        onInitSet && onInitSet(textData,index);
     }
 
     handleSelectCurrentImageComponent(){
-        const {onSet,params} = this.props;
-        const {style} = params || {};
-        let initStyle = this.initTextStyle;
-        if(style){
-            initStyle = Object.assign({},initStyle,style);
-        }
-        onSet && onSet(initStyle);
+        const {onSet,component,index} = this.props;
+        const textData = integratedTextData(component) || {};
+        onSet && onSet(textData,index);
     }
 }
 

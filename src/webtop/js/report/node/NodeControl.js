@@ -7,6 +7,30 @@ import * as webtopUtility from '../../utilities/webtopUtility';
 import {Popover,Spin} from 'antd';
 import * as partSummaryApi from '../../apis/partSummaryApi';
 
+function integratedNodeData(component) {
+    const {config} = component;
+    const {style,nodeSet,imageData} = config || {};
+    const initStyle = {
+        width: 200,
+        height: 200
+    };
+    const initNodeSet = {
+        querySamplesOption: {
+            querySamplePeriod: ''
+        },
+        statisticTypes: [],
+        targetId: '',
+        targetType: '',
+        title: ''
+    };
+    const tendencyChartConfig = {
+        style: style ? Object.assign({},initStyle,style) : initStyle,
+        imageData: imageData || '',
+        nodeSet: nodeSet ? Object.assign({},initNodeSet,nodeSet) : initNodeSet
+    };
+    return Object.assign({},component,{config: tendencyChartConfig});
+}
+
 class NodeControl extends Component {
 
     constructor(props){
@@ -14,19 +38,15 @@ class NodeControl extends Component {
         this.state = {
             summaryStatistics: null
         };
-        this.initNodeStyle = {
-            width: 200,
-            height: 200
-        };
     }
 
     render(){
-        const {params,zIndex,lang} = this.props;
+        const {component,zIndex,lang} = this.props;
         const {summaryStatistics} = this.state;
-        const {style,imageData = '',nodeSet} = params || {};
+        const {config} = integratedNodeData(component);
+        const {style,imageData = '',nodeSet} = config || {};
         const {title} = nodeSet || {};
-        const {width,height} = this.initNodeStyle;
-        let defaultStyle = {width,height};
+        let defaultStyle = {width:200,height:200};
         if(style){
             defaultStyle = Object.assign(defaultStyle,style);
         }
@@ -117,7 +137,11 @@ class NodeControl extends Component {
     }
 
     componentDidMount(){
-
+        const {component,index,componentState,onInitSet} = this.props;
+        if(componentState != 'view'){
+            const data = integratedNodeData(component);
+            onInitSet && onInitSet(data,index);
+        }
     }
 
     componentDidUpdate(nextProps,nextState){
@@ -185,13 +209,9 @@ class NodeControl extends Component {
     }
 
     handleSelectCurrentNodeComponent(){
-        const {onSet,params} = this.props;
-        const {style} = params || {};
-        let initStyle = this.initNodeStyle;
-        if(style){
-            initStyle = Object.assign({},initStyle,style);
-        }
-        onSet && onSet(initStyle);
+        const {onSet,component,index} = this.props;
+        const data = integratedNodeData(component);
+        onSet && onSet(data,index);
     }
 }
 

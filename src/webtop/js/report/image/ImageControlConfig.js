@@ -15,7 +15,7 @@ export function getImageConfig(lang) {
             value: {
                 top: '',
                 left: '',
-                width: 600,
+                width: 200,
                 height: 200
             }
         }

@@ -828,6 +828,7 @@ export default {
     sureDeleteCurrentStationChart:'Are you sure to delete the current station chart?',
     sureDeleteCurrentSummaryChart:'Are you sure to delete the current summary chart?',
     sureDeletePoint:'Are you sure to delete dimension?',
+    sureDeleteReportPage: 'Are you sure to delete current page of report?',
     sureDeleteSelectedAdjustment:'Are you sure to delete the selected adjustment?',
     sureDeleteSelectedCalibration:'Are you sure to delete the selected calibration?',
     sureDeleteSelectedDimension:'Are you sure to delete the selected dimension?',

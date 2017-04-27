@@ -3,28 +3,26 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Icon,InputNumber,Select} from 'antd';
+import {Icon,InputNumber,Modal,Select} from 'antd';
 const Option = Select.Option;
+const confirm = Modal.confirm;
 import uuid from 'node-uuid';
 
 class ReportHeaderToolControl extends Component {
 
     render(){
-        const {lang,report,page} = this.props;
+        const {lang,report,pageId} = this.props;
         let pageCount = report ? report.length : 1;
+        let pageNum = 0;
+        if(report && pageId) {
+            report.forEach((item,index) => {
+                if(pageId == item.id){
+                    pageNum = index + 1;
+                }
+            });
+        }
         return (
             <ul className="v-report-content-header">
-                <li>
-                    <Select defaultValue="1" style={{width: 200}} onChange={this.handleSelectReport.bind(this)}>
-                        <Option value="1">报表模板1</Option>
-                        <Option value="2">报表模板2</Option>
-                        <Option value="3">报表模板3</Option>
-                        <Option value="4">报表模板4</Option>
-                    </Select>
-                </li>
-                {/*<li onClick={this.handlePrintReport.bind(this)}>*/}
-                    {/*<Icon type="printer"/>*/}
-                {/*</li>*/}
                 <li onClick={this.handleUpReportPage.bind(this)}>
                     <Icon type="arrow-up"/>
                 </li>
@@ -32,7 +30,7 @@ class ReportHeaderToolControl extends Component {
                     <Icon type="arrow-down"/>
                 </li>
                 <li>
-                    <InputNumber min={1} max={pageCount}
+                    <InputNumber min={1} max={pageCount} value={pageNum}
                                  onChange={this.handleJumpToPage.bind(this)}/>{`/${pageCount}`}
                 </li>
                 <li onClick={this.handleAddReportPage.bind(this)}>
@@ -48,44 +46,104 @@ class ReportHeaderToolControl extends Component {
         )
     }
 
-    handleSelectReport(reportId){
-        const {onSwitchReport} = this.props;
-        onSwitchReport && onSwitchReport(reportId);
-    }
-
     handleSaveReport(){
-        const {report,page} = this.props;
-        if(page && page.length){
-            const reportList = report ? [].concat(report) : [];
-            reportList.push(page);
+        const {report,page,pageId} = this.props;
+        if(report && pageId){
+            const reportList = [].concat(report);
+            reportList.forEach(item => {
+                if(pageId == item.id){
+                    item.page = page;
+                }
+            });
+            this.handleChangeReport(reportList);
         }
     }
 
-    handlePrintReport(){
-        const {onPrint} = this.props;
-        onPrint && onPrint();
-    }
-
     handleUpReportPage(){
-        const {onPageUp} = this.props;
-        onPageUp && onPageUp();
+        const {report,page,pageId} = this.props;
+        if(report && pageId){
+            let upIndex = 0;
+            const reportList = [].concat(report);
+            reportList.forEach((item,index) => {
+                if(pageId == item.id){
+                    item.page = page;
+                    upIndex = index - 1;
+                }
+            });
+            upIndex >= 0 && this.handleChangeReport(reportList,report[upIndex]);
+        }
     }
 
     handleDownReportPage(){
-        const {onPageDown} = this.props;
-        onPageDown && onPageDown();
+        const {report,page,pageId} = this.props;
+        if(report && pageId){
+            let nextIndex = 0;
+            const reportList = [].concat(report);
+            const reportLength = report.length;
+            reportList.forEach((item,index) => {
+                if(pageId == item.id){
+                    item.page = page;
+                    nextIndex = index + 1;
+                }
+            });
+            reportLength >= nextIndex + 1 && this.handleChangeReport(reportList,report[nextIndex]);
+        }
     }
 
     handleJumpToPage(value){
-        console.log('value',value);
+        const {report,page,pageId} = this.props;
+        if(report && value && report[value-1]){
+            const reportList = [].concat(report);
+            reportList.forEach(item => {
+                if(pageId == item.id){
+                    item.page = page;
+                }
+            });
+            this.handleChangeReport(reportList,report[value-1]);
+        }
     }
 
     handleAddReportPage(){
-
+        const {report,page,pageId} = this.props;
+        let reportList = [];
+        if(report){
+            reportList = [].concat(report);
+            reportList.forEach(item => {
+                if(item.id == pageId){
+                    item.page = page;
+                }
+            });
+        }
+        const newPage = {
+            id: uuid.v1(),
+            page: []
+        };
+        reportList.push(newPage);
+        this.handleChangeReport(reportList,newPage);
     }
 
     handleDeleteReportPage(){
+        const {lang,report,pageId} = this.props;
+        confirm({
+            title: lang.sureDeleteReportPage,
+            onOk: () => {
+                if(report && pageId){
+                    const reportList = [].concat(report);
+                    reportList.forEach((item,index) => {
+                        if(item.id == pageId){
+                            reportList.splice(index,1);
+                        }
+                    });
+                    this.handleChangeReport(reportList,reportList[0]);
+                }
+            },
+            onCancel() {},
+        });
+    }
 
+    handleChangeReport(report,page){
+        const {onChangeReport} = this.props;
+        onChangeReport && onChangeReport(report,page);
     }
 }
 

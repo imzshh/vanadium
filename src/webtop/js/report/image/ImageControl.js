@@ -3,21 +3,27 @@
  */
 import React, {Component, PropTypes} from 'react';
 
+function integratedImageData(component) {
+    const {config} = component;
+    const {style,imageData} = config || {};
+    const initStyle = {
+        width: 200,
+        height: 200
+    };
+    const imageConfig = {
+        style: style ? Object.assign({},initStyle,style) : initStyle,
+        imageData: imageData || '',
+    };
+    return Object.assign({},component,{config: imageConfig});
+}
+
 class ImageControl extends Component {
 
-    constructor(props){
-        super(props);
-        this.initImageStyle = {
-            width: 200,
-            height: 200
-        }
-    }
-
     render() {
-        const {params,zIndex} = this.props;
-        const {style,imageData = ''} = params || {};
-        const {width,height} = this.initImageStyle;
-        let defaultStyle = {width,height};
+        const {component,zIndex} = this.props;
+        const {config} = integratedImageData(component);
+        const {style,imageData = ''} = config || {};
+        let defaultStyle = {width:200,height:200};
         if(style){
             defaultStyle = Object.assign(defaultStyle,style);
         }
@@ -35,14 +41,16 @@ class ImageControl extends Component {
         </div>
     }
 
+    componentDidMount(){
+        const {component,index,onInitSet} = this.props;
+        const imageData = integratedImageData(component);
+        onInitSet && onInitSet(imageData,index);
+    }
+
     handleSelectCurrentImageComponent(){
-        const {onSet,params} = this.props;
-        const {style} = params || {};
-        let initStyle = this.initImageStyle;
-        if(style){
-            initStyle = Object.assign({},initStyle,style);
-        }
-        onSet && onSet(initStyle);
+        const {onSet,component,index} = this.props;
+        const imageData = integratedImageData(component);
+        onSet && onSet(imageData,index);
     }
 }
 

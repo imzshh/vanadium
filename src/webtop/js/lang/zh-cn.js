@@ -825,6 +825,7 @@ export default {
     sureDeleteCurrentStationChart:'您确认要删除当前工装图吗？',
     sureDeleteCurrentSummaryChart:'您确认要删除当前概览图吗？',
     sureDeletePoint:'您确认要删除测点',
+    sureDeleteReportPage: '确认要删除当前报表设置页？',
     sureDeleteSelectedAdjustment:'您确认要删除当前选中的调整项吗？',
     sureDeleteSelectedCalibration:'您确认要删除当前选中的标定项吗？',
     sureDeleteSelectedDimension:'您确认要删除当前选中的测点吗？',

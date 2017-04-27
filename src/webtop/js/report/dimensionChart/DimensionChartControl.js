@@ -7,6 +7,26 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
 
+function integratedDimensionChartData(component) {
+    const {config} = component;
+    const {style,dimensionId,sampleSet,statisticParams,chartType,isShowNullValue} = config || {};
+    const initSampleSet = {
+        timeFrom: '',
+        timeTo: '',
+        codes: '',
+        limit: ''
+    };
+    const controlChartConfig = {
+        style: style || {},
+        dimensionId: dimensionId || '',
+        sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet,
+        statisticParams: statisticParams || [],
+        chartType: chartType || 'line',
+        isShowNullValue: isShowNullValue === undefined ? false : isShowNullValue
+    };
+    return Object.assign({},component,{config: controlChartConfig});
+}
+
 class DimensionChartControl extends Component {
 
     constructor(props){
@@ -17,9 +37,10 @@ class DimensionChartControl extends Component {
     }
 
     render(){
-        const {params,zIndex} = this.props;
+        const {component,zIndex} = this.props;
         const {metrics} = this.state;
-        const {style,controlType} = params || {};
+        const {config} = integratedDimensionChartData(component);
+        const {controlType,style} = config || {};
         let defaultStyle = {};
         if(style){
             defaultStyle = Object.assign(defaultStyle,style);
@@ -90,18 +111,24 @@ class DimensionChartControl extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.dimensionChart);
+        const {component,index,componentState,onInitSet} = this.props;
+        if(componentState != 'view'){
+            const data = integratedDimensionChartData(component);
+            onInitSet && onInitSet(data,index);
+        }
         this.listMetricsRequest();
         this.setDimensionChart();
     }
 
     componentDidUpdate(nextProps,nextState){
         let myChart = this.myChart;
-        const {dimensionId,sampleSet,chartType,isShowNullValue} = this.props.params || {};
+        const {config} = this.props.component || {};
+        const {dimensionId,sampleSet,chartType,isShowNullValue} = config || {};
         const {metrics} = this.state;
-        const nextParams = nextProps.params || {};
-        const isUpdateData = nextParams.dimensionId != dimensionId || nextParams.sampleSet != sampleSet;
-        const isUpdateChart = nextParams.chartType != chartType ||
-            nextParams.isShowNullValue != isShowNullValue || metrics != nextState.metrics;
+        const nextConfig = nextProps.component && nextProps.component.config;
+        const isUpdateData = nextConfig.dimensionId != dimensionId || nextConfig.sampleSet != sampleSet;
+        const isUpdateChart = nextConfig.chartType != chartType ||
+            nextConfig.isShowNullValue != isShowNullValue || metrics != nextState.metrics;
         if(isUpdateData){
             this.listMetricsRequest();
         }
@@ -116,18 +143,15 @@ class DimensionChartControl extends Component {
     }
 
     handleSelectCurrentComponent(){
-        const {onSet,params} = this.props;
-        const {style} = params || {};
-        let defaultStyle = {};
-        if(style){
-            defaultStyle = style;
-        }
-        onSet && onSet(defaultStyle);
+        const {onSet,component,index} = this.props;
+        const data = integratedDimensionChartData(component);
+        onSet && onSet(data,index);
     }
 
     setDimensionChart(){
-        const {lang,params} = this.props;
-        const chartSet = params ? Object.assign({},params,{lang}) : {lang};
+        const {lang,component} = this.props;
+        const {config} = component || {};
+        const chartSet = config ? Object.assign({},config,{lang}) : {lang};
         const {metrics} = this.state;
         const option = chartUtility.setMetricChart(metrics,chartSet);
         let myChart = this.myChart;
@@ -163,7 +187,8 @@ class DimensionChartControl extends Component {
     }
 
     setRequestArgs(){
-        const {dimensionId,sampleSet} = this.props.params;
+        const {config} = this.props.component || {};
+        const {dimensionId,sampleSet} = config || {};
         const {timeFrom,timeTo,codes,limit} = sampleSet || {};
         let options = null;
         if(dimensionId){

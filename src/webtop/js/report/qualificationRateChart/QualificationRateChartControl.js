@@ -7,6 +7,35 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
 
+function integratedQualificationRateChartData(component) {
+    const {config} = component;
+    const {style,partId,sampleSet,productionTrend,showFormatter} = config || {};
+    const initStyle = {
+        width: 600,
+        height: 200
+    };
+    const initSampleSet = {
+        timeFrom: '',
+        timeTo: '',
+        codes: '',
+        limit: ''
+    };
+    const initProductionTrend = {
+        isTrendSelected: true,
+        isSpecSelected: true,
+        isRejectSelected: true,
+        isUndeterminedSelected: false,
+    };
+    const qualificationRateChartConfig = {
+        style: style ? Object.assign({},initStyle,style) : initStyle,
+        partId: partId || '',
+        sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet,
+        productionTrend: productionTrend ? Object.assign({},initProductionTrend,productionTrend) : initProductionTrend,
+        showFormatter: showFormatter || 'percentage',
+    };
+    return Object.assign({},component,{config: qualificationRateChartConfig});
+}
+
 class QualificationRateChartControl extends Component {
 
     constructor(props) {
@@ -14,19 +43,14 @@ class QualificationRateChartControl extends Component {
         this.state = {
             qualityStatistics: null
         };
-        this.initQualificationRateChartStyle = {
-            width: 600,
-            height: 200
-        };
     }
 
     render() {
-        const {params, zIndex} = this.props;
-        const {style} = params || {};
-        const {width,height} = this.initQualificationRateChartStyle;
-        let defaultStyle = {width,height};
-        if (style) {
-            defaultStyle = Object.assign(defaultStyle,style);
+        const {component, zIndex} = this.props;
+        const {config} = integratedQualificationRateChartData(component);
+        let defaultStyle = {width:600,height:200};
+        if (config && config.style) {
+            defaultStyle = Object.assign(defaultStyle,config.style);
         }
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
@@ -42,17 +66,23 @@ class QualificationRateChartControl extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.qualificationRateChart);
+        const {component,index,componentState,onInitSet} = this.props;
+        if(componentState != 'view'){
+            const data = integratedQualificationRateChartData(component);
+            onInitSet && onInitSet(data,index);
+        }
         this.getQualificationRateChartData();
         this.setQualificationRateChart();
     }
 
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
-        const {partId,sampleSet,timeSet,productionTrend} = this.props.params || {};
+        const {config} = this.props.component || {};
+        const {partId,sampleSet,timeSet,productionTrend} = config || {};
         const {qualityStatistics} = this.state;
-        const nextParams = nextProps.params || {};
-        const isUpdateData = nextParams.partId != partId || nextParams.sampleSet != sampleSet ||
-            nextParams.timeSet != timeSet || nextParams.productionTrend != productionTrend;
+        const nextConfig = nextProps.component && nextProps.component.config;
+        const isUpdateData = nextConfig.partId != partId || nextConfig.sampleSet != sampleSet ||
+            nextConfig.timeSet != timeSet || nextConfig.productionTrend != productionTrend;
         const isUpdateChart = qualityStatistics != nextState.qualityStatistics;
         if(isUpdateData){
             this.getQualificationRateChartData();
@@ -68,18 +98,15 @@ class QualificationRateChartControl extends Component {
     }
 
     handleSelectCurrentComponent() {
-        const {onSet, params} = this.props;
-        const {style} = params || {};
-        let initStyle = this.initQualificationRateChartStyle;
-        if(style){
-            initStyle = Object.assign({},initStyle,style);
-        }
-        onSet && onSet(initStyle);
+        const {onSet,component,index} = this.props;
+        const data = integratedQualificationRateChartData(component);
+        onSet && onSet(data,index);
     }
 
     setQualificationRateChart() {
-        const {lang,params} = this.props;
-        const chartSet = params ? Object.assign({},params,{lang}) : {lang};
+        const {lang,component} = this.props;
+        const {config} = component || {};
+        const chartSet = config ? Object.assign({},config,{lang}) : {lang};
         const {qualityStatistics} = this.state;
         const option = chartUtility.setQualificationRateChart(qualityStatistics,chartSet);
         let myChart = this.myChart;
@@ -107,7 +134,8 @@ class QualificationRateChartControl extends Component {
     }
 
     setRequestArgs() {
-        const {partId,sampleSet,timeSet,productionTrend} = this.props.params;
+        const {config} = this.props.component || {};
+        const {partId,sampleSet,timeSet,productionTrend} = config || {};
         const {timeFrom,timeTo,codes,limit} = sampleSet || {};
         const {reportDurationType,beginTime,reportGroupType} = timeSet || {};
         const {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected} = productionTrend || {};

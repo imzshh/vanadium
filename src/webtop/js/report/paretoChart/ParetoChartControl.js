@@ -7,6 +7,40 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as paretoApi from '../../apis/paretoApi';
 import echarts, {line, bar} from 'echarts';
 
+function integratedParetoChartData(component) {
+    const {config} = component;
+    const {style,partId,sampleSet,baseLineSet,displayLine,orderByDesc} = config || {};
+    const initStyle = {
+        width: 600,
+        height: 200
+    };
+    const initSampleSet = {
+        timeFrom: '',
+        timeTo: '',
+        codes: '',
+        limit: ''
+    };
+    const initBaseLineSet = {
+        statType: 'Average',
+        avgLine:0.2,
+        rangeLine: 0.2,
+        sigmaLine: 0.2,
+        sixSigmaLine: 1.33,
+        cpLine: 3,
+        cpkLine: 3,
+        specLine: 0
+    };
+    const paretoChartConfig = {
+        style: style ? Object.assign({},initStyle,style) : initStyle,
+        partId: partId || '',
+        sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet,
+        baseLineSet: baseLineSet ? Object.assign({},initBaseLineSet,baseLineSet) : initBaseLineSet,
+        displayLine: displayLine || 5,
+        orderByDesc: orderByDesc === undefined ? true : orderByDesc,
+    };
+    return Object.assign({},component,{config: paretoChartConfig});
+}
+
 class ParetoChartControl extends Component {
 
     constructor(props){
@@ -14,22 +48,17 @@ class ParetoChartControl extends Component {
         this.state = {
             paretoItems: null
         };
-        this.initParetoStyle = {
-            width: 600,
-            height: 200
-        }
     }
 
     render(){
-        const {params,zIndex} = this.props;
-        const {style} = params || {};
-        const {width,height} = this.initParetoStyle;
-        let defaultStyle = {width,height};
-        if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
+        const {component,zIndex} = this.props;
+        const {config} = integratedParetoChartData(component);
+        let defaultStyle = {width:600,height:200};
+        if(config && config.style){
+            defaultStyle = Object.assign(defaultStyle,config.style);
         }
         if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,style,{zIndex: zIndex});
+            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         return (
             <div className="v-cursor-move" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
@@ -41,18 +70,24 @@ class ParetoChartControl extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.paretoChart = echarts.init(this.refs.paretoChart);
+        const {component,index,componentState,onInitSet} = this.props;
+        if(componentState != 'view'){
+            const data = integratedParetoChartData(component);
+            onInitSet && onInitSet(data,index);
+        }
         this.getParetoChartData();
         this.setParetoChart();
     }
 
     componentDidUpdate(nextProps,nextState){
         const paretoChart = this.paretoChart;
-        const {partId,sampleSet,orderByDesc,displayLine,baseLineSet} = this.props.params || {};
+        const {config} = this.props.component || {};
+        const {partId,sampleSet,orderByDesc,displayLine,baseLineSet} = config || {};
         const {paretoItems} = this.state;
-        const nextParams = nextProps.params || {};
-        const isUpdateData = nextParams.partId != partId || nextParams.sampleSet != sampleSet ||
-            nextParams.orderByDesc != orderByDesc || nextParams.baseLineSet != baseLineSet ||
-            nextParams.displayLine != displayLine;
+        const nextConfig = nextProps.component && nextProps.component.config;
+        const isUpdateData = nextConfig.partId != partId || nextConfig.sampleSet != sampleSet ||
+            nextConfig.orderByDesc != orderByDesc || nextConfig.baseLineSet != baseLineSet ||
+            nextConfig.displayLine != displayLine;
         const isUpdateChart = paretoItems != nextState.paretoItems;
         if(isUpdateData){
             this.getParetoChartData();
@@ -68,18 +103,15 @@ class ParetoChartControl extends Component {
     }
 
     handleSelectCurrentComponent(){
-        const {onSet,params} = this.props;
-        const {style} = params || {};
-        let initStyle = this.initParetoStyle;
-        if(style){
-            initStyle = Object.assign({},initStyle,style);
-        }
-        onSet && onSet(initStyle);
+        const {onSet,component,index} = this.props;
+        const data = integratedParetoChartData(component);
+        onSet && onSet(data,index);
     }
 
     setParetoChart(){
-        const {lang,params} = this.props;
-        const chartSet = params ? Object.assign({},params,{lang}) : {lang};
+        const {lang,component} = this.props;
+        const {config} = component || {};
+        const chartSet = config ? Object.assign({},config,{lang}) : {lang};
         const {paretoItems} = this.state;
         const option = chartUtility.setParetoChart(paretoItems,chartSet);
         const paretoChart = this.paretoChart;
@@ -105,7 +137,8 @@ class ParetoChartControl extends Component {
     }
 
     setRequestAgs(){
-        const {partId,sampleSet,orderByDesc,displayLine,baseLineSet} = this.props.params;
+        const {config} = this.props.component || {};
+        const {partId,sampleSet,orderByDesc,displayLine,baseLineSet} = config || {};
         const {timeFrom,timeTo,codes,limit} = sampleSet || {};
         const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = baseLineSet || {};
         let options = null;

@@ -7,6 +7,35 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as dimensionRangeStatisticsApi from '../../apis/dimensionRangeStatisticsApi';
 import echarts, {line, bar} from 'echarts';
 
+function integratedCpOrPpChartData(component) {
+    const {config} = component;
+    const {style,partId,threshold,timeType,reportStatType,directionSelected,showFormatter} = config || {};
+    const initStyle = {
+        width: 600,
+        height: 200
+    };
+    const initTimeType = {
+        timeFrom: '',
+        timeTo: '',
+        showType: '1',
+        periodType: 2
+    };
+    const initThreshold = {
+        spec: 3,
+        reject: 4
+    };
+    const tendencyChartConfig = {
+        style: style ? Object.assign({},initStyle,style) : initStyle,
+        partId: partId || '',
+        showFormatter: showFormatter || 'percentage',
+        reportStatType: reportStatType || 'Cp',
+        directionSelected: directionSelected || ['x','y','z'],
+        timeType: timeType ? Object.assign({},initTimeType,timeType) : initTimeType,
+        threshold: threshold ? Object.assign({},initThreshold,threshold) : initThreshold,
+    };
+    return Object.assign({},component,{config: tendencyChartConfig});
+}
+
 class CpOrPpChartControl extends Component {
 
     constructor(props){
@@ -15,19 +44,14 @@ class CpOrPpChartControl extends Component {
             chartData: null,
             subChartData: null
         };
-        this.initCpOrPpStyle = {
-            width: 600,
-            height: 200
-        };
     }
 
     render(){
-        const {params,zIndex} = this.props;
-        const {style} = params || {};
-        const {width,height} = this.initCpOrPpStyle;
-        let defaultStyle = {width,height};
-        if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
+        const {component,zIndex} = this.props;
+        const {config} = integratedCpOrPpChartData(component);
+        let defaultStyle = {width:600,height:200};
+        if(config && config.style){
+            defaultStyle = Object.assign(defaultStyle,config.style);
         }
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
@@ -43,21 +67,27 @@ class CpOrPpChartControl extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.cpOrPpChart);
+        const {component,index,componentState,onInitSet} = this.props;
+        if(componentState != 'view'){
+            const data = integratedCpOrPpChartData(component);
+            onInitSet && onInitSet(data,index);
+        }
         this.requestCpPpReport();
         this.setCpOrPpChart();
     }
 
     componentDidUpdate(nextProps,nextState){
         let myChart = this.myChart;
-        const {partId,timeType,showFormatter,threshold,directionSelected,reportStatType} = this.props.params || {};
+        const {config} = this.props.component || {};
+        const {partId,timeType,showFormatter,threshold,directionSelected,reportStatType} = config || {};
         const {periodType} = timeType || {};
         const {chartData,subChartData} = this.state;
-        const nextParams = nextProps.params || {};
-        const isUpdateData = nextParams.partId != partId || nextParams.timeType != timeType ||
-            nextParams.threshold != threshold || nextParams.directionSelected != directionSelected ||
-            nextParams.reportStatType != reportStatType;
-        const isUpdateChart = nextParams.showFormatter != showFormatter || chartData != nextState.chartData;
-        const isUpdateSubChart = nextParams.showFormatter != showFormatter || subChartData != nextState.subChartData;
+        const nextConfig = nextProps.component && nextProps.component.config;
+        const isUpdateData = nextConfig.partId != partId || nextConfig.timeType != timeType ||
+            nextConfig.threshold != threshold || nextConfig.directionSelected != directionSelected ||
+            nextConfig.reportStatType != reportStatType;
+        const isUpdateChart = nextConfig.showFormatter != showFormatter || chartData != nextState.chartData;
+        const isUpdateSubChart = nextConfig.showFormatter != showFormatter || subChartData != nextState.subChartData;
         if(isUpdateData){
             this.requestCpPpReport();
         }
@@ -74,18 +104,15 @@ class CpOrPpChartControl extends Component {
     }
 
     handleSelectCurrentComponent(){
-        const {onSet,params} = this.props;
-        const {style} = params || {};
-        let initStyle = this.initCpOrPpStyle;
-        if(style){
-            initStyle = Object.assign({},initStyle,style);
-        }
-        onSet && onSet(initStyle);
+        const {component,index,onSet} = this.props;
+        const data = integratedCpOrPpChartData(component);
+        onSet && onSet(data,index);
     }
 
     setCpOrPpChart(){
-        const {lang,params} = this.props;
-        const chartSet = params ? Object.assign({},params,{lang}) : {lang};
+        const {lang,component} = this.props;
+        const {config} = component || {};
+        const chartSet = config ? Object.assign({},config,{lang}) : {lang};
         const {chartData,subChartData} = this.state;
         const option = chartUtility.setRangeStatisticsChart(chartData,subChartData,chartSet);
         let myChart = this.myChart;
@@ -95,7 +122,8 @@ class CpOrPpChartControl extends Component {
     }
 
     requestCpPpReport(){
-        const {timeType} = this.props.params;
+        const {config} = this.props.component || {};
+        const {timeType} = config || {};
         const {periodType} = timeType || {};
         const options = this.setRequestArgs();
         if(!options || !options.timeFrom || !options.timeTo){
@@ -142,7 +170,8 @@ class CpOrPpChartControl extends Component {
     }
 
     setRequestArgs(level){
-        const {partId,timeType,directionSelected,reportStatType,threshold} = this.props.params;
+        const {config} = this.props.component || {};
+        const {partId,timeType,directionSelected,reportStatType,threshold} = config || {};
         const {timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType} = timeType || {};
         const {spec,reject} = threshold || {};
         let options = null;

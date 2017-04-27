@@ -7,6 +7,29 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as controlChartApi from '../../apis/controlChartApi';
 import echarts, {line, bar} from 'echarts';
 
+function integratedControlChartData(component) {
+    const {config} = component;
+    const {style,dimensionId,sampleSet,controlChartModes,subGroupCapacity} = config || {};
+    const initStyle = {
+        width: 600,
+        height: 400
+    };
+    const initSampleSet = {
+        timeFrom: '',
+        timeTo: '',
+        codes: '',
+        limit: ''
+    };
+    const controlChartConfig = {
+        style: style ? Object.assign({},initStyle,style) : initStyle,
+        dimensionId: dimensionId || '',
+        sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet,
+        subGroupCapacity: subGroupCapacity || 5,
+        controlChartModes: controlChartModes || 'Average-Range',
+    };
+    return Object.assign({},component,{config: controlChartConfig});
+}
+
 class ControlChartControl extends Component {
 
     constructor(props){
@@ -14,22 +37,17 @@ class ControlChartControl extends Component {
         this.state = {
             controlCharts: null
         };
-        this.initControlStyle = {
-            width: 600,
-            height: 600
-        }
     }
 
     render(){
-        const {params,zIndex} = this.props;
-        const {style} = params || {};
-        const {width,height} = this.initControlStyle;
-        let defaultStyle = {width,height};
-        if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
+        const {component,zIndex} = this.props;
+        const {config} = integratedControlChartData(component);
+        let defaultStyle = {width:600,height:400};
+        if(config && config.style){
+            defaultStyle = Object.assign(defaultStyle,config.style);
         }
         if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,style,{zIndex: zIndex});
+            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         return (
             <div className="v-cursor-move" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
@@ -43,6 +61,11 @@ class ControlChartControl extends Component {
         this.isMountedFlag = true;
         this.topChart = echarts.init(this.refs.controlChartTop);
         this.bottomChart = echarts.init(this.refs.controlChartBottom);
+        const {component,index,componentState,onInitSet} = this.props;
+        if(componentState != 'view'){
+            const data = integratedControlChartData(component);
+            onInitSet && onInitSet(data,index);
+        }
         this.getControlChartsData();
         this.setControlChart();
     }
@@ -50,10 +73,11 @@ class ControlChartControl extends Component {
     componentDidUpdate(nextProps,nextState){
         const topChart = this.topChart;
         const bottomChart = this.bottomChart;
-        const {dimensionId,sampleSet} = this.props.params || {};
+        const {config} = this.props.component || {};
+        const {dimensionId,sampleSet} = config || {};
         const {controlCharts} = this.state;
-        const nextParams = nextProps.params || {};
-        const isUpdateData = nextParams.dimensionId != dimensionId || nextParams.sampleSet != sampleSet;
+        const nextConfig = nextProps.component && nextProps.component.config;
+        const isUpdateData = nextConfig.dimensionId != dimensionId || nextConfig.sampleSet != sampleSet;
         const isUpdateChart = controlCharts != nextState.controlCharts;
         if(isUpdateData){
             this.getControlChartsData();
@@ -70,18 +94,15 @@ class ControlChartControl extends Component {
     }
 
     handleSelectCurrentComponent(){
-        const {onSet,params} = this.props;
-        const {style} = params || {};
-        let initStyle = this.initControlStyle;
-        if(style){
-            initStyle = Object.assign({},initStyle,style);
-        }
-        onSet && onSet(initStyle);
+        const {onSet,component,index} = this.props;
+        const data = integratedControlChartData(component);
+        onSet && onSet(data,index);
     }
 
     setControlChart(){
-        const {lang,params} = this.props;
-        const chartSet = params ? Object.assign({},params,{lang}) : {lang};
+        const {lang,component} = this.props;
+        const {config} = component || {};
+        const chartSet = config ? Object.assign({},config,{lang}) : {lang};
         const {controlCharts} = this.state;
         const {topOption,bottomOption} = chartUtility.setControlChart(controlCharts,chartSet);
         const topChart = this.topChart;
@@ -109,7 +130,8 @@ class ControlChartControl extends Component {
     }
 
     setRequestAgs(){
-        const {dimensionId,sampleSet,controlChartModes,subGroupCapacity} = this.props.params;
+        const {config} = this.props.component || {};
+        const {dimensionId,sampleSet,controlChartModes,subGroupCapacity} = config || {};
         const {limit,timeFrom,timeTo,codes} = sampleSet || {};
         let options = null;
         if(dimensionId && sampleSet){
