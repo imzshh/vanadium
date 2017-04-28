@@ -27,14 +27,15 @@
   overflow: auto;
 }
 
-.v-report-content-size {
+.v-report-content-canvas {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   width: 990px;
   height: 700px;
-  margin-left: -495px;
-  margin-top: -350px;
+  margin: auto;
   background-color: #FFFFFF;
   overflow: hidden;
 }
@@ -70,4 +71,25 @@
   cursor: move;
   background-color: #FFFFFF;
   border: 1px dashed $border-color;
+}
+
+.v-report-context-canvas-tools {
+  position: absolute;
+  width: 150px;
+  box-shadow: 0 0 1px 1px $border-color;
+  display: none;
+  z-index: 100;
+  background-color: #FFFFFF;
+  li {
+    width: 100%;
+    padding: 5px 8px;
+    cursor: pointer;
+    &:hover {
+      background-color: #eeeeee;
+    }
+    &:not(:last-child) {
+      box-sizing: border-box;
+      border-bottom: 1px solid $border-color;
+    }
+  }
 }

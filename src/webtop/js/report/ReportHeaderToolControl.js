@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Icon,InputNumber,Modal,Select} from 'antd';
 const Option = Select.Option;
 const confirm = Modal.confirm;
@@ -13,7 +14,7 @@ class ReportHeaderToolControl extends Component {
     render(){
         const {lang,report,pageId} = this.props;
         let pageCount = report ? report.length : 1;
-        let pageNum = 0;
+        let pageNum = 1;
         if(report && pageId) {
             report.forEach((item,index) => {
                 if(pageId == item.id){
@@ -55,7 +56,8 @@ class ReportHeaderToolControl extends Component {
                     item.page = page;
                 }
             });
-            this.handleChangeReport(reportList);
+            webtopUtility.setLocalStorageItem('report_template',JSON.stringify(reportList));
+            // this.handleChangeReport(reportList);
         }
     }
 
