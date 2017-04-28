@@ -915,4 +915,5 @@ export default {
     weeklyReport: 'Weekly report',
     weeklyCount:'Weekly count',
     workshop: 'Workshop',
+    zoomRate: 'Zoom'
 }

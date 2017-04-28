@@ -36,7 +36,13 @@ class MakeReportBox extends Component {
             initZoomComponent: false,
             pageComponent: [],
             currentPageId: null,
-            ReportParamsSetBox: Form.create()(ReportParamsSetBox)
+            ReportParamsSetBox: Form.create()(ReportParamsSetBox),
+            reportValue: {
+                startTime: '',
+                endTime: '',
+                paperType: 'a4',
+                zoom: 1
+            }
         };
         this.initComponentMoveXY = null;
         this.isComponentMove = false;
@@ -49,7 +55,9 @@ class MakeReportBox extends Component {
 
     render(){
         const {lang} = this.props;
-        const {currentReport,currentComponentId,initZoomComponent,pageComponent,ReportParamsSetBox,currentPageId} = this.state;
+        const {currentReport,currentComponentId,initZoomComponent,pageComponent,ReportParamsSetBox,currentPageId,
+            reportValue} = this.state;
+        const {zoom} = reportValue || {};
         let formValues = {};
         let formConfig = [];
         const reportItems = [];
@@ -119,13 +127,15 @@ class MakeReportBox extends Component {
                 <ReportHeaderToolControl report={currentReport} page={pageComponent} pageId={currentPageId}
                                          onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                 <div id="make_report" className="v-make-report-content">
-                    <div id="make_report_canvas" className="v-report-content-size" onMouseDown={this.handleListenMouseDown.bind(this)}
+                    <div id="make_report_canvas" className="v-report-content-size" style={{zoom: zoom || 1}}
+                         onMouseDown={this.handleListenMouseDown.bind(this)}
                          onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                          onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
                         {reportItems}
                     </div>
                 </div>
-                <ReportParamsSetBox formConfig={formConfig} formValues={formValues}
+                <ReportParamsSetBox formConfig={formConfig} formValues={formValues} reportFormValue={reportValue}
+                                    onReportChange={this.handleReportFormParamsChange.bind(this)}
                                     onChange={this.handleFormParamsChange.bind(this)}/>
             </div>
         )
@@ -155,6 +165,12 @@ class MakeReportBox extends Component {
                 currentPageId: pageObj.id
             });
         }
+    }
+
+    handleReportFormParamsChange(value){
+        this.setState({
+            reportValue: value
+        });
     }
 
     handleChangeCurrentReport(report,pageObj){

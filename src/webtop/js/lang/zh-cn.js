@@ -912,4 +912,5 @@ export default {
     weeklyReport: '周报表',
     weeklyCount:'周数',
     workshop: '车间',
+    zoomRate: '缩放比'
 }

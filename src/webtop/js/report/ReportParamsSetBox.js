@@ -3,12 +3,13 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,DatePicker,Checkbox,Input,Select,Radio,Form,InputNumber,Tabs} from 'antd';
+import {Button,DatePicker,Checkbox,Input,Select,Radio,Slider,Form,InputNumber,Tabs} from 'antd';
 import BaseLineSetControl from './BaseLineSetControl';
 import GroupControl from './GroupControl';
 import LineSetControl from './LineSetControl';
 import NodeSetControl from './NodeSetControl';
 import ProductionTrendSetControl from './ProductionTrendSetControl';
+import ReportSetFormControl from './ReportSetFormControl';
 import SampleSetControl from './SampleSetControl';
 import SelectDimensionControl from './SelectDimensionControl';
 import SelectPartControl from './SelectPartControl';
@@ -36,41 +37,18 @@ class MakeReportSetBox extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,reportFormValue} = this.props;
         const {settingTab} = this.state;
         const formItemLayout = {
             labelCol: {span: 8},
             wrapperCol: {span: 16},
-        };
-        const reportFormItemLayout = {
-            labelCol: {span: 8},
-            wrapperCol: {span: 15},
         };
         const formItems = this.parseFormConfig();
         return (
             <div className="v-make-report-set">
                 <Tabs activeKey={settingTab} onChange={this.handleSwitchSettingTab.bind(this)}>
                     <TabPane key="report" tab={lang.report}>
-                        <Form horizontal style={{marginTop: 8}}>
-                            <FormItem {...reportFormItemLayout} label={lang.startTime}>
-                                <DatePicker />
-                            </FormItem>
-                            <FormItem {...reportFormItemLayout} label={lang.endTime}>
-                                <DatePicker />
-                            </FormItem>
-                            {/*<FormItem {...reportFormItemLayout} label={lang.paperDirection}>*/}
-                                {/*<Select defaultValue={'horizontal'}>*/}
-                                    {/*<Option value={'horizontal'}>{lang.horizontalDir}</Option>*/}
-                                    {/*<Option value={'vertical'}>{lang.verticalDir}</Option>*/}
-                                {/*</Select>*/}
-                            {/*</FormItem>*/}
-                            <FormItem {...reportFormItemLayout} label={lang.paperType}>
-                                <Select defaultValue={'a4'}>
-                                    <Option value={'a4'}>A4</Option>
-                                    <Option value={'auto'}>{lang.userDefined}</Option>
-                                </Select>
-                            </FormItem>
-                        </Form>
+                        <ReportSetFormControl value={reportFormValue} onChange={this.handleReportFormChange.bind(this)}/>
                     </TabPane>
                     <TabPane key="page" tab={lang.page}>
                         <Form horizontal style={{marginTop: 8}}>
@@ -98,6 +76,12 @@ class MakeReportSetBox extends Component {
         });
     }
 
+    handleReportFormChange(value){
+        const {onReportChange} = this.props;
+        onReportChange && onReportChange(value);
+    }
+
+    /*------------------------------- 监听设置表单值的变更 start -------------------------------*/
     handleListenFormValueChange(value,item){
         const {formValues,onChange} = this.props;
         const {controlType,controlProps,id} = item || {};
@@ -136,7 +120,9 @@ class MakeReportSetBox extends Component {
         }
         onChange && onChange(values);
     }
+    /*------------------------------- 监听设置表单值的变更 end -------------------------------*/
 
+    /*------------------------------- 设置表单项 start -------------------------------*/
     parseFormConfig(){
         const {formConfig,formValues,lang} = this.props;
         const formItems = [];
@@ -242,7 +228,9 @@ class MakeReportSetBox extends Component {
         }
         return formItems;
     }
+    /*------------------------------- 设置表单项 end -------------------------------*/
 
+    /*------------------------------- 设置表单项的子元素 start -------------------------------*/
     getChildrenOptions(children,controlType){
         let options = null;
         if(children){
@@ -269,6 +257,7 @@ class MakeReportSetBox extends Component {
         }
         return options;
     }
+    /*------------------------------- 设置表单项的子元素 end -------------------------------*/
 }
 
 export default reduxUtility.connectComponent({
