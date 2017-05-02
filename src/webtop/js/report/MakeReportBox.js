@@ -24,6 +24,8 @@ import TextControl from './text/TextControl';
 import ZoomComponent from './ZoomComponent';
 import {Form} from 'antd';
 import uuid from 'node-uuid';
+import base64 from 'base-64';
+import * as reportApi from '../apis/reportApi';
 
 class MakeReportBox extends Component {
 
@@ -148,6 +150,7 @@ class MakeReportBox extends Component {
     }
 
     componentDidMount() {
+        this.isMountedReportFlag = true;
         const $div = document.getElementById('make_report');
         const $canvas = document.getElementById('make_report_canvas');
         this.boxCoordinate = {
@@ -158,7 +161,19 @@ class MakeReportBox extends Component {
         this.initReportPage();
     }
 
+    componentDidUpdate(nextProps,nextState){
+        const {currentReport} = this.state;
+        if(currentReport != nextState.currentReport){
+            webtopUtility.setLocalStorageItem('report_template',JSON.stringify(currentReport));
+        }
+    }
+
+    // shouldComponentUpdate(nextProps,nextState){
+    //     const {currentReport} = this.state;
+    // }
+
     componentWillUnmount(){
+        this.isMountedReportFlag = false;
         this.removeResizeCanvasListener();
     }
 
@@ -184,7 +199,12 @@ class MakeReportBox extends Component {
     }
 
     initReportPage(){
-        let reportTemplate = webtopUtility.getLocalStorageItem('report_template',);
+        const {reportId} = this.props.params || {};
+        if(reportId){
+            this.getReportTemplateData(reportId);
+            return false;
+        }
+        let reportTemplate = webtopUtility.getLocalStorageItem('report_template');
         if(reportTemplate){
             try {
                 reportTemplate = JSON.parse(reportTemplate);
@@ -247,8 +267,7 @@ class MakeReportBox extends Component {
         if(values){
             let newList = pageComponent ? [].concat(pageComponent) : [];
             let selectComponent = newList[currentComponentIndex];
-            selectComponent && (selectComponent.config = values);
-            newList[currentComponentIndex] = selectComponent;
+            newList[currentComponentIndex] = Object.assign({}, selectComponent, {config: values});
             this.setState({
                 pageComponent: newList,
                 currentComponent: selectComponent,
@@ -305,6 +324,40 @@ class MakeReportBox extends Component {
         }
         this.setState(currentState);
     }
+
+    /*---------------------------------- export report start ---------------------------------*/
+    handleExportReport(){
+        const {reportId} = this.props.params;
+        const {reportValue} = this.state;
+        const {startTime,endTime,paperType,zoom,orientation,margin} = reportValue || {};
+        const options = {
+            reportId: reportId,
+            timeFrom: startTime,
+            timeTo: endTime,
+            format: paperType,
+            zoom: zoom,
+            orientation: orientation,
+            margin: margin
+        };
+        const http = location.protocol;
+        const host = location.host;
+        let url = `/app/#/exportReports/report/${reportId}/options/${base64.encode(JSON.stringify(options))}`;
+        if(host){
+            url = `${host}` + url;
+            if(http){
+                url = `${http}//` + url;
+            }
+        }
+        let path = `/export/pdf?url=${encodeURIComponent(url)}`;
+        if(host){
+            path = `${host}` + path;
+            if(http){
+                path = `${http}//` + path;
+            }
+        }
+        location.href = path;
+    }
+    /*---------------------------------- export report end ---------------------------------*/
 
     /*---------------------------------- drag or drop start ---------------------------------*/
     handleListenDragOver(ev){
@@ -557,6 +610,21 @@ class MakeReportBox extends Component {
         }
     }
     /*---------------------------------- move component setting end ---------------------------------*/
+
+    /*---------------------------------- get report start ---------------------------------*/
+    getReportTemplateData(reportId){
+        const {setError} = this.props;
+        reportApi.getReportById(reportId).then(({response,body}) => {
+            if(this.isMountedReportFlag){
+                console.log(body);
+            }
+        }).catch(err => {
+            if(this.isMountedReportFlag){
+                setError && setError(err);
+            }
+        });
+    }
+    /*---------------------------------- get report end ---------------------------------*/
 }
 
 export default reduxUtility.connectComponent({

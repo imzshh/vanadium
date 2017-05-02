@@ -4,15 +4,25 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Icon,InputNumber,Modal,Select} from 'antd';
+import {Icon,Input,InputNumber,Modal,Tooltip,Select} from 'antd';
 const Option = Select.Option;
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
+import * as reportApi from '../apis/reportApi';
 
 class ReportHeaderToolControl extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            reportName: ''
+        };
+        this.isSaveReportFinishedFlag = true;
+    }
+
     render(){
         const {lang,report,pageId} = this.props;
+        const {reportName} = this.state;
         let pageCount = report ? report.length : 1;
         let pageNum = 1;
         if(report && pageId) {
@@ -24,27 +34,61 @@ class ReportHeaderToolControl extends Component {
         }
         return (
             <ul className="v-report-content-header">
+                <li>
+                    <label>{lang.name}：</label>
+                    <Input value={reportName} style={{textAlign: 'left',width:200}}
+                                 onChange={this.handleSettingReportName.bind(this)}/>
+                </li>
                 <li onClick={this.handleUpReportPage.bind(this)}>
-                    <Icon type="arrow-up"/>
+                    <Tooltip placement="top" title={lang.previousPage}>
+                        <Icon type="arrow-up"/>
+                    </Tooltip>
                 </li>
                 <li onClick={this.handleDownReportPage.bind(this)}>
-                    <Icon type="arrow-down"/>
+                    <Tooltip placement="top" title={lang.nextPage}>
+                        <Icon type="arrow-down"/>
+                    </Tooltip>
                 </li>
                 <li>
                     <InputNumber min={1} max={pageCount} value={pageNum}
                                  onChange={this.handleJumpToPage.bind(this)}/>{`/${pageCount}`}
                 </li>
                 <li onClick={this.handleAddReportPage.bind(this)}>
-                    <Icon type="plus"/>
+                    <Tooltip placement="top" title={lang.addReportPage}>
+                        <Icon type="plus"/>
+                    </Tooltip>
                 </li>
                 <li onClick={this.handleSaveReport.bind(this)}>
-                    <Icon type="save"/>
+                    <Tooltip placement="top" title={lang.save}>
+                        <Icon type="save"/>
+                    </Tooltip>
+                </li>
+                <li onClick={this.handleExportReport.bind(this)}>
+                    <Tooltip placement="top" title={lang.export}>
+                        <Icon type="export"/>
+                    </Tooltip>
                 </li>
                 <li onClick={this.handleDeleteReportPage.bind(this)}>
-                    <Icon type="delete"/>
+                    <Tooltip placement="top" title={lang.delete}>
+                        <Icon type="delete"/>
+                    </Tooltip>
                 </li>
             </ul>
         )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    handleSettingReportName(e){
+        this.setState({
+            reportName: e.target.value
+        });
     }
 
     handleSaveReport(){
@@ -56,9 +100,12 @@ class ReportHeaderToolControl extends Component {
                     item.page = page;
                 }
             });
-            webtopUtility.setLocalStorageItem('report_template',JSON.stringify(reportList));
-            // this.handleChangeReport(reportList);
+            this.saveReportTemplate(reportList);
         }
+    }
+
+    handleExportReport(){
+
     }
 
     handleUpReportPage(){
@@ -146,6 +193,64 @@ class ReportHeaderToolControl extends Component {
     handleChangeReport(report,page){
         const {onChangeReport} = this.props;
         onChangeReport && onChangeReport(report,page);
+    }
+
+    saveReportTemplate(reportTpl){
+        if(!this.isSaveReportFinishedFlag){
+            return null;
+        }
+        this.isSaveReportFinishedFlag = false;
+        const {reportId} = this.props.params;
+        const {reportName} = this.state;
+        const options = {
+            category: "Report",
+            detail: reportTpl,
+            name: reportName,
+            targetId: '',
+            targetType: "report"
+        };
+        if(reportId){
+            options.id = reportId;
+            this.updateReportTemplate(options);
+        }else{
+            this.createReportTemplate(options);
+        }
+    }
+
+    createReportTemplate(options){
+        reportApi.createReport({report:options}).then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.isSaveReportFinishedFlag = true;
+                webtopUtility.removeLocalStorageItem('report_template');
+                const report = body.report;
+                if(report){
+                    const url = `/makeReport/${report.id}/view`;
+                    this.context.router.push(url);
+                }
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.isSaveReportFinishedFlag = true;
+                this.props.setError(err);
+            }
+        });
+    }
+
+    updateReportTemplate(options){
+        const reportId = options.id;
+        reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
+            if(this.isMountedFlag){
+                this.isSaveReportFinishedFlag = true;
+                webtopUtility.removeLocalStorageItem('report_template');
+                const url = `/makeReport/${reportId}/view`;
+                this.context.router.push(url);
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.isSaveReportFinishedFlag = true;
+                this.props.setError(err);
+            }
+        });
     }
 }
 

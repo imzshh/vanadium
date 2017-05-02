@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
+import * as objectUtility from '../../utilities/objectUtility';
 import * as histogramApi from  '../../apis/histogramApi';
 import echarts, {line, bar} from 'echarts';
 
@@ -73,7 +74,7 @@ class HistogramChartControl extends Component {
         const {dimensionId,sampleSet} = config || {};
         const {histogramData} = this.state;
         const nextConfig = nextProps.component && nextProps.component.config;
-        const isUpdateData = nextConfig.dimensionId != dimensionId || nextConfig.sampleSet != sampleSet;
+        const isUpdateData = nextConfig.dimensionId != dimensionId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet);
         const isUpdateChart = histogramData != nextState.histogramData;
         if(isUpdateData){
             this.getHistogramData();

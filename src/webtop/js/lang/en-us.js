@@ -35,6 +35,7 @@ export default {
     addRelated: 'Add related',
     addRelatedPart: 'Add related part',
     addRelatedPoint: 'Add related Monitoring',
+    addReportPage: 'Add report',
     addStation: 'Add station',
     addSuccessfully:'add successfully',
     addUsers: 'Add users',

@@ -6,6 +6,11 @@
   height: 100%;
 }
 
+.v-view-report-page {
+  width: 100%;
+  background-color: #eeeeee;
+}
+
 .v-make-report-tool {
   position: absolute;
   top: 50px;
@@ -27,6 +32,17 @@
   overflow: auto;
 }
 
+.v-view-report-content {
+  position: absolute;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #eeeeee;
+  overflow: auto;
+}
+
 .v-report-content-canvas {
   position: absolute;
   top: 0;
@@ -36,6 +52,15 @@
   width: 990px;
   height: 700px;
   margin: auto;
+  background-color: #FFFFFF;
+  overflow: hidden;
+}
+
+.v-view-report-content-canvas {
+  position: relative;
+  width: 990px;
+  height: 700px;
+  margin: 5px auto;
   background-color: #FFFFFF;
   overflow: hidden;
 }
@@ -92,4 +117,13 @@
       border-bottom: 1px solid $border-color;
     }
   }
+}
+
+.v-tooltip {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+.v-paging-tag {
+  page-break-after: always;
 }
