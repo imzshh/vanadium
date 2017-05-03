@@ -167,13 +167,6 @@ class MakeReportPage extends Component {
         this.initReportPage();
     }
 
-    componentDidUpdate(nextProps,nextState){
-        const {currentReport} = this.state;
-        if(currentReport != nextState.currentReport){
-            webtopUtility.setLocalStorageItem('report_template',JSON.stringify(currentReport));
-        }
-    }
-
     // shouldComponentUpdate(nextProps,nextState){
     //     const {currentReport} = this.state;
     // }
@@ -259,6 +252,8 @@ class MakeReportPage extends Component {
             currentReport: report,
             pageComponent: page,
             currentPageId: id
+        },() => {
+            webtopUtility.setLocalStorageItem('report_template',JSON.stringify(report));
         });
     }
 
