@@ -463,10 +463,10 @@ class MakeReportPage extends Component {
     /*---------------------------------- zoom component setting start ---------------------------------*/
     listenComponentZoom(e){
         const {pageComponent,currentComponent,currentComponentIndex} = this.state;
-        const {id} = currentComponent || {};
+        const {id,type} = currentComponent || {};
         const {zoomX,zoomY} = this.zoomComponentXY || {};
-        const type = this.zoomComponentType;
-        if(!type || !currentComponentIndex && currentComponentIndex !== 0){
+        // const type = this.zoomComponentType;
+        if(!this.zoomComponentType || (!currentComponentIndex && currentComponentIndex !== 0)){
             return;
         }
         if(pageComponent && id){
@@ -477,10 +477,10 @@ class MakeReportPage extends Component {
                 zoomX: e.pageX - zoomX,
                 zoomY: e.pageY - zoomY
             });
-            if(changeStyle.height < 10){
+            if(changeStyle.height < 10 && type != 'line'){
                 changeStyle.height = style.height;
             }
-            if(changeStyle.width < 10){
+            if(changeStyle.width < 10 && type != 'line'){
                 changeStyle.width = style.width;
             }
             componentItem.config.style = changeStyle;
@@ -567,6 +567,12 @@ class MakeReportPage extends Component {
                 left: x ? x - left : 0
             }
         };
+        if(component.type == 'line'){
+            component.config.style.beginX = x ? x - left : 0;
+            component.config.style.beginY = y ? y - top : 0;
+            component.config.style.endX = x ? x - left + 20 : 0;
+            component.config.style.endY = y ? y - top : 0;
+        }
         reportComponents.push(component);
         this.setState({
             pageComponent: reportComponents,

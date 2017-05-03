@@ -15,21 +15,21 @@ class ZoomComponent extends Component {
         if(type == 'dimensionChart'){
             return null;
         }else if(type == 'line'){
-            const {position,beginX,beginY,endX,endY} = defaultStyle || {};
+            const {beginX,beginY,endX,endY} = defaultStyle || {};
             const ulStyle = {
-                position: position || 'absolute',
-                top: beginY < endY ? beginY : endY,
-                left: beginX < endX ? beginX : endX,
-                width: Math.abs(beginX - endX),
-                height: Math.abs(beginY - endY),
+                position: 'absolute',
+                top: beginY < endY ? beginY - 1 : endY - 1,
+                left: beginX < endX ? beginX - 1 : endX - 1,
+                width: Math.abs(beginX - endX) + 2,
+                height: Math.abs(beginY - endY) + 2,
             };
             const leftStyle = {
-                left: beginX ? beginX - 5 : -5,
-                top: beginY ? beginY - 5 : -5,
+                left: beginX ? beginX - ulStyle.left - 5 : -5,
+                top: beginY ? beginY - ulStyle.top - 5 : -5,
             };
             const rightStyle = {
-                left: endX ? endX - 5 : -5,
-                top: endY ? endY - 5 : -5,
+                left: endX ? endX - ulStyle.left - 5 : -5,
+                top: endY ? endY- ulStyle.top - 5 : -5,
             };
             return (
                 <ul className="v-report-line-zoom" style={ulStyle}>
