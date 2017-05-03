@@ -117,7 +117,6 @@ class DimensionChartControl extends Component {
             onInitSet && onInitSet(data,index);
         }
         this.listMetricsRequest();
-        this.setDimensionChart();
     }
 
     componentDidUpdate(nextProps,nextState){

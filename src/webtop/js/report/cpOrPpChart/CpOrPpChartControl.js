@@ -73,7 +73,6 @@ class CpOrPpChartControl extends Component {
             onInitSet && onInitSet(data,index);
         }
         this.requestCpPpReport();
-        this.setCpOrPpChart();
     }
 
     componentDidUpdate(nextProps,nextState){

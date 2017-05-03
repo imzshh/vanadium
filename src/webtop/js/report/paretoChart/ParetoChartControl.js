@@ -76,7 +76,6 @@ class ParetoChartControl extends Component {
             onInitSet && onInitSet(data,index);
         }
         this.getParetoChartData();
-        this.setParetoChart();
     }
 
     componentDidUpdate(nextProps,nextState){

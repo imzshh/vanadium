@@ -65,7 +65,6 @@ class HistogramChartControl extends Component {
             onInitSet && onInitSet(data,index);
         }
         this.getHistogramData();
-        this.setHistogramChart();
     }
 
     componentDidUpdate(nextProps,nextState) {

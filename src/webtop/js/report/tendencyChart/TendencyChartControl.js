@@ -69,7 +69,6 @@ class TendencyChartControl extends Component {
             onInitSet && onInitSet(textData,index);
         }
         this.listMetricsRequest();
-        this.setTendencyChart();
     }
 
     componentDidUpdate(nextProps,nextState){

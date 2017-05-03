@@ -60,7 +60,6 @@ class CIIChartControl extends Component {
             onInitSet && onInitSet(data,index);
         }
         this.getCIIChartData();
-        this.setCIIChart();
     }
 
     componentDidUpdate(nextProps,nextState){

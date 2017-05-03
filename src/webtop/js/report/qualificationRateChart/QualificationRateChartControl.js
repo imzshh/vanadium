@@ -72,7 +72,6 @@ class QualificationRateChartControl extends Component {
             onInitSet && onInitSet(data,index);
         }
         this.getQualificationRateChartData();
-        this.setQualificationRateChart();
     }
 
     componentDidUpdate(nextProps,nextState) {

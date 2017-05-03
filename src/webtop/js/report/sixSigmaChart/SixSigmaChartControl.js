@@ -71,7 +71,6 @@ class SixSigmaChartControl extends Component {
             onInitSet && onInitSet(data,index);
         }
         this.requestSixSigmaReport();
-        this.setSixSigmaChart();
     }
 
     componentDidUpdate(nextProps,nextState){

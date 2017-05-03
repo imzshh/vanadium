@@ -67,7 +67,6 @@ class ControlChartControl extends Component {
             onInitSet && onInitSet(data,index);
         }
         this.getControlChartsData();
-        this.setControlChart();
     }
 
     componentDidUpdate(nextProps,nextState){
