@@ -55,7 +55,7 @@ class SampleItem extends Component {
         let deviation = null;
         const nominal = feature.get('nominal');
         if((actual || actual === 0) && (nominal || nominal === 0)){
-            deviation = (nominal - actual).toFixed(2);
+            deviation = (actual - nominal).toFixed(2);
         }
         let color = webtopUtility.getGreenColor();
         if(deviation || deviation === 0){
