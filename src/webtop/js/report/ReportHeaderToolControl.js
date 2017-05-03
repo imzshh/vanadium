@@ -4,10 +4,11 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Icon,Input,InputNumber,Modal,Tooltip,Select} from 'antd';
+import {Icon,Input,InputNumber,Modal,Tooltip,Select,message} from 'antd';
 const Option = Select.Option;
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
+import base64 from 'base-64';
 import * as reportApi from '../apis/reportApi';
 
 class ReportHeaderToolControl extends Component {
@@ -15,13 +16,13 @@ class ReportHeaderToolControl extends Component {
     constructor(props){
         super(props);
         this.state = {
-            reportName: ''
+            reportName: props.name || ''
         };
         this.isSaveReportFinishedFlag = true;
     }
 
     render(){
-        const {lang,report,pageId} = this.props;
+        const {lang,report,pageId,state} = this.props;
         const {reportName} = this.state;
         let pageCount = report ? report.length : 1;
         let pageNum = 1;
@@ -31,6 +32,37 @@ class ReportHeaderToolControl extends Component {
                     pageNum = index + 1;
                 }
             });
+        }
+        if(state == 'view'){
+            return <ul className="v-report-content-header">
+                <li>
+                    <label>{reportName}</label>
+                </li>
+                <li onClick={this.handleUpReportPage.bind(this)}>
+                    <Tooltip placement="top" title={lang.previousPage}>
+                        <Icon type="arrow-up"/>
+                    </Tooltip>
+                </li>
+                <li onClick={this.handleDownReportPage.bind(this)}>
+                    <Tooltip placement="top" title={lang.nextPage}>
+                        <Icon type="arrow-down"/>
+                    </Tooltip>
+                </li>
+                <li>
+                    <InputNumber min={1} max={pageCount} value={pageNum}
+                                 onChange={this.handleJumpToPage.bind(this)}/>{`/${pageCount}`}
+                </li>
+                <li onClick={this.handleEditReport.bind(this)}>
+                    <Tooltip placement="top" title={lang.edit}>
+                        <Icon type="edit"/>
+                    </Tooltip>
+                </li>
+                <li onClick={this.handleExportReport.bind(this)}>
+                    <Tooltip placement="top" title={lang.export}>
+                        <Icon type="export"/>
+                    </Tooltip>
+                </li>
+            </ul>;
         }
         return (
             <ul className="v-report-content-header">
@@ -58,19 +90,14 @@ class ReportHeaderToolControl extends Component {
                         <Icon type="plus"/>
                     </Tooltip>
                 </li>
+                <li onClick={this.handleDeleteReportPage.bind(this)}>
+                    <Tooltip placement="top" title={lang.deleteReportPage}>
+                        <Icon type="delete"/>
+                    </Tooltip>
+                </li>
                 <li onClick={this.handleSaveReport.bind(this)}>
                     <Tooltip placement="top" title={lang.save}>
                         <Icon type="save"/>
-                    </Tooltip>
-                </li>
-                <li onClick={this.handleExportReport.bind(this)}>
-                    <Tooltip placement="top" title={lang.export}>
-                        <Icon type="export"/>
-                    </Tooltip>
-                </li>
-                <li onClick={this.handleDeleteReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.delete}>
-                        <Icon type="delete"/>
                     </Tooltip>
                 </li>
             </ul>
@@ -79,6 +106,14 @@ class ReportHeaderToolControl extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+    }
+
+    componentDidUpdate(nextProps){
+        if(this.props.name != nextProps.name){
+            this.setState({
+                reportName: this.props.name
+            });
+        }
     }
 
     componentWillUnmount(){
@@ -104,11 +139,50 @@ class ReportHeaderToolControl extends Component {
         }
     }
 
-    handleExportReport(){
+    handleEditReport(){
         const {router,params} = this.props;
         const {reportId} = params || {};
         if(reportId && reportId != 'new'){
+            router && router.push(`/reports/${reportId}/edit`);
+        }
+    }
+
+    handleExportReport(){
+        const {router,params,state} = this.props;
+        const {reportId} = params || {};
+        if(reportId && reportId != 'new'){
             router && router.push(`/exportReports/reportTemplate/${reportId}/options/${params}`);
+        }
+        if(state == 'view'){
+            const {reportId} = this.props.params;
+            const {reportValue} = this.state;
+            const {startTime,endTime,paperType,zoom,orientation,margin} = reportValue || {};
+            const options = {
+                reportId: reportId,
+                timeFrom: startTime,
+                timeTo: endTime,
+                format: paperType,
+                zoom: zoom,
+                orientation: orientation,
+                margin: margin
+            };
+            const http = location.protocol;
+            const host = location.host;
+            let url = `/app/#/exportReports/report/${reportId}/options/${base64.encode(JSON.stringify(options))}`;
+            if(host){
+                url = `${host}` + url;
+                if(http){
+                    url = `${http}//` + url;
+                }
+            }
+            let path = `/export/pdf?url=${encodeURIComponent(url)}`;
+            if(host){
+                path = `${host}` + path;
+                if(http){
+                    path = `${http}//` + path;
+                }
+            }
+            location.href = path;
         }
     }
 
@@ -204,8 +278,13 @@ class ReportHeaderToolControl extends Component {
             return null;
         }
         this.isSaveReportFinishedFlag = false;
+        const {lang} = this.props;
         const {reportId} = this.props.params || {};
         const {reportName} = this.state;
+        if(!reportName){
+            message.error(lang.nameNotNull);
+            return false;
+        }
         const options = {
             category: "ReportsTemplate",
             detail: reportTpl,

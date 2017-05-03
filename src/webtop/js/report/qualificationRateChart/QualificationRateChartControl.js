@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
+import * as objectUtility from '../../utilities/objectUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
 
@@ -80,8 +81,8 @@ class QualificationRateChartControl extends Component {
         const {partId,sampleSet,timeSet,productionTrend} = config || {};
         const {qualityStatistics} = this.state;
         const nextConfig = nextProps.component && nextProps.component.config;
-        const isUpdateData = nextConfig.partId != partId || nextConfig.sampleSet != sampleSet ||
-            nextConfig.timeSet != timeSet || nextConfig.productionTrend != productionTrend;
+        const isUpdateData = nextConfig.partId != partId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet) ||
+            nextConfig.timeSet != timeSet || !objectUtility.isEqualObj(nextConfig.productionTrend,productionTrend);
         const isUpdateChart = qualityStatistics != nextState.qualityStatistics;
         if(isUpdateData){
             this.getQualificationRateChartData();

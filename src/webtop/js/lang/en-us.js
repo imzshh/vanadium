@@ -211,6 +211,7 @@ export default {
     dateSelect: 'Select date',
     delete: 'Delete',
     deletePart: 'Delete part',
+    deleteReportPage: 'Delete report page',
     messageDeletePart: 'Deleted，unable to retrieve from New！',
     desc: 'Desc',
     description: 'Description',

@@ -208,6 +208,7 @@ export default {
     dateSelect: '选择日期',
     delete: '删除',
     deletePart: '删除零件',
+    deleteReportPage: '删除报表页',
     messageDeletePart: '删除零件后，将无法找回！',
     desc: '降序',
     description: '描述',

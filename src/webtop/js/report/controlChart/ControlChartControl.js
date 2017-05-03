@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
+import * as objectUtility from '../../utilities/objectUtility';
 import * as controlChartApi from '../../apis/controlChartApi';
 import echarts, {line, bar} from 'echarts';
 
@@ -76,7 +77,7 @@ class ControlChartControl extends Component {
         const {dimensionId,sampleSet} = config || {};
         const {controlCharts} = this.state;
         const nextConfig = nextProps.component && nextProps.component.config;
-        const isUpdateData = nextConfig.dimensionId != dimensionId || nextConfig.sampleSet != sampleSet;
+        const isUpdateData = nextConfig.dimensionId != dimensionId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet);
         const isUpdateChart = controlCharts != nextState.controlCharts;
         if(isUpdateData){
             this.getControlChartsData();

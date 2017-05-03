@@ -6,7 +6,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportApi from '../apis/reportApi';
 
-class ViewReportTemplatePage extends Component {
+class ExportReportTemplatePage extends Component {
 
     constructor(props){
         super(props);
@@ -69,7 +69,7 @@ class ViewReportTemplatePage extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: ViewReportTemplatePage,
+    component: ExportReportTemplatePage,
     stateProps: [
         'lang'
     ],

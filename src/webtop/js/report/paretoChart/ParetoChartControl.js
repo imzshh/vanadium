@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
+import * as objectUtility from '../../utilities/objectUtility';
 import * as paretoApi from '../../apis/paretoApi';
 import echarts, {line, bar} from 'echarts';
 
@@ -84,8 +85,8 @@ class ParetoChartControl extends Component {
         const {partId,sampleSet,orderByDesc,displayLine,baseLineSet} = config || {};
         const {paretoItems} = this.state;
         const nextConfig = nextProps.component && nextProps.component.config;
-        const isUpdateData = nextConfig.partId != partId || nextConfig.sampleSet != sampleSet ||
-            nextConfig.orderByDesc != orderByDesc || nextConfig.baseLineSet != baseLineSet ||
+        const isUpdateData = nextConfig.partId != partId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet) ||
+            nextConfig.orderByDesc != orderByDesc || !objectUtility.isEqualObj(nextConfig.baseLineSet,baseLineSet) ||
             nextConfig.displayLine != displayLine;
         const isUpdateChart = paretoItems != nextState.paretoItems;
         if(isUpdateData){

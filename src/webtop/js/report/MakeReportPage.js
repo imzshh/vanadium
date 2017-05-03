@@ -33,6 +33,7 @@ class MakeReportPage extends Component {
         super(props);
         this.state = {
             currentReport: [],
+            currentReportName: '',
             currentComponent: null,
             currentComponentStyle: null,
             currentComponentIndex: null,
@@ -60,7 +61,7 @@ class MakeReportPage extends Component {
     render(){
         const {lang,params} = this.props;
         const {currentReport,currentComponent,initZoomComponent,pageComponent,ReportParamsSetBox,currentPageId,
-            reportValue,rightClickSet} = this.state;
+            reportValue,rightClickSet,currentReportName} = this.state;
         const {id} = currentComponent || {};
         const {zoom} = reportValue || {};
         let formValues = {};
@@ -133,7 +134,7 @@ class MakeReportPage extends Component {
                     <div className="v-make-report-page">
                         <MakeReportToolBox onSet={this.handleSetReport.bind(this)}/>
                         <ReportHeaderToolControl report={currentReport} page={pageComponent} pageId={currentPageId}
-                                                 router={this.context.router} params={reportParams}
+                                                 router={this.context.router} params={reportParams} name={currentReportName}
                                                  onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         <div id="make_report" className="v-make-report-content">
                             <div id="make_report_canvas" className="v-report-content-canvas" style={{zoom: zoom || 1}}
@@ -199,7 +200,6 @@ class MakeReportPage extends Component {
 
     initReportPage(){
         const {reportId} = this.props.params || {};
-        console.log('reportId',reportId);
         if(reportId && reportId != 'new'){
             this.getReportTemplateData(reportId);
             return false;
@@ -460,8 +460,8 @@ class MakeReportPage extends Component {
         const {pageComponent,currentComponent,currentComponentIndex} = this.state;
         const {id,type} = currentComponent || {};
         const {zoomX,zoomY} = this.zoomComponentXY || {};
-        // const type = this.zoomComponentType;
-        if(!this.zoomComponentType || (!currentComponentIndex && currentComponentIndex !== 0)){
+        const zoomType = this.zoomComponentType;
+        if(!zoomType || (!currentComponentIndex && currentComponentIndex !== 0)){
             return;
         }
         if(pageComponent && id){
@@ -617,7 +617,7 @@ class MakeReportPage extends Component {
         const {setError} = this.props;
         reportApi.getReportById(reportId).then(({response,body}) => {
             if(this.isMountedReportFlag){
-                const {detail} = body.report || {};
+                const {detail,name} = body.report || {};
                 let reports = [],page = [],id = null;
                 if(detail && detail.length){
                     reports = detail;
@@ -625,6 +625,7 @@ class MakeReportPage extends Component {
                     id = detail[0].id;
                 }
                 this.setState({
+                    currentReportName: name,
                     currentReport: reports,
                     pageComponent: page,
                     currentPageId: id

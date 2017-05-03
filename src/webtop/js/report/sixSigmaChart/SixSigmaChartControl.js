@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
+import * as objectUtility from '../../utilities/objectUtility';
 import * as dimensionRangeStatisticsApi from '../../apis/dimensionRangeStatisticsApi';
 import echarts, {line, bar} from 'echarts';
 
@@ -80,8 +81,8 @@ class SixSigmaChartControl extends Component {
         const {periodType} = timeType || {};
         const {chartData,subChartData} = this.state;
         const nextConfig = nextProps.component && nextProps.component.config;
-        const isUpdateData = nextConfig.partId != partId || nextConfig.timeType != timeType ||
-            nextConfig.threshold != threshold;
+        const isUpdateData = nextConfig.partId != partId || !objectUtility.isEqualObj(nextConfig.timeType,timeType) ||
+            !objectUtility.isEqualObj(nextConfig.threshold,threshold);
         const isUpdateChart = nextConfig.showFormatter != showFormatter || chartData != nextState.chartData;
         const isUpdateSubChart = nextConfig.showFormatter != showFormatter || subChartData != nextState.subChartData;
         if(isUpdateData){

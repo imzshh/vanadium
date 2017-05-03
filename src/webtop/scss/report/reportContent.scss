@@ -9,6 +9,7 @@
   min-width: 800px;
   box-sizing: border-box;
   border: 1px solid $border-color;
+  background-color: #FFFFFF;
   li {
     display: inline-block;
     font-size: 16px;
@@ -31,6 +32,14 @@
     input {
       text-align: center;
     }
+  }
+}
+
+.v-view-report {
+  .v-report-content-header {
+    position: static;
+    margin: 0 auto;
+    width: 990px;
   }
 }
 
