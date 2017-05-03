@@ -124,8 +124,8 @@ export function getFirstNav(data){
         });
     }
     firstNav.push({
-        id: 'makeReport',
-        url: isLite ? "" : `/makeReport`,
+        id: 'reports',
+        url: isLite ? "" : `/reports`,
         name: lang.makeReport
     });
     return firstNav;

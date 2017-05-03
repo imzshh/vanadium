@@ -58,7 +58,6 @@ import IssueReasonManagementPage from './pages/IssueReasonManagementPage';
 import ImportingFeedsPage from './pages/ImportingFeedsPage';
 import LeadSamplesPage from './pages/LeadSamplesPage';
 import LiteVersionInfoPage from './pages/LiteVersionInfoPage';
-import MakeReportPage from './pages/MakeReportPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
 import MyProcessPage from './pages/MyProcessPage';
@@ -106,6 +105,9 @@ import ViewIssueDetailPage from './pages/ViewIssueDetailPage';
 import ViewPointChartPage from './pages/ViewPointChartPage';
 import ViewStationChartPage from './pages/ViewStationChartPage';
 import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
+import MakeReportPage from './report/MakeReportPage';
+import ReportInfoPage from './report/ReportInfoPage';
+import ViewReportTemplatePage from './report/ViewReportTemplatePage';
 
 import WebtopApp from './containers/WebtopApp';
 import AdministrationContainer from './containers/AdministrationContainer';
@@ -119,7 +121,9 @@ class Root extends Component {
                 <Router ref="router" history={hashHistory}>
                     <Route path="/" component={WebtopApp}>
                         <Route path="liteInfo" component={LiteVersionInfoPage}/>
-                        <Route path="makeReport" component={MakeReportPage}/>
+                        <Route path="reports" component={ReportInfoPage}/>
+                        <Route path="reports/new" component={MakeReportPage}/>
+                        <Route path="reports/:reportId" component={MakeReportPage}/>
                         <Route path="summary" component={SummaryChartsPage}>
                             <Route path="new" component={EditSummaryChartPage}/>
                             <Route path=":reportId" component={ViewSummaryChartPage}/>
@@ -223,6 +227,7 @@ class Root extends Component {
                         <Route path="/histogramReport" component={HistogramReportPage}/>
                         <Route path="/paretoReport" component={ParetoReportPage}/>
                         <Route path="pointChartReport/:reportId(/options/:options)" component={PointChartReportPage}/>
+                        <Route path="reportTemplate/:reportId(/options/:options)" component={ViewReportTemplatePage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                     </Router>

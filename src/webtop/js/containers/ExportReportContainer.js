@@ -16,11 +16,7 @@ class ExportReportContainer extends Component {
 
         return (
             <div>
-                <Row>
-                    <Col span="24">   {
-                        this.props.children
-                    }</Col>
-                </Row>
+                {this.props.children}
             </div>
         )
     }

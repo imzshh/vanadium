@@ -17,7 +17,7 @@ import SixSigmaChartControl from './sixSigmaChart/SixSigmaChartControl';
 import TendencyChartControl from './tendencyChart/TendencyChartControl';
 import TextControl from './text/TextControl';
 
-class ReportTemplateUnitControl extends Component {
+class ReportTemplateCanvasControl extends Component {
 
     render(){
         const {page,isPaging} = this.props;
@@ -72,9 +72,9 @@ class ReportTemplateUnitControl extends Component {
             }
             pageItems.push(<ComponentType component={item} key={item.id}/>);
         });
-
+        const className = isPaging ? "v-view-report-content-canvas v-paging-tag" : "v-view-report-content-canvas";
         return (
-            <div className="v-view-report-content-canvas v-paging-tag">
+            <div className={className}>
                 {pageItems}
             </div>
         )
@@ -82,7 +82,7 @@ class ReportTemplateUnitControl extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: ReportTemplateUnitControl,
+    component: ReportTemplateCanvasControl,
     stateProps: [
         'lang'
     ],

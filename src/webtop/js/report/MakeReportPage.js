@@ -27,7 +27,7 @@ import uuid from 'node-uuid';
 import base64 from 'base-64';
 import * as reportApi from '../apis/reportApi';
 
-class MakeReportBox extends Component {
+class MakeReportPage extends Component {
 
     constructor(props){
         super(props);
@@ -58,7 +58,7 @@ class MakeReportBox extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,params} = this.props;
         const {currentReport,currentComponent,initZoomComponent,pageComponent,ReportParamsSetBox,currentPageId,
             reportValue,rightClickSet} = this.state;
         const {id} = currentComponent || {};
@@ -126,25 +126,31 @@ class MakeReportBox extends Component {
                                             onInitSet={this.handleInitComponentSet.bind(this)}
                                                 onSet={this.handleSureComponent.bind(this)}/>);
         });
+        const reportParams = reportValue ? Object.assign({},params,reportValue) : params;
         return (
-            <div className="v-make-report-page">
-                <MakeReportToolBox onSet={this.handleSetReport.bind(this)}/>
-                <ReportHeaderToolControl report={currentReport} page={pageComponent} pageId={currentPageId}
-                                         onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
-                <div id="make_report" className="v-make-report-content">
-                    <div id="make_report_canvas" className="v-report-content-canvas" style={{zoom: zoom || 1}}
-                         onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
-                         onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
-                         onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
-                        {reportItems}
-                        <ul className="v-report-context-canvas-tools" style={rightClickSet}>
-                            <li onClick={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
-                        </ul>
+            <div className="v-app-wrap">
+                <div className="v-main-container">
+                    <div className="v-make-report-page">
+                        <MakeReportToolBox onSet={this.handleSetReport.bind(this)}/>
+                        <ReportHeaderToolControl report={currentReport} page={pageComponent} pageId={currentPageId}
+                                                 router={this.context.router} params={reportParams}
+                                                 onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
+                        <div id="make_report" className="v-make-report-content">
+                            <div id="make_report_canvas" className="v-report-content-canvas" style={{zoom: zoom || 1}}
+                                 onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
+                                 onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
+                                 onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
+                                {reportItems}
+                                <ul className="v-report-context-canvas-tools" style={rightClickSet}>
+                                    <li onClick={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <ReportParamsSetBox formConfig={formConfig} formValues={formValues} reportFormValue={reportValue}
+                                            onReportChange={this.handleReportFormParamsChange.bind(this)}
+                                            onChange={this.handleFormParamsChange.bind(this)}/>
                     </div>
                 </div>
-                <ReportParamsSetBox formConfig={formConfig} formValues={formValues} reportFormValue={reportValue}
-                                    onReportChange={this.handleReportFormParamsChange.bind(this)}
-                                    onChange={this.handleFormParamsChange.bind(this)}/>
             </div>
         )
     }
@@ -200,7 +206,8 @@ class MakeReportBox extends Component {
 
     initReportPage(){
         const {reportId} = this.props.params || {};
-        if(reportId){
+        console.log('reportId',reportId);
+        if(reportId && reportId != 'new'){
             this.getReportTemplateData(reportId);
             return false;
         }
@@ -212,24 +219,17 @@ class MakeReportBox extends Component {
                 console.log(err);
             }
         }
-        if(reportTemplate && reportTemplate.length){
-            this.setState({
-                currentReport: reportTemplate,
-                pageComponent: reportTemplate[0].page,
-                currentPageId: reportTemplate[0].id
-            });
-        }else{
-            const pageObj = {
+        if(!reportTemplate || !reportTemplate.length){
+            reportTemplate = [{
                 id: uuid.v1(),
                 page: []
-            };
-            const reportList = [pageObj];
-            this.setState({
-                currentReport: reportList,
-                pageComponent: pageObj.page,
-                currentPageId: pageObj.id
-            });
+            }];
         }
+        this.setState({
+            currentReport: reportTemplate,
+            pageComponent: reportTemplate[0].page,
+            currentPageId: reportTemplate[0].id
+        });
     }
 
     handleDeleteCurrentComponent(e){
@@ -616,7 +616,18 @@ class MakeReportBox extends Component {
         const {setError} = this.props;
         reportApi.getReportById(reportId).then(({response,body}) => {
             if(this.isMountedReportFlag){
-                console.log(body);
+                const {detail} = body.report || {};
+                let reports = [],page = [],id = null;
+                if(detail && detail.length){
+                    reports = detail;
+                    page = detail[0].page;
+                    id = detail[0].id;
+                }
+                this.setState({
+                    currentReport: reports,
+                    pageComponent: page,
+                    currentPageId: id
+                });
             }
         }).catch(err => {
             if(this.isMountedReportFlag){
@@ -627,8 +638,12 @@ class MakeReportBox extends Component {
     /*---------------------------------- get report end ---------------------------------*/
 }
 
+MakeReportPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
+
 export default reduxUtility.connectComponent({
-    component: MakeReportBox,
+    component: MakeReportPage,
     stateProps: [
         'lang'
     ],

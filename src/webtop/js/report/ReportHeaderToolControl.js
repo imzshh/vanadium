@@ -105,7 +105,11 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleExportReport(){
-
+        const {router,params} = this.props;
+        const {reportId} = params || {};
+        if(reportId && reportId != 'new'){
+            router && router.push(`/exportReports/reportTemplate/${reportId}/options/${params}`);
+        }
     }
 
     handleUpReportPage(){
@@ -200,16 +204,16 @@ class ReportHeaderToolControl extends Component {
             return null;
         }
         this.isSaveReportFinishedFlag = false;
-        const {reportId} = this.props.params;
+        const {reportId} = this.props.params || {};
         const {reportName} = this.state;
         const options = {
-            category: "Report",
+            category: "ReportsTemplate",
             detail: reportTpl,
             name: reportName,
             targetId: '',
             targetType: "report"
         };
-        if(reportId){
+        if(reportId && reportId != 'new'){
             options.id = reportId;
             this.updateReportTemplate(options);
         }else{
@@ -218,37 +222,39 @@ class ReportHeaderToolControl extends Component {
     }
 
     createReportTemplate(options){
+        const {router,setError} = this.props;
         reportApi.createReport({report:options}).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
                 webtopUtility.removeLocalStorageItem('report_template');
                 const report = body.report;
                 if(report){
-                    const url = `/makeReport/${report.id}/view`;
-                    this.context.router.push(url);
+                    const url = `/reports/${report.id}`;
+                    router && router.push(url);
                 }
             }
         }).catch(err => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
-                this.props.setError(err);
+                setError && setError(err);
             }
         });
     }
 
     updateReportTemplate(options){
+        const {router,setError} = this.props;
         const reportId = options.id;
         reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
                 webtopUtility.removeLocalStorageItem('report_template');
-                const url = `/makeReport/${reportId}/view`;
-                this.context.router.push(url);
+                const url = `/reports/${reportId}`;
+                router && router.push(url);
             }
         }).catch(err => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
-                this.props.setError(err);
+                setError && setError(err);
             }
         });
     }
