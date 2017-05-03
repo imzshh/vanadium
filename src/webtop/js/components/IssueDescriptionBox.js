@@ -78,7 +78,7 @@ class IssueDescriptionBox extends Component {
                                     <Icon type="cross"/>
                                 </div>
                                 <div style={divTextAlignStyle}>
-                                    <img src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle} onClick={(e) => {
+                                    <img src={section.imageData} alt="" style={imgStyle} onClick={(e) => {
                                         this.handleViewImageOriginalClick(e,section.imageData);
                                     }}/>
                                     {
@@ -91,7 +91,7 @@ class IssueDescriptionBox extends Component {
                             </div>;
                         }else{
                             contentHtml = <div style={divTextAlignStyle} key={'image_'+ index}>
-                                <img src={'data:image/jpg;base64,' + section.imageData} alt="" style={imgStyle} onClick={(e) => {
+                                <img src={section.imageData} alt="" style={imgStyle} onClick={(e) => {
                                     this.handleViewImageOriginalClick(e,section.imageData);
                                 }}/>
                                 {
