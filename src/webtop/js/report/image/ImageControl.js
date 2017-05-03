@@ -32,7 +32,7 @@ class ImageControl extends Component {
         }
         return <div style={defaultStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
             {
-                imageData ? <img src={'data:image/jpg;base64,' + imageData} alt="No image selected" width={defaultStyle.width}
+                imageData ? <img src={imageData} alt="No image selected" width={defaultStyle.width}
                                  height={defaultStyle.height} className="v-report-image"/> :
                     <div className="v-report-image v-report-image-text">
                         <div className="v-report-image-center">No image selected</div>

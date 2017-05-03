@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as uploadUtility from '../utilities/uploadUtility';
 import {Button} from 'antd';
 
 class UpLoadButton extends Component {
@@ -15,6 +16,18 @@ class UpLoadButton extends Component {
                 <input type="file" className="v-report-upload-input" onChange={this.handleUploadImageClick.bind(this)}/>
             </Button>
         )
+    }
+
+    componentDidMount(){
+        this.isMountedFlag = true;
+        const {repositories,listRepositories} = this.props;
+        if(!repositories){
+            listRepositories();
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleUploadImageClick(e){
@@ -31,36 +44,44 @@ class UpLoadButton extends Component {
         if(!f){
             return;
         }
-        let reader = new FileReader();
-        let self = this,ireg = /image\/.*/i;
-        if(f.type && f.type.match(ireg)){
-            reader.onload = (function(file) {
-                return function(e) {
-                    const {onChange} = self.props;
-                    let result = this.result;
-                    let data = result.substring(result.indexOf('base64,') + 7);
+        this.uploadImageRequest(f);
+    }
+
+    uploadImageRequest(file){
+        const {setError,repositories,onChange} = this.props;
+        uploadUtility.uploadFile(repositories,file,(err,data) => {
+            if(this.isMountedFlag){
+                if(err){
+                    setError && setError(err);
+                    return false;
+                }
+                const obj = data.file;
+                if(obj){
                     const imageObj = new Image();
                     imageObj.onload = function(){
                         const width = imageObj.width;
                         const height = imageObj.height;
                         onChange && onChange({
-                            imgData: data,
+                            imgData: `/download/files?id=${obj.id}&fileName=${encodeURIComponent(obj.title)}`,
                             width,
                             height
                         });
                     };
-                    imageObj.src= result;
-                };
-            })(f);
-            reader.readAsDataURL(f);
-        }
+                    imageObj.src= `/download/files?id=${obj.id}&fileName=${encodeURIComponent(obj.title)}`;
+                }
+            }
+        });
     }
 }
 
 export default reduxUtility.connectComponent({
     component: UpLoadButton,
     stateProps: [
-        'lang'
+        'lang',
+        'repositories'
     ],
-    actionProps: []
+    actionProps: [
+        'setError',
+        'listRepositories'
+    ]
 });
