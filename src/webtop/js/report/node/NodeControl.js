@@ -8,12 +8,8 @@ import {Popover,Spin} from 'antd';
 import * as partSummaryApi from '../../apis/partSummaryApi';
 
 function integratedNodeData(component) {
-    const {config} = component;
-    const {style,nodeSet,imageData} = config || {};
-    const initStyle = {
-        width: 200,
-        height: 200
-    };
+    const {componentConfig} = component;
+    const {top,left,width,height,nodeSet,imageData} = componentConfig || {};
     const initNodeSet = {
         querySamplesOption: {
             querySamplePeriod: ''
@@ -23,12 +19,15 @@ function integratedNodeData(component) {
         targetType: '',
         title: ''
     };
-    const tendencyChartConfig = {
-        style: style ? Object.assign({},initStyle,style) : initStyle,
+    const nodeConfig = {
+        top,
+        left,
+        width: width || 200,
+        height: height || 200,
         imageData: imageData || '',
         nodeSet: nodeSet ? Object.assign({},initNodeSet,nodeSet) : initNodeSet
     };
-    return Object.assign({},component,{config: tendencyChartConfig});
+    return Object.assign({},component,{componentConfig: nodeConfig});
 }
 
 class NodeControl extends Component {
@@ -43,13 +42,10 @@ class NodeControl extends Component {
     render(){
         const {component,zIndex,lang,componentState} = this.props;
         const {summaryStatistics} = this.state;
-        const {config} = integratedNodeData(component);
-        const {style,imageData = '',nodeSet} = config || {};
+        const {componentConfig} = integratedNodeData(component);
+        const {top,left,width,height,imageData = '',nodeSet} = componentConfig || {};
         const {title} = nodeSet || {};
-        let defaultStyle = {width:200,height:200};
-        if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
-        }
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }

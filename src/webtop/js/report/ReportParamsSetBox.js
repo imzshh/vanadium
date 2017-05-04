@@ -87,6 +87,7 @@ class ReportParamsSetBox extends Component {
         const {controlType,controlProps,id} = item || {};
         let currentValue = value;
         let imgStyle = null;
+        let values = {};
         switch (controlType){
             case 'Checkbox':
                 currentValue = value.target.checked;
@@ -101,6 +102,9 @@ class ReportParamsSetBox extends Component {
             case 'RadioGroup':
                 currentValue = value.target.value;
                 break;
+            case 'SizeSet':
+                values = value;
+                break;
             case 'UpLoadButton':
                 currentValue = value.imgData;
                 imgStyle = {
@@ -109,14 +113,14 @@ class ReportParamsSetBox extends Component {
                 };
                 break;
         }
-        let values = {
-            [id]: currentValue
-        };
+        if(controlType != 'SizeSet'){
+            values[id] = currentValue;
+        }
         if(formValues){
-            const {style} = formValues || {};
-            values = Object.assign({},formValues,{
-                style: style && imgStyle ? Object.assign({},style,imgStyle) : style
-            },values);
+            values = Object.assign({},formValues,values);
+            if(imgStyle){
+                values = Object.assign({},values,imgStyle)
+            }
         }
         onChange && onChange(values);
     }
@@ -218,6 +222,13 @@ class ReportParamsSetBox extends Component {
                 return null;
             }
             if(controlType == 'SizeSet'){
+                const {top,left,width,height} = values || {};
+                controlProps.value = {
+                    top: top,
+                    left: left,
+                    width: width,
+                    height: height
+                };
                 formItems.push(<ControlType {...controlProps} key={id} onChange={(e) => this.handleListenFormValueChange(e,item)}/>);
                 return null;
             }

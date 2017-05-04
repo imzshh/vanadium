@@ -145,7 +145,7 @@ class ReportHeaderToolControl extends Component {
             const reportList = [].concat(report);
             reportList.forEach(item => {
                 if(pageId == item.id){
-                    item.page = page;
+                    item.components = page;
                 }
             });
             this.saveReportTemplate(reportList);
@@ -206,7 +206,7 @@ class ReportHeaderToolControl extends Component {
             const reportList = [].concat(report);
             reportList.forEach((item,index) => {
                 if(pageId == item.id){
-                    item.page = page;
+                    item.components = page;
                     upIndex = index - 1;
                 }
             });
@@ -222,7 +222,7 @@ class ReportHeaderToolControl extends Component {
             const reportLength = report.length;
             reportList.forEach((item,index) => {
                 if(pageId == item.id){
-                    item.page = page;
+                    item.components = page;
                     nextIndex = index + 1;
                 }
             });
@@ -236,7 +236,7 @@ class ReportHeaderToolControl extends Component {
             const reportList = [].concat(report);
             reportList.forEach(item => {
                 if(pageId == item.id){
-                    item.page = page;
+                    item.components = page;
                 }
             });
             this.handleChangeReport(reportList,report[value-1]);
@@ -250,13 +250,13 @@ class ReportHeaderToolControl extends Component {
             reportList = [].concat(report);
             reportList.forEach(item => {
                 if(item.id == pageId){
-                    item.page = page;
+                    item.components = page;
                 }
             });
         }
         const newPage = {
             id: uuid.v1(),
-            page: []
+            components: []
         };
         reportList.push(newPage);
         this.handleChangeReport(reportList,newPage);
@@ -291,16 +291,20 @@ class ReportHeaderToolControl extends Component {
             return null;
         }
         this.isSaveReportFinishedFlag = false;
-        const {lang} = this.props;
+        const {lang,reportConfig} = this.props;
         const {reportId} = this.props.params || {};
         const {reportName} = this.state;
         if(!reportName){
             message.error(lang.nameNotNull);
+            this.isSaveReportFinishedFlag = true;
             return false;
         }
         const options = {
             category: "ReportsTemplate",
-            detail: reportTpl,
+            detail: {
+                reportConfig: reportConfig || {},
+                pages: reportTpl
+            },
             name: reportName,
             targetId: '',
             targetType: "report"
@@ -314,10 +318,11 @@ class ReportHeaderToolControl extends Component {
     }
 
     createReportTemplate(options){
-        const {router,setError} = this.props;
+        const {router,setError,lang} = this.props;
         reportApi.createReport({report:options}).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
+                message.success(lang.addSuccessfully);
                 webtopUtility.removeLocalStorageItem('report_template');
                 const report = body.report;
                 if(report){
@@ -328,17 +333,19 @@ class ReportHeaderToolControl extends Component {
         }).catch(err => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
+                message.error(lang.addFailed);
                 setError && setError(err);
             }
         });
     }
 
     updateReportTemplate(options){
-        const {router,setError} = this.props;
+        const {router,setError,lang} = this.props;
         const reportId = options.id;
         reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
+                message.success(lang.editSuccessfully);
                 webtopUtility.removeLocalStorageItem('report_template');
                 const url = `/reports/${reportId}`;
                 router && router.push(url);
@@ -346,6 +353,7 @@ class ReportHeaderToolControl extends Component {
         }).catch(err => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
+                message.error(lang.editFailed);
                 setError && setError(err);
             }
         });

@@ -4,14 +4,8 @@
 import React, {Component, PropTypes} from 'react';
 
 function integratedLineData(component) {
-    const {config} = component;
-    const {style,lineType} = config || {};
-    const initStyle = {
-        beginX: 0,
-        beginY: 0,
-        endX: 0,
-        endY: 0
-    };
+    const {componentConfig} = component;
+    const {beginX,beginY,endX,endY,lineType} = componentConfig || {};
     const initLineType = {
         r: 0,
         g: 0,
@@ -19,19 +13,21 @@ function integratedLineData(component) {
         width: 2
     };
     const lineConfig = {
-        style: style ? Object.assign({},initStyle,style) : initStyle,
+        beginX: beginX || 0,
+        beginY: beginY || 0,
+        endX: endX || 0,
+        endY: endY || 0,
         lineType: lineType ? Object.assign({},initLineType,lineType) : initLineType
     };
-    return Object.assign({},component,{config: lineConfig});
+    return Object.assign({},component,{componentConfig: lineConfig});
 }
 
 class LineControl extends Component {
 
     render() {
         const {component,zIndex} = this.props;
-        const {config} = integratedLineData(component);
-        const {style,lineType} = config || {};
-        const {beginX,beginY,endX,endY} = style || {};
+        const {componentConfig} = integratedLineData(component);
+        const {beginX,beginY,endX,endY,lineType} = componentConfig || {};
         const {width=2,type,r=0,g=0,b=0} = lineType || {};
         let defaultStyle = {
             position: 'absolute',

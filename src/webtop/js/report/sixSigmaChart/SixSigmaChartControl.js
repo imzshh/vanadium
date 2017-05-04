@@ -9,12 +9,8 @@ import * as dimensionRangeStatisticsApi from '../../apis/dimensionRangeStatistic
 import echarts, {line, bar} from 'echarts';
 
 function integratedSixSigmaChartData(component) {
-    const {config} = component;
-    const {style,partId,threshold,timeType,showFormatter} = config || {};
-    const initStyle = {
-        width: 600,
-        height: 200
-    };
+    const {componentConfig} = component;
+    const {top,left,width,height,partId,threshold,timeType,showFormatter} = componentConfig || {};
     const initTimeType = {
         timeFrom: '',
         timeTo: '',
@@ -25,14 +21,17 @@ function integratedSixSigmaChartData(component) {
         spec: 3,
         reject: 4
     };
-    const tendencyChartConfig = {
-        style: style ? Object.assign({},initStyle,style) : initStyle,
+    const sixSigmaChartConfig = {
+        top,
+        left,
+        width: width || 600,
+        height: height || 200,
         partId: partId || '',
         showFormatter: showFormatter || 'percentage',
         timeType: timeType ? Object.assign({},initTimeType,timeType) : initTimeType,
         threshold: threshold ? Object.assign({},initThreshold,threshold) : initThreshold,
     };
-    return Object.assign({},component,{config: tendencyChartConfig});
+    return Object.assign({},component,{componentConfig: sixSigmaChartConfig});
 }
 
 class SixSigmaChartControl extends Component {
@@ -47,11 +46,9 @@ class SixSigmaChartControl extends Component {
 
     render(){
         const {component,zIndex,componentState} = this.props;
-        const {config} = integratedSixSigmaChartData(component);
-        let defaultStyle = {width:600,height:200};
-        if(config && config.style){
-            defaultStyle = Object.assign(defaultStyle,config.style);
-        }
+        const {componentConfig} = integratedSixSigmaChartData(component);
+        const {top,left,width,height} = componentConfig || {};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
@@ -77,11 +74,11 @@ class SixSigmaChartControl extends Component {
 
     componentDidUpdate(nextProps,nextState){
         let myChart = this.myChart;
-        const {config} = this.props.component || {};
-        const {partId,timeType,showFormatter,threshold} = config || {};
+        const {componentConfig} = this.props.component || {};
+        const {partId,timeType,showFormatter,threshold} = componentConfig || {};
         const {periodType} = timeType || {};
         const {chartData,subChartData} = this.state;
-        const nextConfig = nextProps.component && nextProps.component.config;
+        const nextConfig = nextProps.component && nextProps.component.componentConfig;
         const isUpdateData = nextConfig.partId != partId || !objectUtility.isEqualObj(nextConfig.timeType,timeType) ||
             !objectUtility.isEqualObj(nextConfig.threshold,threshold);
         const isUpdateChart = nextConfig.showFormatter != showFormatter || chartData != nextState.chartData;
@@ -109,8 +106,8 @@ class SixSigmaChartControl extends Component {
 
     setSixSigmaChart(){
         const {lang,component} = this.props;
-        const {config} = component || {};
-        const chartSet = config ? Object.assign({},config,{lang,reportStatType: '6σ'}) : {lang,reportStatType: '6σ'};
+        const {componentConfig} = component || {};
+        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang,reportStatType: '6σ'}) : {lang,reportStatType: '6σ'};
         const {chartData,subChartData} = this.state;
         const option = chartUtility.setRangeStatisticsChart(chartData,subChartData,chartSet);
         let myChart = this.myChart;
@@ -120,8 +117,8 @@ class SixSigmaChartControl extends Component {
     }
 
     requestSixSigmaReport(){
-        const {config} = this.props.component || {};
-        const {timeType} = config || {};
+        const {componentConfig} = this.props.component || {};
+        const {timeType} = componentConfig || {};
         const {periodType} = timeType || {};
         const options = this.setRequestArgs();
         if(!options || !options.timeFrom || !options.timeTo){
@@ -168,8 +165,8 @@ class SixSigmaChartControl extends Component {
     }
 
     setRequestArgs(level){
-        const {config} = this.props.component || {};
-        const {partId,timeType,threshold} = config || {};
+        const {componentConfig} = this.props.component || {};
+        const {partId,timeType,threshold} = componentConfig || {};
         const {timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType} = timeType || {};
         const {spec,reject} = threshold || {};
         let options = null;

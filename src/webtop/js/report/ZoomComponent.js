@@ -7,15 +7,13 @@ class ZoomComponent extends Component {
 
     render() {
         const {current} = this.props;
-        const {config,type} = current || {};
-        let defaultStyle = {};
-        if(config && config.style){
-            defaultStyle = Object.assign(defaultStyle,config.style);
-        }
+        const {componentConfig,type} = current || {};
+        const {top,left,width,height} = componentConfig || {};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         if(type == 'dimensionChart'){
             return null;
         }else if(type == 'line'){
-            const {beginX,beginY,endX,endY} = defaultStyle || {};
+            const {beginX,beginY,endX,endY} = componentConfig || {};
             const ulStyle = {
                 position: 'absolute',
                 top: beginY < endY ? beginY - 1 : endY - 1,
@@ -54,8 +52,8 @@ class ZoomComponent extends Component {
 
     handleZoomComponent(zoomType){
         const {onZoom,current} = this.props;
-        const {config} = current || {};
-        onZoom && onZoom(zoomType,config && config.style);
+        const {componentConfig} = current || {};
+        onZoom && onZoom(zoomType,componentConfig);
     }
 }
 

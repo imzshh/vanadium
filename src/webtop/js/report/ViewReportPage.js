@@ -16,10 +16,10 @@ class ViewReportPage extends Component {
         this.state = {
             report: [],
             reportName: '',
-            pageComponent: [],
+            pageComponents: [],
             pageId: '',
             currentComponent: null,
-            reportValue: {
+            reportFormValues: {
                 startTime: '',
                 endTime: '',
                 paperType: 'a4',
@@ -30,25 +30,25 @@ class ViewReportPage extends Component {
 
     render(){
         const {params,lang} = this.props;
-        const {report,pageComponent,pageId,reportName,currentComponent,reportValue} = this.state;
-        const {config,type} = currentComponent || {};
+        const {report,pageComponents,pageId,reportName,currentComponent,reportFormValues} = this.state;
+        const {componentConfig,type} = currentComponent || {};
         let formConfig = type ? getFormConfig(lang,type) : [];
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">
                     <div className="v-view-report">
                         <div className="v-report-header">
-                            <ReportHeaderToolControl report={report} page={pageComponent} pageId={pageId} params={params}
+                            <ReportHeaderToolControl report={report} page={pageComponents} pageId={pageId} params={params}
                                                      router={this.context.router} name={reportName} state='view'
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div className="v-make-report-content">
                             <div className="v-report-canvas">
-                                <ReportTemplateCanvasControl state="view" page={pageComponent} onSelect={this.handleSelectComponent.bind(this)}/>
+                                <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}/>
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox formConfig={formConfig} formValues={config || {}} reportFormValue={reportValue} state="view"
+                            <ReportParamsSetBox formConfig={formConfig} formValues={componentConfig || {}} reportFormValue={reportFormValues} state="view"
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onChange={this.handleComponentFormParamsChange.bind(this)}/>
                         </div>
@@ -69,24 +69,24 @@ class ViewReportPage extends Component {
 
     handleReportFormParamsChange(values){
         this.setState({
-            reportValue: values
+            reportFormValues: values
         });
     }
 
     handleComponentFormParamsChange(values){
-        const {pageComponent,currentComponent} = this.state;
+        const {pageComponents,currentComponent} = this.state;
         if(values && currentComponent){
             const {id} = currentComponent || {};
-            const newList = pageComponent ? [].concat(pageComponent) : [];
+            const newList = pageComponents ? [].concat(pageComponents) : [];
             let selectComponent = null;
             newList && newList.forEach((item,index) => {
                 if(id == item.id){
-                    selectComponent = Object.assign({}, item, {config: values});
+                    selectComponent = Object.assign({}, item, {componentConfig: values});
                     newList[index] = selectComponent;
                 }
             });
             this.setState({
-                pageComponent: newList,
+                pageComponents: newList,
                 currentComponent: selectComponent
             });
         }
@@ -100,7 +100,7 @@ class ViewReportPage extends Component {
 
     handleChangeCurrentReport(report,item){
         this.setState({
-            pageComponent: item.page,
+            pageComponents: item.components,
             pageId: item.id
         });
     }
@@ -112,11 +112,12 @@ class ViewReportPage extends Component {
             reportApi.getReportById(reportId).then(({response,body}) => {
                 if(this.isMountedReportFlag){
                     const {detail,name} = body.report || {};
-                    const item = detail && detail.length ? detail[0] : null;
+                    const {pages} = detail || {};
+                    const item = pages && pages.length ? pages[0] : null;
                     this.setState({
-                        report: detail || [],
+                        report: pages || [],
                         reportName: name,
-                        pageComponent: item ? item.page : [],
+                        pageComponents: item ? item.components : [],
                         pageId: item ? item.id : ''
                     });
                 }

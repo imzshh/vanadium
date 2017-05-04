@@ -9,12 +9,8 @@ import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
 
 function integratedQualificationRateChartData(component) {
-    const {config} = component;
-    const {style,partId,sampleSet,productionTrend,showFormatter} = config || {};
-    const initStyle = {
-        width: 600,
-        height: 200
-    };
+    const {componentConfig} = component;
+    const {top,left,width,height,partId,sampleSet,productionTrend,showFormatter} = componentConfig || {};
     const initSampleSet = {
         timeFrom: '',
         timeTo: '',
@@ -28,13 +24,16 @@ function integratedQualificationRateChartData(component) {
         isUndeterminedSelected: false,
     };
     const qualificationRateChartConfig = {
-        style: style ? Object.assign({},initStyle,style) : initStyle,
+        top,
+        left,
+        width: width || 600,
+        height: height || 200,
         partId: partId || '',
         sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet,
         productionTrend: productionTrend ? Object.assign({},initProductionTrend,productionTrend) : initProductionTrend,
         showFormatter: showFormatter || 'percentage',
     };
-    return Object.assign({},component,{config: qualificationRateChartConfig});
+    return Object.assign({},component,{componentConfig: qualificationRateChartConfig});
 }
 
 class QualificationRateChartControl extends Component {
@@ -48,11 +47,9 @@ class QualificationRateChartControl extends Component {
 
     render() {
         const {component, zIndex,componentState} = this.props;
-        const {config} = integratedQualificationRateChartData(component);
-        let defaultStyle = {width:600,height:200};
-        if (config && config.style) {
-            defaultStyle = Object.assign(defaultStyle,config.style);
-        }
+        const {componentConfig} = integratedQualificationRateChartData(component);
+        const {top,left,width,height} = componentConfig || {};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
@@ -78,8 +75,8 @@ class QualificationRateChartControl extends Component {
 
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
-        const {config} = this.props.component || {};
-        const {partId,sampleSet,timeSet,productionTrend} = config || {};
+        const {componentConfig} = this.props.component || {};
+        const {partId,sampleSet,timeSet,productionTrend} = componentConfig || {};
         const {qualityStatistics} = this.state;
         const nextConfig = nextProps.component && nextProps.component.config;
         const isUpdateData = nextConfig.partId != partId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet) ||
@@ -106,8 +103,8 @@ class QualificationRateChartControl extends Component {
 
     setQualificationRateChart() {
         const {lang,component} = this.props;
-        const {config} = component || {};
-        const chartSet = config ? Object.assign({},config,{lang}) : {lang};
+        const {componentConfig} = component || {};
+        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang}) : {lang};
         const {qualityStatistics} = this.state;
         const option = chartUtility.setQualificationRateChart(qualityStatistics,chartSet);
         let myChart = this.myChart;
@@ -135,8 +132,8 @@ class QualificationRateChartControl extends Component {
     }
 
     setRequestArgs() {
-        const {config} = this.props.component || {};
-        const {partId,sampleSet,timeSet,productionTrend} = config || {};
+        const {componentConfig} = this.props.component || {};
+        const {partId,sampleSet,timeSet,productionTrend} = componentConfig || {};
         const {timeFrom,timeTo,codes,limit} = sampleSet || {};
         const {reportDurationType,beginTime,reportGroupType} = timeSet || {};
         const {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected} = productionTrend || {};

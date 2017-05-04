@@ -9,12 +9,8 @@ import * as histogramApi from  '../../apis/histogramApi';
 import echarts, {line, bar} from 'echarts';
 
 function integratedHistogramChartData(component) {
-    const {config} = component;
-    const {style,dimensionId,sampleSet} = config || {};
-    const initStyle = {
-        width: 600,
-        height: 200
-    };
+    const {componentConfig} = component;
+    const {top,left,width,height,dimensionId,sampleSet} = componentConfig || {};
     const initSampleSet = {
         timeFrom: '',
         timeTo: '',
@@ -22,11 +18,14 @@ function integratedHistogramChartData(component) {
         limit: ''
     };
     const histogramChartConfig = {
-        style: style ? Object.assign({},initStyle,style) : initStyle,
+        top,
+        left,
+        width: width || 600,
+        height: height || 200,
         dimensionId: dimensionId || '',
         sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet
     };
-    return Object.assign({},component,{config: histogramChartConfig});
+    return Object.assign({},component,{componentConfig: histogramChartConfig});
 }
 
 class HistogramChartControl extends Component {
@@ -40,11 +39,9 @@ class HistogramChartControl extends Component {
 
     render() {
         const {component, zIndex,componentState} = this.props;
-        const {config} = integratedHistogramChartData(component);
-        let defaultStyle = {width:600,height:200};
-        if (config && config.style) {
-            defaultStyle = Object.assign(defaultStyle,config.style);
-        }
+        const {componentConfig} = integratedHistogramChartData(component);
+        const {top,left,width,height} = componentConfig || {};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
@@ -70,10 +67,10 @@ class HistogramChartControl extends Component {
 
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
-        const {config} = this.props.component || {};
-        const {dimensionId,sampleSet} = config || {};
+        const {componentConfig} = this.props.component || {};
+        const {dimensionId,sampleSet} = componentConfig || {};
         const {histogramData} = this.state;
-        const nextConfig = nextProps.component && nextProps.component.config;
+        const nextConfig = nextProps.component && nextProps.component.componentConfig;
         const isUpdateData = nextConfig.dimensionId != dimensionId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet);
         const isUpdateChart = histogramData != nextState.histogramData;
         if(isUpdateData){
@@ -97,8 +94,8 @@ class HistogramChartControl extends Component {
 
     setHistogramChart() {
         const {lang,component} = this.props;
-        const {config} = component || {};
-        const chartSet = config ? Object.assign({},config,{lang}) : {lang};
+        const {componentConfig} = component || {};
+        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang}) : {lang};
         const {histogramData} = this.state;
         const option = chartUtility.setHistogramChart(histogramData,chartSet);
         let myChart = this.myChart;
@@ -126,8 +123,8 @@ class HistogramChartControl extends Component {
     }
 
     setRequestArgs() {
-        const {config} = this.props.component || {};
-        const {dimensionId, sampleSet} = config;
+        const {componentConfig} = this.props.component || {};
+        const {dimensionId, sampleSet} = componentConfig || {};
         const {timeFrom, timeTo, codes, limit} = sampleSet || {};
         let options = null;
         if (dimensionId) {

@@ -126,7 +126,7 @@ export function getFirstNav(data){
     firstNav.push({
         id: 'reports',
         url: isLite ? "" : `/reports`,
-        name: lang.report
+        name: lang.reportNav
     });
     return firstNav;
 }

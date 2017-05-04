@@ -6,12 +6,8 @@ import * as fontUtility from '../../utilities/fontUtility';
 import {Input} from 'antd';
 
 function integratedTextData(component,textValue) {
-    const {config} = component;
-    const {style,text,fontType} = config || {};
-    const initStyle = {
-        width: 200,
-        height: 30
-    };
+    const {componentConfig} = component;
+    const {top,left,width,height,text,fontType} = componentConfig || {};
     const initFontType = {
         r: 0,
         g: 0,
@@ -21,11 +17,14 @@ function integratedTextData(component,textValue) {
         fontName: ''
     };
     const textConfig = {
-        style: style ? Object.assign({},initStyle,style) : initStyle,
+        top,
+        left,
+        width: width || 200,
+        height: height || 30,
         text: textValue || text,
         fontType: fontType ? Object.assign({},initFontType,fontType) : initFontType
     };
-    return Object.assign({},component,{config: textConfig});
+    return Object.assign({},component,{componentConfig: textConfig});
 }
 
 class TextControl extends Component {
@@ -40,12 +39,9 @@ class TextControl extends Component {
     render() {
         const {component,zIndex,componentState} = this.props;
         const {textValue} = this.state;
-        const {config} = integratedTextData(component) || {};
-        const {style,fontType} = config || {};
-        let divStyle = {width: 200,height: 30};
-        if(style){
-            divStyle = Object.assign(divStyle,style);
-        }
+        const {componentConfig} = integratedTextData(component) || {};
+        const {top,left,width,height,fontType} = componentConfig || {};
+        let divStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             divStyle = Object.assign(divStyle,{zIndex: zIndex});
         }
@@ -62,9 +58,9 @@ class TextControl extends Component {
     componentDidMount(){
         const {component,onInitSet,index} = this.props;
         const textData = integratedTextData(component) || {};
-        const {config} = textData || {};
+        const {componentConfig} = textData || {};
         this.setState({
-            textValue: config ? config.text : ''
+            textValue: componentConfig ? componentConfig.text : ''
         },() => {
             onInitSet && onInitSet(textData,index);
         });

@@ -8,21 +8,20 @@ import * as ciiApi from '../../apis/ciiApi';
 import echarts, {line, bar} from 'echarts';
 
 function integratedCiiChartData(component) {
-    const {config} = component;
-    const {style,partId,statisticPeriodType,timeFrom,timeTo,targetLineValue} = config || {};
-    const initStyle = {
-        width: 600,
-        height: 200
-    };
+    const {componentConfig} = component;
+    const {top,left,width,height,partId,statisticPeriodType,timeFrom,timeTo,targetLineValue} = componentConfig || {};
     const ciiChartConfig = {
-        style: style ? Object.assign({},initStyle,style) : initStyle,
+        top: top,
+        left: left,
+        width: width || 600,
+        height: height || 200,
         partId: partId || '',
         statisticPeriodType: statisticPeriodType || 1,
         timeFrom: timeFrom || '',
         timeTo: timeTo || '',
         targetLineValue: targetLineValue || 3,
     };
-    return Object.assign({},component,{config: ciiChartConfig});
+    return Object.assign({},component,{componentConfig: ciiChartConfig});
 }
 
 class CIIChartControl extends Component {
@@ -36,11 +35,15 @@ class CIIChartControl extends Component {
 
     render(){
         const {component,zIndex,componentState} = this.props;
-        const {config} = integratedCiiChartData(component);
-        let defaultStyle = {width:600,height:200};
-        if(config && config.style){
-            defaultStyle = Object.assign(defaultStyle,config.style);
-        }
+        const {componentConfig} = integratedCiiChartData(component);
+        const {top,left,width,height} = componentConfig || {};
+        let defaultStyle = {
+            position: 'absolute',
+            top: top,
+            left: left,
+            width: width,
+            height: height
+        };
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
@@ -65,10 +68,10 @@ class CIIChartControl extends Component {
 
     componentDidUpdate(nextProps,nextState){
         const ciiChart = this.ciiChart;
-        const {config} = this.props.component || {};
-        const {partId,timeFrom,timeTo,statisticPeriodType,targetLineValue} = config || {};
+        const {componentConfig} = this.props.component || {};
+        const {partId,timeFrom,timeTo,statisticPeriodType,targetLineValue} = componentConfig || {};
         const {ciiStatistics} = this.state;
-        const nextConfig = nextProps.component && nextProps.component.config;
+        const nextConfig = nextProps.component && nextProps.component.componentConfig;
         const isUpdateData = nextConfig.partId != partId || nextConfig.timeFrom != timeFrom ||
             nextConfig.timeTo != timeTo || nextConfig.statisticPeriodType != statisticPeriodType;
         const isUpdateChart = ciiStatistics != nextState.ciiStatistics ||
@@ -94,8 +97,8 @@ class CIIChartControl extends Component {
 
     setCIIChart(){
         const {lang,component} = this.props;
-        const {config} = component || {};
-        const chartSet = config ? Object.assign({},config,{lang}) : {lang};
+        const {componentConfig} = component || {};
+        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang}) : {lang};
         const {ciiStatistics} = this.state;
         const option = chartUtility.setCIIChart(ciiStatistics,chartSet);
         const ciiChart = this.ciiChart;
@@ -121,8 +124,8 @@ class CIIChartControl extends Component {
     }
 
     setRequestAgs(){
-        const {config} = this.props.component || {};
-        const {partId,timeFrom,timeTo,statisticPeriodType} = config || {};
+        const {componentConfig} = this.props.component || {};
+        const {partId,timeFrom,timeTo,statisticPeriodType} = componentConfig || {};
         let options = null;
         if(partId && timeFrom && timeTo){
             options = {

@@ -4,29 +4,25 @@
 import React, {Component, PropTypes} from 'react';
 
 function integratedImageData(component) {
-    const {config} = component;
-    const {style,imageData} = config || {};
-    const initStyle = {
-        width: 200,
-        height: 200
-    };
+    const {componentConfig} = component;
+    const {top,left,width,height,imageData} = componentConfig || {};
     const imageConfig = {
-        style: style ? Object.assign({},initStyle,style) : initStyle,
+        top,
+        left,
+        width: width || 200,
+        height: height || 200,
         imageData: imageData || '',
     };
-    return Object.assign({},component,{config: imageConfig});
+    return Object.assign({},component,{componentConfig: imageConfig});
 }
 
 class ImageControl extends Component {
 
     render() {
         const {component,zIndex,componentState} = this.props;
-        const {config} = integratedImageData(component);
-        const {style,imageData = ''} = config || {};
-        let defaultStyle = {width:200,height:200};
-        if(style){
-            defaultStyle = Object.assign(defaultStyle,style);
-        }
+        const {componentConfig} = integratedImageData(component);
+        const {top,left,width,height,imageData = ''} = componentConfig || {};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }

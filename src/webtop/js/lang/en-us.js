@@ -645,6 +645,7 @@ export default {
     rejectUpperLimit: 'Reject upper',
     repeatability: 'Repeatability',
     report: 'Report',
+    reportNav: 'Report',
     reportType: 'Report type',
     reportTimeTypeSelect: 'Report time type',
     relevantDevice:'Related device',

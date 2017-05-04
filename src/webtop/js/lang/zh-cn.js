@@ -642,6 +642,7 @@ export default {
     rejectUpperLimit: 'Reject上限',
     repeatability: '重复性',
     report: '报表',
+    reportNav: '报告',
     reportType: '报表类型',
     reportTimeTypeSelect: '报表时间类型',
     relevantDevice:'相关设备',

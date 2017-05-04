@@ -9,12 +9,8 @@ import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
 
 function integratedTendencyChartData(component) {
-    const {config} = component;
-    const {style,dimensionId,sampleSet,chartType,valueType,isShowNullValue} = config || {};
-    const initStyle = {
-        width: 600,
-        height: 200
-    };
+    const {componentConfig} = component;
+    const {top,left,width,height,dimensionId,sampleSet,chartType,valueType,isShowNullValue} = componentConfig || {};
     const initSampleSet = {
         timeFrom: '',
         timeTo: '',
@@ -22,14 +18,17 @@ function integratedTendencyChartData(component) {
         limit: ''
     };
     const tendencyChartConfig = {
-        style: style ? Object.assign({},initStyle,style) : initStyle,
+        top,
+        left,
+        width: width || 600,
+        height: height || 200,
         dimensionId: dimensionId || '',
         chartType: chartType || 'line',
         valueType: valueType || 'deviation',
         isShowNullValue: isShowNullValue === undefined ? false : isShowNullValue,
         sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet
     };
-    return Object.assign({},component,{config: tendencyChartConfig});
+    return Object.assign({},component,{componentConfig: tendencyChartConfig});
 }
 
 class TendencyChartControl extends Component {
@@ -43,20 +42,15 @@ class TendencyChartControl extends Component {
 
     render(){
         const {component,zIndex,componentState} = this.props;
-        const {config} = integratedTendencyChartData(component);
-        let divStyle = {
-            width: 600,
-            height: 200
-        };
-        if(config && config.style){
-            divStyle = Object.assign(divStyle,config.style);
-        }
+        const {componentConfig} = integratedTendencyChartData(component);
+        const {top,left,width,height} = componentConfig || {};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
-            divStyle = Object.assign(divStyle,{zIndex: zIndex});
+            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         return (
-            <div className={className} style={divStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+            <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <div ref="tendencyChart" className="v-report-chart"/>
             </div>
         )
@@ -75,10 +69,10 @@ class TendencyChartControl extends Component {
 
     componentDidUpdate(nextProps,nextState){
         let myChart = this.myChart;
-        const {config} = this.props.component || {};
-        const {dimensionId,sampleSet,chartType,valueType,isShowNullValue} = config || {};
+        const {componentConfig} = this.props.component || {};
+        const {dimensionId,sampleSet,chartType,valueType,isShowNullValue} = componentConfig || {};
         const {tendencyMetrics} = this.state;
-        const nextConfig = nextProps.component && nextProps.component.config || {};
+        const nextConfig = nextProps.component && nextProps.component.componentConfig || {};
         const isUpdateData = nextConfig.dimensionId != dimensionId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet);
         const isUpdateChart = nextConfig.chartType != chartType || nextConfig.valueType != valueType ||
             nextConfig.isShowNullValue != isShowNullValue || tendencyMetrics != nextState.tendencyMetrics;
@@ -103,8 +97,8 @@ class TendencyChartControl extends Component {
 
     setTendencyChart(){
         const {lang,component} = this.props;
-        const {config} = component || {};
-        const chartSet = config ? Object.assign({},config,{lang}) : {lang};
+        const {componentConfig} = component || {};
+        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang}) : {lang};
         const {tendencyMetrics} = this.state;
         const option = chartUtility.setMetricChart(tendencyMetrics,chartSet);
         let myChart = this.myChart;
@@ -132,8 +126,8 @@ class TendencyChartControl extends Component {
     }
 
     setRequestArgs(){
-        const {config} = this.props.component || {};
-        const {dimensionId,sampleSet} = config || {};
+        const {componentConfig} = this.props.component || {};
+        const {dimensionId,sampleSet} = componentConfig || {};
         const {timeFrom,timeTo,codes,limit} = sampleSet || {};
         let options = null;
         if(dimensionId){
