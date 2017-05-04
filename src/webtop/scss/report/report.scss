@@ -14,7 +14,9 @@
 
 .v-view-report {
   position: relative;
-  margin-top: 50px;
+  background-color: #eeeeee;
+  width: 100%;
+  height: 100%;
 }
 
 .v-make-report-tool {
@@ -22,7 +24,11 @@
   top: 50px;
   left: 0;
   bottom: 0;
+}
+
+.v-report-tool-content {
   width: 200px;
+  height: 100%;
   box-sizing: border-box;
   border-right: 1px solid $border-color;
   background-color: #FFFFFF;
@@ -50,7 +56,19 @@
   overflow: auto;
 }
 
-.v-report-content-canvas {
+.v-view-report {
+  .v-make-report-content {
+    position: absolute;
+    top: 90px;
+    left: 0;
+    right: 300px;
+    bottom: 0;
+    background-color: #eeeeee;
+    overflow: auto;
+  }
+}
+
+.v-report-canvas {
   position: absolute;
   top: 0;
   left: 0;
@@ -63,7 +81,7 @@
   overflow: hidden;
 }
 
-.v-view-report-content-canvas {
+.v-report-canvas-content {
   position: relative;
   width: 990px;
   height: 700px;
@@ -73,7 +91,7 @@
 }
 
 .v-view-report {
-  .v-view-report-content-canvas {
+  .v-report-canvas-content {
     margin: 0 auto;
   }
 }
@@ -84,7 +102,11 @@
   right: 0;
   bottom: 0;
   z-index: 1;
+}
+
+.v-report-set-content {
   width: 300px;
+  height: 100%;
   box-sizing: border-box;
   border-left: 1px solid $border-color;
   background-color: #FFFFFF;
@@ -107,11 +129,14 @@
 
 .v-cursor-move {
   cursor: move;
+}
+
+.v-report-component {
   background-color: #FFFFFF;
   border: 1px dashed $border-color;
 }
 
-.v-report-context-canvas-tools {
+.v-report-canvas-content-tools {
   position: absolute;
   width: 150px;
   box-shadow: 0 0 1px 1px $border-color;

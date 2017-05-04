@@ -38,7 +38,7 @@ class TextControl extends Component {
     }
 
     render() {
-        const {component,zIndex} = this.props;
+        const {component,zIndex,componentState} = this.props;
         const {textValue} = this.state;
         const {config} = integratedTextData(component) || {};
         const {style,fontType} = config || {};

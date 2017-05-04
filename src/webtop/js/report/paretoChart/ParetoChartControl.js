@@ -52,7 +52,7 @@ class ParetoChartControl extends Component {
     }
 
     render(){
-        const {component,zIndex} = this.props;
+        const {component,zIndex,componentState} = this.props;
         const {config} = integratedParetoChartData(component);
         let defaultStyle = {width:600,height:200};
         if(config && config.style){
@@ -61,8 +61,9 @@ class ParetoChartControl extends Component {
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
+        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         return (
-            <div className="v-cursor-move" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+            <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <div ref="paretoChart" className="v-report-chart"/>
             </div>
         )

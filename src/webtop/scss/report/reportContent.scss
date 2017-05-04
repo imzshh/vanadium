@@ -1,10 +1,13 @@
 @import "../components/variables";
 
-.v-report-content-header {
+.v-report-header {
   position: absolute;
   top: 50px;
   left: 200px;
   right: 300px;
+}
+
+.v-report-header-content {
   height: 40px;
   min-width: 800px;
   box-sizing: border-box;
@@ -36,10 +39,11 @@
 }
 
 .v-view-report {
-  .v-report-content-header {
-    position: static;
-    margin: 0 auto;
-    width: 990px;
+  .v-report-header {
+    position: absolute;
+    top: 50px;
+    left: 0;
+    right: 300px;
   }
 }
 

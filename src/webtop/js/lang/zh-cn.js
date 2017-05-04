@@ -903,6 +903,7 @@ export default {
     verticalDir: '纵向',
     view: '查看',
     viewActivity: '查看事件日志',
+    viewReport: '预览报表',
     viewSample: '预览样本',
     waitAnalyze: '待分析',
     waitDistribute : '待分配',

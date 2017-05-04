@@ -20,7 +20,7 @@ function integratedImageData(component) {
 class ImageControl extends Component {
 
     render() {
-        const {component,zIndex} = this.props;
+        const {component,zIndex,componentState} = this.props;
         const {config} = integratedImageData(component);
         const {style,imageData = ''} = config || {};
         let defaultStyle = {width:200,height:200};
@@ -30,11 +30,13 @@ class ImageControl extends Component {
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
+        const imgClassName = componentState == 'view' ? 'v-report-image' : 'v-report-image v-cursor-move';
+        const divClassName = componentState == 'view' ? 'v-report-image v-report-image-text' : 'v-report-image v-report-image-text v-cursor-move';
         return <div style={defaultStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
             {
                 imageData ? <img src={imageData} alt="No image selected" width={defaultStyle.width}
-                                 height={defaultStyle.height} className="v-report-image"/> :
-                    <div className="v-report-image v-report-image-text">
+                                 height={defaultStyle.height} className={imgClassName}/> :
+                    <div className={divClassName}>
                         <div className="v-report-image-center">No image selected</div>
                     </div>
             }

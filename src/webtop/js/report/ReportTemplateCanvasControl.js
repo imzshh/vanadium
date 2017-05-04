@@ -20,10 +20,10 @@ import TextControl from './text/TextControl';
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {page,isPaging} = this.props;
+        const {page,isPaging,state} = this.props;
         const pageItems = [];
         let componentList = page ? [].concat(page) : [];
-        componentList.forEach(item => {
+        componentList.forEach((item,index) => {
             const {type} = item || {};
             let ComponentType = null;
             switch (type){
@@ -70,14 +70,25 @@ class ReportTemplateCanvasControl extends Component {
             if(!ComponentType){
                 return null;
             }
-            pageItems.push(<ComponentType component={item} key={item.id}/>);
+            pageItems.push(<ComponentType component={item} key={item.id} componentState="view" index={index}
+                                          onSet={this.handleSureSelectComponent.bind(this)}/>);
         });
-        const className = isPaging ? "v-view-report-content-canvas v-paging-tag" : "v-view-report-content-canvas";
+        let className = "v-report-canvas-content";
+        if(state == 'view'){
+            className = 'v-report-canvas';
+        }else if(state == 'export'){
+            className = isPaging ? "v-report-canvas-content v-paging-tag" : "v-report-canvas-content";
+        }
         return (
             <div className={className}>
                 {pageItems}
             </div>
         )
+    }
+
+    handleSureSelectComponent(item,index){
+        const {onSelect} = this.props;
+        onSelect && onSelect(item,index);
     }
 }
 

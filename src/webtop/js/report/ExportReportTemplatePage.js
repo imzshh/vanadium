@@ -23,7 +23,7 @@ class ExportReportTemplatePage extends Component {
             if(currentReport.length -1 == index){
                 isPagingFlag = false;
             }
-            reportItems.push(<ReportTemplateCanvasControl page={item.page} key={item.id} index={index} isPaging={isPagingFlag}/>);
+            reportItems.push(<ReportTemplateCanvasControl page={item.page} key={item.id} index={index} isPaging={isPagingFlag} state="export"/>);
         });
         return (
             <div className="v-view-report-page">

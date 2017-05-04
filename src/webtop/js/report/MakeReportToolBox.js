@@ -13,7 +13,7 @@ class MakeReportToolBox extends Component {
         const {lang} = this.props;
 
         return (
-            <div className="v-make-report-tool">
+            <div className="v-report-tool-content">
                 <GroupControl title={lang.basic}>
                     <ul className="v-tool-list v-tool-margin">
                         <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>

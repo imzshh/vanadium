@@ -132,24 +132,30 @@ class MakeReportPage extends Component {
             <div className="v-app-wrap">
                 <div className="v-main-container">
                     <div className="v-make-report-page">
-                        <MakeReportToolBox onSet={this.handleSetReport.bind(this)}/>
-                        <ReportHeaderToolControl report={currentReport} page={pageComponent} pageId={currentPageId}
-                                                 router={this.context.router} params={reportParams} name={currentReportName}
-                                                 onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
+                        <div className="v-make-report-tool">
+                            <MakeReportToolBox onSet={this.handleSetReport.bind(this)}/>
+                        </div>
+                        <div className="v-report-header">
+                            <ReportHeaderToolControl report={currentReport} page={pageComponent} pageId={currentPageId}
+                                                     router={this.context.router} params={reportParams} name={currentReportName}
+                                                     onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
+                        </div>
                         <div id="make_report" className="v-make-report-content">
-                            <div id="make_report_canvas" className="v-report-content-canvas" style={{zoom: zoom || 1}}
+                            <div id="make_report_canvas" className="v-report-canvas" style={{zoom: zoom || 1}}
                                  onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                  onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                  onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
                                 {reportItems}
-                                <ul className="v-report-context-canvas-tools" style={rightClickSet}>
+                                <ul className="v-report-canvas-content-tools" style={rightClickSet}>
                                     <li onClick={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                 </ul>
                             </div>
                         </div>
-                        <ReportParamsSetBox formConfig={formConfig} formValues={formValues} reportFormValue={reportValue}
-                                            onReportChange={this.handleReportFormParamsChange.bind(this)}
-                                            onChange={this.handleFormParamsChange.bind(this)}/>
+                        <div className="v-make-report-set">
+                            <ReportParamsSetBox formConfig={formConfig} formValues={formValues} reportFormValue={reportValue}
+                                                onReportChange={this.handleReportFormParamsChange.bind(this)}
+                                                onChange={this.handleFormParamsChange.bind(this)}/>
+                        </div>
                     </div>
                 </div>
             </div>

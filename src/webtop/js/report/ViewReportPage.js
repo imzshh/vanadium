@@ -3,8 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import {getFormConfig} from './reportFormConfigIndex';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
+import ReportParamsSetBox from './ReportParamsSetBox';
 import * as reportApi from '../apis/reportApi';
 
 class ViewReportPage extends Component {
@@ -15,22 +17,40 @@ class ViewReportPage extends Component {
             report: [],
             reportName: '',
             pageComponent: [],
-            pageId: ''
+            pageId: '',
+            currentComponent: null,
+            reportValue: {
+                startTime: '',
+                endTime: '',
+                paperType: 'a4',
+                zoom: 1
+            }
         };
     }
 
     render(){
-        const {params} = this.props;
-        const {report,pageComponent,pageId,reportName} = this.state;
+        const {params,lang} = this.props;
+        const {report,pageComponent,pageId,reportName,currentComponent,reportValue} = this.state;
+        const {config,type} = currentComponent || {};
+        let formConfig = type ? getFormConfig(lang,type) : [];
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">
-                    <div className="v-make-report-page">
-                        <div className="v-view-report">
+                    <div className="v-view-report">
+                        <div className="v-report-header">
                             <ReportHeaderToolControl report={report} page={pageComponent} pageId={pageId} params={params}
                                                      router={this.context.router} name={reportName} state='view'
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
-                            <ReportTemplateCanvasControl page={pageComponent}/>
+                        </div>
+                        <div className="v-make-report-content">
+                            <div className="v-report-canvas">
+                                <ReportTemplateCanvasControl state="view" page={pageComponent} onSelect={this.handleSelectComponent.bind(this)}/>
+                            </div>
+                        </div>
+                        <div className="v-make-report-set">
+                            <ReportParamsSetBox formConfig={formConfig} formValues={config || {}} reportFormValue={reportValue} state="view"
+                                                onReportChange={this.handleReportFormParamsChange.bind(this)}
+                                                onChange={this.handleComponentFormParamsChange.bind(this)}/>
                         </div>
                     </div>
                 </div>
@@ -45,6 +65,37 @@ class ViewReportPage extends Component {
 
     componentWillUnmount(){
         this.isMountedReportFlag = false;
+    }
+
+    handleReportFormParamsChange(values){
+        this.setState({
+            reportValue: values
+        });
+    }
+
+    handleComponentFormParamsChange(values){
+        const {pageComponent,currentComponent} = this.state;
+        if(values && currentComponent){
+            const {id} = currentComponent || {};
+            const newList = pageComponent ? [].concat(pageComponent) : [];
+            let selectComponent = null;
+            newList && newList.forEach((item,index) => {
+                if(id == item.id){
+                    selectComponent = Object.assign({}, item, {config: values});
+                    newList[index] = selectComponent;
+                }
+            });
+            this.setState({
+                pageComponent: newList,
+                currentComponent: selectComponent
+            });
+        }
+    }
+
+    handleSelectComponent(item){
+        this.setState({
+            currentComponent: item
+        });
     }
 
     handleChangeCurrentReport(report,item){

@@ -41,7 +41,7 @@ class NodeControl extends Component {
     }
 
     render(){
-        const {component,zIndex,lang} = this.props;
+        const {component,zIndex,lang,componentState} = this.props;
         const {summaryStatistics} = this.state;
         const {config} = integratedNodeData(component);
         const {style,imageData = '',nodeSet} = config || {};
@@ -114,8 +114,9 @@ class NodeControl extends Component {
                 }
             });
         }
+        const nodeClassName = componentState == 'view' ? 'v-report-node' : 'v-report-node v-cursor-move';
         return (
-            <div style={defaultStyle} className="v-report-node"
+            <div style={defaultStyle} className={nodeClassName}
                  onMouseDown={this.handleSelectCurrentNodeComponent.bind(this)}>
                 <div className="v-report-node-title">{title}</div>
                 {

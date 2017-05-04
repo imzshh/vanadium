@@ -34,7 +34,7 @@ class ReportHeaderToolControl extends Component {
             });
         }
         if(state == 'view'){
-            return <ul className="v-report-content-header">
+            return <ul className="v-report-header-content">
                 <li>
                     <label>{reportName}</label>
                 </li>
@@ -65,7 +65,7 @@ class ReportHeaderToolControl extends Component {
             </ul>;
         }
         return (
-            <ul className="v-report-content-header">
+            <ul className="v-report-header-content">
                 <li>
                     <label>{lang.name}：</label>
                     <Input value={reportName} style={{textAlign: 'left',width:200}}
@@ -100,6 +100,11 @@ class ReportHeaderToolControl extends Component {
                         <Icon type="save"/>
                     </Tooltip>
                 </li>
+                {/*<li onClick={this.handleViewReport.bind(this)}>*/}
+                    {/*<Tooltip placement="top" title={lang.viewReport}>*/}
+                        {/*<Icon type="eye-o"/>*/}
+                    {/*</Tooltip>*/}
+                {/*</li>*/}
             </ul>
         )
     }
@@ -125,6 +130,14 @@ class ReportHeaderToolControl extends Component {
             reportName: e.target.value
         });
     }
+
+    // handleViewReport(){
+    //     const {router,params} = this.props;
+    //     const {reportId} = params || {};
+    //     if(reportId && reportId != 'new'){
+    //         router && router.push(`/reports/${reportId}`);
+    //     }
+    // }
 
     handleSaveReport(){
         const {report,page,pageId} = this.props;

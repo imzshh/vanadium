@@ -48,7 +48,7 @@ class CpOrPpChartControl extends Component {
     }
 
     render(){
-        const {component,zIndex} = this.props;
+        const {component,zIndex,componentState} = this.props;
         const {config} = integratedCpOrPpChartData(component);
         let defaultStyle = {width:600,height:200};
         if(config && config.style){
@@ -57,8 +57,9 @@ class CpOrPpChartControl extends Component {
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
+        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         return (
-            <div className="v-cursor-move" style={defaultStyle}
+            <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <div ref="cpOrPpChart" className="v-report-chart"/>
             </div>

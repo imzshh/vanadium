@@ -46,7 +46,7 @@ class SixSigmaChartControl extends Component {
     }
 
     render(){
-        const {component,zIndex} = this.props;
+        const {component,zIndex,componentState} = this.props;
         const {config} = integratedSixSigmaChartData(component);
         let defaultStyle = {width:600,height:200};
         if(config && config.style){
@@ -55,8 +55,9 @@ class SixSigmaChartControl extends Component {
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
+        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         return (
-            <div className="v-cursor-move" style={defaultStyle}
+            <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <div ref="sixSigmaChart" className="v-report-chart"/>
             </div>

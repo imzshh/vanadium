@@ -27,7 +27,7 @@ const Option = Select.Option;
 const TabPane = Tabs.TabPane;
 import moment from 'moment';
 
-class MakeReportSetBox extends Component {
+class ReportParamsSetBox extends Component {
 
     constructor(props){
         super(props);
@@ -37,7 +37,7 @@ class MakeReportSetBox extends Component {
     }
 
     render(){
-        const {lang,reportFormValue} = this.props;
+        const {lang,reportFormValue,state} = this.props;
         const {settingTab} = this.state;
         const formItemLayout = {
             labelCol: {span: 8},
@@ -45,7 +45,7 @@ class MakeReportSetBox extends Component {
         };
         const formItems = this.parseFormConfig();
         return (
-            <div className="v-make-report-set">
+            <div className="v-report-set-content">
                 <Tabs activeKey={settingTab} onChange={this.handleSwitchSettingTab.bind(this)}>
                     <TabPane key="report" tab={lang.report}>
                         <ReportSetFormControl value={reportFormValue} onChange={this.handleReportFormChange.bind(this)}/>
@@ -124,7 +124,7 @@ class MakeReportSetBox extends Component {
 
     /*------------------------------- 设置表单项 start -------------------------------*/
     parseFormConfig(){
-        const {formConfig,formValues,lang} = this.props;
+        const {formConfig,formValues,lang,state} = this.props;
         const formItems = [];
         const itemGroup = [];
         const values = formValues || {};
@@ -135,6 +135,7 @@ class MakeReportSetBox extends Component {
         formConfig && formConfig.map(item => {
             const {controlType,controlProps,id,label,children,itemBefore,itemAfter} = item || {};
             let ControlType = null;
+            let isLoadControlFlag = true;
             let controlChildren = this.getChildrenOptions(children,controlType);
             const value = values[id] === undefined ? controlProps.value : values[id];
             controlProps.value = value;
@@ -153,12 +154,15 @@ class MakeReportSetBox extends Component {
                 case 'DatePicker':
                     ControlType = DatePicker;
                     controlProps.value = value ? moment(value || '',format) : null;
+                    isLoadControlFlag = state == 'view' ? false : true;
                     break;
                 case 'Input':
                     ControlType = Input;
+                    isLoadControlFlag = state == 'view' ? false : true;
                     break;
                 case 'InputNumber':
                     ControlType = InputNumber;
+                    isLoadControlFlag = state == 'view' ? false : true;
                     break;
                 case 'LineSet':
                     ControlType = LineSetControl;
@@ -168,12 +172,14 @@ class MakeReportSetBox extends Component {
                     break;
                 case 'ProductionTrendSet':
                     ControlType = ProductionTrendSetControl;
+                    isLoadControlFlag = state == 'view' ? false : true;
                     break;
                 case 'RadioGroup':
                     ControlType = RadioGroup;
                     break;
                 case 'SampleSet':
                     ControlType = SampleSetControl;
+                    isLoadControlFlag = state == 'view' ? false : true;
                     break;
                 case 'Select':
                     ControlType = Select;
@@ -186,24 +192,29 @@ class MakeReportSetBox extends Component {
                     break;
                 case 'SizeSet':
                     ControlType = SizeSetControl;
+                    isLoadControlFlag = state == 'view' ? false : true;
                     break;
                 case 'StatisticParamsSet':
                     ControlType = StatisticParamsSetControl;
+                    isLoadControlFlag = state == 'view' ? false : true;
                     break;
                 case 'TextSet':
                     ControlType = TextSetControl;
                     break;
                 case 'ThresholdSet':
                     ControlType = ThresholdSetControl;
+                    isLoadControlFlag = state == 'view' ? false : true;
                     break;
                 case 'TimeTypeSet':
                     ControlType = TimeTypeSetControl;
+                    isLoadControlFlag = state == 'view' ? false : true;
                     break;
                 case 'UpLoadButton':
                     ControlType = UpLoadButton;
+                    isLoadControlFlag = state == 'view' ? false : true;
                     break;
             }
-            if(!ControlType){
+            if(!ControlType || !isLoadControlFlag){
                 return null;
             }
             if(controlType == 'SizeSet'){
@@ -261,7 +272,7 @@ class MakeReportSetBox extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: MakeReportSetBox,
+    component: ReportParamsSetBox,
     stateProps: [
         'lang'
     ],

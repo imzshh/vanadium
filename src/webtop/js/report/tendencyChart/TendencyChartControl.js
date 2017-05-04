@@ -42,7 +42,7 @@ class TendencyChartControl extends Component {
     }
 
     render(){
-        const {component,zIndex} = this.props;
+        const {component,zIndex,componentState} = this.props;
         const {config} = integratedTendencyChartData(component);
         let divStyle = {
             width: 600,
@@ -54,8 +54,9 @@ class TendencyChartControl extends Component {
         if(zIndex){
             divStyle = Object.assign(divStyle,{zIndex: zIndex});
         }
+        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         return (
-            <div className="v-cursor-move" style={divStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+            <div className={className} style={divStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <div ref="tendencyChart" className="v-report-chart"/>
             </div>
         )

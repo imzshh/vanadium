@@ -128,6 +128,14 @@ export function setMetricChart(chartData,chartSet){
                 symbol: 'circle',
                 showAllSymbol: true,
                 symbolSize: 6,
+                label: {
+                    normal: {
+                        show: chartType == 'bar' ? true : false,
+                        textStyle: {
+                            fontSize: 6
+                        }
+                    }
+                },
                 lineStyle: {normal: {color: webtopUtility.getGrayColor(),width: 1}}
             },
             {
@@ -228,6 +236,14 @@ export function setHistogramChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxis,
+                label: {
+                    normal: {
+                        show: true,
+                        textStyle: {
+                            fontSize: 6
+                        }
+                    }
+                },
             },
         ]
     };
@@ -524,6 +540,14 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
                 type: 'bar',
                 stack: 'abc',
                 data: yAxis,
+                label: {
+                    normal: {
+                        show: true,
+                        textStyle: {
+                            fontSize: 6
+                        }
+                    }
+                },
                 itemStyle: {
                     normal: {
                         color: colorBar
@@ -714,6 +738,14 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisGreen,
+                label: {
+                    normal: {
+                        show: true,
+                        textStyle: {
+                            fontSize: 6
+                        }
+                    }
+                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getGreenColor(),
@@ -729,6 +761,14 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisYellow,
+                label: {
+                    normal: {
+                        show: true,
+                        textStyle: {
+                            fontSize: 6
+                        }
+                    }
+                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getYellowColor(),
@@ -744,6 +784,14 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisRed,
+                label: {
+                    normal: {
+                        show: true,
+                        textStyle: {
+                            fontSize: 6
+                        }
+                    }
+                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getRedColor(),
@@ -759,6 +807,14 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisFuchsia,
+                label: {
+                    normal: {
+                        show: true,
+                        textStyle: {
+                            fontSize: 6
+                        }
+                    }
+                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getFuchsiaColor(),
@@ -774,6 +830,14 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisGray,
+                label: {
+                    normal: {
+                        show: true,
+                        textStyle: {
+                            fontSize: 6
+                        }
+                    }
+                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getGrayColor(),
@@ -920,6 +984,14 @@ export function setParetoChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxis,
+                label: {
+                    normal: {
+                        show: true,
+                        textStyle: {
+                            fontSize: 6
+                        }
+                    }
+                },
             },
             {
                 name: "upBaseline",

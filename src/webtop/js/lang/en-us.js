@@ -906,6 +906,7 @@ export default {
     verticalDir: 'Vertical',
     view: 'View',
     viewActivity: 'View activity',
+    viewReport: 'View report',
     viewSample: 'View sample',
     waitAnalyze: 'Wait Analysis',
     waitDistribute : 'Wait distributing',
