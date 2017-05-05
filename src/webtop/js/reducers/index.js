@@ -12,6 +12,9 @@ export const departments = reducerUtility.createReducer([],departmentsHandlers);
 import devicesHandlers from './devicesHandlers';
 export const devicesList = reducerUtility.createReducer([],devicesHandlers);
 
+import dimensionHandlers from './dimensionHandlers';
+export const dimension = reducerUtility.createDataTableReducer(dimensionHandlers);
+
 import dimensionsHandlers from './dimensionsHandlers';
 export const dimensions = reducerUtility.createDataTableReducer(dimensionsHandlers);
 
@@ -63,6 +66,9 @@ export const regions = reducerUtility.createDataTableReducer(regionHandlers);
 import reportsHandlers from './reportsHandlers';
 export const reports = reducerUtility.createReducer([], reportsHandlers);
 
+import reportsTemplateHandlers from './reportsTemplateHandlers';
+export const reportsTemplate = reducerUtility.createDataTableReducer(reportsTemplateHandlers);
+
 import repositoriesHandlers from './repositoriesHandlers';
 export const repositories = reducerUtility.createReducer(null, repositoriesHandlers);
 
@@ -89,5 +95,7 @@ export const users = reducerUtility.createDataTableReducer(userHandlers);
 
 import userSettingHandlers from './userSettingHandlers';
 export const userSettings = reducerUtility.createDataTableReducer(null, userSettingHandlers);
+
+export * from './antdLangHandlers';
 
 export * from './langReducer';

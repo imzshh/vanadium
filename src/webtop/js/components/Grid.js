@@ -13,10 +13,14 @@ class Grid extends Component {
         const colHtml = [];
         if(data && data.length){
             data.forEach(item => {
+                let url = `/parts/${item.id}`;
+                if(item.url){
+                    url = item.url;
+                }
                 colHtml.push(<Col span={span} key={item.id} className='v-part-list-col'>
                     {
                         isLink ?
-                            <Link to={`/parts/${item.id}`}>
+                            <Link to={url}>
                                 <div className='v-part-list' style={colStyle}>
                                     {icon}{item.name}
                                 </div>

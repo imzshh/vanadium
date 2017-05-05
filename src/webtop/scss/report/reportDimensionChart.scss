@@ -1,0 +1,96 @@
+@import "../components/variables";
+
+.v-dimension-control {
+  position: relative;
+  width: 180px;
+  height: 200px;
+  cursor: move;
+  border: 1px solid $border-color;
+  background-color: #FFFFFF;
+  >li{
+    display: block;
+    height: 20px;
+    box-sizing: border-box;
+    border-bottom: 1px solid $border-color;
+    &:nth-child(2) {
+      height: 120px;
+    }
+    &:nth-child(3) {
+      line-height: 20px;
+      text-align: center;
+      cursor: pointer;
+    }
+    &:nth-child(5) {
+      border-bottom: none;
+    }
+  }
+
+  .v-dimension-control-header {
+    height: 100%;
+    >li {
+      display: inline-block;
+      line-height: 20px;
+      text-align: center;
+      box-sizing: border-box;
+      width: 50px;
+      &:not(:last-child) {
+        border-right: 1px solid $border-color;
+      }
+      &:nth-child(2) {
+        width: 78px;
+      }
+    }
+  }
+
+  .v-dimension-control-footer {
+    height: 100%;
+    >li {
+      display: inline-block;
+      line-height: 20px;
+      text-align: center;
+      box-sizing: border-box;
+      width: 25%;
+      &:not(:last-child) {
+        border-right: 1px solid $border-color;
+      }
+    }
+  }
+}
+
+.v-dimension-control-two {
+  position: relative;
+  width: 180px;
+  height: 140px;
+  cursor: move;
+  border: 1px solid $border-color;
+  background-color: #FFFFFF;
+  >li{
+    display: block;
+    height: 20px;
+    box-sizing: border-box;
+    border-bottom: 1px solid $border-color;
+    &:nth-child(1) {
+      line-height: 20px;
+      text-align: center;
+      cursor: pointer;
+    }
+    &:last-child {
+      height: 100px;
+      border-bottom: none;
+    }
+  }
+
+  .v-dimension-control-header {
+    height: 100%;
+    >li {
+      display: inline-block;
+      line-height: 20px;
+      padding-left: 2px;
+      box-sizing: border-box;
+      width: 50%;
+      &:not(:last-child) {
+        border-right: 1px solid $border-color;
+      }
+    }
+  }
+}

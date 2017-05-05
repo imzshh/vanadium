@@ -3,13 +3,12 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as fontUtility from '../utilities/fontUtility';
 import {Modal,Radio,Menu,Select,Checkbox,Form,Input,message} from 'antd';
 const Option = Select.Option;
-const fontFamilyList = [{value:'normal',name: '默认'},{value:'SimSun',name: '宋体'},{value:'SimHei',name: '黑体'},{value:'Microsoft YaHei',name:'微软雅黑'},{value:'Microsoft JhengHei',name:'微软正黑体'},
-    {value:'NSimSun',name:'新宋体'},{value:'DFKai-SB',name:'标楷体'},{value:'FangSong',name:'仿宋'},{value:'KaiTi',name:'楷体'},
-    {value:'FangSong_GB2312',name: '仿宋_GB2312'},{value:'KaiTi_GB2312',name: '楷体_GB2312'}];
+const fontFamilyList = fontUtility.fontFamilies;
 const fontSizeList = [10,11,12,13,14,15,16,17,18,19,20,21,22];
-const fontStyleList = [{name:'常规',value:0},{name:'粗体',value:1},{name:'斜体',value:2},{name:'粗偏斜体',value: 3}];
+const fontStyleList = fontUtility.fontStyles;
 
 class FontTypeModal extends Component {
 
@@ -22,7 +21,7 @@ class FontTypeModal extends Component {
             fontFamily: 'normal',
             fontSize: 10,
             fontStyle: 0,
-            familyName: ''
+            familyName: '默认'
         }
     }
 
@@ -40,7 +39,7 @@ class FontTypeModal extends Component {
             let familyStyle = {
                 fontFamily: family.value
             };
-            let familyItem = <Option key={index} value={family.value}><span style={familyStyle}>{family.name}</span></Option>;
+            let familyItem = <Option key={index} value={family.value} name={family.name}><span style={familyStyle}>{family.name}</span></Option>;
             familyMenu.push(familyItem);
         });
         fontSizeList.forEach((size,index) => {
@@ -48,16 +47,16 @@ class FontTypeModal extends Component {
                 fontSize: size
             };
             const fontSizeValue = size ? size + '': '';
-            let fontSizeItem = <Option key={size} value={fontSizeValue}><span style={fontSizeStyle}>{size}</span></Option>;
+            let fontSizeItem = <Option key={size} value={fontSizeValue} name={size}><span style={fontSizeStyle}>{size}</span></Option>;
             fontSizeMenu.push(fontSizeItem);
         });
         fontStyleList.forEach((style,index) => {
-            let newFontStyle = this.trimFontStyle(style.value);
+            let newFontStyle = fontUtility.trimFontType(style.value);
             const fontValue = style.value ? style.value + '' : '0';
-            let fontStyleItem = <Option key={style.value} value={fontValue}><span style={newFontStyle}>{style.name}</span></Option>;
+            let fontStyleItem = <Option key={style.value} value={fontValue} name={style.name}><span style={newFontStyle}>{style.name}</span></Option>;
             fontStyleMenu.push(fontStyleItem);
         });
-        let fontType = this.trimFontStyle(fontStyle);
+        let fontType = fontUtility.trimFontStyle(fontStyle);
             fontType.color = lineColor;
             fontType.fontFamily = fontFamily;
             fontType.fontSize = fontSize ? parseInt(fontSize,10) : 'inherit';
@@ -79,18 +78,21 @@ class FontTypeModal extends Component {
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.fontFamily}>
                             <Select value={fontFamily} onChange={this.handleSelectFamilyChange.bind(this)} style={{width: '120px'}} showSearch
+                                    filterOption={(input, option) => option.props.name.indexOf(input) >= 0}
                                     optionFilterProp="children" notFoundContent={lang.noSearchedData}>
                                 {familyMenu}
                             </Select>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.fontSize}>
-                            <Select value={fontSize} onChange={this.handleSelectFontSizeChange.bind(this)} style={{width: '120px'}} showSearch
+                            <Select value={fontSize + ''} onChange={this.handleSelectFontSizeChange.bind(this)} style={{width: '120px'}} showSearch
+                                    filterOption={(input, option) => option.props.name.indexOf(input) >= 0}
                                     optionFilterProp="children" notFoundContent={lang.noSearchedData}>
                                 {fontSizeMenu}
                             </Select>
                         </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.fontType}>
                             <Select value={fontStyleValue + ''} onChange={this.handleSelectFontStyleChange.bind(this)} style={{width: '120px'}} showSearch
+                                    filterOption={(input, option) => option.props.name.indexOf(input) >= 0}
                                     optionFilterProp="children" notFoundContent={lang.noSearchedData}>
                                 {fontStyleMenu}
                             </Select>
@@ -135,6 +137,7 @@ class FontTypeModal extends Component {
             const fontStyle = data.fontStyle || 0;
             this.setState({
                 fontFamily: fontFamily,
+                familyName: data.fontName,
                 colorValue: [r,g,b],
                 fontSize: data.fontSize || 10,
                 fontStyle: data.fontStyle || 0,
@@ -164,32 +167,6 @@ class FontTypeModal extends Component {
         this.setState({
             fontStyle: newFontStyle
         });
-    }
-
-    trimFontStyle(style){
-        let newStyle = {
-            fontStyle: 'normal'
-        };
-        if((style & 1) == 1){
-            newStyle.fontWeight = 'bold';
-        }
-        if((style & 2) == 2){
-            newStyle.fontStyle = 'italic';
-        }
-        if((style & 3) == 3){
-            newStyle.fontWeight = 'bold';
-            newStyle.fontStyle = 'oblique';
-        }
-        if((style & 4) == 4){
-            newStyle.textDecoration = 'underline';
-        }
-        if((style & 8) == 8){
-            newStyle.textDecoration = 'line-through';
-        }
-        if((style & 4) == 4 && (style & 8) == 8){
-            newStyle.textDecoration = 'line-through underline';
-        }
-        return newStyle;
     }
 
     handleSelectFamilyChange(value){
@@ -237,10 +214,10 @@ class FontTypeModal extends Component {
 
     handleOk(){
         const {onChange,onShowModal} = this.props;
-        const {fontName,fontSize,fontStyle,colorValue} = this.state;
+        const {familyName,fontSize,fontStyle,colorValue} = this.state;
         if(onChange){
             let fontType = {
-                fontName: fontName,
+                fontName: familyName,
                 fontSize: fontSize ? parseInt(fontSize,10) : 'inherit',
                 fontStyle: parseInt(fontStyle,10),
                 r: colorValue[0],

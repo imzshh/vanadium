@@ -121,6 +121,11 @@ export function getFirstNav(data){
             name: lang.psProcess
         });
     }
+    firstNav.push({
+        id: 'reports',
+        url: isLite ? "" : `/reports`,
+        name: lang.reportNav
+    });
     return firstNav;
 }
 

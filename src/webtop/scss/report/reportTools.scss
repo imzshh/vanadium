@@ -1,0 +1,39 @@
+@import "../components/variables";
+
+.v-make-report-tool-title {
+  height: 40px;
+  width: 100%;
+  background-color: $border-color;
+  line-height: 40px;
+  padding-left: 10px;
+  font-size: 15px;
+}
+
+.v-tool-list {
+  li {
+    display: block;
+    padding: 5px 8px;
+    font-size: 15px;
+    cursor: pointer;
+    &:hover {
+      background-color: #dfeff9;
+    }
+    span {
+      margin-left: 8px;
+      font-size: 12px;
+    }
+  }
+}
+
+.v-tool-margin {
+  margin: -8px;
+}
+
+.v-title-font {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.v-title-font-sub {
+  font-size: 18px;
+}

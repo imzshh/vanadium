@@ -1,0 +1,38 @@
+/**
+ * Created by benyue.liu on 2017/4/19.
+ */
+import {getControlChartConfig} from './controlChart/ControlChartControlConfig';
+import {getCIIChartConfig} from './ciiChart/CIIChartControlConfig';
+import {getCpOrPpChartConfig} from './cpOrPpChart/CpOrPpChartControlConfig';
+import {getDimensionChartConfig} from './dimensionChart/DimensionChartControlConfig';
+import {getHistogramChartConfig} from './histogramChart/HistogramChartControlConfig';
+import {getImageConfig} from './image/ImageControlConfig';
+import {getLineConfig} from './line/LineControlConfig';
+import {getNodeConfig} from './node/NodeControlConfig';
+import {getParetoChartConfig} from './paretoChart/ParetoChartControlConfig';
+import {getQualificationRateChartConfig} from './qualificationRateChart/QualificationRateChartControlConfig';
+import {getSixSigmaChartConfig} from './sixSigmaChart/SixSigmaChartControlConfig';
+import {getTendencyChartConfig} from './tendencyChart/TendencyChartControlConfig';
+import {getTextConfig} from './text/TextControlConfig';
+
+export function getFormConfig(lang,type) {
+    if(!type){
+        return null;
+    }
+    const config = {
+        'controlChart': getControlChartConfig(lang),
+        'ciiChart': getCIIChartConfig(lang),
+        'cpOrPpChart': getCpOrPpChartConfig(lang),
+        'dimensionChart': getDimensionChartConfig(lang),
+        'histogramChart': getHistogramChartConfig(lang),
+        'image': getImageConfig(lang),
+        'line': getLineConfig(lang),
+        'node': getNodeConfig(lang),
+        'paretoChart': getParetoChartConfig(lang),
+        'qualificationRateChart': getQualificationRateChartConfig(lang),
+        'sixSigmaChart': getSixSigmaChartConfig(lang),
+        'tendencyChart': getTendencyChartConfig(lang),
+        'text': getTextConfig(lang),
+    };
+    return config[type];
+}

@@ -51,9 +51,11 @@ class BindableForm extends Component {
 
                         return (
                             <FormItem key={item.id} required={item.required} label={item.label} labelCol={{span: itemLayout.labelSpan}} wrapperCol={{span: itemLayout.wrapperSpan, offset: 1}}>
+                                {item.itemBefore ? <span className="v-form-item-before">{item.itemBefore}</span> : ''}
                                 {form.getFieldDecorator(item.id, fieldOptions)(
                                     <ControlType {...controlProps}/>
                                 )}
+                                {item.itemAfter ? <span className="v-form-item-after">{item.itemAfter}</span> : ''}
                             </FormItem>
                         )
                     })

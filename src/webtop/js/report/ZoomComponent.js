@@ -1,0 +1,60 @@
+/**
+ * Created by benyue.liu on 2017/4/14.
+ */
+import React, {Component, PropTypes} from 'react';
+
+class ZoomComponent extends Component {
+
+    render() {
+        const {current} = this.props;
+        const {componentConfig,type} = current || {};
+        const {top,left,width,height} = componentConfig || {};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
+        if(type == 'dimensionChart'){
+            return null;
+        }else if(type == 'line'){
+            const {beginX,beginY,endX,endY} = componentConfig || {};
+            const ulStyle = {
+                position: 'absolute',
+                top: beginY < endY ? beginY - 1 : endY - 1,
+                left: beginX < endX ? beginX - 1 : endX - 1,
+                width: Math.abs(beginX - endX) + 2,
+                height: Math.abs(beginY - endY) + 2,
+            };
+            const leftStyle = {
+                left: beginX ? beginX - ulStyle.left - 5 : -5,
+                top: beginY ? beginY - ulStyle.top - 5 : -5,
+            };
+            const rightStyle = {
+                left: endX ? endX - ulStyle.left - 5 : -5,
+                top: endY ? endY- ulStyle.top - 5 : -5,
+            };
+            return (
+                <ul className="v-report-line-zoom" style={ulStyle}>
+                    <li className="v-zoom-line-resize" style={leftStyle}
+                        onMouseDown={this.handleZoomComponent.bind(this,'left')}/>
+                    <li className="v-zoom-line-resize" style={rightStyle}
+                        onMouseDown={this.handleZoomComponent.bind(this,'right')}/>
+                </ul>
+            )
+        }
+        return <ul className="v-report-zoom" style={defaultStyle}>
+            <li className="v-zoom-nw-resize" onMouseDown={this.handleZoomComponent.bind(this,'nw')}/>
+            <li className="v-zoom-n-resize" onMouseDown={this.handleZoomComponent.bind(this,'n')}/>
+            <li className="v-zoom-ne-resize" onMouseDown={this.handleZoomComponent.bind(this,'ne')}/>
+            <li className="v-zoom-w-resize" onMouseDown={this.handleZoomComponent.bind(this,'w')}/>
+            <li className="v-zoom-e-resize" onMouseDown={this.handleZoomComponent.bind(this,'e')}/>
+            <li className="v-zoom-sw-resize" onMouseDown={this.handleZoomComponent.bind(this,'sw')}/>
+            <li className="v-zoom-s-resize" onMouseDown={this.handleZoomComponent.bind(this,'s')}/>
+            <li className="v-zoom-se-resize" onMouseDown={this.handleZoomComponent.bind(this,'se')}/>
+        </ul>
+    }
+
+    handleZoomComponent(zoomType){
+        const {onZoom,current} = this.props;
+        const {componentConfig} = current || {};
+        onZoom && onZoom(zoomType,componentConfig);
+    }
+}
+
+module.exports = ZoomComponent;

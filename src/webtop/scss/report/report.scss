@@ -1,0 +1,175 @@
+@import "../components/variables";
+
+.v-make-report-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: #eeeeee;
+}
+
+.v-view-report-page {
+  width: 100%;
+  background-color: #eeeeee;
+}
+
+.v-view-report {
+  position: relative;
+  background-color: #eeeeee;
+  width: 100%;
+  height: 100%;
+}
+
+.v-make-report-tool {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  bottom: 0;
+}
+
+.v-report-tool-content {
+  width: 200px;
+  height: 100%;
+  box-sizing: border-box;
+  border-right: 1px solid $border-color;
+  background-color: #FFFFFF;
+  overflow: auto;
+}
+
+.v-make-report-content {
+  position: absolute;
+  top: 90px;
+  left: 200px;
+  right: 300px;
+  bottom: 0;
+  background-color: #eeeeee;
+  overflow: auto;
+}
+
+.v-view-report-content {
+  position: absolute;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #eeeeee;
+  overflow: auto;
+}
+
+.v-view-report {
+  .v-make-report-content {
+    position: absolute;
+    top: 90px;
+    left: 0;
+    right: 300px;
+    bottom: 0;
+    background-color: #eeeeee;
+    overflow: auto;
+  }
+}
+
+.v-report-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 990px;
+  height: 700px;
+  margin: auto;
+  background-color: #FFFFFF;
+  overflow: hidden;
+}
+
+.v-report-canvas-content {
+  position: relative;
+  width: 990px;
+  height: 700px;
+  margin: 5px auto;
+  background-color: #FFFFFF;
+  overflow: hidden;
+}
+
+.v-view-report {
+  .v-report-canvas-content {
+    margin: 0 auto;
+  }
+}
+
+.v-make-report-set {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+.v-report-set-content {
+  width: 300px;
+  height: 100%;
+  box-sizing: border-box;
+  border-left: 1px solid $border-color;
+  background-color: #FFFFFF;
+  overflow: auto;
+  .ant-tabs-bar {
+    margin-bottom: 0;
+  }
+}
+
+.v-report-form-button {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  border: 1px dashed $border-color;
+  text-align: center;
+}
+
+.v-report-chart {
+  width: 100%;
+  height: 100%;
+}
+
+.v-report-control-chart {
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+}
+
+.v-cursor-move {
+  cursor: move;
+}
+
+.v-report-component {
+  background-color: #FFFFFF;
+  border: 1px dashed $border-color;
+}
+
+.v-report-canvas-content-tools {
+  position: absolute;
+  width: 150px;
+  box-shadow: 0 0 1px 1px $border-color;
+  display: none;
+  z-index: 100;
+  background-color: #FFFFFF;
+  li {
+    width: 100%;
+    padding: 5px 8px;
+    cursor: pointer;
+    &:hover {
+      background-color: #eeeeee;
+    }
+    &:not(:last-child) {
+      box-sizing: border-box;
+      border-bottom: 1px solid $border-color;
+    }
+  }
+}
+
+.v-tooltip {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+.v-paging-tag {
+  page-break-after: always;
+}

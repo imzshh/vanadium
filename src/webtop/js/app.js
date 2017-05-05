@@ -108,6 +108,11 @@ import ViewIssueDetailPage from './pages/ViewIssueDetailPage';
 import ViewPointChartPage from './pages/ViewPointChartPage';
 import ViewStationChartPage from './pages/ViewStationChartPage';
 import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
+import MakeReportPage from './report/MakeReportPage';
+import ReportInfoPage from './report/ReportInfoPage';
+import ReportPage from './report/ReportPage';
+import ExportReportTemplatePage from './report/ExportReportTemplatePage';
+import ViewReportPage from './report/ViewReportPage';
 
 import WebtopApp from './containers/WebtopApp';
 import AdministrationContainer from './containers/AdministrationContainer';
@@ -120,18 +125,23 @@ class Root extends Component {
             <Provider store={this.props.store}>
                 <Router ref="router" history={hashHistory}>
                     <Route path="/" component={WebtopApp}>
+                        <Route path="liteInfo" component={LiteVersionInfoPage}/>
                         <Route path="notifications" component={NotificationPage}>
                             <Route path="all" component={NotificationListPage}/>
                             <Route path="unread" component={NotificationListPage}/>
                             <Route path=":notificationId" component={NotificationDetailsPage}/>
                         </Route>
-                        <Route path="liteInfo" component={LiteVersionInfoPage}/>
+                        <Route path="reports" component={ReportInfoPage}/>
+                        <Route path="reports" component={ReportPage}>
+                            <Route path="new" component={MakeReportPage}/>
+                            <Route path=":reportId" component={ViewReportPage}/>
+                            <Route path=":reportId/edit" component={MakeReportPage}/>
+                        </Route>
                         {/*<Route path="summary" component={SummaryChartsPage}>*/}
                             {/*<Route path="new" component={EditSummaryChartPage}/>*/}
                             {/*<Route path=":reportId" component={ViewSummaryChartPage}/>*/}
                             {/*<Route path=":reportId/edit" component={EditSummaryChartPage}/>*/}
                         {/*</Route>*/}
-                        <Route path='stations' component={StationsPage}/>
                         <Route path='stations' component={StationsPage}>
                             <Route path="stationFixturesReport" component={StationFixturesReportPage}/>
                             <Route path="(:stationId/)stationFixturesReport" component={StationFixturesReportPage}>
@@ -229,6 +239,7 @@ class Root extends Component {
                         <Route path="/histogramReport" component={HistogramReportPage}/>
                         <Route path="/paretoReport" component={ParetoReportPage}/>
                         <Route path="pointChartReport/:reportId(/options/:options)" component={PointChartReportPage}/>
+                        <Route path="reportTemplate/:reportId(/options/:options)" component={ExportReportTemplatePage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                     </Router>

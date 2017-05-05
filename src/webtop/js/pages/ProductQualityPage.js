@@ -36,8 +36,8 @@ class ProductQualityPage extends Component {
         const {data,dimensionIds,metricSet,isLoading} = this.state;
         let model = this.getModel();
         let treeStyle = {
-            minHeight: 'calc(100vh - 420px)',
-            maxHeight: 'calc(100vh - 360px)',
+            minHeight: 'calc(100vh - 480px)',
+            maxHeight: 'calc(100vh - 420px)',
             overflow:'auto'
         };
         let tableStyle = {

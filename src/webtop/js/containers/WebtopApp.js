@@ -2,14 +2,14 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Link} from 'react-router';
-import {Col, Row, message} from 'antd';
+import {Col, Row,LocaleProvider,message} from 'antd';
 
 import TopNav from '../components/TopNav';
 
 class WebtopApp extends Component {
 
     render() {
-        const {appState,lang,routes} = this.props;
+        const {appState,lang,routes,antdLang} = this.props;
 
         if (!appState.appLoaded) {
             return <div>{lang.loading}</div>;
@@ -19,10 +19,12 @@ class WebtopApp extends Component {
             current = routes[1] && routes[1].path;
         }
         return (
-            <div className="v-app-wrap">
-                <TopNav current={current} routes={routes} context={this.context}/>
-                {this.props.children}
-            </div>
+            <LocaleProvider locale={antdLang == 'zh-cn' ? undefined : antdLang}>
+                <div className="v-app-wrap">
+                    <TopNav current={current} routes={routes} context={this.context}/>
+                    {this.props.children}
+                </div>
+            </LocaleProvider>
         )
     }
 
@@ -106,7 +108,8 @@ export default reduxUtility.connectComponent({
         'groups',
         'partGroups',
         'parts',
-        'lang'
+        'lang',
+        'antdLang'
     ],
     actionProps: [
         'changeAppState',

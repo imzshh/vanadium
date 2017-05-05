@@ -3,12 +3,11 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as fontUtility from '../utilities/fontUtility';
 import {Menu,Button,message,Icon,Input} from 'antd';
 
 import FontTypeModal from '../components/FontTypeModal';
-const fontFamilyList = [{value:'SimSun',name: '宋体'},{value:'SimHei',name: '黑体'},{value:'Microsoft YaHei',name:'微软雅黑'},{value:'Microsoft JhengHei',name:'微软正黑体'},
-    {value:'NSimSun',name:'新宋体'},{value:'DFKai-SB',name:'标楷体'},{value:'FangSong',name:'仿宋'},{value:'KaiTi',name:'楷体'},
-    {value:'FangSong_GB2312',name: '仿宋_GB2312'},{value:'KaiTi_GB2312',name: '楷体_GB2312'}];
+const fontFamilyList = fontUtility.fontFamilies;
 class AddNoteBox extends Component {
 
     constructor(props){
@@ -56,7 +55,7 @@ class AddNoteBox extends Component {
             subDivStyle.color = `rgb(${fontType.r},${fontType.g},${fontType.b})`;
         }
         if(fontType){
-            let newFontType = this.trimFontStyle();
+            let newFontType = fontUtility.trimFontType(fontType);
             for(let key in newFontType){
                 if(key == 'r' || key == 'g' || key == 'b'){
                     continue;
@@ -150,41 +149,6 @@ class AddNoteBox extends Component {
         //         isShowNoteMovePoint: false
         //     });
         // }
-    }
-
-    trimFontStyle(){
-        const {fontType} = this.state;
-        let fontFamily = 'normal';
-        fontFamilyList.forEach(list => {
-            if(fontType.fontName == list.name){
-                fontFamily = list.value;
-            }
-        });
-        let newStyle = {
-            fontStyle: 'normal',
-            fontFamily: fontFamily,
-            fontSize: fontType.fontSize ? parseInt(fontType.fontSize) : 'inherit'
-        };
-        if((fontType.fontStyle & 1) == 1){
-            newStyle.fontWeight = 'bold';
-        }
-        if((fontType.fontStyle & 2) == 2){
-            newStyle.fontStyle = 'italic';
-        }
-        if((fontType.fontStyle & 3) == 3){
-            newStyle.fontWeight = 'bold';
-            newStyle.fontStyle = 'oblique';
-        }
-        if((fontType.fontStyle & 4) == 4){
-            newStyle.textDecoration = 'underline';
-        }
-        if((fontType.fontStyle & 8) == 8){
-            newStyle.textDecoration = 'line-through';
-        }
-        if((fontType.fontStyle & 4) == 4 && (fontType.fontStyle & 8) == 8){
-            newStyle.textDecoration = 'line-through underline';
-        }
-        return newStyle;
     }
 
     handleShowOrHideFontTypeModal(visible){

@@ -11,6 +11,13 @@ export function listDimensions(options) {
     return apiUtility.get(requestOptions);
 }
 
+export function detailsDimension(dimensionId) {
+    var requestOptions = {
+        endPoint: `/dcas/dimensions/${dimensionId}`
+    };
+    return apiUtility.get(requestOptions);
+}
+
 export function editDimensions(options) {
     var requestOptions = {
         endPoint: `/dcas/dimensions/${options.dimensionId}`,

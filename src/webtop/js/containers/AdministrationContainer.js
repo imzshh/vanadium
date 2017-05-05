@@ -1,7 +1,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Link} from 'react-router';
-import {Col, Row, message} from 'antd';
+import {Col, Row,LocaleProvider,message} from 'antd';
 
 import AdministrationNav from '../components/AdministrationNav';
 import TopNav from '../components/TopNav';
@@ -11,7 +11,8 @@ class AdministrationContainer extends Component {
         const {
             appState,
             lang,
-            routes
+            routes,
+            antdLang
         } = this.props;
 
         if (!appState.appLoaded) {
@@ -19,19 +20,21 @@ class AdministrationContainer extends Component {
         }
 
         return (
-            <div className="v-app-wrap">
-                <TopNav noNav={true}/>
-                <div className="v-main-container">
-                    <div className="v-setting-content-position">
-                        <div className="v-left-nav-container">
-                            <AdministrationNav routes={routes}/>
-                        </div>
-                        <div className="v-right-center">
-                            {this.props.children}
+            <LocaleProvider locale={antdLang == 'zh-cn' ? undefined : antdLang}>
+                <div className="v-app-wrap">
+                    <TopNav noNav={true}/>
+                    <div className="v-main-container">
+                        <div className="v-setting-content-position">
+                            <div className="v-left-nav-container">
+                                <AdministrationNav routes={routes}/>
+                            </div>
+                            <div className="v-right-center">
+                                {this.props.children}
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </LocaleProvider>
         )
     }
 
@@ -82,7 +85,8 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'appState',
         'error',
-        'lang'
+        'lang',
+        'antdLang'
     ],
     actionProps: [
         'changeAppState',

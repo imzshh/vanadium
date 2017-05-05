@@ -1,0 +1,52 @@
+/**
+ * Created by benyue.liu on 2017/5/4.
+ */
+const report = {
+    attributes: [{
+        label: "开始时间",  // 标题
+        name: "timeFrom",  // 用于关联（或被关联）其它项字段关键字
+        controlType: 'dateTime', // 类型
+        editableInViewMode: true,
+        valueSource: 'queryString',  // 字段关联级  如：报表级设置（reportAttribute）、页面级设置（pageAttribute）、手动设置（specified）、QueryString参数（queryString）、expression
+        sourceFieldName: 'timeFrom' // 关联到url传参设置的相关字段
+    },{
+        label: "结束时间", // 标题
+        name: "timeTo",  // 用于关联（或被关联）其它项字段关键字
+        controlType: 'dateTime', // 类型
+        editableInViewMode: true,
+        valueSource: 'queryString',
+        sourceFieldName: 'timeFrom'
+    },{
+        label: "背景色", // 标题
+        name: "reportBackgroundColor",  // 用于关联（或被关联）其它项字段关键字
+        controlType: 'string', // 类型
+        editableInViewMode: false, // 查看状态下是否可以进行编辑
+        valueSource: 'specified',
+        value: '#ffffff',
+    }],
+    pages: [{
+        id: 12, // 页面的唯一标识
+        attributes: [{
+            label: "背景色",  // 标题
+            name: "pageBackgroundColor",  // 用于关联（或被关联）其它项字段关键字
+            controlType: 'color', // 类型
+            valueSource: 'reportAttribute',
+            sourceFieldName: 'reportBackgroundColor', // 关联到报表级设置的相关字段
+        }],
+        components: [{
+            id: 34,  // 组件的唯一标识
+            type: 'tendencyChart',  // 趋势图组件（组件类型）
+            attributes: [
+                {
+                    name: 'timeFrom',
+                    valueSource: 'reportAttribute',
+                    sourceFieldName: 'timeFrom',  // 关联到报表级设置的（开始时间）字段
+                },{
+                    name: 'chartType',
+                    valueSource: 'specified',
+                    value: 'line' // 手动设置图表类型
+                }
+            ]
+        }]
+    }]
+};

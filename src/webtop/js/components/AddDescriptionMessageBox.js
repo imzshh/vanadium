@@ -3,10 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as uploadUtility from '../utilities/uploadUtility';
 import {Card,Modal,Input,Icon,Button,message} from 'antd';
 import uuid from 'node-uuid';
 import SetDescriptionChartModal from './SetDescriptionChartModal';
-import * as uploadApi from '../apis/uploadApi';
 
 class AddDescriptionMessageBox extends Component {
 
@@ -107,96 +107,59 @@ class AddDescriptionMessageBox extends Component {
             message.error(lang.noSelectedUpLoadFile);
             return;
         }
-        this.upLoadFile(e.target);
+        this.upLoadFile(f);
     }
 
     handleUploadImageClick(e){
-        const {onSet} = this.props;
-        let f = e.target.files[0];
-        let reader = new FileReader();
-        let reg = /image\/.*/i;
+        const f = e.target.files[0];
+        const reg = /image\/.*/i;
         if(f && f.type && f.type.match(reg)){
-            reader.onload = (function(file) {
-                return function(e) {
-                    let result = this.result;
-                    let data = result.substring(result.indexOf('base64,') + 7);
-                    if(onSet){
-                        onSet({
-                            sectionType:'image',
-                            imageData: data,
-                            title: f.name,
-                            imageId: uuid.v1()
-                        });
-                    }
-                };
-            })(f);
-            reader.readAsDataURL(f);
+            this.upLoadFile(f,'image');
         }
     }
 
-    upLoadFile(target){
-        if(!target.files[0]){
+    upLoadFile(file,type){
+        if(!file){
             return;
         }
-        const file = target.files[0];
         const {setError,onSet,lang,repositories} = this.props;
-        if(!repositories || !repositories.length){
-            message.error(lang.noTopLevelDirectory);
-            return;
-        }
-        const options = {
-            file: file,
-            fileName: uuid.v1() + '_' + file.name,
-            title: file.name,
-            parentId: repositories[0].id
-        };
-        uploadApi.uploadFile(options).then(({request,body}) => {
+        uploadUtility.uploadFile(repositories,file,(err,body) => {
             if(this.isMountedFlag){
+                if(err){
+                    message.success(lang.uploadFail);
+                    setError(err);
+                    return false;
+                }
                 message.success(lang.uploadSuccess);
                 const obj = body.file;
                 if(obj){
-                    const size = this.setFileSizeToString(obj.size);
-                    const fileObj = {
-                        sectionType: 'file',
-                        extName: obj.extName,
-                        repositoryId: obj.repositoryId,
-                        parentId: obj.parentId,
-                        state: obj.state,
-                        fileId: obj.id,
-                        fileName: obj.title,
-                        fileSize: size
-                    };
+                    let fileObj = null;
+                    if(type == 'image'){
+                        fileObj = {
+                            sectionType:'image',
+                            imageData: `/download/files?id=${obj.id}&fileName=${encodeURIComponent(obj.title)}`,
+                            title: file.name,
+                            imageId: uuid.v1()
+                        };
+                    }else if(type != 'image'){
+                        const size = uploadUtility.setFileSizeToString(obj.size);
+                        fileObj = {
+                            sectionType: 'file',
+                            extName: obj.extName,
+                            repositoryId: obj.repositoryId,
+                            parentId: obj.parentId,
+                            state: obj.state,
+                            fileId: obj.id,
+                            fileName: obj.title,
+                            fileSize: size
+                        };
+                    }
                     if(onSet){
                         onSet(fileObj);
                     }
                 }
             }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                message.success(lang.uploadFail);
-                setError(err);
-            }
         });
-    }
-
-    setFileSizeToString(fileSize){
-        let size = '';
-        if(fileSize){
-            if(typeof fileSize === 'string'){
-                fileSize = parseInt(fileSize,10);
-            }
-            const kMaxValue = 1024*1024,mMaxValue = 1024*1024*1024;
-            if( 1024 >= fileSize && fileSize > 0 ){
-                size = fileSize + 'B';
-            }else if(1024 < fileSize &&  fileSize <= kMaxValue){
-                size = Math.ceil( fileSize/1024 ) + 'K';
-            }else if(mMaxValue >= fileSize && fileSize > kMaxValue){
-                size = Math.ceil( fileSize/kMaxValue ) + 'M';
-            }else if(fileSize > mMaxValue){
-                size = Math.ceil( fileSize/mMaxValue ) + 'G';
-            }
-        }
-        return size;
     }
 
     getRepositoriesList(){

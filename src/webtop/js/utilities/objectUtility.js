@@ -99,3 +99,19 @@ function formatDate(date){
     let dateString = obj.y + '-' + obj.M + '-' + obj.d + ' ' + obj.h + ':'+obj.m+':'+obj.s;
     return dateString;
 }
+
+export function isEqualObj(obj1,obj2) {
+    let isEqual = true;
+    if(obj1 && obj2){
+        Object.keys(obj1).forEach(key => {
+            if(obj1[key] != obj2[key]){
+                isEqual = false;
+            }
+        });
+    }else if(!obj1 && !obj2){
+        isEqual = true;
+    }else{
+        isEqual = false;
+    }
+    return isEqual;
+}

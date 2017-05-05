@@ -14,6 +14,7 @@ exportModule(require('./cpPpReportActions'));
 exportModule(require('./cyclesActions'));
 exportModule(require('./departmentsActions'));
 exportModule(require('./devicesActions'));
+exportModule(require('./dimensionActions'));
 exportModule(require('./errorActions'));
 exportModule(require('./featuresActions'));
 exportModule(require('./fixtureActions'));
