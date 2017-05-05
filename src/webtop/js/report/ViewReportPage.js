@@ -19,18 +19,14 @@ class ViewReportPage extends Component {
             pageComponents: [],
             pageId: '',
             currentComponent: null,
-            reportFormValues: {
-                startTime: '',
-                endTime: '',
-                paperType: 'a4',
-                zoom: 1
-            }
+            reportFormItems: [],
+            pageFormItems: []
         };
     }
 
     render(){
         const {params,lang} = this.props;
-        const {report,pageComponents,pageId,reportName,currentComponent,reportFormValues} = this.state;
+        const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems} = this.state;
         const {componentConfig,type} = currentComponent || {};
         let formConfig = type ? getFormConfig(lang,type) : [];
         return (
@@ -48,8 +44,10 @@ class ViewReportPage extends Component {
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox formConfig={formConfig} formValues={componentConfig || {}} reportFormValue={reportFormValues} state="view"
+                            <ReportParamsSetBox formConfig={formConfig} formValues={componentConfig || {}} state="view"
+                                                reportFormItems={reportFormItems} pageFormItems={pageFormItems}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
+                                                onPageChange={this.handlePageFormParamsChange.bind(this)}
                                                 onChange={this.handleComponentFormParamsChange.bind(this)}/>
                         </div>
                     </div>
@@ -67,9 +65,15 @@ class ViewReportPage extends Component {
         this.isMountedReportFlag = false;
     }
 
-    handleReportFormParamsChange(values){
+    handleReportFormParamsChange(formItems){
         this.setState({
-            reportFormValues: values
+            reportFormItems: formItems
+        });
+    }
+
+    handlePageFormParamsChange(formItems){
+        this.setState({
+            pageFormItems: formItems
         });
     }
 
@@ -112,11 +116,13 @@ class ViewReportPage extends Component {
             reportApi.getReportById(reportId).then(({response,body}) => {
                 if(this.isMountedReportFlag){
                     const {detail,name} = body.report || {};
-                    const {pages} = detail || {};
+                    const {pages,attributes} = detail || {};
                     const item = pages && pages.length ? pages[0] : null;
                     this.setState({
                         report: pages || [],
                         reportName: name,
+                        reportFormItems: attributes || [],
+                        pageFormItems: item ? item.attributes : [],
                         pageComponents: item ? item.components : [],
                         pageId: item ? item.id : ''
                     });

@@ -9,7 +9,7 @@ import GroupControl from './GroupControl';
 import LineSetControl from './LineSetControl';
 import NodeSetControl from './NodeSetControl';
 import ProductionTrendSetControl from './ProductionTrendSetControl';
-import ReportSetFormControl from './ReportSetFormControl';
+import FormSetControl from './FormSetControl';
 import SampleSetControl from './SampleSetControl';
 import SelectDimensionControl from './SelectDimensionControl';
 import SelectPartControl from './SelectPartControl';
@@ -20,6 +20,7 @@ import ThresholdSetControl from './ThresholdSetControl';
 import TimeTypeSetControl from './TimeTypeSetControl';
 import UpLoadButton from './UpLoadButton';
 const FormItem = Form.Item;
+const createForm = Form.create;
 const CheckboxGroup = Checkbox.Group;
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
@@ -32,37 +33,29 @@ class ReportParamsSetBox extends Component {
     constructor(props){
         super(props);
         this.state = {
-            settingTab: 'component'
+            settingTab: 'component',
         };
     }
 
     render(){
-        const {lang,reportFormValue,state} = this.props;
+        const {lang,reportFormItems,queryFormItems,pageFormItems,state} = this.props;
         const {settingTab} = this.state;
-        const formItemLayout = {
-            labelCol: {span: 8},
-            wrapperCol: {span: 16},
-        };
-        const formItems = this.parseFormConfig();
+        const componentFormItems = this.parseFormConfig();
         return (
             <div className="v-report-set-content">
                 <Tabs activeKey={settingTab} onChange={this.handleSwitchSettingTab.bind(this)}>
                     <TabPane key="report" tab={lang.report}>
-                        <ReportSetFormControl value={reportFormValue} onChange={this.handleReportFormChange.bind(this)}/>
+                        <FormSetControl state={state} formItems={reportFormItems} queryFormItems={queryFormItems} level="report"
+                                        onChange={this.handleReportFormChange.bind(this)}/>
                     </TabPane>
                     <TabPane key="page" tab={lang.page}>
-                        <Form horizontal style={{marginTop: 8}}>
-                            <FormItem {...formItemLayout} label={lang.startTime}>
-                                <DatePicker />
-                            </FormItem>
-                            <FormItem {...formItemLayout} label={lang.endTime}>
-                                <DatePicker />
-                            </FormItem>
-                        </Form>
+                        <FormSetControl state={state} formItems={pageFormItems} reportFormItems={reportFormItems}
+                                        queryFormItems={queryFormItems} level="page"
+                                        onChange={this.handlePageFormChange.bind(this)}/>
                     </TabPane>
                     <TabPane key="component" tab={lang.component}>
                         <Form horizontal>
-                            {formItems}
+                            {componentFormItems}
                         </Form>
                     </TabPane>
                 </Tabs>
@@ -70,15 +63,20 @@ class ReportParamsSetBox extends Component {
         )
     }
 
+    handlePageFormChange(formItems){
+        const {onPageChange} = this.props;
+        onPageChange && onPageChange(formItems);
+    }
+
+    handleReportFormChange(formItems){
+        const {onReportChange} = this.props;
+        onReportChange && onReportChange(formItems);
+    }
+
     handleSwitchSettingTab(key){
         this.setState({
             settingTab: key
         });
-    }
-
-    handleReportFormChange(value){
-        const {onReportChange} = this.props;
-        onReportChange && onReportChange(value);
     }
 
     /*------------------------------- 监听设置表单值的变更 start -------------------------------*/

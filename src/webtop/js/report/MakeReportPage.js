@@ -41,12 +41,8 @@ class MakeReportPage extends Component {
             pageComponents: [],
             currentPageId: null,
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
-            reportFormValues: {
-                startTime: '',
-                endTime: '',
-                paperType: 'a4',
-                zoom: 1
-            },
+            reportFormItems: [],
+            pageFormItems: [],
             rightClickSet: null
         };
         this.initComponentMoveXY = null;
@@ -61,9 +57,8 @@ class MakeReportPage extends Component {
     render(){
         const {lang,params} = this.props;
         const {currentReport,currentComponent,initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,
-            reportFormValues,rightClickSet,currentReportName} = this.state;
+            reportFormItems,rightClickSet,currentReportName,pageFormItems} = this.state;
         const {id} = currentComponent || {};
-        const {zoom} = reportFormValues || {};
         let formValues = {};
         let formConfig = [];
         const reportItems = [];
@@ -127,7 +122,7 @@ class MakeReportPage extends Component {
                                             onInitSet={this.handleInitComponentSet.bind(this)}
                                                 onSet={this.handleSureComponent.bind(this)}/>);
         });
-        const reportParams = reportFormValues ? Object.assign({},params,reportFormValues) : params;
+
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">
@@ -137,11 +132,11 @@ class MakeReportPage extends Component {
                         </div>
                         <div className="v-report-header">
                             <ReportHeaderToolControl report={currentReport} page={pageComponents} pageId={currentPageId}
-                                                     router={this.context.router} params={reportParams} name={currentReportName}
+                                                     router={this.context.router} params={params} name={currentReportName}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div id="make_report" className="v-make-report-content">
-                            <div id="make_report_canvas" className="v-report-canvas" style={{zoom: zoom || 1}}
+                            <div id="make_report_canvas" className="v-report-canvas" style={{zoom: 1}}
                                  onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                  onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                  onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
@@ -152,8 +147,10 @@ class MakeReportPage extends Component {
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox formConfig={formConfig} formValues={formValues} reportFormValue={reportFormValues}
+                            <ReportParamsSetBox formConfig={formConfig} formValues={formValues}
+                                                reportFormItems={reportFormItems} pageFormItems={pageFormItems}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
+                                                onPageChange={this.handlePageFormParamsChange.bind(this)}
                                                 onChange={this.handleFormParamsChange.bind(this)}/>
                         </div>
                     </div>
@@ -219,21 +216,21 @@ class MakeReportPage extends Component {
         }
         if(!reportTemplate){
             reportTemplate = {
-                reportConfig: {},
+                attributes: [],
                 pages: [{
                     id: uuid.v1(),
-                    pageConfig: {},
+                    attributes: [],
                     components: []
                 }]
             };
         }
-        const {reportConfig,pages} = reportTemplate || {};
+        const {attributes,pages} = reportTemplate || {};
         this.setState({
             currentReport: pages || [],
-            reportFormValues: reportConfig,
+            reportFormItems: attributes,
             pageComponents: pages[0] ? pages[0].components : [],
             currentPageId: pages[0] ? pages[0].id : uuid.v1(),
-            pageFormValues: pages[0] ? pages[0].pageConfig : {},
+            pageFormItems: pages[0] ? pages[0].attributes : [],
         });
     }
 
@@ -252,9 +249,15 @@ class MakeReportPage extends Component {
         }
     }
 
-    handleReportFormParamsChange(value){
+    handleReportFormParamsChange(formItems){
         this.setState({
-            reportFormValues: value
+            reportFormItems: formItems
+        });
+    }
+
+    handlePageFormParamsChange(formItems){
+        this.setState({
+            pageFormItems: formItems
         });
     }
 
@@ -336,16 +339,16 @@ class MakeReportPage extends Component {
     /*---------------------------------- export report start ---------------------------------*/
     handleExportReport(){
         const {reportId} = this.props.params;
-        const {reportFormValues} = this.state;
-        const {startTime,endTime,paperType,zoom,orientation,margin} = reportFormValues || {};
+        const {reportFormItems} = this.state;
+        // const {startTime,endTime,paperType,zoom,orientation,margin} = reportFormItems || {};
         const options = {
-            reportId: reportId,
-            timeFrom: startTime,
-            timeTo: endTime,
-            format: paperType,
-            zoom: zoom,
-            orientation: orientation,
-            margin: margin
+            // reportId: reportId,
+            // timeFrom: startTime,
+            // timeTo: endTime,
+            // format: paperType,
+            // zoom: zoom,
+            // orientation: orientation,
+            // margin: margin
         };
         const http = location.protocol;
         const host = location.host;
@@ -629,20 +632,20 @@ class MakeReportPage extends Component {
         reportApi.getReportById(reportId).then(({response,body}) => {
             if(this.isMountedReportFlag){
                 const {detail,name} = body.report || {};
-                const {pages,reportConfig} = detail || {};
-                let reports = [],page = [],id = null,pageConfig = {};
+                const {pages,attributes} = detail || {};
+                let reports = [],page = [],id = null,pageAttributes = {};
                 if(pages && pages.length){
                     reports = pages;
                     page = pages[0].components;
                     id = pages[0].id;
-                    pageConfig = pages[0].pageConfig;
+                    pageAttributes = pages[0].attributes;
                 }
                 this.setState({
                     currentReportName: name,
                     currentReport: reports,
                     pageComponents: page,
-                    reportFormValues: reportConfig,
-                    pageFormValues: pageConfig,
+                    reportFormItems: attributes,
+                    pageFormItems: pageAttributes,
                     currentPageId: id
                 });
             }

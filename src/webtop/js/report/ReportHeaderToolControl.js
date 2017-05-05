@@ -100,11 +100,6 @@ class ReportHeaderToolControl extends Component {
                         <Icon type="save"/>
                     </Tooltip>
                 </li>
-                {/*<li onClick={this.handleViewReport.bind(this)}>*/}
-                    {/*<Tooltip placement="top" title={lang.viewReport}>*/}
-                        {/*<Icon type="eye-o"/>*/}
-                    {/*</Tooltip>*/}
-                {/*</li>*/}
             </ul>
         )
     }
@@ -130,14 +125,6 @@ class ReportHeaderToolControl extends Component {
             reportName: e.target.value
         });
     }
-
-    // handleViewReport(){
-    //     const {router,params} = this.props;
-    //     const {reportId} = params || {};
-    //     if(reportId && reportId != 'new'){
-    //         router && router.push(`/reports/${reportId}`);
-    //     }
-    // }
 
     handleSaveReport(){
         const {report,page,pageId} = this.props;
@@ -256,6 +243,7 @@ class ReportHeaderToolControl extends Component {
         }
         const newPage = {
             id: uuid.v1(),
+            attributes: [],
             components: []
         };
         reportList.push(newPage);
@@ -291,7 +279,7 @@ class ReportHeaderToolControl extends Component {
             return null;
         }
         this.isSaveReportFinishedFlag = false;
-        const {lang,reportConfig} = this.props;
+        const {lang,reportAttributes} = this.props;
         const {reportId} = this.props.params || {};
         const {reportName} = this.state;
         if(!reportName){
@@ -302,7 +290,7 @@ class ReportHeaderToolControl extends Component {
         const options = {
             category: "ReportsTemplate",
             detail: {
-                reportConfig: reportConfig || {},
+                attributes: reportAttributes || [],
                 pages: reportTpl
             },
             name: reportName,
