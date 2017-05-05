@@ -34,7 +34,7 @@ class LeadSamplesPage extends Component {
             width:100
         },{
             title:lang.measured,
-            dataIndex:'value',
+            dataIndex:'actual',
             width:100
         },{
             title:lang.theoreticalValue,
@@ -165,7 +165,7 @@ class LeadSamplesPage extends Component {
                         let dimensionObj = {
                             key: i+"_"+index,
                             deviation: item.deviation,
-                            actual: item.value,
+                            actual: item.actual,
                             name: dimension.code,
                         };
                         let tolerances = dimension.tolerances;
