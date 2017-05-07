@@ -95,7 +95,7 @@ class AddFormItemModal extends Component {
     }
 
     handleSureFormItemSet(){
-        const {onSure,lang} = this.props;
+        const {onSure,lang,formItems} = this.props;
         const {label,name,valueSource,controlType,editableInViewMode} = this.state;
         const values = {label,name,valueSource,controlType,editableInViewMode};
         if(!label){
@@ -104,6 +104,16 @@ class AddFormItemModal extends Component {
         }
         if(!name){
             message.error(lang.fieldNameNotNull);
+            return false;
+        }
+        let isExistName = false;
+        formItems && formItems.forEach(item => {
+            if(item.name == name){
+                isExistName = true;
+            }
+        });
+        if(isExistName){
+            message.error(lang.existField);
             return false;
         }
         onSure && onSure(values);

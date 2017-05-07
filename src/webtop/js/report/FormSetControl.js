@@ -69,7 +69,7 @@ class FormSetControl extends Component {
         const formatValue = 'YYYY-MM-DD HH:mm:ss';
         const items = [];
         formItems && formItems.forEach((formItem,index) => {
-            const {label,name,value,controlType,valueSource,editableInViewMode} = formItem || {};
+            const {label,name,value,controlType,valueSource,sourceFieldName,editableInViewMode} = formItem || {};
             let ComponentType = null;
             let componentProps = {};
             let initValue = value;
@@ -95,10 +95,10 @@ class FormSetControl extends Component {
             }
             let currentValueSource = null;
             if(!(state == 'view' && !editableInViewMode)){
-                currentValueSource = this.props.form.getFieldValue(`valueSource-${name}`);
+                currentValueSource = this.props.form.getFieldValue(`valueSource&&${name}`);
                 items.push(<FormItem {...formItemLayout} label={label} key={'valueSource'+ index}>
                     {
-                        getFieldDecorator(`valueSource-${name}`,{initialValue: valueSource})(
+                        getFieldDecorator(`valueSource&&${name}`,{initialValue: valueSource})(
                             <Select>
                                 {
                                     valueSourceList.map((item,index) => {
@@ -116,7 +116,7 @@ class FormSetControl extends Component {
             let itemComponent = getFieldDecorator(name,{initialValue: initValue})(<ComponentType {...componentProps}/>);
             if(currentValueSource && currentValueSource != 'specified'){
                 const selectOptions = [];
-                let relationValueFlag = true;
+                let relationValue;
                 let relationFormItems = null;
                 if(currentValueSource == 'reportAttribute'){
                     relationFormItems = reportFormItems;
@@ -125,14 +125,13 @@ class FormSetControl extends Component {
                 }
                 relationFormItems && relationFormItems.map(item => {
                     if(item.controlType == controlType && item.value){
-                        if(relationValueFlag){
-                            initValue = value;
-                            relationValueFlag = false;
+                        if(value && item.name == sourceFieldName){
+                            relationValue = `${item.name}&&${value}`;
                         }
-                        selectOptions.push(<Option value={item.value} key={item.name}>{item.label}</Option>);
+                        selectOptions.push(<Option value={`${item.name}&&${item.value}`} key={item.name}>{item.label}</Option>);
                     }
                 });
-                itemComponent = getFieldDecorator(name)(<Select>{selectOptions}</Select>);
+                itemComponent = getFieldDecorator(`relation&&${name}`,{initialValue: initValue})(<Select>{selectOptions}</Select>);
             }
             items.push(<FormItem {...layout} label={formItemLabel} key={index}>
                 {itemComponent}
@@ -146,7 +145,7 @@ class FormSetControl extends Component {
                         <Icon type="plus"/>
                     </Button>
                 </FormItem>
-                <AddFormItemModal visible={formItemModalVisible} level="report"
+                <AddFormItemModal visible={formItemModalVisible} level={level} formItems={formItems}
                                   onSure={this.handleSureAddFormItem.bind(this)}
                                   onCancel={this.handleCancelFormItemModal.bind(this)}/>
             </Form>
@@ -188,14 +187,20 @@ FormSetControl = Form.create({
         const {name,value} = itemValue || {};
         const items = formItems ? [].concat(formItems) : [];
         items && items.forEach(item => {
-            const names = name && name.split('-');
+            const names = name && name.split('&&');
             if(names.length == 1){
                 if(item.name == name){
                     item.value = value;
                 }
             }else if(names.length == 2){
-                if(item.name == names[1]){
+                if(names[0] == 'valueSource' && item.name == names[1]){
                     item.valueSource = value;
+                }else if(names[0] == 'relation' && item.name == names[1]){
+                    const values = value && value.split('&&');
+                    if(values && values.length){
+                        item.sourceFieldName = values[0];
+                        item.value = values[1];
+                    }
                 }
             }
         });

@@ -273,6 +273,7 @@ export default {
     enterpriseEditionFeatures: '企业版功能',
     errorMessage: '错误信息',
     exceed: '超过',
+    existField: '字段名已存在',
     exportMonitoringMessage:'导出测点信息',
     exportToExcel: '导出到Excel',
     export: '导出',

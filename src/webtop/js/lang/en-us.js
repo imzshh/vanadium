@@ -276,6 +276,7 @@ export default {
     enterpriseEditionFeatures: 'Enterprise edition features',
     errorMessage: 'error message',
     exceed: 'exceed',
+    existField: 'Field already exists',
     exportMonitoringMessage:'Export',
     exportToExcel: 'Export to excel',
     export: 'Export',
