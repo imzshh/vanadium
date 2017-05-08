@@ -3,8 +3,10 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Icon,DatePicker,Select,Button,Slider,Form,Input,InputNumber} from 'antd';
+import {Icon,DatePicker,Select,Button,Radio,Checkbox,Slider,Form,Input,InputNumber} from 'antd';
 const FormItem = Form.Item;
+const RadioGroup = Radio.Group;
+const RadioButton = Radio.Button;
 const Option = Select.Option;
 import moment from 'moment';
 import AddFormItemModal from './AddFormItemModal';
@@ -85,6 +87,10 @@ class FormSetControl extends Component {
             let formItemLabel = '';
             let children = [];
             switch (controlType){
+                case 'checkbox':
+                    ComponentType = Checkbox;
+                    componentProps.checked = value;
+                    break;
                 case 'color':
                     ComponentType = InputColor;
                     break;
@@ -104,6 +110,12 @@ class FormSetControl extends Component {
                 case 'number':
                     ComponentType = InputNumber;
                     initValue = value ? value + '' : value;
+                    break;
+                case 'radioGroup':
+                    ComponentType = RadioGroup;
+                    controlChildren && controlChildren.forEach((item,index) => {
+                        children.push(<RadioButton value={item.value} key={index}>{item.name}</RadioButton>);
+                    });
                     break;
                 case 'select':
                     ComponentType = Select;
