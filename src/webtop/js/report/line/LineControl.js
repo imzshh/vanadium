@@ -2,33 +2,13 @@
  * Created by benyue.liu on 2017/4/20.
  */
 import React, {Component, PropTypes} from 'react';
-
-function integratedLineData(component) {
-    const {componentConfig} = component;
-    const {beginX,beginY,endX,endY,lineType} = componentConfig || {};
-    const initLineType = {
-        r: 0,
-        g: 0,
-        b: 0,
-        width: 2
-    };
-    const lineConfig = {
-        beginX: beginX || 0,
-        beginY: beginY || 0,
-        endX: endX || 0,
-        endY: endY || 0,
-        lineType: lineType ? Object.assign({},initLineType,lineType) : initLineType
-    };
-    return Object.assign({},component,{componentConfig: lineConfig});
-}
+import * as objectUtility from '../../utilities/objectUtility';
 
 class LineControl extends Component {
 
     render() {
         const {component,zIndex} = this.props;
-        const {componentConfig} = integratedLineData(component);
-        const {beginX,beginY,endX,endY,lineType} = componentConfig || {};
-        const {width=2,type,r=0,g=0,b=0} = lineType || {};
+        const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0]} = objectUtility.integratedReportComponentData(component);
         let defaultStyle = {
             position: 'absolute',
             top: beginY < endY ? beginY - 1 : endY - 1,
@@ -42,10 +22,10 @@ class LineControl extends Component {
         const lineStyle = {
             position: 'relative',
             cursor: 'pointer',
-            stroke:`rgb(${r},${g},${b})`,
-            strokeWidth: width || 2
+            stroke:`rgb(${lineColor[0]},${lineColor[1]},${lineColor[2]})`,
+            strokeWidth: lineWidth || 2
         };
-        if(type == 'dashed'){
+        if(lineType == 'dashed'){
             lineStyle.strokeDasharray = "5,5";
         }
         let itemWidth = defaultStyle.width;
@@ -63,15 +43,13 @@ class LineControl extends Component {
     componentDidMount() {
         const {component,index,componentState,onInitSet} = this.props;
         if(componentState != 'view'){
-            const data = integratedLineData(component);
-            onInitSet && onInitSet(data,index);
+            onInitSet && onInitSet(component,index);
         }
     }
 
     handleSelectLineComponent(){
         const {onSet,component,index} = this.props;
-        const data = integratedLineData(component);
-        onSet && onSet(data,index);
+        onSet && onSet(component,index);
     }
 }
 

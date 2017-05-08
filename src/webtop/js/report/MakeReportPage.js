@@ -328,6 +328,7 @@ class MakeReportPage extends Component {
         newList[index] = item;
         const currentState = {
             currentComponentId: item.id,
+            paramsSetTabKey: 'component',
             pageComponents: newList
         };
         if(currentComponentId != item.id){
@@ -658,22 +659,27 @@ class MakeReportPage extends Component {
                     if(component.id == currentComponentId){
                         const attributes = component.attributes ? [].concat(component.attributes) : component.attributes;
                         attributes && attributes.forEach(item => {
-                            if(component.type == 'line'){
-                                if(item.name == 'beginY'){
-                                    item.value = y ? y + yValue : yValue;
-                                }else if(item.name == 'beginX'){
-                                    item.value = x ? x + xValue : xValue;
-                                }else if(item.name == 'endX'){
-                                    item.value = x ? x + xValue : xValue;
-                                }else if(item.name == 'endY'){
-                                    item.value = y ? y + yValue : yValue;
-                                }
-                            }else{
-                                if(item.name == 'top'){
-                                    item.value = y ? y + yValue : yValue;
-                                }else if(item.name == 'left'){
-                                    item.value = x ? x + xValue : xValue;
-                                }
+                            // if(component.type == 'line'){
+                            //     if(item.name == 'beginY'){
+                            //         item.value = y ? y + yValue : yValue;
+                            //     }else if(item.name == 'beginX'){
+                            //         item.value = x ? x + xValue : xValue;
+                            //     }else if(item.name == 'endX'){
+                            //         item.value = x ? x + xValue : xValue;
+                            //     }else if(item.name == 'endY'){
+                            //         item.value = y ? y + yValue : yValue;
+                            //     }
+                            // }else{
+                            //     if(item.name == 'top'){
+                            //         item.value = y ? y + yValue : yValue;
+                            //     }else if(item.name == 'left'){
+                            //         item.value = x ? x + xValue : xValue;
+                            //     }
+                            // }
+                            if(item.name == 'top'){
+                                item.value = y ? y + yValue : yValue;
+                            }else if(item.name == 'left'){
+                                item.value = x ? x + xValue : xValue;
                             }
                         });
                         component.attributes = attributes;

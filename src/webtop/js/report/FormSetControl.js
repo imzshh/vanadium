@@ -9,6 +9,7 @@ const Option = Select.Option;
 import moment from 'moment';
 import AddFormItemModal from './AddFormItemModal';
 import GroupControl from './GroupControl';
+import InputColor from './InputColor';
 import UpLoadButton from './UpLoadButton';
 
 class FormSetControl extends Component {
@@ -75,29 +76,39 @@ class FormSetControl extends Component {
             if(itemCroup){
                 items = itemCroup.items;
             }
-            const {label,name,value,controlType,valueSource,sourceFieldName,editableInViewMode} = formItem || {};
+            const {label,name,value,controlType,valueSource,sourceFieldName,editableInViewMode,controlChildren} = formItem || {};
             let ComponentType = null;
             let componentProps = {};
             let initValue = value;
             let layout = itemLayout;
             let formItemLabel = '';
+            let children = [];
             switch (controlType){
+                case 'color':
+                    ComponentType = InputColor;
+                    break;
                 case 'dateTime':
                     ComponentType = DatePicker;
                     initValue = value ? moment(value || '',formatValue) : null;
                     componentProps.showTime = true;
                     componentProps.format = formatValue;
                     break;
+                case 'image':
+                    componentProps.type = 'image';
+                    ComponentType = UpLoadButton;
+                    break;
                 case 'number':
                     ComponentType = InputNumber;
                     initValue = value ? value + '' : value;
                     break;
+                case 'select':
+                    ComponentType = Select;
+                    controlChildren && controlChildren.forEach((item,index) => {
+                        children.push(<Option value={item.value} key={index}>{item.name}</Option>);
+                    });
+                    break;
                 case 'string':
                     ComponentType = Input;
-                    break;
-                case 'image':
-                    componentProps.type = 'image';
-                    ComponentType = UpLoadButton;
                     break;
             }
             if(!ComponentType){
@@ -123,7 +134,8 @@ class FormSetControl extends Component {
                 layout = formItemLayout;
                 formItemLabel = label;
             }
-            let itemComponent = getFieldDecorator(name,{initialValue: initValue})(<ComponentType {...componentProps}/>);
+            let itemComponent = getFieldDecorator(name,{initialValue: initValue})(children && children.length ?
+                                            <ComponentType {...componentProps}>{children}</ComponentType> : <ComponentType {...componentProps}/>);
             if(currentValueSource && currentValueSource != 'specified'){
                 const selectOptions = [];
                 let relationValue;

@@ -3,17 +3,67 @@
  */
 export function getLineConfig(lang) {
     return [{
-        id: 'lineType',
-        label: lang.straightLine,
-        controlType: 'LineSet',
-        controlProps: {
-            value: {
-                g: 0,
-                b: 0,
-                r: 0,
-                width: 2,
-                type: 'solid'
-            }
-        }
+        groupName: lang.basic,
+        groupId: 1,
+        label: 'beginX',
+        name: 'beginX',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.basic,
+        groupId: 1,
+        label: 'beginY',
+        name: 'beginY',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.basic,
+        groupId: 1,
+        label: 'endX',
+        name: 'endX',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.basic,
+        groupId: 1,
+        label: 'endY',
+        name: 'endY',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.straightLine,
+        groupId: 2,
+        label: lang.color,
+        name: 'lineColor',
+        controlType: 'color',
+        valueSource: 'specified',
+        value: [0,0,0]
+    },{
+        groupName: lang.straightLine,
+        groupId: 2,
+        label: lang.lineWidth,
+        name: 'lineWidth',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 2
+    },{
+        groupName: lang.straightLine,
+        groupId: 2,
+        label: lang.lineType,
+        name: 'lineType',
+        controlType: 'select',
+        controlChildren: [{
+            name: lang.solidLine,
+            value: 'solid'
+        },{
+            name: lang.dashedLine,
+            value: 'dashed'
+        }],
+        valueSource: 'specified',
+        value: 'solid'
     }];
 }
