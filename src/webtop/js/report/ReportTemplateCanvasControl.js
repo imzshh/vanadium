@@ -20,7 +20,7 @@ import TextControl from './text/TextControl';
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {page,isPaging,state} = this.props;
+        const {page,isPaging,state,style} = this.props;
         const pageItems = [];
         let componentList = page ? [].concat(page) : [];
         componentList.forEach((item,index) => {
@@ -80,7 +80,7 @@ class ReportTemplateCanvasControl extends Component {
             className = isPaging ? "v-report-canvas-content v-paging-tag" : "v-report-canvas-content";
         }
         return (
-            <div className={className}>
+            <div className={className} style={style}>
                 {pageItems}
             </div>
         )

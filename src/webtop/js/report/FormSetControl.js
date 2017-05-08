@@ -8,6 +8,8 @@ const FormItem = Form.Item;
 const Option = Select.Option;
 import moment from 'moment';
 import AddFormItemModal from './AddFormItemModal';
+import GroupControl from './GroupControl';
+import UpLoadButton from './UpLoadButton';
 
 class FormSetControl extends Component {
 
@@ -20,7 +22,7 @@ class FormSetControl extends Component {
     }
 
     render(){
-        const {lang,state,formItems,reportFormItems,queryFormItems,level} = this.props;
+        const {lang,state,formItems,reportFormItems,queryFormItems,level,isGroup} = this.props;
         const {formItemModalVisible,AddFormItemModal} = this.state;
         const {getFieldDecorator} = this.props.form;
         const formItemLayout = {
@@ -34,6 +36,9 @@ class FormSetControl extends Component {
             wrapperCol: {span: 22,offset: 1}
         };
         let valueSourceList = [{
+            name: lang.queryString,
+            value: 'queryString'
+        },{
             name: lang.report,
             value: 'reportAttribute'
         },{
@@ -42,33 +47,34 @@ class FormSetControl extends Component {
         },{
             name: lang.specified,
             value: 'specified'
-        },{
-            name: lang.queryString,
-            value: 'queryString'
         }];
         if(level == 'report'){
             valueSourceList = [{
-                name: lang.specified,
-                value: 'specified'
-            },{
                 name: lang.queryString,
                 value: 'queryString'
+            },{
+                name: lang.specified,
+                value: 'specified'
             }];
         }else if(level == 'page'){
             valueSourceList = [{
+                name: lang.queryString,
+                value: 'queryString'
+            },{
                 name: lang.report,
                 value: 'reportAttribute'
             },{
                 name: lang.specified,
                 value: 'specified'
-            },{
-                name: lang.queryString,
-                value: 'queryString'
             }];
         }
         const formatValue = 'YYYY-MM-DD HH:mm:ss';
-        const items = [];
+        const itemGroupObj = {},itemList = [];
         formItems && formItems.forEach((formItem,index) => {
+            let items = [],itemCroup = itemGroupObj['group_'+formItem.groupId];
+            if(itemCroup){
+                items = itemCroup.items;
+            }
             const {label,name,value,controlType,valueSource,sourceFieldName,editableInViewMode} = formItem || {};
             let ComponentType = null;
             let componentProps = {};
@@ -88,6 +94,10 @@ class FormSetControl extends Component {
                     break;
                 case 'string':
                     ComponentType = Input;
+                    break;
+                case 'image':
+                    componentProps.type = 'image';
+                    ComponentType = UpLoadButton;
                     break;
             }
             if(!ComponentType){
@@ -136,15 +146,31 @@ class FormSetControl extends Component {
             items.push(<FormItem {...layout} label={formItemLabel} key={index}>
                 {itemComponent}
             </FormItem>);
+            itemGroupObj['group_'+formItem.groupId] = {
+                name: formItem.groupName,
+                items: items
+            };
+        });
+        let groups = [];
+        Object.keys(itemGroupObj).forEach((key,index) => {
+            const {name,items} = itemGroupObj[key] || {};
+            if(isGroup){
+                groups.push(<GroupControl title={name} key={index}>{items}</GroupControl>)
+            }else{
+                groups = [].concat(groups,items);
+            }
         });
         return (
-            <Form horizontal style={{marginTop: 8}}>
-                {items}
-                <FormItem {...addBtnLayout}>
-                    <Button type="dashed"  className="v-report-form-button" onClick={this.handleOpenAddFormItemModal.bind(this)}>
-                        <Icon type="plus"/>
-                    </Button>
-                </FormItem>
+            <Form horizontal style={{marginTop: isGroup ? 0 : 8}}>
+                {groups}
+                {
+                    level != 'component' && state != 'view' ?
+                        <FormItem {...addBtnLayout}>
+                            <Button type="dashed"  className="v-report-form-button" onClick={this.handleOpenAddFormItemModal.bind(this)}>
+                                <Icon type="plus"/>
+                            </Button>
+                        </FormItem> : ''
+                }
                 <AddFormItemModal visible={formItemModalVisible} level={level} formItems={formItems}
                                   onSure={this.handleSureAddFormItem.bind(this)}
                                   onCancel={this.handleCancelFormItemModal.bind(this)}/>
@@ -189,8 +215,19 @@ FormSetControl = Form.create({
         items && items.forEach(item => {
             const names = name && name.split('&&');
             if(names.length == 1){
-                if(item.name == name){
-                    item.value = value;
+                if(name == 'imageData'){
+                    const {imgData,width,height} = value || {};
+                    if(item.name == name){
+                        item.value = imgData;
+                    }else if(item.name == 'width'){
+                        item.value = width;
+                    }else if(item.name == 'height'){
+                        item.value = height;
+                    }
+                }else{
+                    if(item.name == name){
+                        item.value = value;
+                    }
                 }
             }else if(names.length == 2){
                 if(names[0] == 'valueSource' && item.name == names[1]){

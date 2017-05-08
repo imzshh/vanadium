@@ -314,6 +314,7 @@ export default {
     groupName: "分组名称",
     groupsCount: '分组数量',
     haimaCmm:'海马三坐标文件',
+    height: '高',
     high: '高',
     histogramChart:'直方图',
     history: '历史记录',
@@ -361,6 +362,7 @@ export default {
     leadMessagePreview:'导入信息预览',
     leadMonitoringMessage:'导入测点信息',
     leadSamples:'导入样本',
+    left: 'Left',
     level:'级别',
     line: '折线图',
     lineType: '线段型状',
@@ -877,6 +879,7 @@ export default {
     timeType: '时间类型',
     title:'标题',
     titleNotNull:'标题不能为空',
+    top: 'Top',
     trendLowerLimit: 'Trend下限',
     trendUpperLimit: 'Trend上限',
     trigger: '触发',
@@ -935,6 +938,7 @@ export default {
     weekly: '周',
     weeklyReport: '周报表',
     weeklyCount:'周数',
+    width: '宽',
     workshop: '车间',
     zoomRate: '缩放比'
 }

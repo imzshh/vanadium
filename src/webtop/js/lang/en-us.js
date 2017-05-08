@@ -317,6 +317,7 @@ export default {
     groupName: "Group name",
     groupsCount: 'Groups count',
     haimaCmm:'Files Of HaiMa Cmm',
+    height: 'Height',
     high: 'high',
     histogramChart:'Histogram',
     history: 'History',
@@ -364,6 +365,7 @@ export default {
     leadMessagePreview:'Import information preview',
     leadMonitoringMessage:'Import',
     leadSamples:'Import measurement report',
+    left: 'Left',
     level:'Level',
     line: 'Line',
     lineType: 'LineType',
@@ -880,6 +882,7 @@ export default {
     timeType: 'Time type',
     title:'Title',
     titleNotNull:'Title not null',
+    top: 'Top',
     trendLowerLimit: 'Trend lower',
     trendUpperLimit: 'Trend upper',
     trigger: 'trigger',
@@ -938,6 +941,7 @@ export default {
     weekly: 'Weekly',
     weeklyReport: 'Weekly report',
     weeklyCount:'Weekly count',
+    width: 'Width',
     workshop: 'Workshop',
     zoomRate: 'Zoom'
 }

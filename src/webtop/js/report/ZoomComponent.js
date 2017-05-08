@@ -7,13 +7,14 @@ class ZoomComponent extends Component {
 
     render() {
         const {current} = this.props;
-        const {componentConfig,type} = current || {};
-        const {top,left,width,height} = componentConfig || {};
+        const {type} = current || {};
+        let componentStyle = this.getComponentStyle();
+        const {top,left,width,height} = componentStyle;
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(type == 'dimensionChart'){
             return null;
         }else if(type == 'line'){
-            const {beginX,beginY,endX,endY} = componentConfig || {};
+            const {beginX,beginY,endX,endY} = componentStyle;
             const ulStyle = {
                 position: 'absolute',
                 top: beginY < endY ? beginY - 1 : endY - 1,
@@ -51,9 +52,44 @@ class ZoomComponent extends Component {
     }
 
     handleZoomComponent(zoomType){
-        const {onZoom,current} = this.props;
-        const {componentConfig} = current || {};
-        onZoom && onZoom(zoomType,componentConfig);
+        const {onZoom} = this.props;
+        const style = this.getComponentStyle();
+        onZoom && onZoom(zoomType,style);
+    }
+
+    getComponentStyle(){
+        const {current} = this.props;
+        const {attributes} = current || {};
+        let componentStyle = {};
+        attributes && attributes.forEach(item => {
+            switch (item.name){
+                case 'top':
+                    componentStyle.top = item.value;
+                    break;
+                case 'left':
+                    componentStyle.left = item.value;
+                    break;
+                case 'width':
+                    componentStyle.width = item.value;
+                    break;
+                case 'height':
+                    componentStyle.height = item.value;
+                    break;
+                case 'beginX':
+                    componentStyle.beginX = item.value;
+                    break;
+                case 'beginY':
+                    componentStyle.beginY = item.value;
+                    break;
+                case 'endX':
+                    componentStyle.endX = item.value;
+                    break;
+                case 'endY':
+                    componentStyle.endY = item.value;
+                    break;
+            }
+        });
+        return componentStyle;
     }
 }
 

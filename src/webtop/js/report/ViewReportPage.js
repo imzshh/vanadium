@@ -18,6 +18,7 @@ class ViewReportPage extends Component {
             reportName: '',
             pageComponents: [],
             pageId: '',
+            selectedTabKey: 'report',
             currentComponent: null,
             reportFormItems: [],
             pageFormItems: []
@@ -25,10 +26,9 @@ class ViewReportPage extends Component {
     }
 
     render(){
-        const {params,lang} = this.props;
-        const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems} = this.state;
-        const {componentConfig,type} = currentComponent || {};
-        let formConfig = type ? getFormConfig(lang,type) : [];
+        const {params} = this.props;
+        const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems,selectedTabKey} = this.state;
+        const {attributes} = currentComponent || {};
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">
@@ -44,11 +44,12 @@ class ViewReportPage extends Component {
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox formConfig={formConfig} formValues={componentConfig || {}} state="view"
+                            <ReportParamsSetBox componentFormItems={attributes} state="view" selectKey={selectedTabKey}
                                                 reportFormItems={reportFormItems} pageFormItems={pageFormItems}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
-                                                onChange={this.handleComponentFormParamsChange.bind(this)}/>
+                                                onComponentChange={this.handleComponentFormParamsChange.bind(this)}
+                                                onTabChange={this.handleTabChange.bind(this)}/>
                         </div>
                     </div>
                 </div>
@@ -77,16 +78,16 @@ class ViewReportPage extends Component {
         });
     }
 
-    handleComponentFormParamsChange(values){
+    handleComponentFormParamsChange(formItems){
         const {pageComponents,currentComponent} = this.state;
-        if(values && currentComponent){
+        if(formItems && currentComponent){
             const {id} = currentComponent || {};
             const newList = pageComponents ? [].concat(pageComponents) : [];
             let selectComponent = null;
-            newList && newList.forEach((item,index) => {
+            newList && newList.forEach(item => {
                 if(id == item.id){
-                    selectComponent = Object.assign({}, item, {componentConfig: values});
-                    newList[index] = selectComponent;
+                    item.attributes = formItems;
+                    selectComponent = item;
                 }
             });
             this.setState({
@@ -96,9 +97,16 @@ class ViewReportPage extends Component {
         }
     }
 
+    handleTabChange(selectedTabKey){
+        this.setState({
+            selectedTabKey: selectedTabKey
+        });
+    }
+
     handleSelectComponent(item){
         this.setState({
-            currentComponent: item
+            currentComponent: item,
+            selectedTabKey: 'component'
         });
     }
 

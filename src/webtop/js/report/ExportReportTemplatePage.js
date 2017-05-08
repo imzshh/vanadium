@@ -23,7 +23,8 @@ class ExportReportTemplatePage extends Component {
             if(currentReport.length -1 == index){
                 isPagingFlag = false;
             }
-            reportItems.push(<ReportTemplateCanvasControl page={item.components} key={item.id} index={index} isPaging={isPagingFlag} state="export"/>);
+            reportItems.push(<ReportTemplateCanvasControl page={item.components} key={item.id}
+                                                          index={index} isPaging={isPagingFlag} state="export"/>);
         });
         return (
             <div className="v-view-report-page">
@@ -55,7 +56,7 @@ class ExportReportTemplatePage extends Component {
             reportApi.getReportById(reportId).then(({response,body}) => {
                 if(this.isMountedReportTplFlag){
                     const {detail} = body.report || {};
-                    const {pageConfig,pages} = detail || {};
+                    const {attributes,pages} = detail || {};
                     this.setState({
                         currentReport: pages || []
                     });
