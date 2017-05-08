@@ -8,7 +8,6 @@ import * as objectUtility from '../../utilities/objectUtility';
 import * as histogramApi from  '../../apis/histogramApi';
 import LoadingControl from '../LoadingControl';
 import echarts, {line, bar} from 'echarts';
-import {Spin} from 'antd';
 
 class HistogramChartControl extends Component {
 

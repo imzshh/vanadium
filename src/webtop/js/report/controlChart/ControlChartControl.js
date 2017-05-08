@@ -7,51 +7,33 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as controlChartApi from '../../apis/controlChartApi';
 import echarts, {line, bar} from 'echarts';
-
-function integratedControlChartData(component) {
-    const {componentConfig} = component;
-    const {top,left,width,height,dimensionId,sampleSet,controlChartModes,subGroupCapacity} = componentConfig || {};
-    const initSampleSet = {
-        timeFrom: '',
-        timeTo: '',
-        codes: '',
-        limit: ''
-    };
-    const controlChartConfig = {
-        top,
-        left,
-        width: width || 600,
-        height: height || 400,
-        dimensionId: dimensionId || '',
-        sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet,
-        subGroupCapacity: subGroupCapacity || 5,
-        controlChartModes: controlChartModes || 'Average-Range',
-    };
-    return Object.assign({},component,{componentConfig: controlChartConfig});
-}
+import LoadingControl from '../LoadingControl';
 
 class ControlChartControl extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            controlCharts: null
+            controlCharts: null,
+            isLoading: false
         };
     }
 
     render(){
         const {component,zIndex,componentState} = this.props;
-        const {componentConfig} = integratedControlChartData(component);
-        const {top,left,width,height} = componentConfig || {};
+        const {isLoading} = this.state;
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
+        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-control-chart';
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <div ref="controlChartTop" className="v-report-control-chart"/>
-                <div ref="controlChartBottom" className="v-report-control-chart"/>
+                <LoadingControl isLoading={isLoading}/>
+                <div ref="controlChartTop" className={chartClassName}/>
+                <div ref="controlChartBottom" className={chartClassName}/>
             </div>
         )
     }
@@ -62,8 +44,7 @@ class ControlChartControl extends Component {
         this.bottomChart = echarts.init(this.refs.controlChartBottom);
         const {component,index,componentState,onInitSet} = this.props;
         if(componentState != 'view'){
-            const data = integratedControlChartData(component);
-            onInitSet && onInitSet(data,index);
+            onInitSet && onInitSet(component,index);
         }
         this.getControlChartsData();
     }
@@ -71,11 +52,8 @@ class ControlChartControl extends Component {
     componentDidUpdate(nextProps,nextState){
         const topChart = this.topChart;
         const bottomChart = this.bottomChart;
-        const {componentConfig} = this.props.component || {};
-        const {dimensionId,sampleSet} = componentConfig || {};
         const {controlCharts} = this.state;
-        const nextConfig = nextProps.component && nextProps.component.componentConfig;
-        const isUpdateData = nextConfig.dimensionId != dimensionId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet);
+        const isUpdateData = this.props.component != nextProps.component;
         const isUpdateChart = controlCharts != nextState.controlCharts;
         if(isUpdateData){
             this.getControlChartsData();
@@ -93,15 +71,17 @@ class ControlChartControl extends Component {
 
     handleSelectCurrentComponent(){
         const {onSet,component,index} = this.props;
-        const data = integratedControlChartData(component);
-        onSet && onSet(data,index);
+        onSet && onSet(component,index);
     }
 
     setControlChart(){
         const {lang,component} = this.props;
-        const {componentConfig} = component || {};
-        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang}) : {lang};
-        const {controlCharts} = this.state;
+        const {isLoading,controlCharts} = this.state;
+        if(isLoading){
+            return false;
+        }
+        const componentValues = objectUtility.integratedReportComponentData(component);
+        const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const {topOption,bottomOption} = chartUtility.setControlChart(controlCharts,chartSet);
         const topChart = this.topChart;
         const bottomChart = this.bottomChart;
@@ -114,25 +94,31 @@ class ControlChartControl extends Component {
         if(!options){
             return null;
         }
-        controlChartApi.getControlChartsData(options).then(({response,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    controlCharts: body.controlCharts
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
+        this.setState({
+            isLoading: true
+        },() => {
+            controlChartApi.getControlChartsData(options).then(({response,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        controlCharts: body.controlCharts,
+                        isLoading: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.props.setError(err);
+                    this.setState({
+                        isLoading: false
+                    });
+                }
+            });
         });
     }
 
     setRequestAgs(){
-        const {componentConfig} = this.props.component || {};
-        const {dimensionId,sampleSet,controlChartModes,subGroupCapacity} = componentConfig || {};
-        const {limit,timeFrom,timeTo,codes} = sampleSet || {};
+        const {dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,subGroupCapacity} = objectUtility.integratedReportComponentData(this.props.component);
         let options = null;
-        if(dimensionId && sampleSet){
+        if(dimensionId && ((timeFrom && timeTo) || limit)){
             options = {
                 limit: limit,
                 measuredAtFrom: timeFrom,
