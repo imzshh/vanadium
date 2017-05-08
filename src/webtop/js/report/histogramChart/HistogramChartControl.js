@@ -6,50 +6,35 @@ import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as histogramApi from  '../../apis/histogramApi';
+import LoadingControl from '../LoadingControl';
 import echarts, {line, bar} from 'echarts';
-
-function integratedHistogramChartData(component) {
-    const {componentConfig} = component;
-    const {top,left,width,height,dimensionId,sampleSet} = componentConfig || {};
-    const initSampleSet = {
-        timeFrom: '',
-        timeTo: '',
-        codes: '',
-        limit: ''
-    };
-    const histogramChartConfig = {
-        top,
-        left,
-        width: width || 600,
-        height: height || 200,
-        dimensionId: dimensionId || '',
-        sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet
-    };
-    return Object.assign({},component,{componentConfig: histogramChartConfig});
-}
+import {Spin} from 'antd';
 
 class HistogramChartControl extends Component {
 
     constructor(props) {
         super(props);
         this.state = {
-            histogramData: null
+            histogramData: null,
+            isLoading: false
         };
     }
 
     render() {
-        const {component, zIndex,componentState} = this.props;
-        const {componentConfig} = integratedHistogramChartData(component);
-        const {top,left,width,height} = componentConfig || {};
+        const {component,zIndex,componentState,lang} = this.props;
+        const {isLoading} = this.state;
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
+        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <div ref="histogramChart" className="v-report-chart"/>
+                <LoadingControl isLoading={isLoading}/>
+                <div ref="histogramChart" className={chartClassName}/>
             </div>
         )
     }
@@ -59,23 +44,19 @@ class HistogramChartControl extends Component {
         this.myChart = echarts.init(this.refs.histogramChart);
         const {component,index,componentState,onInitSet} = this.props;
         if(componentState != 'view'){
-            const data = integratedHistogramChartData(component);
-            onInitSet && onInitSet(data,index);
+            onInitSet && onInitSet(component,index);
         }
         this.getHistogramData();
     }
 
     componentDidUpdate(nextProps,nextState) {
-        let myChart = this.myChart;
-        const {componentConfig} = this.props.component || {};
-        const {dimensionId,sampleSet} = componentConfig || {};
         const {histogramData} = this.state;
-        const nextConfig = nextProps.component && nextProps.component.componentConfig;
-        const isUpdateData = nextConfig.dimensionId != dimensionId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet);
+        const isUpdateData = this.props.component != nextProps.component;
         const isUpdateChart = histogramData != nextState.histogramData;
         if(isUpdateData){
             this.getHistogramData();
         }
+        let myChart = this.myChart;
         if(isUpdateChart){
             this.setHistogramChart();
         }
@@ -88,15 +69,17 @@ class HistogramChartControl extends Component {
 
     handleSelectCurrentComponent() {
         const {onSet,component,index} = this.props;
-        const data = integratedHistogramChartData(component);
-        onSet && onSet(data,index);
+        onSet && onSet(component,index);
     }
 
     setHistogramChart() {
         const {lang,component} = this.props;
-        const {componentConfig} = component || {};
-        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang}) : {lang};
-        const {histogramData} = this.state;
+        const {histogramData,isLoading} = this.state;
+        if(isLoading){
+            return null;
+        }
+        const componentValues = objectUtility.integratedReportComponentData(component);
+        const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setHistogramChart(histogramData,chartSet);
         let myChart = this.myChart;
         if (myChart) {
@@ -109,23 +92,30 @@ class HistogramChartControl extends Component {
         if(!options){
             return null;
         }
-        histogramApi.getHistogramData(options).then(({response, body}) => {
-            if (this.isMountedFlag) {
-                this.setState({
-                    histogramData: body.histogram
-                });
-            }
-        }).catch(err => {
-            if (this.isMountedFlag) {
-                this.props.setError(err);
-            }
+        this.setState({
+            isLoading: true,
+            histogramData: null
+        },() => {
+            histogramApi.getHistogramData(options).then(({response, body}) => {
+                if (this.isMountedFlag) {
+                    this.setState({
+                        histogramData: body.histogram,
+                        isLoading: false
+                    });
+                }
+            }).catch(err => {
+                if (this.isMountedFlag) {
+                    this.props.setError(err);
+                    this.setState({
+                        isLoading: false
+                    });
+                }
+            });
         });
     }
 
     setRequestArgs() {
-        const {componentConfig} = this.props.component || {};
-        const {dimensionId, sampleSet} = componentConfig || {};
-        const {timeFrom, timeTo, codes, limit} = sampleSet || {};
+        const {dimensionId,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
         let options = null;
         if (dimensionId) {
             options = {

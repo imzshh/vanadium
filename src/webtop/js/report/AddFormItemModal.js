@@ -50,14 +50,17 @@ class AddFormItemModal extends Component {
             }];
         }
         const controlTypeList = [{
+            name: lang.color,
+            value: 'color'
+        },{
             name: lang.dateType,
             value: 'dateTime'
         },{
+            name: lang.number,
+            value: 'number'
+        },{
             name: lang.stringType,
             value: 'string'
-        },{
-            name: lang.color,
-            value: 'color'
         }];
         return (
             <Modal visible={visible} title={lang.formItem} onOk={this.handleSureFormItemSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>

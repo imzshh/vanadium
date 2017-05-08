@@ -10,6 +10,7 @@ import moment from 'moment';
 import AddFormItemModal from './AddFormItemModal';
 import GroupControl from './GroupControl';
 import InputColor from './InputColor';
+import SelectDimension from './SelectDimensionControl';
 import UpLoadButton from './UpLoadButton';
 
 class FormSetControl extends Component {
@@ -92,6 +93,9 @@ class FormSetControl extends Component {
                     initValue = value ? moment(value || '',formatValue) : null;
                     componentProps.showTime = true;
                     componentProps.format = formatValue;
+                    break;
+                case 'dimension':
+                    ComponentType = SelectDimension;
                     break;
                 case 'image':
                     componentProps.type = 'image';
@@ -218,6 +222,7 @@ class FormSetControl extends Component {
 FormSetControl = Form.create({
     onFieldsChange(props,fieldValue){
         const {formItems,onChange} = props;
+        console.log('fieldValue',fieldValue);
         let itemValue = null;
         Object.keys(fieldValue).forEach(field => {
             itemValue = fieldValue[field];

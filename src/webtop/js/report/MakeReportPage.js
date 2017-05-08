@@ -286,7 +286,7 @@ class MakeReportPage extends Component {
             let style = {};
             newList.forEach((item,index) => {
                 if(item.id == currentComponentId){
-                    item.attributes = formItems;
+                    newList[index] = Object.assign({},item,{attributes: formItems});
                 }
             });
             formItems.forEach(formItem => {
