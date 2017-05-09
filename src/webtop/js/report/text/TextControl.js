@@ -7,16 +7,8 @@ import {Input} from 'antd';
 
 class TextControl extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            textValue: ''
-        };
-    }
-
     render() {
         const {component,zIndex,componentState} = this.props;
-        const {textValue} = this.state;
         const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontStyle,text,
             deleteLineChecked,underlineChecked} = objectUtility.integratedReportComponentData(component);
         let divStyle = {position: 'absolute',top,left,width,height};
@@ -45,48 +37,25 @@ class TextControl extends Component {
                 textStyle.textDecoration = 'underline';
             }
         }
+        const showInput = componentState != 'view' && (zIndex || !text);
         return <div style={divStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
             {
-                zIndex || !textValue ? <Input type="textarea" value={textValue || ''} style={textStyle} onBlur={this.handleInputBlur.bind(this)}
+                showInput ? <Input type="textarea" value={text || ''} style={textStyle}
                                 onChange={this.handleTextChange.bind(this)}/> :
-                    <span className="v-text-span" style={textStyle}>{textValue}</span>
+                    <span className="v-text-span" style={textStyle}>{text}</span>
             }
         </div>
-    }
-
-    componentDidMount(){
-        const {component} = this.props;
-        const {attributes} = component || {};
-        let list = attributes && [].concat(attributes);
-        let textData = '';
-        list && list.forEach(item => {
-            if(item.name == 'text'){
-                textData = item.value;
-            }
-        });
-        this.setState({
-            textValue: textData || ''
-        });
     }
 
     handleTextChange(e){
         e = e || window.event;
         e.stopPropagation();
-        this.setState({
-            textValue: e.target.value
-        });
-    }
-
-    handleInputBlur(e){
-        e = e || window.event;
-        e.stopPropagation();
         const {component,onTextChange,index} = this.props;
         const {attributes} = component || {};
-        const {textValue} = this.state;
         let list = attributes && [].concat(attributes);
         list && list.forEach(item => {
             if(item.name == 'text'){
-                item.value = textValue;
+                item.value = e.target.value;
             }
         });
         const currentComponent = Object.assign({},component,{attributes: list});

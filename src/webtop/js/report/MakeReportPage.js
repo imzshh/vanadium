@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/4/14.
  */
 import React, {Component, PropTypes} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import ControlChartControl from './controlChart/ControlChartControl';
@@ -117,7 +118,7 @@ class MakeReportPage extends Component {
                                             onTextChange={this.handleListenTextChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
         });
-
+        const {zoom} = objectUtility.integratedReportComponentData({attributes: reportFormItems});
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">
@@ -132,7 +133,7 @@ class MakeReportPage extends Component {
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div id="make_report" className="v-make-report-content">
-                            <div id="make_report_canvas" className="v-report-canvas" style={{zoom: 1}}
+                            <div id="make_report_canvas" className="v-report-canvas" style={{zoom: zoom || 1}}
                                  onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                  onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                  onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
@@ -198,6 +199,7 @@ class MakeReportPage extends Component {
     }
 
     initReportPage(){
+        const {lang} = this.props;
         const {reportId} = this.props.params || {};
         if(reportId && reportId != 'new'){
             this.getReportTemplateData(reportId);
@@ -213,7 +215,34 @@ class MakeReportPage extends Component {
         }
         if(!reportTemplate){
             reportTemplate = {
-                attributes: [],
+                attributes: [{
+                    label: lang.paperType,
+                    name: 'paperType',
+                    controlType: 'select',
+                    valueSource: 'specified',
+                    editableInViewMode: true,
+                    value: 'portrait',
+                    controlChildren: [{
+                        value: 'portrait',
+                        name: lang.verticalDir
+                    },{
+                        value: 'landscape',
+                        name: lang.horizontalDir
+                    }]
+                },{
+                    label: lang.zoomRate,
+                    name: 'zoom',
+                    controlType: 'slider',
+                    controlProps: {
+                        min: 0.5,
+                        max: 2,
+                        step: 0.1,
+                        included: false
+                    },
+                    editableInViewMode: true,
+                    valueSource: 'specified',
+                    value: 1
+                }],
                 pages: [{
                     id: uuid.v1(),
                     attributes: [],

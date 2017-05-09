@@ -82,9 +82,12 @@ class FormSetControl extends Component {
             if(itemCroup){
                 items = itemCroup.items;
             }
-            const {label,name,value,controlType,valueSource,sourceFieldName,editableInViewMode,controlChildren} = formItem || {};
+            const {label,name,value,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,controlChildren} = formItem || {};
             let ComponentType = null;
             let componentProps = {};
+            if(controlProps){
+                componentProps = Object.assign(componentProps,controlProps);
+            }
             let initValue = value;
             let children = [];
             switch (controlType){
@@ -132,6 +135,9 @@ class FormSetControl extends Component {
                     controlChildren && controlChildren.forEach((item,index) => {
                         children.push(<Option value={item.value} key={index}>{item.name}</Option>);
                     });
+                    break;
+                case 'slider':
+                    ComponentType = Slider;
                     break;
                 case 'string':
                     ComponentType = Input;

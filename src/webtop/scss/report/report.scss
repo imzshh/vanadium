@@ -108,6 +108,11 @@
   overflow: hidden;
 }
 
+.v-report-canvas-placeholder {
+  height: 10px;
+  background-color: #eeeeee;
+}
+
 .v-report-canvas-content-export {
   position: relative;
   width: 990px;

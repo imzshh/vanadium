@@ -13,8 +13,8 @@ class LineControl extends Component {
             position: 'absolute',
             top: beginY < endY ? beginY - 1 : endY - 1,
             left: beginX < endX ? beginX - 1: endX - 1,
-            width: Math.abs(beginX - endX) + 2,
-            height: Math.abs(beginY - endY) + 2,
+            width: Math.abs(beginX - endX) + lineWidth,
+            height: Math.abs(beginY - endY) + lineWidth,
         };
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});

@@ -16,11 +16,15 @@ class ExportReportTemplatePage extends Component {
     }
 
     render(){
+        const {options} = this.props.params;
         const {currentReport} = this.state;
         const reportItems = [];
         currentReport && currentReport.forEach((item,index) => {
             reportItems.push(<ReportTemplateCanvasControl page={item.components} key={item.id}
                                                           index={index} isPaging={true} state="export"/>);
+            if(!options && index < currentReport.length - 1){
+                reportItems.push(<div className="v-report-canvas-placeholder" key={index}></div>);
+            }
         });
         return (
             <div className="v-export-report">
