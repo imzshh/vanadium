@@ -14,7 +14,7 @@ class ReportParamsSetBox extends Component {
         return (
             <div className="v-report-set-content">
                 <Tabs activeKey={selectKey || 'report'} onChange={this.handleSwitchSettingTab.bind(this)}>
-                    <TabPane key="report" tab={lang.report}>
+                    <TabPane key="report" tab={lang.reportNav}>
                         <FormSetControl state={state} formItems={reportFormItems} queryFormItems={queryFormItems}
                                         level="report" key="report"
                                         onChange={this.handleReportFormChange.bind(this)}/>

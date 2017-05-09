@@ -85,8 +85,6 @@ class FormSetControl extends Component {
             let ComponentType = null;
             let componentProps = {};
             let initValue = value;
-            let layout = itemLayout;
-            let formItemLabel = '';
             let children = [];
             switch (controlType){
                 case 'checkbox':
@@ -154,38 +152,35 @@ class FormSetControl extends Component {
                         )
                     }
                 </FormItem>);
-            }else{
-                layout = formItemLayout;
-                formItemLabel = label;
-            }
-            let itemComponent = getFieldDecorator(name,{initialValue: initValue})(children && children.length ?
-                                            <ComponentType {...componentProps}>{children}</ComponentType> : <ComponentType {...componentProps}/>);
-            if(currentValueSource && currentValueSource != 'specified'){
-                const selectOptions = [];
-                let relationValue;
-                let relationFormItems = null;
-                if(currentValueSource == 'reportAttribute'){
-                    relationFormItems = reportFormItems;
-                }else if(currentValueSource == 'queryString'){
-                    relationFormItems = queryFormItems;
-                }
-                relationFormItems && relationFormItems.map(item => {
-                    if(item.controlType == controlType && item.value){
-                        if(value && item.name == sourceFieldName){
-                            relationValue = `${item.name}&&${value}`;
-                        }
-                        selectOptions.push(<Option value={`${item.name}&&${item.value}`} key={item.name}>{item.label}</Option>);
+                let itemComponent = getFieldDecorator(name,{initialValue: initValue})(children && children.length ?
+                    <ComponentType {...componentProps}>{children}</ComponentType> : <ComponentType {...componentProps}/>);
+                if(currentValueSource && currentValueSource != 'specified'){
+                    const selectOptions = [];
+                    let relationValue;
+                    let relationFormItems = null;
+                    if(currentValueSource == 'reportAttribute'){
+                        relationFormItems = reportFormItems;
+                    }else if(currentValueSource == 'queryString'){
+                        relationFormItems = queryFormItems;
                     }
-                });
-                itemComponent = getFieldDecorator(`relation&&${name}`,{initialValue: initValue})(<Select>{selectOptions}</Select>);
+                    relationFormItems && relationFormItems.map(item => {
+                        if(item.controlType == controlType && item.value){
+                            if(value && item.name == sourceFieldName){
+                                relationValue = `${item.name}&&${value}`;
+                            }
+                            selectOptions.push(<Option value={`${item.name}&&${item.value}`} key={item.name}>{item.label}</Option>);
+                        }
+                    });
+                    itemComponent = getFieldDecorator(`relation&&${name}`,{initialValue: initValue})(<Select>{selectOptions}</Select>);
+                }
+                items.push(<FormItem {...itemLayout} key={index}>
+                    {itemComponent}
+                </FormItem>);
+                itemGroupObj['group_'+formItem.groupId] = {
+                    name: formItem.groupName,
+                    items: items
+                };
             }
-            items.push(<FormItem {...layout} label={formItemLabel} key={index}>
-                {itemComponent}
-            </FormItem>);
-            itemGroupObj['group_'+formItem.groupId] = {
-                name: formItem.groupName,
-                items: items
-            };
         });
         let groups = [];
         Object.keys(itemGroupObj).forEach((key,index) => {
