@@ -41,10 +41,6 @@ class HistogramChartControl extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.histogramChart);
-        const {component,index,componentState,onInitSet} = this.props;
-        if(componentState != 'view'){
-            onInitSet && onInitSet(component,index);
-        }
         this.getHistogramData();
     }
 

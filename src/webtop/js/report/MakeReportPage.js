@@ -114,7 +114,7 @@ class MakeReportPage extends Component {
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
             reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex}
-                                            onInitSet={this.handleInitComponentSet.bind(this)}
+                                            onTextChange={this.handleListenTextChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
         });
 
@@ -322,18 +322,13 @@ class MakeReportPage extends Component {
         });
     }
 
-    handleInitComponentSet(item,index){
-        const {pageComponents,currentComponentId} = this.state;
+    handleListenTextChange(item,index){
+        const {pageComponents} = this.state;
         const newList = [].concat(pageComponents);
         newList[index] = item;
         const currentState = {
-            currentComponentId: item.id,
-            paramsSetTabKey: 'component',
             pageComponents: newList
         };
-        if(currentComponentId != item.id){
-            currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
-        }
         this.setState(currentState);
     }
 
@@ -636,6 +631,7 @@ class MakeReportPage extends Component {
         this.setState({
             pageComponents: reportComponents,
             currentComponentId: component.id,
+            paramsSetTabKey: 'component',
             initZoomComponent: true
         });
     }

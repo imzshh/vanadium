@@ -168,7 +168,7 @@ class ReportHeaderToolControl extends Component {
             };
             const http = location.protocol;
             const host = location.host;
-            let url = `/app/#/exportReports/report/${reportId}/options/${base64.encode(JSON.stringify(options))}`;
+            let url = `/app/#/exportReports/reportTemplate/${reportId}/options/${base64.encode(JSON.stringify(options))}`;
             if(host){
                 url = `${host}` + url;
                 if(http){

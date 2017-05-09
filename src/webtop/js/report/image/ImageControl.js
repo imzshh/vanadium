@@ -26,11 +26,6 @@ class ImageControl extends Component {
         </div>
     }
 
-    componentDidMount(){
-        const {component,index,onInitSet} = this.props;
-        onInitSet && onInitSet(component,index);
-    }
-
     handleSelectCurrentImageComponent(){
         const {onSet,component,index} = this.props;
         onSet && onSet(component,index);

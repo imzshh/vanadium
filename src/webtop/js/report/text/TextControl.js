@@ -2,30 +2,8 @@
  * Created by benyue.liu on 2017/4/19.
  */
 import React, {Component, PropTypes} from 'react';
-import * as fontUtility from '../../utilities/fontUtility';
+import * as objectUtility from '../../utilities/objectUtility';
 import {Input} from 'antd';
-
-function integratedTextData(component,textValue) {
-    const {componentConfig} = component;
-    const {top,left,width,height,text,fontType} = componentConfig || {};
-    const initFontType = {
-        r: 0,
-        g: 0,
-        b: 0,
-        fontStyle: 0,
-        fontSize: 10,
-        fontName: ''
-    };
-    const textConfig = {
-        top,
-        left,
-        width: width || 200,
-        height: height || 30,
-        text: textValue || text,
-        fontType: fontType ? Object.assign({},initFontType,fontType) : initFontType
-    };
-    return Object.assign({},component,{componentConfig: textConfig});
-}
 
 class TextControl extends Component {
 
@@ -39,16 +17,19 @@ class TextControl extends Component {
     render() {
         const {component,zIndex,componentState} = this.props;
         const {textValue} = this.state;
-        const {componentConfig} = integratedTextData(component) || {};
-        const {top,left,width,height,fontType} = componentConfig || {};
+        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,text} = objectUtility.integratedReportComponentData(component);
         let divStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             divStyle = Object.assign(divStyle,{zIndex: zIndex});
         }
-        let fontStyle = fontUtility.trimFontType(fontType);
+        let fontStyle = {
+            color: `rgb(${fontColor[0]},${fontColor[1]},${fontColor[2]})`,
+            fontFamily: fontFamily || 'normal',
+            fontSize: fontSize || 12
+        };
         return <div style={divStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
             {
-                zIndex || !textValue ? <Input type="textarea" value={textValue} style={fontStyle} onBlur={this.handleInputBlur.bind(this)}
+                zIndex || !textValue ? <Input type="textarea" value={text || ''} style={fontStyle}
                                 onChange={this.handleTextChange.bind(this)}/> :
                     <span className="v-text-span" style={fontStyle}>{textValue}</span>
             }
@@ -56,13 +37,16 @@ class TextControl extends Component {
     }
 
     componentDidMount(){
-        const {component,onInitSet,index} = this.props;
-        const textData = integratedTextData(component) || {};
-        const {componentConfig} = textData || {};
+        const {component} = this.props;
+        let list = component && [].concat(component);
+        let textData = '';
+        list && list.forEach(item => {
+            if(item.name == 'text'){
+                textData = item.value;
+            }
+        });
         this.setState({
-            textValue: componentConfig ? componentConfig.text : ''
-        },() => {
-            onInitSet && onInitSet(textData,index);
+            textValue: textData || ''
         });
     }
 
@@ -71,21 +55,26 @@ class TextControl extends Component {
         e.stopPropagation();
         this.setState({
             textValue: e.target.value
+        },() => {
+            this.handleInputBlur(e.target.value);
         });
-
     }
 
-    handleInputBlur(){
-        const {component,onInitSet,index} = this.props;
-        const {textValue} = this.state;
-        const textData = integratedTextData(component,textValue) || {};
-        onInitSet && onInitSet(textData,index);
+    handleInputBlur(textValue){
+        const {component,onTextChange,index} = this.props;
+        let list = component && [].concat(component);
+        list && list.forEach(item => {
+            if(item.name == 'text'){
+                item.value = textValue;
+            }
+        });
+        console.log('text',list,textValue);
+        onTextChange && onTextChange(list,index);
     }
 
     handleSelectCurrentImageComponent(){
         const {onSet,component,index} = this.props;
-        const textData = integratedTextData(component) || {};
-        onSet && onSet(textData,index);
+        onSet && onSet(component,index);
     }
 }
 

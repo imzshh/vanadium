@@ -40,13 +40,6 @@ class LineControl extends Component {
             </svg>
     }
 
-    componentDidMount() {
-        const {component,index,componentState,onInitSet} = this.props;
-        if(componentState != 'view'){
-            onInitSet && onInitSet(component,index);
-        }
-    }
-
     handleSelectLineComponent(){
         const {onSet,component,index} = this.props;
         onSet && onSet(component,index);

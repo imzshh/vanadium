@@ -42,10 +42,6 @@ class ControlChartControl extends Component {
         this.isMountedFlag = true;
         this.topChart = echarts.init(this.refs.controlChartTop);
         this.bottomChart = echarts.init(this.refs.controlChartBottom);
-        const {component,index,componentState,onInitSet} = this.props;
-        if(componentState != 'view'){
-            onInitSet && onInitSet(component,index);
-        }
         this.getControlChartsData();
     }
 

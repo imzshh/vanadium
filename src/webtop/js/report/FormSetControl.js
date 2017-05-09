@@ -11,6 +11,8 @@ const Option = Select.Option;
 import moment from 'moment';
 import AddFormItemModal from './AddFormItemModal';
 import GroupControl from './GroupControl';
+import FontFamilySelect from './FontFamilySelect';
+import FontSizeSelect from './FontSizeSelect';
 import InputColor from './InputColor';
 import SelectDimension from './SelectDimensionControl';
 import UpLoadButton from './UpLoadButton';
@@ -102,6 +104,12 @@ class FormSetControl extends Component {
                     break;
                 case 'dimension':
                     ComponentType = SelectDimension;
+                    break;
+                case 'fontFamilySelect':
+                    ComponentType = FontFamilySelect;
+                    break;
+                case 'fontSizeSelect':
+                    ComponentType = FontSizeSelect;
                     break;
                 case 'image':
                     componentProps.type = 'image';
