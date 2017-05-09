@@ -13,6 +13,7 @@ import AddFormItemModal from './AddFormItemModal';
 import GroupControl from './GroupControl';
 import FontFamilySelect from './FontFamilySelect';
 import FontSizeSelect from './FontSizeSelect';
+import FontStyleSelect from './FontStyleSelect';
 import InputColor from './InputColor';
 import SelectDimension from './SelectDimensionControl';
 import UpLoadButton from './UpLoadButton';
@@ -108,6 +109,9 @@ class FormSetControl extends Component {
                     break;
                 case 'fontSizeSelect':
                     ComponentType = FontSizeSelect;
+                    break;
+                case 'fontStyleSelect':
+                    ComponentType = FontStyleSelect;
                     break;
                 case 'image':
                     componentProps.type = 'image';

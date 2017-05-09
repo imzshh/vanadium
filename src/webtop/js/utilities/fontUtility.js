@@ -75,3 +75,16 @@ export function  trimFontStyle(fontStyle){
     }
     return newStyle;
 }
+
+export function getFontStyle(style) {
+    let fontStyleValue = 0;
+    if((style & 1) == 1){
+        fontStyleValue = 1;
+        if((style & 2) == 2){
+            fontStyleValue = 3;
+        }
+    }else if((style & 2) == 2){
+        fontStyleValue = 2;
+    }
+    return fontStyleValue;
+}

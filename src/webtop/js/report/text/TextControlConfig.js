@@ -61,6 +61,30 @@ export function getTextConfig(lang) {
     },{
         groupName: lang.font,
         groupId: 2,
+        label: lang.fontType,
+        name: 'fontStyle',
+        controlType: 'fontStyleSelect',
+        valueSource: 'specified',
+        value: 'normal'
+    },{
+        groupName: lang.font,
+        groupId: 2,
+        label: lang.deleteLine,
+        name: 'deleteLineChecked',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    },{
+        groupName: lang.font,
+        groupId: 2,
+        label: lang.underline,
+        name: 'underlineChecked',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    },{
+        groupName: lang.font,
+        groupId: 2,
         name: 'text',
         value: ''
     }];

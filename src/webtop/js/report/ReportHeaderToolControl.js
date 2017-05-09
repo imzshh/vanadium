@@ -302,7 +302,7 @@ class ReportHeaderToolControl extends Component {
     }
 
     createReportTemplate(options){
-        const {router,setError,lang} = this.props;
+        const {router,setError,lang,listReportsTemplateRequest} = this.props;
         reportApi.createReport({report:options}).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -314,6 +314,8 @@ class ReportHeaderToolControl extends Component {
                     router && router.push(url);
                 }
             }
+        }).then(() => {
+            listReportsTemplateRequest && listReportsTemplateRequest();
         }).catch(err => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -324,7 +326,7 @@ class ReportHeaderToolControl extends Component {
     }
 
     updateReportTemplate(options){
-        const {router,setError,lang} = this.props;
+        const {router,setError,lang,listReportsTemplateRequest} = this.props;
         const reportId = options.id;
         reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
             if(this.isMountedFlag){
@@ -334,6 +336,8 @@ class ReportHeaderToolControl extends Component {
                 const url = `/reports/${reportId}`;
                 router && router.push(url);
             }
+        }).then(() => {
+            listReportsTemplateRequest && listReportsTemplateRequest();
         }).catch(err => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -350,6 +354,7 @@ export default reduxUtility.connectComponent({
         'lang'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listReportsTemplateRequest'
     ]
 });
