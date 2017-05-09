@@ -50,7 +50,6 @@ class EditStationChartPage extends Component {
                                                        onChange={this.handleGetEditedFixtureStyleData.bind(this)} onDelete={this.handleDeleteCurrentFixtureComponent.bind(this)}/>;
                     addFixtureHtml.push(fixtureHtml);
                 }else if(component.componentType == 'PartPicture'){
-                    console.log('img',component)
                     const imgHtml = <AddImgBox data={component} key={component.id} init={this.stationChartBoxCoordinate} isDrag={!editLine} editCoordinate={coordinate}
                                                onChange={this.handleGetEditedImgStyleData.bind(this)}
                                                onEditImg={this.handleEditCurrentImgStyle.bind(this)} onDelete={this.handleDeleteCurrentImgComponent.bind(this)}/>;
