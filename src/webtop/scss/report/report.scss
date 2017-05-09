@@ -12,6 +12,11 @@
   background-color: #eeeeee;
 }
 
+.v-export-report {
+  width: 100%;
+  background-color: #FFFFFF;
+}
+
 .v-view-report {
   position: relative;
   background-color: #eeeeee;
@@ -98,7 +103,16 @@
   position: relative;
   width: 990px;
   height: 700px;
-  margin: 5px auto;
+  margin: 0 auto;
+  background-color: #FFFFFF;
+  overflow: hidden;
+}
+
+.v-report-canvas-content-export {
+  position: relative;
+  width: 990px;
+  height: 700px;
+  margin: 0 auto;
   background-color: #FFFFFF;
   overflow: hidden;
 }

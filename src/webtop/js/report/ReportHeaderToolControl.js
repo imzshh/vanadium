@@ -149,12 +149,8 @@ class ReportHeaderToolControl extends Component {
 
     handleExportReport(){
         const {router,params,state} = this.props;
-        const {reportId} = params || {};
-        if(reportId && reportId != 'new'){
-            router && router.push(`/exportReports/reportTemplate/${reportId}/options/${params}`);
-        }
         if(state == 'view'){
-            const {reportId} = this.props.params;
+            const {reportId} = params;
             const {reportValue} = this.state;
             const {startTime,endTime,paperType,zoom,orientation,margin} = reportValue || {};
             const options = {

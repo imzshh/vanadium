@@ -240,7 +240,7 @@ export function setHistogramChart(chartData,chartSet) {
                     normal: {
                         show: true,
                         textStyle: {
-                            fontSize: 6
+                            fontSize: 12
                         }
                     }
                 },

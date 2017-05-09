@@ -77,7 +77,7 @@ class ReportTemplateCanvasControl extends Component {
         if(state == 'view'){
             className = 'v-report-canvas';
         }else if(state == 'export'){
-            className = isPaging ? "v-report-canvas-content v-paging-tag" : "v-report-canvas-content";
+            className = isPaging ? "v-report-canvas-content-export v-paging-tag" : "v-report-canvas-content-export";
         }
         return (
             <div className={className} style={style}>
