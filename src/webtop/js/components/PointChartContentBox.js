@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2016/9/19.
  */
 import React, {Component, PropTypes} from 'react';
+import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import PointDetailsChart from '../components/PointDetailsChart';
 import CanvasGlineChart from '../components/CanvasGlineChart';
@@ -56,7 +57,7 @@ class PointChartContentBox extends Component {
                                                          url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}/>;
                     chartOptions.push(chartHtml);
                 }else if(component.componentType == 'PartPicture'){
-                    const imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
+                    const imgUrl = pathUtility.parseImgUrl(component.componentConfig.imageData);
                     const imgStyle = {
                         position: 'absolute',
                         left: component.left,

@@ -19,7 +19,7 @@ class ViewImageOriginalModal extends Component {
         return (
             <div className="v-modal-mask" onClick={this.handleCancel.bind(this)} style={{display:display}}>
                 <div className="v-modal-content">
-                    <img src={'data:image/jpg;base64,' + image}/>
+                    <img src={image}/>
                 </div>
             </div>
         )

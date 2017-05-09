@@ -49,26 +49,17 @@ class UpLoadButton extends Component {
 
     uploadImageRequest(file){
         const {setError,repositories,onChange} = this.props;
-        uploadUtility.uploadFile(repositories,file,(err,data) => {
+        uploadUtility.uploadImage(file,repositories,(err,data) => {
             if(this.isMountedFlag){
                 if(err){
                     setError && setError(err);
                     return false;
                 }
-                const obj = data.file;
-                if(obj){
-                    const imageObj = new Image();
-                    imageObj.onload = function(){
-                        const width = imageObj.width;
-                        const height = imageObj.height;
-                        onChange && onChange({
-                            imgData: `/download/files?id=${obj.id}&fileName=${encodeURIComponent(obj.title)}`,
-                            width,
-                            height
-                        });
-                    };
-                    imageObj.src= `/download/files?id=${obj.id}&fileName=${encodeURIComponent(obj.title)}`;
-                }
+                onChange && onChange({
+                    imgData: data.imgData,
+                    width: data.width,
+                    height: data.height
+                });
             }
         });
     }

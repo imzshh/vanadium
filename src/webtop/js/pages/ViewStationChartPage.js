@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2016/9/7.
  */
 import React, {Component, PropTypes} from 'react';
+import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Menu,Button,Spin,Input} from 'antd';
@@ -50,7 +51,7 @@ class ViewStationChartPage extends Component {
                                                                onClick={this.handleViewFixtureMessage.bind(this)}/>;
                         tableOptions.push(tableHtml);
                     }else if(component.componentType == 'PartPicture'){
-                        let imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
+                        let imgUrl = pathUtility.parseImgUrl(component.componentConfig.imageData);
                         let imgStyle = {
                             position: 'absolute',
                             left: component.left,

@@ -46,3 +46,34 @@ export function uploadFile(repositories,file,callback) {
         callback && callback(err);
     });
 }
+
+export function uploadImage(file,repositories,callback) {
+    uploadFile(repositories,file,(err,data) => {
+        if(err){
+            callback && callback(err);
+            return false;
+        }
+        const obj = data.file;
+        if(obj){
+            const imageObj = new Image();
+            imageObj.onload = function(){
+                const width = imageObj.width;
+                const height = imageObj.height;
+                const size = setFileSizeToString(obj.size);
+                callback && callback(null,{
+                    imgData: `/download/files?id=${obj.id}&fileName=${encodeURIComponent(obj.title)}`,
+                    extName: obj.extName,
+                    repositoryId: obj.repositoryId,
+                    parentId: obj.parentId,
+                    state: obj.state,
+                    fileId: obj.id,
+                    fileName: obj.title,
+                    fileSize: size,
+                    width,
+                    height
+                });
+            };
+            imageObj.src= `/download/files?id=${obj.id}&fileName=${encodeURIComponent(obj.title)}`;
+        }
+    });
+}
