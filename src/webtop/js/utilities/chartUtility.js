@@ -1014,10 +1014,7 @@ export function setParetoChart(chartData,chartSet) {
                 data: yAxis,
                 label: {
                     normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
+                        show: yAxis.length < 16,
                     }
                 },
             },

@@ -10,6 +10,7 @@ const RadioButton = Radio.Button;
 const Option = Select.Option;
 import moment from 'moment';
 import AddFormItemModal from './AddFormItemModal';
+import BaseLineSetControl from './BaseLineSetControl';
 import GroupControl from './GroupControl';
 import FontFamilySelect from './FontFamilySelect';
 import FontSizeSelect from './FontSizeSelect';
@@ -77,13 +78,14 @@ class FormSetControl extends Component {
             }];
         }
         const formatValue = 'YYYY-MM-DD HH:mm:ss';
-        const itemGroupObj = {},itemList = [];
+        const itemGroupObj = {};
         formItems && formItems.forEach((formItem,index) => {
             let items = [],itemCroup = itemGroupObj['group_'+formItem.groupId];
             if(itemCroup){
                 items = itemCroup.items;
             }
-            const {label,name,value,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,controlChildren} = formItem || {};
+            const {label,name,value,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
+                controlChildren,controlBefore,controlAfter} = formItem || {};
             let ComponentType = null;
             let componentProps = {};
             if(controlProps){
@@ -92,6 +94,9 @@ class FormSetControl extends Component {
             let initValue = value;
             let children = [];
             switch (controlType){
+                case 'baseLineSet':
+                    ComponentType = BaseLineSetControl;
+                    break;
                 case 'checkbox':
                     ComponentType = Checkbox;
                     componentProps.checked = value;
@@ -188,10 +193,12 @@ class FormSetControl extends Component {
                             selectOptions.push(<Option value={`${item.name}&&${item.value}`} key={item.name}>{item.label}</Option>);
                         }
                     });
-                    itemComponent = getFieldDecorator(`relation&&${name}`,{initialValue: initValue})(<Select>{selectOptions}</Select>);
+                    itemComponent = getFieldDecorator(`relation&&${name}`,{initialValue: relationValue})(<Select>{selectOptions}</Select>);
                 }
                 items.push(<FormItem {...itemLayout} key={index}>
+                    {controlBefore}
                     {itemComponent}
+                    {controlAfter}
                 </FormItem>);
                 itemGroupObj['group_'+formItem.groupId] = {
                     name: formItem.groupName,

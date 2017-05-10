@@ -3,29 +3,14 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {InputNumber,Form,Radio,message} from 'antd';
-const RadioGroup = Radio.Group;
+import {InputNumber,Form,Select,message} from 'antd';
+const Option = Select.Option;
 
 class BaseLineSetControl extends Component {
 
-    constructor(props){
-        super(props);
-        const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = props.value || {};
-        this.state = {
-            statType: statType || 'Average',
-            avgLine: avgLine || 0.2,
-            rangeLine: rangeLine || 0.2,
-            sigmaLine: sigmaLine || 0.2,
-            sixSigmaLine: sixSigmaLine || 1.33,
-            cpLine: cpLine || 3,
-            cpkLine: cpkLine || 3,
-            specLine: specLine || 0
-        }
-    }
-
     render(){
-        const {lang} = this.props;
-        const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = this.state;
+        const {lang,value} = this.props;
+        const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = value;
         let baseLine = '',key = '';
         switch (statType){
             case 'Average':
@@ -65,63 +50,44 @@ class BaseLineSetControl extends Component {
                 key = 'specLine';
                 break;
         }
-        const radioStyle = {
-            display: 'block'
-        };
-        const formItemLayout = {
-            labelCol: {span: 8},
-            wrapperCol: {span: 16},
-        };
         return (
             <div>
-                <Form.Item {...formItemLayout} label={lang.statisticType}>
-                    <RadioGroup value={statType} onChange={this.handleStatTypeChanged.bind(this)}>
-                        <Radio style={radioStyle} key="average" value='Average'>{lang.average}</Radio>
-                        <Radio style={radioStyle} key="range" value='Range'>{lang.range}</Radio>
-                        <Radio style={radioStyle} key="sigma" value='Sigma'>{lang.sigma}</Radio>
-                        <Radio style={radioStyle} key="6sigma" value='SixSigma'>{lang.sixSigma}</Radio>
-                        <Radio style={radioStyle} key="cp" value='CP'>{lang.cpValue}</Radio>
-                        <Radio style={radioStyle} key="pp" value='PP'>{lang.ppValue}</Radio>
-                        <Radio style={radioStyle} key="cpk" value='CPK'>{lang.cpkValue}</Radio>
-                        <Radio style={radioStyle} key="ppk" value='PPK'>{lang.ppkValue}</Radio>
-                        <Radio style={radioStyle} key="spec" value='SPEC'>{lang.percentageOfPass}</Radio>
-                    </RadioGroup>
-                </Form.Item>
-                <Form.Item {...formItemLayout} label={lang.baseLine}>
-                    <InputNumber step={0.01} value={baseLine} onChange={(value) => this.handleBaseLineChange(key,value)}/>
-                </Form.Item>
+                <Select value={statType} onChange={this.handleStatTypeChanged.bind(this)} style={{display: 'block',marginBottom: 8}}>
+                    <Option key="average" value='Average'>{lang.average}</Option>
+                    <Option key="range" value='Range'>{lang.range}</Option>
+                    <Option key="sigma" value='Sigma'>{lang.sigma}</Option>
+                    <Option key="6sigma" value='SixSigma'>{lang.sixSigma}</Option>
+                    <Option key="cp" value='CP'>{lang.cpValue}</Option>
+                    <Option key="pp" value='PP'>{lang.ppValue}</Option>
+                    <Option key="cpk" value='CPK'>{lang.cpkValue}</Option>
+                    <Option key="ppk" value='PPK'>{lang.ppkValue}</Option>
+                    <Option key="spec" value='SPEC'>{lang.percentageOfPass}</Option>
+                </Select>
+                <InputNumber step={0.01} value={baseLine} onChange={(value) => this.handleBaseLineChange(key,value)}/>
            </div>
         )
     }
 
-    handleStatTypeChanged(e){
-        this.setState({
-            statType: e.target.value
-        },() => {
-            this.handleSureFormSetting({
-                statType: e.target.value
-            });
+    handleStatTypeChanged(value){
+        this.handleSureFormSetting({
+            statType: value
         });
     }
 
     handleBaseLineChange(key,value){
         if(key){
-            this.setState({
+            this.handleSureFormSetting({
                 [key]: value
-            },() => {
-                this.handleSureFormSetting({
-                    [key]: value
-                });
             });
         }
     }
 
-    handleSureFormSetting(value){
-        const {onChange} = this.props;
-        const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = this.state;
+    handleSureFormSetting(changeValue){
+        const {onChange,value} = this.props;
+        const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = value;
         let data = {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine};
-        if(value){
-            data = Object.assign({},data,value);
+        if(changeValue){
+            data = Object.assign({},data,changeValue);
         }
         onChange && onChange(data);
     }
