@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
 import {Card,Spin} from 'antd';
+import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
@@ -23,9 +24,12 @@ class SkeletonChart extends Component {
             width: '100%'
         };
         const opacity = backgroundImageBase64Data ? 100 : 0;
+        const imageUrl = pathUtility.parseImgUrl(backgroundImageBase64Data);
         return (
             <div style={parentStyle} onClick={this.handleViewChartClick.bind(this)}>
-                <img src={`data:image/jpg;base64,${backgroundImageBase64Data ? backgroundImageBase64Data : ''}`} alt="" width={style.width} height={style.height} style={{opacity:opacity}}/>
+                {
+                    imageUrl ? <img src={imageUrl} alt="" width={style.width} height={style.height} style={{opacity:opacity}}/> : ''
+                }
                 <div ref="container" style={chartStyle}></div>
             </div>
         )

@@ -1,5 +1,6 @@
 import React, {Component, PropTypes} from 'react';
 import {Link} from 'react-router';
+import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Popover,Spin} from 'antd';
@@ -180,7 +181,8 @@ class PartSummaryControl extends Component {
             textAlign: 'center'
         };
         if(config.imageData){
-            imgHtml = <img src={'data:image/jpg;base64,' + config.imageData} alt="" width={`${style.width - 2}px`} height={`${style.height - 55}px`} style={imgStyle}/>;
+            const imageUrl = pathUtility.parseImgUrl(config.imageData);
+            imgHtml = <img src={imageUrl} alt="" width={`${style.width - 2}px`} height={`${style.height - 55}px`} style={imgStyle}/>;
         }
         let titleSpanStyle = {
             display: 'inline-block'

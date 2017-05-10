@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as pathUtility from '../utilities/pathUtility';
 import {Card,Modal,Input,Icon,Button,Select,message} from 'antd';
 import ViewImageOriginalModal from './ViewImageOriginalModal';
 import SetDescriptionChartModal from './SetDescriptionChartModal';
@@ -72,14 +73,15 @@ class IssueDescriptionBox extends Component {
                     }
                 }else if(section.sectionType == 'image'){
                     if(section.imageData){
+                        let imageUrl = pathUtility.parseImgUrl(section.imageData);
                         if(isEdit){
                             contentHtml = <div className="v-view-section-div" key={'image_'+ index}>
                                 <div className="v-delete-btn" onClick={this.handleDeleteCurrentSection.bind(this,index)}>
                                     <Icon type="cross"/>
                                 </div>
                                 <div style={divTextAlignStyle}>
-                                    <img src={section.imageData} alt="" style={imgStyle} onClick={(e) => {
-                                        this.handleViewImageOriginalClick(e,section.imageData);
+                                    <img src={imageUrl} alt="" style={imgStyle} onClick={(e) => {
+                                        this.handleViewImageOriginalClick(e,imageUrl);
                                     }}/>
                                     {
                                         section.title ?
@@ -91,8 +93,8 @@ class IssueDescriptionBox extends Component {
                             </div>;
                         }else{
                             contentHtml = <div style={divTextAlignStyle} key={'image_'+ index}>
-                                <img src={section.imageData} alt="" style={imgStyle} onClick={(e) => {
-                                    this.handleViewImageOriginalClick(e,section.imageData);
+                                <img src={imageUrl} alt="" style={imgStyle} onClick={(e) => {
+                                    this.handleViewImageOriginalClick(e,imageUrl);
                                 }}/>
                                 {
                                     section.title ?

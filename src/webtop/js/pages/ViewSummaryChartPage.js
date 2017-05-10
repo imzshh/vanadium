@@ -1,6 +1,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+import * as pathUtility from '../utilities/pathUtility';
 import * as reportApi from '../apis/reportApi';
 
 import {
@@ -56,7 +57,7 @@ class ViewSummaryChartPage extends Component {
                                                     onViewSubNode={this.handleViewSubNodeOfCurrentNode.bind(this)}/>;
                     summaryOptions.push(summaryHtml);
                 }else if(component.componentType == 'PartPicture'){
-                    const imgUrl = "data:image/jpg;base64," + component.componentConfig.imageData;
+                    const imgUrl = pathUtility.parseImgUrl(component.componentConfig.imageData);
                     const imgStyle = {
                         position: 'absolute',
                         left: component.left,

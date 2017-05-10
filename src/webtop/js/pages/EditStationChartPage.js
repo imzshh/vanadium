@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as uploadUtility from '../utilities/uploadUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Menu,Button,Icon,Input,message} from 'antd';
 import uuid from 'node-uuid';
@@ -133,6 +134,10 @@ class EditStationChartPage extends Component {
         const {stationReportId} = this.props.params;
         if(stationReportId){
             this.getFixtureReportData(stationReportId);
+        }
+        const {repositories,listRepositories} = this.props;
+        if(!repositories || !repositories.length){
+            listRepositories();
         }
     }
 
@@ -289,18 +294,17 @@ class EditStationChartPage extends Component {
     }
 
     handleAddImgClick(e){
+        const {repositories,setError} = this.props;
         let f = e.target.files[0];
-        let reader = new FileReader();
-        let self = this,ireg = /image\/.*/i;
+        let ireg = /image\/.*/i;
         if(f.type.match(ireg)){
-            reader.onload = (function(file) {
-                return function(e) {
-                    let result = this.result;
-                    let data = result.substring(result.indexOf('base64,') + 7);
-                    self.settingImgArgument(data);
-                };
-            })(f);
-            reader.readAsDataURL(f);
+            uploadUtility.uploadImage(f,repositories,(err,data) => {
+                if(err){
+                    setError && setError(err);
+                    return false;
+                }
+                this.settingImgArgument(data.imgData);
+            });
         }
     }
 
@@ -691,10 +695,12 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
         'appState',
-        'stationsReports'
+        'stationsReports',
+        'repositories'
     ],
     actionProps: [
         'setError',
-        'listStationsReportsRequest'
+        'listStationsReportsRequest',
+        'listRepositories'
     ]
 });

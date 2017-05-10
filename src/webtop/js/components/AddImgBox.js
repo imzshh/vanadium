@@ -2,7 +2,9 @@
  * Created by benyue.liu on 2016/9/1.
  */
 import React, {Component, PropTypes} from 'react';
+import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as uploadUtility from '../utilities/uploadUtility';
 import {Menu,Button,Upload,Icon,message} from 'antd';
 
 class AddImgBox extends Component {
@@ -61,10 +63,11 @@ class AddImgBox extends Component {
         if(zIndex){
             newStyle.zIndex = zIndex;
         }
+        const imageUrl = pathUtility.parseImgUrl(imgData);
         return (
             <div style={newStyle} tabIndex="1" onBlur={this.handleCancelEditImg.bind(this)}>
                 <div className="v-component-overflow-hidden">
-                    <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
+                    <img src={imageUrl} alt="" width={newStyle.width} height={newStyle.height} draggable={isDrag} style={subDivStyle}
                          onDragStart={this.handleImgDragStart.bind(this)} onMouseMove={this.handleImgDragEnd.bind(this)} onMouseUp={this.handleStopDragImg.bind(this)}
                          onClick={this.handleImgShowMovePoint.bind(this)}/>
                     <Button style={upLoadStyle}>
@@ -137,10 +140,10 @@ class AddImgBox extends Component {
         }
     }
 
-    upLoadImg(nowProps,nowState,imgData){
-        const {onChange,data,init} = nowProps;
+    upLoadImg(imgData){
+        const {onChange,data,init} = this.props;
         if(onChange){
-            const {imgStyle} = nowState;
+            const {imgStyle} = this.state;
             const newData = {
                 left: imgStyle.left - init.x,
                 top: imgStyle.top - init.y,
@@ -154,21 +157,21 @@ class AddImgBox extends Component {
     }
 
     handleUploadImageClick(e){
+        const {repositories,setError} = this.props;
         let f = e.target.files[0];
-        let reader = new FileReader();
-        let self = this,ireg = /image\/.*/i;
-        if(f.type.match(ireg)){
-            reader.onload = (function(file) {
-                return function(e) {
-                    let result = this.result;
-                    let data = result.substring(result.indexOf('base64,') + 7);
-                    self.upLoadImg(self.props,self.state,data);
-                    self.setState({
-                        imgData: data
-                    });
-                };
-            })(f);
-            reader.readAsDataURL(f);
+        let reg = /image\/.*/i;
+        if(f.type.match(reg)){
+            uploadUtility.uploadImage(f,repositories,(err,data) => {
+                if(err){
+                    setError && setError(err);
+                    return false;
+                }
+                this.setState({
+                    imgData: data.imgData
+                },() => {
+                    this.upLoadImg(data.imgData);
+                });
+            });
         }
     }
 
@@ -357,7 +360,8 @@ class AddImgBox extends Component {
 export default reduxUtility.connectComponent({
     component: AddImgBox,
     stateProps: [
-        'lang'
+        'lang',
+        'repositories'
     ],
     actionProps: [
         'setError'

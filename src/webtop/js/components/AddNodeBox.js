@@ -2,7 +2,9 @@
  * Created by benyue.liu on 2016/9/5.
  */
 import React, {Component, PropTypes} from 'react';
+import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as uploadUtility from '../utilities/uploadUtility';
 import {Menu,Button,Upload,Form,Icon,message} from 'antd';
 const createForm = Form.create;
 import SettingSummaryNodeModal from '../components/SettingSummaryNodeModal';
@@ -68,12 +70,13 @@ class AddNodeBox extends Component {
         if(zIndex){
             newStyle.zIndex = zIndex;
         }
+        const imageUrl = pathUtility.parseImgUrl(imgData);
         return (
             <div style={newStyle} tabIndex="1" onBlur={this.handleComponentBlur.bind(this)} onClick={this.handleNodeShowMovePoint.bind(this)}>
                 <div className="v-component-overflow-hidden">
                     <div className={titleStyle} onClick={this.handleViewSubNodeClick.bind(this)}><span>{title}</span></div>
                     {subNodeHtml}
-                    <img src={'data:image/jpg;base64,' + imgData} alt="" width={newStyle.width} height={`${nodeStyle.height - 60}px`} draggable={isDrag} style={subDivStyle}
+                    <img src={imageUrl} alt="" width={newStyle.width} height={`${nodeStyle.height - 60}px`} draggable={isDrag} style={subDivStyle}
                          onDragStart={this.handleNodeDragStart.bind(this)} onMouseMove={this.handleNodeDragEnd.bind(this)}
                          onMouseUp={this.handleStopDragNode.bind(this)}/>
                     <Button className="v-upload-btn">
@@ -173,10 +176,10 @@ class AddNodeBox extends Component {
         });
     }
 
-    upLoadImg(nowProps,nowState,imgData){
-        const {onChange,data,init} = nowProps;
+    upLoadImg(imgData){
+        const {onChange,data,init} = this.props;
         if(onChange){
-            const {nodeStyle,nodeData} = nowState;
+            const {nodeStyle,nodeData} = this.state;
             const newData = {
                 left: nodeStyle.left - init.x,
                 top: nodeStyle.top - init.y,
@@ -191,21 +194,21 @@ class AddNodeBox extends Component {
     }
 
     handleUploadImageClick(e){
+        const {repositories,setError} = this.props;
         let f = e.target.files[0];
-        let reader = new FileReader();
-        let self = this,ireg = /image\/.*/i;
+        let ireg = /image\/.*/i;
         if(f.type.match(ireg)){
-            reader.onload = (function(file) {
-                return function(e) {
-                    let result = this.result;
-                    let data = result.substring(result.indexOf('base64,') + 7);
-                    self.upLoadImg(self.props,self.state,data);
-                    self.setState({
-                        imgData: data
-                    });
-                };
-            })(f);
-            reader.readAsDataURL(f);
+            uploadUtility.uploadImage(f,repositories,(err,data) => {
+                if(err){
+                    setError && setError(err);
+                    return false;
+                }
+                this.setState({
+                    imgData: data.imgData
+                },() => {
+                    this.upLoadImg(data.imgData);
+                });
+            });
         }
     }
 
@@ -412,7 +415,8 @@ class AddNodeBox extends Component {
 export default reduxUtility.connectComponent({
     component: AddNodeBox,
     stateProps: [
-        'lang'
+        'lang',
+        'repositories'
     ],
     actionProps: [
         'setError'

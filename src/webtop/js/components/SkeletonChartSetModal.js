@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
+import * as uploadUtility from '../utilities/uploadUtility';
 import {Button,Input,InputNumber,Checkbox,Menu,message,Modal,Table} from 'antd';
 import SkeletonChart from '../components/SkeletonChart';
 import SkeletonChartDimensionSelectModal from '../components/SkeletonChartDimensionSelectModal';
@@ -180,6 +180,10 @@ class SkeletonChartSetModal extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        const {repositories,listRepositories} = this.props;
+        if(!repositories || !repositories.length){
+            listRepositories();
+        }
     }
 
     componentWillUnmount(){
@@ -231,24 +235,21 @@ class SkeletonChartSetModal extends Component {
     }
 
     handleUploadImageClick(e){
+        const {repositories,setError} = this.props;
         let f = e.target.files[0];
-        let reader = new FileReader();
-        let self = this,ireg = /image\/.*/i;
+        let ireg = /image\/.*/i;
         if(f.type.match(ireg)){
-            reader.onload = (function(file) {
-                return function(en) {
-                    let result = this.result;
-                    let data = result.substring(result.indexOf('base64,') + 7);
-                    var image = new Image();
-                    image.src = en.target.result;
-                    self.setState({
-                        backgroundImageBase64Data: data,
-                        imageWidth: image.width ? image.width : 0,
-                        imageHeight: image.height ? image.height : 0,
-                    });
-                };
-            })(f);
-            reader.readAsDataURL(f);
+            uploadUtility.uploadImage(f,repositories,(err,data) => {
+                if(err){
+                    setError && setError(err);
+                    return false;
+                }
+                this.setState({
+                    backgroundImageBase64Data: data.imgData,
+                    imageWidth: data.width,
+                    imageHeight: data.height,
+                });
+            });
         }
     }
 
@@ -494,9 +495,11 @@ class SkeletonChartSetModal extends Component {
 export default reduxUtility.connectComponent({
     component: SkeletonChartSetModal,
     stateProps: [
-        'lang'
+        'lang',
+        'repositories'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listRepositories'
     ]
 });
