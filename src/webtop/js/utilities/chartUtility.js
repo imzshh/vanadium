@@ -257,10 +257,15 @@ export function setControlChart(chartData,chartSet) {
     let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
         yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
     let topSubGroups = [],bottomSubGroups = [];
+    let topChartTitle = lang.averageControlChart;
+    let bottomChartTitle = lang.rangeControlChart;
     if(chartData && chartData.length){
         let tCenter = (chartData[0].lowerLimit + chartData[0].upperLimit)/2 ;
         topSubGroups = chartData[0].subGroups;
         topTitle = chartData[0].controlChartMode;
+        if(topTitle == "Individual"){
+            topChartTitle = lang.IndividualControlChart;
+        }
         topSubGroups.forEach(group => {
             let xName = lang.subGroupCode + ":" + group.name;
             topSubGroupCode.push(xName);
@@ -276,6 +281,11 @@ export function setControlChart(chartData,chartSet) {
 
         bottomSubGroups = chartData[1].subGroups;
         bottomTitle = chartData[1].controlChartMode;
+        if(bottomTitle == "StandardDeviation"){
+            bottomChartTitle = lang.sigmaControlChart;
+        }else if(bottomTitle == "MovingRange"){
+            bottomChartTitle = lang.movingRangeControlChart;
+        }
         let bCenter = (chartData[1].lowerLimit + chartData[1].upperLimit)/2 ;
         bottomSubGroups.forEach(group => {
             let xName = lang.subGroupCode + ":" + group.name;
@@ -298,12 +308,19 @@ export function setControlChart(chartData,chartSet) {
 
     let topOption = {
         animation: false,
+        title: {
+            text: topChartTitle,
+            textBaseline: 'top',
+            textStyle: {
+                fontSize: 10
+            }
+        },
         tooltip: {
             trigger: 'axis',
             show: yTopAxis.length ? true : false
         },
         grid: {
-            top: '10px',
+            top: 25,
             left: '0.5%',
             right: 0,
             bottom: 5,
@@ -353,12 +370,19 @@ export function setControlChart(chartData,chartSet) {
 
     let bottomOption = {
         animation: false,
+        title: {
+            text: bottomChartTitle,
+            textBaseline: 'top',
+            textStyle: {
+                fontSize: 10
+            }
+        },
         tooltip:{
             trigger: 'axis',
             show: yBottomAxis.length ? true : false
         },
         grid:{
-            top: '10px',
+            top: 25,
             left: '0.5%',
             right: 0,
             bottom: 5,
