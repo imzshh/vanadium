@@ -500,9 +500,13 @@ export function setCIIChart(chartData,chartSet) {
 
 /*--------------------------------------------- CP/CPK/PP/PPK/SixSigma chart setting start ---------------------------------------------*/
 export function setRangeStatisticsChart(chartData,subChartData,chartSet){
-    const {showFormatter,timeType,threshold,reportStatType,lang} = chartSet || {};
-    const {spec,reject} = threshold || {};
-    const {periodType,reportDurationType} = timeType || {};
+    let {showFormatter,periodType,reportDurationType,spec,reject,reportStatType,lang} = chartSet || {};
+    if(periodType){
+        periodType = parseInt(periodType,10);
+    }
+    if(reportDurationType){
+        reportDurationType = parseInt(reportDurationType,10);
+    }
     const showType = periodType == 16 ? reportDurationType : periodType;
     let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '50px';
     if(chartData){
@@ -1108,3 +1112,113 @@ export function getWeekNumber(date){
     return week;
 }
 /*--------------------------------------------- WeekNumber setting end ---------------------------------------------*/
+
+/*--------------------------------------------- subTime setting start ---------------------------------------------*/
+function settingDaySub(date){
+    let subStart = (new DateTime(date)).addDays(0).getValue();
+    let subStartMonth = subStart.getMonth() + 1;
+    let subStartTime = subStart.getFullYear() + '-' + (subStartMonth >= 10 ? subStartMonth : '0' + subStartMonth)+ '-'
+        + (subStart.getDate() >= 10 ? subStart.getDate() : '0' + subStart.getDate());
+
+    subStart.setDate(subStart.getDate() + 1);
+    let subEndMonth = subStart.getMonth() + 1;
+    let subEndTime = subStart.getFullYear() + '-' + (subEndMonth >= 10 ? subEndMonth : '0' + subEndMonth) + '-'
+        + (subStart.getDate() >= 10 ? subStart.getDate() : '0' + subStart.getDate());
+    return {subTimeFrom:subStartTime,subTimeTo:subEndTime};
+}
+
+function settingWeekSub(date){
+    let subStart = (new DateTime(date)).addDays(0).getValue();
+    let day = subStart.getDay() || 7;
+    subStart.setDate(subStart.getDate()-day + 1);
+    let subStartMonth = subStart.getMonth() + 1;
+    let subStartTime = subStart.getFullYear() + '-' + (subStartMonth >= 10 ? subStartMonth : '0' + subStartMonth) + '-'
+        + (subStart.getDate() >= 10 ? subStart.getDate() : '0' + subStart.getDate());
+
+    let subEnd = (new DateTime(date)).addDays(0).getValue();
+    subEnd.setDate(subEnd.getDate()+(7-day));
+    let subEndMonth = subEnd.getMonth() + 1;
+    let subEndTime = subEnd.getFullYear() + '-' + (subEndMonth >= 10 ? subEndMonth : '0' + subEndMonth) + '-'
+        + (subEnd.getDate() >= 10 ? subEnd.getDate() : '0' + subEnd.getDate());
+    return {subTimeFrom:subStartTime,subTimeTo:subEndTime};
+}
+
+function settingMonthSub(date){
+    let subStart = (new DateTime(date)).addDays(0).getValue();
+    let subMonth = subStart.getMonth() + 1;
+    let days = new Date(subStart.getFullYear(),subStart.getMonth()+1,0).getDate();
+    let firstDay = subStart.getFullYear() + '-' + (subMonth >= 10 ? subMonth : '0' + subMonth) + '-1';
+    let lastDay = subStart.getFullYear() + '-' + (subMonth >= 10 ? subMonth : '0' + subMonth) + '-' + (days >= 10 ? days : '0' + days);
+    return {subTimeFrom:firstDay,subTimeTo:lastDay};
+}
+
+function settingDate(startTime,date,periodType){
+    let endTime = (new DateTime(date)).addDays(0).getValue();
+    let subTimeFrom = undefined;
+    let subTimeTo = undefined;
+    if(periodType == 2){
+        let days = settingDaySub(date);
+        subTimeFrom = days.subTimeFrom;
+        subTimeTo = days.subTimeTo;
+        endTime.setDate(endTime.getDate() - 2);
+    }else if(periodType == 4){
+        let week = settingWeekSub(date);
+        subTimeFrom = week.subTimeFrom;
+        subTimeTo = week.subTimeTo;
+        endTime.setDate(endTime.getDate() - 14);
+    }else if(periodType == 8){
+        let subMonth = settingMonthSub(date);
+        subTimeFrom = subMonth.subTimeFrom;
+        subTimeTo = subMonth.subTimeTo;
+        endTime.setMonth(endTime.getMonth() - 2);
+    }
+    let month = endTime.getMonth() + 1;
+    let timeFrom = endTime.getFullYear() + '-' + (month >= 10 ? month : '0' + month) + '-'
+        + (endTime.getDate() >= 10 ? endTime.getDate() : '0' + endTime.getDate());
+    if(periodType == 16){
+        timeFrom = startTime;
+        subTimeFrom = startTime;
+        subTimeTo = startTime;
+    }
+    return {
+        timeFrom: timeFrom,
+        subTimeFrom: subTimeFrom,
+        subTimeTo: subTimeTo
+    };
+}
+
+export function getDateValues(data){
+    let {timeFrom,timeTo,periodType} = data;
+    if(periodType){
+        periodType = parseInt(periodType,10);
+    }
+    if(!timeTo){
+        timeTo = new Date();
+    }
+    let startTime = undefined;
+    let endTime = undefined;
+    let subTimeTo = undefined;
+    let subTimeFrom = undefined;
+    if(timeTo){
+        if(timeTo.constructor === String){
+            timeTo = new Date(timeTo);
+        }
+        let month = timeTo.getMonth() + 1;
+        endTime = timeTo.getFullYear() + '-' + (month >= 10 ? month : '0'+ month)  + '-' + (timeTo.getDate() >= 10 ? timeTo.getDate() : '0' + timeTo.getDate());
+        let dateTime = settingDate(timeFrom,timeTo,periodType);
+        startTime = dateTime.timeFrom;
+        subTimeTo = dateTime.subTimeTo;
+        subTimeFrom = dateTime.subTimeFrom;
+    }
+    let formData = {
+        timeFrom: startTime,
+        timeTo: endTime,
+        subTimeTo: subTimeTo,
+        subTimeFrom: subTimeFrom,
+    };
+    if(data){
+        formData = Object.assign({},data,formData);
+    }
+    return formData;
+}
+/*--------------------------------------------- subTime setting end ---------------------------------------------*/

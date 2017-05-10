@@ -657,6 +657,7 @@ export default {
     relatedPart: 'Related parts',
     remarks: 'Remarks',
     rejectLowerLimit: 'Reject lower',
+    rejectSpec: 'Reject',
     rejectUpperLimit: 'Reject upper',
     repeatability: 'Repeatability',
     report: 'Report',

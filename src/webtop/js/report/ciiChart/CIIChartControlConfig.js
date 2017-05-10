@@ -3,90 +3,102 @@
  */
 export function getCIIChartConfig(lang) {
     return [{
-        id: 'partId',
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.top,
+        name: 'top',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.left,
+        name: 'left',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.height,
+        name: 'height',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 200
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.width,
+        name: 'width',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 600
+    },{
+        groupName: lang.basic,
+        groupId: 2,
         label: lang.part,
-        controlType: 'SelectPart',
-        controlProps: {
-            value: ''
-        }
+        name: 'partId',
+        controlType: 'part',
+        valueSource: 'specified',
+        value: ''
     },{
-        id: 'statisticPeriodType',
-        label: lang.reportType,
-        controlType: 'RadioGroup',
-        controlProps: {
-            value: 1
-        },
-        children: [{
-            id: 1,
-            value: 1,
-            label: lang.hourly,
-            childrenControlType: 'Radio',
-            style: {
-                display: 'block'
-            }
-        },{
-            id: 2,
-            value: 2,
-            label: lang.daily,
-            childrenControlType: 'Radio',
-            style: {
-                display: 'block'
-            }
-        },{
-            id: 4,
-            value: 4,
-            label: lang.weekly,
-            childrenControlType: 'Radio',
-            style: {
-                display: 'block'
-            }
-        },{
-            id: 8,
-            value: 8,
-            label: lang.monthly,
-            childrenControlType: 'Radio',
-            style: {
-                display: 'block'
-            }
-        }]
-    },{
-        id: 'timeFrom',
+        groupName: lang.basic,
+        groupId: 2,
         label: lang.startTime,
-        controlType: 'DatePicker',
+        name: 'timeFrom',
+        controlType: 'dateTime',
         controlProps: {
             showTime: true,
-            format: 'YYYY-MM-DD HH:mm:ss',
-            value: ''
-        }
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
     },{
-        id: 'timeTo',
+        groupName: lang.basic,
+        groupId: 2,
         label: lang.endTime,
-        controlType: 'DatePicker',
+        name: 'timeTo',
+        controlType: 'dateTime',
         controlProps: {
             showTime: true,
-            format: 'YYYY-MM-DD HH:mm:ss',
-            value: ''
-        }
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
     },{
-        id: 'targetLineValue',
+        groupName: lang.basic,
+        groupId: 2,
+        label: lang.reportType,
+        name: 'statisticPeriodType',
+        controlType: 'select',
+        valueSource: 'specified',
+        controlChildren: [{
+            value: '1',
+            name: lang.hourly
+        },{
+            value: '2',
+            name: lang.daily
+        },{
+            value: '4',
+            name: lang.weekly
+        },{
+            value: '8',
+            name: lang.monthly
+        }],
+        value: '1'
+    },{
+        groupName: lang.basic,
+        groupId: 2,
         label: lang.targetLine,
-        controlType: 'InputNumber',
+        name: 'targetLineValue',
+        valueSource: 'specified',
+        controlType: 'number',
         controlProps: {
             step: 0.01,
             min: 0,
-            max: 100,
-            value: 3
-        }
-    },{
-        id: 'style',
-        controlType: 'SizeSet',
-        controlProps: {
-            value: {
-                top: '',
-                left: '',
-                width: 600,
-                height: 200
-            }
-        }
+            max: 100
+        },
+        value: 3
     }];
 }

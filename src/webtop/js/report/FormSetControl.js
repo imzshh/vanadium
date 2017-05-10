@@ -16,6 +16,7 @@ import FontSizeSelect from './FontSizeSelect';
 import FontStyleSelect from './FontStyleSelect';
 import InputColor from './InputColor';
 import SelectDimension from './SelectDimensionControl';
+import SelectPart from './SelectPartControl';
 import UpLoadButton from './UpLoadButton';
 
 class FormSetControl extends Component {
@@ -100,9 +101,7 @@ class FormSetControl extends Component {
                     break;
                 case 'dateTime':
                     ComponentType = DatePicker;
-                    initValue = value ? moment(value || '',formatValue) : null;
-                    componentProps.showTime = true;
-                    componentProps.format = formatValue;
+                    initValue = value ? moment(value || '',componentProps.format || formatValue) : null;
                     break;
                 case 'dimension':
                     ComponentType = SelectDimension;
@@ -117,12 +116,20 @@ class FormSetControl extends Component {
                     ComponentType = FontStyleSelect;
                     break;
                 case 'image':
-                    componentProps.type = 'image';
                     ComponentType = UpLoadButton;
                     break;
                 case 'number':
                     ComponentType = InputNumber;
                     initValue = value ? value + '' : value;
+                    break;
+                case 'part':
+                    ComponentType = SelectPart;
+                    break;
+                case 'radio':
+                    ComponentType = RadioGroup;
+                    controlChildren && controlChildren.forEach((item,index) => {
+                        children.push(<Radio value={item.value} key={index} style={{display: 'block'}}>{item.name}</Radio>);
+                    });
                     break;
                 case 'radioGroup':
                     ComponentType = RadioGroup;
@@ -252,7 +259,10 @@ FormSetControl = Form.create({
         Object.keys(fieldValue).forEach(field => {
             itemValue = fieldValue[field];
         });
-        const {name,value} = itemValue || {};
+        let {name,value} = itemValue || {};
+        if(value && typeof value.format === 'function'){
+            value = value.format('YYYY-MM-DD HH:mm:ss');
+        }
         const items = formItems ? [].concat(formItems) : [];
         items && items.forEach(item => {
             const names = name && name.split('&&');

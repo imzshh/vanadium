@@ -3,108 +3,179 @@
  */
 export function getCpOrPpChartConfig(lang) {
     return [{
-        id: 'partId',
-        label: lang.part,
-        controlType: 'SelectPart',
-        controlProps: {
-            value: ''
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.top,
+        name: 'top',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'threshold',
-        label: lang.threshold,
-        controlType: 'ThresholdSet',
-        controlProps: {
-            value: {
-                spec: 3,
-                reject: 4
-            }
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.left,
+        name: 'left',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'timeType',
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.height,
+        name: 'height',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 400
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.width,
+        name: 'width',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 600
+    },{
+        groupName: lang.time,
+        groupId: 2,
         label: lang.timeType,
-        controlType: 'TimeTypeSet',
-        controlProps: {
-            value: {
-                timeFrom: '',
-                timeTo: '',
-                showType: '1',
-                periodType: 2
-            }
-        }
+        name: 'periodType',
+        controlType: 'select',
+        valueSource: 'specified',
+        controlChildren: [{
+            value: '2',
+            name: lang.daily
+        },{
+            value: '4',
+            name: lang.weekly
+        },{
+            value: '8',
+            name: lang.monthly
+        },{
+            value: '16',
+            name: lang.anyTime
+        }],
+        value: '2'
     },{
-        id: 'reportStatType',
-        label: lang.paramSelect,
-        controlType: 'RadioGroup',
+        groupName: lang.time,
+        groupId: 2,
+        label: lang.startTime,
+        name: 'timeFrom',
+        controlType: 'dateTime',
         controlProps: {
-            value: 'Cp'
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
         },
-        children: [{
-            id: 'Cp',
-            value: 'Cp',
-            label: 'CP',
-            childrenControlType: 'Radio',
-            style: {
-                display: 'block'
-            }
-        },{
-            id: 'Cpk',
-            value: 'Cpk',
-            label: 'CPK',
-            childrenControlType: 'Radio',
-            style: {
-                display: 'block'
-            }
-        },{
-            id: 'Pp',
-            value: 'Pp',
-            label: 'PP',
-            childrenControlType: 'Radio',
-            style: {
-                display: 'block'
-            }
-        },{
-            id: 'Ppk',
-            value: 'Ppk',
-            label: "PPK",
-            childrenControlType: 'Radio',
-            style: {
-                display: 'block'
-            }
-        }]
+        valueSource: 'specified',
+        value: ''
     },{
-        id: 'directionSelected',
+        groupName: lang.time,
+        groupId: 2,
+        label: lang.endTime,
+        name: 'timeTo',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.time,
+        groupId: 2,
+        label: lang.showType,
+        name: 'reportDurationType',
+        controlType: 'select',
+        valueSource: 'specified',
+        controlChildren: [{
+            value: '1',
+            name: lang.hourly
+        },{
+            value: '2',
+            name: lang.daily
+        },{
+            value: '4',
+            name: lang.weekly
+        },{
+            value: '8',
+            name: lang.monthly
+        }],
+        value: '1'
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.part,
+        name: 'partId',
+        controlType: 'part',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.paramSelect,
+        name: 'reportStatType',
+        controlType: 'radio',
+        valueSource: 'specified',
+        controlChildren: [{
+            value: 'Cp',
+            name: 'CP',
+        },{
+            value: 'Cpk',
+            name: 'CPK'
+        },{
+            value: 'Pp',
+            name: 'PP'
+        },{
+            value: 'Ppk',
+            name: 'PPK'
+        }],
+        value: 'Cp'
+    },{
+        groupName: lang.basic,
+        groupId: 3,
         label: lang.directionSelect,
-        controlType: 'CheckboxGroup',
+        name: 'directionSelected',
+        valueSource: 'specified',
+        controlType: 'checkboxGroup',
         controlProps: {
             options: [{ label: 'X', value: 'x' },{ label: 'Y', value: 'y' },{ label: 'Z', value: 'z' }],
-            value: ['x','y','z']
-        }
-    },{
-        id: 'showFormatter',
-        label: lang.showFormatter,
-        controlType: 'RadioGroup',
-        controlProps: {
-            value: 'percentage'
         },
-        children: [{
-            id: 'percentage',
-            value: 'percentage',
-            label: lang.percentage
-        },{
-            id: 'number',
-            value: 'number',
-            label: lang.amount
-        }]
+        value: ['x','y','z']
     },{
-        id: 'style',
-        controlType: 'SizeSet',
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.showFormatter,
+        name: 'showFormatter',
+        valueSource: 'specified',
+        controlType: 'radioGroup',
+        controlChildren: [{
+            value: 'percentage',
+            name: lang.percentage
+        },{
+            value: 'number',
+            name: lang.amount
+        }],
+        value: 'percentage'
+    },{
+        groupName: lang.threshold,
+        groupId: 4,
+        label: lang.spec,
+        name: 'spec',
+        valueSource: 'specified',
+        controlType: 'number',
         controlProps: {
-            value: {
-                top: '',
-                left: '',
-                width: 600,
-                height: 200
-            }
-        }
+            step: 0.01
+        },
+        value: 1,
+    },{
+        groupName: lang.threshold,
+        groupId: 4,
+        label: lang.rejectSpec,
+        name: 'reject',
+        valueSource: 'specified',
+        controlType: 'number',
+        controlProps: {
+            step: 0.01
+        },
+        value: 1.33,
     }];
 }

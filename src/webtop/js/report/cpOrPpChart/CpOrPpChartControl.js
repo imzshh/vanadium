@@ -7,34 +7,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as dimensionRangeStatisticsApi from '../../apis/dimensionRangeStatisticsApi';
 import echarts, {line, bar} from 'echarts';
-
-function integratedCpOrPpChartData(component) {
-    const {componentConfig} = component;
-    const {top,left,width,height,partId,threshold,timeType,reportStatType,directionSelected,showFormatter} = componentConfig || {};
-    const initTimeType = {
-        timeFrom: '',
-        timeTo: '',
-        showType: '1',
-        periodType: 2
-    };
-    const initThreshold = {
-        spec: 3,
-        reject: 4
-    };
-    const cpOrPpChartConfig = {
-        top,
-        left,
-        width: width || 600,
-        height: height || 200,
-        partId: partId || '',
-        showFormatter: showFormatter || 'percentage',
-        reportStatType: reportStatType || 'Cp',
-        directionSelected: directionSelected || ['x','y','z'],
-        timeType: timeType ? Object.assign({},initTimeType,timeType) : initTimeType,
-        threshold: threshold ? Object.assign({},initThreshold,threshold) : initThreshold,
-    };
-    return Object.assign({},component,{componentConfig: cpOrPpChartConfig});
-}
+import LoadingControl from '../LoadingControl';
 
 class CpOrPpChartControl extends Component {
 
@@ -42,23 +15,26 @@ class CpOrPpChartControl extends Component {
         super(props);
         this.state = {
             chartData: null,
-            subChartData: null
+            subChartData: null,
+            isLoading: false
         };
     }
 
     render(){
         const {component,zIndex,componentState} = this.props;
-        const {componentConfig} = integratedCpOrPpChartData(component);
-        const {top,left,width,height} = componentConfig || {};
+        const {isLoading} = this.state;
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
+        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <div ref="cpOrPpChart" className="v-report-chart"/>
+                <LoadingControl isLoading={isLoading}/>
+                <div ref="cpOrPpChart" className={chartClassName}/>
             </div>
         )
     }
@@ -66,34 +42,25 @@ class CpOrPpChartControl extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.cpOrPpChart);
-        const {component,index,componentState,onInitSet} = this.props;
-        if(componentState != 'view'){
-            const data = integratedCpOrPpChartData(component);
-            onInitSet && onInitSet(data,index);
-        }
         this.requestCpPpReport();
     }
 
     componentDidUpdate(nextProps,nextState){
-        let myChart = this.myChart;
-        const {componentConfig} = this.props.component || {};
-        const {partId,timeType,showFormatter,threshold,directionSelected,reportStatType} = componentConfig || {};
-        const {periodType} = timeType || {};
+        const {periodType} = objectUtility.integratedReportComponentData(this.props.component);
         const {chartData,subChartData} = this.state;
-        const nextConfig = nextProps.component && nextProps.component.componentConfig;
-        const isUpdateData = nextConfig.partId != partId || !objectUtility.isEqualObj(nextConfig.timeType,timeType) ||
-            !objectUtility.isEqualObj(nextConfig.threshold,threshold) || nextConfig.directionSelected != directionSelected ||
-            nextConfig.reportStatType != reportStatType;
-        const isUpdateChart = nextConfig.showFormatter != showFormatter || chartData != nextState.chartData;
-        const isUpdateSubChart = nextConfig.showFormatter != showFormatter || subChartData != nextState.subChartData;
+        const isUpdateData = nextProps.component !=  this.props.component;
+        const isUpdateChart = chartData != nextState.chartData;
+        const isUpdateSubChart = subChartData != nextState.subChartData;
         if(isUpdateData){
             this.requestCpPpReport();
         }
-        if(periodType == 16){
+        let period = periodType ? parseInt(periodType,10) : periodType;
+        if(period == 16){
             isUpdateChart && this.setCpOrPpChart();
         }else{
             isUpdateSubChart && this.setCpOrPpChart();
         }
+        let myChart = this.myChart;
         myChart && myChart.resize();
     }
 
@@ -103,49 +70,58 @@ class CpOrPpChartControl extends Component {
 
     handleSelectCurrentComponent(){
         const {component,index,onSet} = this.props;
-        const data = integratedCpOrPpChartData(component);
-        onSet && onSet(data,index);
+        onSet && onSet(component,index);
     }
 
     setCpOrPpChart(){
         const {lang,component} = this.props;
-        const {componentConfig} = component || {};
-        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang}) : {lang};
-        const {chartData,subChartData} = this.state;
+        const {chartData,subChartData,isLoading} = this.state;
+        if(isLoading){
+            return false;
+        }
+        const componentValues = objectUtility.integratedReportComponentData(component);
+        const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setRangeStatisticsChart(chartData,subChartData,chartSet);
-        let myChart = this.myChart;
+        let myChart = this.myChart = echarts.init(this.refs.cpOrPpChart);
         if(myChart){
             myChart.setOption(option);
         }
     }
 
     requestCpPpReport(){
-        const {componentConfig} = this.props.component || {};
-        const {timeType} = componentConfig || {};
-        const {periodType} = timeType || {};
+        const {periodType} = objectUtility.integratedReportComponentData(this.props.component);
+        let period = periodType ? parseInt(periodType,10) : periodType;
         const options = this.setRequestArgs();
         if(!options || !options.timeFrom || !options.timeTo){
             return;
         }
-        dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    chartData: body.rangeStatistics
-                });
-                if(periodType == 16){
+        this.setState({
+            isLoading: true
+        },() => {
+            dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
+                if(this.isMountedFlag){
                     this.setState({
-                        subChartData:null
+                        chartData: body.rangeStatistics
+                    });
+                    if(period == 16){
+                        this.setState({
+                            subChartData:null,
+                            isLoading: false
+                        });
+                    }
+                }
+            }).then(() => {
+                if(period != 16){
+                    this.requestSubCpPpReport();
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.props.setError(err);
+                    this.setState({
+                        isLoading: false
                     });
                 }
-            }
-        }).then(() => {
-            if(periodType != 16){
-                this.requestSubCpPpReport();
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
+            });
         });
     }
 
@@ -157,22 +133,31 @@ class CpOrPpChartControl extends Component {
         dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    subChartData: body.rangeStatistics
+                    subChartData: body.rangeStatistics,
+                    isLoading: false
                 });
             }
         }).catch(err => {
             if(this.isMountedFlag){
                 this.props.setError(err);
+                this.setState({
+                    isLoading: false
+                });
             }
         });
     }
 
     setRequestArgs(level){
-        const {componentConfig} = this.props.component || {};
-        const {partId,timeType,directionSelected,reportStatType,threshold} = componentConfig || {};
-        const {timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType} = timeType || {};
-        const {spec,reject} = threshold || {};
+        const componentValues = objectUtility.integratedReportComponentData(this.props.component);
+        let {partId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,directionSelected,
+            reportStatType,spec,reject} = chartUtility.getDateValues(componentValues);
         let options = null;
+        if(periodType){
+            periodType = parseInt(periodType,10);
+        }
+        if(reportDurationType){
+            reportDurationType = parseInt(reportDurationType,10);
+        }
         if(partId){
             const rangeName = reportStatType ? reportStatType.toLocaleUpperCase() : reportStatType;
             const ranges = [{

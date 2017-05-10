@@ -48,6 +48,10 @@ export function getLineConfig(lang) {
         label: lang.lineWidth,
         name: 'lineWidth',
         controlType: 'number',
+        controlProps: {
+            min: 1,
+            max: 10
+        },
         valueSource: 'specified',
         value: 2
     },{

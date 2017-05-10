@@ -654,6 +654,7 @@ export default {
     relatedPart: '关联零件',
     remarks: '备注',
     rejectLowerLimit: 'Reject下限',
+    rejectSpec: '报警公差',
     rejectUpperLimit: 'Reject上限',
     repeatability: '重复性',
     report: '报表',

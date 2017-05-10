@@ -40,6 +40,10 @@ export function getHistogramChartConfig(lang) {
         label: lang.startTime,
         name: 'timeFrom',
         controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
         valueSource: 'specified',
         value: ''
     },{
@@ -48,6 +52,10 @@ export function getHistogramChartConfig(lang) {
         label: lang.endTime,
         name: 'timeTo',
         controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
         valueSource: 'specified',
         value: ''
     },{
