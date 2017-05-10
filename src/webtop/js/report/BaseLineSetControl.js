@@ -10,7 +10,7 @@ class BaseLineSetControl extends Component {
 
     render(){
         const {lang,value} = this.props;
-        const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = value;
+        const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = value || {};
         let baseLine = '',key = '';
         switch (statType){
             case 'Average':
@@ -84,7 +84,7 @@ class BaseLineSetControl extends Component {
 
     handleSureFormSetting(changeValue){
         const {onChange,value} = this.props;
-        const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = value;
+        const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = value || {};
         let data = {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine};
         if(changeValue){
             data = Object.assign({},data,changeValue);
