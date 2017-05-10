@@ -768,10 +768,7 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: yAxisGreen,
                 label: {
                     normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
+                        show: yAxisGray < 16
                     }
                 },
                 itemStyle: {
@@ -791,10 +788,7 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: yAxisYellow,
                 label: {
                     normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
+                        show: yAxisGray < 16
                     }
                 },
                 itemStyle: {
@@ -814,10 +808,7 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: yAxisRed,
                 label: {
                     normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
+                        show: yAxisGray < 16
                     }
                 },
                 itemStyle: {
@@ -837,10 +828,7 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: yAxisFuchsia,
                 label: {
                     normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
+                        show: yAxisGray < 16
                     }
                 },
                 itemStyle: {
@@ -860,10 +848,7 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: yAxisGray,
                 label: {
                     normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
+                        show: yAxisGray < 16
                     }
                 },
                 itemStyle: {
@@ -898,21 +883,17 @@ export function setQualificationRateChart(chartData,chartSet) {
             bottom: 0,
             containLabel: true
         },
-        xAxis: [
-            {
-                type: 'category',
-                data: xAxis,
-                show: isShowXLabel
-            }
-        ],
-        yAxis: [
-            {
-                type: 'value',
-                boundaryGap: ['5%', '5%'],
-                min: yMinValue,
-                max: yMaxValue
-            }
-        ],
+        xAxis: {
+            type: 'category',
+            data: xAxis,
+            show: isShowXLabel
+        },
+        yAxis: {
+            type: 'value',
+            boundaryGap: ['5%', '5%'],
+            min: yMinValue,
+            max: yMaxValue
+        },
         series: series
     };
     return option;

@@ -120,6 +120,10 @@ class HistogramChartControl extends Component {
                 limit: limit,
                 dimensionId: parseInt(dimensionId, 10),
             };
+        }else{
+            this.setState({
+                histogramData: null
+            });
         }
         return options;
     }

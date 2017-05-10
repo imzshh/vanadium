@@ -124,6 +124,10 @@ class CIIChartControl extends Component {
                 statisticPeriodType: statisticPeriodType,
                 modelId: partId
             };
+        }else{
+            this.setState({
+                ciiStatistics: null
+            });
         }
         return options;
     }

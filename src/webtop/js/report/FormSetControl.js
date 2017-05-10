@@ -16,6 +16,7 @@ import FontFamilySelect from './FontFamilySelect';
 import FontSizeSelect from './FontSizeSelect';
 import FontStyleSelect from './FontStyleSelect';
 import InputColor from './InputColor';
+import QueryModeSetControl from './QueryModeSetControl';
 import SelectDimension from './SelectDimensionControl';
 import SelectPart from './SelectPartControl';
 import UpLoadButton from './UpLoadButton';
@@ -130,6 +131,9 @@ class FormSetControl extends Component {
                 case 'part':
                     ComponentType = SelectPart;
                     break;
+                case 'queryModeSet':
+                    ComponentType = QueryModeSetControl;
+                    break;
                 case 'radio':
                     ComponentType = RadioGroup;
                     controlChildren && controlChildren.forEach((item,index) => {
@@ -170,7 +174,7 @@ class FormSetControl extends Component {
                 </FormItem>);
                 let itemComponent = children && children.length ?
                     <ComponentType {...componentProps}>{children}</ComponentType> : <ComponentType {...componentProps}/>;
-                if(valueSource != 'specified'){
+                if(valueSource && valueSource != 'specified'){
                     const selectOptions = [];
                     let relationFormItems = null;
                     if(valueSource == 'reportAttribute'){

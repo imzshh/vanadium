@@ -109,7 +109,10 @@ class ParetoChartControl extends Component {
         const {partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,baseLineSet} = objectUtility.integratedReportComponentData(this.props.component);
         const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = baseLineSet || {};
         let options = null;
-        if(partId && statType){
+        if(partId){
+            if(!statType){
+                return null;
+            }
             options = {
                 modelId: partId,
                 timeFrom: timeFrom,
@@ -127,6 +130,10 @@ class ParetoChartControl extends Component {
                 cpkLine: cpkLine,
                 specLine: specLine
             };
+        }else{
+            this.setState({
+                paretoItems: null
+            });
         }
         return options;
     }

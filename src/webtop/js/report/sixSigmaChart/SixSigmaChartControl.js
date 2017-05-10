@@ -196,6 +196,11 @@ class SixSigmaChartControl extends Component {
                 options.timeFrom = subTimeFrom;
                 options.timeTo = subTimeTo;
             }
+        }else{
+            this.setState({
+                chartData: null,
+                subChartData: null
+            });
         }
         return options;
     }

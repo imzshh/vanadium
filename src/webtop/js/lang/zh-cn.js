@@ -549,6 +549,7 @@ export default {
     partMessage:'零件信息',
     partlyValid: '部分有效',
     PartPermission: '零件权限',
+    partSizeQualificationRateChart: '零件尺寸合格率',
     password: '密码',
     passwordConfirm: '确认密码',
     passwordOld: '原密码',

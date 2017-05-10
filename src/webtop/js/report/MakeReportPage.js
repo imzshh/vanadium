@@ -15,6 +15,7 @@ import LineControl from './line/LineControl';
 import MakeReportToolBox from './MakeReportToolBox';
 import NodeControl from './node/NodeControl';
 import ParetoChartControl from './paretoChart/ParetoChartControl';
+import PartSizeQualificationRateControl from './partSizeQualificationRate/PartSizeQualificationRateControl';
 import QualificationRateChartControl from './qualificationRateChart/QualificationRateChartControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
@@ -91,6 +92,9 @@ class MakeReportPage extends Component {
                     break;
                 case 'paretoChart':
                     ComponentType = ParetoChartControl;
+                    break;
+                case 'partSizeQualificationRate':
+                    ComponentType = PartSizeQualificationRateControl;
                     break;
                 case 'qualificationRateChart':
                     ComponentType = QualificationRateChartControl;

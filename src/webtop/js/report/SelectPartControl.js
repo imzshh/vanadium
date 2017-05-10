@@ -3,7 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Card,message} from 'antd';
+import {Button,Icon,message} from 'antd';
 
 import SelectPartModal from '../components/SelectPartModal';
 
@@ -27,6 +27,7 @@ class SelectPartControl extends Component {
                 <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
+                <span className="v-report-delete-btn" onClick={this.handleCancelPartId.bind(this)}><Icon type="close-circle-o" /></span>
             </div>
         )
     }
@@ -72,6 +73,11 @@ class SelectPartControl extends Component {
     handleSelectedPart(value){
         const {onChange} = this.props;
         onChange && onChange(value);
+    }
+
+    handleCancelPartId(){
+        const {onChange} = this.props;
+        onChange && onChange('');
     }
 }
 

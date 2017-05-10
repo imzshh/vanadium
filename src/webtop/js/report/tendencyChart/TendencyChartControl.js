@@ -119,6 +119,10 @@ class TendencyChartControl extends Component {
                 dimensionIds: [parseInt(dimensionId,10)],
                 includeDimensionStatistic: true
             };
+        }else{
+            this.setState({
+                tendencyMetrics: null
+            });
         }
         return options;
     }

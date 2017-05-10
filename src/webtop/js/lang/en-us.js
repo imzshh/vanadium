@@ -552,6 +552,7 @@ export default {
     partMessage:'Part information',
     partlyValid: 'Partially valid',
     PartPermission: 'Part permission',
+    partSizeQualificationRateChart: 'Part size qualification rate',
     password: 'Password',
     passwordConfirm: 'Confirm password',
     passwordOld: 'Old password',

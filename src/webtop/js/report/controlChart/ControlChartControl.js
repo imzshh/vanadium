@@ -124,6 +124,10 @@ class ControlChartControl extends Component {
                 subGroupCapacity: subGroupCapacity,
                 dimensionId: dimensionId
             };
+        }else{
+            this.setState({
+                controlCharts: null
+            });
         }
         return options;
     }
