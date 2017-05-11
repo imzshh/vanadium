@@ -8,6 +8,7 @@ import * as objectUtility from '../../utilities/objectUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
 import LoadingControl from '../LoadingControl';
+import PartSizeQualificationRateTable from './PartSizeQualificationRateTable';
 
 class PartSizeQualificationRateControl extends Component {
 
@@ -21,19 +22,31 @@ class PartSizeQualificationRateControl extends Component {
 
     render() {
         const {component, zIndex,componentState} = this.props;
-        const {isLoading} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
+        const {isLoading,qualityStatistics} = this.state;
+        const {top,left,width,height,isTrendSelected,isSpecSelected,isRejectSelected,
+            isUndeterminedSelected} = objectUtility.integratedReportComponentData(component);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
+        const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
-        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
+        const contentClassName = isLoading ? 'v-hide-div' : '';
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
-                <div ref="partSizeQRChart" className={chartClassName}/>
+                <div className={contentClassName}>
+                    <div className="v-PartSizeQualificationRate-chart">
+                        <div ref="partSizeQRChart" className='v-report-chart'/>
+                    </div>
+                    <div className="v-PartSizeQualificationRate-table">
+                        {
+                            qualityStatistics ?
+                                <PartSizeQualificationRateTable data={qualityStatistics} params={tableParams}/> : ''
+                        }
+                    </div>
+                </div>
             </div>
         )
     }

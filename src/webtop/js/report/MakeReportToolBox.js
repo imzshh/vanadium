@@ -62,10 +62,17 @@ class MakeReportToolBox extends Component {
                         </li>
                     </ul>
                 </GroupControl>
-                <GroupControl title={lang.others}>
+                {/*<GroupControl title={lang.others}>*/}
+                    {/*<ul className="v-tool-list v-tool-margin">*/}
+                        {/*<li onDragEnd={() => {this.handleSetReportBox('node')}} draggable={true}>*/}
+                            {/*<Icon type="credit-card"/><span>{lang.node}</span>*/}
+                        {/*</li>*/}
+                    {/*</ul>*/}
+                {/*</GroupControl>*/}
+                <GroupControl title={lang.table}>
                     <ul className="v-tool-list v-tool-margin">
-                        <li onDragEnd={() => {this.handleSetReportBox('node')}} draggable={true}>
-                            <Icon type="credit-card"/><span>{lang.node}</span>
+                        <li onDragEnd={() => {this.handleSetReportBox('productQualityReport')}} draggable={true}>
+                            <Icon type="table"/><span>{lang.productQualityReport}</span>
                         </li>
                     </ul>
                 </GroupControl>

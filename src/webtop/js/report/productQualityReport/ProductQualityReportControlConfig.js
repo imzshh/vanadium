@@ -1,0 +1,86 @@
+/**
+ * Created by benyue.liu on 2017/5/11.
+ */
+export function getProductQualityReportConfig(lang) {
+    return [{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.top,
+        name: 'top',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.left,
+        name: 'left',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.height,
+        name: 'height',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 600
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.width,
+        name: 'width',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 800
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.startTime,
+        name: 'timeFrom',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.endTime,
+        name: 'timeTo',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.carBodyCode,
+        name: 'codes',
+        controlType: 'string',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.samplesCount,
+        name: 'limit',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.dimension,
+        name: 'dimensionIds',
+        controlType: 'dimension',
+        valueSource: 'specified',
+        value: ''
+    }];
+}

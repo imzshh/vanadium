@@ -634,10 +634,12 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
 
 /*--------------------------------------------- Qualification rate chart setting start ---------------------------------------------*/
 export function setQualificationRateChart(chartData,chartSet) {
-    const {showFormatter = 'percentage',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,isUndeterminedSelected,lang} = chartSet || {};
+    const {showFormatter = 'percentage',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,
+        isUndeterminedSelected,lang,isShowLegend,isShow} = chartSet || {};
     let series = [],xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], yAxisFuchsia = [], yAxisGray = [],
         yMinValue = 0, yMaxValue = null, legend = [],isGreen = false, isGray = false, isRed = false, isFuchsia = false,isYellow =false,
         greenName = null,yellowName = null,redName = null,fuchsiaName = null;
+    let passRateLine = null,averagePassRateLine = null,averagePassRateYAxis = [],alarmLine = null,alarmYAxis = [];
     if (chartData) {
         function setRate(rate) {
             let greenData = 0, yellowData = 0, redData = 0,fuchsiaData = 0, grayData = 0, total = 0;
@@ -721,6 +723,13 @@ export function setQualificationRateChart(chartData,chartSet) {
                 yMinValue = 0;
                 yMaxValue = 100;
                 total = (greenData + yellowData + redData + fuchsiaData + grayData);
+                if(passRateLine){
+                    if((greenData + yellowData)*100/total){
+                        passRateLine = passRateLine + ((greenData + yellowData)*100/total);
+                    }
+                }else{
+                    passRateLine = (greenData + yellowData)*100/total;
+                }
                 yAxisGreen.push({
                     value: (greenData * 100 / total).toFixed(2)
                 });
@@ -738,7 +747,6 @@ export function setQualificationRateChart(chartData,chartSet) {
                 });
             }
         }
-
         if (reportGroupType === "cycle") {
             chartData.forEach(rate=> {
                 setRate(rate);
@@ -759,6 +767,42 @@ export function setQualificationRateChart(chartData,chartSet) {
                 xAxis.push(rate.formattedBeginTime || rate.beginTime);
             });
         }
+        if(showFormatter == 'percentage'){
+            averagePassRateLine = (passRateLine/chartData.length).toFixed(2);
+            alarmLine = averagePassRateLine - 5;
+            chartData.forEach(item => {
+                averagePassRateYAxis.push(averagePassRateLine);
+                alarmYAxis.push(alarmLine);
+            });
+        }
+        if(averagePassRateYAxis && averagePassRateYAxis.length){
+            series.push({
+                type: 'line',
+                stack: 'averagePassRate',
+                symbol: 'none',
+                data: averagePassRateYAxis,
+                lineStyle: {
+                    normal: {
+                        color: '#28489e',
+                        width: 2
+                    }
+                }
+            });
+        }
+        if(alarmYAxis && alarmYAxis.length){
+            series.push({
+                type: 'line',
+                stack: 'alarm',
+                symbol: 'none',
+                data: alarmYAxis,
+                lineStyle: {
+                    normal: {
+                        color: '#e72820',
+                        width: 2
+                    }
+                }
+            });
+        }
         if (isGreen) {
             const greenObj = {
                 key: 1,
@@ -768,7 +812,8 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: yAxisGreen,
                 label: {
                     normal: {
-                        show: yAxisGray < 16
+                        show: yAxisGreen.length < 16,
+                        formatter: showFormatter == 'percentage' ?  '{c}%' : null
                     }
                 },
                 itemStyle: {
@@ -788,7 +833,8 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: yAxisYellow,
                 label: {
                     normal: {
-                        show: yAxisGray < 16
+                        show: yAxisYellow.length < 16,
+                        formatter: showFormatter == 'percentage' ?  '{c}%' : null
                     }
                 },
                 itemStyle: {
@@ -806,11 +852,6 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisRed,
-                label: {
-                    normal: {
-                        show: yAxisGray < 16
-                    }
-                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getRedColor(),
@@ -826,11 +867,6 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisFuchsia,
-                label: {
-                    normal: {
-                        show: yAxisGray < 16
-                    }
-                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getFuchsiaColor(),
@@ -846,11 +882,6 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisGray,
-                label: {
-                    normal: {
-                        show: yAxisGray < 16
-                    }
-                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getGrayColor(),
@@ -860,10 +891,6 @@ export function setQualificationRateChart(chartData,chartSet) {
             series.push(grayObj);
         }
     }
-    let isShowXLabel = true;
-    if(reportGroupType == 'cycle'){
-        isShowXLabel = false;
-    }
     const option = {
         animation: false,
         tooltip: {
@@ -871,28 +898,31 @@ export function setQualificationRateChart(chartData,chartSet) {
         },
         legend: {
             data: legend,
-            show: legend && legend.length ? true : false,
+            show: isShowLegend && legend && legend.length ? true : false,
             orient: 'horizontal',
             left: 'center',
             selectedMode: false,
         },
         grid: {
-            top: legend && legend.length ? 30 : 5,
-            left: '1%',
+            top: isShowLegend && legend && legend.length ? 30 : 5,
+            left: 50,
             right: 0,
-            bottom: 0,
-            containLabel: true
+            bottom: 5,
+            containLabel: false
         },
         xAxis: {
             type: 'category',
             data: xAxis,
-            show: isShowXLabel
+            show: false
         },
         yAxis: {
             type: 'value',
             boundaryGap: ['5%', '5%'],
             min: yMinValue,
-            max: yMaxValue
+            max: yMaxValue,
+            axisLabel: {
+                formatter: showFormatter == 'percentage' ? '{value}%' : null
+            }
         },
         series: series
     };

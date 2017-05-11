@@ -13,6 +13,7 @@ import LineControl from './line/LineControl';
 import NodeControl from './node/NodeControl';
 import ParetoChartControl from './paretoChart/ParetoChartControl';
 import PartSizeQualificationRateControl from './partSizeQualificationRate/PartSizeQualificationRateControl';
+import ProductQualityReportControl from './productQualityReport/ProductQualityReportControl';
 import QualificationRateChartControl from './qualificationRateChart/QualificationRateChartControl';
 import SixSigmaChartControl from './sixSigmaChart/SixSigmaChartControl';
 import TendencyChartControl from './tendencyChart/TendencyChartControl';
@@ -57,6 +58,9 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'partSizeQualificationRate':
                     ComponentType = PartSizeQualificationRateControl;
+                    break;
+                case 'productQualityReport':
+                    ComponentType = ProductQualityReportControl;
                     break;
                 case 'qualificationRateChart':
                     ComponentType = QualificationRateChartControl;

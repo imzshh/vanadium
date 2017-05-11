@@ -25,7 +25,7 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         name: 'height',
         controlType: 'number',
         valueSource: 'specified',
-        value: 200
+        value: 400
     },{
         groupName: lang.size,
         groupId: 1,
@@ -81,7 +81,7 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         name: 'isTrendSelected',
         controlType: 'checkbox',
         valueSource: 'specified',
-        value: false
+        value: true
     },{
         groupName: lang.productionTrend,
         groupId: 3,
@@ -97,7 +97,7 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         name: 'isRejectSelected',
         controlType: 'checkbox',
         valueSource: 'specified',
-        value: true
+        value: false
     },{
         groupName: lang.productionTrend,
         groupId: 3,
@@ -129,5 +129,8 @@ export function getPartSizeQualificationRateChartConfig(lang) {
             name: lang.amount
         }],
         value: 'percentage'
+    },{
+        name: 'isShowLegend',
+        value: false
     }];
 }
