@@ -75,7 +75,7 @@ class WebtopApp extends Component {
         }
 
         if (error && error !== this._lastError) {
-            message.error(error.message);
+            message.error(error.message, 5);
             this._lastError = error;
         }
     }
