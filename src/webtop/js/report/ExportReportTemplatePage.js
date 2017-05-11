@@ -16,17 +16,18 @@ class ExportReportTemplatePage extends Component {
     }
 
     render(){
+        const {options} = this.props.params;
         const {currentReport} = this.state;
         const reportItems = [];
         currentReport && currentReport.forEach((item,index) => {
-            let isPagingFlag = true;
-            if(currentReport.length -1 == index){
-                isPagingFlag = false;
+            reportItems.push(<ReportTemplateCanvasControl page={item.components} key={item.id}
+                                                          index={index} isPaging={true} state="export"/>);
+            if(!options && index < currentReport.length - 1){
+                reportItems.push(<div className="v-report-canvas-placeholder" key={index}></div>);
             }
-            reportItems.push(<ReportTemplateCanvasControl page={item.components} key={item.id} index={index} isPaging={isPagingFlag} state="export"/>);
         });
         return (
-            <div className="v-view-report-page">
+            <div className="v-export-report">
                 {reportItems}
             </div>
         )
@@ -55,7 +56,7 @@ class ExportReportTemplatePage extends Component {
             reportApi.getReportById(reportId).then(({response,body}) => {
                 if(this.isMountedReportTplFlag){
                     const {detail} = body.report || {};
-                    const {pageConfig,pages} = detail || {};
+                    const {attributes,pages} = detail || {};
                     this.setState({
                         currentReport: pages || []
                     });

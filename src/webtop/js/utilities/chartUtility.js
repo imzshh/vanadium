@@ -240,7 +240,7 @@ export function setHistogramChart(chartData,chartSet) {
                     normal: {
                         show: true,
                         textStyle: {
-                            fontSize: 6
+                            fontSize: 12
                         }
                     }
                 },
@@ -257,10 +257,15 @@ export function setControlChart(chartData,chartSet) {
     let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
         yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
     let topSubGroups = [],bottomSubGroups = [];
+    let topChartTitle = lang.averageControlChart;
+    let bottomChartTitle = lang.rangeControlChart;
     if(chartData && chartData.length){
         let tCenter = (chartData[0].lowerLimit + chartData[0].upperLimit)/2 ;
         topSubGroups = chartData[0].subGroups;
         topTitle = chartData[0].controlChartMode;
+        if(topTitle == "Individual"){
+            topChartTitle = lang.IndividualControlChart;
+        }
         topSubGroups.forEach(group => {
             let xName = lang.subGroupCode + ":" + group.name;
             topSubGroupCode.push(xName);
@@ -276,6 +281,11 @@ export function setControlChart(chartData,chartSet) {
 
         bottomSubGroups = chartData[1].subGroups;
         bottomTitle = chartData[1].controlChartMode;
+        if(bottomTitle == "StandardDeviation"){
+            bottomChartTitle = lang.sigmaControlChart;
+        }else if(bottomTitle == "MovingRange"){
+            bottomChartTitle = lang.movingRangeControlChart;
+        }
         let bCenter = (chartData[1].lowerLimit + chartData[1].upperLimit)/2 ;
         bottomSubGroups.forEach(group => {
             let xName = lang.subGroupCode + ":" + group.name;
@@ -298,12 +308,19 @@ export function setControlChart(chartData,chartSet) {
 
     let topOption = {
         animation: false,
+        title: {
+            text: topChartTitle,
+            textBaseline: 'top',
+            textStyle: {
+                fontSize: 10
+            }
+        },
         tooltip: {
             trigger: 'axis',
             show: yTopAxis.length ? true : false
         },
         grid: {
-            top: '10px',
+            top: 25,
             left: '0.5%',
             right: 0,
             bottom: 5,
@@ -353,12 +370,19 @@ export function setControlChart(chartData,chartSet) {
 
     let bottomOption = {
         animation: false,
+        title: {
+            text: bottomChartTitle,
+            textBaseline: 'top',
+            textStyle: {
+                fontSize: 10
+            }
+        },
         tooltip:{
             trigger: 'axis',
             show: yBottomAxis.length ? true : false
         },
         grid:{
-            top: '10px',
+            top: 25,
             left: '0.5%',
             right: 0,
             bottom: 5,
@@ -476,9 +500,13 @@ export function setCIIChart(chartData,chartSet) {
 
 /*--------------------------------------------- CP/CPK/PP/PPK/SixSigma chart setting start ---------------------------------------------*/
 export function setRangeStatisticsChart(chartData,subChartData,chartSet){
-    const {showFormatter,timeType,threshold,reportStatType,lang} = chartSet || {};
-    const {spec,reject} = threshold || {};
-    const {periodType,reportDurationType} = timeType || {};
+    let {showFormatter,periodType,reportDurationType,spec,reject,reportStatType,lang} = chartSet || {};
+    if(periodType){
+        periodType = parseInt(periodType,10);
+    }
+    if(reportDurationType){
+        reportDurationType = parseInt(reportDurationType,10);
+    }
     const showType = periodType == 16 ? reportDurationType : periodType;
     let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '50px';
     if(chartData){
@@ -606,10 +634,12 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
 
 /*--------------------------------------------- Qualification rate chart setting start ---------------------------------------------*/
 export function setQualificationRateChart(chartData,chartSet) {
-    const {showFormatter = 'percentage',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,isUndeterminedSelected,lang} = chartSet || {};
+    const {showFormatter = 'percentage',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,
+        isUndeterminedSelected,lang,isShowLegend,isShow} = chartSet || {};
     let series = [],xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], yAxisFuchsia = [], yAxisGray = [],
         yMinValue = 0, yMaxValue = null, legend = [],isGreen = false, isGray = false, isRed = false, isFuchsia = false,isYellow =false,
         greenName = null,yellowName = null,redName = null,fuchsiaName = null;
+    let passRateLine = null,averagePassRateLine = null,averagePassRateYAxis = [],alarmLine = null,alarmYAxis = [];
     if (chartData) {
         function setRate(rate) {
             let greenData = 0, yellowData = 0, redData = 0,fuchsiaData = 0, grayData = 0, total = 0;
@@ -693,6 +723,13 @@ export function setQualificationRateChart(chartData,chartSet) {
                 yMinValue = 0;
                 yMaxValue = 100;
                 total = (greenData + yellowData + redData + fuchsiaData + grayData);
+                if(passRateLine){
+                    if((greenData + yellowData)*100/total){
+                        passRateLine = passRateLine + ((greenData + yellowData)*100/total);
+                    }
+                }else{
+                    passRateLine = (greenData + yellowData)*100/total;
+                }
                 yAxisGreen.push({
                     value: (greenData * 100 / total).toFixed(2)
                 });
@@ -710,7 +747,6 @@ export function setQualificationRateChart(chartData,chartSet) {
                 });
             }
         }
-
         if (reportGroupType === "cycle") {
             chartData.forEach(rate=> {
                 setRate(rate);
@@ -731,6 +767,42 @@ export function setQualificationRateChart(chartData,chartSet) {
                 xAxis.push(rate.formattedBeginTime || rate.beginTime);
             });
         }
+        if(showFormatter == 'percentage'){
+            averagePassRateLine = (passRateLine/chartData.length).toFixed(2);
+            alarmLine = averagePassRateLine - 5;
+            chartData.forEach(item => {
+                averagePassRateYAxis.push(averagePassRateLine);
+                alarmYAxis.push(alarmLine);
+            });
+        }
+        if(averagePassRateYAxis && averagePassRateYAxis.length){
+            series.push({
+                type: 'line',
+                stack: 'averagePassRate',
+                symbol: 'none',
+                data: averagePassRateYAxis,
+                lineStyle: {
+                    normal: {
+                        color: '#28489e',
+                        width: 2
+                    }
+                }
+            });
+        }
+        if(alarmYAxis && alarmYAxis.length){
+            series.push({
+                type: 'line',
+                stack: 'alarm',
+                symbol: 'none',
+                data: alarmYAxis,
+                lineStyle: {
+                    normal: {
+                        color: '#e72820',
+                        width: 2
+                    }
+                }
+            });
+        }
         if (isGreen) {
             const greenObj = {
                 key: 1,
@@ -740,10 +812,8 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: yAxisGreen,
                 label: {
                     normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
+                        show: yAxisGreen.length < 16,
+                        formatter: showFormatter == 'percentage' ?  '{c}%' : null
                     }
                 },
                 itemStyle: {
@@ -763,10 +833,8 @@ export function setQualificationRateChart(chartData,chartSet) {
                 data: yAxisYellow,
                 label: {
                     normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
+                        show: yAxisYellow.length < 16,
+                        formatter: showFormatter == 'percentage' ?  '{c}%' : null
                     }
                 },
                 itemStyle: {
@@ -784,14 +852,6 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisRed,
-                label: {
-                    normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
-                    }
-                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getRedColor(),
@@ -807,14 +867,6 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisFuchsia,
-                label: {
-                    normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
-                    }
-                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getFuchsiaColor(),
@@ -830,14 +882,6 @@ export function setQualificationRateChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxisGray,
-                label: {
-                    normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
-                    }
-                },
                 itemStyle: {
                     normal: {
                         color: webtopUtility.getGrayColor(),
@@ -847,10 +891,6 @@ export function setQualificationRateChart(chartData,chartSet) {
             series.push(grayObj);
         }
     }
-    let isShowXLabel = true;
-    if(reportGroupType == 'cycle'){
-        isShowXLabel = false;
-    }
     const option = {
         animation: false,
         tooltip: {
@@ -858,33 +898,32 @@ export function setQualificationRateChart(chartData,chartSet) {
         },
         legend: {
             data: legend,
-            show: legend && legend.length ? true : false,
+            show: isShowLegend && legend && legend.length ? true : false,
             orient: 'horizontal',
             left: 'center',
             selectedMode: false,
         },
         grid: {
-            top: legend && legend.length ? 30 : 5,
-            left: '1%',
+            top: isShowLegend && legend && legend.length ? 30 : 5,
+            left: 50,
             right: 0,
-            bottom: 0,
-            containLabel: true
+            bottom: 5,
+            containLabel: false
         },
-        xAxis: [
-            {
-                type: 'category',
-                data: xAxis,
-                show: isShowXLabel
+        xAxis: {
+            type: 'category',
+            data: xAxis,
+            show: false
+        },
+        yAxis: {
+            type: 'value',
+            boundaryGap: ['5%', '5%'],
+            min: yMinValue,
+            max: yMaxValue,
+            axisLabel: {
+                formatter: showFormatter == 'percentage' ? '{value}%' : null
             }
-        ],
-        yAxis: [
-            {
-                type: 'value',
-                boundaryGap: ['5%', '5%'],
-                min: yMinValue,
-                max: yMaxValue
-            }
-        ],
+        },
         series: series
     };
     return option;
@@ -986,10 +1025,7 @@ export function setParetoChart(chartData,chartSet) {
                 data: yAxis,
                 label: {
                     normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
+                        show: yAxis.length < 16,
                     }
                 },
             },
@@ -1084,3 +1120,113 @@ export function getWeekNumber(date){
     return week;
 }
 /*--------------------------------------------- WeekNumber setting end ---------------------------------------------*/
+
+/*--------------------------------------------- subTime setting start ---------------------------------------------*/
+function settingDaySub(date){
+    let subStart = (new DateTime(date)).addDays(0).getValue();
+    let subStartMonth = subStart.getMonth() + 1;
+    let subStartTime = subStart.getFullYear() + '-' + (subStartMonth >= 10 ? subStartMonth : '0' + subStartMonth)+ '-'
+        + (subStart.getDate() >= 10 ? subStart.getDate() : '0' + subStart.getDate());
+
+    subStart.setDate(subStart.getDate() + 1);
+    let subEndMonth = subStart.getMonth() + 1;
+    let subEndTime = subStart.getFullYear() + '-' + (subEndMonth >= 10 ? subEndMonth : '0' + subEndMonth) + '-'
+        + (subStart.getDate() >= 10 ? subStart.getDate() : '0' + subStart.getDate());
+    return {subTimeFrom:subStartTime,subTimeTo:subEndTime};
+}
+
+function settingWeekSub(date){
+    let subStart = (new DateTime(date)).addDays(0).getValue();
+    let day = subStart.getDay() || 7;
+    subStart.setDate(subStart.getDate()-day + 1);
+    let subStartMonth = subStart.getMonth() + 1;
+    let subStartTime = subStart.getFullYear() + '-' + (subStartMonth >= 10 ? subStartMonth : '0' + subStartMonth) + '-'
+        + (subStart.getDate() >= 10 ? subStart.getDate() : '0' + subStart.getDate());
+
+    let subEnd = (new DateTime(date)).addDays(0).getValue();
+    subEnd.setDate(subEnd.getDate()+(7-day));
+    let subEndMonth = subEnd.getMonth() + 1;
+    let subEndTime = subEnd.getFullYear() + '-' + (subEndMonth >= 10 ? subEndMonth : '0' + subEndMonth) + '-'
+        + (subEnd.getDate() >= 10 ? subEnd.getDate() : '0' + subEnd.getDate());
+    return {subTimeFrom:subStartTime,subTimeTo:subEndTime};
+}
+
+function settingMonthSub(date){
+    let subStart = (new DateTime(date)).addDays(0).getValue();
+    let subMonth = subStart.getMonth() + 1;
+    let days = new Date(subStart.getFullYear(),subStart.getMonth()+1,0).getDate();
+    let firstDay = subStart.getFullYear() + '-' + (subMonth >= 10 ? subMonth : '0' + subMonth) + '-1';
+    let lastDay = subStart.getFullYear() + '-' + (subMonth >= 10 ? subMonth : '0' + subMonth) + '-' + (days >= 10 ? days : '0' + days);
+    return {subTimeFrom:firstDay,subTimeTo:lastDay};
+}
+
+function settingDate(startTime,date,periodType){
+    let endTime = (new DateTime(date)).addDays(0).getValue();
+    let subTimeFrom = undefined;
+    let subTimeTo = undefined;
+    if(periodType == 2){
+        let days = settingDaySub(date);
+        subTimeFrom = days.subTimeFrom;
+        subTimeTo = days.subTimeTo;
+        endTime.setDate(endTime.getDate() - 2);
+    }else if(periodType == 4){
+        let week = settingWeekSub(date);
+        subTimeFrom = week.subTimeFrom;
+        subTimeTo = week.subTimeTo;
+        endTime.setDate(endTime.getDate() - 14);
+    }else if(periodType == 8){
+        let subMonth = settingMonthSub(date);
+        subTimeFrom = subMonth.subTimeFrom;
+        subTimeTo = subMonth.subTimeTo;
+        endTime.setMonth(endTime.getMonth() - 2);
+    }
+    let month = endTime.getMonth() + 1;
+    let timeFrom = endTime.getFullYear() + '-' + (month >= 10 ? month : '0' + month) + '-'
+        + (endTime.getDate() >= 10 ? endTime.getDate() : '0' + endTime.getDate());
+    if(periodType == 16){
+        timeFrom = startTime;
+        subTimeFrom = startTime;
+        subTimeTo = startTime;
+    }
+    return {
+        timeFrom: timeFrom,
+        subTimeFrom: subTimeFrom,
+        subTimeTo: subTimeTo
+    };
+}
+
+export function getDateValues(data){
+    let {timeFrom,timeTo,periodType} = data;
+    if(periodType){
+        periodType = parseInt(periodType,10);
+    }
+    if(!timeTo){
+        timeTo = new Date();
+    }
+    let startTime = undefined;
+    let endTime = undefined;
+    let subTimeTo = undefined;
+    let subTimeFrom = undefined;
+    if(timeTo){
+        if(timeTo.constructor === String){
+            timeTo = new Date(timeTo);
+        }
+        let month = timeTo.getMonth() + 1;
+        endTime = timeTo.getFullYear() + '-' + (month >= 10 ? month : '0'+ month)  + '-' + (timeTo.getDate() >= 10 ? timeTo.getDate() : '0' + timeTo.getDate());
+        let dateTime = settingDate(timeFrom,timeTo,periodType);
+        startTime = dateTime.timeFrom;
+        subTimeTo = dateTime.subTimeTo;
+        subTimeFrom = dateTime.subTimeFrom;
+    }
+    let formData = {
+        timeFrom: startTime,
+        timeTo: endTime,
+        subTimeTo: subTimeTo,
+        subTimeFrom: subTimeFrom,
+    };
+    if(data){
+        formData = Object.assign({},data,formData);
+    }
+    return formData;
+}
+/*--------------------------------------------- subTime setting end ---------------------------------------------*/

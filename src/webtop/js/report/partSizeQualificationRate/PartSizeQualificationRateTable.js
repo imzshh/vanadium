@@ -1,0 +1,107 @@
+/**
+ * Created by benyue.liu on 2017/5/11.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../../utilities/reduxUtility';
+import * as webtopUtility from '../../utilities/webtopUtility';
+import {Table} from 'antd';
+
+class PartSizeQualificationRateTable extends Component {
+
+    render(){
+        const {lang,data,params} = this.props;
+        const columns = [];
+        const dataSource = [];
+        if(data && params){
+            const {isUndeterminedSelected,isTrendSelected,isRejectSelected} = params;
+            let nameObj,remarkObj,weekObj,greenValue,yellowValue,redValue;
+            data.forEach((item,index) => {
+                !nameObj && (nameObj = {});
+                !remarkObj && (remarkObj = {});
+                !weekObj && (weekObj = {});
+                !greenValue && (greenValue = {});
+                !yellowValue && (yellowValue = {});
+                !redValue && (redValue = {});
+                let greenData = 0, yellowData = 0, redData = 0,fuchsiaData = 0, grayData = 0;
+                const {measuredCount,undeterminedCount,inTrendCount,inSpecCount,inRejectCount,name,beginTime,target} = item;
+                const {detail} = target || {};
+                const {extraAttributes,qualityStatistic} = detail || {};
+                const {remark,week} = extraAttributes || {};
+                if(isUndeterminedSelected){
+                    grayData = undeterminedCount;
+                }
+                if(!isTrendSelected && !isRejectSelected){
+                    greenData = inSpecCount;
+                    redData = measuredCount - inSpecCount;
+                }
+                else if(isTrendSelected && !isRejectSelected){
+                    greenData = inTrendCount;
+                    yellowData = inSpecCount - inTrendCount;
+                    redData = measuredCount - inSpecCount;
+                }
+                else if(!isTrendSelected && isRejectSelected){
+                    greenData = inSpecCount;
+                    redData = measuredCount - inSpecCount;
+                }
+                else if(isTrendSelected && isRejectSelected){
+                    greenData = inTrendCount;
+                    yellowData = inSpecCount - inTrendCount;
+                    redData = measuredCount - inSpecCount;
+                }
+                columns.push({
+                    title: name,
+                    dataIndex: `sample_${name}`,
+                    key: index,
+                    width: `${100/data.length}%`,
+                    render: (text,row,index) => {
+                        return <div className="v-table-td-content">{text}</div>;
+                    }
+                });
+                nameObj[`sample_${name}`] = name;
+                remarkObj[`sample_${name}`] = remark;
+                weekObj[`sample_${name}`] = week;
+                redValue[`sample_${name}`] = redData;
+                yellowValue[`sample_${name}`] = yellowData;
+                greenValue[`sample_${name}`] = greenData;
+            });
+            nameObj && dataSource.push(nameObj);
+            remarkObj && dataSource.push(remarkObj);
+            weekObj && dataSource.push(weekObj);
+            redValue && dataSource.push(redValue);
+            yellowValue && dataSource.push(yellowValue);
+            greenValue && dataSource.push(greenValue);
+        }
+        return(
+            <div className="v-report-table">
+                <ul className="v-report-table-title">
+                    <li className="v-font-weight">No.</li>
+                    <li className="v-font-weight">Remark</li>
+                    <li className="v-font-weight">Week</li>
+                    <li style={{backgroundColor: webtopUtility.getRedColor()}}>
+                        <div className="v-font-size" >{'>100%Tol.'}</div>
+                    </li>
+                    <li style={{backgroundColor: webtopUtility.getYellowColor()}}>
+                        <div className="v-font-size" >{'>75%Tol.'}</div>
+                    </li>
+                    <li style={{backgroundColor: webtopUtility.getGreenColor()}}>
+                        <div className="v-font-size" >{'≤75%Tol.'}</div>
+                    </li>
+                </ul>
+                <div className="v-report-table-content">
+                    <Table columns={columns} dataSource={dataSource} bordered={true} showHeader={false}
+                           size='small' pagination={false}/>
+                </div>
+            </div>
+        )
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: PartSizeQualificationRateTable,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

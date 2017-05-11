@@ -3,8 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as dimensionsApi from '../apis/dimensionsApi';
-import {Button,Card,message} from 'antd';
+import {Button,Icon,message} from 'antd';
 
 import SelectPointsModal from '../components/SelectPointsModal';
 
@@ -29,6 +28,7 @@ class SelectDimensionControl extends Component {
                 <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
+                <span className="v-report-delete-btn" onClick={this.handleCancelDimensionId.bind(this)}><Icon type="close-circle-o" /></span>
             </div>
         )
     }
@@ -80,6 +80,11 @@ class SelectDimensionControl extends Component {
             dimensionName: dimensionName
         });
         onChange && onChange(dimensionId);
+    }
+
+    handleCancelDimensionId(){
+        const {onChange} = this.props;
+        onChange && onChange('');
     }
 }
 

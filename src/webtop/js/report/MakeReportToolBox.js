@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import {getFormConfig} from './reportFormConfigIndex';
 import GroupControl from './GroupControl';
 import {Icon} from 'antd';
 import uuid from 'node-uuid';
@@ -56,12 +57,22 @@ class MakeReportToolBox extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('qualificationRateChart')}} draggable={true}>
                             <Icon type="line-chart"/><span>{lang.qualificationRateChart}</span>
                         </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('partSizeQualificationRate')}} draggable={true}>
+                            <Icon type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
+                        </li>
                     </ul>
                 </GroupControl>
-                <GroupControl title={lang.others}>
+                {/*<GroupControl title={lang.others}>*/}
+                    {/*<ul className="v-tool-list v-tool-margin">*/}
+                        {/*<li onDragEnd={() => {this.handleSetReportBox('node')}} draggable={true}>*/}
+                            {/*<Icon type="credit-card"/><span>{lang.node}</span>*/}
+                        {/*</li>*/}
+                    {/*</ul>*/}
+                {/*</GroupControl>*/}
+                <GroupControl title={lang.table}>
                     <ul className="v-tool-list v-tool-margin">
-                        <li onDragEnd={() => {this.handleSetReportBox('node')}} draggable={true}>
-                            <Icon type="credit-card"/><span>{lang.node}</span>
+                        <li onDragEnd={() => {this.handleSetReportBox('productQualityReport')}} draggable={true}>
+                            <Icon type="table"/><span>{lang.productQualityReport}</span>
                         </li>
                     </ul>
                 </GroupControl>
@@ -70,11 +81,12 @@ class MakeReportToolBox extends Component {
     }
 
     handleSetReportBox(type){
-        const {onSet} = this.props;
+        const {onSet,lang} = this.props;
         if(type){
             onSet && onSet({
                 type: type,
-                id: uuid.v1()
+                id: uuid.v1(),
+                attributes: getFormConfig(lang,type)
             });
         }
     }

@@ -50,14 +50,17 @@ class AddFormItemModal extends Component {
             }];
         }
         const controlTypeList = [{
+            name: lang.color,
+            value: 'color'
+        },{
             name: lang.dateType,
             value: 'dateTime'
         },{
+            name: lang.number,
+            value: 'number'
+        },{
             name: lang.stringType,
             value: 'string'
-        },{
-            name: lang.color,
-            value: 'color'
         }];
         return (
             <Modal visible={visible} title={lang.formItem} onOk={this.handleSureFormItemSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
@@ -95,7 +98,7 @@ class AddFormItemModal extends Component {
     }
 
     handleSureFormItemSet(){
-        const {onSure,lang} = this.props;
+        const {onSure,lang,formItems} = this.props;
         const {label,name,valueSource,controlType,editableInViewMode} = this.state;
         const values = {label,name,valueSource,controlType,editableInViewMode};
         if(!label){
@@ -104,6 +107,16 @@ class AddFormItemModal extends Component {
         }
         if(!name){
             message.error(lang.fieldNameNotNull);
+            return false;
+        }
+        let isExistName = false;
+        formItems && formItems.forEach(item => {
+            if(item.name == name){
+                isExistName = true;
+            }
+        });
+        if(isExistName){
+            message.error(lang.existField);
             return false;
         }
         onSure && onSure(values);

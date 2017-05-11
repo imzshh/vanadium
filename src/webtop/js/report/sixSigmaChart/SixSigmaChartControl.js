@@ -7,32 +7,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as dimensionRangeStatisticsApi from '../../apis/dimensionRangeStatisticsApi';
 import echarts, {line, bar} from 'echarts';
-
-function integratedSixSigmaChartData(component) {
-    const {componentConfig} = component;
-    const {top,left,width,height,partId,threshold,timeType,showFormatter} = componentConfig || {};
-    const initTimeType = {
-        timeFrom: '',
-        timeTo: '',
-        showType: '1',
-        periodType: 2
-    };
-    const initThreshold = {
-        spec: 3,
-        reject: 4
-    };
-    const sixSigmaChartConfig = {
-        top,
-        left,
-        width: width || 600,
-        height: height || 200,
-        partId: partId || '',
-        showFormatter: showFormatter || 'percentage',
-        timeType: timeType ? Object.assign({},initTimeType,timeType) : initTimeType,
-        threshold: threshold ? Object.assign({},initThreshold,threshold) : initThreshold,
-    };
-    return Object.assign({},component,{componentConfig: sixSigmaChartConfig});
-}
+import LoadingControl from '../LoadingControl';
 
 class SixSigmaChartControl extends Component {
 
@@ -40,23 +15,26 @@ class SixSigmaChartControl extends Component {
         super(props);
         this.state = {
             chartData: null,
-            subChartData: null
+            subChartData: null,
+            isLoading: false
         };
     }
 
     render(){
         const {component,zIndex,componentState} = this.props;
-        const {componentConfig} = integratedSixSigmaChartData(component);
-        const {top,left,width,height} = componentConfig || {};
+        const {isLoading} = this.state;
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
+        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <div ref="sixSigmaChart" className="v-report-chart"/>
+                <LoadingControl isLoading={isLoading}/>
+                <div ref="sixSigmaChart" className={chartClassName}/>
             </div>
         )
     }
@@ -64,25 +42,18 @@ class SixSigmaChartControl extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.sixSigmaChart);
-        const {component,index,componentState,onInitSet} = this.props;
-        if(componentState != 'view'){
-            const data = integratedSixSigmaChartData(component);
-            onInitSet && onInitSet(data,index);
-        }
         this.requestSixSigmaReport();
     }
 
     componentDidUpdate(nextProps,nextState){
-        let myChart = this.myChart;
-        const {componentConfig} = this.props.component || {};
-        const {partId,timeType,showFormatter,threshold} = componentConfig || {};
-        const {periodType} = timeType || {};
+        let {periodType} = objectUtility.integratedReportComponentData(this.props.component);
+        if(periodType){
+            periodType = parseInt(periodType,10);
+        }
         const {chartData,subChartData} = this.state;
-        const nextConfig = nextProps.component && nextProps.component.componentConfig;
-        const isUpdateData = nextConfig.partId != partId || !objectUtility.isEqualObj(nextConfig.timeType,timeType) ||
-            !objectUtility.isEqualObj(nextConfig.threshold,threshold);
-        const isUpdateChart = nextConfig.showFormatter != showFormatter || chartData != nextState.chartData;
-        const isUpdateSubChart = nextConfig.showFormatter != showFormatter || subChartData != nextState.subChartData;
+        const isUpdateData = this.props.component != nextProps.component;
+        const isUpdateChart = chartData != nextState.chartData;
+        const isUpdateSubChart = subChartData != nextState.subChartData;
         if(isUpdateData){
             this.requestSixSigmaReport();
         }
@@ -91,6 +62,7 @@ class SixSigmaChartControl extends Component {
         }else{
             isUpdateSubChart && this.setSixSigmaChart();
         }
+        let myChart = this.myChart;
         myChart && myChart.resize();
     }
 
@@ -100,49 +72,60 @@ class SixSigmaChartControl extends Component {
 
     handleSelectCurrentComponent(){
         const {onSet,component,index} = this.props;
-        const data = integratedSixSigmaChartData(component);
-        onSet && onSet(data,index);
+        onSet && onSet(component,index);
     }
 
     setSixSigmaChart(){
         const {lang,component} = this.props;
-        const {componentConfig} = component || {};
-        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang,reportStatType: '6σ'}) : {lang,reportStatType: '6σ'};
-        const {chartData,subChartData} = this.state;
+        const {chartData,subChartData,isLoading} = this.state;
+        if(isLoading){
+            return false;
+        }
+        const componentValues = objectUtility.integratedReportComponentData(component);
+        const chartSet = componentValues ? Object.assign({},componentValues,{lang,reportStatType: '6σ'}) : {lang,reportStatType: '6σ'};
         const option = chartUtility.setRangeStatisticsChart(chartData,subChartData,chartSet);
-        let myChart = this.myChart;
+        let myChart = this.myChart = echarts.init(this.refs.sixSigmaChart);
         if(myChart){
             myChart.setOption(option);
         }
     }
 
     requestSixSigmaReport(){
-        const {componentConfig} = this.props.component || {};
-        const {timeType} = componentConfig || {};
-        const {periodType} = timeType || {};
+        let {periodType} = objectUtility.integratedReportComponentData(this.props.component);
+        if(periodType){
+            periodType = parseInt(periodType,10);
+        }
         const options = this.setRequestArgs();
         if(!options || !options.timeFrom || !options.timeTo){
             return;
         }
-        dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    chartData: body.rangeStatistics
-                });
-                if(periodType == 16){
+        this.setState({
+            isLoading: true
+        },() => {
+            dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
+                if(this.isMountedFlag){
                     this.setState({
-                        subChartData:null
+                        chartData: body.rangeStatistics
+                    });
+                    if(periodType == 16){
+                        this.setState({
+                            subChartData:null,
+                            isLoading: false
+                        });
+                    }
+                }
+            }).then(() => {
+                if(periodType != 16){
+                    this.requestSubSixSigmaReport();
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.props.setError(err);
+                    this.setState({
+                        isLoading: false
                     });
                 }
-            }
-        }).then(() => {
-            if(periodType != 16){
-                this.requestSubSixSigmaReport();
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
+            });
         });
     }
 
@@ -154,22 +137,30 @@ class SixSigmaChartControl extends Component {
         dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    subChartData: body.rangeStatistics
+                    subChartData: body.rangeStatistics,
+                    isLoading: false
                 });
             }
         }).catch(err => {
             if(this.isMountedFlag){
                 this.props.setError(err);
+                this.setState({
+                    isLoading: false
+                });
             }
         });
     }
 
     setRequestArgs(level){
-        const {componentConfig} = this.props.component || {};
-        const {partId,timeType,threshold} = componentConfig || {};
-        const {timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType} = timeType || {};
-        const {spec,reject} = threshold || {};
+        const componentValues = objectUtility.integratedReportComponentData(this.props.component);
+        let {partId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,spec,reject} = chartUtility.getDateValues(componentValues);
         let options = null;
+        if(periodType){
+            periodType = parseInt(periodType,10);
+        }
+        if(reportDurationType){
+            reportDurationType = parseInt(reportDurationType,10);
+        }
         if(partId){
             const ranges = [{
                 name: spec + `>6σ`,
@@ -205,6 +196,11 @@ class SixSigmaChartControl extends Component {
                 options.timeFrom = subTimeFrom;
                 options.timeTo = subTimeTo;
             }
+        }else{
+            this.setState({
+                chartData: null,
+                subChartData: null
+            });
         }
         return options;
     }

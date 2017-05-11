@@ -3,62 +3,131 @@
  */
 export function getQualificationRateChartConfig(lang) {
     return [{
-        id: 'style',
-        controlType: 'SizeSet',
-        controlProps: {
-            value: {
-                top: '',
-                left: '',
-                width: 600,
-                height: 200
-            }
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.top,
+        name: 'top',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'partId',
-        label: lang.part,
-        controlType: 'SelectPart',
-        controlProps: {
-            value: ''
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.left,
+        name: 'left',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'sampleSet',
-        label: lang.sample,
-        controlType: 'SampleSet',
-        controlProps: {
-            value: {
-                timeFrom: '',
-                timeTo: '',
-                codes: '',
-                limit: ''
-            }
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.height,
+        name: 'height',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 200
     },{
-        id: 'productionTrend',
-        label: lang.productionTrend,
-        controlType: 'ProductionTrendSet',
-        controlProps: {
-            value: {
-                isTrendSelected: true,
-                isSpecSelected: true,
-                isRejectSelected: true,
-                isUndeterminedSelected: false,
-            }
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.width,
+        name: 'width',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 600
     },{
-        id: 'showFormatter',
-        label: lang.showFormatter,
-        controlType: 'RadioGroup',
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.startTime,
+        name: 'timeFrom',
+        controlType: 'dateTime',
         controlProps: {
-            value: 'percentage'
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
         },
-        children: [{
-            id: 'percentage',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.endTime,
+        name: 'timeTo',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.carBodyCode,
+        name: 'codes',
+        controlType: 'string',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.samplesCount,
+        name: 'limit',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.productionTrend,
+        groupId: 3,
+        label: 'Trend',
+        name: 'isTrendSelected',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    },{
+        groupName: lang.productionTrend,
+        groupId: 3,
+        label: 'Spec',
+        name: 'isSpecSelected',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: true
+    },{
+        groupName: lang.productionTrend,
+        groupId: 3,
+        label: 'Reject',
+        name: 'isRejectSelected',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: true
+    },{
+        groupName: lang.productionTrend,
+        groupId: 3,
+        label: 'Undetermined',
+        name: 'isUndeterminedSelected',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    },{
+        groupName: lang.basic,
+        groupId: 4,
+        label: lang.part,
+        name: 'partId',
+        controlType: 'part',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 4,
+        label: lang.showFormatter,
+        name: 'showFormatter',
+        valueSource: 'specified',
+        controlType: 'radioGroup',
+        controlChildren: [{
             value: 'percentage',
-            label: lang.percentage
+            name: lang.percentage
         },{
-            id: 'number',
             value: 'number',
-            label: lang.amount
-        }]
+            name: lang.amount
+        }],
+        value: 'percentage'
     }];
 }

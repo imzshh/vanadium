@@ -3,61 +3,110 @@
  */
 export function getControlChartConfig(lang) {
     return [{
-        id: 'style',
-        controlType: 'SizeSet',
-        controlProps: {
-            value: {
-                top: '',
-                left: '',
-                width: 600,
-                height: 200
-            }
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.top,
+        name: 'top',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'sampleSet',
-        label: lang.sample,
-        controlType: 'SampleSet',
-        controlProps: {
-            value: {
-                timeFrom: '',
-                timeTo: '',
-                codes: '',
-                limit: ''
-            }
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.left,
+        name: 'left',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'dimensionId',
-        label: lang.dimension,
-        controlType: 'SelectDimension',
-        controlProps: {
-            value: ''
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.height,
+        name: 'height',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 400
     },{
-        id: 'controlChartModes',
-        label: lang.controlChartModel,
-        controlType: 'Select',
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.width,
+        name: 'width',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 600
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.startTime,
+        name: 'timeFrom',
+        controlType: 'dateTime',
         controlProps: {
-            value: 'Average-Range'
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
         },
-        children: [{
-            id: 'Average-Range',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.endTime,
+        name: 'timeTo',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.carBodyCode,
+        name: 'codes',
+        controlType: 'string',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.samplesCount,
+        name: 'limit',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.dimension,
+        name: 'dimensionId',
+        controlType: 'dimension',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.controlChartModel,
+        name: 'controlChartModes',
+        controlType: 'select',
+        valueSource: 'specified',
+        value: 'Average-Range',
+        controlChildren: [{
             value: 'Average-Range',
-            label: lang.averageAndRange
+            name: lang.averageAndRange
         },{
-            id: 'Average-StandardDeviation',
             value: 'Average-StandardDeviation',
-            label: lang.averageAndStandardDeviation
+            name: lang.averageAndStandardDeviation
         },{
-            id: 'Individual-MovingRange',
             value: 'Individual-MovingRange',
-            label: lang.individualMovingRange
+            name: lang.individualMovingRange
         }]
     },{
-        id: 'subGroupCapacity',
+        groupName: lang.basic,
+        groupId: 3,
         label: lang.subGroupCapacity,
-        controlType: 'InputNumber',
-        controlProps: {
-            value: 5
-        }
+        name: 'subGroupCapacity',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 5
     }];
 }

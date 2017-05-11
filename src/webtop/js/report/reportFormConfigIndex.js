@@ -10,6 +10,8 @@ import {getImageConfig} from './image/ImageControlConfig';
 import {getLineConfig} from './line/LineControlConfig';
 import {getNodeConfig} from './node/NodeControlConfig';
 import {getParetoChartConfig} from './paretoChart/ParetoChartControlConfig';
+import {getPartSizeQualificationRateChartConfig} from './partSizeQualificationRate/PartSizeQualificationRateControlConfig';
+import {getProductQualityReportConfig} from './productQualityReport/ProductQualityReportControlConfig';
 import {getQualificationRateChartConfig} from './qualificationRateChart/QualificationRateChartControlConfig';
 import {getSixSigmaChartConfig} from './sixSigmaChart/SixSigmaChartControlConfig';
 import {getTendencyChartConfig} from './tendencyChart/TendencyChartControlConfig';
@@ -29,6 +31,8 @@ export function getFormConfig(lang,type) {
         'line': getLineConfig(lang),
         'node': getNodeConfig(lang),
         'paretoChart': getParetoChartConfig(lang),
+        'partSizeQualificationRate': getPartSizeQualificationRateChartConfig(lang),
+        'productQualityReport': getProductQualityReportConfig(lang),
         'qualificationRateChart': getQualificationRateChartConfig(lang),
         'sixSigmaChart': getSixSigmaChartConfig(lang),
         'tendencyChart': getTendencyChartConfig(lang),

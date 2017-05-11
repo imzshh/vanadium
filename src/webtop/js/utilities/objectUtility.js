@@ -115,3 +115,12 @@ export function isEqualObj(obj1,obj2) {
     }
     return isEqual;
 }
+
+export function integratedReportComponentData(component) {
+    const {attributes} = component;
+    const componentConfig = {};
+    attributes && attributes.forEach(item => {
+        componentConfig[item.name] = item.value;
+    });
+    return componentConfig;
+}

@@ -2,26 +2,13 @@
  * Created by benyue.liu on 2017/4/18.
  */
 import React, {Component, PropTypes} from 'react';
-
-function integratedImageData(component) {
-    const {componentConfig} = component;
-    const {top,left,width,height,imageData} = componentConfig || {};
-    const imageConfig = {
-        top,
-        left,
-        width: width || 200,
-        height: height || 200,
-        imageData: imageData || '',
-    };
-    return Object.assign({},component,{componentConfig: imageConfig});
-}
+import * as objectUtility from '../../utilities/objectUtility';
 
 class ImageControl extends Component {
 
     render() {
         const {component,zIndex,componentState} = this.props;
-        const {componentConfig} = integratedImageData(component);
-        const {top,left,width,height,imageData = ''} = componentConfig || {};
+        const {top,left,width,height,imageData = ''} = objectUtility.integratedReportComponentData(component);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
@@ -39,16 +26,9 @@ class ImageControl extends Component {
         </div>
     }
 
-    componentDidMount(){
-        const {component,index,onInitSet} = this.props;
-        const imageData = integratedImageData(component);
-        onInitSet && onInitSet(imageData,index);
-    }
-
     handleSelectCurrentImageComponent(){
         const {onSet,component,index} = this.props;
-        const imageData = integratedImageData(component);
-        onSet && onSet(imageData,index);
+        onSet && onSet(component,index);
     }
 }
 

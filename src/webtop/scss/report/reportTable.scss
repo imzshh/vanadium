@@ -10,10 +10,17 @@
   border: 1px solid $border-color;
   width: 50px;
   li {
-    height: 31px;
+    height: 21px;
     width: 100%;
     text-align: center;
-    line-height: 31px;
+    line-height: 21px;
+  }
+  .v-font-weight {
+    font-weight: 600;
+  }
+  .v-font-size {
+    font-size: 8px;
+    transform: scale(0.75);
   }
   li:not(:last-child) {
     border-bottom: 1px solid $border-color;
@@ -26,4 +33,20 @@
   top: 0;
   right: 0;
   bottom: 0;
+  .ant-table-tbody > tr > td {
+    padding: 0;
+  }
+  .ant-table-small,.ant-table {
+    border-radius: 0;
+  }
+
+}
+
+.v-table-td-content {
+  width: 100%;
+  padding-top: 1px;
+  height: 20px;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
 }

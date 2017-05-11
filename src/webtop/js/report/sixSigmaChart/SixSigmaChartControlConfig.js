@@ -3,60 +3,147 @@
  */
 export function getSixSigmaChartConfig(lang) {
     return [{
-        id: 'partId',
-        label: lang.part,
-        controlType: 'SelectPart',
-        controlProps: {
-            value: ''
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.top,
+        name: 'top',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'threshold',
-        label: lang.threshold,
-        controlType: 'ThresholdSet',
-        controlProps: {
-            value: {
-                spec: 3,
-                reject: 4
-            }
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.left,
+        name: 'left',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'timeType',
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.height,
+        name: 'height',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 400
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.width,
+        name: 'width',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 600
+    },{
+        groupName: lang.time,
+        groupId: 2,
         label: lang.timeType,
-        controlType: 'TimeTypeSet',
-        controlProps: {
-            value: {
-                timeFrom: '',
-                timeTo: '',
-                showType: '1',
-                periodType: 2
-            }
-        }
-    },{
-        id: 'showFormatter',
-        label: lang.showFormatter,
-        controlType: 'RadioGroup',
-        controlProps: {
-            value: 'percentage'
-        },
-        children: [{
-            id: 'percentage',
-            value: 'percentage',
-            label: lang.percentage
+        name: 'periodType',
+        controlType: 'select',
+        valueSource: 'specified',
+        controlChildren: [{
+            value: '2',
+            name: lang.daily
         },{
-            id: 'number',
-            value: 'number',
-            label: lang.amount
-        }]
+            value: '4',
+            name: lang.weekly
+        },{
+            value: '8',
+            name: lang.monthly
+        },{
+            value: '16',
+            name: lang.anyTime
+        }],
+        value: '2'
     },{
-        id: 'style',
-        controlType: 'SizeSet',
+        groupName: lang.time,
+        groupId: 2,
+        label: lang.startTime,
+        name: 'timeFrom',
+        controlType: 'dateTime',
         controlProps: {
-            value: {
-                top: '',
-                left: '',
-                width: 600,
-                height: 200
-            }
-        }
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.time,
+        groupId: 2,
+        label: lang.endTime,
+        name: 'timeTo',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.time,
+        groupId: 2,
+        label: lang.showType,
+        name: 'reportDurationType',
+        controlType: 'select',
+        valueSource: 'specified',
+        controlChildren: [{
+            value: '1',
+            name: lang.hourly
+        },{
+            value: '2',
+            name: lang.daily
+        },{
+            value: '4',
+            name: lang.weekly
+        },{
+            value: '8',
+            name: lang.monthly
+        }],
+        value: '1'
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.part,
+        name: 'partId',
+        controlType: 'part',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.showFormatter,
+        name: 'showFormatter',
+        valueSource: 'specified',
+        controlType: 'radioGroup',
+        controlChildren: [{
+            value: 'percentage',
+            name: lang.percentage
+        },{
+            value: 'number',
+            name: lang.amount
+        }],
+        value: 'percentage'
+    },{
+        groupName: lang.threshold,
+        groupId: 4,
+        label: lang.spec,
+        name: 'spec',
+        valueSource: 'specified',
+        controlType: 'number',
+        controlProps: {
+            step: 0.01
+        },
+        value: 3,
+    },{
+        groupName: lang.threshold,
+        groupId: 4,
+        label: lang.rejectSpec,
+        name: 'reject',
+        valueSource: 'specified',
+        controlType: 'number',
+        controlProps: {
+            step: 0.01
+        },
+        value: 4,
     }];
 }

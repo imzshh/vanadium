@@ -2,9 +2,9 @@
  * Created by benyue.liu on 2017/4/14.
  */
 import React, {Component, PropTypes} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {getFormConfig} from './reportFormConfigIndex';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -15,6 +15,8 @@ import LineControl from './line/LineControl';
 import MakeReportToolBox from './MakeReportToolBox';
 import NodeControl from './node/NodeControl';
 import ParetoChartControl from './paretoChart/ParetoChartControl';
+import PartSizeQualificationRateControl from './partSizeQualificationRate/PartSizeQualificationRateControl';
+import ProductQualityReportControl from './productQualityReport/ProductQualityReportControl';
 import QualificationRateChartControl from './qualificationRateChart/QualificationRateChartControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
@@ -24,7 +26,6 @@ import TextControl from './text/TextControl';
 import ZoomComponent from './ZoomComponent';
 import {Form} from 'antd';
 import uuid from 'node-uuid';
-import base64 from 'base-64';
 import * as reportApi from '../apis/reportApi';
 
 class MakeReportPage extends Component {
@@ -34,15 +35,15 @@ class MakeReportPage extends Component {
         this.state = {
             currentReport: [],
             currentReportName: '',
-            currentComponent: null,
+            currentComponentId: null,
             currentComponentStyle: null,
-            currentComponentIndex: null,
             initZoomComponent: false,
             pageComponents: [],
             currentPageId: null,
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
             reportFormItems: [],
             pageFormItems: [],
+            paramsSetTabKey: 'report',
             rightClickSet: null
         };
         this.initComponentMoveXY = null;
@@ -56,11 +57,9 @@ class MakeReportPage extends Component {
 
     render(){
         const {lang,params} = this.props;
-        const {currentReport,currentComponent,initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,
-            reportFormItems,rightClickSet,currentReportName,pageFormItems} = this.state;
-        const {id} = currentComponent || {};
-        let formValues = {};
-        let formConfig = [];
+        const {currentReport,currentComponentId,initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,
+            reportFormItems,rightClickSet,currentReportName,pageFormItems,paramsSetTabKey} = this.state;
+        let componentFormItems = [];
         const reportItems = [];
         let componentList = pageComponents ? [].concat(pageComponents) : [];
         componentList.forEach((item,index) => {
@@ -95,6 +94,12 @@ class MakeReportPage extends Component {
                 case 'paretoChart':
                     ComponentType = ParetoChartControl;
                     break;
+                case 'partSizeQualificationRate':
+                    ComponentType = PartSizeQualificationRateControl;
+                    break;
+                case 'productQualityReport':
+                    ComponentType = ProductQualityReportControl;
+                    break;
                 case 'qualificationRateChart':
                     ComponentType = QualificationRateChartControl;
                     break;
@@ -111,18 +116,17 @@ class MakeReportPage extends Component {
             if(!ComponentType){
                 return null;
             }
-            if(id === item.id && initZoomComponent){
+            if(currentComponentId === item.id && initZoomComponent){
                 zIndex = 5;
-                formValues = item.componentConfig;
-                formConfig = getFormConfig(lang,type);
+                componentFormItems = item.attributes;
                 reportItems.push(<ZoomComponent key={index} current={item}
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
             reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex}
-                                            onInitSet={this.handleInitComponentSet.bind(this)}
-                                                onSet={this.handleSureComponent.bind(this)}/>);
+                                            onTextChange={this.handleListenTextChange.bind(this)}
+                                                onSet={this.handleSelectComponent.bind(this)}/>);
         });
-
+        const {zoom} = objectUtility.integratedReportComponentData({attributes: reportFormItems});
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">
@@ -132,11 +136,12 @@ class MakeReportPage extends Component {
                         </div>
                         <div className="v-report-header">
                             <ReportHeaderToolControl report={currentReport} page={pageComponents} pageId={currentPageId}
+                                                     reportAttributes={reportFormItems}
                                                      router={this.context.router} params={params} name={currentReportName}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div id="make_report" className="v-make-report-content">
-                            <div id="make_report_canvas" className="v-report-canvas" style={{zoom: 1}}
+                            <div id="make_report_canvas" className="v-report-canvas" style={{zoom: zoom || 1}}
                                  onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                  onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                  onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
@@ -147,11 +152,12 @@ class MakeReportPage extends Component {
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox formConfig={formConfig} formValues={formValues}
-                                                reportFormItems={reportFormItems} pageFormItems={pageFormItems}
+                            <ReportParamsSetBox componentFormItems={componentFormItems} reportFormItems={reportFormItems}
+                                                pageFormItems={pageFormItems} selectKey={paramsSetTabKey}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
-                                                onChange={this.handleFormParamsChange.bind(this)}/>
+                                                onComponentChange={this.handleComponentFormParamsChange.bind(this)}
+                                                onTabChange={this.handleParamsSetTabChange.bind(this)}/>
                         </div>
                     </div>
                 </div>
@@ -201,6 +207,7 @@ class MakeReportPage extends Component {
     }
 
     initReportPage(){
+        const {lang} = this.props;
         const {reportId} = this.props.params || {};
         if(reportId && reportId != 'new'){
             this.getReportTemplateData(reportId);
@@ -216,7 +223,34 @@ class MakeReportPage extends Component {
         }
         if(!reportTemplate){
             reportTemplate = {
-                attributes: [],
+                attributes: [{
+                    label: lang.paperType,
+                    name: 'paperType',
+                    controlType: 'select',
+                    valueSource: 'specified',
+                    editableInViewMode: true,
+                    value: 'portrait',
+                    controlChildren: [{
+                        value: 'portrait',
+                        name: lang.verticalDir
+                    },{
+                        value: 'landscape',
+                        name: lang.horizontalDir
+                    }]
+                },{
+                    label: lang.zoomRate,
+                    name: 'zoom',
+                    controlType: 'slider',
+                    controlProps: {
+                        min: 0.5,
+                        max: 2,
+                        step: 0.1,
+                        included: false
+                    },
+                    editableInViewMode: true,
+                    valueSource: 'specified',
+                    value: 1
+                }],
                 pages: [{
                     id: uuid.v1(),
                     attributes: [],
@@ -238,15 +272,25 @@ class MakeReportPage extends Component {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
-        const {pageComponents,currentComponent,currentComponentIndex} = this.state;
-        if(currentComponent && (currentComponentIndex || currentComponentIndex === 0)){
+        const {pageComponents,currentComponentId} = this.state;
+        if(pageComponents && currentComponentId){
             const components = [].concat(pageComponents);
-            components.splice(currentComponentIndex,1);
+            components.forEach((item,index) => {
+                if(item.id == currentComponentId){
+                    components.splice(index,1);
+                }
+            });
             this.setState({
                 pageComponents: components,
                 rightClickSet: null
             });
         }
+    }
+
+    handleParamsSetTabChange(key){
+        this.setState({
+            paramsSetTabKey: key
+        });
     }
 
     handleReportFormParamsChange(formItems){
@@ -272,16 +316,38 @@ class MakeReportPage extends Component {
         });
     }
 
-    handleFormParamsChange(values){
-        const {currentComponentIndex,pageComponents} = this.state;
-        if(values){
+    handleComponentFormParamsChange(formItems){
+        const {currentComponentId,pageComponents} = this.state;
+        if(formItems){
             let newList = pageComponents ? [].concat(pageComponents) : [];
-            let selectComponent = newList[currentComponentIndex];
-            newList[currentComponentIndex] = Object.assign({}, selectComponent, {componentConfig: values});
+            let style = {};
+            newList.forEach((item,index) => {
+                if(item.id == currentComponentId){
+                    newList[index] = Object.assign({},item,{attributes: formItems});
+                }
+            });
+            formItems.forEach(formItem => {
+                if(formItem.name == 'top'){
+                    style.top = formItem.value;
+                }else if(formItem.name == 'left'){
+                    style.left = formItem.value;
+                }else if(formItem.name == 'width'){
+                    style.width = formItem.value;
+                }else if(formItem.name == 'height'){
+                    style.height = formItem.value;
+                }else if(formItem.name == 'beginX'){
+                    style.beginX = formItem.value;
+                }else if(formItem.name == 'beginY'){
+                    style.beginY = formItem.value;
+                }else if(formItem.name == 'endX'){
+                    style.endX = formItem.value;
+                }else if(formItem.name == 'endY'){
+                    style.endY = formItem.value;
+                }
+            });
             this.setState({
                 pageComponents: newList,
-                currentComponent: selectComponent,
-                currentComponentStyle: values.style
+                currentComponentStyle: style
             });
         }
     }
@@ -293,29 +359,30 @@ class MakeReportPage extends Component {
         });
     }
 
-    handleInitComponentSet(item,index){
-        const {pageComponents,currentComponent} = this.state;
-        const {id} = currentComponent || {};
+    handleListenTextChange(item,index){
+        const {pageComponents} = this.state;
         const newList = [].concat(pageComponents);
         newList[index] = item;
         const currentState = {
-            currentComponent: item,
             pageComponents: newList
         };
-        if(id != item.id){
-            currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
-        }
         this.setState(currentState);
     }
 
-    handleSureComponent(item,index){
+    handleSelectComponent(item,index){
         this.isComponentMove = true;
-        const {currentComponent,pageComponents} = this.state;
-        const {id} = currentComponent || {};
+        const {currentComponentId,pageComponents} = this.state;
         if(index || index === 0){
-            const {componentConfig} = item || {};
-            if(componentConfig){
-                const {left,top} = componentConfig || {};
+            const {attributes} = item || [];
+            if(attributes && attributes.length){
+                let left = 0,top = 0;
+                attributes.forEach(item => {
+                    if(item.name == 'top'){
+                        top = item.value;
+                    }else if(item.name == 'left'){
+                        left = item.value;
+                    }
+                });
                 this.curentComponentXY = {
                     x: left || 0,
                     y: top || 0
@@ -325,50 +392,16 @@ class MakeReportPage extends Component {
         const newList = [].concat(pageComponents);
         newList[index] = item;
         const currentState = {
-            currentComponent: item,
+            currentComponentId: item.id,
             pageComponents: newList,
-            currentComponentIndex: index,
+            paramsSetTabKey: 'component',
             initZoomComponent: true,
         };
-        if(id != item.id){
+        if(currentComponentId != item.id){
             currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
         }
         this.setState(currentState);
     }
-
-    /*---------------------------------- export report start ---------------------------------*/
-    handleExportReport(){
-        const {reportId} = this.props.params;
-        const {reportFormItems} = this.state;
-        // const {startTime,endTime,paperType,zoom,orientation,margin} = reportFormItems || {};
-        const options = {
-            // reportId: reportId,
-            // timeFrom: startTime,
-            // timeTo: endTime,
-            // format: paperType,
-            // zoom: zoom,
-            // orientation: orientation,
-            // margin: margin
-        };
-        const http = location.protocol;
-        const host = location.host;
-        let url = `/app/#/exportReports/report/${reportId}/options/${base64.encode(JSON.stringify(options))}`;
-        if(host){
-            url = `${host}` + url;
-            if(http){
-                url = `${http}//` + url;
-            }
-        }
-        let path = `/export/pdf?url=${encodeURIComponent(url)}`;
-        if(host){
-            path = `${host}` + path;
-            if(http){
-                path = `${http}//` + path;
-            }
-        }
-        location.href = path;
-    }
-    /*---------------------------------- export report end ---------------------------------*/
 
     /*---------------------------------- drag or drop start ---------------------------------*/
     handleListenDragOver(ev){
@@ -443,7 +476,7 @@ class MakeReportPage extends Component {
     handleListenMouseUp(e){
         e = e || window.event;
         e.preventDefault();
-        if(e.button === 2 && this.state.currentComponent && this.isComponentMove){
+        if(e.button === 2 && this.state.currentComponentId && this.isComponentMove){
             const {top,left} = this.boxCoordinate;
             this.setState({
                 rightClickSet: {
@@ -473,29 +506,69 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- zoom component setting start ---------------------------------*/
     listenComponentZoom(e){
-        const {pageComponents,currentComponent,currentComponentIndex} = this.state;
-        const {id,type} = currentComponent || {};
+        const {pageComponents,currentComponentId} = this.state;
         const {zoomX,zoomY} = this.zoomComponentXY || {};
         const zoomType = this.zoomComponentType;
-        if(!zoomType || (!currentComponentIndex && currentComponentIndex !== 0)){
+        if(!zoomType || !currentComponentId){
             return;
         }
-        if(pageComponents && id){
+        const changeStyle = this.getZoomComponentValue({
+            zoomX: e.pageX - zoomX,
+            zoomY: e.pageY - zoomY
+        });
+        if(pageComponents && currentComponentId){
             const list = [].concat(pageComponents);
-            const componentItem = list[currentComponentIndex];
-            const style = componentItem.componentConfig || {};
-            const changeStyle = this.getZoomComponentValue({
-                zoomX: e.pageX - zoomX,
-                zoomY: e.pageY - zoomY
+            const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
+            list.forEach(item => {
+                if(item.id == currentComponentId){
+                    const attributes = item.attributes ? [].concat(item.attributes) : item.attributes;
+                    attributes && attributes.forEach(attr => {
+                        switch (attr.name){
+                            case 'top':
+                                if(top !== undefined){
+                                    attr.value = top;
+                                }
+                                break;
+                            case 'left':
+                                if(left !== undefined){
+                                    attr.value = left;
+                                }
+                                break;
+                            case 'width':
+                                if(width !== undefined && width > 0 && item.type != 'line'){
+                                    attr.value = width;
+                                }
+                                break;
+                            case 'height':
+                                if(height !== undefined && height > 0 && item.type != 'line'){
+                                    attr.value = height;
+                                }
+                                break;
+                            case 'beginX':
+                                if(beginX !== undefined && item.type == 'line'){
+                                    attr.value = beginX;
+                                }
+                                break;
+                            case 'beginY':
+                                if(beginY !== undefined && item.type == 'line'){
+                                    attr.value = beginY;
+                                }
+                                break;
+                            case 'endX':
+                                if(endX !== undefined && item.type == 'line'){
+                                    attr.value = endX;
+                                }
+                                break;
+                            case 'endY':
+                                if(endY !== undefined && item.type == 'line'){
+                                    attr.value = endY;
+                                }
+                                break;
+                        }
+                    });
+                    item.attributes = attributes;
+                }
             });
-            if(changeStyle.height < 10 && type != 'line'){
-                changeStyle.height = style.height;
-            }
-            if(changeStyle.width < 10 && type != 'line'){
-                changeStyle.width = style.width;
-            }
-            componentItem.componentConfig = Object.assign({},style,changeStyle);
-            list[currentComponentIndex] = componentItem;
             this.setState({
                 pageComponents: list
             });
@@ -505,7 +578,6 @@ class MakeReportPage extends Component {
     getZoomComponentValue(zoomXY){
         const {currentComponentStyle} = this.state;
         const newStyle = currentComponentStyle ? Object.assign({},currentComponentStyle) : {};
-        newStyle.position = 'absolute';
         const {top,left,width,height,beginX,beginY,endX,endY} = newStyle || {};
         const type = this.zoomComponentType;
         const {zoomX = 0,zoomY = 0} = zoomXY || {};
@@ -571,22 +643,32 @@ class MakeReportPage extends Component {
         }
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};
         const {top = 0,left = 0} = this.boxCoordinate || {};
-        component.componentConfig = {
-            position: 'absolute',
-            top: y ? y - top : 0,
-            left: x ? x - left : 0
-        };
-        if(component.type == 'line'){
-            component.componentConfig.beginX = x ? x - left : 0;
-            component.componentConfig.beginY = y ? y - top : 0;
-            component.componentConfig.endX = x ? x - left + 20 : 0;
-            component.componentConfig.endY = y ? y - top : 0;
-        }
+        const attributes = component.attributes ? [].concat(component.attributes) : component.attributes;
+        attributes && attributes.forEach(item => {
+            if(component.type == 'line'){
+                if(item.name == 'beginX'){
+                    item.value = x ? x - left : 0;
+                }else if(item.name == 'beginY'){
+                    item.value = y ? y - top : 0;
+                }else if(item.name == 'endX'){
+                    item.value = x ? x - left + 20 : 0;
+                }else if(item.name == 'endY'){
+                    item.value = y ? y - top : 0;
+                }
+            }else{
+                if(item.name == 'top'){
+                    item.value = y ? y - top : 0;
+                }else if(item.name == 'left'){
+                    item.value = x ? x - left : 0;
+                }
+            }
+        });
+        component.attributes = attributes;
         reportComponents.push(component);
         this.setState({
             pageComponents: reportComponents,
-            currentComponent: component,
-            currentComponentIndex: len,
+            currentComponentId: component.id,
+            paramsSetTabKey: 'component',
             initZoomComponent: true
         });
     }
@@ -601,23 +683,41 @@ class MakeReportPage extends Component {
             yValue = e.pageY - initXY.y;
         }
         if((xValue || xValue === 0) && (yValue || yValue === 0)){
-            const {pageComponents,currentComponent,currentComponentIndex} = this.state;
-            const {id} = currentComponent || {};
+            const {pageComponents,currentComponentId} = this.state;
             const xy = this.curentComponentXY;
             const {x,y} = xy || {};
-            if(!currentComponentIndex && currentComponentIndex !== 0){
-                return;
-            }
-            if(pageComponents && id){
+            if(pageComponents && currentComponentId){
                 const list = [].concat(pageComponents);
-                const componentItem = list[currentComponentIndex];
-                const {componentConfig} = componentItem || {};
-                const style = componentConfig || {};
-                style.position = 'absolute';
-                style.top = y ? y + yValue : yValue;
-                style.left = x ? x + xValue : xValue;
-                componentItem.componentConfig = Object.assign({},componentConfig,style);
-                list[currentComponentIndex] = componentItem;
+                list && list.forEach(component => {
+                    if(component.id == currentComponentId){
+                        const attributes = component.attributes ? [].concat(component.attributes) : component.attributes;
+                        attributes && attributes.forEach(item => {
+                            // if(component.type == 'line'){
+                            //     if(item.name == 'beginY'){
+                            //         item.value = y ? y + yValue : yValue;
+                            //     }else if(item.name == 'beginX'){
+                            //         item.value = x ? x + xValue : xValue;
+                            //     }else if(item.name == 'endX'){
+                            //         item.value = x ? x + xValue : xValue;
+                            //     }else if(item.name == 'endY'){
+                            //         item.value = y ? y + yValue : yValue;
+                            //     }
+                            // }else{
+                            //     if(item.name == 'top'){
+                            //         item.value = y ? y + yValue : yValue;
+                            //     }else if(item.name == 'left'){
+                            //         item.value = x ? x + xValue : xValue;
+                            //     }
+                            // }
+                            if(item.name == 'top'){
+                                item.value = y ? y + yValue : yValue;
+                            }else if(item.name == 'left'){
+                                item.value = x ? x + xValue : xValue;
+                            }
+                        });
+                        component.attributes = attributes;
+                    }
+                });
                 this.setState({
                     pageComponents: list
                 });

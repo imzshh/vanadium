@@ -12,6 +12,11 @@
   background-color: #eeeeee;
 }
 
+.v-export-report {
+  width: 100%;
+  background-color: #FFFFFF;
+}
+
 .v-view-report {
   position: relative;
   background-color: #eeeeee;
@@ -81,11 +86,38 @@
   overflow: hidden;
 }
 
+.v-report-loading {
+  display: table;
+  width: 100%;
+  height: 100%;
+  background-color: #FFFFFF;
+  overflow: hidden;
+  .v-report-loading-content {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
+  }
+}
+
 .v-report-canvas-content {
   position: relative;
   width: 990px;
   height: 700px;
-  margin: 5px auto;
+  margin: 0 auto;
+  background-color: #FFFFFF;
+  overflow: hidden;
+}
+
+.v-report-canvas-placeholder {
+  height: 10px;
+  background-color: #eeeeee;
+}
+
+.v-report-canvas-content-export {
+  position: relative;
+  width: 990px;
+  height: 700px;
+  margin: 0 auto;
   background-color: #FFFFFF;
   overflow: hidden;
 }
@@ -111,8 +143,17 @@
   border-left: 1px solid $border-color;
   background-color: #FFFFFF;
   overflow: auto;
+  .ant-tabs-nav-wrap {
+    text-align: center;
+    .ant-tabs-nav {
+      float: none;
+    }
+  }
   .ant-tabs-bar {
     margin-bottom: 0;
+  }
+  .ant-tabs-tab {
+    margin-right: 0;
   }
 }
 
@@ -172,4 +213,13 @@
 
 .v-paging-tag {
   page-break-after: always;
+}
+
+.v-report-delete-btn {
+  cursor: pointer;
+  margin-left: 8px;
+  font-size: 16px;
+  &:hover {
+    color: $primary-color;
+  }
 }

@@ -3,73 +3,122 @@
  */
 export function getTendencyChartConfig(lang) {
     return [{
-        id: 'sampleSet',
-        label: lang.sample,
-        controlType: 'SampleSet',
-        controlProps: {
-            value: {
-                timeFrom: '',
-                timeTo: '',
-                codes: '',
-                limit: ''
-            }
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.top,
+        name: 'top',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'dimensionId',
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.left,
+        name: 'left',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.height,
+        name: 'height',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 200
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.width,
+        name: 'width',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 600
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.startTime,
+        name: 'timeFrom',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.endTime,
+        name: 'timeTo',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.carBodyCode,
+        name: 'codes',
+        controlType: 'string',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.samplesCount,
+        name: 'limit',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
         label: lang.dimension,
-        controlType: 'SelectDimension',
-        controlProps: {
-            value: ''
-        }
+        name: 'dimensionId',
+        controlType: 'dimension',
+        valueSource: 'specified',
+        value: ''
     },{
-        id: 'chartType',
+        groupName: lang.basic,
+        groupId: 3,
         label: lang.chartType,
-        controlType: 'RadioGroup',
-        controlProps: {
-            value: 'line'
-        },
-        children: [{
-            id: 'line',
+        name: 'chartType',
+        controlType: 'radioGroup',
+        valueSource: 'specified',
+        value: 'line',
+        controlChildren: [{
             value: 'line',
-            label: lang.line
+            name: lang.line
         },{
-            id: 'bar',
             value: 'bar',
-            label: lang.bar
+            name: lang.bar
         }]
     },{
-        id: 'valueType',
+        groupName: lang.basic,
+        groupId: 3,
         label: lang.showValue,
-        controlType: 'RadioGroup',
-        controlProps: {
-            value: 'deviation'
-        },
-        children: [{
-            id: 'deviation',
+        name: 'valueType',
+        controlType: 'radioGroup',
+        valueSource: 'specified',
+        value: 'deviation',
+        controlChildren: [{
             value: 'deviation',
-            label: lang.deviation
+            name: lang.deviation
         },{
-            id: 'measured',
             value: 'measured',
-            label: lang.measured
+            name: lang.measured
         }]
     },{
-        id: 'isShowNullValue',
+        groupName: lang.basic,
+        groupId: 3,
         label: lang.isShowNullValue,
-        controlType: 'Checkbox',
-        controlProps: {
-            checked: false
-        }
-    },{
-        id: 'style',
-        controlType: 'SizeSet',
-        controlProps: {
-            value: {
-                top: '',
-                left: '',
-                width: 600,
-                height: 200
-            }
-        }
+        name: 'isShowNullValue',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
     }];
 }

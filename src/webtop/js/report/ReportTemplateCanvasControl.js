@@ -12,6 +12,8 @@ import ImageControl from './image/ImageControl';
 import LineControl from './line/LineControl';
 import NodeControl from './node/NodeControl';
 import ParetoChartControl from './paretoChart/ParetoChartControl';
+import PartSizeQualificationRateControl from './partSizeQualificationRate/PartSizeQualificationRateControl';
+import ProductQualityReportControl from './productQualityReport/ProductQualityReportControl';
 import QualificationRateChartControl from './qualificationRateChart/QualificationRateChartControl';
 import SixSigmaChartControl from './sixSigmaChart/SixSigmaChartControl';
 import TendencyChartControl from './tendencyChart/TendencyChartControl';
@@ -20,7 +22,7 @@ import TextControl from './text/TextControl';
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {page,isPaging,state} = this.props;
+        const {page,isPaging,state,style} = this.props;
         const pageItems = [];
         let componentList = page ? [].concat(page) : [];
         componentList.forEach((item,index) => {
@@ -54,6 +56,12 @@ class ReportTemplateCanvasControl extends Component {
                 case 'paretoChart':
                     ComponentType = ParetoChartControl;
                     break;
+                case 'partSizeQualificationRate':
+                    ComponentType = PartSizeQualificationRateControl;
+                    break;
+                case 'productQualityReport':
+                    ComponentType = ProductQualityReportControl;
+                    break;
                 case 'qualificationRateChart':
                     ComponentType = QualificationRateChartControl;
                     break;
@@ -77,10 +85,10 @@ class ReportTemplateCanvasControl extends Component {
         if(state == 'view'){
             className = 'v-report-canvas';
         }else if(state == 'export'){
-            className = isPaging ? "v-report-canvas-content v-paging-tag" : "v-report-canvas-content";
+            className = isPaging ? "v-report-canvas-content-export v-paging-tag" : "v-report-canvas-content-export";
         }
         return (
-            <div className={className}>
+            <div className={className} style={style}>
                 {pageItems}
             </div>
         )

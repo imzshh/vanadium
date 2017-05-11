@@ -7,57 +7,33 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
-
-function integratedQualificationRateChartData(component) {
-    const {componentConfig} = component;
-    const {top,left,width,height,partId,sampleSet,productionTrend,showFormatter} = componentConfig || {};
-    const initSampleSet = {
-        timeFrom: '',
-        timeTo: '',
-        codes: '',
-        limit: ''
-    };
-    const initProductionTrend = {
-        isTrendSelected: true,
-        isSpecSelected: true,
-        isRejectSelected: true,
-        isUndeterminedSelected: false,
-    };
-    const qualificationRateChartConfig = {
-        top,
-        left,
-        width: width || 600,
-        height: height || 200,
-        partId: partId || '',
-        sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet,
-        productionTrend: productionTrend ? Object.assign({},initProductionTrend,productionTrend) : initProductionTrend,
-        showFormatter: showFormatter || 'percentage',
-    };
-    return Object.assign({},component,{componentConfig: qualificationRateChartConfig});
-}
+import LoadingControl from '../LoadingControl';
 
 class QualificationRateChartControl extends Component {
 
     constructor(props) {
         super(props);
         this.state = {
-            qualityStatistics: null
+            qualityStatistics: null,
+            isLoading: false
         };
     }
 
     render() {
         const {component, zIndex,componentState} = this.props;
-        const {componentConfig} = integratedQualificationRateChartData(component);
-        const {top,left,width,height} = componentConfig || {};
+        const {isLoading} = this.state;
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
+        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <div ref="qualificationRateChart" className="v-report-chart"/>
+                <LoadingControl isLoading={isLoading}/>
+                <div ref="qualificationRateChart" className={chartClassName}/>
             </div>
         )
     }
@@ -65,22 +41,13 @@ class QualificationRateChartControl extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.qualificationRateChart);
-        const {component,index,componentState,onInitSet} = this.props;
-        if(componentState != 'view'){
-            const data = integratedQualificationRateChartData(component);
-            onInitSet && onInitSet(data,index);
-        }
         this.getQualificationRateChartData();
     }
 
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
-        const {componentConfig} = this.props.component || {};
-        const {partId,sampleSet,timeSet,productionTrend} = componentConfig || {};
         const {qualityStatistics} = this.state;
-        const nextConfig = nextProps.component && nextProps.component.config;
-        const isUpdateData = nextConfig.partId != partId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet) ||
-            nextConfig.timeSet != timeSet || !objectUtility.isEqualObj(nextConfig.productionTrend,productionTrend);
+        const isUpdateData = this.props.component != nextProps.component;
         const isUpdateChart = qualityStatistics != nextState.qualityStatistics;
         if(isUpdateData){
             this.getQualificationRateChartData();
@@ -97,17 +64,19 @@ class QualificationRateChartControl extends Component {
 
     handleSelectCurrentComponent() {
         const {onSet,component,index} = this.props;
-        const data = integratedQualificationRateChartData(component);
-        onSet && onSet(data,index);
+        onSet && onSet(component,index);
     }
 
     setQualificationRateChart() {
         const {lang,component} = this.props;
-        const {componentConfig} = component || {};
-        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang}) : {lang};
-        const {qualityStatistics} = this.state;
+        const {qualityStatistics,isLoading} = this.state;
+        if(isLoading){
+            return false;
+        }
+        const componentValues = objectUtility.integratedReportComponentData(component);
+        const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setQualificationRateChart(qualityStatistics,chartSet);
-        let myChart = this.myChart;
+        let myChart = this.myChart = echarts.init(this.refs.qualificationRateChart);
         if (myChart) {
             myChart.setOption(option);
         }
@@ -118,45 +87,50 @@ class QualificationRateChartControl extends Component {
         if(!options){
             return null;
         }
-        qualificationRateApi.getQualificationRate(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    qualityStatistics: body.qualityStatistics
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag) {
-                this.props.setError(err);
-            }
-        })
+        this.setState({
+            isLoading: true
+        },() => {
+            qualificationRateApi.getQualificationRate(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        qualityStatistics: body.qualityStatistics,
+                        isLoading: false
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag) {
+                    this.props.setError(err);
+                    this.setState({
+                        isLoading: false
+                    });
+                }
+            });
+        });
     }
 
     setRequestArgs() {
-        const {componentConfig} = this.props.component || {};
-        const {partId,sampleSet,timeSet,productionTrend} = componentConfig || {};
-        const {timeFrom,timeTo,codes,limit} = sampleSet || {};
-        const {reportDurationType,beginTime,reportGroupType} = timeSet || {};
-        const {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected} = productionTrend || {};
+        const {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
+            timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
         let options = null;
-        if (partId && reportGroupType) {
+        if (partId) {
             let periodDate = new Date();
-            if(beginTime){
-                periodDate = new Date(beginTime);
-            }
             options = {
                 modelId: partId,
-                reportGroupType: reportGroupType,
+                reportGroupType: 'cycle',
                 timeFrom: timeFrom,
                 timeTo: timeTo,
                 limit: limit,
                 codes: codes,
                 beginTime: periodDate,
-                reportDurationType: reportDurationType,
                 isTrendSelected: isTrendSelected,
                 isSpecSelected: isSpecSelected,
                 isRejectSelected: isRejectSelected,
                 isUndeterminedSelected: isUndeterminedSelected
             };
+        }else{
+            this.setState({
+                qualityStatistics: null,
+            });
         }
         return options;
     }
