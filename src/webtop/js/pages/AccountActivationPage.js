@@ -16,7 +16,7 @@ import {
 const createForm = Form.create;
 const FormItem = Form.Item;
 
-class ActivationAccountPage extends Component {
+class AccountActivationPage extends Component {
 
     constructor(props) {
         super(props);
@@ -36,8 +36,8 @@ class ActivationAccountPage extends Component {
             <div className="v-register-page">
                 <div className="v-register-form-container" style={{paddingBottom:'25px'}}>
                     <h2>{lang.login}</h2>
-                    <div  style={{marginTop:'8px'}}>
-                        <strong>{lang.inviteInformation(inviterName)}</strong>
+                    <div  style={{marginTop:'15px'}}>
+                        {lang.inviteInformation(inviterName)}
                     </div>
                     <Form ref="form" method="POST">
                         <FormItem label={lang.mailBox}>
@@ -131,13 +131,13 @@ class ActivationAccountPage extends Component {
     }
 }
 
-ActivationAccountPage.contextTypes = {
+AccountActivationPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
-ActivationAccountPage = Form.create()(ActivationAccountPage);
+AccountActivationPage = Form.create()(AccountActivationPage);
 export default reduxUtility.connectComponent({
-    component: ActivationAccountPage,
+    component: AccountActivationPage,
     stateProps: [
         'lang',
     ],

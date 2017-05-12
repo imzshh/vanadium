@@ -334,7 +334,7 @@ export default {
     invitation:'邀请其他用户',
     invitationSuccessful:'邀请成功',
     inviteMore:'邀请更多',
-    inviteInformation:(name) => {return `用户${name}邀请使用iDAS智能数据应用系统，请完善信息后激活账户`},
+    inviteInformation:(name) => {return `${name}邀请您一起使用iDAS生产数据应用系统，请完善信息以激活您的账户。`},
     inThePoints: '点中的',
     inThePointsOfAbove: '以上测点中',
     IndividualControlChart:'单值控制图',

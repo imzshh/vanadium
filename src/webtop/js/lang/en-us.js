@@ -337,7 +337,7 @@ export default {
     invitation:'Invite others',
     invitationSuccessful:'Invite successful',
     inviteMore:'Invite more',
-    inviteInformation:(name) => {return `User of ${name} invite iDAS smart data application, please activate the account after the information`},
+    inviteInformation:(name) => {return `${name} invited you to use iDAS, please type your information below to activate your account.`},
     inThePoints: 'dimension`s',
     inThePointsOfAbove: 'in the dimensions',
     IndividualControlChart:'Single value control chart',
