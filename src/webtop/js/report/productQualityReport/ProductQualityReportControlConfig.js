@@ -25,7 +25,7 @@ export function getProductQualityReportConfig(lang) {
         name: 'height',
         controlType: 'number',
         valueSource: 'specified',
-        value: 600
+        value: 300
     },{
         groupName: lang.size,
         groupId: 1,
@@ -33,7 +33,7 @@ export function getProductQualityReportConfig(lang) {
         name: 'width',
         controlType: 'number',
         valueSource: 'specified',
-        value: 800
+        value: 600
     },{
         groupName: lang.sample,
         groupId: 2,
@@ -80,7 +80,10 @@ export function getProductQualityReportConfig(lang) {
         label: lang.dimension,
         name: 'dimensionIds',
         controlType: 'dimension',
+        controlProps: {
+            multiple: true
+        },
         valueSource: 'specified',
-        value: ''
+        value: []
     }];
 }
