@@ -56,7 +56,7 @@ class ResetPasswordPage extends Component {
                             }
                         </FormItem>
                         <Row>
-                            <Button type="primary" htmlType="submit" loading={isLoading} onClick={this.resetPasswordClick.bind(this)}>{lang.confirmModify}</Button>
+                            <Button type="primary" htmlType="submit" loading={isLoading} onClick={this.resetPasswordClick.bind(this)}>{lang.resetPassword}</Button>
                         </Row>
                     </Form>
                 </div>
@@ -77,7 +77,7 @@ class ResetPasswordPage extends Component {
         const {isLoading} = this.state;
         const params = apiUtility.getParams();
         const form = this.props.form;
-        if(!params.userId || !params.key){
+        if(!params.key){
             message.error(lang.argumentsError);
             return;
         }
@@ -94,7 +94,6 @@ class ResetPasswordPage extends Component {
         this.setState({isLoading : true});
         let values = {
             key:params.key,
-            userId:params.userId,
             password:password,
         };
        accountApi.resetPassword(values).then(({response, body}) => {

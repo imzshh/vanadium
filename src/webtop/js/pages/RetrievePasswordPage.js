@@ -34,7 +34,7 @@ class FindPasswordForm extends Component {
                     }
                 </FormItem>
                 <Row>
-                    <Button type="primary" htmlType="submit" loading={isLoading}>{lang.sendEmail}</Button>
+                    <Button type="primary" htmlType="submit" loading={isLoading}>{lang.sendPasswordResetMail}</Button>
                 </Row>
             </Form>
         )
@@ -58,7 +58,7 @@ class FindPasswordForm extends Component {
 
 FindPasswordForm = createForm()(FindPasswordForm);
 
-class FindPasswordPage extends Component {
+class RetrievePasswordPage extends Component {
 
         constructor(props) {
             super(props);
@@ -84,7 +84,9 @@ class FindPasswordPage extends Component {
             <div className="v-signin-page">
                 <div className="v-signin-form-container">
                     {mainHtml}
-                    <Link to="/signin">{lang.backSignin}</Link>
+                    <div className="v-form-actions">
+                        <Link to="/signin">{lang.backSignin}</Link>
+                    </div>
                 </div>
             </div>
         )
@@ -98,7 +100,7 @@ class FindPasswordPage extends Component {
 
     __hFindPasswordFormSubmit(values) {
         this.setState({isLoading : true});
-        accountApi.findPassword(values).then(({response, body}) => {
+        accountApi.retrievePassword(values).then(({response, body}) => {
             this.setState({
                 sendEmailSuccessful: true,
                 isLoading :false,
@@ -110,12 +112,12 @@ class FindPasswordPage extends Component {
     }
 }
 
-FindPasswordPage.contextTypes = {
+RetrievePasswordPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: FindPasswordPage,
+    component: RetrievePasswordPage,
     stateProps: [
         'lang',
     ],

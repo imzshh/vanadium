@@ -47,9 +47,9 @@ export function resetPassword(options) {
 }
 
 
-export function findPassword(options) {
+export function retrievePassword(options) {
     var requestOptions = {
-        endPoint: `/findPassword`,
+        endPoint: `/retrievePassword`,
         body: options
     };
     return apiUtility.get(requestOptions);

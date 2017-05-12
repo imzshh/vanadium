@@ -76,7 +76,7 @@ class SigninPage extends Component {
                     <SigninForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)}/>
                     <div className="v-form-actions">
                         <Link to="/register">{lang.signup}</Link>
-                        <Link to="/findPassword">{lang.forgetPassword}</Link>
+                        <Link to="/retrievePassword">{lang.retrievePassword}</Link>
                     </div>
                 </div>
             </div>

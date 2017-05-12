@@ -47,7 +47,7 @@ import EditPasswordPage from './pages/EditPasswordPage';
 import EditPointChartPage from './pages/EditPointChartPage';
 import EditStationChartPage from './pages/EditStationChartPage';
 import EditSummaryChartPage from './pages/EditSummaryChartPage';
-import FindPasswordPage from './pages/FindPasswordPage';
+import RetrievePasswordPage from './pages/RetrievePasswordPage';
 import FixturesPage from './pages/FixturesPage';
 import InitiatingProcessPage from './pages/InitiatingProcessPage';
 import IssueListPage from './pages/IssueListPage';
@@ -244,7 +244,7 @@ class Root extends Component {
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
                     </Router>
                     <Route path="/accountActivation" component={AccountActivationPage}/>
-                    <Route path="/findPassword" component={FindPasswordPage}/>
+                    <Route path="/retrievePassword" component={RetrievePasswordPage}/>
                     <Route path="/resetPassword" component={ResetPasswordPage}/>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
