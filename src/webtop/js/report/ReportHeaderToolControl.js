@@ -312,11 +312,6 @@ class ReportHeaderToolControl extends Component {
                 this.isSaveReportFinishedFlag = true;
                 message.success(lang.addSuccessfully);
                 webtopUtility.removeLocalStorageItem('report_template');
-                const report = body.report;
-                if(report){
-                    const url = `/reports/${report.id}`;
-                    router && router.push(url);
-                }
             }
         }).then(() => {
             listReportsTemplateRequest && listReportsTemplateRequest();
@@ -337,8 +332,6 @@ class ReportHeaderToolControl extends Component {
                 this.isSaveReportFinishedFlag = true;
                 message.success(lang.editSuccessfully);
                 webtopUtility.removeLocalStorageItem('report_template');
-                const url = `/reports/${reportId}`;
-                router && router.push(url);
             }
         }).then(() => {
             listReportsTemplateRequest && listReportsTemplateRequest();
