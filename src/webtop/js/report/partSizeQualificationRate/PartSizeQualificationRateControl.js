@@ -30,7 +30,7 @@ class PartSizeQualificationRateControl extends Component {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
-        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const contentClassName = isLoading ? 'v-hide-div' : '';
         return (
             <div className={className} style={defaultStyle}

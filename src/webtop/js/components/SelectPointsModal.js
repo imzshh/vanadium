@@ -16,6 +16,7 @@ class SelectPointsModal extends Component {
         super(props);
         this.state = {
             selectedRows:[],
+            selectedKeys: [],
             Visible:false,
             regionId:undefined,
             partId: null,
@@ -26,8 +27,8 @@ class SelectPointsModal extends Component {
     }
 
     render() {
-        let {lang,visible} = this.props;
-        let {featureValue,selectedRows,partId,regionId} = this.state;
+        let {lang,visible,multiple} = this.props;
+        let {featureValue,selectedRows,selectedKeys,partId,regionId} = this.state;
         let dataSource = [],pageSize = 15,dimensions = [],regions = null;
         let model = this.getModel();
         if(model){
@@ -51,6 +52,16 @@ class SelectPointsModal extends Component {
         regions && regions.forEach(item => {
             regionOptions.push(<Option key={item.get('id')} value={item.get('id') + ''}>{item.get('name')}</Option>);
         });
+        const rowSelection = {
+            type: 'checkbox',
+            selectedRowKeys: selectedKeys,
+            onChange:(selectedKeys, selectedRows) => {
+                this.setState({
+                    selectedRows: selectedRows,
+                    selectedKeys:selectedKeys
+                });
+            }
+        };
         const columns = [{
             title:lang.monitoringName,
             dataIndex:'name'
@@ -89,7 +100,11 @@ class SelectPointsModal extends Component {
                         <PartsTree noShowLevel='region' partId={partId} regionId={regionId} onSelect={this.handleSelectedPartId.bind(this)}/>
                     </div>
                     <div className='v-right-point-table'>
-                        <Table onRowClick={this.handleTableRowClick.bind(this)} size="middle" rowClassName={this.settingRowStyle.bind(this)} {...tableParams}/>
+                        {
+                            multiple ?
+                                <Table rowSelection={rowSelection} size="middle" {...tableParams}/>:
+                                <Table onRowClick={this.handleTableRowClick.bind(this)} size="middle" rowClassName={this.settingRowStyle.bind(this)} {...tableParams}/>
+                        }
                     </div>
                 </div>
             </Modal>
@@ -216,8 +231,12 @@ class SelectPointsModal extends Component {
     }
 
     handlerSelectPointsOk(){
-        const {onSelectPoints,onIsShowModal,onSelect} = this.props;
-        const {dimensionId,dimensionName} = this.state;
+        const {onSelectPoints,onIsShowModal,onSelect,multiple} = this.props;
+        const {dimensionId,dimensionName,selectedKeys} = this.state;
+        if(multiple){
+            onSelect && onSelect(selectedKeys);
+            return false;
+        }
         onSelectPoints && onSelectPoints(dimensionId);
         onSelect && onSelect({
             dimensionId,

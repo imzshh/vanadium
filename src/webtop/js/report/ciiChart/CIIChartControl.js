@@ -33,7 +33,7 @@ class CIIChartControl extends Component {
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
-        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
