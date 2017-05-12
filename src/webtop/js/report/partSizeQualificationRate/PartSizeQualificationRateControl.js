@@ -125,7 +125,7 @@ class PartSizeQualificationRateControl extends Component {
         const {partId,regionId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
         let options = null;
-        if (partId) {
+        if (partId || regionId) {
             let periodDate = new Date();
             options = {
                 modelId: partId,
