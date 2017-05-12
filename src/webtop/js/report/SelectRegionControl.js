@@ -3,29 +3,57 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Icon,Modal,message} from 'antd';
+import * as webtopUtility from '../utilities/webtopUtility';
+import {Button,Icon,Modal,Tree,message} from 'antd';
 
-import PartsTree from '../components/PartsTree';
+const TreeNode = Tree.TreeNode;
 
 class SelectRegionControl extends Component {
 
     constructor(props){
         super(props);
+        const {value} = props;
         this.state = {
             modalVisible: false,
-            regionId: ''
+            regionId: value || ''
         }
     }
 
     render(){
-        const {lang,value} = this.props;
-        const {modalVisible} = this.state;
+        const {lang,value,appState,parts} = this.props;
+        const {modalVisible,regionId} = this.state;
         let btnTitle = this.parseRegion() || lang.selectRegion;
+        let selectedKey = '';
+        if(regionId){
+            selectedKey = 'region_' + regionId;
+        }
+        const nodes = [];
+        if(parts){
+            parts.forEach(part => {
+                if(webtopUtility.isExistPartPermission(appState,part)){
+                    const partKey = 'part'+ '_'+ part.get('id');
+                    const regions = part.get('regions');
+                    let partTree = <TreeNode key={partKey} title={part.get('name')}/>;
+                    const regionTrees = [];
+                    regions.forEach(region => {
+                        regionTrees.push(<TreeNode key={'region_'+region.get('id')} title={region.get('code') || region.get('name')}/>);
+                    });
+                    if(regionTrees.length){
+                        partTree = <TreeNode key={partKey} title={part.get('name')}>
+                            {regionTrees}
+                        </TreeNode>;
+                    }
+                    nodes.push(partTree);
+                }
+            });
+        }
         return (
             <div>
                 <Modal maskClosable={false} title={lang.selectRegion} visible={modalVisible}
                        onCancel={this.handleHideModal.bind(this)} onOk={this.handleSureSelectedRegion.bind(this)}>
-                    <PartsTree onlyPart={false} regionId={value} onSelect={this.handleSelectedRegionId.bind(this)}/>
+                    <Tree defaultExpandAll onSelect={this.handleSelectedRegionId.bind(this)} selectedKeys={[selectedKey]}>
+                        {nodes}
+                    </Tree>
                 </Modal>
                 <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
@@ -79,13 +107,17 @@ class SelectRegionControl extends Component {
     handleSureSelectedRegion(){
         const {onChange} = this.props;
         const {regionId} = this.state;
-        onChange && onChange(regionId);
+        this.setState({
+            modalVisible: false
+        },() => {
+            onChange && onChange(regionId);
+        });
     }
 
     handleSelectedRegionId(key){
         let value = '';
-        if(key){
-            const keys = key.split('_');
+        if(key[0]){
+            const keys = key[0].split('_');
             if(keys[0] == 'region'){
                 value = keys[1] ? parseInt(keys[1],10) : keys[1];
                 this.setState({
@@ -105,7 +137,9 @@ export default reduxUtility.connectComponent({
     component: SelectRegionControl,
     stateProps: [
         'lang',
-        'parts'
+        'parts',
+        'appState',
+        'partGroups'
     ],
     actionProps: [
         'setError',

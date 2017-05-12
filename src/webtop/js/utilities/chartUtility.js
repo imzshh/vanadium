@@ -640,6 +640,7 @@ export function setQualificationRateChart(chartData,chartSet) {
         yMinValue = 0, yMaxValue = null, legend = [],isGreen = false, isGray = false, isRed = false, isFuchsia = false,isYellow =false,
         greenName = null,yellowName = null,redName = null,fuchsiaName = null;
     let passRateLine = null,averagePassRateLine = null,averagePassRateYAxis = [],alarmLine = null,alarmYAxis = [];
+    let sampleCount = 1;
     if (chartData) {
         function setRate(rate) {
             let greenData = 0, yellowData = 0, redData = 0,fuchsiaData = 0, grayData = 0, total = 0;
@@ -725,6 +726,7 @@ export function setQualificationRateChart(chartData,chartSet) {
                 total = (greenData + yellowData + redData + fuchsiaData + grayData);
                 if(passRateLine){
                     if((greenData + yellowData)*100/total){
+                        sampleCount = sampleCount + 1;
                         passRateLine = passRateLine + ((greenData + yellowData)*100/total);
                     }
                 }else{
@@ -768,7 +770,7 @@ export function setQualificationRateChart(chartData,chartSet) {
             });
         }
         if(showFormatter == 'percentage'){
-            averagePassRateLine = (passRateLine/chartData.length).toFixed(2);
+            averagePassRateLine = (passRateLine/sampleCount).toFixed(2);
             alarmLine = averagePassRateLine - 5;
             chartData.forEach(item => {
                 averagePassRateYAxis.push(averagePassRateLine);
