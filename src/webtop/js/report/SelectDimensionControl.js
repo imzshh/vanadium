@@ -18,12 +18,12 @@ class SelectDimensionControl extends Component {
     }
 
     render(){
-        const {lang} = this.props;
+        const {lang,multiple} = this.props;
         const {modalVisible,dimensionName} = this.state;
         let btnTitle = dimensionName || lang.pointSelect;
         return (
             <div>
-                <SelectPointsModal visible={modalVisible} onIsShowModal={this.handleHideModal.bind(this)}
+                <SelectPointsModal visible={modalVisible} multiple={multiple} onIsShowModal={this.handleHideModal.bind(this)}
                                    onSelect={this.handleGetSelectedPoint.bind(this)}/>
                 <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
@@ -43,8 +43,8 @@ class SelectDimensionControl extends Component {
     }
 
     getDimensionDetails(){
-        const {setError,value,detailsDimensionRequest,dimension} = this.props;
-        if(!value){
+        const {multiple,value,detailsDimensionRequest,dimension} = this.props;
+        if(!value || multiple){
             return null;
         }
         if(dimension && dimension.count()){
@@ -74,12 +74,15 @@ class SelectDimensionControl extends Component {
     }
 
     handleGetSelectedPoint(values){
-        const {onChange} = this.props;
-        const {dimensionId,dimensionName} = values || {};
-        this.setState({
-            dimensionName: dimensionName
-        });
-        onChange && onChange(dimensionId);
+        const {onChange,multiple} = this.props;
+        let value = values,stateObj = {modalVisible: false};
+        if(!multiple){
+            const {dimensionId,dimensionName} = values || {};
+            value = dimensionId;
+            stateObj.dimensionName = dimensionName;
+        }
+        this.setState(stateObj);
+        onChange && onChange(value);
     }
 
     handleCancelDimensionId(){

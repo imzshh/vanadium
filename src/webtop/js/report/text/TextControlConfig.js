@@ -35,15 +35,15 @@ export function getTextConfig(lang) {
         valueSource: 'specified',
         value: 200
     },{
-        groupName: lang.font,
+        groupName: lang.text,
         groupId: 2,
-        label: lang.fontColor,
+        label: lang.color,
         name: 'fontColor',
         controlType: 'color',
         valueSource: 'specified',
         value: [0,0,0]
     },{
-        groupName: lang.font,
+        groupName: lang.text,
         groupId: 2,
         label: lang.fontFamily,
         name: 'fontFamily',
@@ -51,7 +51,7 @@ export function getTextConfig(lang) {
         valueSource: 'specified',
         value: 'normal'
     },{
-        groupName: lang.font,
+        groupName: lang.text,
         groupId: 2,
         label: lang.fontSize,
         name: 'fontSize',
@@ -59,15 +59,23 @@ export function getTextConfig(lang) {
         valueSource: 'specified',
         value: 12
     },{
-        groupName: lang.font,
+        groupName: lang.text,
         groupId: 2,
-        label: lang.fontType,
-        name: 'fontStyle',
-        controlType: 'fontStyleSelect',
+        label: lang.weight,
+        name: 'fontWeightChecked',
+        controlType: 'checkbox',
         valueSource: 'specified',
-        value: 'normal'
+        value: false
     },{
-        groupName: lang.font,
+        groupName: lang.text,
+        groupId: 2,
+        label: lang.italic,
+        name: 'fontItalicChecked',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    },{
+        groupName: lang.text,
         groupId: 2,
         label: lang.deleteLine,
         name: 'deleteLineChecked',
@@ -75,7 +83,7 @@ export function getTextConfig(lang) {
         valueSource: 'specified',
         value: false
     },{
-        groupName: lang.font,
+        groupName: lang.text,
         groupId: 2,
         label: lang.underline,
         name: 'underlineChecked',
@@ -83,8 +91,6 @@ export function getTextConfig(lang) {
         valueSource: 'specified',
         value: false
     },{
-        groupName: lang.font,
-        groupId: 2,
         name: 'text',
         value: ''
     }];

@@ -48,5 +48,62 @@
   height: 20px;
   font-weight: 600;
   text-align: center;
-  overflow: hidden;
+}
+.v-table-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.v-product-quality-table {
+  display: table;
+  border-collapse:collapse;
+  border: 1px solid $border-color;
+  width: 100%;
+  height: 100%;
+  .v-product-quality-table-thead,.v-product-quality-table-tbody,.v-product-quality-table-tfoot {
+    tr {
+      width: 100%;
+      height: 25px;
+      box-sizing: border-box;
+    }
+    tr:not(:last-child) {
+      border-bottom: 1px solid $border-color;
+    }
+    tr > td {
+      display: table-cell;
+      box-sizing: border-box;
+      padding: 0 2px;
+      text-align: center;
+      color: #000000;
+    }
+    tr > td:not(:last-child) {
+      border-right: 1px solid $border-color;
+    }
+    .v-td-bg-green {
+      background-color: green;
+    }
+    .v-td-bg-red {
+      background-color: red;
+    }
+    .v-td-bg-yellow {
+      background-color: yellow;
+    }
+  }
+
+  .v-table-border-bottom {
+    border-bottom: 1px solid $border-color;
+  }
+
+  .v-sample-code-rotate-show {
+    transform: rotate(270deg);
+  }
+}
+
+.v-table-font-size {
+  font-size: 12px;
+  transform: scale(0.75);
+}
+
+.v-font-weight {
+  font-weight: 600;
 }

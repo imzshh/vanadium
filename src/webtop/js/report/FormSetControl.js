@@ -259,13 +259,22 @@ class FormSetControl extends Component {
 
     handleListenFormItemChange(data,item,type){
         const {formItems,onChange} = this.props;
-        const {name,valueSource,value} = item || {};
+        const {name,valueSource,value,controlType} = item || {};
         const itemList = formItems ? [].concat(formItems) : [];
         let itemValue = data;
         if(!type || type == 'value'){
             itemValue = this.parseFormItemValue(data,item);
         }
         itemList.forEach(formItem => {
+            if(controlType == 'image'){
+                const {height,width} = data || {};
+                if(formItem.name == 'height' && height){
+                    formItem.value = height;
+                }
+                if(formItem.name == 'width' && width){
+                    formItem.value = width;
+                }
+            }
             if(name == formItem.name){
                 if(type == 'sourceFieldName'){
                     formItem.sourceFieldName = itemValue;
@@ -289,6 +298,9 @@ class FormSetControl extends Component {
                 break;
             case 'dateTime':
                 value = value.format(componentProps.format || defaultFormat);
+                break;
+            case 'image':
+                value = value.imgData;
                 break;
             case 'radio':
                 value = value.target.value;

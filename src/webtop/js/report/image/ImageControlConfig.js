@@ -37,7 +37,7 @@ export function getImageConfig(lang) {
         label: lang.image,
         name: 'imageData',
         controlType: 'image',
-        componentProps: {
+        controlProps: {
             type: 'image'
         },
         valueSource: 'specified',

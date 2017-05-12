@@ -9,9 +9,9 @@ class TextControl extends Component {
 
     render() {
         const {component,zIndex,componentState} = this.props;
-        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontStyle,text,
+        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
             deleteLineChecked,underlineChecked} = objectUtility.integratedReportComponentData(component);
-        let divStyle = {position: 'absolute',top,left,width,height};
+        let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(zIndex){
             divStyle = Object.assign(divStyle,{zIndex: zIndex});
         }
@@ -21,10 +21,10 @@ class TextControl extends Component {
             fontStyle: 'normal',
             fontSize: fontSize || 12
         };
-        if(fontStyle && fontStyle.indexOf('italic') > -1){
+        if(fontItalicChecked){
             textStyle.fontStyle = 'italic';
         }
-        if(fontStyle && fontStyle.indexOf('bold') > -1){
+        if(fontWeightChecked){
             textStyle.fontWeight = 'bold';
         }
         if(deleteLineChecked && underlineChecked){
