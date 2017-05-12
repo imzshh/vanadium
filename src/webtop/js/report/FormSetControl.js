@@ -19,6 +19,7 @@ import InputColor from './InputColor';
 import QueryModeSetControl from './QueryModeSetControl';
 import SelectDimension from './SelectDimensionControl';
 import SelectPart from './SelectPartControl';
+import SelectRegionControl from './SelectRegionControl';
 import UpLoadButton from './UpLoadButton';
 
 class FormSetControl extends Component {
@@ -130,6 +131,9 @@ class FormSetControl extends Component {
                     break;
                 case 'part':
                     ComponentType = SelectPart;
+                    break;
+                case 'region':
+                    ComponentType = SelectRegionControl;
                     break;
                 case 'queryModeSet':
                     ComponentType = QueryModeSetControl;

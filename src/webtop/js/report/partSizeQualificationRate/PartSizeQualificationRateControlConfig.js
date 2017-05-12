@@ -117,6 +117,14 @@ export function getPartSizeQualificationRateChartConfig(lang) {
     },{
         groupName: lang.basic,
         groupId: 4,
+        label: lang.region,
+        name: 'regionId',
+        controlType: 'region',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 4,
         label: lang.showFormatter,
         name: 'showFormatter',
         valueSource: 'specified',
