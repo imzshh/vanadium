@@ -11,7 +11,7 @@ class TextControl extends Component {
         const {component,zIndex,componentState} = this.props;
         const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
             deleteLineChecked,underlineChecked} = objectUtility.integratedReportComponentData(component);
-        let divStyle = {position: 'absolute',top,left,width,height};
+        let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(zIndex){
             divStyle = Object.assign(divStyle,{zIndex: zIndex});
         }

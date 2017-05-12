@@ -389,11 +389,11 @@ class MakeReportPage extends Component {
                 };
             }
         }
-        const newList = [].concat(pageComponents);
-        newList[index] = item;
+        // const newList = [].concat(pageComponents);
+        // newList[index] = item;
         const currentState = {
             currentComponentId: item.id,
-            pageComponents: newList,
+            // pageComponents: newList,
             paramsSetTabKey: 'component',
             initZoomComponent: true,
         };
