@@ -779,6 +779,7 @@ export function setQualificationRateChart(chartData,chartSet) {
         }
         if(averagePassRateYAxis && averagePassRateYAxis.length){
             series.push({
+                name: lang.meanQualificationRate,
                 type: 'line',
                 stack: 'averagePassRate',
                 symbol: 'none',
@@ -793,6 +794,7 @@ export function setQualificationRateChart(chartData,chartSet) {
         }
         if(alarmYAxis && alarmYAxis.length){
             series.push({
+                name: lang.alarmLine,
                 type: 'line',
                 stack: 'alarm',
                 symbol: 'none',

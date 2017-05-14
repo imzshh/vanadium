@@ -7,8 +7,8 @@ class ProductQualityTable extends Component {
 
     render(){
         const {data} = this.props;
-        const {cycles} = data || {};
-        const cycleCount = cycles ? cycles.length : 0;
+        const {dimensions} = data || {};
+        const dimensionCount = dimensions ? dimensions.length : 0;
         const {columns,dataSource} = this.getDimensionData() || {};
         const tableHeadTd = [];
         const tableHeadTitleTd = [];
@@ -106,7 +106,7 @@ class ProductQualityTable extends Component {
                                 <td className="v-td-bg-yellow"><div className="v-table-font-size v-font-weight">B</div></td>
                                 <td className="v-td-bg-yellow" colSpan={6}>
                                     <div className="v-table-font-size v-font-weight">
-                                        Number between 75% and tol for Each Sample from {cycleCount} Functions {'>>>>'}
+                                        Number between 75% and tol for Each Sample from {dimensionCount} Functions {'>>>>'}
                                     </div>
                                 </td>
                                 {tableFootSpec}
@@ -115,7 +115,7 @@ class ProductQualityTable extends Component {
                                 <td colSpan={4}/>
                                 <td className="v-td-bg-red"><div className="v-table-font-size v-font-weight">C</div></td>
                                 <td className="v-td-bg-red" colSpan={6}><div className="v-table-font-size v-font-weight">
-                                    Number Out of Tol for Each Sample from {cycleCount} Functions {'>>>>'}
+                                    Number Out of Tol for Each Sample from {dimensionCount} Functions {'>>>>'}
                                 </div></td>
                                 {tableFootReject}
                             </tr>
@@ -189,19 +189,19 @@ class ProductQualityTable extends Component {
         let columns = [{
             title: 'C',
             dataIndex: 'reject',
-            width: 20
+            width: 15
         },{
             title: 'B',
             dataIndex: 'spec',
-            width: 20
+            width: 15
         },{
             title: 'Function',
             dataIndex: 'function',
-            width: 60
+            width: 50
         },{
             title: 'Dir',
             dataIndex: 'dir',
-            width: 20
+            width: 15
         },{
             title: 'Points',
             dataIndex: 'points',
@@ -213,29 +213,29 @@ class ProductQualityTable extends Component {
         },{
             title: 'Description',
             dataIndex: 'description',
-            width: 200
+            width: 150
         },{
             title: 'Max',
             dataIndex: 'maximal',
-            width: 30
+            width: 25
         },{
             title: 'Min',
             dataIndex: 'minimal',
-            width: 30
+            width: 25
         },{
             title: 'Mean',
             dataIndex: 'average',
-            width: 30
+            width: 25
         },{
             title: '6Sigma',
             dataIndex: 'sixSigma',
-            width: 40
+            width: 30
         }];
         cycles && cycles.forEach(cycle => {
             let columnsItem = {
                 title:  cycle.code || cycle.name,
                 dataIndex: `cycle_${cycle.id}`,
-                width: 30
+                width: 25
             };
             columns.push(columnsItem);
             cycleObj['cycle_'+cycle.id] = true;

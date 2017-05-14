@@ -385,6 +385,7 @@ export default {
     managements: 'Management',
     mathType:'Formula editor',
     maximal: 'Max',
+    meanQualificationRate: 'Mean qualification rate',
     measured: 'Actual',
     measurementFilesBackupLocation: 'Test file backup path',
     measuringEndTime:'Measuring end time',

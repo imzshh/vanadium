@@ -3,63 +3,99 @@
  */
 export function getDimensionChartConfig(lang) {
     return [{
-        id: 'sampleSet',
-        label: lang.sample,
-        controlType: 'SampleSet',
-        controlProps: {
-            value: {
-                timeFrom: '',
-                timeTo: '',
-                codes: '',
-                limit: ''
-            }
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.top,
+        name: 'top',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'statisticParams',
-        label: lang.statisticParams,
-        controlType: 'StatisticParamsSet',
-        controlProps: {
-            value: []
-        }
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.left,
+        name: 'left',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
     },{
-        id: 'dimensionId',
-        label: lang.dimension,
-        controlType: 'SelectDimension',
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.startTime,
+        name: 'timeFrom',
+        controlType: 'dateTime',
         controlProps: {
-            value: ''
-        }
-    },{
-        id: 'chartType',
-        label: lang.chartType,
-        controlType: 'RadioGroup',
-        controlProps: {
-            value: 'line'
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
         },
-        children: [{
-            id: 'line',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.endTime,
+        name: 'timeTo',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.carBodyCode,
+        name: 'codes',
+        controlType: 'string',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.samplesCount,
+        name: 'limit',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.dimension,
+        name: 'dimensionId',
+        controlType: 'dimension',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.statisticParams,
+        name: 'statisticParams',
+        controlType: 'StatisticParamsSet',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.chartType,
+        name: 'chartType',
+        controlType: 'radioGroup',
+        valueSource: 'specified',
+        value: 'line',
+        controlChildren: [{
             value: 'line',
-            label: lang.line
+            name: lang.line
         },{
-            id: 'bar',
             value: 'bar',
-            label: lang.bar
+            name: lang.bar
         }]
     },{
-        id: 'isShowNullValue',
+        groupName: lang.basic,
+        groupId: 3,
         label: lang.isShowNullValue,
-        controlType: 'Checkbox',
-        controlProps: {
-            checked: false
-        }
-    },{
-        id: 'style',
-        controlType: 'SizeSet',
-        controlProps: {
-            noWH: true,
-            value: {
-                top: '',
-                left: ''
-            }
-        }
+        name: 'isShowNullValue',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
     }];
 }

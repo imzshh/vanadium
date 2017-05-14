@@ -382,6 +382,7 @@ export default {
     managements: '管理',
     mathType:'公式编辑器',
     maximal: '最大值',
+    meanQualificationRate: '平均合格率',
     measured: '实测值',
     measurementFilesBackupLocation: '测试文件备份路径',
     measuringEndTime:'测量结束时间',

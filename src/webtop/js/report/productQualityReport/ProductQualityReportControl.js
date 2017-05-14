@@ -88,11 +88,13 @@ class ProductQualityReportControl extends Component {
     }
 
     setRequestArgs() {
-        const {partId,dimensionIds,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
+        const {partId,regionId,dimensionIds,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
         let options = null;
-        if (dimensionIds && dimensionIds.length) {
+        if (partId || regionId || (dimensionIds && dimensionIds.length)) {
             options = {
                 includeDimensionStatistic: true,
+                partId: partId,
+                regionId: regionId,
                 dimensionIds: dimensionIds,
                 timeFrom: timeFrom,
                 timeTo: timeTo,
