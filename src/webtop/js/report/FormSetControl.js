@@ -283,9 +283,9 @@ class FormSetControl extends Component {
             if(name == formItem.name){
                 if(type == 'sourceFieldName'){
                     formItem.sourceFieldName = itemValue;
-                    formItem.value = this.getSourceFieldValue(valueSource,itemValue) || value;
                 }else if(type == 'valueSource'){
                     formItem.valueSource = itemValue;
+                    formItem.sourceFieldName = '';
                 }else if(!type || type == 'value'){
                     formItem.value = itemValue;
                 }
@@ -318,24 +318,6 @@ class FormSetControl extends Component {
                 break;
         }
         return value;
-    }
-
-    getSourceFieldValue(valueSource,sourceFieldName){
-        const {reportFormItems,queryFormItems,pageFormItems} = this.props;
-        let relationFormItems = null,fieldValue = '';
-        if(valueSource == 'reportAttribute'){
-            relationFormItems = reportFormItems;
-        }else if(valueSource == 'pageAttribute'){
-            relationFormItems = pageFormItems;
-        }else if(valueSource == 'queryString'){
-            relationFormItems = queryFormItems;
-        }
-        relationFormItems && relationFormItems.forEach(item => {
-            if(item.name == sourceFieldName){
-                fieldValue = item.value;
-            }
-        });
-        return fieldValue;
     }
 }
 

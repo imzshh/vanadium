@@ -23,7 +23,7 @@ class SixSigmaChartControl extends Component {
     render(){
         const {component,zIndex,componentState} = this.props;
         const {isLoading} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
@@ -46,7 +46,7 @@ class SixSigmaChartControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        let {periodType} = objectUtility.integratedReportComponentData(this.props.component);
+        let {periodType} = objectUtility.integratedReportComponentData(this.props);
         if(periodType){
             periodType = parseInt(periodType,10);
         }
@@ -81,7 +81,7 @@ class SixSigmaChartControl extends Component {
         if(isLoading){
             return false;
         }
-        const componentValues = objectUtility.integratedReportComponentData(component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         const chartSet = componentValues ? Object.assign({},componentValues,{lang,reportStatType: '6σ'}) : {lang,reportStatType: '6σ'};
         const option = chartUtility.setRangeStatisticsChart(chartData,subChartData,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.sixSigmaChart);
@@ -91,7 +91,7 @@ class SixSigmaChartControl extends Component {
     }
 
     requestSixSigmaReport(){
-        let {periodType} = objectUtility.integratedReportComponentData(this.props.component);
+        let {periodType} = objectUtility.integratedReportComponentData(this.props);
         if(periodType){
             periodType = parseInt(periodType,10);
         }
@@ -152,7 +152,7 @@ class SixSigmaChartControl extends Component {
     }
 
     setRequestArgs(level){
-        const componentValues = objectUtility.integratedReportComponentData(this.props.component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         let {partId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,spec,reject} = chartUtility.getDateValues(componentValues);
         let options = null;
         if(periodType){

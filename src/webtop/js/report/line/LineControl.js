@@ -7,8 +7,8 @@ import * as objectUtility from '../../utilities/objectUtility';
 class LineControl extends Component {
 
     render() {
-        const {component,zIndex} = this.props;
-        const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0]} = objectUtility.integratedReportComponentData(component);
+        const {zIndex} = this.props;
+        const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0]} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {
             position: 'absolute',
             top: beginY < endY ? beginY - 1 : endY - 1,

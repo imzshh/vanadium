@@ -23,7 +23,7 @@ import TextControl from './text/TextControl';
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {page,isPaging,state,style} = this.props;
+        const {page,isPaging,state,style,queryStringAttributes,reportAttributes,pageAttributes} = this.props;
         const pageItems = [];
         let componentList = page ? [].concat(page) : [];
         componentList.forEach((item,index) => {
@@ -83,6 +83,7 @@ class ReportTemplateCanvasControl extends Component {
                 return null;
             }
             pageItems.push(<ComponentType component={item} key={item.id} componentState="view" index={index}
+                                          queryStringAttributes={queryStringAttributes} reportAttributes={reportAttributes} pageAttributes={pageAttributes}
                                           onSet={this.handleSureSelectComponent.bind(this)}
                                           onPageChange={this.handleListenPageComponentParamsChange.bind(this)}/>);
         });

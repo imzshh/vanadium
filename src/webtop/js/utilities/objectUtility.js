@@ -116,11 +116,39 @@ export function isEqualObj(obj1,obj2) {
     return isEqual;
 }
 
-export function integratedReportComponentData(component) {
-    const {attributes} = component;
+export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
+    const {queryStringAttributes,reportAttributes,pageAttributes} = attributesObj || {};
+    let relationFormItems = null,fieldValue = '';
+    if(valueSource == 'reportAttribute'){
+        relationFormItems = reportAttributes;
+    }else if(valueSource == 'pageAttribute'){
+        relationFormItems = pageAttributes;
+    }else if(valueSource == 'queryString'){
+        relationFormItems = queryStringAttributes;
+    }
+    relationFormItems && relationFormItems.forEach(item => {
+        if(item.name == sourceFieldName){
+            if(!item.valueSource || item.valueSource == 'specified'){
+                fieldValue = item.value;
+            }else{
+                fieldValue = getSourceFieldValue(item.valueSource,item.sourceFieldName);
+            }
+        }
+    });
+    return fieldValue;
+}
+
+export function integratedReportComponentData(props) {
+    const {component,queryStringAttributes,reportAttributes,pageAttributes} = props || {};
+    const {attributes} = component || {};
+    const componentData = {queryStringAttributes,reportAttributes,pageAttributes,attributes};
     const componentConfig = {};
     attributes && attributes.forEach(item => {
-        componentConfig[item.name] = item.value;
+        if(!item.valueSource || item.valueSource == 'specified'){
+            componentConfig[item.name] = item.value;
+        }else{
+            componentConfig[item.name] = getSourceFieldValue(item.valueSource,item.sourceFieldName,componentData);
+        }
     });
     return componentConfig;
 }

@@ -22,7 +22,7 @@ class ParetoChartControl extends Component {
     render(){
         const {component,zIndex,componentState} = this.props;
         const {isLoading} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
@@ -72,7 +72,7 @@ class ParetoChartControl extends Component {
         if(isLoading){
             return false;
         }
-        const componentValues = objectUtility.integratedReportComponentData(component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setParetoChart(paretoItems,chartSet);
         const paretoChart = this.paretoChart;
@@ -106,7 +106,7 @@ class ParetoChartControl extends Component {
     }
 
     setRequestAgs(){
-        const {partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,baseLineSet} = objectUtility.integratedReportComponentData(this.props.component);
+        const {partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,baseLineSet} = objectUtility.integratedReportComponentData(this.props);
         const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = baseLineSet || {};
         let options = null;
         if(partId){

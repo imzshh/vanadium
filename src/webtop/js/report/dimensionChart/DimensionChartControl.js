@@ -18,9 +18,9 @@ class DimensionChartControl extends Component {
     }
 
     render(){
-        const {component,zIndex,componentState} = this.props;
+        const {zIndex,componentState} = this.props;
         const {metrics,isLoading} = this.state;
-        const {controlType,top,left} = objectUtility.integratedReportComponentData(component);
+        const {controlType,top,left} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
@@ -115,12 +115,12 @@ class DimensionChartControl extends Component {
     }
 
     setDimensionChart(){
-        const {lang,component} = this.props;
+        const {lang} = this.props;
         const {metrics,isLoading} = this.state;
         if(isLoading){
             return false;
         }
-        const componentValues = objectUtility.integratedReportComponentData(component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setMetricChart(metrics,chartSet);
         let myChart = this.myChart;
@@ -164,7 +164,7 @@ class DimensionChartControl extends Component {
     }
 
     setRequestArgs(){
-        const {dimensionId,timeFrom,timeTo,codes,limit} =  objectUtility.integratedReportComponentData(this.props.component);
+        const {dimensionId,timeFrom,timeTo,codes,limit} =  objectUtility.integratedReportComponentData(this.props);
         let options = null;
         if(dimensionId){
             options = {

@@ -127,11 +127,12 @@ class MakeReportPage extends Component {
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
             reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex}
+                                            queryStringAttributes={[]} reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                             onTextChange={this.handleListenTextChange.bind(this)}
                                             onPageChange={this.handleListenDataChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
         });
-        const {zoom} = objectUtility.integratedReportComponentData({attributes: reportFormItems});
+        const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">

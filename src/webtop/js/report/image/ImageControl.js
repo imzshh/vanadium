@@ -8,7 +8,7 @@ class ImageControl extends Component {
 
     render() {
         const {component,zIndex,componentState} = this.props;
-        const {top,left,width,height,imageData = ''} = objectUtility.integratedReportComponentData(component);
+        const {top,left,width,height,imageData = ''} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});

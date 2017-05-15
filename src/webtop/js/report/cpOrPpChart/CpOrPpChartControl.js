@@ -23,7 +23,7 @@ class CpOrPpChartControl extends Component {
     render(){
         const {component,zIndex,componentState} = this.props;
         const {isLoading} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
@@ -46,7 +46,7 @@ class CpOrPpChartControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {periodType} = objectUtility.integratedReportComponentData(this.props.component);
+        const {periodType} = objectUtility.integratedReportComponentData(this.props);
         const {chartData,subChartData} = this.state;
         const isUpdateData = nextProps.component !=  this.props.component;
         const isUpdateChart = chartData != nextState.chartData;
@@ -74,12 +74,12 @@ class CpOrPpChartControl extends Component {
     }
 
     setCpOrPpChart(){
-        const {lang,component} = this.props;
+        const {lang} = this.props;
         const {chartData,subChartData,isLoading} = this.state;
         if(isLoading){
             return false;
         }
-        const componentValues = objectUtility.integratedReportComponentData(component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setRangeStatisticsChart(chartData,subChartData,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.cpOrPpChart);
@@ -89,7 +89,7 @@ class CpOrPpChartControl extends Component {
     }
 
     requestCpPpReport(){
-        const {periodType} = objectUtility.integratedReportComponentData(this.props.component);
+        const {periodType} = objectUtility.integratedReportComponentData(this.props);
         let period = periodType ? parseInt(periodType,10) : periodType;
         const options = this.setRequestArgs();
         if(!options || !options.timeFrom || !options.timeTo){
@@ -148,7 +148,7 @@ class CpOrPpChartControl extends Component {
     }
 
     setRequestArgs(level){
-        const componentValues = objectUtility.integratedReportComponentData(this.props.component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         let {partId,timeFrom,timeTo,subTimeFrom,subTimeTo,periodType,reportDurationType,directionSelected,
             reportStatType,spec,reject} = chartUtility.getDateValues(componentValues);
         let options = null;

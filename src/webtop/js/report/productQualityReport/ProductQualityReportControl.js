@@ -22,7 +22,7 @@ class ProductQualityReportControl extends Component {
     render(){
         const {component, zIndex,componentState} = this.props;
         const {isLoading,metricSet} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
@@ -88,7 +88,7 @@ class ProductQualityReportControl extends Component {
     }
 
     setRequestArgs() {
-        const {partId,regionId,dimensionIds,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
+        const {partId,regionId,dimensionIds,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
         let options = null;
         if (partId || regionId || (dimensionIds && dimensionIds.length)) {
             options = {

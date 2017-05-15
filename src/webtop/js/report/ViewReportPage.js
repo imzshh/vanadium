@@ -41,6 +41,7 @@ class ViewReportPage extends Component {
                         <div className="v-make-report-content">
                             <div className="v-report-canvas">
                                 <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}
+                                                             queryStringAttributes={[]} reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                                              onPageChange={this.handleListenPageChange.bind(this)}/>
                             </div>
                         </div>

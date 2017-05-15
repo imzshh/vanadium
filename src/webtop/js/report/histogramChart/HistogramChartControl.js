@@ -22,7 +22,7 @@ class HistogramChartControl extends Component {
     render() {
         const {component,zIndex,componentState,lang} = this.props;
         const {isLoading} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
@@ -73,7 +73,7 @@ class HistogramChartControl extends Component {
         if(isLoading){
             return null;
         }
-        const componentValues = objectUtility.integratedReportComponentData(component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setHistogramChart(histogramData,chartSet);
         let myChart = this.myChart;
@@ -110,7 +110,7 @@ class HistogramChartControl extends Component {
     }
 
     setRequestArgs() {
-        const {dimensionId,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
+        const {dimensionId,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
         let options = null;
         if (dimensionId) {
             options = {

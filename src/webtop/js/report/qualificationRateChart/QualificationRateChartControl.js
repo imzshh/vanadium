@@ -22,7 +22,7 @@ class QualificationRateChartControl extends Component {
     render() {
         const {component, zIndex,componentState} = this.props;
         const {isLoading} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
@@ -73,7 +73,7 @@ class QualificationRateChartControl extends Component {
         if(isLoading){
             return false;
         }
-        const componentValues = objectUtility.integratedReportComponentData(component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setQualificationRateChart(qualityStatistics,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.qualificationRateChart);
@@ -110,7 +110,7 @@ class QualificationRateChartControl extends Component {
 
     setRequestArgs() {
         const {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
-            timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
+            timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
         let options = null;
         if (partId) {
             let periodDate = new Date();

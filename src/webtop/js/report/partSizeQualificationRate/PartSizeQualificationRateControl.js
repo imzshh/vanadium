@@ -25,7 +25,7 @@ class PartSizeQualificationRateControl extends Component {
         const {component, zIndex,componentState} = this.props;
         const {isLoading,qualityStatistics} = this.state;
         const {top,left,width,height,isTrendSelected,isSpecSelected,isRejectSelected,
-            isUndeterminedSelected} = objectUtility.integratedReportComponentData(component);
+            isUndeterminedSelected} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
@@ -140,7 +140,7 @@ class PartSizeQualificationRateControl extends Component {
         if(isLoading){
             return false;
         }
-        const componentValues = objectUtility.integratedReportComponentData(component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setQualificationRateChart(qualityStatistics,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.partSizeQRChart);
@@ -177,7 +177,7 @@ class PartSizeQualificationRateControl extends Component {
 
     setRequestArgs() {
         const {partId,regionId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
-            timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
+            timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
         let options = null;
         if (partId || regionId) {
             let periodDate = new Date();

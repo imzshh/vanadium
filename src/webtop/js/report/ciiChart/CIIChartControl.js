@@ -22,7 +22,7 @@ class CIIChartControl extends Component {
     render(){
         const {component,zIndex,componentState} = this.props;
         const {isLoading} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
+        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {
             position: 'absolute',
             top: top,
@@ -73,12 +73,12 @@ class CIIChartControl extends Component {
     }
 
     setCIIChart(){
-        const {lang,component} = this.props;
+        const {lang} = this.props;
         const {ciiStatistics,isLoading} = this.state;
         if(isLoading){
             return false;
         }
-        const componentValues = objectUtility.integratedReportComponentData(component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setCIIChart(ciiStatistics,chartSet);
         const ciiChart = this.ciiChart;
@@ -112,7 +112,7 @@ class CIIChartControl extends Component {
     }
 
     setRequestAgs(){
-        let {partId,timeFrom,timeTo,statisticPeriodType} = objectUtility.integratedReportComponentData(this.props.component);
+        let {partId,timeFrom,timeTo,statisticPeriodType} = objectUtility.integratedReportComponentData(this.props);
         if(statisticPeriodType){
             statisticPeriodType = parseInt(statisticPeriodType,10);
         }
