@@ -77,7 +77,7 @@ class ResetPasswordPage extends Component {
         const {isLoading} = this.state;
         const params = apiUtility.getParams();
         const form = this.props.form;
-        if(!params.key){
+        if(!params.verificationCode){
             message.error(lang.argumentsError);
             return;
         }
@@ -93,8 +93,8 @@ class ResetPasswordPage extends Component {
         }
         this.setState({isLoading : true});
         let values = {
-            key:params.key,
-            password:password,
+            verificationCode: params.verificationCode,
+            password: password,
         };
        accountApi.resetPassword(values).then(({response, body}) => {
            if(this.isMountedFlag){

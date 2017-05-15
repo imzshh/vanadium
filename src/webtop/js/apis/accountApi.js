@@ -43,7 +43,7 @@ export function resetPassword(options) {
     endPoint: `/resetPassword`,
     body: options
   };
-  return apiUtility.get(requestOptions);
+  return apiUtility.post(requestOptions);
 }
 
 
@@ -52,7 +52,7 @@ export function retrievePassword(options) {
         endPoint: `/retrievePassword`,
         body: options
     };
-    return apiUtility.get(requestOptions);
+    return apiUtility.post(requestOptions);
 }
 
 
