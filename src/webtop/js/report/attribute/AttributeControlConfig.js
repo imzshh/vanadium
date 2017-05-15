@@ -5,51 +5,11 @@ export function getAttributeConfig(lang) {
     return [{
         groupName: lang.attribute,
         groupId: 5,
-        disableRelate: true,
         label: lang.dataSource,
         name: 'valueSource',
-        controlType: 'select',
-        controlChildren: [{
-            value: 'queryString',
-            name: lang.urlParamsSetting
-        },{
-            value: 'reportAttribute',
-            name: lang.reportLevelSetting
-        },{
-            value: 'pageAttribute',
-            name: lang.pageLevelSetting
-        }],
-        value: 'pageAttribute'
-    },{
-        groupName: lang.attribute,
-        groupId: 5,
-        disableRelate: true,
-        label: lang.valueType,
-        name: 'controlType',
-        controlType: 'select',
-        controlChildren: [{
-            value: 'number',
-            name: lang.number
-        },{
-            value: 'string',
-            name: lang.string
-        }],
-        value: 'string'
-    },{
-        groupName: lang.attribute,
-        groupId: 5,
-        disableRelate: true,
-        label: lang.relatedField,
-        name: 'sourceFieldName',
-        controlType: 'select',
-        controlChildren: [{
-            value: 'number',
-            name: lang.number
-        },{
-            value: 'string',
-            name: lang.string
-        }],
-        value: 'string'
+        valueSource: 'specified',
+        controlType: 'value',
+        value: null
     },{
         groupName: lang.size,
         groupId: 1,

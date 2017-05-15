@@ -7,8 +7,8 @@ import * as objectUtility from '../../utilities/objectUtility';
 class AttributeControl extends Component {
 
     render() {
-        const {component,zIndex,componentState} = this.props;
-        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
+        const {zIndex,componentState} = this.props;
+        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,valueSource,fontWeightChecked,
             deleteLineChecked,underlineChecked} = objectUtility.integratedReportComponentData(this.props);
         let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(zIndex){
@@ -38,7 +38,7 @@ class AttributeControl extends Component {
         }
         const textClassName = componentState == 'view' ? "v-text-span" : 'v-text-span-edit';
         return <div style={divStyle} onMouseDown={this.handleSelectCurrentAttributeComponent.bind(this)}>
-            <span className={textClassName} style={textStyle}>{text}</span>
+            <span className={textClassName} style={textStyle}>{valueSource}</span>
         </div>
     }
 

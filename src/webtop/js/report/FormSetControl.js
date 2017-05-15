@@ -162,6 +162,9 @@ class FormSetControl extends Component {
                 case 'string':
                     ComponentType = Input;
                     break;
+                case 'value':
+                    ComponentType = Input;
+                    break;
             }
             if(!ComponentType){
                 return null;
@@ -189,7 +192,7 @@ class FormSetControl extends Component {
                         relationFormItems = pageFormItems;
                     }
                     relationFormItems && relationFormItems.map(item => {
-                        if(item.controlType == controlType && item.value){
+                        if((item.controlType == controlType || controlType == 'value') && item.value){
                             selectOptions.push(<Option value={item.name} key={item.name}>{item.label}</Option>);
                         }
                     });

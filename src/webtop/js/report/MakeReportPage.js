@@ -388,17 +388,29 @@ class MakeReportPage extends Component {
         if(index || index === 0){
             const {attributes} = item || [];
             if(attributes && attributes.length){
-                let left = 0,top = 0;
+                let left = 0,top = 0,beginX = 0,beginY = 0,endX = 0,endY = 0;
                 attributes.forEach(item => {
                     if(item.name == 'top'){
                         top = item.value;
                     }else if(item.name == 'left'){
                         left = item.value;
+                    }else if(item.name == 'beginX'){
+                        beginX = item.value;
+                    }else if(item.name == 'beginY'){
+                        beginY = item.value;
+                    }else if(item.name == 'endX'){
+                        endX = item.value;
+                    }else if(item.name == 'endY'){
+                        endY = item.value;
                     }
                 });
                 this.curentComponentXY = {
                     x: left || 0,
-                    y: top || 0
+                    y: top || 0,
+                    beginX: beginX || 0,
+                    beginY: beginY || 0,
+                    endX: endX || 0,
+                    endY: endY || 0,
                 };
             }
         }
@@ -698,34 +710,29 @@ class MakeReportPage extends Component {
         if((xValue || xValue === 0) && (yValue || yValue === 0)){
             const {pageComponents,currentComponentId} = this.state;
             const xy = this.curentComponentXY;
-            const {x,y} = xy || {};
+            const {x,y,beginX,beginY,endX,endY} = xy || {};
             if(pageComponents && currentComponentId){
                 const list = [].concat(pageComponents);
                 list && list.forEach(component => {
                     if(component.id == currentComponentId){
                         const attributes = component.attributes ? [].concat(component.attributes) : component.attributes;
                         attributes && attributes.forEach(item => {
-                            // if(component.type == 'line'){
-                            //     if(item.name == 'beginY'){
-                            //         item.value = y ? y + yValue : yValue;
-                            //     }else if(item.name == 'beginX'){
-                            //         item.value = x ? x + xValue : xValue;
-                            //     }else if(item.name == 'endX'){
-                            //         item.value = x ? x + xValue : xValue;
-                            //     }else if(item.name == 'endY'){
-                            //         item.value = y ? y + yValue : yValue;
-                            //     }
-                            // }else{
-                            //     if(item.name == 'top'){
-                            //         item.value = y ? y + yValue : yValue;
-                            //     }else if(item.name == 'left'){
-                            //         item.value = x ? x + xValue : xValue;
-                            //     }
-                            // }
-                            if(item.name == 'top'){
-                                item.value = y ? y + yValue : yValue;
-                            }else if(item.name == 'left'){
-                                item.value = x ? x + xValue : xValue;
+                            if(component.type == 'line'){
+                                if(item.name == 'beginY'){
+                                    item.value = beginY ? beginY + yValue : yValue;
+                                }else if(item.name == 'beginX'){
+                                    item.value = beginX ? beginX + xValue : xValue;
+                                }else if(item.name == 'endX'){
+                                    item.value = endX ? endX + xValue : xValue;
+                                }else if(item.name == 'endY'){
+                                    item.value = endY ? endY + yValue : yValue;
+                                }
+                            }else{
+                                if(item.name == 'top'){
+                                    item.value = y ? y + yValue : yValue;
+                                }else if(item.name == 'left'){
+                                    item.value = x ? x + xValue : xValue;
+                                }
                             }
                         });
                         component.attributes = attributes;
