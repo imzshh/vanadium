@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/5/10.
  */
 import React, {Component, PropTypes} from 'react';
+import DateTime from '../../utilities/DateTime';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
@@ -67,12 +68,65 @@ class PartSizeQualificationRateControl extends Component {
         }
         if(isUpdateChart){
             this.setQualificationRateChart();
+            this.setPageAttributes(qualityStatistics);
         }
         myChart && myChart.resize();
     }
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    setPageAttributes(qualityStatistics){
+        const {onPageChange,lang} = this.props;
+        const pageAttributes = [];
+        if(qualityStatistics){
+            let timeFrom,timeTo,weeks = [],weekValue;
+            qualityStatistics.forEach((item,index) => {
+                const {beginTime,target} = item || {};
+                const {detail} = target || {};
+                const {extraAttributes} = detail || {};
+                const {week} = extraAttributes || {};
+                if(index === 0){
+                    timeFrom = beginTime ? DateTime.parse(beginTime).toString() : beginTime;
+                }else if(index === qualityStatistics.length - 1){
+                    timeTo = beginTime ? DateTime.parse(beginTime).toString() : beginTime;
+                    weekValue = week;
+                }
+                week && weeks.push({
+                    value: week,
+                    name: week
+                });
+            });
+            timeFrom && pageAttributes.push({
+                label: lang.startTime,
+                name: 'startTime',
+                controlType: 'dateTime',
+                controlProps: {
+                    format: 'YYYY-MM-DD HH:mm:ss'
+                },
+                valueSource: 'specified',
+                value: timeFrom
+            });
+            timeTo && pageAttributes.push({
+                label: lang.endTime,
+                name: 'endTime',
+                controlType: 'dateTime',
+                controlProps: {
+                    format: 'YYYY-MM-DD HH:mm:ss'
+                },
+                valueSource: 'specified',
+                value: timeTo
+            });
+            weeks.length && pageAttributes.push({
+                label: 'week',
+                name: 'weeks',
+                controlType: 'select',
+                valueSource: 'specified',
+                value: weekValue
+            });
+            onPageChange && onPageChange(pageAttributes);
+        }
     }
 
     handleSelectCurrentComponent() {

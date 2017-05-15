@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+import AttributeControl from './attribute/AttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -67,6 +68,9 @@ class MakeReportPage extends Component {
             let ComponentType = null;
             let zIndex = null;
             switch (type){
+                case 'attribute':
+                    ComponentType = AttributeControl;
+                    break;
                 case 'controlChart':
                     ComponentType = ControlChartControl;
                     break;
@@ -124,6 +128,7 @@ class MakeReportPage extends Component {
             }
             reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex}
                                             onTextChange={this.handleListenTextChange.bind(this)}
+                                            onPageChange={this.handleListenDataChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
         });
         const {zoom} = objectUtility.integratedReportComponentData({attributes: reportFormItems});
@@ -136,7 +141,7 @@ class MakeReportPage extends Component {
                         </div>
                         <div className="v-report-header">
                             <ReportHeaderToolControl report={currentReport} page={pageComponents} pageId={currentPageId}
-                                                     reportAttributes={reportFormItems}
+                                                     reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                                      router={this.context.router} params={params} name={currentReportName}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
@@ -306,10 +311,11 @@ class MakeReportPage extends Component {
     }
 
     handleChangeCurrentReport(report,page){
-        const {id,components} = page || {};
+        const {id,components,attributes} = page || {};
         this.setState({
             currentReport: report,
             pageComponents: components,
+            pageFormItems: attributes,
             currentPageId: id
         },() => {
             webtopUtility.setLocalStorageItem('report_template',JSON.stringify(report));
@@ -356,6 +362,12 @@ class MakeReportPage extends Component {
         this.zoomComponentType = type;
         this.setState({
             currentComponentStyle: style
+        });
+    }
+
+    handleListenDataChange(pageAttributes){
+        this.setState({
+            pageFormItems: pageAttributes
         });
     }
 

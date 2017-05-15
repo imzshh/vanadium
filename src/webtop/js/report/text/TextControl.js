@@ -38,7 +38,7 @@ class TextControl extends Component {
             }
         }
         const showInput = componentState != 'view' && (zIndex || !text);
-        return <div style={divStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
+        return <div style={divStyle} onMouseDown={this.handleSelectCurrentTextComponent.bind(this)}>
             {
                 showInput ? <Input type="textarea" value={text || ''} style={textStyle}
                                 onChange={this.handleTextChange.bind(this)}/> :
@@ -62,7 +62,7 @@ class TextControl extends Component {
         onTextChange && onTextChange(currentComponent,index);
     }
 
-    handleSelectCurrentImageComponent(){
+    handleSelectCurrentTextComponent(){
         const {onSet,component,index} = this.props;
         onSet && onSet(component,index);
     }

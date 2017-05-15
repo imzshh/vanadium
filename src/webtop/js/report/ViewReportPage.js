@@ -35,12 +35,13 @@ class ViewReportPage extends Component {
                     <div className="v-view-report">
                         <div className="v-report-header">
                             <ReportHeaderToolControl report={report} page={pageComponents} pageId={pageId} params={params}
-                                                     router={this.context.router} name={reportName} state='view'
+                                                     router={this.context.router} name={reportName} state='view' pageAttributes={pageFormItems}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div className="v-make-report-content">
                             <div className="v-report-canvas">
-                                <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}/>
+                                <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}
+                                                             onPageChange={this.handleListenPageChange.bind(this)}/>
                             </div>
                         </div>
                         <div className="v-make-report-set">
@@ -69,6 +70,12 @@ class ViewReportPage extends Component {
     handleReportFormParamsChange(formItems){
         this.setState({
             reportFormItems: formItems
+        });
+    }
+
+    handleListenPageChange(pageAttributes){
+        this.setState({
+            pageFormItems: pageAttributes
         });
     }
 
@@ -113,6 +120,7 @@ class ViewReportPage extends Component {
     handleChangeCurrentReport(report,item){
         this.setState({
             pageComponents: item.components,
+            pageFormItems: item.attributes,
             pageId: item.id
         });
     }

@@ -127,12 +127,13 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleSaveReport(){
-        const {report,page,pageId} = this.props;
+        const {report,page,pageId,pageAttributes} = this.props;
         if(report && pageId){
             const reportList = [].concat(report);
             reportList.forEach(item => {
                 if(pageId == item.id){
                     item.components = page;
+                    item.attributes = pageAttributes;
                 }
             });
             this.saveReportTemplate(reportList);

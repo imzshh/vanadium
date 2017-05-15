@@ -46,35 +46,35 @@ class FormSetControl extends Component {
             wrapperCol: {span: 22,offset: 1}
         };
         let valueSourceList = [{
-            name: lang.queryString,
+            name: lang.urlParamsSetting,
             value: 'queryString'
         },{
-            name: lang.report,
+            name: lang.reportLevelSetting,
             value: 'reportAttribute'
         },{
-            name: lang.page,
+            name: lang.pageLevelSetting,
             value: 'pageAttribute'
         },{
-            name: lang.specified,
+            name: lang.manualSetting,
             value: 'specified'
         }];
         if(level == 'report'){
             valueSourceList = [{
-                name: lang.queryString,
+                name: lang.urlParamsSetting,
                 value: 'queryString'
             },{
-                name: lang.specified,
+                name: lang.manualSetting,
                 value: 'specified'
             }];
         }else if(level == 'page'){
             valueSourceList = [{
-                name: lang.queryString,
+                name: lang.urlParamsSetting,
                 value: 'queryString'
             },{
-                name: lang.report,
+                name: lang.reportLevelSetting,
                 value: 'reportAttribute'
             },{
-                name: lang.specified,
+                name: lang.manualSetting,
                 value: 'specified'
             }];
         }
@@ -86,7 +86,7 @@ class FormSetControl extends Component {
                 items = itemCroup.items;
             }
             const {label,value,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
-                controlChildren,controlBefore,controlAfter} = formItem || {};
+                controlChildren,controlBefore,controlAfter,disableRelate} = formItem || {};
             let ComponentType = null;
             let componentProps = {
                 value: value,
@@ -167,7 +167,7 @@ class FormSetControl extends Component {
                 return null;
             }
             if(!(state == 'view' && !editableInViewMode)){
-                items.push(<FormItem {...formItemLayout} label={label} key={'valueSource'+ index}>
+                !disableRelate && items.push(<FormItem {...formItemLayout} label={label} key={'valueSource'+ index}>
                             <Select value={valueSource} onChange={(e) => this.handleListenFormItemChange(e,formItem,'valueSource')}>
                                 {
                                     valueSourceList.map((item,index) => {
@@ -195,7 +195,12 @@ class FormSetControl extends Component {
                     });
                     itemComponent = <Select value={sourceFieldName} onChange={(e) => this.handleListenFormItemChange(e,formItem,'sourceFieldName')}>{selectOptions}</Select>;
                 }
-                items.push(<FormItem {...itemLayout} key={index}>
+                let editFormItemLayout = itemLayout,editFormItemLabel = '';
+                if(disableRelate){
+                    editFormItemLayout = formItemLayout;
+                    editFormItemLabel = label;
+                }
+                items.push(<FormItem {...editFormItemLayout} label={editFormItemLabel} key={index}>
                     {controlBefore}
                     {itemComponent}
                     {controlAfter}

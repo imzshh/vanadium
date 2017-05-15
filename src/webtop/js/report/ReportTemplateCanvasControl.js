@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import AttributeControl from './attribute/AttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -29,6 +30,9 @@ class ReportTemplateCanvasControl extends Component {
             const {type} = item || {};
             let ComponentType = null;
             switch (type){
+                case 'attribute':
+                    ComponentType = AttributeControl;
+                    break;
                 case 'controlChart':
                     ComponentType = ControlChartControl;
                     break;
@@ -79,7 +83,8 @@ class ReportTemplateCanvasControl extends Component {
                 return null;
             }
             pageItems.push(<ComponentType component={item} key={item.id} componentState="view" index={index}
-                                          onSet={this.handleSureSelectComponent.bind(this)}/>);
+                                          onSet={this.handleSureSelectComponent.bind(this)}
+                                          onPageChange={this.handleListenPageComponentParamsChange.bind(this)}/>);
         });
         let className = "v-report-canvas-content";
         if(state == 'view'){
@@ -97,6 +102,11 @@ class ReportTemplateCanvasControl extends Component {
     handleSureSelectComponent(item,index){
         const {onSelect} = this.props;
         onSelect && onSelect(item,index);
+    }
+
+    handleListenPageComponentParamsChange(pageAttributes){
+        const {onPageChange} = this.props;
+        onPageChange && onPageChange(pageAttributes);
     }
 }
 
