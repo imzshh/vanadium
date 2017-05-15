@@ -192,7 +192,7 @@ class FormSetControl extends Component {
                         relationFormItems = pageFormItems;
                     }
                     relationFormItems && relationFormItems.map(item => {
-                        if((item.controlType == controlType || (controlType == 'value' && sourceFieldValueType == item.sourceFieldValueType)) && item.value){
+                        if((item.controlType == controlType || (controlType == 'value' && sourceFieldValueType == item.sourceFieldValueType))){
                             selectOptions.push(<Option value={item.name} key={item.name}>{item.label}</Option>);
                         }
                     });

@@ -16,13 +16,14 @@ class AddFormItemModal extends Component {
             name: '',
             valueSource: 'specified',
             controlType: 'string',
+            sourceFieldName: '',
             editableInViewMode: false
         };
     }
 
     render(){
-        const {visible,lang,level} = this.props;
-        const {label,name,valueSource,controlType,editableInViewMode} = this.state;
+        const {visible,lang,level,reportAttributes,pageAttributes} = this.props;
+        const {label,name,valueSource,controlType,editableInViewMode,sourceFieldName} = this.state;
         const formItemLayout = {
             labelCol: {span: 6},
             wrapperCol: {span: 16},
@@ -62,6 +63,17 @@ class AddFormItemModal extends Component {
             name: lang.stringType,
             value: 'string'
         }];
+        let sourceFieldNameList = null;
+        let sourceFieldNameLabel = lang.fieldName;
+        if(valueSource == 'reportAttribute'){
+            sourceFieldNameList = reportAttributes;
+            sourceFieldNameLabel = lang.report;
+        }else if(valueSource == 'pageAttribute'){
+            sourceFieldNameList = pageAttributes;
+            sourceFieldNameLabel = lang.page;
+        }else if(valueSource == 'queryString'){
+            sourceFieldNameLabel = lang.queryString;
+        }
         return (
             <Modal visible={visible} title={lang.formItem} onOk={this.handleSureFormItemSet.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <Form horizontal style={{marginTop: 8}}>
@@ -88,6 +100,21 @@ class AddFormItemModal extends Component {
                                 })
                             }
                         </Select>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={sourceFieldNameLabel} required={true}>
+                        {
+                            !valueSource || valueSource == 'queryString' || valueSource == 'specified' ?
+                                <Input value={sourceFieldName} onChange={this.handleSourceFieldNameInputChange.bind(this)}/> :
+                                <Select value={sourceFieldName} onChange={this.handleSourceFieldNameSelectChange.bind(this)}>
+                                    {
+                                        sourceFieldNameList && sourceFieldNameList.map((item,index) => {
+                                            if(item.controlType == controlType){
+                                                return <Option value={item.name} key={index}>{item.label}</Option>;
+                                            }
+                                        })
+                                    }
+                                </Select>
+                        }
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.editableInViewMode} required={true}>
                         <Switch checked={editableInViewMode} onChange={this.handleEditableInViewModeChange.bind(this)} />
@@ -136,6 +163,18 @@ class AddFormItemModal extends Component {
     handleNameChange(e){
         this.setState({
             name: e.target.value
+        });
+    }
+
+    handleSourceFieldNameInputChange(e){
+        this.setState({
+            sourceFieldName: e.target.value
+        });
+    }
+
+    handleSourceFieldNameSelectChange(value){
+        this.setState({
+            sourceFieldName: value
         });
     }
 
