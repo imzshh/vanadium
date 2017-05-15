@@ -86,7 +86,7 @@ class FormSetControl extends Component {
                 items = itemCroup.items;
             }
             const {label,value,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
-                controlChildren,controlBefore,controlAfter,disableRelate} = formItem || {};
+                controlChildren,controlBefore,controlAfter,disableRelate,sourceFieldValueType} = formItem || {};
             let ComponentType = null;
             let componentProps = {
                 value: value,
@@ -192,7 +192,7 @@ class FormSetControl extends Component {
                         relationFormItems = pageFormItems;
                     }
                     relationFormItems && relationFormItems.map(item => {
-                        if((item.controlType == controlType || controlType == 'value') && item.value){
+                        if((item.controlType == controlType || (controlType == 'value' && sourceFieldValueType == item.sourceFieldValueType)) && item.value){
                             selectOptions.push(<Option value={item.name} key={item.name}>{item.label}</Option>);
                         }
                     });

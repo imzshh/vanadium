@@ -8,8 +8,8 @@ class AttributeControl extends Component {
 
     render() {
         const {zIndex,componentState} = this.props;
-        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,valueSource,fontWeightChecked,
-            deleteLineChecked,underlineChecked} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,fontWeightChecked,
+            deleteLineChecked,underlineChecked,valueSource} = objectUtility.integratedReportComponentData(this.props);
         let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(zIndex){
             divStyle = Object.assign(divStyle,{zIndex: zIndex});

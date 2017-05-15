@@ -102,6 +102,7 @@ class PartSizeQualificationRateControl extends Component {
                 label: lang.startTime,
                 name: 'startTime',
                 controlType: 'dateTime',
+                sourceFieldValueType: 'string',
                 controlProps: {
                     format: 'YYYY-MM-DD HH:mm:ss'
                 },
@@ -112,6 +113,7 @@ class PartSizeQualificationRateControl extends Component {
                 label: lang.endTime,
                 name: 'endTime',
                 controlType: 'dateTime',
+                sourceFieldValueType: 'string',
                 controlProps: {
                     format: 'YYYY-MM-DD HH:mm:ss'
                 },
@@ -122,6 +124,7 @@ class PartSizeQualificationRateControl extends Component {
                 label: 'week',
                 name: 'weeks',
                 controlType: 'select',
+                sourceFieldValueType: 'string',
                 valueSource: 'specified',
                 value: weekValue
             });

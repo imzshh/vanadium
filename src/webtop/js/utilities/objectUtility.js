@@ -131,7 +131,7 @@ export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
             if(!item.valueSource || item.valueSource == 'specified'){
                 fieldValue = item.value;
             }else{
-                fieldValue = getSourceFieldValue(item.valueSource,item.sourceFieldName);
+                fieldValue = getSourceFieldValue(item.valueSource,item.sourceFieldName,attributesObj);
             }
         }
     });

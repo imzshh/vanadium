@@ -8,6 +8,7 @@ export function getAttributeConfig(lang) {
         label: lang.dataSource,
         name: 'valueSource',
         valueSource: 'specified',
+        sourceFieldValueType: 'string',
         controlType: 'value',
         value: null
     },{
