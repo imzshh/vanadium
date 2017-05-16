@@ -45,6 +45,12 @@ const report = {
                     name: 'chartType',
                     valueSource: 'specified',
                     value: 'line' // 手动设置图表类型
+                },{
+                    label: "背景色",  // 标题
+                    name: "pageBackgroundColor",  // 用于关联（或被关联）其它项字段关键字
+                    controlType: 'color', // 类型
+                    valueSource: 'reportAttribute',
+                    sourceFieldName: 'reportBackgroundColor', // 关联到报表级设置的相关字段
                 }
             ]
         }]

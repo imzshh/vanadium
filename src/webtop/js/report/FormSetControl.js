@@ -3,11 +3,12 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Icon,DatePicker,Select,Button,Radio,Checkbox,Slider,Form,Input,InputNumber} from 'antd';
+import {Icon,DatePicker,Modal,Select,Button,Radio,Checkbox,Slider,Form,Input,InputNumber} from 'antd';
 const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const Option = Select.Option;
+const confirm = Modal.confirm;
 import moment from 'moment';
 import AddFormItemModal from './AddFormItemModal';
 import BaseLineSetControl from './BaseLineSetControl';
@@ -28,13 +29,14 @@ class FormSetControl extends Component {
         super(props);
         this.state = {
             formItemModalVisible: false,
-            AddFormItemModal: Form.create()(AddFormItemModal)
+            AddFormItemModal: Form.create()(AddFormItemModal),
+            currentFormItem: null
         };
     }
 
     render(){
         const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup} = this.props;
-        const {formItemModalVisible,AddFormItemModal} = this.state;
+        const {formItemModalVisible,AddFormItemModal,currentFormItem} = this.state;
         const formItemLayout = {
             labelCol: {span: 6},
             wrapperCol: {span: 17},
@@ -86,7 +88,7 @@ class FormSetControl extends Component {
                 items = itemCroup.items;
             }
             const {label,value,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
-                controlChildren,controlBefore,controlAfter,disableRelate,sourceFieldValueType} = formItem || {};
+                controlChildren,controlBefore,controlAfter,disableRelate,sourceFieldValueType,attributeState} = formItem || {};
             let ComponentType = null;
             let componentProps = {
                 value: value,
@@ -205,6 +207,13 @@ class FormSetControl extends Component {
                     {controlBefore}
                     {itemComponent}
                     {controlAfter}
+                    {
+                        level != 'component' && state != 'view' && attributeState == 'add' ?
+                            <div>
+                                <span className="v-report-delete-btn" onClick={() => this.handleEditFormItem(formItem)}><Icon type="edit" /></span>
+                                <span className="v-report-delete-btn" onClick={() => this.handleDeleteFormItem(formItem)}><Icon type="close-circle-o" /></span>
+                            </div> : ''
+                    }
                 </FormItem>);
                 itemGroupObj['group_'+formItem.groupId] = {
                     name: formItem.groupName,
@@ -232,7 +241,7 @@ class FormSetControl extends Component {
                             </Button>
                         </FormItem> : ''
                 }
-                <AddFormItemModal visible={formItemModalVisible} level={level} formItems={formItems}
+                <AddFormItemModal visible={formItemModalVisible} level={level} formItems={formItems} item={currentFormItem}
                                   reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                   onSure={this.handleSureAddFormItem.bind(this)}
                                   onCancel={this.handleCancelFormItemModal.bind(this)}/>
@@ -255,6 +264,31 @@ class FormSetControl extends Component {
             formItemModalVisible: false
         },() => {
             onChange && onChange(items);
+        });
+    }
+
+    handleEditFormItem(formItem){
+        this.setState({
+            currentFormItem: formItem,
+            AddFormItemModal: Form.create()(AddFormItemModal),
+            formItemModalVisible: true
+        });
+    }
+
+    handleDeleteFormItem(formItem){
+        const {formItems,onChange,lang} = this.props;
+        confirm({
+            title: lang.sureDeleteFormItem(formItem.label),
+            onOk: () => {
+                const attributes = [].concat(formItems);
+                attributes && attributes.forEach((item,index) => {
+                    if(formItem.name == item.name){
+                        attributes.splice(index,1);
+                    }
+                });
+                onChange && onChange(attributes);
+            },
+            onCancel() {},
         });
     }
 
