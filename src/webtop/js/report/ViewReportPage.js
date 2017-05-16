@@ -2,13 +2,13 @@
  * Created by benyue.liu on 2017/5/3.
  */
 import React, {Component, PropTypes} from 'react';
+import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import * as reportApi from '../apis/reportApi';
-import base64 from 'base-64';
 
 class ViewReportPage extends Component {
 
@@ -28,17 +28,13 @@ class ViewReportPage extends Component {
 
     render(){
         const {params} = this.props;
-        const {options} = params || {};
-        let urlParams = null;
-        if(options){
-            urlParams = JSON.parse(base64.decode(options));
-        }
+        let urlParams = apiUtility.getParams() || {};
         const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems,selectedTabKey} = this.state;
         const {attributes} = currentComponent || {};
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
         const reportAttributes = reportFormItems ? [].concat(reportFormItems) : [];
         const pageAttributes = pageFormItems ? [].concat(pageFormItems) : [];
-        if(urlParams){
+        if((Object.keys(urlParams)).length){
             reportAttributes && reportAttributes.forEach(reportItem => {
                 const sourceFieldValue = urlParams[reportItem.sourceFieldName];
                 if(reportItem.valueSource == 'queryString' && sourceFieldValue !== undefined){

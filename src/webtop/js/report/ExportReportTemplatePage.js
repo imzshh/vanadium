@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/5/2.
  */
 import React, {Component, PropTypes} from 'react';
+import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportApi from '../apis/reportApi';
@@ -18,14 +19,11 @@ class ExportReportTemplatePage extends Component {
     }
 
     render(){
-        const {options} = this.props.params;
         const {currentReport,reportAttributes} = this.state;
-        let urlParams = null;
-        if(options){
-            urlParams = JSON.parse(base64.decode(options));
-        }
+        let urlParams = apiUtility.getParams() || {};
+        let paramsLength = (Object.keys(urlParams)).length;
         const reportAttributeList = reportAttributes ? [].concat(reportAttributes) : [];
-        if(urlParams){
+        if(paramsLength){
             reportAttributeList && reportAttributeList.forEach(reportItem => {
                 const sourceFieldValue = urlParams[reportItem.sourceFieldName];
                 if(reportItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
@@ -36,7 +34,7 @@ class ExportReportTemplatePage extends Component {
         const reportItems = [];
         currentReport && currentReport.forEach((item,index) => {
             const pageAttributes = item.attributes ? [].concat(item.attributes) : [];
-            if(urlParams){
+            if(paramsLength){
                 pageAttributes && pageAttributes.forEach(pageItem => {
                     const sourceFieldValue = urlParams[pageItem.sourceFieldName];
                     if(pageItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
@@ -47,7 +45,7 @@ class ExportReportTemplatePage extends Component {
             reportItems.push(<ReportTemplateCanvasControl page={item.components} key={item.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributeList} params={urlParams}
                                                           index={index} isPaging={true} state="export"/>);
-            if(!options && index < currentReport.length - 1){
+            if(!paramsLength && index < currentReport.length - 1){
                 reportItems.push(<div className="v-report-canvas-placeholder" key={index}></div>);
             }
         });

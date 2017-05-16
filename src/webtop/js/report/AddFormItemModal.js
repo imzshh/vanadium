@@ -54,6 +54,17 @@ class AddFormItemModal extends Component {
                 name: lang.urlParams,
                 value: 'queryString'
             }];
+        }else if(level == 'page'){
+            valueSourceList = [{
+                name: lang.manualSetting,
+                value: 'specified'
+            },{
+                name: lang.urlParams,
+                value: 'queryString'
+            },{
+                name: lang.reportAttribute,
+                value: 'reportAttribute'
+            }];
         }
         const controlTypeList = [{
             name: lang.color,

@@ -130,8 +130,8 @@ export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
                 fieldValue = item.value;
             }else if(item.valueSource == 'queryString'){
                 fieldValue = item.value;
-                if(componentState == 'view' && !item.editableInViewMode){
-                    fieldValue = params && params[item.name];
+                if(componentState == 'view'){
+                    fieldValue = params && params[item.sourceFieldName];
                 }
             }else{
                 fieldValue = getSourceFieldValue(item.valueSource,item.sourceFieldName,attributesObj);
@@ -151,8 +151,8 @@ export function integratedReportComponentData(props) {
             componentConfig[item.name] = item.value;
         }else if(item.valueSource == 'queryString'){
             componentConfig[item.name] = item.value;
-            if(componentState == 'view' && !item.editableInViewMode){
-                componentConfig[item.name] = params && params[item.name];
+            if(componentState == 'view'){
+                componentConfig[item.name] = params && params[item.sourceFieldName];
             }
         }else{
             componentConfig[item.name] = getSourceFieldValue(item.valueSource,item.sourceFieldName,componentData);

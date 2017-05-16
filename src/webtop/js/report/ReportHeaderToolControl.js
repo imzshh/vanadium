@@ -156,7 +156,7 @@ class ReportHeaderToolControl extends Component {
                 timeTo: '2015-12-12 55:53:33',
                 limit: 15
             };
-            router.push(`/exportReports/reportTemplate/${params.reportId}/options/${base64.encode(JSON.stringify(options))}`);
+            router.push(`/exportReports/reportTemplate/${params.reportId}`);
             return false;
         }
         if(state == 'view'){
@@ -164,7 +164,7 @@ class ReportHeaderToolControl extends Component {
             const options = {};
             const http = location.protocol;
             const host = location.host;
-            let url = `/app/#/exportReports/reportTemplate/${reportId}/options/${base64.encode(JSON.stringify(options))}`;
+            let url = `/app/#/exportReports/reportTemplate/${reportId}`;
             if(host){
                 url = `${host}` + url;
                 if(http){

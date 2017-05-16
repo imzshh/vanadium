@@ -48,36 +48,36 @@ class FormSetControl extends Component {
             wrapperCol: {span: 22,offset: 1}
         };
         let valueSourceList = [{
+            name: lang.manualSetting,
+            value: 'specified'
+        },{
             name: lang.urlParams,
             value: 'queryString'
-        },{
-            name: lang.reportAttribute,
-            value: 'reportAttribute'
         },{
             name: lang.pageAttribute,
             value: 'pageAttribute'
         },{
-            name: lang.manualSetting,
-            value: 'specified'
+            name: lang.reportAttribute,
+            value: 'reportAttribute'
         }];
         if(level == 'report'){
             valueSourceList = [{
-                name: lang.urlParams,
-                value: 'queryString'
-            },{
                 name: lang.manualSetting,
                 value: 'specified'
+            },{
+                name: lang.urlParams,
+                value: 'queryString'
             }];
         }else if(level == 'page'){
             valueSourceList = [{
+                name: lang.manualSetting,
+                value: 'specified'
+            },{
                 name: lang.urlParams,
                 value: 'queryString'
             },{
                 name: lang.reportAttribute,
                 value: 'reportAttribute'
-            },{
-                name: lang.manualSetting,
-                value: 'specified'
             }];
         }
         const formatValue = 'YYYY-MM-DD HH:mm:ss';
@@ -87,8 +87,12 @@ class FormSetControl extends Component {
             if(itemCroup){
                 items = itemCroup.items;
             }
-            const {label,value,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
-                controlChildren,controlBefore,controlAfter,disableRelate,sourceFieldValueType,attributeState} = formItem || {};
+            const {label,value,name,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
+                controlChildren,controlBefore,controlAfter,disableRelate,sourceFieldValueType} = formItem || {};
+            let attributeState = 'edit';
+            if(name == 'zoom' || name == 'paperType'){
+                attributeState = null;
+            }
             let ComponentType = null;
             let componentProps = {
                 value: value,
@@ -197,6 +201,8 @@ class FormSetControl extends Component {
                         }
                     });
                     itemComponent = <Select value={sourceFieldName} onChange={(e) => this.handleListenFormItemChange(e,formItem,'sourceFieldName')}>{selectOptions}</Select>;
+                }else if(valueSource == 'queryString'){
+                    itemComponent = <Input value={sourceFieldName} onChange={(e) => this.handleListenFormItemChange(e,formItem,'sourceFieldName')}/>;
                 }
                 let editFormItemLayout = itemLayout,editFormItemLabel = '';
                 if(disableRelate){
@@ -208,7 +214,7 @@ class FormSetControl extends Component {
                     {itemComponent}
                     {controlAfter}
                     {
-                        level != 'component' && state != 'view' && attributeState == 'add' ?
+                        level != 'component' && state != 'view' && attributeState == 'edit' ?
                             <div>
                                 <span className="v-report-delete-btn" onClick={() => this.handleEditFormItem(formItem)}><Icon type="edit" /></span>
                                 <span className="v-report-delete-btn" onClick={() => this.handleDeleteFormItem(formItem)}><Icon type="close-circle-o" /></span>
@@ -314,6 +320,9 @@ class FormSetControl extends Component {
             if(name == formItem.name){
                 if(type == 'sourceFieldName'){
                     itemObj.sourceFieldName = itemValue;
+                    if(valueSource == 'queryString'){
+                        itemObj.sourceFieldName = data.target.value;
+                    }
                 }else if(type == 'valueSource'){
                     itemObj.valueSource = itemValue;
                     itemObj.sourceFieldName = '';
