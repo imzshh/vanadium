@@ -151,22 +151,17 @@ class ReportHeaderToolControl extends Component {
     handleExportReport(){
         const {router,params,state} = this.props;
         if(params && params.reportId){
-            router.push(`/exportReports/reportTemplate/${params.reportId}`);
+            const options = {
+                timeFrom: '2015-12-12 55:53:33',
+                timeTo: '2015-12-12 55:53:33',
+                limit: 15
+            };
+            router.push(`/exportReports/reportTemplate/${params.reportId}/options/${base64.encode(JSON.stringify(options))}`);
             return false;
         }
         if(state == 'view'){
             const {reportId} = params;
-            const {reportValue} = this.state;
-            const {startTime,endTime,paperType,zoom,orientation,margin} = reportValue || {};
-            const options = {
-                reportId: reportId,
-                timeFrom: startTime,
-                timeTo: endTime,
-                format: paperType,
-                zoom: zoom,
-                orientation: orientation,
-                margin: margin
-            };
+            const options = {};
             const http = location.protocol;
             const host = location.host;
             let url = `/app/#/exportReports/reportTemplate/${reportId}/options/${base64.encode(JSON.stringify(options))}`;

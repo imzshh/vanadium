@@ -2,12 +2,13 @@
  * Created by benyue.liu on 2017/5/3.
  */
 import React, {Component, PropTypes} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {getFormConfig} from './reportFormConfigIndex';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import * as reportApi from '../apis/reportApi';
+import base64 from 'base-64';
 
 class ViewReportPage extends Component {
 
@@ -21,33 +22,55 @@ class ViewReportPage extends Component {
             selectedTabKey: 'report',
             currentComponent: null,
             reportFormItems: [],
-            pageFormItems: []
+            pageFormItems: [],
         };
     }
 
     render(){
         const {params} = this.props;
+        const {options} = params || {};
+        let urlParams = null;
+        if(options){
+            urlParams = JSON.parse(base64.decode(options));
+        }
         const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems,selectedTabKey} = this.state;
         const {attributes} = currentComponent || {};
+        const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
+        const reportAttributes = reportFormItems ? [].concat(reportFormItems) : [];
+        const pageAttributes = pageFormItems ? [].concat(pageFormItems) : [];
+        if(urlParams){
+            reportAttributes && reportAttributes.forEach(reportItem => {
+                const sourceFieldValue = urlParams[reportItem.sourceFieldName];
+                if(reportItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
+                    reportItem.value = sourceFieldValue;
+                }
+            });
+            pageAttributes && pageAttributes.forEach(pageItem => {
+                const sourceFieldValue = urlParams[pageItem.sourceFieldName];
+                if(pageItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
+                    pageItem.value = sourceFieldValue;
+                }
+            });
+        }
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">
                     <div className="v-view-report">
                         <div className="v-report-header">
                             <ReportHeaderToolControl report={report} page={pageComponents} pageId={pageId} params={params}
-                                                     router={this.context.router} name={reportName} state='view' pageAttributes={pageFormItems}
+                                                     router={this.context.router} name={reportName} state='view' pageAttributes={pageAttributes}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div className="v-make-report-content">
-                            <div className="v-report-canvas">
+                            <div className="v-report-canvas" style={{zoom: zoom || 1}}>
                                 <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}
-                                                             queryStringAttributes={[]} reportAttributes={reportFormItems} pageAttributes={pageFormItems}
+                                                             reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
                                                              onPageChange={this.handleListenPageChange.bind(this)}/>
                             </div>
                         </div>
                         <div className="v-make-report-set">
                             <ReportParamsSetBox componentFormItems={attributes} state="view" selectKey={selectedTabKey}
-                                                reportFormItems={reportFormItems} pageFormItems={pageFormItems}
+                                                reportFormItems={reportAttributes} pageFormItems={pageAttributes}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
                                                 onComponentChange={this.handleComponentFormParamsChange.bind(this)}

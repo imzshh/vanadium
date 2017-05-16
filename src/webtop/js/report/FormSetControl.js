@@ -33,7 +33,7 @@ class FormSetControl extends Component {
     }
 
     render(){
-        const {lang,state,formItems,reportFormItems,queryFormItems,pageFormItems,level,isGroup} = this.props;
+        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup} = this.props;
         const {formItemModalVisible,AddFormItemModal} = this.state;
         const formItemLayout = {
             labelCol: {span: 6},
@@ -46,13 +46,13 @@ class FormSetControl extends Component {
             wrapperCol: {span: 22,offset: 1}
         };
         let valueSourceList = [{
-            name: lang.urlParamsSetting,
+            name: lang.urlParams,
             value: 'queryString'
         },{
-            name: lang.reportLevelSetting,
+            name: lang.reportAttribute,
             value: 'reportAttribute'
         },{
-            name: lang.pageLevelSetting,
+            name: lang.pageAttribute,
             value: 'pageAttribute'
         },{
             name: lang.manualSetting,
@@ -60,7 +60,7 @@ class FormSetControl extends Component {
         }];
         if(level == 'report'){
             valueSourceList = [{
-                name: lang.urlParamsSetting,
+                name: lang.urlParams,
                 value: 'queryString'
             },{
                 name: lang.manualSetting,
@@ -68,10 +68,10 @@ class FormSetControl extends Component {
             }];
         }else if(level == 'page'){
             valueSourceList = [{
-                name: lang.urlParamsSetting,
+                name: lang.urlParams,
                 value: 'queryString'
             },{
-                name: lang.reportLevelSetting,
+                name: lang.reportAttribute,
                 value: 'reportAttribute'
             },{
                 name: lang.manualSetting,
@@ -181,13 +181,11 @@ class FormSetControl extends Component {
                 </FormItem>);
                 let itemComponent = children && children.length ?
                     <ComponentType {...componentProps}>{children}</ComponentType> : <ComponentType {...componentProps}/>;
-                if(valueSource && valueSource != 'specified'){
+                if(valueSource && valueSource != 'specified' && valueSource != 'queryString'){
                     const selectOptions = [];
                     let relationFormItems = null;
                     if(valueSource == 'reportAttribute'){
                         relationFormItems = reportFormItems;
-                    }else if(valueSource == 'queryString'){
-                        relationFormItems = queryFormItems;
                     }else if(valueSource == 'pageAttribute'){
                         relationFormItems = pageFormItems;
                     }
@@ -235,6 +233,7 @@ class FormSetControl extends Component {
                         </FormItem> : ''
                 }
                 <AddFormItemModal visible={formItemModalVisible} level={level} formItems={formItems}
+                                  reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                   onSure={this.handleSureAddFormItem.bind(this)}
                                   onCancel={this.handleCancelFormItemModal.bind(this)}/>
             </Form>
@@ -298,14 +297,14 @@ class FormSetControl extends Component {
     }
 
     parseFormItemValue(value,item){
-        const {controlType,componentProps} = item;
-        const defaultFormat = '';
+        const {controlType,controlProps} = item;
+        const defaultFormat = 'YYYY-MM-DD HH:mm:ss';
         switch (controlType){
             case 'checkbox':
                 value = value.target.checked;
                 break;
             case 'dateTime':
-                value = value.format(componentProps.format || defaultFormat);
+                value = value.format(controlProps.format || defaultFormat);
                 break;
             case 'image':
                 value = value.imgData;

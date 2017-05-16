@@ -127,7 +127,7 @@ class MakeReportPage extends Component {
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
             reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex}
-                                            queryStringAttributes={[]} reportAttributes={reportFormItems} pageAttributes={pageFormItems}
+                                            reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                             onTextChange={this.handleListenTextChange.bind(this)}
                                             onPageChange={this.handleListenDataChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
@@ -234,7 +234,6 @@ class MakeReportPage extends Component {
                     name: 'paperType',
                     controlType: 'select',
                     valueSource: 'specified',
-                    editableInViewMode: true,
                     value: 'portrait',
                     controlChildren: [{
                         value: 'portrait',

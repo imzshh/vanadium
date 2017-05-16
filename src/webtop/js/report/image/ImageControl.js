@@ -7,7 +7,7 @@ import * as objectUtility from '../../utilities/objectUtility';
 class ImageControl extends Component {
 
     render() {
-        const {component,zIndex,componentState} = this.props;
+        const {zIndex,componentState} = this.props;
         const {top,left,width,height,imageData = ''} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(zIndex){

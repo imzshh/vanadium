@@ -35,19 +35,19 @@ class ReportParamsSetBox extends Component {
         )
     }
 
-    handlePageFormChange(formItems){
+    handlePageFormChange(formItems,urlParams){
         const {onPageChange} = this.props;
-        onPageChange && onPageChange(formItems);
+        onPageChange && onPageChange(formItems,urlParams);
     }
 
-    handleReportFormChange(formItems){
+    handleReportFormChange(formItems,urlParams){
         const {onReportChange} = this.props;
-        onReportChange && onReportChange(formItems);
+        onReportChange && onReportChange(formItems,urlParams);
     }
 
-    handleComponentFormChange(formItems){
+    handleComponentFormChange(formItems,urlParams){
         const {onComponentChange} = this.props;
-        onComponentChange && onComponentChange(formItems);
+        onComponentChange && onComponentChange(formItems,urlParams);
     }
 
     handleSwitchSettingTab(key){
