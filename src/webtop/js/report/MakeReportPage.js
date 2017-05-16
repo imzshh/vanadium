@@ -60,7 +60,7 @@ class MakeReportPage extends Component {
         const {lang,params} = this.props;
         const {currentReport,currentComponentId,initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,
             reportFormItems,rightClickSet,currentReportName,pageFormItems,paramsSetTabKey} = this.state;
-        let componentFormItems = [];
+        let currentComponent = [];
         const reportItems = [];
         let componentList = pageComponents ? [].concat(pageComponents) : [];
         componentList.forEach((item,index) => {
@@ -122,7 +122,7 @@ class MakeReportPage extends Component {
             }
             if(currentComponentId === item.id && initZoomComponent){
                 zIndex = 5;
-                componentFormItems = item.attributes;
+                currentComponent = item;
                 reportItems.push(<ZoomComponent key={index} current={item}
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
@@ -158,7 +158,7 @@ class MakeReportPage extends Component {
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox componentFormItems={componentFormItems} reportFormItems={reportFormItems}
+                            <ReportParamsSetBox component={currentComponent} reportFormItems={reportFormItems}
                                                 pageFormItems={pageFormItems} selectKey={paramsSetTabKey}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
@@ -383,7 +383,7 @@ class MakeReportPage extends Component {
 
     handleSelectComponent(item,index){
         this.isComponentMove = true;
-        const {currentComponentId,pageComponents} = this.state;
+        const {currentComponentId} = this.state;
         if(index || index === 0){
             const {attributes} = item || [];
             if(attributes && attributes.length){
@@ -413,11 +413,8 @@ class MakeReportPage extends Component {
                 };
             }
         }
-        // const newList = [].concat(pageComponents);
-        // newList[index] = item;
         const currentState = {
             currentComponentId: item.id,
-            // pageComponents: newList,
             paramsSetTabKey: 'component',
             initZoomComponent: true,
         };

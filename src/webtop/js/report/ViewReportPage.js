@@ -69,7 +69,7 @@ class ViewReportPage extends Component {
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox componentFormItems={attributes} state="view" selectKey={selectedTabKey}
+                            <ReportParamsSetBox component={currentComponent} state="view" selectKey={selectedTabKey}
                                                 reportFormItems={reportAttributes} pageFormItems={pageAttributes}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}

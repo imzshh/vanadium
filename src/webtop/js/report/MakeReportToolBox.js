@@ -86,10 +86,20 @@ class MakeReportToolBox extends Component {
     handleSetReportBox(type){
         const {onSet,lang} = this.props;
         if(type){
+            const componentAttributes = getFormConfig(lang,type);
+            let attributes = [];
+            componentAttributes && componentAttributes.forEach(item => {
+                const {value,name,valueSource,sourceFieldName} = item;
+                if(sourceFieldName){
+                    attributes.push({name,valueSource,sourceFieldName});
+                }else{
+                    attributes.push({value,name,valueSource});
+                }
+            });
             onSet && onSet({
                 type: type,
                 id: uuid.v1(),
-                attributes: getFormConfig(lang,type)
+                attributes: attributes
             });
         }
     }

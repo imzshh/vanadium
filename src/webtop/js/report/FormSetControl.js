@@ -265,32 +265,47 @@ class FormSetControl extends Component {
     }
 
     handleListenFormItemChange(data,item,type){
-        const {formItems,onChange} = this.props;
+        const {formItems,onChange,level} = this.props;
         const {name,valueSource,value,controlType} = item || {};
-        const itemList = formItems ? [].concat(formItems) : [];
+        const itemList = [];
         let itemValue = data;
         if(!type || type == 'value'){
             itemValue = this.parseFormItemValue(data,item);
         }
-        itemList.forEach(formItem => {
+        formItems && formItems.forEach(formItem => {
+            const itemObj = {
+                name: formItem.name,
+                valueSource: formItem.valueSource
+            };
+            if(name == formItem.name){
+                if(type == 'sourceFieldName'){
+                    itemObj.sourceFieldName = itemValue;
+                }else if(type == 'valueSource'){
+                    itemObj.valueSource = itemValue;
+                    itemObj.sourceFieldName = '';
+                }else if(!type || type == 'value'){
+                    itemObj.value = itemValue;
+                }
+            }else{
+                if(formItem.sourceFieldName){
+                    itemObj.sourceFieldName = formItem.sourceFieldName;
+                }else{
+                    itemObj.value = formItem.value;
+                }
+            }
             if(controlType == 'image'){
                 const {height,width} = data || {};
                 if(formItem.name == 'height' && height){
-                    formItem.value = height;
+                    itemObj.value = height;
                 }
                 if(formItem.name == 'width' && width){
-                    formItem.value = width;
+                    itemObj.value = width;
                 }
             }
-            if(name == formItem.name){
-                if(type == 'sourceFieldName'){
-                    formItem.sourceFieldName = itemValue;
-                }else if(type == 'valueSource'){
-                    formItem.valueSource = itemValue;
-                    formItem.sourceFieldName = '';
-                }else if(!type || type == 'value'){
-                    formItem.value = itemValue;
-                }
+            if(level == 'component'){
+                itemList.push(itemObj);
+            }else{
+                itemList.push(Object.assign({},formItem,itemObj));
             }
         });
         onChange && onChange(itemList);
