@@ -151,7 +151,8 @@ class ControlChartControl extends Component {
             };
         }else{
             this.setState({
-                controlCharts: null
+                controlCharts: null,
+                isDataLoaded: true
             });
         }
         return options;

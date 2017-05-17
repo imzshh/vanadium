@@ -145,7 +145,8 @@ class TendencyChartControl extends Component {
             };
         }else{
             this.setState({
-                tendencyMetrics: null
+                tendencyMetrics: null,
+                isDataLoaded: true
             });
         }
         return options;

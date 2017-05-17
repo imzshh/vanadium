@@ -156,7 +156,8 @@ class ParetoChartControl extends Component {
             };
         }else{
             this.setState({
-                paretoItems: null
+                paretoItems: null,
+                isDataLoaded: true
             });
         }
         return options;

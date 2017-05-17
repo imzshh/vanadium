@@ -223,7 +223,8 @@ class CpOrPpChartControl extends Component {
         }else{
             this.setState({
                 chartData: null,
-                subChartData: null
+                subChartData: null,
+                isDataLoaded: true
             });
         }
         return options;

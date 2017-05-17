@@ -129,6 +129,7 @@ class ProductQualityReportControl extends Component {
         }else{
             this.setState({
                 metricSet: null,
+                isDataLoaded: true
             });
         }
         return options;

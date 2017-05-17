@@ -202,7 +202,8 @@ class DimensionChartControl extends Component {
             };
         }else{
             this.setState({
-                metrics: null
+                metrics: null,
+                isDataLoaded: true
             });
         }
         return options;

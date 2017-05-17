@@ -145,7 +145,8 @@ class HistogramChartControl extends Component {
             };
         }else{
             this.setState({
-                histogramData: null
+                histogramData: null,
+                isDataLoaded: true
             });
         }
         return options;

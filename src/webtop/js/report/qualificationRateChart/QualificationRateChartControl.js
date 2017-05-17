@@ -154,6 +154,7 @@ class QualificationRateChartControl extends Component {
         }else{
             this.setState({
                 qualityStatistics: null,
+                isDataLoaded: true
             });
         }
         return options;

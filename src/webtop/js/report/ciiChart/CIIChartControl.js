@@ -150,7 +150,8 @@ class CIIChartControl extends Component {
             };
         }else{
             this.setState({
-                ciiStatistics: null
+                ciiStatistics: null,
+                isDataLoaded: true
             });
         }
         return options;
