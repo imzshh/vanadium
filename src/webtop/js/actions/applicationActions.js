@@ -9,33 +9,6 @@ export function changeAppState(state) {
     };
 }
 
-export function loadAppInitialState() {
-    return (dispatch, getState) => {
-        let appState = (getState() && getState().appState) || {};
-        if (getState().appState.appLoaded) {
-            console.warn('App initial state has loaded. Should not load again.');
-            return;
-        }
-        currentUserApi.getCurrentUser().then(({response, body}) => {
-            let currentUser = body.userProfile;
-            if (currentUser && currentUser.id) {
-                appState.currentUser = currentUser;
-            }
-            appState.appLoaded = true;
-            dispatch({
-                type: 'changeAppState',
-                state: appState
-            });
-        }).catch(error => {
-            appState.appLoaded = true;
-            dispatch({
-                type: 'changeAppState',
-                state: appState
-            });
-        });
-    };
-}
-
 export function updateCurrentUser(options,suc,err) {
     return (dispatch,getState) => {
         let appState = (getState() && getState().appState) || {};
@@ -44,7 +17,6 @@ export function updateCurrentUser(options,suc,err) {
             if (currentUser && currentUser.id) {
                 appState.currentUser = currentUser;
             }
-            appState.appLoaded = true;
             dispatch({
                 type: 'changeAppState',
                 state: appState
@@ -53,7 +25,6 @@ export function updateCurrentUser(options,suc,err) {
                 suc();
             }
         }).catch(error => {
-            appState.appLoaded = true;
             dispatch({
                 type: 'changeAppState',
                 state: appState

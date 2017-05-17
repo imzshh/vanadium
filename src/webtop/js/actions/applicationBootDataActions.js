@@ -3,13 +3,20 @@
  */
 import * as applicationBootDataApi from '../apis/applicationBootDataApi';
 
-export function loadAppInitialBootData(callback) {
+export function loadAppInitialBootData(option, callback) {
+    if (!option) {
+        option = {};
+    }
+
     return (dispatch, getState) => {
-        if (getState().appState.appLoaded && getState().appState.appLoadedBootData) {
+        let appState = (getState() && getState().appState) || {};
+
+        if (!option.forceLoad &&
+            appState.appLoaded) {
             console.warn('App initial state has loaded. Should not load again.');
             return;
         }
-        let appState = (getState() && getState().appState) || {};
+
         applicationBootDataApi.getApplicationBootData().then(({response, body}) => {
             const appBootData = body.applicationBootData;
             let currentUser = appBootData.userProfile;
@@ -30,7 +37,6 @@ export function loadAppInitialBootData(callback) {
             appState.systemInitialized = appBootData.systemInitialized;
 
             appState.appLoaded = true;
-            appState.appLoadedBootData = true;
             dispatch({
                 type: 'changeAppState',
                 state: appState

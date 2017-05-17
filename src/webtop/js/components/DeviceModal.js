@@ -30,9 +30,6 @@ class DeviceModal extends Component {
         let {lang,appState,fixtures} = this.props;
         let {visible,currentFixtures,currentStation,currentFixturesOfStation,stations,fixturesOfStation} = this.state;
 
-        if (!appState.appLoaded) {
-            return <div>{lang.loading}</div>;
-        }
         const loopMenu = data => data.map((menu) => {
             return <MenuItem key={menu.id}>{menu.name}</MenuItem>;
         });

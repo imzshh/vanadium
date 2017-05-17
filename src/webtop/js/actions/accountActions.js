@@ -10,7 +10,7 @@ export function activateAccountRequest(options, callback) {
             if (currentUser && currentUser.id) {
                 appState.currentUser = currentUser;
             }
-            appState.appLoaded = true;
+
             dispatch({
                 type: 'changeAppState',
                 state: appState
@@ -63,6 +63,7 @@ export function signinRequest(options, callback) {
             if (currentUser && currentUser.id) {
                 appState.currentUser = currentUser;
             }
+
             dispatch({
                 type: 'changeAppState',
                 state: appState

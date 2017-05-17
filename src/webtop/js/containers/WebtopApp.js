@@ -31,6 +31,8 @@ class WebtopApp extends Component {
     componentWillMount() {
         const {appState,children,routes,lang,parts} = this.props;
         const {router} = this.context;
+
+        // 如果当前路由为顶级路由，则自动跳转到一级导航的第一个项
         if(!routes[1]){
             const firstNav = webtopUtility.getFirstNav({appState,parts,lang});
             if(firstNav && firstNav.length){
@@ -50,10 +52,6 @@ class WebtopApp extends Component {
     }
 
     componentDidMount(){
-        const {groups,listGroupsRequest} = this.props;
-        if(!groups){
-            listGroupsRequest();
-        }
         const {parts,listPartsRequest} = this.props;
         if(!parts || !parts.count()){
             listPartsRequest();

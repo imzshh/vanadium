@@ -260,22 +260,21 @@ class ViewIssueDetailPage extends Component {
         if (!detail) {
             return readOnly;
         }
-        if (appState && appState.appLoaded && appState.currentUser) {
-            const accountId = appState.currentUser.id;
-            if(accountId == detail.distributePersonId){
-                cancelPermission = true;
-            }
-            if ((state == 1 || state == 2) && accountId == detail.raisePersonId) {
-                readOnly = false;
-            } else if ((state == 4 || state == 8) && accountId == detail.distributePersonId) {
-                readOnly = false;
-            }else if ((state == 16 || state == 32) && accountId == detail.analyzePersonId) {
-                readOnly = false;
-            } else if ((state == 64 || state == 128) && accountId == detail.solvePersonId) {
-                readOnly = false;
-            } else if ((state == 256 || state == 512) && accountId == detail.verifyPersonId) {
-                readOnly = false;
-            }
+
+        const currentUserId = appState.currentUser.id;
+        if(currentUserId == detail.distributePersonId){
+            cancelPermission = true;
+        }
+        if ((state == 1 || state == 2) && currentUserId == detail.raisePersonId) {
+            readOnly = false;
+        } else if ((state == 4 || state == 8) && currentUserId == detail.distributePersonId) {
+            readOnly = false;
+        }else if ((state == 16 || state == 32) && currentUserId == detail.analyzePersonId) {
+            readOnly = false;
+        } else if ((state == 64 || state == 128) && currentUserId == detail.solvePersonId) {
+            readOnly = false;
+        } else if ((state == 256 || state == 512) && currentUserId == detail.verifyPersonId) {
+            readOnly = false;
         }
         return {readOnly,cancelPermission};
     }

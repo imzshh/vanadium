@@ -54,10 +54,8 @@ class PartInfoPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {appState,loadAppInitialBootData,parts,listPartsRequest} = this.props;
-        if (!appState.appLoaded) {
-            loadAppInitialBootData();
-        }
+        const {appState,parts,listPartsRequest} = this.props;
+
         if(appState.appLoaded){
             listPartsRequest()
         }
@@ -65,25 +63,6 @@ class PartInfoPage extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
-    }
-
-    componentWillReceiveProps(newProps) {
-        const {appState, error} = newProps;
-
-        if (!appState.appLoaded) {
-            return;
-        }
-        const {router} = this.context;
-        const {currentUser} = appState;
-        if (!currentUser) {
-            router.push('/signin');
-            return;
-        }
-
-        if (error && error !== this._lastError) {
-            message.error(error.message);
-            this._lastError = error;
-        }
     }
 
     handleSetPartChange(obj){
@@ -330,6 +309,5 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'setError',
         'listPartsRequest',
-        'loadAppInitialBootData'
     ]
 })

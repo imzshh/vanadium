@@ -83,12 +83,6 @@ class SigninPage extends Component {
         )
     }
 
-    componentDidMount() {
-    }
-
-    componentWillReceiveProps(nextProps) {
-    }
-
     __hSigninFormSubmit(values) {
         const {loadAppInitialBootData,signinRequest} = this.props;
         signinRequest && signinRequest(values, (error) => {
@@ -96,7 +90,8 @@ class SigninPage extends Component {
                 message.error(error.message);
                 return;
             }
-            loadAppInitialBootData && loadAppInitialBootData((err) => {
+
+            loadAppInitialBootData({forceLoad: true}, (err) => {
                 if (err) {
                     message.error(error.message);
                     return;
