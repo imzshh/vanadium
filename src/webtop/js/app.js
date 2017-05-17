@@ -100,6 +100,7 @@ import StationFixturesReportPage from './pages/StationFixturesReportPage';
 import StationsPage from './pages/StationsPage';
 import StatisticalSettingsPage from './pages/StatisticalSettingsPage';
 import SummaryChartsPage from './pages/SummaryChartsPage';
+import SystemInitializePage from './pages/SystemInitializePage';
 import SystemSettingPage from './pages/SystemSettingPage';
 import TendencyPage from './pages/TendencyPage';
 import TendencyReportPage from './pages/TendencyReportPage';
@@ -232,7 +233,7 @@ class Root extends Component {
                         <Route path="operationLogs" component={OperationLogPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
-                    <Router path="/exportReports" component={ExportReportContainer}>
+                    <Route path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>
                         <Route path="/correlationReport" component={CorrelationReportPage}/>
                         <Route path="/cpPpReport" component={CpPpReportPage}/>
@@ -242,7 +243,7 @@ class Root extends Component {
                         <Route path="reportTemplate/:reportId(/options/:options)" component={ExportReportTemplatePage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
-                    </Router>
+                    </Route>
                     <Route path="/accountActivation" component={AccountActivationPage}/>
                     <Route path="/retrievePassword" component={RetrievePasswordPage}/>
                     <Route path="/resetPassword" component={ResetPasswordPage}/>
@@ -253,6 +254,7 @@ class Root extends Component {
                         <Route path="basicInfo" component={PersonalBasicInfoPage}/>
                         <Route path="editPassword" component={EditPasswordPage}/>
                     </Route>
+                    <Route path="system/initialize" component={SystemInitializePage}/>
                 </Router>
             </Provider>
         )
