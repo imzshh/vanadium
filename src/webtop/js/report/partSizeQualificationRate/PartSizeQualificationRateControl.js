@@ -33,7 +33,7 @@ class PartSizeQualificationRateControl extends Component {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
-        const className = componentState == 'view' || componentState == 'export' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const contentClassName = isLoading || !qualityStatistics ? 'v-hide-div' : '';
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit)){
@@ -41,6 +41,19 @@ class PartSizeQualificationRateControl extends Component {
         }
         if(!partId && !regionId){
             subTitle = lang.noPointSelect;
+        }
+        if(componentState == 'export'){
+            return <div className='v-view-report-component' style={defaultStyle}>
+                <div className="v-PartSizeQualificationRate-chart">
+                    <div ref="partSizeQRChart" className='v-report-chart'/>
+                </div>
+                <div className="v-PartSizeQualificationRate-table">
+                    {
+                        qualityStatistics ?
+                            <PartSizeQualificationRateTable data={qualityStatistics} params={tableParams}/> : ''
+                    }
+                </div>
+            </div>
         }
         return (
             <div className={className} style={defaultStyle}

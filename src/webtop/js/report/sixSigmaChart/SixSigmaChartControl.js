@@ -30,7 +30,7 @@ class SixSigmaChartControl extends Component {
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
-        const className = componentState == 'view' || componentState == 'export' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const chartClassName = isLoading || !chartData ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
         if(!(timeFrom && timeTo)){
@@ -38,6 +38,11 @@ class SixSigmaChartControl extends Component {
         }
         if(!partId){
             subTitle = lang.noSelectedPart;
+        }
+        if(componentState == 'export'){
+            return <div className='v-view-report-component' style={defaultStyle}>
+                <div ref="sixSigmaChart" className='v-report-chart'/>
+            </div>
         }
         return (
             <div className={className} style={defaultStyle}

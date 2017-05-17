@@ -29,7 +29,7 @@ class ControlChartControl extends Component {
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
-        const className = componentState == 'view' || componentState == 'export' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const chartClassName = isLoading || !controlCharts ? 'v-hide-div' : 'v-report-control-chart';
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit)){
@@ -37,6 +37,12 @@ class ControlChartControl extends Component {
         }
         if(!dimensionId){
             subTitle = lang.noPointSelect;
+        }
+        if(componentState == 'export'){
+            return <div className='v-view-report-component' style={defaultStyle}>
+                <div ref="controlChartTop" className='v-report-chart'/>
+                <div ref="controlChartBottom" className='v-report-chart'/>
+            </div>
         }
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>

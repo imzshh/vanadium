@@ -108,3 +108,8 @@
 .v-font-weight {
   font-weight: 600;
 }
+
+.v-head-td-border-left {
+  box-sizing: border-box;
+  border-left: 1px solid $border-color;
+}

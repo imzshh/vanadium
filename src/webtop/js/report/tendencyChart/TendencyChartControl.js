@@ -31,17 +31,17 @@ class TendencyChartControl extends Component {
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const chartClassName = isLoading || !tendencyMetrics ? 'v-hide-div' : 'v-report-chart';
-        if(componentState == 'export'){
-            return <div className='v-view-report-component' style={defaultStyle}>
-                <div ref="tendencyChart" className='v-report-chart'/>
-            </div>
-        }
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit)){
             subTitle = lang.noSelectedSamples;
         }
         if(!dimensionId){
             subTitle = lang.noPointSelect;
+        }
+        if(componentState == 'export'){
+            return <div className='v-view-report-component' style={defaultStyle}>
+                <div ref="tendencyChart" className='v-report-chart'></div>
+            </div>
         }
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
