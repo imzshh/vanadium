@@ -24,7 +24,7 @@ class TendencyChartControl extends Component {
     render(){
         const {component,zIndex,componentState,lang} = this.props;
         const {isLoading,tendencyMetrics} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
@@ -36,10 +36,17 @@ class TendencyChartControl extends Component {
                 <div ref="tendencyChart" className='v-report-chart'/>
             </div>
         }
+        let subTitle = '';
+        if(!((timeFrom && timeTo) || limit)){
+            subTitle = lang.noSelectedSamples;
+        }
+        if(!dimensionId){
+            subTitle = lang.noPointSelect;
+        }
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!tendencyMetrics && !isLoading} title={lang.tendencyChart}/>
+                <DefaultContentPromptControl isShow={!tendencyMetrics && !isLoading} title={lang.tendencyChart} subTitle={subTitle}/>
                 <div ref="tendencyChart" className={chartClassName}/>
             </div>
         )

@@ -24,18 +24,25 @@ class HistogramChartControl extends Component {
     render() {
         const {component,zIndex,componentState,lang} = this.props;
         const {isLoading,histogramData} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const chartClassName = isLoading || !histogramData ? 'v-hide-div' : 'v-report-chart';
+        let subTitle = '';
+        if(!((timeFrom && timeTo) || limit)){
+            subTitle = lang.noSelectedSamples;
+        }
+        if(!dimensionId){
+            subTitle = lang.noPointSelect;
+        }
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!histogramData && !isLoading} title={lang.histogramChart}/>
+                <DefaultContentPromptControl isShow={!histogramData && !isLoading} title={lang.histogramChart} subTitle={subTitle}/>
                 <div ref="histogramChart" className={chartClassName}/>
             </div>
         )

@@ -26,8 +26,8 @@ class PartSizeQualificationRateControl extends Component {
     render() {
         const {component, zIndex,componentState,lang} = this.props;
         const {isLoading,qualityStatistics} = this.state;
-        const {top,left,width,height,isTrendSelected,isSpecSelected,isRejectSelected,
-            isUndeterminedSelected} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
+            isUndeterminedSelected,timeFrom,timeTo,limit} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
@@ -35,11 +35,18 @@ class PartSizeQualificationRateControl extends Component {
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const contentClassName = isLoading || !qualityStatistics ? 'v-hide-div' : '';
+        let subTitle = '';
+        if(!((timeFrom && timeTo) || limit)){
+            subTitle = lang.noSelectedSamples;
+        }
+        if(!partId && !regionId){
+            subTitle = lang.noPointSelect;
+        }
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!qualityStatistics && !isLoading} title={lang.partSizeQualificationRateChart}/>
+                <DefaultContentPromptControl isShow={!qualityStatistics && !isLoading} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
                 <div className={contentClassName}>
                     <div className="v-PartSizeQualificationRate-chart">
                         <div ref="partSizeQRChart" className='v-report-chart'/>

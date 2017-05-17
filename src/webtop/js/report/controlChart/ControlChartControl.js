@@ -24,17 +24,24 @@ class ControlChartControl extends Component {
     render(){
         const {component,zIndex,componentState,lang} = this.props;
         const {isLoading,controlCharts} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,dimensionId,limit,timeFrom,timeTo} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const chartClassName = isLoading || !controlCharts ? 'v-hide-div' : 'v-report-control-chart';
+        let subTitle = '';
+        if(!((timeFrom && timeTo) || limit)){
+            subTitle = lang.noSelectedSamples;
+        }
+        if(!dimensionId){
+            subTitle = lang.noPointSelect;
+        }
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!controlCharts && !isLoading} title={lang.controlChart}/>
+                <DefaultContentPromptControl isShow={!controlCharts && !isLoading} title={lang.controlChart} subTitle={subTitle}/>
                 <div ref="controlChartTop" className={chartClassName}/>
                 <div ref="controlChartBottom" className={chartClassName}/>
             </div>

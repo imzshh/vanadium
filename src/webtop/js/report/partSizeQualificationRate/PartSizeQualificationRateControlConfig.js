@@ -107,7 +107,7 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         valueSource: 'specified',
         value: false
     },{
-        groupName: lang.basic,
+        groupName: lang.dimension,
         groupId: 4,
         label: lang.part,
         name: 'partId',
@@ -115,7 +115,7 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         valueSource: 'specified',
         value: ''
     },{
-        groupName: lang.basic,
+        groupName: lang.dimension,
         groupId: 4,
         label: lang.region,
         name: 'regionId',
@@ -124,7 +124,7 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         value: ''
     },{
         groupName: lang.basic,
-        groupId: 4,
+        groupId: 5,
         label: lang.showFormatter,
         name: 'showFormatter',
         valueSource: 'specified',

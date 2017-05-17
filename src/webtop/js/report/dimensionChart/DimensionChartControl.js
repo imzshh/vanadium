@@ -24,7 +24,7 @@ class DimensionChartControl extends Component {
     render(){
         const {zIndex,componentState,lang} = this.props;
         const {metrics,isLoading} = this.state;
-        const {controlType,top,left} = objectUtility.integratedReportComponentData(this.props);
+        const {controlType,top,left,dimensionId,timeFrom,timeTo,limit} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
@@ -41,6 +41,13 @@ class DimensionChartControl extends Component {
             meanValue = average ? average.toFixed(2) : '-';
         }
         const chartClassName = isLoading || !metrics ? 'v-hide-div' : 'v-report-chart';
+        let subTitle = '';
+        if(!((timeFrom && timeTo) || limit)){
+            subTitle = lang.noSelectedSamples;
+        }
+        if(!dimensionId){
+            subTitle = lang.noPointSelect;
+        }
         if(controlType != 'two'){
             return (
                 <ul className="v-dimension-control-two" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
@@ -53,7 +60,7 @@ class DimensionChartControl extends Component {
                     </li>
                     <li>
                         <LoadingControl title=" " isLoading={isLoading}/>
-                        <DefaultContentPromptControl isShow={!metrics && !isLoading} title={lang.dimensionChartNav}/>
+                        <DefaultContentPromptControl isShow={!metrics && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/>
                         <div ref="dimensionChart" className={chartClassName}/>
                     </li>
                 </ul>
@@ -70,7 +77,7 @@ class DimensionChartControl extends Component {
                 </li>
                 <li>
                     <LoadingControl title=" " isLoading={isLoading}/>
-                    <DefaultContentPromptControl isShow={!metrics} title={lang.dimensionChartNav}/>
+                    <DefaultContentPromptControl isShow={!metrics} title={lang.dimensionChartNav} subTitle={subTitle}/>
                     <div ref="dimensionChart" className={chartClassName}/>
                 </li>
                 <li>asdjahsdjah</li>

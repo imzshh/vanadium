@@ -24,7 +24,7 @@ class CIIChartControl extends Component {
     render(){
         const {component,zIndex,componentState,lang} = this.props;
         const {isLoading,ciiStatistics} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,partId,timeFrom,timeTo} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {
             position: 'absolute',
             top: top,
@@ -37,10 +37,17 @@ class CIIChartControl extends Component {
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const chartClassName = isLoading || !ciiStatistics ? 'v-hide-div' : 'v-report-chart';
+        let subTitle = '';
+        if(!(timeFrom && timeTo)){
+            subTitle = lang.noTimeIntervalIsSet;
+        }
+        if(!partId){
+            subTitle = lang.noSelectedPart;
+        }
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!ciiStatistics && !isLoading} title={lang.ciiReport}/>
+                <DefaultContentPromptControl isShow={!ciiStatistics && !isLoading} title={lang.ciiReport} subTitle={subTitle}/>
                 <div ref="ciiChart" className={chartClassName}/>
             </div>
         )
