@@ -54,7 +54,8 @@ class ViewReportPage extends Component {
                     <div className="v-view-report">
                         <div className="v-report-header">
                             <ReportHeaderToolControl report={report} page={pageComponents} pageId={pageId} params={params}
-                                                     router={this.context.router} name={reportName} state='view' pageAttributes={pageAttributes}
+                                                     router={this.context.router} name={reportName} state='view'
+                                                     reportAttributes={reportAttributes} pageAttributes={pageAttributes}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div className="v-make-report-content">

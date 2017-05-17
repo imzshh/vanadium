@@ -75,6 +75,7 @@ export default {
     appointStringAndEmailAddressFormatUnconformity: '指定字符串与电子邮箱地址所需求的形式不符',
     appointUpperLimitAndLowerLimit: '指定上下限',
     archived: '已归档',
+    argumentName:'参数名',
     arguments:'参数',
     argumentsError:'参数错误',
     argumentsNoBindPoint:'参数未绑定测点',

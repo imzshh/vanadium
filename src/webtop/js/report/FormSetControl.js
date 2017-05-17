@@ -88,7 +88,7 @@ class FormSetControl extends Component {
                 items = itemCroup.items;
             }
             const {label,value,name,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
-                controlChildren,controlBefore,controlAfter,disableRelate,sourceFieldValueType} = formItem || {};
+                controlChildren,controlBefore,controlAfter,sourceFieldValueType} = formItem || {};
             let attributeState = 'edit';
             if(name == 'zoom' || name == 'paperType'){
                 attributeState = null;
@@ -176,7 +176,7 @@ class FormSetControl extends Component {
                 return null;
             }
             if(!(state == 'view' && !editableInViewMode)){
-                !disableRelate && items.push(<FormItem {...formItemLayout} label={label} key={'valueSource'+ index}>
+                state != 'view' && items.push(<FormItem {...formItemLayout} label={label} key={'valueSource'+ index}>
                             <Select value={valueSource} onChange={(e) => this.handleListenFormItemChange(e,formItem,'valueSource')}>
                                 {
                                     valueSourceList.map((item,index) => {
@@ -201,11 +201,11 @@ class FormSetControl extends Component {
                         }
                     });
                     itemComponent = <Select value={sourceFieldName} onChange={(e) => this.handleListenFormItemChange(e,formItem,'sourceFieldName')}>{selectOptions}</Select>;
-                }else if(valueSource == 'queryString'){
+                }else if(valueSource == 'queryString' && state != 'view'){
                     itemComponent = <Input value={sourceFieldName} onChange={(e) => this.handleListenFormItemChange(e,formItem,'sourceFieldName')}/>;
                 }
                 let editFormItemLayout = itemLayout,editFormItemLabel = '';
-                if(disableRelate){
+                if(state == 'view'){
                     editFormItemLayout = formItemLayout;
                     editFormItemLabel = label;
                 }
@@ -262,12 +262,11 @@ class FormSetControl extends Component {
         });
     }
 
-    handleSureAddFormItem(values){
-        const {formItems,onChange} = this.props;
-        const items = formItems ? [].concat(formItems) : [];
-        items.push(values);
+    handleSureAddFormItem(items){
+        const {onChange} = this.props;
         this.setState({
-            formItemModalVisible: false
+            formItemModalVisible: false,
+            currentFormItem: null
         },() => {
             onChange && onChange(items);
         });
@@ -300,7 +299,8 @@ class FormSetControl extends Component {
 
     handleCancelFormItemModal(){
         this.setState({
-            formItemModalVisible: false
+            formItemModalVisible: false,
+            currentFormItem: null
         });
     }
 

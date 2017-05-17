@@ -46,7 +46,9 @@ class ParetoChartControl extends Component {
     componentDidUpdate(nextProps,nextState){
         const paretoChart = this.paretoChart;
         const {paretoItems} = this.state;
-        const isUpdateData = this.props.component != nextProps.component;
+        const isUpdateData = this.props.component != nextProps.component ||
+            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
+            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
         const isUpdateChart = paretoItems != nextState.paretoItems;
         if(isUpdateData){
             this.getParetoChartData();

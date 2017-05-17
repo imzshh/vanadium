@@ -82,7 +82,7 @@ class ReportTemplateCanvasControl extends Component {
             if(!ComponentType){
                 return null;
             }
-            pageItems.push(<ComponentType component={item} key={item.id} componentState="view" index={index}
+            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes}
                                           params={params} onSet={this.handleSureSelectComponent.bind(this)}
                                           onPageChange={this.handleListenPageComponentParamsChange.bind(this)}/>);

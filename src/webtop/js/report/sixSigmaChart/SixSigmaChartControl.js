@@ -51,7 +51,9 @@ class SixSigmaChartControl extends Component {
             periodType = parseInt(periodType,10);
         }
         const {chartData,subChartData} = this.state;
-        const isUpdateData = this.props.component != nextProps.component;
+        const isUpdateData = this.props.component != nextProps.component ||
+            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
+            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
         const isUpdateChart = chartData != nextState.chartData;
         const isUpdateSubChart = subChartData != nextState.subChartData;
         if(isUpdateData){

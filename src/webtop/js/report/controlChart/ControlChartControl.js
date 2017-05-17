@@ -49,7 +49,9 @@ class ControlChartControl extends Component {
         const topChart = this.topChart;
         const bottomChart = this.bottomChart;
         const {controlCharts} = this.state;
-        const isUpdateData = this.props.component != nextProps.component;
+        const isUpdateData = this.props.component != nextProps.component ||
+            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
+            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
         const isUpdateChart = controlCharts != nextState.controlCharts;
         if(isUpdateData){
             this.getControlChartsData();

@@ -78,6 +78,7 @@ export default {
     appointStringAndEmailAddressFormatUnconformity: 'Appoint string and email address format unconformity',
     appointUpperLimitAndLowerLimit: 'Appoint upper and lower',
     archived: 'Archived',
+    argumentName:'Argument name',
     arguments:'Arguments',
     argumentsError:'Arguments error',
     argumentsNoBindPoint:'Arguments not bind dimension',

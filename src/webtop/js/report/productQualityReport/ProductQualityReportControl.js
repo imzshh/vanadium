@@ -46,7 +46,9 @@ class ProductQualityReportControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const isUpdateData = this.props.component != nextProps.component;
+        const isUpdateData = this.props.component != nextProps.component ||
+            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
+            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
         if(isUpdateData){
             this.getProductQualityReportData();
         }

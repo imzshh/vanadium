@@ -88,19 +88,19 @@ class AddFormItemModal extends Component {
             sourceFieldNameList = pageAttributes;
             sourceFieldNameLabel = lang.pageAttribute;
         }else if(valueSource == 'queryString'){
-            sourceFieldNameLabel = lang.fieldName;
+            sourceFieldNameLabel = lang.argumentName;
         }
         const sourceField = !valueSource || valueSource == 'specified' ? sourceFieldValue : sourceFieldName;
         let sourceFieldFormItem = <Input value={sourceField} onChange={this.handleSourceFieldNameInputChange.bind(this)}/>;
         if(valueSource == 'reportAttribute' || valueSource == 'pageAttribute'){
-            sourceFieldFormItem = <Select value={sourceFieldName} onChange={this.handleSourceFieldNameSelectChange.bind(this)}>
-                {
-                    sourceFieldNameList && sourceFieldNameList.map((item,index) => {
-                        if(item.controlType == controlType){
-                            return <Option value={item.name} key={index}>{item.label}</Option>;
-                        }
-                    })
+            const selectOptions = [];
+            sourceFieldNameList && sourceFieldNameList.map((item,index) => {
+                if(item.controlType == controlType){
+                    selectOptions.push(<Option value={item.name} key={index}>{item.label}</Option>);
                 }
+            });
+            sourceFieldFormItem = <Select value={sourceFieldName} onChange={this.handleSourceFieldNameSelectChange.bind(this)}>
+                {selectOptions}
             </Select>;
         }else if(valueSource == 'specified'){
             if(controlType == 'dateTime'){
@@ -151,7 +151,7 @@ class AddFormItemModal extends Component {
     }
 
     handleSureFormItemSet(){
-        const {onSure,lang,formItems} = this.props;
+        const {onSure,lang,formItems,item} = this.props;
         const {label,name,valueSource,controlType,editableInViewMode,sourceFieldName,sourceFieldValue} = this.state;
         const values = {label,name,valueSource,controlType,editableInViewMode,sourceFieldName,value:sourceFieldValue,attributeState: 'add'};
         if(controlType == 'dateTime'){
@@ -171,17 +171,26 @@ class AddFormItemModal extends Component {
             message.error(lang.fieldNameNotNull);
             return false;
         }
+        const items = formItems ? [].concat(formItems) : [];
         let isExistName = false;
-        formItems && formItems.forEach(item => {
-            if(item.name == name){
-                isExistName = true;
+        items && items.forEach((formItem,index) => {
+            if(formItem.name == name){
+                if(item){
+                    items[index] = Object.assign({},formItem,values);
+                }else{
+                    isExistName = true;
+                }
             }
         });
-        if(isExistName){
-            message.error(lang.existField);
-            return false;
+        if(!item){
+            if(isExistName){
+                message.error(lang.existField);
+                return false;
+            }else{
+                items.push(values);
+            }
         }
-        onSure && onSure(values);
+        onSure && onSure(items);
     }
 
     handleCancelModal(){

@@ -129,8 +129,9 @@ export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
             if(!item.valueSource || item.valueSource == 'specified'){
                 fieldValue = item.value;
             }else if(item.valueSource == 'queryString'){
-                fieldValue = item.value;
                 if(componentState == 'view'){
+                    fieldValue = item.value;
+                }else if(componentState == 'export'){
                     fieldValue = params && params[item.sourceFieldName];
                 }
             }else{
@@ -150,8 +151,9 @@ export function integratedReportComponentData(props) {
         if(!item.valueSource || item.valueSource == 'specified'){
             componentConfig[item.name] = item.value;
         }else if(item.valueSource == 'queryString'){
-            componentConfig[item.name] = item.value;
             if(componentState == 'view'){
+                componentConfig[item.name] = item.value;
+            }else if(componentState == 'export'){
                 componentConfig[item.name] = params && params[item.sourceFieldName];
             }
         }else{
@@ -159,4 +161,18 @@ export function integratedReportComponentData(props) {
         }
     });
     return componentConfig;
+}
+
+export function isExistRelativeAttribute(component,valueSource) {
+    if(!component){
+        return false;
+    }
+    const {attributes} = component || {};
+    let isExistRelative = false;
+    attributes && attributes.forEach(item => {
+        if(item.valueSource && item.valueSource == valueSource){
+            isExistRelative = true;
+        }
+    });
+    return isExistRelative;
 }

@@ -151,20 +151,23 @@ class ReportHeaderToolControl extends Component {
     handleExportReport(){
         const {router,params,state} = this.props;
         if(params && params.reportId){
-            const options = {
-                timeFrom: '2015-12-12 55:53:33',
-                timeTo: '2015-12-12 55:53:33',
-                limit: 15
-            };
-            router.push(`/exportReports/reportTemplate/${params.reportId}`);
+            const href = this.parseExportReportUrlParams();
+            let exportUrl = `/exportReports/reportTemplate/${params.reportId}`;
+            if(href){
+                exportUrl = exportUrl + '?' + href;
+            }
+            router.push(exportUrl);
             return false;
         }
         if(state == 'view'){
             const {reportId} = params;
-            const options = {};
+            const href = this.parseExportReportUrlParams();
             const http = location.protocol;
             const host = location.host;
             let url = `/app/#/exportReports/reportTemplate/${reportId}`;
+            if(href){
+                url = `${url}?${href}`;
+            }
             if(host){
                 url = `${host}` + url;
                 if(http){
@@ -180,6 +183,39 @@ class ReportHeaderToolControl extends Component {
             }
             location.href = path;
         }
+    }
+
+    parseExportReportUrlParams(){
+        const {report,pageId,pageAttributes,reportAttributes} = this.props;
+        const urlParams = {};
+        reportAttributes && reportAttributes.forEach(reportAttr => {
+            if(reportAttr.valueSource == 'queryString'){
+                urlParams[reportAttr.sourceFieldName] = reportAttr.value;
+            }
+        });
+        if(report){
+            const reportList = [].concat(report);
+            reportList.forEach(item => {
+                let attributes = item.attributes;
+                if(pageId == item.id){
+                    attributes = pageAttributes;
+                }
+                attributes && attributes.forEach(pageAttr => {
+                    if(pageAttr.valueSource == 'queryString'){
+                        urlParams[pageAttr.sourceFieldName] = pageAttr.value;
+                    }
+                });
+            });
+        }
+        let url = '';
+        Object.keys(urlParams).forEach(key => {
+            if(url){
+                url = url + `&${key}=${urlParams[key]}`;
+            }else{
+                url = `${key}=${urlParams[key]}`;
+            }
+        });
+        return url;
     }
 
     handleUpReportPage(){

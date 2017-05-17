@@ -47,7 +47,9 @@ class QualificationRateChartControl extends Component {
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
         const {qualityStatistics} = this.state;
-        const isUpdateData = this.props.component != nextProps.component;
+        const isUpdateData = this.props.component != nextProps.component ||
+            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
+            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
         const isUpdateChart = qualityStatistics != nextState.qualityStatistics;
         if(isUpdateData){
             this.getQualificationRateChartData();

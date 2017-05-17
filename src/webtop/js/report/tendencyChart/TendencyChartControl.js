@@ -46,7 +46,9 @@ class TendencyChartControl extends Component {
     componentDidUpdate(nextProps,nextState){
         let myChart = this.myChart;
         const {tendencyMetrics} = this.state;
-        const isUpdateData = this.props.component != nextProps.component;
+        const isUpdateData = this.props.component != nextProps.component ||
+            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
+            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
         const isUpdateChart = tendencyMetrics != nextState.tendencyMetrics;
         if(isUpdateData){
             this.listMetricsRequest();

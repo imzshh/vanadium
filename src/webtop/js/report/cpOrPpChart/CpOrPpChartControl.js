@@ -48,7 +48,9 @@ class CpOrPpChartControl extends Component {
     componentDidUpdate(nextProps,nextState){
         const {periodType} = objectUtility.integratedReportComponentData(this.props);
         const {chartData,subChartData} = this.state;
-        const isUpdateData = nextProps.component !=  this.props.component;
+        const isUpdateData = nextProps.component !=  this.props.component ||
+            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
+            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
         const isUpdateChart = chartData != nextState.chartData;
         const isUpdateSubChart = subChartData != nextState.subChartData;
         if(isUpdateData){
