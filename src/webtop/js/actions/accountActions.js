@@ -26,9 +26,9 @@ export function activateAccountRequest(options, callback) {
     };
 }
 
-export function registerRequest(options, callback) {
+export function signupRequest(options, callback) {
     return dispatch => {
-        accountApi.register(options).then(({response, body}) => {
+        accountApi.signup(options).then(({response, body}) => {
             webtopUtility.setAccessToken(body.accessToken);
             
             let appState = {},currentUser = body.user;

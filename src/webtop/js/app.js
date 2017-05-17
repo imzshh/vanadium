@@ -82,7 +82,6 @@ import ProblemSolvingProcessPage from './pages/ProblemSolvingProcessPage';
 import ProductQualityPage from './pages/ProductQualityPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
-import RegisterPage from './pages/RegisterPage';
 import RelatedDimensionPage from './pages/RelatedDimensionPage';
 import RelatedPartPage from './pages/RelatedPartPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
@@ -95,6 +94,7 @@ import SkeletonChartPage from './pages/SkeletonChartPage';
 import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
+import SignupPage from './pages/SignupPage';
 import SixSigmaChartPage from './pages/SixSigmaChartPage';
 import StationFixturesReportPage from './pages/StationFixturesReportPage';
 import StationsPage from './pages/StationsPage';
@@ -249,7 +249,7 @@ class Root extends Component {
                     <Route path="/resetPassword" component={ResetPasswordPage}/>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
-                    <Route path="/register" component={RegisterPage}/>
+                    <Route path="/signup" component={SignupPage}/>
                     <Route path="/personalSettings" component={PersonalSettingsPage}>
                         <Route path="basicInfo" component={PersonalBasicInfoPage}/>
                         <Route path="editPassword" component={EditPasswordPage}/>

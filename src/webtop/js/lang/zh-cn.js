@@ -216,6 +216,8 @@ export default {
     deletePart: '删除零件',
     deleteReportPage: '删除报表页',
     messageDeletePart: '删除零件后，将无法找回！',
+    msgRetrievePasswordIsNotAllowedInEnterpriseVersion: '企业版不支持找回密码，请联系管理员重置密码。',
+    msgSignupIsNotAllowedInEnterpriseVersion: '企业版不支持用户注册，请联系管理员添加用户。',
     desc: '降序',
     description: '描述',
     deviation: '偏差值',

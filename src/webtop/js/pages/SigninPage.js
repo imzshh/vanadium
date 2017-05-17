@@ -64,7 +64,16 @@ SigninForm = createForm()(SigninForm);
 
 class SigninPage extends Component {
     render() {
-        const {lang} = this.props;
+        const {
+            appState,
+            lang
+        } = this.props;
+
+        if (!appState.appLoaded) {
+            return null;
+        }
+
+        const {isEnterpriseVersion} = appState;
 
         return (
             <div className="v-signin-page">
@@ -72,15 +81,30 @@ class SigninPage extends Component {
                     <div className="v-language-switch-btn">
                         <LanguageSwitchBox type="menu"/>
                     </div>
-                    <h2>{lang.login}</h2>
+                    <div className="v-form-title">{lang.login}</div>
                     <SigninForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)}/>
-                    <div className="v-form-actions">
-                        <Link to="/register">{lang.signup}</Link>
-                        <Link to="/retrievePassword">{lang.retrievePassword}</Link>
-                    </div>
+                    {
+                        // 只对云服务版本开放注册和找回密码功能
+                        !isEnterpriseVersion &&
+                        <div className="v-form-actions">
+                            <Link to="/signup">{lang.signup}</Link>
+                            <Link to="/retrievePassword">{lang.retrievePassword}</Link>
+                        </div>
+                    }
                 </div>
             </div>
         )
+    }
+
+    componentDidMount() {
+        const {
+            appState,
+            loadAppInitialBootData
+        } = this.props;
+
+        if (!appState.appLoaded) {
+            loadAppInitialBootData();
+        }
     }
 
     __hSigninFormSubmit(values) {
@@ -110,6 +134,7 @@ SigninPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: SigninPage,
     stateProps: [
+        'appState',
         'lang',
     ],
     actionProps: [

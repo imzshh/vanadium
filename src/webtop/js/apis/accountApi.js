@@ -29,10 +29,10 @@ export function getInvitationInformation(options) {
   return apiUtility.get(requestOptions);
 }
 
-export function register(options) {
+export function signup(options) {
   var requestOptions = {
-    endPoint: `/register`,
-    body: {"register":options},
+    endPoint: `/signup`,
+    body: {"signup":options},
   };
   return apiUtility.post(requestOptions);
 }
