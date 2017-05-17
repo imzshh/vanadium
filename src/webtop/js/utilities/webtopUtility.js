@@ -54,7 +54,7 @@ export function getBrownColor() {
 
 export function isAdminUser(appState) {
     let isAdmin = false;
-    if(appState && appState.appLoaded && appState.currentUser){
+    if(appState && appState.currentUser){
         const account = appState.currentUser.account;
         const login = appState.currentUser.login;
         if (account === 'admin' || login === 'admin') {
@@ -66,7 +66,7 @@ export function isAdminUser(appState) {
 
 export function isLiteApp(appState) {
     let isLite = false;
-    if(appState && appState.appLoaded && appState.license){
+    if(appState && appState.license){
         isLite = appState.license.isLite;
     }
     return isLite;
@@ -74,7 +74,7 @@ export function isLiteApp(appState) {
 
 export function getSystemPermissions(appState) {
     let permissionObj = {};
-    if(appState && appState.appLoaded && appState.currentUser){
+    if(appState && appState.currentUser){
         const systemPermissions = appState.currentUser.systemPermissions;
         if(systemPermissions && systemPermissions.length){
             systemPermissions.forEach(item => {

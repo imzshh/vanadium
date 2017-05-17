@@ -121,45 +121,44 @@ class InitiatingProcessPage extends Component {
             });
             return;
         }
-        if (appState && appState.appLoaded && appState.currentUser) {
-            const currentTime = new Date();
-            const newDetail = Object.assign({}, detail, {raisePersonId: appState.currentUser.id});
-            const issue = {
-                title: issueTitle,
-                priority: 2,
-                state: state,
-                category: "QS",
-                detail: newDetail
-            };
-            if(state == 2){
-                issue.updatedAt = currentTime;
-            }else if(state == 4){
-                issue.startedAt = currentTime;
-            }
-            if(issueId){
-                issue.id = issueId;
-                issueApi.editIssue({issue,issueId}).then(({request,body}) => {
-                    if(this.isMountedFlag){
-                        message.success(lang.addSuccessfully);
-                        this.context.router.push(`/PSProcess/issues/aboutMe`);
-                    }
-                }).catch(err => {
-                    if(this.isMountedFlag){
-                        this.props.setError(err);
-                    }
-                });
-            }else{
-                issueApi.createIssue({issue}).then(({request, body}) => {
-                    if (this.isMountedFlag) {
-                        message.success(lang.addSuccessfully);
-                        this.context.router.push(`/PSProcess/issues/aboutMe`);
-                    }
-                }).catch(err => {
-                    if (this.isMountedFlag) {
-                        this.props.setError(err);
-                    }
-                });
-            }
+
+        const currentTime = new Date();
+        const newDetail = Object.assign({}, detail, {raisePersonId: appState.currentUser.id});
+        const issue = {
+            title: issueTitle,
+            priority: 2,
+            state: state,
+            category: "QS",
+            detail: newDetail
+        };
+        if(state == 2){
+            issue.updatedAt = currentTime;
+        }else if(state == 4){
+            issue.startedAt = currentTime;
+        }
+        if(issueId){
+            issue.id = issueId;
+            issueApi.editIssue({issue,issueId}).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    message.success(lang.addSuccessfully);
+                    this.context.router.push(`/PSProcess/issues/aboutMe`);
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.props.setError(err);
+                }
+            });
+        }else{
+            issueApi.createIssue({issue}).then(({request, body}) => {
+                if (this.isMountedFlag) {
+                    message.success(lang.addSuccessfully);
+                    this.context.router.push(`/PSProcess/issues/aboutMe`);
+                }
+            }).catch(err => {
+                if (this.isMountedFlag) {
+                    this.props.setError(err);
+                }
+            });
         }
     }
 

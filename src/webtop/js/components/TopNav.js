@@ -30,24 +30,23 @@ class TopNav extends Component {
         };
         const organizationManagementNav = webtop.getOrganizationManagementNav({appState,lang});
         const systemManagementNav = webtop.getSystemManagementNav({appState,lang});
-        const orgNavLen = organizationManagementNav ? organizationManagementNav.length : 0,
-               sysNav = systemManagementNav ? systemManagementNav.length : 0;
-        if(appState.appLoaded && appState.currentUser){
-            if(appState.currentUser.name){
-                userSettingHtml = <Menu mode="horizontal" style={menuStyle} className='v-navMenu-li-border'>
-                    <SubMenu title={appState.currentUser.name}>
-                        <Menu.Item key="personalSettings">
-                            <Link to="/personalSettings">{lang.personalSettings}</Link>
-                        </Menu.Item>
-                        {(orgNavLen + sysNav) > 0 ? <Menu.Item key="admin">
-                            <Link to="/admin">{lang.managements}</Link>
-                        </Menu.Item> : []}
-                        <Menu.Item key="signout">
-                            <Link to="/signout">{lang.signout}</Link>
-                        </Menu.Item>
-                    </SubMenu>
-                </Menu>;
-            }
+        const orgNavLen = organizationManagementNav ? organizationManagementNav.length : 0;
+        const sysNav = systemManagementNav ? systemManagementNav.length : 0;
+        const {currentUser} = appState;
+        if(currentUser){
+            userSettingHtml = <Menu mode="horizontal" style={menuStyle} className='v-navMenu-li-border'>
+                <SubMenu title={appState.currentUser.name}>
+                    <Menu.Item key="personalSettings">
+                        <Link to="/personalSettings">{lang.personalSettings}</Link>
+                    </Menu.Item>
+                    {(orgNavLen + sysNav) > 0 ? <Menu.Item key="admin">
+                        <Link to="/admin">{lang.managements}</Link>
+                    </Menu.Item> : []}
+                    <Menu.Item key="signout">
+                        <Link to="/signout">{lang.signout}</Link>
+                    </Menu.Item>
+                </SubMenu>
+            </Menu>;
         }else{
             return null;
         }

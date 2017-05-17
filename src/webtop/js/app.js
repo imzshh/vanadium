@@ -82,7 +82,6 @@ import ProblemSolvingProcessPage from './pages/ProblemSolvingProcessPage';
 import ProductQualityPage from './pages/ProductQualityPage';
 import QualificationRatePage from './pages/QualificationRatePage';
 import QualificationRateReportPage from './pages/QualificationRateReportPage';
-import RegisterPage from './pages/RegisterPage';
 import RelatedDimensionPage from './pages/RelatedDimensionPage';
 import RelatedPartPage from './pages/RelatedPartPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
@@ -95,11 +94,13 @@ import SkeletonChartPage from './pages/SkeletonChartPage';
 import ShiftManagementPage from './pages/ShiftManagementPage';
 import SigninPage from './pages/SigninPage';
 import SignoutPage from './pages/SignoutPage';
+import SignupPage from './pages/SignupPage';
 import SixSigmaChartPage from './pages/SixSigmaChartPage';
 import StationFixturesReportPage from './pages/StationFixturesReportPage';
 import StationsPage from './pages/StationsPage';
 import StatisticalSettingsPage from './pages/StatisticalSettingsPage';
 import SummaryChartsPage from './pages/SummaryChartsPage';
+import SystemInitializePage from './pages/SystemInitializePage';
 import SystemSettingPage from './pages/SystemSettingPage';
 import TendencyPage from './pages/TendencyPage';
 import TendencyReportPage from './pages/TendencyReportPage';
@@ -232,7 +233,7 @@ class Root extends Component {
                         <Route path="operationLogs" component={OperationLogPage}/>
                         <Route path="users" component={UserManagementPage}/>
                     </Route>
-                    <Router path="/exportReports" component={ExportReportContainer}>
+                    <Route path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>
                         <Route path="/correlationReport" component={CorrelationReportPage}/>
                         <Route path="/cpPpReport" component={CpPpReportPage}/>
@@ -242,17 +243,18 @@ class Root extends Component {
                         <Route path="reportTemplate/:reportId(/options/:options)" component={ExportReportTemplatePage}/>
                         <Route path="/qualificationRateReport" component={QualificationRateReportPage}/>
                         <Route path="/tendencyReport" component={TendencyReportPage}/>
-                    </Router>
+                    </Route>
                     <Route path="/accountActivation" component={AccountActivationPage}/>
                     <Route path="/retrievePassword" component={RetrievePasswordPage}/>
                     <Route path="/resetPassword" component={ResetPasswordPage}/>
                     <Route path="/signin" component={SigninPage}/>
                     <Route path="/signout" component={SignoutPage}/>
-                    <Route path="/register" component={RegisterPage}/>
+                    <Route path="/signup" component={SignupPage}/>
                     <Route path="/personalSettings" component={PersonalSettingsPage}>
                         <Route path="basicInfo" component={PersonalBasicInfoPage}/>
                         <Route path="editPassword" component={EditPasswordPage}/>
                     </Route>
+                    <Route path="system/initialize" component={SystemInitializePage}/>
                 </Router>
             </Provider>
         )

@@ -2,6 +2,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Link} from 'react-router';
 import {
+    Alert,
     Button,
     Col,
     Form,
@@ -13,7 +14,7 @@ import {
     const createForm = Form.create;
     const FormItem = Form.Item;
 
-    class RegisterForm extends Component {
+    class SignupForm extends Component {
         render() {
             const {lang} = this.props;
             const {getFieldDecorator} = this.props.form;
@@ -93,17 +94,33 @@ import {
     }
 }
 
-RegisterForm = createForm()(RegisterForm);
+SignupForm = createForm()(SignupForm);
 
-class RegisterPage extends Component {
+class SignupPage extends Component {
     render() {
-        const {lang} = this.props;
+        const {
+            appState,
+            lang
+        } = this.props;
+
+        if (!appState.appLoaded) {
+            return null;
+        }
+
+        const {isEnterpriseVersion} = appState;
 
         return (
-            <div className="v-register-page">
-                <div className="v-register-form-container">
-                    <h2>{lang.login}</h2>
-                    <RegisterForm lang={lang} onSubmit={this.__hSigninFormSubmit.bind(this)}/>
+            <div className="v-signin-page">
+                <div className="v-signin-form-container">
+                    <div className="v-form-title">{lang.signup}</div>
+                    {
+                        isEnterpriseVersion &&
+                        <Alert message={lang.msgSignupIsNotAllowedInEnterpriseVersion} type="warning" showIcon />
+                    }
+                    {
+                        !isEnterpriseVersion &&
+                        <SignupForm lang={lang} onSubmit={this.__hFormSubmit.bind(this)}/>
+                    }
                     <div className="v-form-actions">
                         <Link to="/signin">{lang.registerPageJumpSigninPage}</Link>
                     </div>
@@ -113,14 +130,17 @@ class RegisterPage extends Component {
     }
 
     componentDidMount() {
-        this.isMountedFlag = true;
+        const {
+            appState,
+            loadAppInitialBootData
+        } = this.props;
+
+        if (!appState.appLoaded) {
+            loadAppInitialBootData();
+        }
     }
 
-    componentWillUnmount(){
-        this.isMountedFlag = false;
-    }
-
-    __hSigninFormSubmit(values) {
+    __hFormSubmit(values) {
         this.props.registerRequest(values, (error) => {
             if (error) {
                 message.error(error.message);
@@ -132,17 +152,19 @@ class RegisterPage extends Component {
     }
 }
 
-RegisterPage.contextTypes = {
+SignupPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: RegisterPage,
+    component: SignupPage,
     stateProps: [
+        'appState',
         'lang',
     ],
     actionProps: [
         'clearError',
-        'registerRequest',
+        'loadAppInitialBootData',
+        'signupRequest',
     ]
 });

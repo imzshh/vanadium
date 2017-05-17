@@ -3,13 +3,20 @@
  */
 import * as applicationBootDataApi from '../apis/applicationBootDataApi';
 
-export function loadAppInitialBootData(callback) {
+export function loadAppInitialBootData(option, callback) {
+    if (!option) {
+        option = {};
+    }
+
     return (dispatch, getState) => {
-        if (getState().appState.appLoaded && getState().appState.appLoadedBootData) {
+        let appState = (getState() && getState().appState) || {};
+
+        if (!option.forceLoad &&
+            appState.appLoaded) {
             console.warn('App initial state has loaded. Should not load again.');
             return;
         }
-        let appState = (getState() && getState().appState) || {};
+
         applicationBootDataApi.getApplicationBootData().then(({response, body}) => {
             const appBootData = body.applicationBootData;
             let currentUser = appBootData.userProfile;
@@ -22,8 +29,14 @@ export function loadAppInitialBootData(callback) {
             if(appBootData.license){
                 appState.license = appBootData.license;
             }
+
+            // 表示是否企业版。如果为true，表示是私有部署的企业版，否则表示云服务版本。
+            appState.isEnterpriseVersion = appBootData.isEnterpriseVersion;
+
+            // 表示系统是否已经完成初始化。如果没有完成初始化，则应该跳转到初始化界面进行初始化。
+            appState.systemInitialized = appBootData.systemInitialized;
+
             appState.appLoaded = true;
-            appState.appLoadedBootData = true;
             dispatch({
                 type: 'changeAppState',
                 state: appState

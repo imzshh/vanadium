@@ -267,6 +267,5 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'setError',
         'listPartsRequest',
-        'loadAppInitialBootData'
     ]
 })

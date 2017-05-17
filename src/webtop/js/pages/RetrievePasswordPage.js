@@ -3,6 +3,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Link} from 'react-router';
 import * as accountApi from  '../apis/accountApi';
 import {
+    Alert,
     Button,
     Col,
     Form,
@@ -70,20 +71,34 @@ class RetrievePasswordPage extends Component {
 
 
     render() {
-        const {lang} = this.props;
+         const {
+            appState,
+            lang
+        } = this.props;
+
+        if (!appState.appLoaded) {
+            return null;
+        }
+
+        const {isEnterpriseVersion} = appState;
         const {sendEmailSuccessful,isLoading} = this.state;
-        let mainHtml = null;
-        if(!sendEmailSuccessful){
-            mainHtml = <FindPasswordForm lang={lang} isLoading={isLoading} onSubmit={this.__hFindPasswordFormSubmit.bind(this)}/>
-        }
-        else{
-            mainHtml = <div><label style={{fontSize: "20px"}}>{lang.sendEmailSuccessfulL}</label></div>
-        }
 
         return (
             <div className="v-signin-page">
                 <div className="v-signin-form-container">
-                    {mainHtml}
+                    {
+                        isEnterpriseVersion &&
+                        <Alert message={lang.msgRetrievePasswordIsNotAllowedInEnterpriseVersion} type="warning" showIcon />
+                    }
+                    {
+                        !isEnterpriseVersion &&
+                        !sendEmailSuccessful &&
+                        <FindPasswordForm lang={lang} isLoading={isLoading} onSubmit={this.__hFindPasswordFormSubmit.bind(this)}/>
+                    }
+                    {
+                        sendEmailSuccessful &&
+                        <Alert message={lang.sendEmailSuccessfulL} type="success" showIcon />
+                    }
                     <div className="v-form-actions">
                         <Link to="/signin">{lang.backSignin}</Link>
                     </div>
@@ -93,9 +108,14 @@ class RetrievePasswordPage extends Component {
     }
 
     componentDidMount() {
-    }
+        const {
+            appState,
+            loadAppInitialBootData
+        } = this.props;
 
-    componentWillReceiveProps(nextProps) {
+        if (!appState.appLoaded) {
+            loadAppInitialBootData();
+        }
     }
 
     __hFindPasswordFormSubmit(values) {
@@ -119,9 +139,11 @@ RetrievePasswordPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: RetrievePasswordPage,
     stateProps: [
+        'appState',
         'lang',
     ],
     actionProps: [
         'clearError',
+        'loadAppInitialBootData',
     ]
 });

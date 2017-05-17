@@ -38,12 +38,9 @@ class ProblemSolvingProcessPage extends Component {
     }
 
     componentDidMount(){
-        const {users,userListDataRequest,groups,listGroupsRequest,partGroups,parts,listPartsRequest} = this.props;
+        const {users,userListDataRequest,listGroupsRequest,partGroups,parts,listPartsRequest} = this.props;
         if(!users.count()){
             userListDataRequest();
-        }
-        if(!groups || !groups.count()){
-            listGroupsRequest();
         }
         if(!partGroups || !partGroups.count() || !parts || !parts.count()){
             listPartsRequest();
@@ -61,7 +58,6 @@ export default reduxUtility.connectComponent({
         'lang',
         'appState',
         'users',
-        'groups',
         'partGroups',
         'parts'
     ],
