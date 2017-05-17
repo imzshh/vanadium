@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as objectUtility from '../utilities/objectUtility';
 import AttributeControl from './attribute/AttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
@@ -107,6 +108,32 @@ class ReportTemplateCanvasControl extends Component {
         if(page && page.length){
             this.loadingComponentDataCount = page.length;
         }
+    }
+
+    shouldComponentUpdate(nextProps){
+        const {reportAttributes,pageAttributes,page,params} = nextProps;
+        return !this.isEqualArrayOfObject(reportAttributes,this.props.reportAttributes) ||
+            !this.isEqualArrayOfObject(pageAttributes,this.props.pageAttributes) ||
+            !this.isEqualArrayOfObject(page,this.props.page) ||
+            !objectUtility.isEqualObj(params,this.props.params);
+    }
+
+    isEqualArrayOfObject(array1,array2){
+        let isEqual = true;
+        if((!array1 && array2) || (array1 && !array2)){
+            isEqual = false;
+        }else if(array1 && array2){
+            if(array1.length != array2.length){
+                isEqual = false;
+            }else{
+                array1.forEach((item,index) => {
+                    if(!objectUtility.isEqualObj(item,array2[index])){
+                        isEqual = false;
+                    }
+                });
+            }
+        }
+        return isEqual;
     }
 
     handleListenComponentLoadingCount(){
