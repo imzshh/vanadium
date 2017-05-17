@@ -59,10 +59,14 @@ class ViewReportPage extends Component {
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div className="v-make-report-content">
-                            <div className="v-report-canvas" style={{zoom: zoom || 1}}>
-                                <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}
-                                                             reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
-                                                             onPageChange={this.handleListenPageChange.bind(this)}/>
+                            <div className="v-report-canvas">
+                                <div className="v-report-canvas-content">
+                                    <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
+                                        <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}
+                                                                     reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
+                                                                     onPageChange={this.handleListenPageChange.bind(this)}/>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div className="v-make-report-set">

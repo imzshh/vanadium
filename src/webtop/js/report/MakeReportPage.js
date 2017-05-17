@@ -147,14 +147,18 @@ class MakeReportPage extends Component {
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div id="make_report" className="v-make-report-content">
-                            <div id="make_report_canvas" className="v-report-canvas" style={{zoom: zoom || 1}}
-                                 onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
-                                 onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
-                                 onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
-                                {reportItems}
-                                <ul className="v-report-canvas-content-tools" style={rightClickSet}>
-                                    <li onClick={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
-                                </ul>
+                            <div className="v-report-canvas">
+                                <div className="v-report-canvas-content">
+                                    <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
+                                         onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
+                                         onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
+                                         onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
+                                        {reportItems}
+                                        <ul className="v-report-canvas-content-tools" style={rightClickSet}>
+                                            <li onClick={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
+                                        </ul>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div className="v-make-report-set">

@@ -89,11 +89,9 @@ class ReportTemplateCanvasControl extends Component {
                                           onPageChange={this.handleListenPageComponentParamsChange.bind(this)}
                                           onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
-        let className = "v-report-canvas-content";
-        if(state == 'view'){
-            className = 'v-report-canvas';
-        }else if(state == 'export'){
-            className = isPaging ? "v-report-canvas-content-export v-paging-tag" : "v-report-canvas-content-export";
+        let className = "v-canvas-normal";
+        if(state == 'export' && isPaging){
+            className = "v-canvas-component-container v-paging-tag";
         }
         return (
             <div className={className} style={style}>
