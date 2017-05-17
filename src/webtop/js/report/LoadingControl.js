@@ -8,14 +8,14 @@ import {Spin} from 'antd';
 class LoadingControl extends Component {
 
     render(){
-        const {lang,isLoading} = this.props;
+        const {lang,isLoading,title} = this.props;
         if(!isLoading){
             return null;
         }
         return (
             <div className='v-report-loading'>
                 <div className="v-report-loading-content">
-                    {lang.pleaseWaitLoadingData} <Spin />
+                    {title || lang.pleaseWaitLoadingData} <Spin />
                 </div>
             </div>
         )

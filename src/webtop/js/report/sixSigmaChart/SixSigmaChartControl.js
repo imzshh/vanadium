@@ -16,7 +16,8 @@ class SixSigmaChartControl extends Component {
         this.state = {
             chartData: null,
             subChartData: null,
-            isLoading: false
+            isLoading: false,
+            isDataLoaded: false
         };
     }
 
@@ -46,14 +47,15 @@ class SixSigmaChartControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
         let {periodType} = objectUtility.integratedReportComponentData(this.props);
         if(periodType){
             periodType = parseInt(periodType,10);
         }
-        const {chartData,subChartData} = this.state;
+        const {chartData,subChartData,isDataLoaded} = this.state;
         const isUpdateData = this.props.component != nextProps.component ||
-            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
-            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         const isUpdateChart = chartData != nextState.chartData;
         const isUpdateSubChart = subChartData != nextState.subChartData;
         if(isUpdateData){
@@ -66,6 +68,9 @@ class SixSigmaChartControl extends Component {
         }
         let myChart = this.myChart;
         myChart && myChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -102,7 +107,8 @@ class SixSigmaChartControl extends Component {
             return;
         }
         this.setState({
-            isLoading: true
+            isLoading: true,
+            isDataLoaded: false
         },() => {
             dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
                 if(this.isMountedFlag){
@@ -112,7 +118,8 @@ class SixSigmaChartControl extends Component {
                     if(periodType == 16){
                         this.setState({
                             subChartData:null,
-                            isLoading: false
+                            isLoading: false,
+                            isDataLoaded: true
                         });
                     }
                 }
@@ -124,7 +131,8 @@ class SixSigmaChartControl extends Component {
                 if(this.isMountedFlag){
                     this.props.setError(err);
                     this.setState({
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             });
@@ -140,14 +148,16 @@ class SixSigmaChartControl extends Component {
             if(this.isMountedFlag){
                 this.setState({
                     subChartData: body.rangeStatistics,
-                    isLoading: false
+                    isLoading: false,
+                    isDataLoaded: true
                 });
             }
         }).catch(err => {
             if(this.isMountedFlag){
                 this.props.setError(err);
                 this.setState({
-                    isLoading: false
+                    isLoading: false,
+                    isDataLoaded: true
                 });
             }
         });

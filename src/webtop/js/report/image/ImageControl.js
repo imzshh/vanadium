@@ -26,6 +26,13 @@ class ImageControl extends Component {
         </div>
     }
 
+    componentDidMount(){
+        const {componentState,onLoaded} = this.props;
+        if(componentState == "export"){
+            onLoaded && onLoaded();
+        }
+    }
+
     handleSelectCurrentImageComponent(){
         const {onSet,component,index} = this.props;
         onSet && onSet(component,index);

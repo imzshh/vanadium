@@ -40,6 +40,13 @@ class LineControl extends Component {
             </svg>
     }
 
+    componentDidMount(){
+        const {componentState,onLoaded} = this.props;
+        if(componentState == "export"){
+            onLoaded && onLoaded();
+        }
+    }
+
     handleSelectLineComponent(){
         const {onSet,component,index} = this.props;
         onSet && onSet(component,index);

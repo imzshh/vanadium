@@ -85,7 +85,8 @@ class ReportTemplateCanvasControl extends Component {
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes}
                                           params={params} onSet={this.handleSureSelectComponent.bind(this)}
-                                          onPageChange={this.handleListenPageComponentParamsChange.bind(this)}/>);
+                                          onPageChange={this.handleListenPageComponentParamsChange.bind(this)}
+                                          onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
         let className = "v-report-canvas-content";
         if(state == 'view'){
@@ -98,6 +99,22 @@ class ReportTemplateCanvasControl extends Component {
                 {pageItems}
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {page} = this.props;
+        this.loadingComponentDataCount = 0;
+        if(page && page.length){
+            this.loadingComponentDataCount = page.length;
+        }
+    }
+
+    handleListenComponentLoadingCount(){
+        this.loadingComponentDataCount = this.loadingComponentDataCount - 1;
+        if(!this.loadingComponentDataCount){
+            const {onLoaded} = this.props;
+            onLoaded && onLoaded();
+        }
     }
 
     handleSureSelectComponent(item,index){

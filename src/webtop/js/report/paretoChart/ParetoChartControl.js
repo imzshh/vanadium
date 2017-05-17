@@ -15,7 +15,8 @@ class ParetoChartControl extends Component {
         super(props);
         this.state = {
             paretoItems: null,
-            isLoading: false
+            isLoading: false,
+            isDataLoaded: false
         };
     }
 
@@ -44,11 +45,12 @@ class ParetoChartControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
         const paretoChart = this.paretoChart;
-        const {paretoItems} = this.state;
-        const isUpdateData = this.props.component != nextProps.component ||
-            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
-            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
+        const {paretoItems,isDataLoaded} = this.state;
+        const isUpdateData = component != nextProps.component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         const isUpdateChart = paretoItems != nextState.paretoItems;
         if(isUpdateData){
             this.getParetoChartData();
@@ -57,6 +59,9 @@ class ParetoChartControl extends Component {
             this.setParetoChart();
         }
         paretoChart && paretoChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -87,20 +92,23 @@ class ParetoChartControl extends Component {
             return null;
         }
         this.setState({
-            isLoading: true
+            isLoading: true,
+            isDataLoaded: false
         },() => {
             paretoApi.getParetoReport(options).then(({response, body}) => {
                 if(this.isMountedFlag){
                     this.setState({
                         paretoItems: body.paretoItems,
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             }).catch(err => {
                 if(this.isMountedFlag){
                     this.props.setError(err);
                     this.setState({
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             });

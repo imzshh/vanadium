@@ -42,6 +42,20 @@ class AttributeControl extends Component {
         </div>
     }
 
+    componentWillMount(){
+        this.loadingCount = 1;
+    }
+
+    componentDidUpdate(nextProps){
+        if(nextProps.pageAttributes != this.props.pageAttributes){
+            const {componentState,onLoaded} = this.props;
+            if(this.loadingCount && componentState == "export"){
+                this.loadingCount = this.loadingCount - 1;
+                onLoaded && onLoaded();
+            }
+        }
+    }
+
     handleSelectCurrentAttributeComponent(){
         const {onSet,component,index} = this.props;
         onSet && onSet(component,index);

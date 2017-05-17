@@ -15,7 +15,8 @@ class TendencyChartControl extends Component {
         super(props);
         this.state = {
             tendencyMetrics: null,
-            isLoading: false
+            isLoading: false,
+            isDataLoaded: false
         };
     }
 
@@ -45,10 +46,11 @@ class TendencyChartControl extends Component {
 
     componentDidUpdate(nextProps,nextState){
         let myChart = this.myChart;
-        const {tendencyMetrics} = this.state;
-        const isUpdateData = this.props.component != nextProps.component ||
-            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
-            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
+        const {tendencyMetrics,isDataLoaded} = this.state;
+        const isUpdateData = component != nextProps.component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         const isUpdateChart = tendencyMetrics != nextState.tendencyMetrics;
         if(isUpdateData){
             this.listMetricsRequest();
@@ -57,6 +59,9 @@ class TendencyChartControl extends Component {
             this.setTendencyChart();
         }
         myChart && myChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -89,20 +94,23 @@ class TendencyChartControl extends Component {
             return null;
         }
         this.setState({
-            isLoading: true
+            isLoading: true,
+            isDataLoaded: false
         },() => {
             metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
                 if(this.isMountedFlag){
                     this.setState({
                         tendencyMetrics: body.metricSet,
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             }).catch(err => {
                 if(this.isMountedFlag){
                     this.props.setError(err);
                     this.setState({
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             });

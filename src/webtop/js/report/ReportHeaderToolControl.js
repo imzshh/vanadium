@@ -150,15 +150,15 @@ class ReportHeaderToolControl extends Component {
 
     handleExportReport(){
         const {router,params,state} = this.props;
-        if(params && params.reportId){
-            const href = this.parseExportReportUrlParams();
-            let exportUrl = `/exportReports/reportTemplate/${params.reportId}`;
-            if(href){
-                exportUrl = exportUrl + '?' + href;
-            }
-            router.push(exportUrl);
-            return false;
-        }
+        // if(params && params.reportId){
+        //     const href = this.parseExportReportUrlParams();
+        //     let exportUrl = `/exportReports/reportTemplate/${params.reportId}`;
+        //     if(href){
+        //         exportUrl = exportUrl + '?' + href;
+        //     }
+        //     router.push(exportUrl);
+        //     return false;
+        // }
         if(state == 'view'){
             const {reportId} = params;
             const href = this.parseExportReportUrlParams();

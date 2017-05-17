@@ -17,7 +17,8 @@ class PartSizeQualificationRateControl extends Component {
         super(props);
         this.state = {
             qualityStatistics: null,
-            isLoading: false
+            isLoading: false,
+            isDataLoaded: false
         };
     }
 
@@ -59,20 +60,24 @@ class PartSizeQualificationRateControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        let myChart = this.myChart;
-        const {qualityStatistics} = this.state;
-        const isUpdateData = this.props.component != nextProps.component ||
-            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
-            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
+        const {qualityStatistics,isDataLoaded} = this.state;
+        const isUpdateData = component != nextProps.component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         const isUpdateChart = qualityStatistics != nextState.qualityStatistics;
         if(isUpdateData){
             this.getQualificationRateChartData();
         }
+        let myChart = this.myChart;
         if(isUpdateChart){
             this.setQualificationRateChart();
             this.setPageAttributes(qualityStatistics);
         }
         myChart && myChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -160,20 +165,23 @@ class PartSizeQualificationRateControl extends Component {
             return null;
         }
         this.setState({
-            isLoading: true
+            isLoading: true,
+            isDataLoaded: false
         },() => {
             qualificationRateApi.getQualificationRate(options).then(({request,body}) => {
                 if(this.isMountedFlag){
                     this.setState({
                         qualityStatistics: body.qualityStatistics,
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             }).catch(err => {
                 if(this.isMountedFlag) {
                     this.props.setError(err);
                     this.setState({
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             });

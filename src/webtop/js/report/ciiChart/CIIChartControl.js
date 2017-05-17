@@ -15,7 +15,8 @@ class CIIChartControl extends Component {
         super(props);
         this.state = {
             ciiStatistics: null,
-            isLoading: false
+            isLoading: false,
+            isDataLoaded: false
         };
     }
 
@@ -50,11 +51,12 @@ class CIIChartControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
         const ciiChart = this.ciiChart;
-        const {ciiStatistics} = this.state;
-        const isUpdateData = this.props.component != nextProps.component ||
-            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
-            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
+        const {ciiStatistics,isDataLoaded} = this.state;
+        const isUpdateData = component != nextProps.component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         const isUpdateChart = ciiStatistics != nextState.ciiStatistics;
         if(isUpdateData){
             this.getCIIChartData();
@@ -63,6 +65,9 @@ class CIIChartControl extends Component {
             this.setCIIChart();
         }
         ciiChart && ciiChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -93,20 +98,23 @@ class CIIChartControl extends Component {
             return null;
         }
         this.setState({
-            isLoading: true
+            isLoading: true,
+            isDataLoaded: false
         },() => {
             ciiApi.getCiiReport(options).then(({response, body}) => {
                 if(this.isMountedFlag){
                     this.setState({
                         ciiStatistics: body.statistics,
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             }).catch(err => {
                 if(this.isMountedFlag){
                     this.props.setError(err);
                     this.setState({
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             });

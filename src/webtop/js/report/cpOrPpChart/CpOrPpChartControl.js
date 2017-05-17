@@ -16,7 +16,8 @@ class CpOrPpChartControl extends Component {
         this.state = {
             chartData: null,
             subChartData: null,
-            isLoading: false
+            isLoading: false,
+            isDataLoaded: false
         };
     }
 
@@ -46,11 +47,12 @@ class CpOrPpChartControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
         const {periodType} = objectUtility.integratedReportComponentData(this.props);
-        const {chartData,subChartData} = this.state;
-        const isUpdateData = nextProps.component !=  this.props.component ||
-            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
-            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
+        const {chartData,subChartData,isDataLoaded} = this.state;
+        const isUpdateData = nextProps.component !=  component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         const isUpdateChart = chartData != nextState.chartData;
         const isUpdateSubChart = subChartData != nextState.subChartData;
         if(isUpdateData){
@@ -64,6 +66,9 @@ class CpOrPpChartControl extends Component {
         }
         let myChart = this.myChart;
         myChart && myChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -98,7 +103,8 @@ class CpOrPpChartControl extends Component {
             return;
         }
         this.setState({
-            isLoading: true
+            isLoading: true,
+            isDataLoaded: false
         },() => {
             dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
                 if(this.isMountedFlag){
@@ -108,7 +114,8 @@ class CpOrPpChartControl extends Component {
                     if(period == 16){
                         this.setState({
                             subChartData:null,
-                            isLoading: false
+                            isLoading: false,
+                            isDataLoaded: true
                         });
                     }
                 }
@@ -120,7 +127,8 @@ class CpOrPpChartControl extends Component {
                 if(this.isMountedFlag){
                     this.props.setError(err);
                     this.setState({
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             });
@@ -136,14 +144,16 @@ class CpOrPpChartControl extends Component {
             if(this.isMountedFlag){
                 this.setState({
                     subChartData: body.rangeStatistics,
-                    isLoading: false
+                    isLoading: false,
+                    isDataLoaded: true
                 });
             }
         }).catch(err => {
             if(this.isMountedFlag){
                 this.props.setError(err);
                 this.setState({
-                    isLoading: false
+                    isLoading: false,
+                    isDataLoaded: true
                 });
             }
         });

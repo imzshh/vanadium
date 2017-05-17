@@ -15,7 +15,8 @@ class HistogramChartControl extends Component {
         super(props);
         this.state = {
             histogramData: null,
-            isLoading: false
+            isLoading: false,
+            isDataLoaded: false
         };
     }
 
@@ -45,10 +46,11 @@ class HistogramChartControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const {histogramData} = this.state;
-        const isUpdateData = this.props.component != nextProps.component ||
-            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
-            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
+        const {histogramData,isDataLoaded} = this.state;
+        const isUpdateData = component != nextProps.component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         const isUpdateChart = histogramData != nextState.histogramData;
         if(isUpdateData){
             this.getHistogramData();
@@ -58,6 +60,9 @@ class HistogramChartControl extends Component {
             this.setHistogramChart();
         }
         myChart && myChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -70,7 +75,7 @@ class HistogramChartControl extends Component {
     }
 
     setHistogramChart() {
-        const {lang,component} = this.props;
+        const {lang} = this.props;
         const {histogramData,isLoading} = this.state;
         if(isLoading){
             return null;
@@ -91,20 +96,23 @@ class HistogramChartControl extends Component {
         }
         this.setState({
             isLoading: true,
+            isDataLoaded: false,
             histogramData: null
         },() => {
             histogramApi.getHistogramData(options).then(({response, body}) => {
                 if (this.isMountedFlag) {
                     this.setState({
                         histogramData: body.histogram,
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             }).catch(err => {
                 if (this.isMountedFlag) {
                     this.props.setError(err);
                     this.setState({
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             });

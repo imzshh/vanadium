@@ -7,13 +7,16 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
+import LoadingControl from '../LoadingControl';
 
 class DimensionChartControl extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            metrics: null
+            metrics: null,
+            isLoading: false,
+            isDataLoaded: false
         }
     }
 
@@ -36,6 +39,7 @@ class DimensionChartControl extends Component {
             rangeValue = range ? range.toFixed(2) : '-';
             meanValue = average ? average.toFixed(2) : '-';
         }
+        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
         if(controlType != 'two'){
             return (
                 <ul className="v-dimension-control-two" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
@@ -47,7 +51,8 @@ class DimensionChartControl extends Component {
                         </ul>
                     </li>
                     <li>
-                        <div ref="dimensionChart" className="v-report-chart"/>
+                        <LoadingControl title=" " isLoading={isLoading}/>
+                        <div ref="dimensionChart" className={chartClassName}/>
                     </li>
                 </ul>
             )
@@ -62,7 +67,8 @@ class DimensionChartControl extends Component {
                     </ul>
                 </li>
                 <li>
-                    <div ref="dimensionChart" className="v-report-chart"/>
+                    <LoadingControl title=" " isLoading={isLoading}/>
+                    <div ref="dimensionChart" className={chartClassName}/>
                 </li>
                 <li>asdjahsdjah</li>
                 <li>
@@ -92,11 +98,12 @@ class DimensionChartControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
         let myChart = this.myChart;
-        const {metrics} = this.state;
-        const isUpdateData = this.props.component != nextProps.component ||
-            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
-            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
+        const {metrics,isDataLoaded} = this.state;
+        const isUpdateData = component != nextProps.component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         const isUpdateChart = metrics != nextState.metrics;
         if(isUpdateData){
             this.listMetricsRequest();
@@ -105,6 +112,9 @@ class DimensionChartControl extends Component {
             this.setDimensionChart();
         }
         myChart && myChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -145,20 +155,23 @@ class DimensionChartControl extends Component {
             return null;
         }
         this.setState({
-            isLoading: true
+            isLoading: true,
+            isDataLoaded: false
         },() => {
             metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
                 if(this.isMountedFlag){
                     this.setState({
                         metrics: body.metricSet,
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             }).catch(err => {
                 if(this.isMountedFlag){
                     this.props.setError(err);
                     this.setState({
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             });

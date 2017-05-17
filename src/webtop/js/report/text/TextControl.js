@@ -47,6 +47,13 @@ class TextControl extends Component {
         </div>
     }
 
+    componentDidMount(){
+        const {componentState,onLoaded} = this.props;
+        if(componentState == "export"){
+            onLoaded && onLoaded();
+        }
+    }
+
     handleTextChange(e){
         e = e || window.event;
         e.stopPropagation();

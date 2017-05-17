@@ -44,7 +44,8 @@ class ExportReportTemplatePage extends Component {
             }
             reportItems.push(<ReportTemplateCanvasControl page={item.components} key={item.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributeList} params={urlParams}
-                                                          index={index} isPaging={true} state="export"/>);
+                                                          index={index} isPaging={true} state="export"
+                                                          onLoaded={this.handleComponentDataLoaded.bind(this)}/>);
             if(!paramsLength && index < currentReport.length - 1){
                 reportItems.push(<div className="v-report-canvas-placeholder" key={index}></div>);
             }
@@ -56,20 +57,25 @@ class ExportReportTemplatePage extends Component {
         )
     }
 
+    componentWillMount(){
+        window.dataLoadOverFlag = false;
+        this.pageDataLoadCount = 0;
+    }
+
     componentDidMount() {
         this.isMountedReportTplFlag = true;
         this.getReportsTemplate();
     }
 
-    componentDidUpdate(){
-        const {currentReport} = this.state;
-        if(currentReport && currentReport.length){
-            window.dataLoadOverFlag = true;
-        }
-    }
-
     componentWillUnmount(){
         this.isMountedReportTplFlag = false;
+    }
+
+    handleComponentDataLoaded(){
+        this.pageDataLoadCount = this.pageDataLoadCount - 1;
+        if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
+            window.dataLoadOverFlag = true;
+        }
     }
 
     getReportsTemplate(){
@@ -83,6 +89,12 @@ class ExportReportTemplatePage extends Component {
                     this.setState({
                         currentReport: pages || [],
                         reportAttributes: attributes
+                    },() => {
+                        if(pages && pages.length){
+                            this.pageDataLoadCount = pages.length;
+                        }else{
+                            window.dataLoadOverFlag = true;
+                        }
                     });
                 }
             }).catch(err => {

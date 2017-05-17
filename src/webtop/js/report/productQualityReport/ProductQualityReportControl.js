@@ -15,7 +15,8 @@ class ProductQualityReportControl extends Component {
         super(props);
         this.state = {
             isLoading: false,
-            metricSet: null
+            metricSet: null,
+            isDataLoaded: false
         };
     }
 
@@ -46,11 +47,16 @@ class ProductQualityReportControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const isUpdateData = this.props.component != nextProps.component ||
-            (this.props.reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(this.props.component,'reportAttribute')) ||
-            (this.props.pageAttribute != nextProps.pageAttribute && objectUtility.isExistRelativeAttribute(this.props.component,'pageAttribute'));
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
+        const {isDataLoaded} = this.state;
+        const isUpdateData = component != nextProps.component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         if(isUpdateData){
             this.getProductQualityReportData();
+        }
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
         }
     }
 
@@ -69,20 +75,23 @@ class ProductQualityReportControl extends Component {
             return null;
         }
         this.setState({
-            isLoading : true
+            isLoading : true,
+            isDataLoaded: false
         },() => {
             metricSetApi.getMetricSet(options).then(({request,body}) => {
                 if(this.isMountedFlag){
                     this.setState({
                         metricSet: body.metricSet,
-                        isLoading : false
+                        isLoading : false,
+                        isDataLoaded: true
                     });
                 }
             }).catch(err => {
                 if(this.isMountedFlag){
                     this.props.setError(err);
                     this.setState({
-                        isLoading : false
+                        isLoading : false,
+                        isDataLoaded: true
                     });
                 }
             });
