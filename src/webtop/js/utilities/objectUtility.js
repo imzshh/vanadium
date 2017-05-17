@@ -100,17 +100,52 @@ function formatDate(date){
     return dateString;
 }
 
+export function getDataType(data) {
+    const getType = Object.prototype.toString;
+    const type = getType.call(data);
+    let dataType = 'string';
+    switch (type){
+        case "[object Array]":
+            dataType = 'array';
+            break;
+        case "[object Boolean]":
+            dataType = 'boolean';
+            break;
+        case "[object Function]":
+            dataType = 'function';
+            break;
+        case "[object Null]":
+            dataType = 'null';
+            break;
+        case "[object Number]":
+            dataType = 'number';
+            break;
+        case "[object Object]":
+            dataType = 'object';
+            break;
+        case "[object String]":
+            dataType = 'string';
+            break;
+        case "[object Undefined]":
+            dataType = 'undefined';
+            break;
+    }
+    return dataType;
+}
+
 export function isEqualObj(obj1,obj2) {
     let isEqual = true;
     if(obj1 && obj2){
         Object.keys(obj1).forEach(key => {
-            if(obj1[key] != obj2[key]){
-                isEqual = false;
+            if(getDataType(obj1[key]) == 'object' && getDataType(obj2[key]) == 'object'){
+                isEqual = isEqualObj(obj1[key],obj2[key]);
+            }else{
+                if(obj1[key] != obj2[key]){
+                    isEqual = false;
+                }
             }
         });
-    }else if(!obj1 && !obj2){
-        isEqual = true;
-    }else{
+    }else if((!obj1 && obj2) || (obj1 && !obj2)){
         isEqual = false;
     }
     return isEqual;

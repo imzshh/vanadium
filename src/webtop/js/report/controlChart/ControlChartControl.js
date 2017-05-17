@@ -29,7 +29,7 @@ class ControlChartControl extends Component {
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
-        const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' || componentState == 'export' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const chartClassName = isLoading || !controlCharts ? 'v-hide-div' : 'v-report-control-chart';
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit)){

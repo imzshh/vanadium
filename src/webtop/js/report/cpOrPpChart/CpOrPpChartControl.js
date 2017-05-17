@@ -30,7 +30,7 @@ class CpOrPpChartControl extends Component {
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
-        const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' || componentState == 'export' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const chartClassName = isLoading || !chartData ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
         if(!(timeFrom && timeTo)){
