@@ -7,6 +7,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
 class QualificationRateChartControl extends Component {
@@ -21,19 +22,20 @@ class QualificationRateChartControl extends Component {
     }
 
     render() {
-        const {component, zIndex,componentState} = this.props;
-        const {isLoading} = this.state;
+        const {component, zIndex,componentState,lang} = this.props;
+        const {isLoading,qualityStatistics} = this.state;
         const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
-        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !qualityStatistics ? 'v-hide-div' : 'v-report-chart';
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!qualityStatistics && !isLoading} title={lang.qualificationRateChart}/>
                 <div ref="qualificationRateChart" className={chartClassName}/>
             </div>
         )
@@ -122,7 +124,7 @@ class QualificationRateChartControl extends Component {
         const {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
         let options = null;
-        if (partId) {
+        if (partId && ((timeFrom && timeTo) || limit)) {
             let periodDate = new Date();
             options = {
                 modelId: partId,

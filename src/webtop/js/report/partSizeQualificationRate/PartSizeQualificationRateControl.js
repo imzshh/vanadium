@@ -8,6 +8,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 import PartSizeQualificationRateTable from './PartSizeQualificationRateTable';
 
@@ -23,7 +24,7 @@ class PartSizeQualificationRateControl extends Component {
     }
 
     render() {
-        const {component, zIndex,componentState} = this.props;
+        const {component, zIndex,componentState,lang} = this.props;
         const {isLoading,qualityStatistics} = this.state;
         const {top,left,width,height,isTrendSelected,isSpecSelected,isRejectSelected,
             isUndeterminedSelected} = objectUtility.integratedReportComponentData(this.props);
@@ -33,11 +34,12 @@ class PartSizeQualificationRateControl extends Component {
         }
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
-        const contentClassName = isLoading ? 'v-hide-div' : '';
+        const contentClassName = isLoading || !qualityStatistics ? 'v-hide-div' : '';
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!qualityStatistics && !isLoading} title={lang.partSizeQualificationRateChart}/>
                 <div className={contentClassName}>
                     <div className="v-PartSizeQualificationRate-chart">
                         <div ref="partSizeQRChart" className='v-report-chart'/>
@@ -192,7 +194,7 @@ class PartSizeQualificationRateControl extends Component {
         const {partId,regionId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
         let options = null;
-        if (partId || regionId) {
+        if ((partId || regionId) && ((timeFrom && timeTo) || limit)) {
             let periodDate = new Date();
             options = {
                 modelId: partId,

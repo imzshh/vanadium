@@ -7,6 +7,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as dimensionRangeStatisticsApi from '../../apis/dimensionRangeStatisticsApi';
 import echarts, {line, bar} from 'echarts';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
 class SixSigmaChartControl extends Component {
@@ -22,19 +23,20 @@ class SixSigmaChartControl extends Component {
     }
 
     render(){
-        const {component,zIndex,componentState} = this.props;
-        const {isLoading} = this.state;
+        const {component,zIndex,componentState,lang} = this.props;
+        const {isLoading,chartData} = this.state;
         const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
-        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !chartData ? 'v-hide-div' : 'v-report-chart';
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.sixSigmaReport}/>
                 <div ref="sixSigmaChart" className={chartClassName}/>
             </div>
         )
@@ -173,7 +175,7 @@ class SixSigmaChartControl extends Component {
         if(reportDurationType){
             reportDurationType = parseInt(reportDurationType,10);
         }
-        if(partId){
+        if(partId && ((timeFrom && timeTo) || limit)){
             const ranges = [{
                 name: spec + `>6σ`,
                 lower: null,

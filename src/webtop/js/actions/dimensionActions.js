@@ -8,7 +8,8 @@ export function detailsDimensionRequest(dimensionId) {
         dimensionsApi.detailsDimension(dimensionId).then(({response,body}) => {
             dispatch({
                 type: 'detailsDimensionSuccess',
-                dimension: body.dimension
+                dimension: body.dimension,
+                dimensionId: dimensionId
             });
         }).catch(error => {
             dispatch({

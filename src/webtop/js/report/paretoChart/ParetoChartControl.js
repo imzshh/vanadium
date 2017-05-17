@@ -7,6 +7,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as paretoApi from '../../apis/paretoApi';
 import echarts, {line, bar} from 'echarts';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
 class ParetoChartControl extends Component {
@@ -21,18 +22,19 @@ class ParetoChartControl extends Component {
     }
 
     render(){
-        const {component,zIndex,componentState} = this.props;
-        const {isLoading} = this.state;
+        const {component,zIndex,componentState,lang} = this.props;
+        const {isLoading,paretoItems} = this.state;
         const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
-        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !paretoItems ? 'v-hide-div' : 'v-report-chart';
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!paretoItems && !isLoading} title={lang.paretoChart}/>
                 <div ref="paretoChart" className={chartClassName}/>
             </div>
         )
@@ -119,7 +121,7 @@ class ParetoChartControl extends Component {
         const {partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,baseLineSet} = objectUtility.integratedReportComponentData(this.props);
         const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = baseLineSet || {};
         let options = null;
-        if(partId){
+        if(partId && ((timeFrom && timeTo) || limit)){
             if(!statType){
                 return null;
             }

@@ -7,6 +7,7 @@ import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as ciiApi from '../../apis/ciiApi';
 import echarts, {line, bar} from 'echarts';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
 class CIIChartControl extends Component {
@@ -21,8 +22,8 @@ class CIIChartControl extends Component {
     }
 
     render(){
-        const {component,zIndex,componentState} = this.props;
-        const {isLoading} = this.state;
+        const {component,zIndex,componentState,lang} = this.props;
+        const {isLoading,ciiStatistics} = this.state;
         const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {
             position: 'absolute',
@@ -35,10 +36,11 @@ class CIIChartControl extends Component {
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
-        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !ciiStatistics ? 'v-hide-div' : 'v-report-chart';
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!ciiStatistics && !isLoading} title={lang.ciiReport}/>
                 <div ref="ciiChart" className={chartClassName}/>
             </div>
         )

@@ -7,6 +7,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
 class DimensionChartControl extends Component {
@@ -21,7 +22,7 @@ class DimensionChartControl extends Component {
     }
 
     render(){
-        const {zIndex,componentState} = this.props;
+        const {zIndex,componentState,lang} = this.props;
         const {metrics,isLoading} = this.state;
         const {controlType,top,left} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left};
@@ -39,7 +40,7 @@ class DimensionChartControl extends Component {
             rangeValue = range ? range.toFixed(2) : '-';
             meanValue = average ? average.toFixed(2) : '-';
         }
-        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !metrics ? 'v-hide-div' : 'v-report-chart';
         if(controlType != 'two'){
             return (
                 <ul className="v-dimension-control-two" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
@@ -52,6 +53,7 @@ class DimensionChartControl extends Component {
                     </li>
                     <li>
                         <LoadingControl title=" " isLoading={isLoading}/>
+                        <DefaultContentPromptControl isShow={!metrics && !isLoading} title={lang.dimensionChartNav}/>
                         <div ref="dimensionChart" className={chartClassName}/>
                     </li>
                 </ul>
@@ -68,6 +70,7 @@ class DimensionChartControl extends Component {
                 </li>
                 <li>
                     <LoadingControl title=" " isLoading={isLoading}/>
+                    <DefaultContentPromptControl isShow={!metrics} title={lang.dimensionChartNav}/>
                     <div ref="dimensionChart" className={chartClassName}/>
                 </li>
                 <li>asdjahsdjah</li>
@@ -181,7 +184,7 @@ class DimensionChartControl extends Component {
     setRequestArgs(){
         const {dimensionId,timeFrom,timeTo,codes,limit} =  objectUtility.integratedReportComponentData(this.props);
         let options = null;
-        if(dimensionId){
+        if(dimensionId && ((timeFrom && timeTo) || limit)){
             options = {
                 timeFrom: timeFrom,
                 timeTo: timeTo,

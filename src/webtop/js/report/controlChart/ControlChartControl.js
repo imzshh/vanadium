@@ -7,6 +7,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as controlChartApi from '../../apis/controlChartApi';
 import echarts, {line, bar} from 'echarts';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
 class ControlChartControl extends Component {
@@ -21,18 +22,19 @@ class ControlChartControl extends Component {
     }
 
     render(){
-        const {component,zIndex,componentState} = this.props;
-        const {isLoading} = this.state;
+        const {component,zIndex,componentState,lang} = this.props;
+        const {isLoading,controlCharts} = this.state;
         const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
-        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-control-chart';
+        const chartClassName = isLoading || !controlCharts ? 'v-hide-div' : 'v-report-control-chart';
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!controlCharts && !isLoading} title={lang.controlChart}/>
                 <div ref="controlChartTop" className={chartClassName}/>
                 <div ref="controlChartBottom" className={chartClassName}/>
             </div>

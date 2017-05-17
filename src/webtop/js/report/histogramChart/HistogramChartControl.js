@@ -6,6 +6,7 @@ import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as histogramApi from  '../../apis/histogramApi';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 import echarts, {line, bar} from 'echarts';
 
@@ -22,18 +23,19 @@ class HistogramChartControl extends Component {
 
     render() {
         const {component,zIndex,componentState,lang} = this.props;
-        const {isLoading} = this.state;
+        const {isLoading,histogramData} = this.state;
         const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
-        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !histogramData ? 'v-hide-div' : 'v-report-chart';
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!histogramData && !isLoading} title={lang.histogramChart}/>
                 <div ref="histogramChart" className={chartClassName}/>
             </div>
         )
@@ -96,8 +98,7 @@ class HistogramChartControl extends Component {
         }
         this.setState({
             isLoading: true,
-            isDataLoaded: false,
-            histogramData: null
+            isDataLoaded: false
         },() => {
             histogramApi.getHistogramData(options).then(({response, body}) => {
                 if (this.isMountedFlag) {
@@ -122,7 +123,7 @@ class HistogramChartControl extends Component {
     setRequestArgs() {
         const {dimensionId,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
         let options = null;
-        if (dimensionId) {
+        if (dimensionId && ((timeFrom && timeTo) || limit)) {
             options = {
                 timeFrom: timeFrom,
                 timeTo: timeTo,

@@ -18,8 +18,15 @@ class SelectDimensionControl extends Component {
     }
 
     render(){
-        const {lang,multiple} = this.props;
-        const {modalVisible,dimensionName} = this.state;
+        const {lang,multiple,dimension,value} = this.props;
+        let dimensionName = '';
+        if(dimension){
+            const data = dimension['dimension_'+value];
+            if(data){
+                dimensionName = data.code || data.name
+            }
+        }
+        const {modalVisible} = this.state;
         let btnTitle = dimensionName || lang.pointSelect;
         return (
             <div>
@@ -47,13 +54,9 @@ class SelectDimensionControl extends Component {
         if(!value || multiple){
             return null;
         }
-        if(dimension && dimension.count()){
-            const data = dimension.getById(value);
-            if(data){
-                this.setState({
-                    dimensionName: data.get('code') || data.get('name')
-                });
-            }else{
+        if(dimension && Object.keys(dimension).length){
+            const data = dimension['dimension_'+value];
+            if(!data){
                 detailsDimensionRequest && detailsDimensionRequest(value);
             }
         }else{
@@ -74,15 +77,20 @@ class SelectDimensionControl extends Component {
     }
 
     handleGetSelectedPoint(values){
-        const {onChange,multiple} = this.props;
-        let value = values,stateObj = {modalVisible: false};
+        const {onChange,multiple,dimension,detailsDimensionRequest} = this.props;
+        let id = values;
         if(!multiple){
-            const {dimensionId,dimensionName} = values || {};
-            value = dimensionId;
-            stateObj.dimensionName = dimensionName;
+            const {dimensionId} = values || {};
+            id = dimensionId;
         }
-        this.setState(stateObj);
-        onChange && onChange(value);
+        this.setState({
+            modalVisible: false
+        },() => {
+            if(dimension && dimension["dimension_"+id]){
+                detailsDimensionRequest && detailsDimensionRequest(id);
+            }
+        });
+        onChange && onChange(id);
     }
 
     handleCancelDimensionId(){

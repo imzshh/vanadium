@@ -13,7 +13,7 @@ import devicesHandlers from './devicesHandlers';
 export const devicesList = reducerUtility.createReducer([],devicesHandlers);
 
 import dimensionHandlers from './dimensionHandlers';
-export const dimension = reducerUtility.createDataTableReducer(dimensionHandlers);
+export const dimension = reducerUtility.createReducer({}, dimensionHandlers);
 
 import dimensionsHandlers from './dimensionsHandlers';
 export const dimensions = reducerUtility.createDataTableReducer(dimensionsHandlers);

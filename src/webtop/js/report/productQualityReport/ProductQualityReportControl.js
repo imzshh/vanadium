@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 import ProductQualityTable from './ProductQualityTable';
 import {Table} from 'antd';
@@ -21,7 +22,7 @@ class ProductQualityReportControl extends Component {
     }
 
     render(){
-        const {component, zIndex,componentState} = this.props;
+        const {component, zIndex,componentState,lang} = this.props;
         const {isLoading,metricSet} = this.state;
         const {top,left,width,height} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
@@ -29,11 +30,12 @@ class ProductQualityReportControl extends Component {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
-        const chartClassName = isLoading ? 'v-hide-div' : '';
+        const chartClassName = isLoading || !metricSet ? 'v-hide-div' : '';
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!metricSet && !isLoading} title={lang.productQualityReport}/>
                 <div className={chartClassName}>
                     <ProductQualityTable data={metricSet}/>
                 </div>
@@ -101,10 +103,10 @@ class ProductQualityReportControl extends Component {
     setRequestArgs() {
         const {partId,regionId,dimensionIds,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
         let options = null;
-        if (partId || regionId || (dimensionIds && dimensionIds.length)) {
+        if ((partId || regionId || (dimensionIds && dimensionIds.length)) && ((timeFrom && timeTo) || limit)) {
             options = {
                 includeDimensionStatistic: true,
-                partId: partId,
+                modelId: partId,
                 regionId: regionId,
                 dimensionIds: dimensionIds,
                 timeFrom: timeFrom,
