@@ -7,8 +7,8 @@ import * as objectUtility from '../../utilities/objectUtility';
 class LineControl extends Component {
 
     render() {
-        const {component,zIndex} = this.props;
-        const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0]} = objectUtility.integratedReportComponentData(component);
+        const {zIndex} = this.props;
+        const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0]} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {
             position: 'absolute',
             top: beginY < endY ? beginY - 1 : endY - 1,
@@ -38,6 +38,13 @@ class LineControl extends Component {
                     <line x1={x1} y1={y1} x2={x2} y2={y2} style={lineStyle}
                         onMouseDown={this.handleSelectLineComponent.bind(this)}/>
             </svg>
+    }
+
+    componentDidMount(){
+        const {componentState,onLoaded} = this.props;
+        if(componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     handleSelectLineComponent(){

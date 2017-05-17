@@ -62,17 +62,20 @@ class MakeReportToolBox extends Component {
                         </li>
                     </ul>
                 </GroupControl>
-                {/*<GroupControl title={lang.others}>*/}
-                    {/*<ul className="v-tool-list v-tool-margin">*/}
-                        {/*<li onDragEnd={() => {this.handleSetReportBox('node')}} draggable={true}>*/}
-                            {/*<Icon type="credit-card"/><span>{lang.node}</span>*/}
-                        {/*</li>*/}
-                    {/*</ul>*/}
-                {/*</GroupControl>*/}
                 <GroupControl title={lang.table}>
                     <ul className="v-tool-list v-tool-margin">
                         <li onDragEnd={() => {this.handleSetReportBox('productQualityReport')}} draggable={true}>
                             <Icon type="table"/><span>{lang.productQualityReport}</span>
+                        </li>
+                    </ul>
+                </GroupControl>
+                <GroupControl title={lang.attribute}>
+                    <ul className="v-tool-list v-tool-margin">
+                        {/*<li onDragEnd={() => {this.handleSetReportBox('node')}} draggable={true}>*/}
+                            {/*<Icon type="credit-card"/><span>{lang.node}</span>*/}
+                        {/*</li>*/}
+                        <li onDragEnd={() => {this.handleSetReportBox('attribute')}} draggable={true}>
+                            <Icon type="info"/><span>{lang.attribute}</span>
                         </li>
                     </ul>
                 </GroupControl>
@@ -83,10 +86,20 @@ class MakeReportToolBox extends Component {
     handleSetReportBox(type){
         const {onSet,lang} = this.props;
         if(type){
+            const componentAttributes = getFormConfig(lang,type);
+            let attributes = [];
+            componentAttributes && componentAttributes.forEach(item => {
+                const {value,name,valueSource,sourceFieldName} = item;
+                if(sourceFieldName){
+                    attributes.push({name,valueSource,sourceFieldName});
+                }else{
+                    attributes.push({value,name,valueSource});
+                }
+            });
             onSet && onSet({
                 type: type,
                 id: uuid.v1(),
-                attributes: getFormConfig(lang,type)
+                attributes: attributes
             });
         }
     }

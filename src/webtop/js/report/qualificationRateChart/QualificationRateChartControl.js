@@ -7,6 +7,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as qualificationRateApi from  '../../apis/qualificationRateApi';
 import echarts, {line, bar} from 'echarts';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
 class QualificationRateChartControl extends Component {
@@ -15,24 +16,38 @@ class QualificationRateChartControl extends Component {
         super(props);
         this.state = {
             qualityStatistics: null,
-            isLoading: false
+            isLoading: false,
+            isDataLoaded: false
         };
     }
 
     render() {
-        const {component, zIndex,componentState} = this.props;
-        const {isLoading} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
+        const {component, zIndex,componentState,lang} = this.props;
+        const {isLoading,qualityStatistics} = this.state;
+        const {top,left,width,height,timeFrom,timeTo,limit,partId} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
-        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !qualityStatistics ? 'v-hide-div' : 'v-report-chart';
+        let subTitle = '';
+        if(!((timeFrom && timeTo) || limit)){
+            subTitle = lang.noSelectedSamples;
+        }
+        if(!partId){
+            subTitle = lang.noSelectedPart;
+        }
+        if(componentState == 'export'){
+            return <div className='v-view-report-component' style={defaultStyle}>
+                <div ref="qualificationRateChart" className='v-report-chart'/>
+            </div>
+        }
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!qualityStatistics && !isLoading} title={lang.qualificationRateChart} subTitle={subTitle}/>
                 <div ref="qualificationRateChart" className={chartClassName}/>
             </div>
         )
@@ -46,8 +61,11 @@ class QualificationRateChartControl extends Component {
 
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
-        const {qualityStatistics} = this.state;
-        const isUpdateData = this.props.component != nextProps.component;
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
+        const {qualityStatistics,isDataLoaded} = this.state;
+        const isUpdateData = component != nextProps.component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         const isUpdateChart = qualityStatistics != nextState.qualityStatistics;
         if(isUpdateData){
             this.getQualificationRateChartData();
@@ -56,6 +74,9 @@ class QualificationRateChartControl extends Component {
             this.setQualificationRateChart();
         }
         myChart && myChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -73,7 +94,7 @@ class QualificationRateChartControl extends Component {
         if(isLoading){
             return false;
         }
-        const componentValues = objectUtility.integratedReportComponentData(component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setQualificationRateChart(qualityStatistics,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.qualificationRateChart);
@@ -88,20 +109,23 @@ class QualificationRateChartControl extends Component {
             return null;
         }
         this.setState({
-            isLoading: true
+            isLoading: true,
+            isDataLoaded: false
         },() => {
             qualificationRateApi.getQualificationRate(options).then(({request,body}) => {
                 if(this.isMountedFlag){
                     this.setState({
                         qualityStatistics: body.qualityStatistics,
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             }).catch(err => {
                 if(this.isMountedFlag) {
                     this.props.setError(err);
                     this.setState({
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             });
@@ -110,9 +134,9 @@ class QualificationRateChartControl extends Component {
 
     setRequestArgs() {
         const {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
-            timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
+            timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
         let options = null;
-        if (partId) {
+        if (partId && ((timeFrom && timeTo) || limit)) {
             let periodDate = new Date();
             options = {
                 modelId: partId,
@@ -130,6 +154,7 @@ class QualificationRateChartControl extends Component {
         }else{
             this.setState({
                 qualityStatistics: null,
+                isDataLoaded: true
             });
         }
         return options;

@@ -142,17 +142,24 @@ class SelectPointsModal extends Component {
     }
 
     handleSelectedPartId(key){
-        let part = key[0].split('_');
-        if(part[0] == 'part'){
-            this.setState({
-                partId: part[1],
-                regionId: undefined
-            });
-        }
-        if(part[0] == 'region'){
+        if(key && key.length){
+            let part = key[0].split('_');
+            if(part[0] == 'part'){
+                this.setState({
+                    partId: part[1],
+                    regionId: undefined
+                });
+            }
+            if(part[0] == 'region'){
+                this.setState({
+                    partId: undefined,
+                    regionId: part[1]
+                });
+            }
+        }else{
             this.setState({
                 partId: undefined,
-                regionId: part[1]
+                regionId: undefined
             });
         }
     }

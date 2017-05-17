@@ -127,12 +127,13 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleSaveReport(){
-        const {report,page,pageId} = this.props;
+        const {report,page,pageId,pageAttributes} = this.props;
         if(report && pageId){
             const reportList = [].concat(report);
             reportList.forEach(item => {
                 if(pageId == item.id){
                     item.components = page;
+                    item.attributes = pageAttributes;
                 }
             });
             this.saveReportTemplate(reportList);
@@ -149,26 +150,24 @@ class ReportHeaderToolControl extends Component {
 
     handleExportReport(){
         const {router,params,state} = this.props;
-        if(params && params.reportId){
-            router.push(`/exportReports/reportTemplate/${params.reportId}`);
-            return false;
-        }
+        // if(params && params.reportId){
+        //     const href = this.parseExportReportUrlParams();
+        //     let exportUrl = `/exportReports/reportTemplate/${params.reportId}`;
+        //     if(href){
+        //         exportUrl = exportUrl + '?' + href;
+        //     }
+        //     router.push(exportUrl);
+        //     return false;
+        // }
         if(state == 'view'){
             const {reportId} = params;
-            const {reportValue} = this.state;
-            const {startTime,endTime,paperType,zoom,orientation,margin} = reportValue || {};
-            const options = {
-                reportId: reportId,
-                timeFrom: startTime,
-                timeTo: endTime,
-                format: paperType,
-                zoom: zoom,
-                orientation: orientation,
-                margin: margin
-            };
+            const href = this.parseExportReportUrlParams();
             const http = location.protocol;
             const host = location.host;
-            let url = `/app/#/exportReports/reportTemplate/${reportId}/options/${base64.encode(JSON.stringify(options))}`;
+            let url = `/app/#/exportReports/reportTemplate/${reportId}`;
+            if(href){
+                url = `${url}?${href}`;
+            }
             if(host){
                 url = `${host}` + url;
                 if(http){
@@ -184,6 +183,39 @@ class ReportHeaderToolControl extends Component {
             }
             location.href = path;
         }
+    }
+
+    parseExportReportUrlParams(){
+        const {report,pageId,pageAttributes,reportAttributes} = this.props;
+        const urlParams = {};
+        reportAttributes && reportAttributes.forEach(reportAttr => {
+            if(reportAttr.valueSource == 'queryString'){
+                urlParams[reportAttr.sourceFieldName] = reportAttr.value;
+            }
+        });
+        if(report){
+            const reportList = [].concat(report);
+            reportList.forEach(item => {
+                let attributes = item.attributes;
+                if(pageId == item.id){
+                    attributes = pageAttributes;
+                }
+                attributes && attributes.forEach(pageAttr => {
+                    if(pageAttr.valueSource == 'queryString'){
+                        urlParams[pageAttr.sourceFieldName] = pageAttr.value;
+                    }
+                });
+            });
+        }
+        let url = '';
+        Object.keys(urlParams).forEach(key => {
+            if(url){
+                url = url + `&${key}=${urlParams[key]}`;
+            }else{
+                url = `${key}=${urlParams[key]}`;
+            }
+        });
+        return url;
     }
 
     handleUpReportPage(){

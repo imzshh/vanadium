@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import {getFormConfig} from './reportFormConfigIndex';
 import {Tabs} from 'antd';
 import FormSetControl from './FormSetControl';
 const TabPane = Tabs.TabPane;
@@ -10,24 +11,39 @@ const TabPane = Tabs.TabPane;
 class ReportParamsSetBox extends Component {
 
     render(){
-        const {lang,reportFormItems,queryFormItems,pageFormItems,componentFormItems,state,selectKey} = this.props;
+        const {lang,reportFormItems,pageFormItems,component,state,selectKey} = this.props;
+        const {attributes,type} = component || {};
+        const attributeObj = {};
+        attributes && attributes.forEach(attribute => {
+            attributeObj[attribute.name] = attribute;
+        });
+        let formConfig = getFormConfig(lang,type);
+        const componentFormItems = [];
+        formConfig && formConfig.forEach(item => {
+            const attribute = attributeObj[item.name];
+            const {value,valueSource,sourceFieldName} = attribute || {};
+            item.valueSource = valueSource;
+            if(!valueSource || valueSource == 'specified'){
+                item.value = value;
+            }else{
+                item.sourceFieldName = sourceFieldName;
+            }
+            componentFormItems.push(item);
+        });
         return (
             <div className="v-report-set-content">
                 <Tabs activeKey={selectKey || 'report'} onChange={this.handleSwitchSettingTab.bind(this)}>
                     <TabPane key="report" tab={lang.reportNav}>
-                        <FormSetControl state={state} formItems={reportFormItems} queryFormItems={queryFormItems}
-                                        level="report" key="report"
-                                        onChange={this.handleReportFormChange.bind(this)}/>
+                        <FormSetControl state={state} formItems={reportFormItems}
+                                        level="report" key="report" onChange={this.handleReportFormChange.bind(this)}/>
                     </TabPane>
                     <TabPane key="page" tab={lang.page}>
                         <FormSetControl state={state} formItems={pageFormItems} reportFormItems={reportFormItems}
-                                        queryFormItems={queryFormItems} level="page"  key="page"
-                                        onChange={this.handlePageFormChange.bind(this)}/>
+                                        level="page"  key="page" onChange={this.handlePageFormChange.bind(this)}/>
                     </TabPane>
                     <TabPane key="component" tab={lang.component}>
                         <FormSetControl state={state} formItems={componentFormItems} reportFormItems={reportFormItems}
-                                        level="component"  key="component" isGroup={true}
-                                        pageFormItems={pageFormItems} queryFormItems={queryFormItems}
+                                        level="component"  key="component" isGroup={true} pageFormItems={pageFormItems}
                                         onChange={this.handleComponentFormChange.bind(this)}/>
                     </TabPane>
                 </Tabs>

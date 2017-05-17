@@ -1,15 +1,17 @@
 /**
  * Created by benyue.liu on 2017/4/27.
  */
-import DataTable from '../utilities/DataTable'
-
 const handlers = {
     detailsDimensionSuccess(state, action) {
-        return new DataTable([action.dimension]);
+        const dimensionObj = Object.assign({},state);
+        if(action.dimensionId){
+            dimensionObj["dimension_"+action.dimensionId] = action.dimension;
+        }
+        return dimensionObj;
     },
 
     signoutSuccess() {
-        return new DataTable();
+        return null;
     }
 };
 export  default handlers;

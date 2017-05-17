@@ -3,6 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as objectUtility from '../utilities/objectUtility';
+import AttributeControl from './attribute/AttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -22,13 +24,16 @@ import TextControl from './text/TextControl';
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {page,isPaging,state,style} = this.props;
+        const {page,isPaging,state,style,reportAttributes,pageAttributes,params} = this.props;
         const pageItems = [];
         let componentList = page ? [].concat(page) : [];
         componentList.forEach((item,index) => {
             const {type} = item || {};
             let ComponentType = null;
             switch (type){
+                case 'attribute':
+                    ComponentType = AttributeControl;
+                    break;
                 case 'controlChart':
                     ComponentType = ControlChartControl;
                     break;
@@ -78,14 +83,15 @@ class ReportTemplateCanvasControl extends Component {
             if(!ComponentType){
                 return null;
             }
-            pageItems.push(<ComponentType component={item} key={item.id} componentState="view" index={index}
-                                          onSet={this.handleSureSelectComponent.bind(this)}/>);
+            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index}
+                                          reportAttributes={reportAttributes} pageAttributes={pageAttributes}
+                                          params={params} onSet={this.handleSureSelectComponent.bind(this)}
+                                          onPageChange={this.handleListenPageComponentParamsChange.bind(this)}
+                                          onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
-        let className = "v-report-canvas-content";
-        if(state == 'view'){
-            className = 'v-report-canvas';
-        }else if(state == 'export'){
-            className = isPaging ? "v-report-canvas-content-export v-paging-tag" : "v-report-canvas-content-export";
+        let className = "v-canvas-normal";
+        if(state == 'export' && isPaging){
+            className = "v-canvas-component-container v-paging-tag";
         }
         return (
             <div className={className} style={style}>
@@ -94,9 +100,56 @@ class ReportTemplateCanvasControl extends Component {
         )
     }
 
+    componentWillMount(){
+        const {page} = this.props;
+        this.loadingComponentDataCount = 0;
+        if(page && page.length){
+            this.loadingComponentDataCount = page.length;
+        }
+    }
+
+    shouldComponentUpdate(nextProps){
+        const {reportAttributes,pageAttributes,page,params} = nextProps;
+        return !this.isEqualArrayOfObject(reportAttributes,this.props.reportAttributes) ||
+            !this.isEqualArrayOfObject(pageAttributes,this.props.pageAttributes) ||
+            !this.isEqualArrayOfObject(page,this.props.page) ||
+            !objectUtility.isEqualObj(params,this.props.params);
+    }
+
+    isEqualArrayOfObject(array1,array2){
+        let isEqual = true;
+        if((!array1 && array2) || (array1 && !array2)){
+            isEqual = false;
+        }else if(array1 && array2){
+            if(array1.length != array2.length){
+                isEqual = false;
+            }else{
+                array1.forEach((item,index) => {
+                    if(!objectUtility.isEqualObj(item,array2[index])){
+                        isEqual = false;
+                    }
+                });
+            }
+        }
+        return isEqual;
+    }
+
+    handleListenComponentLoadingCount(){
+        this.loadingComponentDataCount = this.loadingComponentDataCount - 1;
+        if(!this.loadingComponentDataCount){
+            const {onLoaded} = this.props;
+            onLoaded && onLoaded();
+        }
+    }
+
     handleSureSelectComponent(item,index){
         const {onSelect} = this.props;
         onSelect && onSelect(item,index);
+    }
+
+    handleListenPageComponentParamsChange(pageAttributes){
+        const {onPageChange} = this.props;
+        onPageChange && onPageChange(pageAttributes);
     }
 }
 

@@ -74,14 +74,32 @@
 }
 
 .v-report-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  display: table;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: #eeeeee;
+  border-collapse:collapse;
+  .v-report-canvas-content {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
+  }
+}
+
+.v-canvas-component-container {
+  position: relative;
+  margin: 0 auto;
   width: 990px;
   height: 700px;
-  margin: auto;
+  background-color: #FFFFFF;
+  overflow: hidden;
+}
+
+.v-canvas-normal {
+  position: relative;
+  width: 990px;
+  height: 700px;
   background-color: #FFFFFF;
   overflow: hidden;
 }
@@ -99,33 +117,9 @@
   }
 }
 
-.v-report-canvas-content {
-  position: relative;
-  width: 990px;
-  height: 700px;
-  margin: 0 auto;
-  background-color: #FFFFFF;
-  overflow: hidden;
-}
-
 .v-report-canvas-placeholder {
   height: 10px;
   background-color: #eeeeee;
-}
-
-.v-report-canvas-content-export {
-  position: relative;
-  width: 990px;
-  height: 700px;
-  margin: 0 auto;
-  background-color: #FFFFFF;
-  overflow: hidden;
-}
-
-.v-view-report {
-  .v-report-canvas-content {
-    margin: 0 auto;
-  }
 }
 
 .v-make-report-set {
@@ -187,6 +181,7 @@
 
 .v-view-report-component {
   background-color: #FFFFFF;
+  border: 1px solid $border-color;
 }
 
 .v-report-canvas-content-tools {
@@ -225,5 +220,17 @@
   font-size: 16px;
   &:hover {
     color: $primary-color;
+  }
+}
+
+.v-report-prompt {
+  width: 100%;
+  height: 100%;
+  display: table;
+  background-color: #FFFFFF;
+  .v-prompt-content {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
   }
 }

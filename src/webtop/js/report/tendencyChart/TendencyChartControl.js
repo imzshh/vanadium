@@ -7,6 +7,7 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
 import LoadingControl from '../LoadingControl';
 
 class TendencyChartControl extends Component {
@@ -15,23 +16,37 @@ class TendencyChartControl extends Component {
         super(props);
         this.state = {
             tendencyMetrics: null,
-            isLoading: false
+            isLoading: false,
+            isDataLoaded: false
         };
     }
 
     render(){
-        const {component,zIndex,componentState} = this.props;
-        const {isLoading} = this.state;
-        const {top,left,width,height} = objectUtility.integratedReportComponentData(component);
+        const {component,zIndex,componentState,lang} = this.props;
+        const {isLoading,tendencyMetrics} = this.state;
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
-        const chartClassName = isLoading ? 'v-hide-div' : 'v-report-chart';
+        const chartClassName = isLoading || !tendencyMetrics ? 'v-hide-div' : 'v-report-chart';
+        let subTitle = '';
+        if(!((timeFrom && timeTo) || limit)){
+            subTitle = lang.noSelectedSamples;
+        }
+        if(!dimensionId){
+            subTitle = lang.noPointSelect;
+        }
+        if(componentState == 'export'){
+            return <div className='v-view-report-component' style={defaultStyle}>
+                <div ref="tendencyChart" className='v-report-chart'></div>
+            </div>
+        }
         return (
             <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!tendencyMetrics && !isLoading} title={lang.tendencyChart} subTitle={subTitle}/>
                 <div ref="tendencyChart" className={chartClassName}/>
             </div>
         )
@@ -44,17 +59,23 @@ class TendencyChartControl extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        let myChart = this.myChart;
-        const {tendencyMetrics} = this.state;
-        const isUpdateData = this.props.component != nextProps.component;
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
+        const {tendencyMetrics,isDataLoaded} = this.state;
+        const isUpdateData = component != nextProps.component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
         const isUpdateChart = tendencyMetrics != nextState.tendencyMetrics;
         if(isUpdateData){
             this.listMetricsRequest();
         }
+        let myChart = this.myChart;
         if(isUpdateChart){
             this.setTendencyChart();
         }
         myChart && myChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -72,7 +93,7 @@ class TendencyChartControl extends Component {
         if(isLoading){
             return false;
         }
-        const componentValues = objectUtility.integratedReportComponentData(component);
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
         const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setMetricChart(tendencyMetrics,chartSet);
         let myChart = this.myChart;
@@ -87,20 +108,23 @@ class TendencyChartControl extends Component {
             return null;
         }
         this.setState({
-            isLoading: true
+            isLoading: true,
+            isDataLoaded: false
         },() => {
             metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
                 if(this.isMountedFlag){
                     this.setState({
                         tendencyMetrics: body.metricSet,
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             }).catch(err => {
                 if(this.isMountedFlag){
                     this.props.setError(err);
                     this.setState({
-                        isLoading: false
+                        isLoading: false,
+                        isDataLoaded: true
                     });
                 }
             });
@@ -108,9 +132,9 @@ class TendencyChartControl extends Component {
     }
 
     setRequestArgs(){
-        const {dimensionId,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props.component);
+        const {dimensionId,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
         let options = null;
-        if(dimensionId){
+        if(dimensionId && ((timeFrom && timeTo) || limit)){
             options = {
                 timeFrom: timeFrom,
                 timeTo: timeTo,
@@ -121,7 +145,8 @@ class TendencyChartControl extends Component {
             };
         }else{
             this.setState({
-                tendencyMetrics: null
+                tendencyMetrics: null,
+                isDataLoaded: true
             });
         }
         return options;

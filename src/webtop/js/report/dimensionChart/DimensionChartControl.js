@@ -7,44 +7,24 @@ import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
-
-function integratedDimensionChartData(component) {
-    const {componentConfig} = component;
-    const {top,left,width,height,dimensionId,sampleSet,statisticParams,chartType,isShowNullValue} = componentConfig || {};
-    const initSampleSet = {
-        timeFrom: '',
-        timeTo: '',
-        codes: '',
-        limit: ''
-    };
-    const dimensionChartConfig = {
-        top,
-        left,
-        width,
-        height,
-        dimensionId: dimensionId || '',
-        sampleSet: sampleSet ? Object.assign({},initSampleSet,sampleSet) : initSampleSet,
-        statisticParams: statisticParams || [],
-        chartType: chartType || 'line',
-        isShowNullValue: isShowNullValue === undefined ? false : isShowNullValue
-    };
-    return Object.assign({},component,{componentConfig: dimensionChartConfig});
-}
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
+import LoadingControl from '../LoadingControl';
 
 class DimensionChartControl extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            metrics: null
+            metrics: null,
+            isLoading: false,
+            isDataLoaded: false
         }
     }
 
     render(){
-        const {component,zIndex} = this.props;
-        const {metrics} = this.state;
-        const {componentConfig} = integratedDimensionChartData(component);
-        const {controlType,top,left} = componentConfig || {};
+        const {zIndex,componentState,lang} = this.props;
+        const {metrics,isLoading} = this.state;
+        const {controlType,top,left,dimensionId,timeFrom,timeTo,limit} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
@@ -60,6 +40,14 @@ class DimensionChartControl extends Component {
             rangeValue = range ? range.toFixed(2) : '-';
             meanValue = average ? average.toFixed(2) : '-';
         }
+        const chartClassName = isLoading || !metrics ? 'v-hide-div' : 'v-report-chart';
+        let subTitle = '';
+        if(!((timeFrom && timeTo) || limit)){
+            subTitle = lang.noSelectedSamples;
+        }
+        if(!dimensionId){
+            subTitle = lang.noPointSelect;
+        }
         if(controlType != 'two'){
             return (
                 <ul className="v-dimension-control-two" style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
@@ -71,7 +59,9 @@ class DimensionChartControl extends Component {
                         </ul>
                     </li>
                     <li>
-                        <div ref="dimensionChart" className="v-report-chart"/>
+                        <LoadingControl title=" " isLoading={isLoading}/>
+                        <DefaultContentPromptControl isShow={!metrics && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/>
+                        <div ref="dimensionChart" className={chartClassName}/>
                     </li>
                 </ul>
             )
@@ -86,7 +76,9 @@ class DimensionChartControl extends Component {
                     </ul>
                 </li>
                 <li>
-                    <div ref="dimensionChart" className="v-report-chart"/>
+                    <LoadingControl title=" " isLoading={isLoading}/>
+                    <DefaultContentPromptControl isShow={!metrics} title={lang.dimensionChartNav} subTitle={subTitle}/>
+                    <div ref="dimensionChart" className={chartClassName}/>
                 </li>
                 <li>asdjahsdjah</li>
                 <li>
@@ -112,23 +104,17 @@ class DimensionChartControl extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.dimensionChart);
-        const {component,index,componentState,onInitSet} = this.props;
-        if(componentState != 'view'){
-            const data = integratedDimensionChartData(component);
-            onInitSet && onInitSet(data,index);
-        }
         this.listMetricsRequest();
     }
 
     componentDidUpdate(nextProps,nextState){
+        const {onLoaded,componentState,reportAttributes,pageAttributes,component} = this.props;
         let myChart = this.myChart;
-        const {componentConfig} = this.props.component || {};
-        const {dimensionId,sampleSet,chartType,isShowNullValue} = componentConfig || {};
-        const {metrics} = this.state;
-        const nextConfig = nextProps.component && nextProps.component.componentConfig;
-        const isUpdateData = nextConfig.dimensionId != dimensionId || !objectUtility.isEqualObj(nextConfig.sampleSet,sampleSet);
-        const isUpdateChart = nextConfig.chartType != chartType ||
-            nextConfig.isShowNullValue != isShowNullValue || metrics != nextState.metrics;
+        const {metrics,isDataLoaded} = this.state;
+        const isUpdateData = component != nextProps.component ||
+            (reportAttributes != nextProps.reportAttributes && objectUtility.isExistRelativeAttribute(component,'reportAttribute')) ||
+            (pageAttributes != nextProps.pageAttributes && objectUtility.isExistRelativeAttribute(component,'pageAttribute'));
+        const isUpdateChart = metrics != nextState.metrics;
         if(isUpdateData){
             this.listMetricsRequest();
         }
@@ -136,6 +122,9 @@ class DimensionChartControl extends Component {
             this.setDimensionChart();
         }
         myChart && myChart.resize();
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     componentWillUnmount(){
@@ -144,15 +133,17 @@ class DimensionChartControl extends Component {
 
     handleSelectCurrentComponent(){
         const {onSet,component,index} = this.props;
-        const data = integratedDimensionChartData(component);
-        onSet && onSet(data,index);
+        onSet && onSet(component,index);
     }
 
     setDimensionChart(){
-        const {lang,component} = this.props;
-        const {componentConfig} = component || {};
-        const chartSet = componentConfig ? Object.assign({},componentConfig,{lang}) : {lang};
-        const {metrics} = this.state;
+        const {lang} = this.props;
+        const {metrics,isLoading} = this.state;
+        if(isLoading){
+            return false;
+        }
+        const componentValues = objectUtility.integratedReportComponentData(this.props);
+        const chartSet = componentValues ? Object.assign({},componentValues,{lang}) : {lang};
         const option = chartUtility.setMetricChart(metrics,chartSet);
         let myChart = this.myChart;
         if(myChart){
@@ -173,25 +164,34 @@ class DimensionChartControl extends Component {
         if(!options){
             return null;
         }
-        metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    metrics: body.metricSet
-                });
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
+        this.setState({
+            isLoading: true,
+            isDataLoaded: false
+        },() => {
+            metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        metrics: body.metricSet,
+                        isLoading: false,
+                        isDataLoaded: true
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.props.setError(err);
+                    this.setState({
+                        isLoading: false,
+                        isDataLoaded: true
+                    });
+                }
+            });
         });
     }
 
     setRequestArgs(){
-        const {componentConfig} = this.props.component || {};
-        const {dimensionId,sampleSet} = componentConfig || {};
-        const {timeFrom,timeTo,codes,limit} = sampleSet || {};
+        const {dimensionId,timeFrom,timeTo,codes,limit} =  objectUtility.integratedReportComponentData(this.props);
         let options = null;
-        if(dimensionId){
+        if(dimensionId && ((timeFrom && timeTo) || limit)){
             options = {
                 timeFrom: timeFrom,
                 timeTo: timeTo,
@@ -200,6 +200,11 @@ class DimensionChartControl extends Component {
                 dimensionIds: [parseInt(dimensionId,10)],
                 includeDimensionStatistic: true
             };
+        }else{
+            this.setState({
+                metrics: null,
+                isDataLoaded: true
+            });
         }
         return options;
     }

@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2016/6/1.
  */
 import React, {Component, PropTypes} from 'react';
+import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Modal,Table,Row,Col,Input,Button,Card,message} from 'antd';
@@ -45,10 +46,7 @@ class ControlChartPage extends Component {
             value = subGroup.value;
             metrics.forEach(item => {
                 let obj = {};
-                let date = item.time;
-                let dateArray = date.split("T");
-                let dateTime = dateArray[1].split(".");
-                obj.time = dateArray[0] + ' ' + dateTime[0];
+                obj.time = item.time ? DateTime.parse(item.time).toString() : item.time;
                 obj.code = item.cycle.code;
                 obj.key = item.cycleId;
                 obj.value = item.deviation;

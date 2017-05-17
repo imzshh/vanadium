@@ -28,10 +28,16 @@ class SelectPartModal extends Component {
     }
 
     handleSelectedPartId(key){
-        let part = key[0].split('_');
-        if(part[0] == 'part'){
+        if(key && key.length){
+            let part = key[0].split('_');
+            if(part[0] == 'part'){
+                this.setState({
+                    partId: part[1]
+                });
+            }
+        }else{
             this.setState({
-                partId: part[1]
+                partId: ''
             });
         }
     }

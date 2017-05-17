@@ -75,7 +75,23 @@ export function getProductQualityReportConfig(lang) {
         valueSource: 'specified',
         value: ''
     },{
-        groupName: lang.basic,
+        groupName: lang.dimension,
+        groupId: 3,
+        label: lang.part,
+        name: 'partId',
+        controlType: 'part',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.dimension,
+        groupId: 3,
+        label: lang.region,
+        name: 'regionId',
+        controlType: 'region',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.dimension,
         groupId: 3,
         label: lang.dimension,
         name: 'dimensionIds',

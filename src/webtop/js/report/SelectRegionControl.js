@@ -120,11 +120,11 @@ class SelectRegionControl extends Component {
             const keys = key[0].split('_');
             if(keys[0] == 'region'){
                 value = keys[1] ? parseInt(keys[1],10) : keys[1];
-                this.setState({
-                    regionId: value
-                });
             }
         }
+        this.setState({
+            regionId: value
+        });
     }
 
     handleCancelRegionId(){

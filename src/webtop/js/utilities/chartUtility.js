@@ -104,11 +104,11 @@ export function setMetricChart(chartData,chartSet){
             show: yAxis.length ? true : false
         },
         grid: {
-            top: 5,
-            left: '1%',
+            top: 8,
+            left: 40,
             right: 0,
-            bottom: 0,
-            containLabel: true
+            bottom: 8,
+            containLabel: false
         },
         xAxis: {
             type: 'category',
@@ -779,6 +779,7 @@ export function setQualificationRateChart(chartData,chartSet) {
         }
         if(averagePassRateYAxis && averagePassRateYAxis.length){
             series.push({
+                name: lang.meanQualificationRate,
                 type: 'line',
                 stack: 'averagePassRate',
                 symbol: 'none',
@@ -793,6 +794,7 @@ export function setQualificationRateChart(chartData,chartSet) {
         }
         if(alarmYAxis && alarmYAxis.length){
             series.push({
+                name: lang.alarmLine,
                 type: 'line',
                 stack: 'alarm',
                 symbol: 'none',
@@ -906,7 +908,7 @@ export function setQualificationRateChart(chartData,chartSet) {
             selectedMode: false,
         },
         grid: {
-            top: isShowLegend && legend && legend.length ? 30 : 5,
+            top: isShowLegend && legend && legend.length ? 30 : 8,
             left: 50,
             right: 0,
             bottom: 5,

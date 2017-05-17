@@ -100,27 +100,114 @@ function formatDate(date){
     return dateString;
 }
 
+export function getDataType(data) {
+    const getType = Object.prototype.toString;
+    const type = getType.call(data);
+    let dataType = 'string';
+    switch (type){
+        case "[object Array]":
+            dataType = 'array';
+            break;
+        case "[object Boolean]":
+            dataType = 'boolean';
+            break;
+        case "[object Function]":
+            dataType = 'function';
+            break;
+        case "[object Null]":
+            dataType = 'null';
+            break;
+        case "[object Number]":
+            dataType = 'number';
+            break;
+        case "[object Object]":
+            dataType = 'object';
+            break;
+        case "[object String]":
+            dataType = 'string';
+            break;
+        case "[object Undefined]":
+            dataType = 'undefined';
+            break;
+    }
+    return dataType;
+}
+
 export function isEqualObj(obj1,obj2) {
     let isEqual = true;
     if(obj1 && obj2){
         Object.keys(obj1).forEach(key => {
-            if(obj1[key] != obj2[key]){
-                isEqual = false;
+            if(getDataType(obj1[key]) == 'object' && getDataType(obj2[key]) == 'object'){
+                isEqual = isEqualObj(obj1[key],obj2[key]);
+            }else{
+                if(obj1[key] != obj2[key]){
+                    isEqual = false;
+                }
             }
         });
-    }else if(!obj1 && !obj2){
-        isEqual = true;
-    }else{
+    }else if((!obj1 && obj2) || (obj1 && !obj2)){
         isEqual = false;
     }
     return isEqual;
 }
 
-export function integratedReportComponentData(component) {
-    const {attributes} = component;
+export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
+    const {reportAttributes,pageAttributes,componentState,params} = attributesObj || {};
+    let relationFormItems = null,fieldValue = '';
+    if(valueSource == 'reportAttribute'){
+        relationFormItems = reportAttributes;
+    }else if(valueSource == 'pageAttribute'){
+        relationFormItems = pageAttributes;
+    }
+    relationFormItems && relationFormItems.forEach(item => {
+        if(item.name == sourceFieldName){
+            if(!item.valueSource || item.valueSource == 'specified'){
+                fieldValue = item.value;
+            }else if(item.valueSource == 'queryString'){
+                if(componentState == 'view'){
+                    fieldValue = item.value;
+                }else if(componentState == 'export'){
+                    fieldValue = params && params[item.sourceFieldName];
+                }
+            }else{
+                fieldValue = getSourceFieldValue(item.valueSource,item.sourceFieldName,attributesObj);
+            }
+        }
+    });
+    return fieldValue;
+}
+
+export function integratedReportComponentData(props) {
+    const {component,reportAttributes,pageAttributes,componentState,params} = props || {};
+    const {attributes} = component || {};
+    const componentData = {reportAttributes,pageAttributes,attributes,componentState,params};
     const componentConfig = {};
     attributes && attributes.forEach(item => {
-        componentConfig[item.name] = item.value;
+        if(!item.valueSource || item.valueSource == 'specified'){
+            componentConfig[item.name] = item.value;
+        }else if(item.valueSource == 'queryString'){
+            if(componentState == 'view'){
+                componentConfig[item.name] = item.value;
+            }else if(componentState == 'export'){
+                componentConfig[item.name] = params && params[item.sourceFieldName];
+            }
+        }else{
+            componentConfig[item.name] = getSourceFieldValue(item.valueSource,item.sourceFieldName,componentData);
+        }
     });
     return componentConfig;
+}
+
+export function isExistRelativeAttribute(component,valueSource) {
+    if(!component){
+        return false;
+    }
+    const {attributes} = component || {};
+    let isExistRelative = false;
+    attributes && attributes.forEach(item => {
+        if(item.valueSource && item.valueSource == valueSource){
+            isExistRelative = true;
+        }
+    });
+    return isExistRelative;
 }

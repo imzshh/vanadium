@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+import AttributeControl from './attribute/AttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -59,7 +60,7 @@ class MakeReportPage extends Component {
         const {lang,params} = this.props;
         const {currentReport,currentComponentId,initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,
             reportFormItems,rightClickSet,currentReportName,pageFormItems,paramsSetTabKey} = this.state;
-        let componentFormItems = [];
+        let currentComponent = [];
         const reportItems = [];
         let componentList = pageComponents ? [].concat(pageComponents) : [];
         componentList.forEach((item,index) => {
@@ -67,6 +68,9 @@ class MakeReportPage extends Component {
             let ComponentType = null;
             let zIndex = null;
             switch (type){
+                case 'attribute':
+                    ComponentType = AttributeControl;
+                    break;
                 case 'controlChart':
                     ComponentType = ControlChartControl;
                     break;
@@ -118,15 +122,17 @@ class MakeReportPage extends Component {
             }
             if(currentComponentId === item.id && initZoomComponent){
                 zIndex = 5;
-                componentFormItems = item.attributes;
+                currentComponent = item;
                 reportItems.push(<ZoomComponent key={index} current={item}
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
             reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex}
+                                            reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                             onTextChange={this.handleListenTextChange.bind(this)}
+                                            onPageChange={this.handleListenDataChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
         });
-        const {zoom} = objectUtility.integratedReportComponentData({attributes: reportFormItems});
+        const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">
@@ -136,23 +142,27 @@ class MakeReportPage extends Component {
                         </div>
                         <div className="v-report-header">
                             <ReportHeaderToolControl report={currentReport} page={pageComponents} pageId={currentPageId}
-                                                     reportAttributes={reportFormItems}
+                                                     reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                                      router={this.context.router} params={params} name={currentReportName}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div id="make_report" className="v-make-report-content">
-                            <div id="make_report_canvas" className="v-report-canvas" style={{zoom: zoom || 1}}
-                                 onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
-                                 onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
-                                 onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
-                                {reportItems}
-                                <ul className="v-report-canvas-content-tools" style={rightClickSet}>
-                                    <li onClick={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
-                                </ul>
+                            <div className="v-report-canvas">
+                                <div className="v-report-canvas-content">
+                                    <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
+                                         onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
+                                         onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
+                                         onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
+                                        {reportItems}
+                                        <ul className="v-report-canvas-content-tools" style={rightClickSet}>
+                                            <li onClick={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
+                                        </ul>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox componentFormItems={componentFormItems} reportFormItems={reportFormItems}
+                            <ReportParamsSetBox component={currentComponent} reportFormItems={reportFormItems}
                                                 pageFormItems={pageFormItems} selectKey={paramsSetTabKey}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
@@ -228,7 +238,6 @@ class MakeReportPage extends Component {
                     name: 'paperType',
                     controlType: 'select',
                     valueSource: 'specified',
-                    editableInViewMode: true,
                     value: 'portrait',
                     controlChildren: [{
                         value: 'portrait',
@@ -306,10 +315,11 @@ class MakeReportPage extends Component {
     }
 
     handleChangeCurrentReport(report,page){
-        const {id,components} = page || {};
+        const {id,components,attributes} = page || {};
         this.setState({
             currentReport: report,
             pageComponents: components,
+            pageFormItems: attributes,
             currentPageId: id
         },() => {
             webtopUtility.setLocalStorageItem('report_template',JSON.stringify(report));
@@ -359,6 +369,12 @@ class MakeReportPage extends Component {
         });
     }
 
+    handleListenDataChange(pageAttributes){
+        this.setState({
+            pageFormItems: pageAttributes
+        });
+    }
+
     handleListenTextChange(item,index){
         const {pageComponents} = this.state;
         const newList = [].concat(pageComponents);
@@ -371,29 +387,38 @@ class MakeReportPage extends Component {
 
     handleSelectComponent(item,index){
         this.isComponentMove = true;
-        const {currentComponentId,pageComponents} = this.state;
+        const {currentComponentId} = this.state;
         if(index || index === 0){
             const {attributes} = item || [];
             if(attributes && attributes.length){
-                let left = 0,top = 0;
+                let left = 0,top = 0,beginX = 0,beginY = 0,endX = 0,endY = 0;
                 attributes.forEach(item => {
                     if(item.name == 'top'){
                         top = item.value;
                     }else if(item.name == 'left'){
                         left = item.value;
+                    }else if(item.name == 'beginX'){
+                        beginX = item.value;
+                    }else if(item.name == 'beginY'){
+                        beginY = item.value;
+                    }else if(item.name == 'endX'){
+                        endX = item.value;
+                    }else if(item.name == 'endY'){
+                        endY = item.value;
                     }
                 });
                 this.curentComponentXY = {
                     x: left || 0,
-                    y: top || 0
+                    y: top || 0,
+                    beginX: beginX || 0,
+                    beginY: beginY || 0,
+                    endX: endX || 0,
+                    endY: endY || 0,
                 };
             }
         }
-        // const newList = [].concat(pageComponents);
-        // newList[index] = item;
         const currentState = {
             currentComponentId: item.id,
-            // pageComponents: newList,
             paramsSetTabKey: 'component',
             initZoomComponent: true,
         };
@@ -685,34 +710,29 @@ class MakeReportPage extends Component {
         if((xValue || xValue === 0) && (yValue || yValue === 0)){
             const {pageComponents,currentComponentId} = this.state;
             const xy = this.curentComponentXY;
-            const {x,y} = xy || {};
+            const {x,y,beginX,beginY,endX,endY} = xy || {};
             if(pageComponents && currentComponentId){
                 const list = [].concat(pageComponents);
                 list && list.forEach(component => {
                     if(component.id == currentComponentId){
                         const attributes = component.attributes ? [].concat(component.attributes) : component.attributes;
                         attributes && attributes.forEach(item => {
-                            // if(component.type == 'line'){
-                            //     if(item.name == 'beginY'){
-                            //         item.value = y ? y + yValue : yValue;
-                            //     }else if(item.name == 'beginX'){
-                            //         item.value = x ? x + xValue : xValue;
-                            //     }else if(item.name == 'endX'){
-                            //         item.value = x ? x + xValue : xValue;
-                            //     }else if(item.name == 'endY'){
-                            //         item.value = y ? y + yValue : yValue;
-                            //     }
-                            // }else{
-                            //     if(item.name == 'top'){
-                            //         item.value = y ? y + yValue : yValue;
-                            //     }else if(item.name == 'left'){
-                            //         item.value = x ? x + xValue : xValue;
-                            //     }
-                            // }
-                            if(item.name == 'top'){
-                                item.value = y ? y + yValue : yValue;
-                            }else if(item.name == 'left'){
-                                item.value = x ? x + xValue : xValue;
+                            if(component.type == 'line'){
+                                if(item.name == 'beginY'){
+                                    item.value = beginY ? beginY + yValue : yValue;
+                                }else if(item.name == 'beginX'){
+                                    item.value = beginX ? beginX + xValue : xValue;
+                                }else if(item.name == 'endX'){
+                                    item.value = endX ? endX + xValue : xValue;
+                                }else if(item.name == 'endY'){
+                                    item.value = endY ? endY + yValue : yValue;
+                                }
+                            }else{
+                                if(item.name == 'top'){
+                                    item.value = y ? y + yValue : yValue;
+                                }else if(item.name == 'left'){
+                                    item.value = x ? x + xValue : xValue;
+                                }
                             }
                         });
                         component.attributes = attributes;

@@ -3,11 +3,12 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Icon,DatePicker,Select,Button,Radio,Checkbox,Slider,Form,Input,InputNumber} from 'antd';
+import {Icon,DatePicker,Modal,Select,Button,Radio,Checkbox,Slider,Form,Input,InputNumber} from 'antd';
 const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;
 const Option = Select.Option;
+const confirm = Modal.confirm;
 import moment from 'moment';
 import AddFormItemModal from './AddFormItemModal';
 import BaseLineSetControl from './BaseLineSetControl';
@@ -28,13 +29,14 @@ class FormSetControl extends Component {
         super(props);
         this.state = {
             formItemModalVisible: false,
-            AddFormItemModal: Form.create()(AddFormItemModal)
+            AddFormItemModal: Form.create()(AddFormItemModal),
+            currentFormItem: null
         };
     }
 
     render(){
-        const {lang,state,formItems,reportFormItems,queryFormItems,pageFormItems,level,isGroup} = this.props;
-        const {formItemModalVisible,AddFormItemModal} = this.state;
+        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup} = this.props;
+        const {formItemModalVisible,AddFormItemModal,currentFormItem} = this.state;
         const formItemLayout = {
             labelCol: {span: 6},
             wrapperCol: {span: 17},
@@ -46,36 +48,36 @@ class FormSetControl extends Component {
             wrapperCol: {span: 22,offset: 1}
         };
         let valueSourceList = [{
-            name: lang.queryString,
+            name: lang.manualSetting,
+            value: 'specified'
+        },{
+            name: lang.urlParams,
             value: 'queryString'
         },{
-            name: lang.report,
-            value: 'reportAttribute'
-        },{
-            name: lang.page,
+            name: lang.pageAttribute,
             value: 'pageAttribute'
         },{
-            name: lang.specified,
-            value: 'specified'
+            name: lang.reportAttribute,
+            value: 'reportAttribute'
         }];
         if(level == 'report'){
             valueSourceList = [{
-                name: lang.queryString,
-                value: 'queryString'
-            },{
-                name: lang.specified,
+                name: lang.manualSetting,
                 value: 'specified'
+            },{
+                name: lang.urlParams,
+                value: 'queryString'
             }];
         }else if(level == 'page'){
             valueSourceList = [{
-                name: lang.queryString,
+                name: lang.manualSetting,
+                value: 'specified'
+            },{
+                name: lang.urlParams,
                 value: 'queryString'
             },{
-                name: lang.report,
+                name: lang.reportAttribute,
                 value: 'reportAttribute'
-            },{
-                name: lang.specified,
-                value: 'specified'
             }];
         }
         const formatValue = 'YYYY-MM-DD HH:mm:ss';
@@ -85,8 +87,12 @@ class FormSetControl extends Component {
             if(itemCroup){
                 items = itemCroup.items;
             }
-            const {label,value,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
-                controlChildren,controlBefore,controlAfter} = formItem || {};
+            const {label,value,name,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
+                controlChildren,controlBefore,controlAfter,sourceFieldValueType} = formItem || {};
+            let attributeState = 'edit';
+            if(name == 'zoom' || name == 'paperType'){
+                attributeState = null;
+            }
             let ComponentType = null;
             let componentProps = {
                 value: value,
@@ -162,12 +168,15 @@ class FormSetControl extends Component {
                 case 'string':
                     ComponentType = Input;
                     break;
+                case 'value':
+                    ComponentType = Input;
+                    break;
             }
             if(!ComponentType){
                 return null;
             }
             if(!(state == 'view' && !editableInViewMode)){
-                items.push(<FormItem {...formItemLayout} label={label} key={'valueSource'+ index}>
+                state != 'view' && items.push(<FormItem {...formItemLayout} label={label} key={'valueSource'+ index}>
                             <Select value={valueSource} onChange={(e) => this.handleListenFormItemChange(e,formItem,'valueSource')}>
                                 {
                                     valueSourceList.map((item,index) => {
@@ -178,27 +187,39 @@ class FormSetControl extends Component {
                 </FormItem>);
                 let itemComponent = children && children.length ?
                     <ComponentType {...componentProps}>{children}</ComponentType> : <ComponentType {...componentProps}/>;
-                if(valueSource && valueSource != 'specified'){
+                if(valueSource && valueSource != 'specified' && valueSource != 'queryString'){
                     const selectOptions = [];
                     let relationFormItems = null;
                     if(valueSource == 'reportAttribute'){
                         relationFormItems = reportFormItems;
-                    }else if(valueSource == 'queryString'){
-                        relationFormItems = queryFormItems;
                     }else if(valueSource == 'pageAttribute'){
                         relationFormItems = pageFormItems;
                     }
                     relationFormItems && relationFormItems.map(item => {
-                        if(item.controlType == controlType && item.value){
+                        if((item.controlType == controlType || (controlType == 'value' && sourceFieldValueType == item.sourceFieldValueType))){
                             selectOptions.push(<Option value={item.name} key={item.name}>{item.label}</Option>);
                         }
                     });
                     itemComponent = <Select value={sourceFieldName} onChange={(e) => this.handleListenFormItemChange(e,formItem,'sourceFieldName')}>{selectOptions}</Select>;
+                }else if(valueSource == 'queryString' && state != 'view'){
+                    itemComponent = <Input value={sourceFieldName} onChange={(e) => this.handleListenFormItemChange(e,formItem,'sourceFieldName')}/>;
                 }
-                items.push(<FormItem {...itemLayout} key={index}>
+                let editFormItemLayout = itemLayout,editFormItemLabel = '';
+                if(state == 'view'){
+                    editFormItemLayout = formItemLayout;
+                    editFormItemLabel = label;
+                }
+                items.push(<FormItem {...editFormItemLayout} label={editFormItemLabel} key={index}>
                     {controlBefore}
                     {itemComponent}
                     {controlAfter}
+                    {
+                        level != 'component' && state != 'view' && attributeState == 'edit' ?
+                            <div>
+                                <span className="v-report-delete-btn" onClick={() => this.handleEditFormItem(formItem)}><Icon type="edit" /></span>
+                                <span className="v-report-delete-btn" onClick={() => this.handleDeleteFormItem(formItem)}><Icon type="close-circle-o" /></span>
+                            </div> : ''
+                    }
                 </FormItem>);
                 itemGroupObj['group_'+formItem.groupId] = {
                     name: formItem.groupName,
@@ -226,7 +247,8 @@ class FormSetControl extends Component {
                             </Button>
                         </FormItem> : ''
                 }
-                <AddFormItemModal visible={formItemModalVisible} level={level} formItems={formItems}
+                <AddFormItemModal visible={formItemModalVisible} level={level} formItems={formItems} item={currentFormItem}
+                                  reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                   onSure={this.handleSureAddFormItem.bind(this)}
                                   onCancel={this.handleCancelFormItemModal.bind(this)}/>
             </Form>
@@ -240,64 +262,107 @@ class FormSetControl extends Component {
         });
     }
 
-    handleSureAddFormItem(values){
-        const {formItems,onChange} = this.props;
-        const items = formItems ? [].concat(formItems) : [];
-        items.push(values);
+    handleSureAddFormItem(items){
+        const {onChange} = this.props;
         this.setState({
-            formItemModalVisible: false
+            formItemModalVisible: false,
+            currentFormItem: null
         },() => {
             onChange && onChange(items);
         });
     }
 
+    handleEditFormItem(formItem){
+        this.setState({
+            currentFormItem: formItem,
+            AddFormItemModal: Form.create()(AddFormItemModal),
+            formItemModalVisible: true
+        });
+    }
+
+    handleDeleteFormItem(formItem){
+        const {formItems,onChange,lang} = this.props;
+        confirm({
+            title: lang.sureDeleteFormItem(formItem.label),
+            onOk: () => {
+                const attributes = [].concat(formItems);
+                attributes && attributes.forEach((item,index) => {
+                    if(formItem.name == item.name){
+                        attributes.splice(index,1);
+                    }
+                });
+                onChange && onChange(attributes);
+            },
+            onCancel() {},
+        });
+    }
+
     handleCancelFormItemModal(){
         this.setState({
-            formItemModalVisible: false
+            formItemModalVisible: false,
+            currentFormItem: null
         });
     }
 
     handleListenFormItemChange(data,item,type){
-        const {formItems,onChange} = this.props;
+        const {formItems,onChange,level} = this.props;
         const {name,valueSource,value,controlType} = item || {};
-        const itemList = formItems ? [].concat(formItems) : [];
+        const itemList = [];
         let itemValue = data;
         if(!type || type == 'value'){
             itemValue = this.parseFormItemValue(data,item);
         }
-        itemList.forEach(formItem => {
+        formItems && formItems.forEach(formItem => {
+            const itemObj = {
+                name: formItem.name,
+                valueSource: formItem.valueSource
+            };
+            if(name == formItem.name){
+                if(type == 'sourceFieldName'){
+                    itemObj.sourceFieldName = itemValue;
+                    if(valueSource == 'queryString'){
+                        itemObj.sourceFieldName = data.target.value;
+                    }
+                }else if(type == 'valueSource'){
+                    itemObj.valueSource = itemValue;
+                    itemObj.sourceFieldName = '';
+                }else if(!type || type == 'value'){
+                    itemObj.value = itemValue;
+                }
+            }else{
+                if(formItem.sourceFieldName){
+                    itemObj.sourceFieldName = formItem.sourceFieldName;
+                }else{
+                    itemObj.value = formItem.value;
+                }
+            }
             if(controlType == 'image'){
                 const {height,width} = data || {};
                 if(formItem.name == 'height' && height){
-                    formItem.value = height;
+                    itemObj.value = height;
                 }
                 if(formItem.name == 'width' && width){
-                    formItem.value = width;
+                    itemObj.value = width;
                 }
             }
-            if(name == formItem.name){
-                if(type == 'sourceFieldName'){
-                    formItem.sourceFieldName = itemValue;
-                    formItem.value = this.getSourceFieldValue(valueSource,itemValue) || value;
-                }else if(type == 'valueSource'){
-                    formItem.valueSource = itemValue;
-                }else if(!type || type == 'value'){
-                    formItem.value = itemValue;
-                }
+            if(level == 'component'){
+                itemList.push(itemObj);
+            }else{
+                itemList.push(Object.assign({},formItem,itemObj));
             }
         });
         onChange && onChange(itemList);
     }
 
     parseFormItemValue(value,item){
-        const {controlType,componentProps} = item;
-        const defaultFormat = '';
+        const {controlType,controlProps} = item;
+        const defaultFormat = 'YYYY-MM-DD HH:mm:ss';
         switch (controlType){
             case 'checkbox':
                 value = value.target.checked;
                 break;
             case 'dateTime':
-                value = value.format(componentProps.format || defaultFormat);
+                value = value.format(controlProps.format || defaultFormat);
                 break;
             case 'image':
                 value = value.imgData;
@@ -313,24 +378,6 @@ class FormSetControl extends Component {
                 break;
         }
         return value;
-    }
-
-    getSourceFieldValue(valueSource,sourceFieldName){
-        const {reportFormItems,queryFormItems,pageFormItems} = this.props;
-        let relationFormItems = null,fieldValue = '';
-        if(valueSource == 'reportAttribute'){
-            relationFormItems = reportFormItems;
-        }else if(valueSource == 'pageAttribute'){
-            relationFormItems = pageFormItems;
-        }else if(valueSource == 'queryString'){
-            relationFormItems = queryFormItems;
-        }
-        relationFormItems && relationFormItems.forEach(item => {
-            if(item.name == sourceFieldName){
-                fieldValue = item.value;
-            }
-        });
-        return fieldValue;
     }
 }
 

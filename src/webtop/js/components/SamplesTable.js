@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-6-29.
  */
 import React, {Component, PropTypes} from 'react';
+import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Table,Spin} from 'antd';
@@ -70,13 +71,12 @@ class SamplesTable extends Component {
         if(sampleList && sampleList.length){
             sampleList.forEach((item) => {
                 let extraAttributes = item.detail && item.detail.extraAttributes || {};
-                let arry = (item.measuredAt || item.startedAt).split('T');
-                let timeArray = arry[1].split('.');
-                let time = timeArray[0];
+                let dateTime = item.measuredAt || item.startedAt;
+                let time = dateTime ? DateTime.parse(dateTime).toString() : dateTime;
                 let sampleItem = {
                     key: item.id,
                     id: item.id,
-                    measuringTime: arry[0] + ' ' + time,
+                    measuringTime: time,
                     code: item.code,
                     dataType: dataType[item.dataType || extraAttributes.DataFormat],
                     expectedPointsCount: item.expectedPointsCount || extraAttributes.ExpectedDimensionsCount,

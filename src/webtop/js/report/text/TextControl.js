@@ -10,7 +10,7 @@ class TextControl extends Component {
     render() {
         const {component,zIndex,componentState} = this.props;
         const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
-            deleteLineChecked,underlineChecked} = objectUtility.integratedReportComponentData(component);
+            deleteLineChecked,underlineChecked} = objectUtility.integratedReportComponentData(this.props);
         let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(zIndex){
             divStyle = Object.assign(divStyle,{zIndex: zIndex});
@@ -38,13 +38,20 @@ class TextControl extends Component {
             }
         }
         const showInput = componentState != 'view' && (zIndex || !text);
-        return <div style={divStyle} onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
+        return <div style={divStyle} onMouseDown={this.handleSelectCurrentTextComponent.bind(this)}>
             {
                 showInput ? <Input type="textarea" value={text || ''} style={textStyle}
                                 onChange={this.handleTextChange.bind(this)}/> :
                     <span className="v-text-span" style={textStyle}>{text}</span>
             }
         </div>
+    }
+
+    componentDidMount(){
+        const {componentState,onLoaded} = this.props;
+        if(componentState == "export"){
+            onLoaded && onLoaded();
+        }
     }
 
     handleTextChange(e){
@@ -62,7 +69,7 @@ class TextControl extends Component {
         onTextChange && onTextChange(currentComponent,index);
     }
 
-    handleSelectCurrentImageComponent(){
+    handleSelectCurrentTextComponent(){
         const {onSet,component,index} = this.props;
         onSet && onSet(component,index);
     }
