@@ -84,7 +84,7 @@ class EditPasswordForm extends Component {
                     newPassword:confirmPassword
                 };
                 editPwd(options).then(({response, body}) => {
-                    message.success(lang.passwordResetSuccessfully);
+                    message.success(lang.passwordChangedSuccessfully);
                     if(this.isMountedFlag){
                         this.setState({
                             oldPassword:'',

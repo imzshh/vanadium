@@ -101,7 +101,7 @@ class ResetPasswordPage extends Component {
                 this.setState({
                     isLoading :false,
                 });
-                message.success(lang.passwordSuccessfulModify,5);
+                message.success(lang.passwordResetSuccessfully, 5);
                 this.context.router.push("/signin");
            }
         }).catch(err => {
