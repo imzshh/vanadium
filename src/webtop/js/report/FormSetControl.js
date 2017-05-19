@@ -16,7 +16,6 @@ import BaseLineSetControl from './BaseLineSetControl';
 import GroupControl from './GroupControl';
 import FontFamilySelect from './FontFamilySelect';
 import FontSizeSelect from './FontSizeSelect';
-import FontStyleSelect from './FontStyleSelect';
 import InputColor from './InputColor';
 import QueryModeSetControl from './QueryModeSetControl';
 import SelectDimension from './SelectDimensionControl';
@@ -147,9 +146,6 @@ class FormSetControl extends Component {
                     break;
                 case 'fontSizeSelect':
                     ComponentType = FontSizeSelect;
-                    break;
-                case 'fontStyleSelect':
-                    ComponentType = FontStyleSelect;
                     break;
                 case 'image':
                     ComponentType = UpLoadButton;
