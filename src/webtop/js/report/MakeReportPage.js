@@ -5,7 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import AttributeControl from './attribute/AttributeControl';
+import TextAttributeControl from './textAttribute/TextAttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -72,7 +72,7 @@ class MakeReportPage extends Component {
             let componentDataSource = null;
             switch (type){
                 case 'attribute':
-                    ComponentType = AttributeControl;
+                    ComponentType = TextAttributeControl;
                     componentDataSource = pageDataSource;
                     break;
                 case 'controlChart':

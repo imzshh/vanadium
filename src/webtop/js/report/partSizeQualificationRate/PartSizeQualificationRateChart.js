@@ -108,8 +108,8 @@ class PartSizeQualificationRateChart extends Component {
             newDataSource.push({
                 id: componentId,
                 data: {
-                    timeFrom: '2011-12-14 22:32:55',
-                    timeTo: '2011-12-18 22:32:55',
+                    timeFrom: '',
+                    timeTo: '',
                 }
             });
             onDataChange(newDataSource);
@@ -139,8 +139,8 @@ class PartSizeQualificationRateChart extends Component {
                     id: componentId,
                     name: newName,
                     data: {
-                        timeFrom: '2011-12-14 22:32:55',
-                        timeTo: '2011-12-18 22:32:55',
+                        timeFrom: '',
+                        timeTo: '',
                     }
                 });
             }

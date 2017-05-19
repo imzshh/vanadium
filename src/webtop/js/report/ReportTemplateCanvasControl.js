@@ -4,7 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility';
-import AttributeControl from './attribute/AttributeControl';
+import TextAttributeControl from './textAttribute/TextAttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -42,7 +42,7 @@ class ReportTemplateCanvasControl extends Component {
             let currentDataSource = null;
             switch (type){
                 case 'attribute':
-                    ComponentType = AttributeControl;
+                    ComponentType = TextAttributeControl;
                     currentDataSource = state == 'export' ? pageDataSource : dataSource;
                     break;
                 case 'controlChart':

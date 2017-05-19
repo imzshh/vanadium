@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/15.
  */
-export function getAttributeConfig(lang) {
+export function getTextAttributeConfig(lang) {
     return [{
         groupName: lang.size,
         groupId: 1,
