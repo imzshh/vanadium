@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/5/18.
  */
 import React, {Component, PropTypes} from 'react';
+import DateTime from '../../utilities/DateTime';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
@@ -65,21 +66,27 @@ class PartSizeQualificationRateChart extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.partSizeQRChart);
+        this.createDataSource();
         this.getQualificationRateChartData();
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const {onDataLoaded,componentState,params,chartConfig} = this.props;
+        const {onDataLoaded,componentState,params,chartConfig,dataSourceName} = this.props;
         const {qualityStatistics,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         const isUpdateChart = qualityStatistics != nextState.qualityStatistics || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isUpdateData){
             this.getQualificationRateChartData();
         }
+        if(dataSourceName != nextProps.dataSourceName){
+            this.editDataSourceName(dataSourceName);
+        }
+        if(qualityStatistics != nextState.qualityStatistics){
+            this.editDataSourceData(qualityStatistics);
+        }
         let myChart = this.myChart;
         if(isUpdateChart){
             this.setQualificationRateChart();
-            this.setPageAttributes(qualityStatistics);
         }
         myChart && myChart.resize();
         if(isDataLoaded && componentState == "export"){
@@ -91,9 +98,100 @@ class PartSizeQualificationRateChart extends Component {
         this.isMountedFlag = false;
     }
 
-    setPageAttributes(qualityStatistics){
-        const {onDataChange} = this.props;
-        onDataChange && onDataChange(qualityStatistics);
+    createDataSource(){
+        const {dataSource,onDataChange,componentId} = this.props;
+        if(componentId){
+            let newDataSource = [];
+            if(dataSource){
+                newDataSource = [].concat(dataSource);
+            }
+            newDataSource.push({
+                id: componentId,
+                data: {
+                    timeFrom: '2011-12-14 22:32:55',
+                    timeTo: '2011-12-18 22:32:55',
+                }
+            });
+            onDataChange(newDataSource);
+        }
+    }
+
+    editDataSourceName(newName){
+        const {dataSource,onDataChange,componentId} = this.props;
+        const newDataSource = [];
+        if(dataSource && componentId){
+            let isExistCurrentDataFlag = false;
+            dataSource.forEach(item => {
+                const {id,data} = item;
+                if(componentId == id){
+                    isExistCurrentDataFlag = true;
+                    newDataSource.push({
+                        id: id,
+                        name: newName,
+                        data: data
+                    });
+                }else{
+                    newDataSource.push(item);
+                }
+            });
+            if(!isExistCurrentDataFlag){
+                newDataSource.push({
+                    id: componentId,
+                    name: newName,
+                    data: {
+                        timeFrom: '2011-12-14 22:32:55',
+                        timeTo: '2011-12-18 22:32:55',
+                    }
+                });
+            }
+            onDataChange(newDataSource);
+        }
+    }
+
+    editDataSourceData(qualityStatistics){
+        const {dataSource,onDataChange,componentId,dataSourceName} = this.props;
+        const currentData = {};
+        if(qualityStatistics){
+            let timeFrom,timeTo;
+            qualityStatistics.forEach((item,index) => {
+                const {beginTime,target} = item || {};
+                const {detail} = target || {};
+                const {extraAttributes} = detail || {};
+                const {week} = extraAttributes || {};
+                if(index === 0){
+                    timeFrom = beginTime ? DateTime.parse(beginTime).toString() : beginTime;
+                }else if(index === qualityStatistics.length - 1){
+                    timeTo = beginTime ? DateTime.parse(beginTime).toString() : beginTime;
+                }
+            });
+            currentData.timeFrom = timeFrom;
+            currentData.timeTo = timeTo;
+        }
+        const newDataSource = [];
+        if(dataSource && componentId){
+            let isExistCurrentDataFlag = false;
+             dataSource.forEach(item => {
+                const {id,name} = item;
+                if(componentId == id){
+                    isExistCurrentDataFlag = true;
+                    newDataSource.push({
+                        id: id,
+                        name: name || dataSourceName,
+                        data: currentData
+                    });
+                }else{
+                    newDataSource.push(item);
+                }
+            });
+            if(!isExistCurrentDataFlag){
+                newDataSource.push({
+                    id: componentId,
+                    name: dataSourceName,
+                    data: currentData
+                });
+            }
+            onDataChange(newDataSource);
+        }
     }
 
     setQualificationRateChart() {

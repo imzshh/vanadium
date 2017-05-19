@@ -50,7 +50,6 @@ class TextControl extends Component {
     componentDidMount(){
         const {componentState,onLoaded} = this.props;
         if(componentState == "export"){
-            console.log('text');
             onLoaded && onLoaded();
         }
     }

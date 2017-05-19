@@ -10,8 +10,9 @@ class DataSourceControl extends Component {
         const {dataSource} = this.props;
         const menuLi = [];
         if(dataSource){
-            Object.keys(dataSource).forEach((key,index) => {
-                menuLi.push(<li key={index}><label/><span>{key}</span></li>);
+            dataSource.forEach(item => {
+                const {name,id} = item;
+                name && menuLi.push(<li key={id}><label/><span>{name}</span></li>);
             });
         }
         return (

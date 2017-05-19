@@ -37,7 +37,12 @@ class AttributeControl extends Component {
             }
         }
         let value = '';
-        const data = dataSource && DataSourceName && dataSource[DataSourceName];
+        let data = null;
+        dataSource && dataSource.forEach(item => {
+            if(DataSourceName == item.name){
+                data = item.data;
+            }
+        });
         if(data && DataSourceType){
             if(DataSourceType == 'Object'){
                 FieldName && (value = data[FieldName]);
@@ -51,7 +56,7 @@ class AttributeControl extends Component {
                 collectionItem && FieldName && (value = collectionItem[FieldName]);
             }
         }
-        const textClassName = componentState == 'view' ? "v-text-span" : 'v-text-span-edit';
+        const textClassName = componentState == 'view' || componentState == 'export' ? "v-text-span" : 'v-text-span-edit';
         return <div style={divStyle} onMouseDown={this.handleSelectCurrentAttributeComponent.bind(this)}>
             <span className={textClassName} style={textStyle}>{value}</span>
         </div>
@@ -63,7 +68,8 @@ class AttributeControl extends Component {
 
     componentDidMount(){
         const {componentState,onLoaded} = this.props;
-        if(componentState == "export"){
+        const {FieldName} = objectUtility.integratedReportComponentData(this.props);
+        if(!FieldName && componentState == "export"){
             onLoaded && onLoaded();
         }
     }
@@ -74,7 +80,6 @@ class AttributeControl extends Component {
             if(this.loadingCount && componentState == "export"){
                 this.loadingCount = this.loadingCount - 1;
                 if(this.loadingCount == 0){
-                    console.log('attr');
                     onLoaded && onLoaded();
                 }
             }

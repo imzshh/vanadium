@@ -67,13 +67,23 @@ class ExportReportTemplatePage extends Component {
         this.getReportsTemplate();
     }
 
+    componentWillUpdate(nextProps,nextState){
+        const {currentReport} = nextState;
+        if(currentReport != this.state.currentReport){
+            if(currentReport && currentReport.length){
+                this.pageDataLoadCount = currentReport.length;
+            }else{
+                window.dataLoadOverFlag = true;
+            }
+        }
+    }
+
     componentWillUnmount(){
         this.isMountedReportTplFlag = false;
     }
 
     handleComponentDataLoaded(){
         this.pageDataLoadCount = this.pageDataLoadCount - 1;
-        console.log('export',this.pageDataLoadCount);
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
         }
@@ -90,12 +100,6 @@ class ExportReportTemplatePage extends Component {
                     this.setState({
                         currentReport: pages || [],
                         reportAttributes: attributes
-                    },() => {
-                        if(pages && pages.length){
-                            this.pageDataLoadCount = pages.length;
-                        }else{
-                            window.dataLoadOverFlag = true;
-                        }
                     });
                 }
             }).catch(err => {

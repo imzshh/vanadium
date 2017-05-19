@@ -23,7 +23,7 @@ class ReportParamsSetBox extends Component {
         formConfig && formConfig.forEach(item => {
             const attribute = attributeObj[item.name];
             const {value,valueSource,sourceFieldName} = attribute || {};
-            item.valueSource = valueSource;
+            item.valueSource = valueSource || 'specified';
             if(!valueSource || valueSource == 'specified'){
                 item.value = value;
             }else{

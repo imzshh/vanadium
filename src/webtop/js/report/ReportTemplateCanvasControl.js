@@ -26,7 +26,7 @@ class ReportTemplateCanvasControl extends Component {
     constructor(props){
         super(props);
         this.state = {
-            pageDataSource: {}
+            pageDataSource: []
         };
     }
 
@@ -73,6 +73,7 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'partSizeQualificationRate':
                     ComponentType = PartSizeQualificationRateControl;
+                    currentDataSource = state == 'export' ? pageDataSource : dataSource;
                     break;
                 case 'productQualityReport':
                     ComponentType = ProductQualityReportControl;
@@ -118,11 +119,13 @@ class ReportTemplateCanvasControl extends Component {
         }
     }
 
-    shouldComponentUpdate(nextProps){
-        const {reportAttributes,pageAttributes,page,params} = nextProps;
+    shouldComponentUpdate(nextProps,nextState){
+        const {reportAttributes,pageAttributes,page,params,dataSource} = nextProps;
         return !this.isEqualArrayOfObject(reportAttributes,this.props.reportAttributes) ||
             !this.isEqualArrayOfObject(pageAttributes,this.props.pageAttributes) ||
             !this.isEqualArrayOfObject(page,this.props.page) ||
+            !this.isEqualArrayOfObject(dataSource,this.props.dataSource) ||
+            !this.isEqualArrayOfObject(nextState.pageDataSource,this.state.pageDataSource) ||
             !objectUtility.isEqualObj(params,this.props.params);
     }
 
@@ -146,7 +149,6 @@ class ReportTemplateCanvasControl extends Component {
 
     handleListenComponentLoadingCount(){
         this.loadingComponentDataCount = this.loadingComponentDataCount - 1;
-        console.log(this.loadingComponentDataCount);
         if(!this.loadingComponentDataCount){
             const {onLoaded} = this.props;
             onLoaded && onLoaded();
@@ -158,19 +160,14 @@ class ReportTemplateCanvasControl extends Component {
         onSelect && onSelect(item,index);
     }
 
-    handleListenPageComponentParamsChange(data){
+    handleListenPageComponentParamsChange(dataSource){
         const {onDataChange,state} = this.props;
         if(state == 'export'){
-            const {pageDataSource} = this.state;
-            let dataSource = pageDataSource ? Object.assign({},pageDataSource) : {};
-            if(data && data.name){
-                dataSource[data.name] = data.data;
-                this.setState({
-                    pageDataSource: dataSource
-                });
-            }
+            this.setState({
+                pageDataSource: dataSource
+            });
         }else{
-            onDataChange && onDataChange(data);
+            onDataChange && onDataChange(dataSource);
         }
     }
 }

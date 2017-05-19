@@ -23,7 +23,7 @@ class ViewReportPage extends Component {
             currentComponent: null,
             reportFormItems: [],
             pageFormItems: [],
-            pageDataSource: {}
+            pageDataSource: []
         };
     }
 
@@ -99,15 +99,10 @@ class ViewReportPage extends Component {
         });
     }
 
-    handleListenPageChange(data){
-        const {pageDataSource} = this.state;
-        let dataSource = pageDataSource ? Object.assign({},pageDataSource) : {};
-        if(data && data.name){
-            dataSource[data.name] = data.data;
-            this.setState({
-                pageDataSource: dataSource
-            });
-        }
+    handleListenPageChange(dataSource){
+        this.setState({
+            pageDataSource: dataSource
+        });
     }
 
     handlePageFormParamsChange(formItems){

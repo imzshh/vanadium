@@ -10,9 +10,9 @@ import PartSizeQualificationRateChart from './PartSizeQualificationRateChart';
 class PartSizeQualificationRateControl extends Component {
 
     render() {
-        const {component, zIndex,componentState} = this.props;
+        const {component, zIndex,componentState,dataSource} = this.props;
         const {top,left,width,height,showFormatter,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
-            isUndeterminedSelected,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
+            isUndeterminedSelected,timeFrom,timeTo,codes,limit,dataSourceName} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
@@ -23,59 +23,28 @@ class PartSizeQualificationRateControl extends Component {
         const config = {showFormatter};
         if(componentState == 'export'){
             return <div className='v-view-report-component' style={defaultStyle}>
-                <PartSizeQualificationRateChart componentState={componentState} params={params} chartConfig={config}
-                                                onDataLoaded={this.handleListenChartMounted.bind(this)}/>
+                <PartSizeQualificationRateChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
+                                                dataSource={dataSource} dataSourceName={dataSourceName} onDataLoaded={this.handleListenChartMounted.bind(this)}
+                                                onDataChange={this.handleGetDataSource.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <PartSizeQualificationRateChart componentState={componentState} params={params} chartConfig={config}
-                                                onDataChange={this.handleGetDataSource.bind(this)}/>
+                <PartSizeQualificationRateChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
+                                                dataSource={dataSource} dataSourceName={dataSourceName} onDataChange={this.handleGetDataSource.bind(this)}/>
             </div>
         )
     }
 
     handleListenChartMounted(){
-        console.log('part');
         const {onLoaded} = this.props;
         onLoaded && onLoaded();
     }
 
-    handleGetDataSource(qualityStatistics){
+    handleGetDataSource(dataSource){
         const {onDataChange} = this.props;
-        const {dataSourceName} = objectUtility.integratedReportComponentData(this.props);
-        // const sourceData = {
-        //     timeFrom: '',
-        //     timeTo: '',
-        //     cycles: [{
-        //         time: '2017-05-18 34:55:55'
-        //     }]
-        // };
-        const sourceData = [{
-            time: '2017-05-18 34:55:55',
-            name: '样本信息'
-        }];
-        if(qualityStatistics){
-            let timeFrom,timeTo;
-            qualityStatistics.forEach((item,index) => {
-                const {beginTime,target} = item || {};
-                const {detail} = target || {};
-                const {extraAttributes} = detail || {};
-                const {week} = extraAttributes || {};
-                if(index === 0){
-                    timeFrom = beginTime ? DateTime.parse(beginTime).toString() : beginTime;
-                }else if(index === qualityStatistics.length - 1){
-                    timeTo = beginTime ? DateTime.parse(beginTime).toString() : beginTime;
-                }
-            });
-            sourceData.timeFrom = timeFrom;
-            sourceData.timeTo = timeTo;
-        }
-        onDataChange && onDataChange({
-            name: dataSourceName,
-            data: sourceData
-        });
+        onDataChange && onDataChange(dataSource);
     }
 
     handleSelectCurrentComponent() {

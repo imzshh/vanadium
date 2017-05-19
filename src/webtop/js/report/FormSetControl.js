@@ -104,7 +104,11 @@ class FormSetControl extends Component {
                 componentProps = Object.assign(componentProps,controlProps);
             }
             if(name == 'DataSourceName' && dataSource){
-                dataSourceValue = value && dataSource[value];
+                dataSource.forEach(dataSourceItem => {
+                    if(dataSourceItem.name == value){
+                        dataSourceValue = dataSourceItem.data;
+                    }
+                });
             }
             if(name == 'CollectionSelectType' && dataSourceValue){
                 collectionSelectType = value;

@@ -44,7 +44,7 @@ class MakeReportPage extends Component {
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
             reportFormItems: [],
             pageFormItems: [],
-            pageDataSource: {},
+            pageDataSource: [],
             paramsSetTabKey: 'report',
             rightClickSet: null
         };
@@ -103,6 +103,7 @@ class MakeReportPage extends Component {
                     break;
                 case 'partSizeQualificationRate':
                     ComponentType = PartSizeQualificationRateControl;
+                    componentDataSource = pageDataSource;
                     break;
                 case 'productQualityReport':
                     ComponentType = ProductQualityReportControl;
@@ -372,15 +373,10 @@ class MakeReportPage extends Component {
         });
     }
 
-    handleListenDataChange(data){
-        const {pageDataSource} = this.state;
-        let dataSource = pageDataSource ? Object.assign({},pageDataSource) : {};
-        if(data && data.name){
-            dataSource[data.name] = data.data;
-            this.setState({
-                pageDataSource: dataSource
-            });
-        }
+    handleListenDataChange(dataSource){
+        this.setState({
+            pageDataSource: dataSource
+        });
     }
 
     handleListenTextChange(item,index){
