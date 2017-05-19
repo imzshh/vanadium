@@ -213,14 +213,16 @@ class SixSigmaChartPage extends Component {
 
     getSixSigmasData(){
         if (this.state.isLoading) {return false;}
-        this.setState({
-            isLoading : true
-        });
         const {statisticPeriodType} = this.state;
         const options = this.setRequestParams();
         if(!options.timeFrom || !options.timeTo){
             return;
         }
+        this.setState({
+            isLoading : true
+        });
+
+        options.includeTimeTo = true;
         dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({response,body}) => {
             if(this.isMountedFlag){
                 this.setState({
@@ -250,6 +252,7 @@ class SixSigmaChartPage extends Component {
             isLoading : true
         });
         const subOptions = this.setRequestParams('sub');
+        subOptions.includeTimeTo = false;
         dimensionRangeStatisticsApi.listDimensionRangeStatistics(subOptions).then(({response,body}) => {
             if(this.isMountedFlag){
                 this.setState({
