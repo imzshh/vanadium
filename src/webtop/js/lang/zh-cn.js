@@ -785,6 +785,7 @@ export default {
     showAllSamplesData: '显示所有样本数据',
     showTop: '显示前',
     showLabel: '显示标签',
+    showNullValues: '显示空值',
     showNumber: '显示数值',
     showFormatter: '显示方式',
     showPercentage: '显示百分比',

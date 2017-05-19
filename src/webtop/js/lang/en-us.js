@@ -788,6 +788,7 @@ export default {
     showAllSamplesData: 'Include unmeasured samples',
     showTop: 'Show top',
     showLabel: 'Show label',
+    showNullValues: 'Show null values',
     showNumber: 'Show number',
     showFormatter: 'Show method',
     showPercentage: 'Show the percentage',

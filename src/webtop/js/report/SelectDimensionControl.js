@@ -57,10 +57,10 @@ class SelectDimensionControl extends Component {
         if(dimension && Object.keys(dimension).length){
             const data = dimension['dimension_'+value];
             if(!data){
-                detailsDimensionRequest && detailsDimensionRequest(value);
+                detailsDimensionRequest(value);
             }
         }else{
-            detailsDimensionRequest && detailsDimensionRequest(value);
+            detailsDimensionRequest(value);
         }
     }
 
@@ -87,7 +87,7 @@ class SelectDimensionControl extends Component {
             modalVisible: false
         },() => {
             if(dimension && dimension["dimension_"+id]){
-                detailsDimensionRequest && detailsDimensionRequest(id);
+                detailsDimensionRequest(id);
             }
         });
         onChange && onChange(id);

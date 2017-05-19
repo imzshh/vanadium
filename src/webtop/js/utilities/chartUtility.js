@@ -199,6 +199,151 @@ export function setMetricChart(chartData,chartSet){
 }
 /*--------------------------------------------- Tendency chart setting end ---------------------------------------------*/
 
+/*--------------------------------------------- Dimension chart setting start ---------------------------------------------*/
+export function setDimensionChart(chartData,chartSet){
+    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false,lang} = chartSet || {};
+    let xAxis = [], yAxis = [],  usAxis = [], lsAxis = [];
+    let maxValue = null,minValue = null;
+    let specUpper = '';
+    let specLower = '';
+    if(chartData){
+        let {dimensions} = chartData;
+        dimensions && dimensions.forEach((dimension,dimensionIndex) => {
+            const {tolerances,metrics} = dimension;
+            let tolerance =  {};
+            if(tolerances){
+                tolerances.forEach(item => {
+                    tolerance[item.code] = item.value;
+                });
+                maxValue = tolerance.SpecUpper;
+                minValue = tolerance.SpecLower;
+                specUpper = tolerance.SpecUpper && tolerance.SpecUpper > 0 ? '+' + tolerance.SpecUpper : tolerance.SpecUpper;
+                specLower = tolerance.SpecLower && tolerance.SpecLower > 0 ? '+' + tolerance.SpecLower : tolerance.SpecLower;
+            }
+            const us = valueType == 'deviation' ? tolerance.SpecUpper : tolerance.SpecUpper + tolerance.Nominal;
+            const ls = valueType == 'deviation' ? tolerance.SpecLower : tolerance.SpecLower + tolerance.Nominal;
+            metrics && metrics.forEach(function (metric) {
+                if (metric.dimensionId == dimension.id) {
+                    if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
+                        let barColor = webtopUtility.getGreenColor(),
+                            value = '';
+                        if(valueType == 'measured'){
+                            value = metric.actual;
+                        }else if(valueType == 'deviation'){
+                            value = metric.deviation;
+                        }
+                        if(value || value === 0 || isShowNullValue){
+                            if(value || value === 0){
+                                if(maxValue || maxValue === 0){
+                                    maxValue = maxValue > value ? maxValue : value;
+                                }
+                                if(minValue || minValue === 0){
+                                    minValue = minValue < value ? minValue : value;
+                                }
+                            }
+                            if(tolerance.SpecLower > value || value > tolerance.SpecUpper){
+                                barColor = webtopUtility.getRedColor();
+                            }
+                            const xValue = value && value > 0 ? '+' + value : value;
+                            xAxis.push(xValue);
+                            yAxis.push({value: value,itemStyle: {normal: {color: barColor}}});
+                            usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                        }
+                    }else{
+                        if(isShowNullValue){
+                            xAxis.push('');
+                            yAxis.push({value: ''});
+                            usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                        }
+                    }
+                }
+            });
+            maxValue = (maxValue + 0.1).toFixed(2);
+            minValue = (minValue - 0.1).toFixed(2);
+        });
+    }
+    specUpper = specUpper || specUpper === 0 ? specUpper : '-';
+    specLower = specLower || specLower === 0 ? specLower : '-';
+    const option = {
+        animation: false,
+        title: {
+            text: `Tol: ${specUpper}\\${specLower}`,
+            right: 0,
+            top: 0,
+            textStyle: {
+                fontWeight: 'normal',
+                fontSize: 10
+            }
+        },
+        tooltip: {
+            trigger: 'axis',
+            show: yAxis.length ? true : false
+        },
+        grid: {
+            top: 20,
+            left: 30,
+            right: 5,
+            bottom: 35,
+            containLabel: false
+        },
+        xAxis: {
+            type: 'category',
+            axisLabel:{
+                rotate: 90,
+                interval: 0,
+                textStyle: {
+                    fontSize: 10,
+                    fontWeight: 'normal'
+                }
+            },
+            axisTick: {
+                show: false
+            },
+            data: xAxis
+        },
+        yAxis: {
+            type: 'value',
+            axisLabel:{
+                textStyle: {
+                    fontSize: 10,
+                    fontWeight: 'normal'
+                }
+            },
+            min: minValue,
+            max: maxValue
+        },
+        series: [
+            {
+                name: valueType == 'deviation' ? lang.deviation : lang.measured,
+                type: chartType,
+                data: yAxis,
+                symbol: 'circle',
+                showAllSymbol: true,
+                symbolSize: 6,
+                lineStyle: {normal: {color: webtopUtility.getGrayColor(),width: 1}}
+            },
+            {
+                name: 'us',
+                type: 'line',
+                data: usAxis,
+                symbolSize: 0,
+                lineStyle: {normal: {color: webtopUtility.getRedColor(), width: 1}}
+            },
+            {
+                name: 'ls',
+                type: 'line',
+                data: lsAxis,
+                symbolSize: 0,
+                lineStyle: {normal: {color: webtopUtility.getRedColor(), width: 1}}
+            }
+        ]
+    };
+    return option;
+}
+/*--------------------------------------------- Dimension chart setting end ---------------------------------------------*/
+
 /*--------------------------------------------- Histogram chart setting start ---------------------------------------------*/
 export function setHistogramChart(chartData,chartSet) {
     const {lang} = chartSet || {};
