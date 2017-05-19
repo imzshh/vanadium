@@ -81,18 +81,18 @@ export function getDimensionChartConfig(lang) {
         name: 'chartType',
         controlType: 'radioGroup',
         valueSource: 'specified',
-        value: 'line',
+        value: 'bar',
         controlChildren: [{
-            value: 'line',
-            name: lang.line
-        },{
             value: 'bar',
             name: lang.bar
+        },{
+            value: 'line',
+            name: lang.line
         }]
     },{
         groupName: lang.basic,
         groupId: 3,
-        label: lang.isShowNullValue,
+        label: lang.showNullValues,
         name: 'isShowNullValue',
         controlType: 'checkbox',
         valueSource: 'specified',

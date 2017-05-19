@@ -5,13 +5,14 @@ import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {getFormConfig} from './reportFormConfigIndex';
 import {Tabs} from 'antd';
+import DataSourceControl from './DataSourceControl';
 import FormSetControl from './FormSetControl';
 const TabPane = Tabs.TabPane;
 
 class ReportParamsSetBox extends Component {
 
     render(){
-        const {lang,reportFormItems,pageFormItems,component,state,selectKey} = this.props;
+        const {lang,reportFormItems,pageFormItems,component,state,selectKey,dataSource} = this.props;
         const {attributes,type} = component || {};
         const attributeObj = {};
         attributes && attributes.forEach(attribute => {
@@ -22,7 +23,7 @@ class ReportParamsSetBox extends Component {
         formConfig && formConfig.forEach(item => {
             const attribute = attributeObj[item.name];
             const {value,valueSource,sourceFieldName} = attribute || {};
-            item.valueSource = valueSource;
+            item.valueSource = valueSource || 'specified';
             if(!valueSource || valueSource == 'specified'){
                 item.value = value;
             }else{
@@ -42,9 +43,12 @@ class ReportParamsSetBox extends Component {
                                         level="page"  key="page" onChange={this.handlePageFormChange.bind(this)}/>
                     </TabPane>
                     <TabPane key="component" tab={lang.component}>
-                        <FormSetControl state={state} formItems={componentFormItems} reportFormItems={reportFormItems}
+                        <FormSetControl state={state} formItems={componentFormItems} reportFormItems={reportFormItems} dataSource={dataSource}
                                         level="component"  key="component" isGroup={true} pageFormItems={pageFormItems}
                                         onChange={this.handleComponentFormChange.bind(this)}/>
+                    </TabPane>
+                    <TabPane key="dataSource" tab={lang.dataSource}>
+                        <DataSourceControl dataSource={dataSource}/>
                     </TabPane>
                 </Tabs>
             </div>

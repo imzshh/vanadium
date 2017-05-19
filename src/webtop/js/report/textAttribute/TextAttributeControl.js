@@ -7,9 +7,9 @@ import * as objectUtility from '../../utilities/objectUtility';
 class AttributeControl extends Component {
 
     render() {
-        const {zIndex,componentState} = this.props;
+        const {zIndex,componentState,dataSource} = this.props;
         const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,fontWeightChecked,
-            deleteLineChecked,underlineChecked,valueSource} = objectUtility.integratedReportComponentData(this.props);
+            deleteLineChecked,underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,FormatString} = objectUtility.integratedReportComponentData(this.props);
         let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(zIndex){
             divStyle = Object.assign(divStyle,{zIndex: zIndex});
@@ -36,9 +36,29 @@ class AttributeControl extends Component {
                 textStyle.textDecoration = 'underline';
             }
         }
-        const textClassName = componentState == 'view' ? "v-text-span" : 'v-text-span-edit';
+        let value = '';
+        let data = null;
+        dataSource && dataSource.forEach(item => {
+            if(DataSourceName == item.name){
+                data = item.data;
+            }
+        });
+        if(data && DataSourceType){
+            if(DataSourceType == 'Object'){
+                FieldName && (value = data[FieldName]);
+            }else if(DataSourceType == 'Collection' && CollectionSelectType){
+                let collectionItem = null;
+                if(CollectionSelectType == 'First'){
+                    collectionItem = data[0];
+                }else if(CollectionSelectType == 'Last'){
+                    collectionItem = data[data.length - 1];
+                }
+                collectionItem && FieldName && (value = collectionItem[FieldName]);
+            }
+        }
+        const textClassName = componentState == 'view' || componentState == 'export' ? "v-text-span" : 'v-text-span-edit';
         return <div style={divStyle} onMouseDown={this.handleSelectCurrentAttributeComponent.bind(this)}>
-            <span className={textClassName} style={textStyle}>{valueSource}</span>
+            <span className={textClassName} style={textStyle}>{value}</span>
         </div>
     }
 
@@ -46,12 +66,22 @@ class AttributeControl extends Component {
         this.loadingCount = 1;
     }
 
+    componentDidMount(){
+        const {componentState,onLoaded} = this.props;
+        const {FieldName} = objectUtility.integratedReportComponentData(this.props);
+        if(!FieldName && componentState == "export"){
+            onLoaded && onLoaded();
+        }
+    }
+
     componentDidUpdate(nextProps){
-        if(nextProps.pageAttributes != this.props.pageAttributes){
+        if(nextProps.dataSource != this.props.dataSource){
             const {componentState,onLoaded} = this.props;
             if(this.loadingCount && componentState == "export"){
                 this.loadingCount = this.loadingCount - 1;
-                onLoaded && onLoaded();
+                if(this.loadingCount == 0){
+                    onLoaded && onLoaded();
+                }
             }
         }
     }

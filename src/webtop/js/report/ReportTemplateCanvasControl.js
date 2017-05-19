@@ -4,10 +4,11 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility';
-import AttributeControl from './attribute/AttributeControl';
+import TextAttributeControl from './textAttribute/TextAttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
+import DimensionAttributeControl from './dimensionAttribute/DimensionAttributeControl';
 import DimensionChartControl from './dimensionChart/DimensionChartControl';
 import HistogramChartControl from './histogramChart/HistogramChartControl';
 import ImageControl from './image/ImageControl';
@@ -23,16 +24,26 @@ import TextControl from './text/TextControl';
 
 class ReportTemplateCanvasControl extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            pageDataSource: []
+        };
+    }
+
     render(){
-        const {page,isPaging,state,style,reportAttributes,pageAttributes,params} = this.props;
+        const {page,isPaging,state,style,reportAttributes,pageAttributes,params,dataSource} = this.props;
+        const {pageDataSource} = this.state;
         const pageItems = [];
         let componentList = page ? [].concat(page) : [];
         componentList.forEach((item,index) => {
             const {type} = item || {};
             let ComponentType = null;
+            let currentDataSource = null;
             switch (type){
                 case 'attribute':
-                    ComponentType = AttributeControl;
+                    ComponentType = TextAttributeControl;
+                    currentDataSource = state == 'export' ? pageDataSource : dataSource;
                     break;
                 case 'controlChart':
                     ComponentType = ControlChartControl;
@@ -42,6 +53,9 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'cpOrPpChart':
                     ComponentType = CpOrPpChartControl;
+                    break;
+                case 'dimensionAttribute':
+                    ComponentType = DimensionAttributeControl;
                     break;
                 case 'dimensionChart':
                     ComponentType = DimensionChartControl;
@@ -63,6 +77,7 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'partSizeQualificationRate':
                     ComponentType = PartSizeQualificationRateControl;
+                    currentDataSource = state == 'export' ? pageDataSource : dataSource;
                     break;
                 case 'productQualityReport':
                     ComponentType = ProductQualityReportControl;
@@ -83,10 +98,10 @@ class ReportTemplateCanvasControl extends Component {
             if(!ComponentType){
                 return null;
             }
-            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index}
+            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes}
                                           params={params} onSet={this.handleSureSelectComponent.bind(this)}
-                                          onPageChange={this.handleListenPageComponentParamsChange.bind(this)}
+                                          onDataChange={this.handleListenPageComponentParamsChange.bind(this)}
                                           onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
         let className = "v-canvas-normal";
@@ -108,11 +123,13 @@ class ReportTemplateCanvasControl extends Component {
         }
     }
 
-    shouldComponentUpdate(nextProps){
-        const {reportAttributes,pageAttributes,page,params} = nextProps;
+    shouldComponentUpdate(nextProps,nextState){
+        const {reportAttributes,pageAttributes,page,params,dataSource} = nextProps;
         return !this.isEqualArrayOfObject(reportAttributes,this.props.reportAttributes) ||
             !this.isEqualArrayOfObject(pageAttributes,this.props.pageAttributes) ||
             !this.isEqualArrayOfObject(page,this.props.page) ||
+            !this.isEqualArrayOfObject(dataSource,this.props.dataSource) ||
+            !this.isEqualArrayOfObject(nextState.pageDataSource,this.state.pageDataSource) ||
             !objectUtility.isEqualObj(params,this.props.params);
     }
 
@@ -147,9 +164,15 @@ class ReportTemplateCanvasControl extends Component {
         onSelect && onSelect(item,index);
     }
 
-    handleListenPageComponentParamsChange(pageAttributes){
-        const {onPageChange} = this.props;
-        onPageChange && onPageChange(pageAttributes);
+    handleListenPageComponentParamsChange(dataSource){
+        const {onDataChange,state} = this.props;
+        if(state == 'export'){
+            this.setState({
+                pageDataSource: dataSource
+            });
+        }else{
+            onDataChange && onDataChange(dataSource);
+        }
     }
 }
 

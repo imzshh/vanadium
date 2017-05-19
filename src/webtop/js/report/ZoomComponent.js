@@ -13,6 +13,11 @@ class ZoomComponent extends Component {
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if(type == 'dimensionChart'){
             return null;
+        }else if(type == 'dimensionAttribute'){
+            return <ul className="v-report-zoom" style={defaultStyle}>
+                <li className="v-zoom-w-resize" onMouseDown={this.handleZoomComponent.bind(this,'w')}/>
+                <li className="v-zoom-e-resize" onMouseDown={this.handleZoomComponent.bind(this,'e')}/>
+            </ul>;
         }else if(type == 'line'){
             const {beginX,beginY,endX,endY} = componentStyle;
             const ulStyle = {

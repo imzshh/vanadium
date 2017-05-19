@@ -77,6 +77,9 @@ class MakeReportToolBox extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('attribute')}} draggable={true}>
                             <Icon type="info"/><span>{lang.attribute}</span>
                         </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('dimensionAttribute')}} draggable={true}>
+                            <Icon type="info"/><span>{lang.dimensionAttribute}</span>
+                        </li>
                     </ul>
                 </GroupControl>
             </div>

@@ -5,10 +5,11 @@ import React, {Component, PropTypes} from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import AttributeControl from './attribute/AttributeControl';
+import TextAttributeControl from './textAttribute/TextAttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
+import DimensionAttributeControl from './dimensionAttribute/DimensionAttributeControl';
 import DimensionChartControl from './dimensionChart/DimensionChartControl';
 import HistogramChartControl from './histogramChart/HistogramChartControl';
 import ImageControl from './image/ImageControl';
@@ -44,6 +45,7 @@ class MakeReportPage extends Component {
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
             reportFormItems: [],
             pageFormItems: [],
+            pageDataSource: [],
             paramsSetTabKey: 'report',
             rightClickSet: null
         };
@@ -59,7 +61,7 @@ class MakeReportPage extends Component {
     render(){
         const {lang,params} = this.props;
         const {currentReport,currentComponentId,initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,
-            reportFormItems,rightClickSet,currentReportName,pageFormItems,paramsSetTabKey} = this.state;
+            reportFormItems,rightClickSet,currentReportName,pageFormItems,paramsSetTabKey,pageDataSource} = this.state;
         let currentComponent = [];
         const reportItems = [];
         let componentList = pageComponents ? [].concat(pageComponents) : [];
@@ -67,9 +69,11 @@ class MakeReportPage extends Component {
             const {type} = item || {};
             let ComponentType = null;
             let zIndex = null;
+            let componentDataSource = null;
             switch (type){
                 case 'attribute':
-                    ComponentType = AttributeControl;
+                    ComponentType = TextAttributeControl;
+                    componentDataSource = pageDataSource;
                     break;
                 case 'controlChart':
                     ComponentType = ControlChartControl;
@@ -79,6 +83,9 @@ class MakeReportPage extends Component {
                     break;
                 case 'cpOrPpChart':
                     ComponentType = CpOrPpChartControl;
+                    break;
+                case 'dimensionAttribute':
+                    ComponentType = DimensionAttributeControl;
                     break;
                 case 'dimensionChart':
                     ComponentType = DimensionChartControl;
@@ -100,6 +107,7 @@ class MakeReportPage extends Component {
                     break;
                 case 'partSizeQualificationRate':
                     ComponentType = PartSizeQualificationRateControl;
+                    componentDataSource = pageDataSource;
                     break;
                 case 'productQualityReport':
                     ComponentType = ProductQualityReportControl;
@@ -126,10 +134,10 @@ class MakeReportPage extends Component {
                 reportItems.push(<ZoomComponent key={index} current={item}
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
-            reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex}
+            reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex} dataSource={componentDataSource}
                                             reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                             onTextChange={this.handleListenTextChange.bind(this)}
-                                            onPageChange={this.handleListenDataChange.bind(this)}
+                                            onDataChange={this.handleListenDataChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
         });
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
@@ -162,7 +170,7 @@ class MakeReportPage extends Component {
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox component={currentComponent} reportFormItems={reportFormItems}
+                            <ReportParamsSetBox component={currentComponent} dataSource={pageDataSource} reportFormItems={reportFormItems}
                                                 pageFormItems={pageFormItems} selectKey={paramsSetTabKey}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
@@ -369,9 +377,9 @@ class MakeReportPage extends Component {
         });
     }
 
-    handleListenDataChange(pageAttributes){
+    handleListenDataChange(dataSource){
         this.setState({
-            pageFormItems: pageAttributes
+            pageDataSource: dataSource
         });
     }
 

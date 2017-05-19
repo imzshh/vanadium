@@ -115,7 +115,7 @@ export function getTendencyChartConfig(lang) {
     },{
         groupName: lang.basic,
         groupId: 3,
-        label: lang.isShowNullValue,
+        label: lang.showNullValues,
         name: 'isShowNullValue',
         controlType: 'checkbox',
         valueSource: 'specified',

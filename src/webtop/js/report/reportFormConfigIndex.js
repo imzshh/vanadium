@@ -1,10 +1,11 @@
 /**
  * Created by benyue.liu on 2017/4/19.
  */
-import {getAttributeConfig} from './attribute/AttributeControlConfig';
+import {getTextAttributeConfig} from './textAttribute/TextAttributeControlConfig';
 import {getControlChartConfig} from './controlChart/ControlChartControlConfig';
 import {getCIIChartConfig} from './ciiChart/CIIChartControlConfig';
 import {getCpOrPpChartConfig} from './cpOrPpChart/CpOrPpChartControlConfig';
+import {getDimensionAttributeConfig} from './dimensionAttribute/DimensionAttributeControlConfig';
 import {getDimensionChartConfig} from './dimensionChart/DimensionChartControlConfig';
 import {getHistogramChartConfig} from './histogramChart/HistogramChartControlConfig';
 import {getImageConfig} from './image/ImageControlConfig';
@@ -23,10 +24,11 @@ export function getFormConfig(lang,type) {
         return null;
     }
     const config = {
-        'attribute': getAttributeConfig(lang),
+        'attribute': getTextAttributeConfig(lang),
         'controlChart': getControlChartConfig(lang),
         'ciiChart': getCIIChartConfig(lang),
         'cpOrPpChart': getCpOrPpChartConfig(lang),
+        'dimensionAttribute': getDimensionAttributeConfig(lang),
         'dimensionChart': getDimensionChartConfig(lang),
         'histogramChart': getHistogramChartConfig(lang),
         'image': getImageConfig(lang),

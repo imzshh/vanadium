@@ -1,0 +1,131 @@
+/**
+ * Created by benyue.liu on 2017/5/18.
+ */
+import React, {Component, PropTypes} from 'react';
+import * as reduxUtility from '../../utilities/reduxUtility';
+import * as objectUtility from '../../utilities/objectUtility';
+import * as metricSetApi from '../../apis/metricSetApi';
+import DefaultContentPromptControl from '../DefaultContentPromptControl';
+import LoadingControl from '../LoadingControl';
+import ProductQualityTable from './ProductQualityTable';
+
+class ProductQualityControl extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            isLoading: false,
+            metricSet: null,
+            isDataLoaded: false
+        };
+    }
+
+    render(){
+        const {params,componentState,lang} = this.props;
+        const {isLoading,metricSet} = this.state;
+        const {timeFrom,timeTo,limit,partId,regionId,dimensionIds} = params || {};
+        const chartClassName = isLoading || !metricSet ? 'v-hide-div' : '';
+        let subTitle = '';
+        if(!((timeFrom && timeTo) || limit)){
+            subTitle = lang.noSelectedSamples;
+        }
+        if(!partId && !regionId && !dimensionIds){
+            subTitle = lang.noPointSelect;
+        }
+        if(componentState == 'export'){
+            return <ProductQualityTable data={metricSet}/>
+        }
+        return (
+            <div className="v-report-chart">
+                <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!metricSet && !isLoading} title={lang.productQualityReport} subTitle={subTitle}/>
+                <div className={chartClassName}>
+                    <ProductQualityTable data={metricSet}/>
+                </div>
+            </div>
+        )
+    }
+
+    componentDidMount() {
+        this.isMountedFlag = true;
+        this.getProductQualityReportData();
+    }
+
+    componentDidUpdate(nextProps,nextState) {
+        const {onLoaded,componentState,params} = this.props;
+        const {isDataLoaded} = this.state;
+        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
+        if(isUpdateData){
+            this.getProductQualityReportData();
+        }
+        if(isDataLoaded && componentState == "export"){
+            onLoaded && onLoaded();
+        }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
+    }
+
+    getProductQualityReportData() {
+        const options = this.setRequestArgs();
+        if(!options){
+            return null;
+        }
+        this.setState({
+            isLoading : true,
+            isDataLoaded: false
+        },() => {
+            metricSetApi.getMetricSet(options).then(({request,body}) => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        metricSet: body.metricSet,
+                        isLoading : false,
+                        isDataLoaded: true
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.props.setError(err);
+                    this.setState({
+                        isLoading : false,
+                        isDataLoaded: true
+                    });
+                }
+            });
+        });
+    }
+
+    setRequestArgs() {
+        const {partId,regionId,dimensionIds,timeFrom,timeTo,codes,limit} = this.props.params || {};
+        let options = null;
+        if ((partId || regionId || (dimensionIds && dimensionIds.length)) && ((timeFrom && timeTo) || limit)) {
+            options = {
+                includeDimensionStatistic: true,
+                modelId: partId,
+                regionId: regionId,
+                dimensionIds: dimensionIds,
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                limit: limit,
+                codes: codes
+            };
+        }else{
+            this.setState({
+                metricSet: null,
+                isDataLoaded: true
+            });
+        }
+        return options;
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: ProductQualityControl,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: [
+        'setError'
+    ]
+});

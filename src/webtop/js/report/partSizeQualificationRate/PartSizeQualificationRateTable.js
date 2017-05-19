@@ -10,6 +10,9 @@ class PartSizeQualificationRateTable extends Component {
 
     render(){
         const {lang,data,params} = this.props;
+        if(!data){
+            return null;
+        }
         const columns = [];
         const dataSource = [];
         if(data && params){
