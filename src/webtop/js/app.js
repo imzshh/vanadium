@@ -37,7 +37,6 @@ import CorrelationReportPage from './pages/CorrelationReportPage';
 import CorrelationScatterPage from './pages/CorrelationScatterPage';
 import CorrelationTrendChartPage from './pages/CorrelationTrendChartPage';
 import CpPpPage from './pages/CpPpPage';
-import CpPpReportPage from './pages/CpPpReportPage';
 import CrossCorrelationPartsPage from './pages/CrossCorrelationPartsPage';
 import DashboardPage from './pages/DashboardPage';
 import DataDetailsPage from './pages/DataDetailsPage';
@@ -236,7 +235,6 @@ class Root extends Component {
                     <Route path="/exportReports" component={ExportReportContainer}>
                         <Route path="/ciiReport" component={CIIReportPage}/>
                         <Route path="/correlationReport" component={CorrelationReportPage}/>
-                        <Route path="/cpPpReport" component={CpPpReportPage}/>
                         <Route path="/histogramReport" component={HistogramReportPage}/>
                         <Route path="/paretoReport" component={ParetoReportPage}/>
                         <Route path="pointChartReport/:reportId(/options/:options)" component={PointChartReportPage}/>

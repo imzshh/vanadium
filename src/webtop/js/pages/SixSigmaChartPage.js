@@ -10,7 +10,6 @@ import ReportTimeTypeForm from '../components/ReportTimeTypeForm';
 import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
 import ShowFormatterCard from '../components/ShowFormatterCard';
 import SixSigmaLimitSettingCard from '../components/SixSigmaLimitSettingCard';
-import * as sixSigmaApi from '../apis/sixSigmaApi';
 import * as dimensionRangeStatisticsApi from '../apis/dimensionRangeStatisticsApi';
 
 class SixSigmaChartPage extends Component {
