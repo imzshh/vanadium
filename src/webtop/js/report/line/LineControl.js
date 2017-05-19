@@ -43,6 +43,7 @@ class LineControl extends Component {
     componentDidMount(){
         const {componentState,onLoaded} = this.props;
         if(componentState == "export"){
+            console.log('line');
             onLoaded && onLoaded();
         }
     }

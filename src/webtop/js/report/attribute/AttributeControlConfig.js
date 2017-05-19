@@ -3,15 +3,6 @@
  */
 export function getAttributeConfig(lang) {
     return [{
-        groupName: lang.attribute,
-        groupId: 5,
-        label: lang.dataSource,
-        name: 'valueSource',
-        valueSource: 'specified',
-        sourceFieldValueType: 'string',
-        controlType: 'value',
-        value: null
-    },{
         groupName: lang.size,
         groupId: 1,
         label: lang.top,
@@ -43,6 +34,66 @@ export function getAttributeConfig(lang) {
         controlType: 'number',
         valueSource: 'specified',
         value: 200
+    },{
+        groupName: lang.data,
+        groupId: 5,
+        label: lang.dataSource,
+        name: 'DataSourceName',
+        valueSource: 'specified',
+        controlType: 'string',
+        value: ''
+    },{
+        groupName: lang.data,
+        groupId: 5,
+        label: lang.dataType,
+        name: 'DataSourceType',
+        valueSource: 'specified',
+        controlType: 'select',
+        controlChildren: [{
+            value: 'Value',
+            name: lang.value
+        },{
+            value: 'Object',
+            name: lang.object
+        },{
+            value: 'Collection',
+            name: lang.collection
+        }],
+        value: 'Value'
+    },{
+        groupName: lang.data,
+        groupId: 5,
+        label: lang.selectOption,
+        name: 'CollectionSelectType',
+        valueSource: 'specified',
+        controlType: 'select',
+        controlChildren: [{
+            value: 'First',
+            name: lang.first
+        },{
+            value: 'Last',
+            name: lang.last
+        },{
+            value: 'current',
+            name: lang.current
+        }],
+        value: 'Last'
+    },{
+        groupName: lang.data,
+        groupId: 5,
+        label: lang.fieldName,
+        name: 'FieldName',
+        valueSource: 'specified',
+        controlType: 'select',
+        value: ''
+    },{
+        groupName: lang.data,
+        groupId: 5,
+        label: 'format',
+        name: 'FormatString',
+        valueSource: 'specified',
+        controlType: 'string',
+        value: ''
     },{
         groupName: lang.text,
         groupId: 2,

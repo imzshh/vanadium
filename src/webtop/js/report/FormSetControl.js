@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/4/28.
  */
 import React, {Component, PropTypes} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Icon,DatePicker,Modal,Select,Button,Radio,Checkbox,Slider,Form,Input,InputNumber} from 'antd';
 const FormItem = Form.Item;
@@ -35,7 +36,7 @@ class FormSetControl extends Component {
     }
 
     render(){
-        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup} = this.props;
+        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup,dataSource} = this.props;
         const {formItemModalVisible,AddFormItemModal,currentFormItem} = this.state;
         const formItemLayout = {
             labelCol: {span: 6},
@@ -82,12 +83,13 @@ class FormSetControl extends Component {
         }
         const formatValue = 'YYYY-MM-DD HH:mm:ss';
         const itemGroupObj = {};
+        let dataSourceValue = null,collectionSelectType;
         formItems && formItems.forEach((formItem,index) => {
             let items = [],itemCroup = itemGroupObj['group_'+formItem.groupId];
             if(itemCroup){
                 items = itemCroup.items;
             }
-            const {label,value,name,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
+            let {label,value,name,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
                 controlChildren,controlBefore,controlAfter,sourceFieldValueType} = formItem || {};
             let attributeState = 'edit';
             if(name == 'zoom' || name == 'paperType'){
@@ -100,6 +102,22 @@ class FormSetControl extends Component {
             };
             if(controlProps){
                 componentProps = Object.assign(componentProps,controlProps);
+            }
+            if(name == 'DataSourceName' && dataSource){
+                dataSourceValue = value && dataSource[value];
+            }
+            if(name == 'CollectionSelectType' && dataSourceValue){
+                collectionSelectType = value;
+            }
+            if(name == 'FieldName' && dataSourceValue){
+                const keysOfFields = this.getKeysOfFields(dataSourceValue,collectionSelectType);
+                controlChildren = [];
+                keysOfFields.forEach(key => {
+                    controlChildren.push({
+                        name: key,
+                        value: key
+                    });
+                });
             }
             let children = [];
             switch (controlType){
@@ -175,19 +193,25 @@ class FormSetControl extends Component {
             if(!ComponentType){
                 return null;
             }
-            if(!(state == 'view' && !editableInViewMode)){
-                state != 'view' && items.push(<FormItem {...formItemLayout} label={label} key={'valueSource'+ index}>
-                            <Select value={valueSource} onChange={(e) => this.handleListenFormItemChange(e,formItem,'valueSource')}>
-                                {
-                                    valueSourceList.map((item,index) => {
-                                        return <Option value={item.value} key={index}>{item.name}</Option>;
-                                    })
-                                }
-                      </Select>
-                </FormItem>);
+            if(state != 'view' || editableInViewMode){
+                let editFormItemLayout = itemLayout,editFormItemLabel = '';
+                if(state == 'view' || !valueSource){
+                    editFormItemLayout = formItemLayout;
+                    editFormItemLabel = label;
+                }else{
+                    items.push(<FormItem {...formItemLayout} label={label} key={'valueSource'+ index}>
+                        <Select value={valueSource} onChange={(e) => this.handleListenFormItemChange(e,formItem,'valueSource')}>
+                            {
+                                valueSourceList.map((item,index) => {
+                                    return <Option value={item.value} key={index}>{item.name}</Option>;
+                                })
+                            }
+                        </Select>
+                    </FormItem>);
+                }
                 let itemComponent = children && children.length ?
                     <ComponentType {...componentProps}>{children}</ComponentType> : <ComponentType {...componentProps}/>;
-                if(valueSource && valueSource != 'specified' && valueSource != 'queryString'){
+                if(valueSource != 'specified' && valueSource != 'queryString'){
                     const selectOptions = [];
                     let relationFormItems = null;
                     if(valueSource == 'reportAttribute'){
@@ -204,17 +228,12 @@ class FormSetControl extends Component {
                 }else if(valueSource == 'queryString' && state != 'view'){
                     itemComponent = <Input value={sourceFieldName} onChange={(e) => this.handleListenFormItemChange(e,formItem,'sourceFieldName')}/>;
                 }
-                let editFormItemLayout = itemLayout,editFormItemLabel = '';
-                if(state == 'view'){
-                    editFormItemLayout = formItemLayout;
-                    editFormItemLabel = label;
-                }
                 items.push(<FormItem {...editFormItemLayout} label={editFormItemLabel} key={index}>
                     {controlBefore}
                     {itemComponent}
                     {controlAfter}
                     {
-                        level != 'component' && state != 'view' && attributeState == 'edit' ?
+                        level != 'component' && state != 'view' && attributeState == 'edit' && valueSource ?
                             <div>
                                 <span className="v-report-delete-btn" onClick={() => this.handleEditFormItem(formItem)}><Icon type="edit" /></span>
                                 <span className="v-report-delete-btn" onClick={() => this.handleDeleteFormItem(formItem)}><Icon type="close-circle-o" /></span>
@@ -253,6 +272,28 @@ class FormSetControl extends Component {
                                   onCancel={this.handleCancelFormItemModal.bind(this)}/>
             </Form>
         )
+    }
+
+    getKeysOfFields(data,index){
+        const dataType = objectUtility.getDataType(data);
+        let keys = [];
+        switch (dataType){
+            case 'array':
+                let arrayItem = null;
+                if(index == 'First'){
+                    arrayItem = data[0];
+                }else if(index == 'Last'){
+                    arrayItem = data[data.length - 1];
+                }else{
+
+                }
+                arrayItem && (keys = Object.keys(arrayItem));
+                break;
+            case 'object':
+                keys = Object.keys(data);
+                break;
+        }
+        return keys;
     }
 
     handleOpenAddFormItemModal(){

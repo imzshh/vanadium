@@ -23,8 +23,7 @@ export function setMetricChart(chartData,chartSet){
     let maxValue = null,minValue = null;
     if(chartData){
         let {dimensions} = chartData;
-        var isFirstDimension = true;
-        dimensions && dimensions.forEach(dimension => {
+        dimensions && dimensions.forEach((dimension,dimensionIndex) => {
             const {statistic,tolerances,metrics} = dimension;
             let tolerance =  {};
             if(tolerances){
@@ -76,7 +75,7 @@ export function setMetricChart(chartData,chartSet){
                             }else{
                                 barColor = webtopUtility.getFuchsiaColor();
                             }
-                            if (isFirstDimension) {
+                            if (dimensionIndex === 0) {
                                 const date = metric.time ? DateTime.parse(metric.time).toString() : '';
                                 const code = metric.code || metric.name || '';
                                 xAxis.push(`${lang.sampleCode}:${code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
@@ -89,10 +88,24 @@ export function setMetricChart(chartData,chartSet){
                             urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
                             lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
                         }
+                    }else{
+                        if(isShowNullValue){
+                            if (dimensionIndex === 0) {
+                                const date = metric.time ? DateTime.parse(metric.time).toString() : '';
+                                const code = metric.code || metric.name || '';
+                                xAxis.push(`${lang.sampleCode}:${code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
+                            }
+                            yAxis.push({value: ''});
+                            utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                        }
                     }
                 }
             });
-            isFirstDimension = false;
             maxValue = (maxValue + 0.1).toFixed(2);
             minValue = (minValue - 0.1).toFixed(2);
         });

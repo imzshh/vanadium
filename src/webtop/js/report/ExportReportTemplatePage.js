@@ -73,6 +73,7 @@ class ExportReportTemplatePage extends Component {
 
     handleComponentDataLoaded(){
         this.pageDataLoadCount = this.pageDataLoadCount - 1;
+        console.log('export',this.pageDataLoadCount);
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
         }

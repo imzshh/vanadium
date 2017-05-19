@@ -83,7 +83,6 @@
   .v-report-canvas-content {
     display: table-cell;
     vertical-align: middle;
-    text-align: center;
   }
 }
 
@@ -160,6 +159,12 @@
 }
 
 .v-report-chart {
+  width: 100%;
+  height: 100%;
+}
+
+.v-report-component-wrapper {
+  position: relative;
   width: 100%;
   height: 100%;
 }

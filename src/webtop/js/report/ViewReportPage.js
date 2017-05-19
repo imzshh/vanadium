@@ -23,13 +23,14 @@ class ViewReportPage extends Component {
             currentComponent: null,
             reportFormItems: [],
             pageFormItems: [],
+            pageDataSource: {}
         };
     }
 
     render(){
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
-        const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems,selectedTabKey} = this.state;
+        const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems,selectedTabKey,pageDataSource} = this.state;
         const {attributes} = currentComponent || {};
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
         const reportAttributes = reportFormItems ? [].concat(reportFormItems) : [];
@@ -64,14 +65,14 @@ class ViewReportPage extends Component {
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
                                         <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}
                                                                      reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
-                                                                     onPageChange={this.handleListenPageChange.bind(this)}/>
+                                                                     dataSource={pageDataSource} onDataChange={this.handleListenPageChange.bind(this)}/>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div className="v-make-report-set">
                             <ReportParamsSetBox component={currentComponent} state="view" selectKey={selectedTabKey}
-                                                reportFormItems={reportAttributes} pageFormItems={pageAttributes}
+                                                reportFormItems={reportAttributes} pageFormItems={pageAttributes} dataSource={pageDataSource}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
                                                 onComponentChange={this.handleComponentFormParamsChange.bind(this)}
@@ -98,10 +99,15 @@ class ViewReportPage extends Component {
         });
     }
 
-    handleListenPageChange(pageAttributes){
-        this.setState({
-            pageFormItems: pageAttributes
-        });
+    handleListenPageChange(data){
+        const {pageDataSource} = this.state;
+        let dataSource = pageDataSource ? Object.assign({},pageDataSource) : {};
+        if(data && data.name){
+            dataSource[data.name] = data.data;
+            this.setState({
+                pageDataSource: dataSource
+            });
+        }
     }
 
     handlePageFormParamsChange(formItems){
