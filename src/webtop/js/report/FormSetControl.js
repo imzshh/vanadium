@@ -351,7 +351,8 @@ class FormSetControl extends Component {
 
     handleListenFormItemChange(data,item,type){
         const {formItems,onChange,level} = this.props;
-        const {name,valueSource,value,controlType} = item || {};
+        const {name,valueSource,value,controlType,controlProps} = item || {};
+        const {originalSize} = controlProps || {};
         const itemList = [];
         let itemValue = data;
         if(!type || type == 'value'){
@@ -381,7 +382,7 @@ class FormSetControl extends Component {
                     itemObj.value = formItem.value;
                 }
             }
-            if(controlType == 'image'){
+            if(controlType == 'image' && originalSize){
                 const {height,width} = data || {};
                 if(formItem.name == 'height' && height){
                     itemObj.value = height;

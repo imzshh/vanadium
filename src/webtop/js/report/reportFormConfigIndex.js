@@ -5,6 +5,7 @@ import {getAttributeConfig} from './attribute/AttributeControlConfig';
 import {getControlChartConfig} from './controlChart/ControlChartControlConfig';
 import {getCIIChartConfig} from './ciiChart/CIIChartControlConfig';
 import {getCpOrPpChartConfig} from './cpOrPpChart/CpOrPpChartControlConfig';
+import {getDimensionAttributeConfig} from './dimensionAttribute/DimensionAttributeControlConfig';
 import {getDimensionChartConfig} from './dimensionChart/DimensionChartControlConfig';
 import {getHistogramChartConfig} from './histogramChart/HistogramChartControlConfig';
 import {getImageConfig} from './image/ImageControlConfig';
@@ -27,6 +28,7 @@ export function getFormConfig(lang,type) {
         'controlChart': getControlChartConfig(lang),
         'ciiChart': getCIIChartConfig(lang),
         'cpOrPpChart': getCpOrPpChartConfig(lang),
+        'dimensionAttribute': getDimensionAttributeConfig(lang),
         'dimensionChart': getDimensionChartConfig(lang),
         'histogramChart': getHistogramChartConfig(lang),
         'image': getImageConfig(lang),

@@ -253,6 +253,7 @@ export default {
     deviationValueMaximumMultiples: 'Deviation value maximum multiples',
     diff: 'Diff',
     dimension:'Dimension',
+    dimensionAttribute: 'Dimension attribute',
     dimensions:'dimensions',
     dimensionCode:'Dimension code',
     dimensionChartNav:'Dimension charts',

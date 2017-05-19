@@ -9,6 +9,7 @@ import AttributeControl from './attribute/AttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
+import DimensionAttributeControl from './dimensionAttribute/DimensionAttributeControl';
 import DimensionChartControl from './dimensionChart/DimensionChartControl';
 import HistogramChartControl from './histogramChart/HistogramChartControl';
 import ImageControl from './image/ImageControl';
@@ -82,6 +83,9 @@ class MakeReportPage extends Component {
                     break;
                 case 'cpOrPpChart':
                     ComponentType = CpOrPpChartControl;
+                    break;
+                case 'dimensionAttribute':
+                    ComponentType = DimensionAttributeControl;
                     break;
                 case 'dimensionChart':
                     ComponentType = DimensionChartControl;

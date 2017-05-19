@@ -38,7 +38,8 @@ export function getImageConfig(lang) {
         name: 'imageData',
         controlType: 'image',
         controlProps: {
-            type: 'image'
+            type: 'image',
+            originalSize: true
         },
         valueSource: 'specified',
         value: ''

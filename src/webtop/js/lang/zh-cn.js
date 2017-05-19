@@ -250,6 +250,7 @@ export default {
     deviationValueMaximumMultiples: '偏差值最大倍数',
     diff: '差值',
     dimension:'测点',
+    dimensionAttribute: '测点属性',
     dimensions:'测点',
     dimensionCode:'测点编号',
     dimensionChartNav:'测点图',

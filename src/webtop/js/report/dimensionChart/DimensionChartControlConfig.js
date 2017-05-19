@@ -81,13 +81,13 @@ export function getDimensionChartConfig(lang) {
         name: 'chartType',
         controlType: 'radioGroup',
         valueSource: 'specified',
-        value: 'line',
+        value: 'bar',
         controlChildren: [{
-            value: 'line',
-            name: lang.line
-        },{
             value: 'bar',
             name: lang.bar
+        },{
+            value: 'line',
+            name: lang.line
         }]
     },{
         groupName: lang.basic,
