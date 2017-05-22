@@ -71,7 +71,10 @@ class CIIPage extends Component {
             orderByDesc: "true"
         };
         if(displayLine){
-            paretoSetting = {displayLine: displayLine};
+            paretoSetting = {
+                displayLine: displayLine,
+                noShowSixSigmaNotNull: true
+            };
         }
         const formItemLayout = {
             labelCol: { span: 7 },
@@ -166,7 +169,11 @@ class CIIPage extends Component {
 
     getClickedStatisticBeginTime(data) {
         let {partId} = this.props.params;
-        let options = {modelId: partId, statisticPeriodType: this.state.period, beginTime: data.name};
+        let options = {
+            modelId: partId,
+            statisticPeriodType: this.state.period,
+            beginTime: data.name
+        };
         ciiApi.getCiiItemDetail(options).then(({response, body}) => {
             let len = (body.paretoItems).length;
             if(this.isMountedFlag){
@@ -229,6 +236,7 @@ class CIIPage extends Component {
             if(this.isMountedFlag){
                 this.setState({
                     ciiStatistics: body.statistics,
+                    paretoItems: null,
                     isLoading : false
                 });
             }

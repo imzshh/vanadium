@@ -75,7 +75,7 @@ class ParetoChart extends Component {
 
     setChartData(){
         const {chartData,animation,lang,chartSet} =this.props;
-        const {statisticType,tooltip,orderByDesc} = chartSet || {};
+        const {statisticType,tooltip,orderByDesc,noShowSixSigmaNotNull} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
         if (chartData) {
@@ -85,6 +85,9 @@ class ParetoChart extends Component {
             let splitIndex = Math.ceil(totalCount * chartSet.displayLine / 100);
             dataPointList.forEach(data=> {
                 let value = parseFloat(data.value).toFixed(2);
+                if(statisticType == "SixSigma" && data.value === null && noShowSixSigmaNotNull){
+                    return null;
+                }
                 yLowBaseLineValue.push(-baseLineValue);
                 yUpBaseLineValue.push(baseLineValue);
                 xAxis.push(data.key);
