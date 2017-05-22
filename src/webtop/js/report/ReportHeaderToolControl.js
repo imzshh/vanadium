@@ -311,7 +311,7 @@ class ReportHeaderToolControl extends Component {
             return null;
         }
         this.isSaveReportFinishedFlag = false;
-        const {lang,reportAttributes} = this.props;
+        const {lang,reportAttributes,dataSourceConfigs} = this.props;
         const {reportId} = this.props.params || {};
         const {reportName} = this.state;
         if(!reportName){
@@ -323,6 +323,7 @@ class ReportHeaderToolControl extends Component {
             category: "ReportsTemplate",
             detail: {
                 attributes: reportAttributes || [],
+                dataSources: dataSourceConfigs || [],
                 pages: reportTpl
             },
             name: reportName,

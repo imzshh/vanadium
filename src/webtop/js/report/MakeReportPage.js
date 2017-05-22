@@ -9,6 +9,7 @@ import TextAttributeControl from './textAttribute/TextAttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
+import DataSourceCollectionControl from './DataSourceCollectionControl';
 import DimensionAttributeControl from './dimensionAttribute/DimensionAttributeControl';
 import DimensionChartControl from './dimensionChart/DimensionChartControl';
 import HistogramChartControl from './histogramChart/HistogramChartControl';
@@ -46,6 +47,8 @@ class MakeReportPage extends Component {
             reportFormItems: [],
             pageFormItems: [],
             pageDataSource: [],
+            dataSourceConfigs: [],
+            currentDataSourceConfig: [],
             paramsSetTabKey: 'report',
             rightClickSet: null
         };
@@ -60,8 +63,8 @@ class MakeReportPage extends Component {
 
     render(){
         const {lang,params} = this.props;
-        const {currentReport,currentComponentId,initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,
-            reportFormItems,rightClickSet,currentReportName,pageFormItems,paramsSetTabKey,pageDataSource} = this.state;
+        const {currentReport,currentComponentId,initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,dataSourceConfigs,
+            reportFormItems,rightClickSet,currentReportName,pageFormItems,paramsSetTabKey,pageDataSource,currentDataSourceConfig} = this.state;
         let currentComponent = [];
         const reportItems = [];
         let componentList = pageComponents ? [].concat(pageComponents) : [];
@@ -89,6 +92,7 @@ class MakeReportPage extends Component {
                     break;
                 case 'dimensionChart':
                     ComponentType = DimensionChartControl;
+                    componentDataSource = pageDataSource;
                     break;
                 case 'histogramChart':
                     ComponentType = HistogramChartControl;
@@ -150,7 +154,7 @@ class MakeReportPage extends Component {
                         </div>
                         <div className="v-report-header">
                             <ReportHeaderToolControl report={currentReport} page={pageComponents} pageId={currentPageId}
-                                                     reportAttributes={reportFormItems} pageAttributes={pageFormItems}
+                                                     reportAttributes={reportFormItems} pageAttributes={pageFormItems} dataSourceConfigs={dataSourceConfigs}
                                                      router={this.context.router} params={params} name={currentReportName}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
@@ -171,12 +175,18 @@ class MakeReportPage extends Component {
                         </div>
                         <div className="v-make-report-set">
                             <ReportParamsSetBox component={currentComponent} dataSource={pageDataSource} reportFormItems={reportFormItems}
-                                                pageFormItems={pageFormItems} selectKey={paramsSetTabKey}
+                                                pageFormItems={pageFormItems} selectKey={paramsSetTabKey} dataSourceFormItems={currentDataSourceConfig && currentDataSourceConfig.attributes}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
                                                 onComponentChange={this.handleComponentFormParamsChange.bind(this)}
+                                                onDataSourceChange={this.handleDataSourceFormParamsChange.bind(this)}
                                                 onTabChange={this.handleParamsSetTabChange.bind(this)}/>
                         </div>
+                    </div>
+                    <div className="v-report-data-source">
+                        <DataSourceCollectionControl dataSources={dataSourceConfigs} report={currentReport} sourceData={pageDataSource}
+                                                     onDataSourceChange={this.handleListenDataSourceChange.bind(this)}
+                                                     onChange={this.handleListenDataSourceSelect.bind(this)}/>
                     </div>
                 </div>
             </div>
@@ -199,6 +209,14 @@ class MakeReportPage extends Component {
     componentWillUnmount(){
         this.isMountedReportFlag = false;
         this.removeResizeCanvasListener();
+    }
+
+    handleListenDataSourceSelect(configs,config){
+        this.setState({
+            dataSourceConfigs: configs,
+            currentDataSourceConfig: config,
+            paramsSetTabKey: 'dataSource'
+        });
     }
 
     addResizeCanvasListener(){
@@ -368,6 +386,26 @@ class MakeReportPage extends Component {
                 currentComponentStyle: style
             });
         }
+    }
+
+    handleDataSourceFormParamsChange(formItems){
+        const {dataSourceConfigs,currentDataSourceConfig} = this.state;
+        const {id} = currentDataSourceConfig || {};
+        let configs = dataSourceConfigs ? [].concat(dataSourceConfigs) : [];
+        configs.forEach(item => {
+            if(item.id == id){
+                item.attributes = formItems;
+            }
+        });
+        this.setState({
+            dataSourceConfigs: configs,
+        });
+    }
+
+    handleListenDataSourceChange(dataSource){
+        this.setState({
+            pageDataSource: dataSource
+        });
     }
 
     handleListenZoomComponent(type,style){
@@ -760,7 +798,7 @@ class MakeReportPage extends Component {
         reportApi.getReportById(reportId).then(({response,body}) => {
             if(this.isMountedReportFlag){
                 const {detail,name} = body.report || {};
-                const {pages,attributes} = detail || {};
+                const {pages,attributes,dataSources} = detail || {};
                 let reports = [],page = [],id = null,pageAttributes = {};
                 if(pages && pages.length){
                     reports = pages;
@@ -774,6 +812,7 @@ class MakeReportPage extends Component {
                     pageComponents: page,
                     reportFormItems: attributes,
                     pageFormItems: pageAttributes,
+                    dataSourceConfigs: dataSources,
                     currentPageId: id
                 });
             }

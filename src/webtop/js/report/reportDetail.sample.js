@@ -24,6 +24,20 @@ const report = {
         valueSource: 'specified',
         value: '#ffffff',
     }],
+    dataSources: [{
+        name: 'PassRate',   //数据源名称（和id共同确定组件UI绑定数据源项）
+        type: 'FMPassRate',   //数据源类型
+        id: '1212',    //数据源唯一标识,
+        attributes: [{
+            name: "startTime",
+            valueSource: 'reportAttribute',
+            sourceFieldName: 'timeFrom', // 关联到报表级设置的相关字段
+        },{
+            name: 'partId',
+            valueSource: 'specified',
+            value: 15 // 手动选取零件id
+        }],
+    }],
     pages: [{
         id: 12, // 页面的唯一标识
         attributes: [{

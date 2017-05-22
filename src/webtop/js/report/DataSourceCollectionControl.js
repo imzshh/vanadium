@@ -1,0 +1,152 @@
+/**
+ * Created by benyue.liu on 2017/5/22.
+ */
+import React, {Component, PropTypes} from 'react';
+import {getDataSourceConfig} from './dataSourceConfig/configIndex';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Icon,Button,Form} from 'antd';
+import AddDataSourceFormModal from './AddDataSourceFormModal';
+import * as metricSetApi from '../apis/metricSetApi';
+
+class DataSourceCollectionControl extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            addDataSourceModalVisible: false,
+            AddDataSourceFormModal: Form.create()(AddDataSourceFormModal)
+        };
+    }
+
+    render(){
+        const {dataSources} = this.props;
+        const {addDataSourceModalVisible,AddDataSourceFormModal} = this.state;
+        let dataSourceComponents = [];
+        dataSources && dataSources.forEach(item => {
+            const {id,name} = item;
+            dataSourceComponents.push(<Button key={id} onClick={() => this.handleSelectDataSource(item)}>{name}</Button>);
+        });
+        return (
+            <div className="v-report-data-source-container">
+                <div className="v-toolbar v-data-source-btn-menu">
+                    {dataSourceComponents}
+                    <Button type="dashed" onClick={this.handleAddDataSource.bind(this)}><Icon type="plus"/></Button>
+                </div>
+                <AddDataSourceFormModal visible={addDataSourceModalVisible} onSure={this.handleSureAddDataSource.bind(this)}
+                                        onCancel={this.handleCancelModal.bind(this)}/>
+            </div>
+        )
+    }
+
+    componentDidMount(){
+        this.getDimensionChartData();
+    }
+
+    componentDidUpdate(nextProps){
+        if(nextProps.dataSources != this.props.dataSources){
+            this.getDimensionChartData();
+        }
+    }
+
+    handleAddDataSource(){
+        this.setState({
+            addDataSourceModalVisible: true,
+            AddDataSourceFormModal: Form.create()(AddDataSourceFormModal)
+        });
+    }
+
+    handleSelectDataSource(dataSource){
+        const {onChange,dataSources} = this.props;
+        onChange(dataSources,dataSource);
+    }
+
+    handleSureAddDataSource(dataSource){
+        this.setState({
+            addDataSourceModalVisible: false
+        },() => {
+            const {onChange,dataSources} = this.props;
+            const items = dataSources ? [].concat(dataSources) : [];
+            items.push(dataSource);
+            onChange(items,dataSource);
+        });
+    }
+
+    handleCancelModal(){
+        this.setState({
+            addDataSourceModalVisible: false
+        });
+    }
+
+    dimensionChartDataRequest(params){
+        const {setError} = this.props;
+        const {timeFrom,timeTo,codes,limit,partId,id} = params || {};
+        if(((!timeFrom || !timeTo) && !limit) || !partId){
+            return false;
+        }
+        const options = {
+            timeFrom: timeFrom,
+            timeTo: timeTo,
+            codes: codes,
+            limit: limit,
+            modelId: partId,
+            includeDimensionStatistic: true
+        };
+        metricSetApi.getDimensionMetricSet(options).then(({response,body}) => {
+            if(this.isMountedReportFlag){
+                this.updateDataSourceData(body.metricSet,id);
+            }
+        }).catch(err => {
+            if(this.isMountedReportFlag){
+                setError && setError(err);
+            }
+        });
+    }
+
+    updateDataSourceData(metricSet,id){
+        const {onDataSourceChange,sourceData} = this.props;
+        const dataList = sourceData ? [].concat(sourceData) : [];
+        let currentDataIsExist = false;
+        dataList && dataList.forEach(source => {
+            if(source.id == id){
+                currentDataIsExist = true;
+                source.name = name;
+                source.data = body.metricSet;
+            }
+        });
+        if(!currentDataIsExist){
+            dataList.push({
+                id: id,
+                name: name,
+                data: metricSet
+            });
+        }
+        onDataSourceChange && onDataSourceChange(dataList);
+    }
+
+    /*---------------------------------- get dimension chart data source start ---------------------------------*/
+    getDimensionChartData(){
+        const {dataSources,ulParams} = this.props;
+        dataSources && dataSources.forEach(dataSource => {
+            const {type,name,attributes,id} = dataSource;
+            if(type == 'dimensionChart'){
+                const params = {name,id};
+                attributes && attributes.forEach(item => {
+                    params[item.name] = item.value;
+                    if(item.valueSource == 'queryString' && item.sourceFieldName){
+                        params[item.name] = ulParams && ulParams[item.sourceFieldName];
+                    }
+                });
+                this.dimensionChartDataRequest(params);
+            }
+        });
+    }
+    /*---------------------------------- get dimension chart data source end ---------------------------------*/
+}
+
+export default reduxUtility.connectComponent({
+    component: DataSourceCollectionControl,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: []
+});

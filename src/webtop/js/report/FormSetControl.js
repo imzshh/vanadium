@@ -22,6 +22,7 @@ import SelectDimension from './SelectDimensionControl';
 import SelectPart from './SelectPartControl';
 import SelectRegionControl from './SelectRegionControl';
 import UpLoadButton from './UpLoadButton';
+import VCheckBox from './VCheckBox';
 
 class FormSetControl extends Component {
 
@@ -60,7 +61,7 @@ class FormSetControl extends Component {
             name: lang.reportAttribute,
             value: 'reportAttribute'
         }];
-        if(level == 'report'){
+        if(level == 'report' || level == 'dataSource'){
             valueSourceList = [{
                 name: lang.manualSetting,
                 value: 'specified'
@@ -189,6 +190,9 @@ class FormSetControl extends Component {
                 case 'value':
                     ComponentType = Input;
                     break;
+                case 'vCheckbox':
+                    ComponentType = VCheckBox;
+                    break;
             }
             if(!ComponentType){
                 return null;
@@ -233,7 +237,7 @@ class FormSetControl extends Component {
                     {itemComponent}
                     {controlAfter}
                     {
-                        level != 'component' && state != 'view' && attributeState == 'edit' && valueSource ?
+                        (level == 'report' || level == 'page') && state != 'view' && attributeState == 'edit' && valueSource ?
                             <div>
                                 <span className="v-report-delete-btn" onClick={() => this.handleEditFormItem(formItem)}><Icon type="edit" /></span>
                                 <span className="v-report-delete-btn" onClick={() => this.handleDeleteFormItem(formItem)}><Icon type="close-circle-o" /></span>
@@ -259,7 +263,7 @@ class FormSetControl extends Component {
             <Form horizontal style={{marginTop: isGroup ? 0 : 8}}>
                 {groups}
                 {
-                    level != 'component' && state != 'view' ?
+                    (level == 'report' || level == 'page') && state != 'view' ?
                         <FormItem {...addBtnLayout}>
                             <Button type="dashed"  className="v-report-form-button" onClick={this.handleOpenAddFormItemModal.bind(this)}>
                                 <Icon type="plus"/>

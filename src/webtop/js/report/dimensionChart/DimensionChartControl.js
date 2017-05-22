@@ -9,25 +9,37 @@ import DimensionChart from './DimensionChart';
 class DimensionChartControl extends Component {
 
     render(){
-        const {zIndex,componentState} = this.props;
-        const {controlType,top,left,dimensionId,timeFrom,timeTo,limit,chartType,isShowNullValue} = objectUtility.integratedReportComponentData(this.props);
+        const {zIndex,componentState,dataSource} = this.props;
+        const {controlType,top,left,dimensionId,timeFrom,timeTo,limit,chartType,DataSourceName,isShowNullValue} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left};
         if(zIndex){
             defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
         }
-        const chartParams = {dimensionId,timeFrom,timeTo,limit};
+        const chartParams = {dimensionId,timeFrom,timeTo,limit,DataSourceName};
         const chartConfig = {chartType,isShowNullValue};
+        let metricSet = null;
+        if(dataSource && DataSourceName){
+            metricSet = {};
+            dataSource.forEach(item => {
+                const {dimensions} = item;
+                dimensions && dimensions.for(dimension => {
+                    if(dimension.id == dimensionId){
+                        metricSet.dimensions = [dimension];
+                    }
+                });
+            });
+        }
         if(controlType != 'two'){
             return (
                 <div style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                    <DimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig}
+                    <DimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} metricSet={metricSet}
                                     onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
                 </div>
             )
         }
         return (
             <div style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <DimensionChart componentState={componentState} chartConfig={chartConfig} params={chartParams}/>
+                <DimensionChart componentState={componentState} chartConfig={chartConfig} params={chartParams} metricSet={metricSet}/>
             </div>
         )
     }
