@@ -110,8 +110,8 @@ class PointDetailsChart extends Component {
                             }else if(param == 'ACC'){
                                 itemValue = percentageInSpec;
                             }
-                            let liItem = <li key={param} style={{backgroundColor: itemBackgroundColor}}>{name}</li>;
-                            let liItemValue = <li key={index}>{itemValue}</li>;
+                            let liItem = <li key={param}><div className="v-li-children-content"  style={{backgroundColor: itemBackgroundColor}}>{name}</div></li>;
+                            let liItemValue = <li key={index}><div className="v-li-children-content">{itemValue}</div></li>;
                             ulChildren.push(liItem);
                             ulChildrenValue.push(liItemValue);
                         });
@@ -141,11 +141,11 @@ class PointDetailsChart extends Component {
             </Menu>;
         }
         const chartStyle = {
-            height:117,
+            height:118,
             width:180
         };
         const noDataStyle = {
-            height:117,
+            height:118,
             width:180,
             textAlign: 'center',
             paddingTop: '45px'
