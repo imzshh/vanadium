@@ -70,7 +70,7 @@ class CpPpReportChart extends Component {
 
     setChart(){
         const {chartData,subChartData,lang,chartSet,grid,animation} = this.props;
-        const {showFormatter,showType,spec,reject,
+        const {showFormatter,showType,spec,reject,statisticPeriodType,
             showXAxis,tooltip,reportStatType} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.container);
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '50px';
@@ -97,7 +97,7 @@ class CpPpReportChart extends Component {
                     }
                     yAxis.push(item.value);
                 });
-                if(subChartData){
+                if(subChartData && statisticPeriodType != 16){
                     subChartData.forEach((subMenu,subIndex) => {
                         if(index == subIndex){
                             let subItems = subMenu.statistics;
