@@ -95,13 +95,13 @@ class SampleDetailPage extends Component {
             metrics.forEach((metric) => {
                 let dimension = {
                     name : metric.dimension.name,
-                    deviation : metric.deviation,
-                    value : metric.actual,
+                    deviation : metric.deviation || metric.deviation === 0 ? parseFloat(metric.deviation).toFixed(2) : metric.deviation,
+                    value : metric.actual || metric.actual === 0 ? parseFloat(metric.actual).toFixed(2) : metric.actual,
                 };
                 let tolerances = metric.dimension.tolerances;
                 if (tolerances) {
                     tolerances.forEach(tolerance => {
-                        dimension[tolerance.code] = tolerance.value;
+                        dimension[tolerance.code] = tolerance.value || tolerance.value === 0 ? parseFloat(tolerance.value).toFixed(2) : tolerance.value;
                     });
                 }
                 dimensions.push(dimension);

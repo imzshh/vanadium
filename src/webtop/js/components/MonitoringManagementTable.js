@@ -242,7 +242,7 @@ class MonitoringManagementTable extends Component {
         let tolerances = dimension.get('tolerances');
         tolerances.forEach(tolerance => {
             if(tolerance.get('value') || tolerance.get('value') === 0){
-                obj[tolerance.get('code')] = tolerance.get('value');
+                obj[tolerance.get('code')] = parseFloat(tolerance.get('value')).toFixed(2);
             }else{
                 obj[tolerance.get('code')] = '';
             }
