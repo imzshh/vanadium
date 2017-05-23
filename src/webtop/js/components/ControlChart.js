@@ -43,9 +43,7 @@ class ControlChart extends Component {
             width: '10px'
         };
         const {timeFrom,timeTo,limit,codes,modelId,dimensionId,subGroupCapacity,controlChartModes} = chartSet || {};
-        const exportUrl =`/export/ControlChartExport?PartId=${modelId}&PointId=${dimensionId}&subGroupCapacity=${subGroupCapacity}
-        &ControlMode=${controlChartModes}&Codes=${codes}
-        &Limit=${limit}&timeFrom=${timeFrom}&timeTo=${timeTo}`;
+        const exportUrl =`/export/dimensionControlChart?modelId=${modelId}&dimensionId=${dimensionId}&subGroupCapacity=${subGroupCapacity}&controlMode=${controlChartModes}&codes=${codes}&limit=${limit}&timeFrom=${timeFrom}&timeTo=${timeTo}`;
         const topHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
             <div onClick={this.handleViewControlChartClick.bind(this)}>
