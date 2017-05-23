@@ -55,9 +55,9 @@ class PointDetailsChart extends Component {
                     cpk = (statistic.cpk || statistic.cpk === 0) ? parseFloat(statistic.cpk).toFixed(2) : '-';
                     pp = (statistic.pp || statistic.pp === 0) ? parseFloat(statistic.pp).toFixed(2) : '-';
                     ppk = (statistic.ppk || statistic.ppk === 0) ? parseFloat(statistic.ppk).toFixed(2) : '-';
-                    sixSigma = (statistic.sixSigma || statistic.sixSigma == 0) ? parseFloat(statistic.sixSigma).toFixed(2) : '-';
+                    sixSigma = (statistic.sixSigma || statistic.sixSigma === 0) ? parseFloat(statistic.sixSigma).toFixed(2) : '-';
                     range = (statistic.range || statistic.range === 0) ? parseFloat(statistic.range).toFixed(2) : '-';
-                    percentageInSpec = (statistic.percentageInSpec || statistic.percentageInSpec == 0) ? parseFloat(statistic.percentageInSpec).toFixed(2) : '-';
+                    percentageInSpec = (statistic.percentageInSpec || statistic.percentageInSpec === 0) ? parseFloat(statistic.percentageInSpec).toFixed(2) : '-';
                     tolerances.forEach(tolerance => {
                         if(tolerance.code == 'SpecLower'){
                             specLower = (tolerance.value || tolerance.value === 0) ? parseFloat(tolerance.value).toFixed(2) : '-';
@@ -103,7 +103,7 @@ class PointDetailsChart extends Component {
                                 let lastBuildData = this.getLastBuild();
                                 if(lastBuildData){
                                     itemBackgroundColor = lastBuildData.itemStyle;
-                                    itemValue = lastBuildData.value ? lastBuildData.value : '-';
+                                    itemValue = lastBuildData.value || lastBuildData.value === 0 ? parseFloat(lastBuildData.value).toFixed(2) : '-';
                                 }else{
                                     itemValue = '-';
                                 }
