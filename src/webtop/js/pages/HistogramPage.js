@@ -33,7 +33,7 @@ class HistogramPage extends Component {
         const {sampleFormData,histogramData} = this.state;
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         let pointId = this.props.params["pointId"] ? this.props.params["pointId"] : 0;
-        const exportUrl =`/export/HistogramExport?PartId=${partId}&PointId=${pointId}&Codes=${sampleFormData.codes}&Limit=${sampleFormData.limit}&timeFrom=${sampleFormData.timeFrom}&timeTo=${sampleFormData.timeTo}`;
+        const exportUrl =`/export/dimensionHistogram?modelId=${partId}&dimensionId=${pointId}&codes=${sampleFormData.codes}&limit=${sampleFormData.limit}&timeFrom=${sampleFormData.timeFrom}&timeTo=${sampleFormData.timeTo}`;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return (
             <div>
