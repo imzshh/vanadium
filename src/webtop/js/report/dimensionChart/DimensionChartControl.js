@@ -17,18 +17,20 @@ class DimensionChartControl extends Component {
         }
         const chartParams = {dimensionId,timeFrom,timeTo,limit,DataSourceName};
         const chartConfig = {chartType,isShowNullValue};
-        let metricSet = null;
-        if(dataSource && DataSourceName){
-            metricSet = {};
-            dataSource.forEach(item => {
-                const {dimensions} = item;
+        let dimensionsList = [];
+        dataSource && dataSource.forEach(item => {
+            const {data,name} = item;
+            const {dimensions} = data || {};
+            if(name == DataSourceName){
                 dimensions && dimensions.for(dimension => {
                     if(dimension.id == dimensionId){
-                        metricSet.dimensions = [dimension];
+                        dimensionsList.push(dimension);
                     }
                 });
-            });
-        }
+            }
+        });
+        let metricSet = {dimensions:dimensionsList};
+        console.log('metricSet',metricSet);
         if(controlType != 'two'){
             return (
                 <div style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>

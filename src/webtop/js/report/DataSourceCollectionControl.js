@@ -39,6 +39,7 @@ class DataSourceCollectionControl extends Component {
     }
 
     componentDidMount(){
+        this.isMountedReportFlag = true;
         this.getDimensionChartData();
     }
 
@@ -46,6 +47,10 @@ class DataSourceCollectionControl extends Component {
         if(nextProps.dataSources != this.props.dataSources){
             this.getDimensionChartData();
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedReportFlag = false;
     }
 
     handleAddDataSource(){
@@ -79,7 +84,7 @@ class DataSourceCollectionControl extends Component {
 
     dimensionChartDataRequest(params){
         const {setError} = this.props;
-        const {timeFrom,timeTo,codes,limit,partId,id} = params || {};
+        const {timeFrom,timeTo,codes,limit,partId,id,dataSourceName} = params || {};
         if(((!timeFrom || !timeTo) && !limit) || !partId){
             return false;
         }
@@ -88,12 +93,13 @@ class DataSourceCollectionControl extends Component {
             timeTo: timeTo,
             codes: codes,
             limit: limit,
-            modelId: partId,
+            // modelId: parseInt(partId,10),
+            dimensionIds: [4,3,6,1163],
             includeDimensionStatistic: true
         };
         metricSetApi.getDimensionMetricSet(options).then(({response,body}) => {
             if(this.isMountedReportFlag){
-                this.updateDataSourceData(body.metricSet,id);
+                this.updateDataSourceData(body.metricSet,id,dataSourceName);
             }
         }).catch(err => {
             if(this.isMountedReportFlag){
@@ -102,21 +108,20 @@ class DataSourceCollectionControl extends Component {
         });
     }
 
-    updateDataSourceData(metricSet,id){
+    updateDataSourceData(metricSet,id,dataSourceName){
         const {onDataSourceChange,sourceData} = this.props;
         const dataList = sourceData ? [].concat(sourceData) : [];
         let currentDataIsExist = false;
         dataList && dataList.forEach(source => {
             if(source.id == id){
                 currentDataIsExist = true;
-                source.name = name;
                 source.data = body.metricSet;
             }
         });
         if(!currentDataIsExist){
             dataList.push({
                 id: id,
-                name: name,
+                name: dataSourceName,
                 data: metricSet
             });
         }
