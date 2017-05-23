@@ -102,7 +102,6 @@ class ReportTemplateCanvasControl extends Component {
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes}
                                           params={params} onSet={this.handleSureSelectComponent.bind(this)}
-                                          onDataChange={this.handleListenPageComponentParamsChange.bind(this)}
                                           onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
         let className = "v-canvas-normal";
@@ -129,8 +128,7 @@ class ReportTemplateCanvasControl extends Component {
         return !this.isEqualArrayOfObject(reportAttributes,this.props.reportAttributes) ||
             !this.isEqualArrayOfObject(pageAttributes,this.props.pageAttributes) ||
             !this.isEqualArrayOfObject(page,this.props.page) ||
-            !this.isEqualArrayOfObject(dataSource,this.props.dataSource) ||
-            !this.isEqualArrayOfObject(nextState.pageDataSource,this.state.pageDataSource) ||
+            dataSource != this.props.dataSource ||
             !objectUtility.isEqualObj(params,this.props.params);
     }
 
@@ -143,8 +141,14 @@ class ReportTemplateCanvasControl extends Component {
                 isEqual = false;
             }else{
                 array1.forEach((item,index) => {
-                    if(!objectUtility.isEqualObj(item,array2[index])){
-                        isEqual = false;
+                    if(objectUtility.getDataType(item) == 'object' && objectUtility.getDataType(item) == objectUtility.getDataType(array2[index])){
+                        if(!objectUtility.isEqualObj(item,array2[index])){
+                            isEqual = false;
+                        }
+                    }else if(objectUtility.getDataType(item) == 'array' && objectUtility.getDataType(item) == objectUtility.getDataType(array2[index])){
+                        isEqual = this.isEqualArrayOfObject(item,array2[index]);
+                    }else{
+                        isEqual = item == array2[index];
                     }
                 });
             }
@@ -163,17 +167,6 @@ class ReportTemplateCanvasControl extends Component {
     handleSureSelectComponent(item,index){
         const {onSelect} = this.props;
         onSelect && onSelect(item,index);
-    }
-
-    handleListenPageComponentParamsChange(dataSource){
-        const {onDataChange,state} = this.props;
-        if(state == 'export'){
-            this.setState({
-                pageDataSource: dataSource
-            });
-        }else{
-            onDataChange && onDataChange(dataSource);
-        }
     }
 }
 

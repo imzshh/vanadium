@@ -68,7 +68,7 @@ class ViewReportPage extends Component {
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
                                         <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}
                                                                      reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
-                                                                     dataSource={pageDataSource} onDataChange={this.handleListenPageChange.bind(this)}/>
+                                                                     dataSource={pageDataSource}/>
                                     </div>
                                 </div>
                             </div>
@@ -127,19 +127,13 @@ class ViewReportPage extends Component {
         this.setState({
             dataSourceConfigs: configs,
             currentDataSourceConfig: config,
-            paramsSetTabKey: 'dataSource',
+            selectedTabKey: 'dataSource',
         });
     }
 
     handleListenDataSourceChange(dataSource){
         this.setState({
             pageDataSource: dataSource,
-        });
-    }
-
-    handleListenPageChange(dataSource){
-        this.setState({
-            pageDataSource: dataSource
         });
     }
 

@@ -117,7 +117,7 @@ class DataSourceCollectionControl extends Component {
         dataList && dataList.forEach(source => {
             if(source.id == id){
                 currentDataIsExist = true;
-                source.data = body.metricSet;
+                source.data = metricSet;
             }
         });
         if(!currentDataIsExist){
