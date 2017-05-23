@@ -1,0 +1,92 @@
+/**
+ * Created by benyue.liu on 2017/5/22.
+ */
+import React, {Component, PropTypes} from 'react';
+import {getDataSourceConfig} from './dataSourceConfig/configIndex';
+import * as reduxUtility from '../utilities/reduxUtility';
+import {Modal,Select,Input,Form,message} from 'antd';
+const FormItem = Form.Item;
+const Option = Select.Option;
+import uuid from 'node-uuid';
+
+class AddDataSourceFormModal extends Component {
+
+    constructor(props){
+        super(props);
+        this.state = {
+            dataSourceType: 'partSizePassRate',
+            dataSourceName: ''
+        };
+    }
+
+    render(){
+        const {visible,lang} = this.props;
+        const {dataSourceType,dataSourceName} = this.state;
+        const formItemLayout = {
+            labelCol: {span: 6},
+            wrapperCol: {span: 16},
+        };
+        return (
+            <Modal visible={visible} title={lang.formItem} onOk={this.handleSureSelectDataSource.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+                <Form horizontal style={{marginTop: 8}}>
+                    <FormItem {...formItemLayout} label={lang.dataSourceName} required={true}>
+                        <Input value={dataSourceName} onChange={this.handleDataSourceNameChange.bind(this)}/>
+                    </FormItem>
+                    <FormItem {...formItemLayout} label={lang.dataSource}>
+                        <Select value={dataSourceType} onChange={this.handleSelectDataSourceChange.bind(this)}>
+                            <Option value="partSizePassRate">{lang.partSizeQualificationRateChart}</Option>
+                            <Option value="dimensionChart">{lang.dimensionChartNav}</Option>
+                        </Select>
+                    </FormItem>
+                </Form>
+            </Modal>
+        )
+    }
+
+    handleSureSelectDataSource(){
+        const {onSure,lang} = this.props;
+        const {dataSourceType,dataSourceName} = this.state;
+        if(!dataSourceName){
+            message.error(lang.dataSourceNameNotNull);
+            return false;
+        }
+        let dataSourceFormItems = getDataSourceConfig(lang,dataSourceType);
+        dataSourceFormItems && dataSourceFormItems.forEach(item => {
+            const {name,valueSource} = item;
+            if(name == "dataSourceName" && valueSource == 'specified'){
+                item.value = dataSourceName;
+            }
+        });
+        onSure({
+            id: uuid.v1(),
+            type: dataSourceType,
+            name: dataSourceName,
+            attributes: dataSourceFormItems
+        });
+    }
+
+    handleCancelModal(){
+        const {onCancel} = this.props;
+        onCancel();
+    }
+
+    handleDataSourceNameChange(e){
+        this.setState({
+            dataSourceName: e.target.value
+        });
+    }
+
+    handleSelectDataSourceChange(type){
+        this.setState({
+            dataSourceType: type,
+        });
+    }
+}
+
+export default reduxUtility.connectComponent({
+    component: AddDataSourceFormModal,
+    stateProps: [
+        'lang'
+    ],
+    actionProps: []
+});

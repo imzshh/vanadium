@@ -45,7 +45,7 @@
   top: 90px;
   left: 200px;
   right: 300px;
-  bottom: 0;
+  bottom: 100px;
   background-color: #eeeeee;
   overflow: auto;
 }
@@ -237,5 +237,11 @@
     display: table-cell;
     vertical-align: middle;
     text-align: center;
+  }
+}
+
+.v-report-tree {
+  .ant-tree li {
+    margin: 0;
   }
 }

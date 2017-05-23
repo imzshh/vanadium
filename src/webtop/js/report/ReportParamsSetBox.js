@@ -12,7 +12,7 @@ const TabPane = Tabs.TabPane;
 class ReportParamsSetBox extends Component {
 
     render(){
-        const {lang,reportFormItems,pageFormItems,component,state,selectKey,dataSource} = this.props;
+        const {lang,reportFormItems,pageFormItems,component,state,selectKey,dataSource,dataSourceFormItems} = this.props;
         const {attributes,type} = component || {};
         const attributeObj = {};
         attributes && attributes.forEach(attribute => {
@@ -48,7 +48,10 @@ class ReportParamsSetBox extends Component {
                                         onChange={this.handleComponentFormChange.bind(this)}/>
                     </TabPane>
                     <TabPane key="dataSource" tab={lang.dataSource}>
-                        <DataSourceControl dataSource={dataSource}/>
+                        {/*<DataSourceControl dataSource={dataSource}/>*/}
+                        <FormSetControl state={state} formItems={dataSourceFormItems} reportFormItems={reportFormItems} dataSource={dataSource}
+                                        level="dataSource"  key="dataSource" pageFormItems={pageFormItems}
+                                        onChange={this.handleDataSourceFormChange.bind(this)}/>
                     </TabPane>
                 </Tabs>
             </div>
@@ -68,6 +71,11 @@ class ReportParamsSetBox extends Component {
     handleComponentFormChange(formItems){
         const {onComponentChange} = this.props;
         onComponentChange && onComponentChange(formItems);
+    }
+
+    handleDataSourceFormChange(formItems){
+        const {onDataSourceChange} = this.props;
+        onDataSourceChange && onDataSourceChange(formItems);
     }
 
     handleSwitchSettingTab(key){

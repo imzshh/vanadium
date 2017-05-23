@@ -43,7 +43,7 @@ class ReportTemplateCanvasControl extends Component {
             switch (type){
                 case 'attribute':
                     ComponentType = TextAttributeControl;
-                    currentDataSource = state == 'export' ? pageDataSource : dataSource;
+                    currentDataSource = dataSource;
                     break;
                 case 'controlChart':
                     ComponentType = ControlChartControl;
@@ -59,6 +59,7 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'dimensionChart':
                     ComponentType = DimensionChartControl;
+                    currentDataSource = dataSource;
                     break;
                 case 'histogramChart':
                     ComponentType = HistogramChartControl;
@@ -77,7 +78,7 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'partSizeQualificationRate':
                     ComponentType = PartSizeQualificationRateControl;
-                    currentDataSource = state == 'export' ? pageDataSource : dataSource;
+                    currentDataSource = dataSource;
                     break;
                 case 'productQualityReport':
                     ComponentType = ProductQualityReportControl;

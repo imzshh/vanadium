@@ -217,6 +217,7 @@ export default {
     dataGrid:'数据列表',
     dataSource:'数据源',
     dataSourceName:'数据源名',
+    dataSourceNameNotNull:'数据源名不能为空',
     dataType:'数据类型',
     date: '日期',
     dateSelect: '选择日期',

@@ -220,6 +220,7 @@ export default {
     dataGrid:'Raw data',
     dataSource:'Data source',
     dataSourceName:'Data source name',
+    dataSourceNameNotNull:'Data source name not null',
     dataType: 'Data type',
     date: 'Date',
     dateSelect: 'Select date',

@@ -4,9 +4,9 @@
 import React, {Component, PropTypes} from 'react';
 import * as apiUtility from '../utilities/apiUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import DataSourceCollectionControl from './DataSourceCollectionControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import * as reportApi from '../apis/reportApi';
-import base64 from 'base-64';
 
 class ExportReportTemplatePage extends Component {
 
@@ -14,12 +14,14 @@ class ExportReportTemplatePage extends Component {
         super(props);
         this.state = {
             currentReport: [],
-            reportAttributes: []
+            reportAttributes: [],
+            pageDataSource: [],
+            dataSourceConfigs: []
         };
     }
 
     render(){
-        const {currentReport,reportAttributes} = this.state;
+        const {currentReport,reportAttributes,pageDataSource,dataSourceConfigs} = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const reportAttributeList = reportAttributes ? [].concat(reportAttributes) : [];
@@ -43,7 +45,7 @@ class ExportReportTemplatePage extends Component {
                 });
             }
             reportItems.push(<ReportTemplateCanvasControl page={item.components} key={item.id} pageAttributes={pageAttributes}
-                                                          reportAttributes={reportAttributeList} params={urlParams}
+                                                          reportAttributes={reportAttributeList} params={urlParams} dataSource={pageDataSource}
                                                           index={index} isPaging={true} state="export"
                                                           onLoaded={this.handleComponentDataLoaded.bind(this)}/>);
             if(!paramsLength && index < currentReport.length - 1){
@@ -53,6 +55,10 @@ class ExportReportTemplatePage extends Component {
         return (
             <div className="v-export-report">
                 {reportItems}
+                <div className="v-hide-div">
+                    <DataSourceCollectionControl dataSources={dataSourceConfigs} report={currentReport} sourceData={pageDataSource} state="view"
+                                                 onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
+                </div>
             </div>
         )
     }
@@ -82,6 +88,12 @@ class ExportReportTemplatePage extends Component {
         this.isMountedReportTplFlag = false;
     }
 
+    handleListenDataSourceChange(dataSource){
+        this.setState({
+            pageDataSource: dataSource,
+        });
+    }
+
     handleComponentDataLoaded(){
         this.pageDataLoadCount = this.pageDataLoadCount - 1;
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
@@ -96,8 +108,9 @@ class ExportReportTemplatePage extends Component {
             reportApi.getReportById(reportId).then(({response,body}) => {
                 if(this.isMountedReportTplFlag){
                     const {detail} = body.report || {};
-                    const {attributes,pages} = detail || {};
+                    const {attributes,pages,dataSources} = detail || {};
                     this.setState({
+                        dataSourceConfigs: dataSources || [],
                         currentReport: pages || [],
                         reportAttributes: attributes
                     });
