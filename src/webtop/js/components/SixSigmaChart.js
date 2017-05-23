@@ -75,7 +75,7 @@ class SixSigmaChart extends Component {
 
     getSixSigmaChart(){
         const {chartData,subChartData,lang,animation,chartSet,grid} = this.props;
-        const {showFormatter = 'percentage',showType,sixSigmaSpec,sixSigmaReject,showXAxis,tooltip} = chartSet || {};
+        const {showFormatter = 'percentage',showType,sixSigmaSpec,sixSigmaReject,showXAxis,tooltip,statisticPeriodType} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.sixSigma);
         let legend = [],series = [],xAxis = [],yMinValue = null,yMaxValue = null,bottomMargin = '50px';
         if(chartData){
@@ -101,7 +101,7 @@ class SixSigmaChart extends Component {
                     }
                     yAxis.push(item.value);
                 });
-                if(subChartData){
+                if(subChartData && statisticPeriodType != 16){
                     const subMenu = subChartData[index];
                     if(subMenu){
                         let subItems = subMenu.statistics;

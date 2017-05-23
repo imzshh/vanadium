@@ -63,6 +63,7 @@ class CpPpPage extends Component {
             reportStatType: reportStatType ? reportStatType.toLocaleUpperCase() : reportStatType,
             isLabel: isLabel,
             showFormatter,
+            statisticPeriodType: reportDurationType,
             showType: reportDurationType == 16 ? statisticPeriodType : reportDurationType,
             spec,
             reject,
@@ -73,7 +74,6 @@ class CpPpPage extends Component {
         const cardSwitchHtml = <div className="sixSigmaButton">
                 <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}/>
                 <SixSigmaLimitSettingCard onChange={this.getChangeCpPpLimitValue.bind(this)} sixSigmaSpec={spec} sixSigmaReject={reject} />
-            {/*<Checkbox style={{display: 'inline-block',marginLeft: '8px'}} checked={isLabel} onChange={this.handleIsShowBarLabelChange.bind(this)}>{lang.showLabel}</Checkbox>*/}
         </div>;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         const options = [{ label: 'X', value: 'x' },{ label: 'Y', value: 'y' },{ label: 'Z', value: 'z' }];
