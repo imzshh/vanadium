@@ -17,6 +17,147 @@ export function parseCycles(cycles) {
 }
 
 /*--------------------------------------------- Tendency chart setting start ---------------------------------------------*/
+function isTrendToleranceSet(tolerance) {
+    const {TrendUpper,TrendLower} = tolerance || {};
+    return (TrendUpper || TrendUpper === 0) && (TrendLower || TrendLower === 0)
+}
+
+function isSpecToleranceSet(tolerance) {
+    const {SpecUpper,SpecLower} = tolerance || {};
+    return (SpecUpper || SpecUpper === 0) && (SpecLower || SpecLower === 0)
+}
+
+function isRejectToleranceSet(tolerance) {
+    const {RejectUpper,RejectLower} = tolerance || {};
+    return (RejectUpper || RejectUpper === 0) && (RejectLower || RejectLower === 0)
+}
+
+function getDisplayColorViaTrend(tolerance,value) {
+    const {TrendLower,TrendUpper} = tolerance || {};
+    if (TrendLower <= value && value <= TrendUpper){
+        return webtopUtility.getGreenColor();
+    }else{
+        return webtopUtility.getRedColor();
+    }
+}
+
+function getDisplayColorViaSpec(tolerance,value) {
+    const {SpecUpper,SpecLower} = tolerance || {};
+    if (SpecLower <= value && value <= SpecUpper){
+        return webtopUtility.getGreenColor();
+    }else{
+        return webtopUtility.getRedColor();
+    }
+}
+
+function getDisplayColorViaReject(tolerance,value) {
+    const {RejectUpper,RejectLower} = tolerance || {};
+    if (RejectLower <= value && value <= RejectUpper){
+        return webtopUtility.getGreenColor();
+    }else{
+        return webtopUtility.getFuchsiaColor();
+    }
+}
+
+function getDisplayColorViaTrendAndSpec(tolerance,value) {
+    const {RejectUpper,RejectLower,SpecUpper,SpecLower,TrendLower,TrendUpper} = tolerance || {};
+    if (SpecLower < TrendLower && SpecUpper > TrendUpper){
+        if (TrendLower <= value && value <= TrendUpper){
+            return webtopUtility.getGreenColor();
+        } else if (SpecLower <= value && value <= SpecUpper){
+            return webtopUtility.getYellowColor();
+        } else {
+            return webtopUtility.getRedColor();
+        }
+    } else {
+        if (SpecLower <= value && value <= SpecUpper) {
+            return webtopUtility.getGreenColor();
+        } else if (TrendLower <= value && value <= TrendUpper) {
+            return webtopUtility.getYellowColor();
+        } else {
+            return webtopUtility.getRedColor();
+        }
+    }
+}
+
+function getDisplayColorViaSpecAndReject(tolerance,value) {
+    const {RejectUpper,RejectLower,SpecUpper,SpecLower,TrendLower,TrendUpper} = tolerance || {};
+    if (SpecLower <= value && value <= SpecUpper) {
+        return webtopUtility.getGreenColor();
+    } else if (RejectLower <= value && value <= RejectUpper) {
+        return webtopUtility.getRedColor();
+    } else {
+        return webtopUtility.getFuchsiaColor();
+    }
+}
+
+function getDisplayColorViaTrendAndReject(tolerance,value) {
+    const {RejectUpper,RejectLower,TrendLower,TrendUpper} = tolerance || {};
+    if (TrendLower <= value && value <= TrendUpper) {
+        return webtopUtility.getGreenColor();
+    } else if (RejectLower <= value && value <= RejectUpper) {
+        return webtopUtility.getRedColor();
+    } else {
+        return webtopUtility.getFuchsiaColor();
+    }
+}
+
+function getDisplayColorViaTrendAndSpecAndReject(tolerance,value) {
+    const {RejectUpper,RejectLower,SpecUpper,SpecLower,TrendLower,TrendUpper} = tolerance || {};
+    if (SpecLower < TrendLower && SpecUpper > TrendUpper) {
+        if (TrendLower <= value && value <= TrendUpper) {
+            return webtopUtility.getGreenColor();
+        } else if (SpecLower <= value && value <= SpecUpper) {
+            return webtopUtility.getYellowColor();
+        } else if (RejectLower <= value && value <= RejectUpper) {
+            return webtopUtility.getRedColor();
+        } else {
+            return webtopUtility.getFuchsiaColor();
+        }
+    } else {
+        if (SpecLower <= value && value <= SpecUpper) {
+            return webtopUtility.getGreenColor();
+        } else if (TrendLower <= value && value <= TrendUpper) {
+            return webtopUtility.getYellowColor();
+        } else if (RejectLower <= value && value <= RejectUpper) {
+            return webtopUtility.getRedColor();
+        } else {
+            return webtopUtility.getFuchsiaColor();
+        }
+    }
+}
+
+function getMeasuredValueDisplayColor(tolerance,value) {
+    if (!value && value !== 0) {
+        return webtopUtility.getGrayColor();
+    }
+    var isTrendSet = isTrendToleranceSet(tolerance);
+    var isSpecSet = isSpecToleranceSet(tolerance);
+    var isRejectSet = isRejectToleranceSet(tolerance);
+    if (isTrendSet && !isSpecSet && !isRejectSet) {
+        return getDisplayColorViaTrend(tolerance,value);
+    }
+    if (!isTrendSet && isSpecSet && !isRejectSet) {
+        return getDisplayColorViaSpec(tolerance,value);
+    }
+    if (!isTrendSet && !isSpecSet && isRejectSet) {
+        return getDisplayColorViaReject(tolerance,value);
+    }
+    if (isTrendSet && isSpecSet && !isRejectSet) {
+        return getDisplayColorViaTrendAndSpec(tolerance,value);
+    }
+    if (isTrendSet && !isSpecSet && isRejectSet) {
+        return getDisplayColorViaTrendAndReject(tolerance,value);
+    }
+    if (!isTrendSet && isSpecSet && isRejectSet) {
+        return getDisplayColorViaSpecAndReject(tolerance,value);
+    }
+    if (isTrendSet && isSpecSet && isRejectSet) {
+        return getDisplayColorViaTrendAndSpecAndReject(tolerance, value);
+    }
+    return webtopUtility.getGrayColor();
+}
+
 export function setMetricChart(chartData,chartSet){
     const {chartType = 'line', valueType = 'deviation', isShowNullValue = false,lang} = chartSet || {};
     let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
@@ -32,13 +173,17 @@ export function setMetricChart(chartData,chartSet){
                 });
                 maxValue = tolerance.RejectUpper;
                 minValue = tolerance.RejectLower;
+                if(valueType == 'measured'){
+                    maxValue = tolerance.RejectUpper + tolerance.Nominal;
+                    minValue = tolerance.RejectLower + tolerance.Nominal;
+                }
             }
-            const ut = valueType == 'deviation' ? tolerance.TrendUpper : tolerance.TrendUpper + tolerance.Nominal;
-            const lt = valueType == 'deviation' ? tolerance.TrendLower : tolerance.TrendLower + tolerance.Nominal;
-            const us = valueType == 'deviation' ? tolerance.SpecUpper : tolerance.SpecUpper + tolerance.Nominal;
-            const ls = valueType == 'deviation' ? tolerance.SpecLower : tolerance.SpecLower + tolerance.Nominal;
-            const ur = valueType == 'deviation' ? tolerance.RejectUpper : tolerance.RejectUpper + tolerance.Nominal;
-            const lr = valueType == 'deviation' ? tolerance.RejectLower : tolerance.RejectLower + tolerance.Nominal;
+            let ut = valueType == 'deviation' ? tolerance.TrendUpper : tolerance.TrendUpper + tolerance.Nominal;
+            let lt = valueType == 'deviation' ? tolerance.TrendLower : tolerance.TrendLower + tolerance.Nominal;
+            let us = valueType == 'deviation' ? tolerance.SpecUpper : tolerance.SpecUpper + tolerance.Nominal;
+            let ls = valueType == 'deviation' ? tolerance.SpecLower : tolerance.SpecLower + tolerance.Nominal;
+            let ur = valueType == 'deviation' ? tolerance.RejectUpper : tolerance.RejectUpper + tolerance.Nominal;
+            let lr = valueType == 'deviation' ? tolerance.RejectLower : tolerance.RejectLower + tolerance.Nominal;
             let baseLineValue = '';
             if((ut || ut === 0) && (lt || lt === 0)){
                 baseLineValue = (ut + lt)/2;
@@ -61,32 +206,28 @@ export function setMetricChart(chartData,chartSet){
                             if(value || value === 0){
                                 if(maxValue || maxValue === 0){
                                     maxValue = maxValue > value ? maxValue : value;
+                                }else{
+                                    maxValue = value;
                                 }
                                 if(minValue || minValue === 0){
                                     minValue = minValue < value ? minValue : value;
+                                }else{
+                                    minValue = value;
                                 }
                             }
-                            if(tolerance.TrendLower <= value && value <= tolerance.TrendUpper){
-                                barColor = webtopUtility.getGreenColor();
-                            }else if(tolerance.SpecLower <= value && value <= tolerance.SpecUpper){
-                                barColor = webtopUtility.getYellowColor();
-                            }else if(tolerance.RejectLower <= value && value <= tolerance.RejectUpper){
-                                barColor = webtopUtility.getRedColor();
-                            }else{
-                                barColor = webtopUtility.getFuchsiaColor();
-                            }
+                            barColor = getMeasuredValueDisplayColor(tolerance,metric.deviation);
                             if (dimensionIndex === 0) {
                                 const date = metric.time ? DateTime.parse(metric.time).toString() : '';
                                 const code = metric.code || metric.name || '';
                                 xAxis.push(`${lang.sampleCode}:${code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
                             }
                             yAxis.push({value: value,itemStyle: {normal: {color: barColor}}});
-                            utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                            ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                            usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                            lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                            urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
-                            lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            (ut || ut === 0) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            (lt || lt === 0) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            (us || us === 0) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            (ls || ls === 0) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            (ur || ur === 0) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            (lr || lr === 0) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
                         }
                     }else{
                         if(isShowNullValue){
@@ -96,12 +237,12 @@ export function setMetricChart(chartData,chartSet){
                                 xAxis.push(`${lang.sampleCode}:${code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
                             }
                             yAxis.push({value: ''});
-                            utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                            ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                            usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                            lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                            urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
-                            lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            (ut || ut === 0) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            (lt || lt === 0) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            (us || us === 0) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            (ls || ls === 0) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            (ur || ur === 0) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            (lr || lr === 0) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
                         }
                     }
                 }
@@ -217,6 +358,10 @@ export function setDimensionChart(chartData,chartSet){
                 });
                 maxValue = tolerance.SpecUpper;
                 minValue = tolerance.SpecLower;
+                if(valueType == 'measured'){
+                    maxValue = tolerance.SpecUpper + tolerance.Nominal;
+                    minValue = tolerance.SpecLower + tolerance.Nominal;
+                }
                 specUpper = tolerance.SpecUpper && tolerance.SpecUpper > 0 ? '+' + tolerance.SpecUpper : tolerance.SpecUpper;
                 specLower = tolerance.SpecLower && tolerance.SpecLower > 0 ? '+' + tolerance.SpecLower : tolerance.SpecLower;
             }
@@ -236,12 +381,16 @@ export function setDimensionChart(chartData,chartSet){
                             if(value || value === 0){
                                 if(maxValue || maxValue === 0){
                                     maxValue = maxValue > value ? maxValue : value;
+                                }else{
+                                    maxValue = value;
                                 }
                                 if(minValue || minValue === 0){
                                     minValue = minValue < value ? minValue : value;
+                                }else{
+                                    minValue = value;
                                 }
                             }
-                            if(tolerance.SpecLower > value || value > tolerance.SpecUpper){
+                            if(isSpecToleranceSet(tolerance) && (tolerance.SpecLower > value || value > tolerance.SpecUpper)){
                                 barColor = webtopUtility.getRedColor();
                             }
                             const xValue = value && value > 0 ? '+' + value : value;
