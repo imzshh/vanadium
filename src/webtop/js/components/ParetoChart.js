@@ -75,14 +75,23 @@ class ParetoChart extends Component {
 
     setChartData(){
         const {chartData,animation,lang,chartSet} =this.props;
-        const {statisticType,tooltip,orderByDesc} = chartSet || {};
+        const {statisticType,tooltip,orderByDesc,isShowCii} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.container);
-        let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
+        let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null,notNullValues = [];
         if (chartData) {
             let dataPointList = chartData;
             let baseLineValue = this.getBaseLineValue(chartSet, statisticType);
             let totalCount = dataPointList.length, index = 0;
-            let splitIndex = Math.ceil(totalCount * chartSet.displayLine / 100);
+            dataPointList.forEach(item => {
+                if(item.value != null){
+                    let value = parseFloat(item.value).toFixed(2);
+                    notNullValues.push(value);
+                }
+            });
+            if(isShowCii){
+                totalCount = notNullValues.length;
+            }
+            let splitIndex = Math.round(totalCount * chartSet.displayLine / 100);
             dataPointList.forEach(data=> {
                 let value = parseFloat(data.value).toFixed(2);
                 yLowBaseLineValue.push(-baseLineValue);
@@ -122,26 +131,6 @@ class ParetoChart extends Component {
                 }
                 index++;
             });
-        }
-        let title = "";
-        if (statisticType == "Average") {
-            title = lang.average;
-        } else if (statisticType == "Range") {
-            title = lang.rangeValue;
-        } else if (statisticType == "Sigma") {
-            title = lang.sigmaValue;
-        } else if (statisticType == "SixSigma") {
-            title = lang.sixSigma;
-        } else if (statisticType == "CP") {
-            title = lang.cpValue;
-        } else if (statisticType == "PP") {
-            title = lang.ppValue;
-        } else if (statisticType == "CPK") {
-            title = lang.cpkValue;
-        } else if (statisticType == "PPK") {
-            title = lang.ppkValue;
-        } else if (statisticType == "SPEC") {
-            title = lang.percentageOfPass;
         }
 
         const option = {
