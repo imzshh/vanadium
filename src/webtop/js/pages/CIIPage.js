@@ -68,12 +68,13 @@ class CIIPage extends Component {
             displayLine: getUserSettingValue(userSettings, "displayLine", 5),
             specLine: getUserSettingValue(userSettings, "specLine", 0),
             statisticType: "SixSigma",
-            orderByDesc: "true"
+            orderByDesc: "true",
+            isShowCii: true
         };
         if(displayLine){
             paretoSetting = {
                 displayLine: displayLine,
-                noShowSixSigmaNotNull: true
+                isShowCii: true
             };
         }
         const formItemLayout = {
