@@ -174,7 +174,7 @@ class MakeReportPage extends Component {
                         </div>
                         <div className="v-make-report-set">
                             <ReportParamsSetBox component={currentComponent} dataSource={pageDataSource} reportFormItems={reportFormItems}
-                                                pageFormItems={pageFormItems} selectKey={paramsSetTabKey} dataSourceFormItems={currentDataSourceConfig && currentDataSourceConfig.attributes}
+                                                pageFormItems={pageFormItems} selectKey={paramsSetTabKey} dataSourceConfig={currentDataSourceConfig}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
                                                 onComponentChange={this.handleComponentFormParamsChange.bind(this)}

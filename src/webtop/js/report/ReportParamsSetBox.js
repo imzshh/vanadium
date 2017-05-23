@@ -4,6 +4,7 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {getFormConfig} from './reportFormConfigIndex';
+import {getDataSourceConfig} from './dataSourceConfig/configIndex';
 import {Tabs} from 'antd';
 import FormSetControl from './FormSetControl';
 const TabPane = Tabs.TabPane;
@@ -11,14 +12,22 @@ const TabPane = Tabs.TabPane;
 class ReportParamsSetBox extends Component {
 
     render(){
-        const {lang,reportFormItems,pageFormItems,component,state,selectKey,dataSource,dataSourceFormItems} = this.props;
-        const {attributes,type} = component || {};
+        const {lang,reportFormItems,pageFormItems,component,state,selectKey,dataSource,dataSourceConfig} = this.props;
+        const componentFormItems = [],dataSourceFormItems = [];
+        let attributeList = [],formConfig = [];
+        if(selectKey == 'component'){
+            const {attributes,type} = component || {};
+            attributeList = attributes;
+            formConfig = getFormConfig(lang,type);
+        }else if(selectKey == 'dataSource'){
+            const {attributes,type} = dataSourceConfig || {};
+            attributeList = attributes;
+            formConfig = getDataSourceConfig(lang,type);
+        }
         const attributeObj = {};
-        attributes && attributes.forEach(attribute => {
+        attributeList && attributeList.forEach(attribute => {
             attributeObj[attribute.name] = attribute;
         });
-        let formConfig = getFormConfig(lang,type);
-        const componentFormItems = [];
         formConfig && formConfig.forEach(item => {
             const attribute = attributeObj[item.name];
             const {value,valueSource,sourceFieldName} = attribute || {};
@@ -28,7 +37,11 @@ class ReportParamsSetBox extends Component {
             }else{
                 item.sourceFieldName = sourceFieldName;
             }
-            componentFormItems.push(item);
+            if(selectKey == 'component'){
+                componentFormItems.push(item);
+            }else if(selectKey == 'dataSource'){
+                dataSourceFormItems.push(item);
+            }
         });
         return (
             <div className="v-report-set-content">
@@ -47,7 +60,7 @@ class ReportParamsSetBox extends Component {
                                         onChange={this.handleComponentFormChange.bind(this)}/>
                     </TabPane>
                     <TabPane key="dataSource" tab={lang.dataSource}>
-                        <FormSetControl formItems={dataSourceFormItems} reportFormItems={reportFormItems} dataSource={dataSource}
+                        <FormSetControl state={state} formItems={dataSourceFormItems} reportFormItems={reportFormItems} dataSource={dataSource}
                                         level="dataSource"  key="dataSource" pageFormItems={pageFormItems}
                                         onChange={this.handleDataSourceFormChange.bind(this)}/>
                     </TabPane>
