@@ -45,7 +45,11 @@ class DataGridPage extends Component {
             overflow:'auto'
         };
         let model = parts.getById(partId);
-        const exportUrl = `/export/MetricSet?partId=${partId}&DimensionIds=${dimensionIds}&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&Limit=${sampleFormData.limit}&Codes=${sampleFormData.codes}`;
+        let exportUrl = `/export/metricSet?modelId=${partId}`;
+        if (dimensionIds.length) {
+            exportUrl += `&dimensionIds=${dimensionIds}`;
+        }
+        exportUrl += `&timeFrom=${sampleFormData.timeFrom}&timeTo=${this.state.sampleFormData.timeTo}&limit=${sampleFormData.limit}&codes=${sampleFormData.codes}`;
         return (
             <div>
                 <div className='v-left-form'>
