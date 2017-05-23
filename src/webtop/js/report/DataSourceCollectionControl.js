@@ -19,7 +19,7 @@ class DataSourceCollectionControl extends Component {
     }
 
     render(){
-        const {dataSources} = this.props;
+        const {dataSources,state} = this.props;
         const {addDataSourceModalVisible,AddDataSourceFormModal} = this.state;
         let dataSourceComponents = [];
         dataSources && dataSources.forEach(item => {
@@ -30,7 +30,9 @@ class DataSourceCollectionControl extends Component {
             <div className="v-report-data-source-container">
                 <div className="v-toolbar v-data-source-btn-menu">
                     {dataSourceComponents}
-                    <Button type="dashed" onClick={this.handleAddDataSource.bind(this)}><Icon type="plus"/></Button>
+                    {
+                        state != 'view' ? <Button type="dashed" onClick={this.handleAddDataSource.bind(this)}><Icon type="plus"/></Button> : ''
+                    }
                 </div>
                 <AddDataSourceFormModal visible={addDataSourceModalVisible} onSure={this.handleSureAddDataSource.bind(this)}
                                         onCancel={this.handleCancelModal.bind(this)}/>

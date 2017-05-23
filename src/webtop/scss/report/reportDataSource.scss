@@ -22,6 +22,18 @@
   overflow: auto;
 }
 
+.v-view-report-data-source {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 300px;
+  height: 100px;
+  padding: 5px;
+  border-top: 1px solid $border-color;
+  background-color: #FFFFFF;
+  overflow: auto;
+}
+
 .v-data-source-menu {
   margin-top: 5px;
   li {

@@ -48,7 +48,7 @@ class MakeReportPage extends Component {
             pageFormItems: [],
             pageDataSource: [],
             dataSourceConfigs: [],
-            currentDataSourceConfig: [],
+            currentDataSourceConfig: null,
             paramsSetTabKey: 'report',
             rightClickSet: null
         };

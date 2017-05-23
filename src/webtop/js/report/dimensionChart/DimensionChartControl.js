@@ -22,15 +22,14 @@ class DimensionChartControl extends Component {
             const {data,name} = item;
             const {dimensions} = data || {};
             if(name == DataSourceName){
-                dimensions && dimensions.for(dimension => {
+                dimensions && dimensions.forEach(dimension => {
                     if(dimension.id == dimensionId){
                         dimensionsList.push(dimension);
                     }
                 });
             }
         });
-        let metricSet = {dimensions:dimensionsList};
-        console.log('metricSet',metricSet);
+        const metricSet = {dimensions:dimensionsList};
         if(controlType != 'two'){
             return (
                 <div style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>

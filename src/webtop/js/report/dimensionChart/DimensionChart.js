@@ -112,8 +112,9 @@ class DimensionChart extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
+        const {DataSourceName} = this.props.params || {};
         this.myChart = echarts.init(this.refs.dimensionChart);
-        this.listMetricsRequest();
+        !DataSourceName && this.listMetricsRequest();
     }
 
     componentDidUpdate(nextProps,nextState){

@@ -5,6 +5,7 @@ import React, {Component, PropTypes} from 'react';
 import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import DataSourceCollectionControl from './DataSourceCollectionControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
@@ -23,14 +24,16 @@ class ViewReportPage extends Component {
             currentComponent: null,
             reportFormItems: [],
             pageFormItems: [],
-            pageDataSource: []
+            pageDataSource: [],
+            dataSourceConfigs: []
         };
     }
 
     render(){
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
-        const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems,selectedTabKey,pageDataSource} = this.state;
+        const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems,selectedTabKey,pageDataSource,
+            dataSourceConfigs,currentDataSourceConfig} = this.state;
         const {attributes} = currentComponent || {};
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
         const reportAttributes = reportFormItems ? [].concat(reportFormItems) : [];
@@ -55,7 +58,7 @@ class ViewReportPage extends Component {
                     <div className="v-view-report">
                         <div className="v-report-header">
                             <ReportHeaderToolControl report={report} page={pageComponents} pageId={pageId} params={params}
-                                                     router={this.context.router} name={reportName} state='view'
+                                                     router={this.context.router} name={reportName} state='view' dataSourceConfigs={dataSourceConfigs}
                                                      reportAttributes={reportAttributes} pageAttributes={pageAttributes}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
@@ -72,12 +75,19 @@ class ViewReportPage extends Component {
                         </div>
                         <div className="v-make-report-set">
                             <ReportParamsSetBox component={currentComponent} state="view" selectKey={selectedTabKey}
-                                                reportFormItems={reportAttributes} pageFormItems={pageAttributes} dataSource={pageDataSource}
+                                                reportFormItems={reportAttributes} pageFormItems={pageAttributes}
+                                                dataSource={pageDataSource} dataSourceFormItems={currentDataSourceConfig && currentDataSourceConfig.attributes}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
                                                 onComponentChange={this.handleComponentFormParamsChange.bind(this)}
+                                                onDataSourceChange={this.handleDataSourceFormParamsChange.bind(this)}
                                                 onTabChange={this.handleTabChange.bind(this)}/>
                         </div>
+                    </div>
+                    <div className="v-view-report-data-source">
+                        <DataSourceCollectionControl dataSources={dataSourceConfigs} report={report} sourceData={pageDataSource} state="view"
+                                                     onDataSourceChange={this.handleListenDataSourceChange.bind(this)}
+                                                     onChange={this.handleListenDataSourceSelect.bind(this)}/>
                     </div>
                 </div>
             </div>
@@ -96,6 +106,34 @@ class ViewReportPage extends Component {
     handleReportFormParamsChange(formItems){
         this.setState({
             reportFormItems: formItems
+        });
+    }
+
+    handleDataSourceFormParamsChange(formItems){
+        const {dataSourceConfigs,currentDataSourceConfig} = this.state;
+        const {id} = currentDataSourceConfig || {};
+        let configs = dataSourceConfigs ? [].concat(dataSourceConfigs) : [];
+        configs.forEach(item => {
+            if(item.id == id){
+                item.attributes = formItems;
+            }
+        });
+        this.setState({
+            dataSourceConfigs: configs,
+        });
+    }
+
+    handleListenDataSourceSelect(configs,config){
+        this.setState({
+            dataSourceConfigs: configs,
+            currentDataSourceConfig: config,
+            paramsSetTabKey: 'dataSource',
+        });
+    }
+
+    handleListenDataSourceChange(dataSource){
+        this.setState({
+            pageDataSource: dataSource,
         });
     }
 
@@ -158,9 +196,10 @@ class ViewReportPage extends Component {
             reportApi.getReportById(reportId).then(({response,body}) => {
                 if(this.isMountedReportFlag){
                     const {detail,name} = body.report || {};
-                    const {pages,attributes} = detail || {};
+                    const {pages,attributes,dataSources} = detail || {};
                     const item = pages && pages.length ? pages[0] : null;
                     this.setState({
+                        dataSourceConfigs: dataSources || [],
                         report: pages || [],
                         reportName: name,
                         reportFormItems: attributes || [],
