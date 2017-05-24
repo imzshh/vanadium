@@ -111,6 +111,9 @@ export function getDataType(data) {
         case "[object Boolean]":
             dataType = 'boolean';
             break;
+        case "[object Date]":
+            dataType = 'date';
+            break;
         case "[object Function]":
             dataType = 'function';
             break;

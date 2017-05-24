@@ -2,7 +2,6 @@
  * Created by benyue.liu on 2017/5/18.
  */
 import React, {Component, PropTypes} from 'react';
-import DateTime from '../../utilities/DateTime';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
@@ -24,12 +23,19 @@ class PartSizeQualificationRateChart extends Component {
     }
 
     render() {
-        const {params,componentState,lang} = this.props;
+        const {params,componentState,lang,dataSource} = this.props;
         const {isLoading,qualityStatistics} = this.state;
         const {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
-            isUndeterminedSelected,timeFrom,timeTo,limit} = params || {};
+            isUndeterminedSelected,timeFrom,timeTo,limit,DataSourceName} = params || {};
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
-        const contentClassName = isLoading || !qualityStatistics ? 'v-hide-div' : '';
+        let contentClassName = isLoading || !qualityStatistics ? 'v-hide-div' : '';
+        let loadingFlag = isLoading;
+        let promptFlag = !qualityStatistics && !isLoading;
+        if(DataSourceName){
+            contentClassName = !dataSource ? 'v-hide-div' : '';
+            loadingFlag = !dataSource;
+            promptFlag = false;
+        }
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit)){
             subTitle = lang.noSelectedSamples;
@@ -43,20 +49,20 @@ class PartSizeQualificationRateChart extends Component {
                     <div ref="partSizeQRChart" className='v-report-chart'/>
                 </div>
                 <div className="v-PartSizeQualificationRate-table">
-                    <PartSizeQualificationRateTable data={qualityStatistics} params={tableParams}/>
+                    <PartSizeQualificationRateTable data={DataSourceName ? dataSource : qualityStatistics} params={tableParams}/>
                 </div>
             </div>
         }
         return (
             <div className="v-report-component-wrapper">
-                <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!qualityStatistics && !isLoading} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
+                <LoadingControl isLoading={loadingFlag}/>
+                <DefaultContentPromptControl isShow={promptFlag} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
                 <div className={contentClassName}>
                     <div className="v-PartSizeQualificationRate-chart">
                         <div ref="partSizeQRChart" className='v-report-chart'/>
                     </div>
                     <div className="v-PartSizeQualificationRate-table">
-                        <PartSizeQualificationRateTable data={qualityStatistics} params={tableParams}/>
+                        <PartSizeQualificationRateTable data={DataSourceName ? dataSource : qualityStatistics} params={tableParams}/>
                     </div>
                 </div>
             </div>
@@ -66,30 +72,31 @@ class PartSizeQualificationRateChart extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.partSizeQRChart);
-        this.createDataSource();
-        this.getQualificationRateChartData();
+        const {DataSourceName} = this.props.params || {};
+        !DataSourceName && this.getQualificationRateChartData();
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const {onDataLoaded,componentState,params,chartConfig,dataSourceName} = this.props;
+        const {onDataLoaded,componentState,params,chartConfig,dataSource} = this.props;
         const {qualityStatistics,isDataLoaded} = this.state;
-        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = qualityStatistics != nextState.qualityStatistics || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        const {DataSourceName} = params || {};
+        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
+        let isUpdateChart = qualityStatistics != nextState.qualityStatistics || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        let isPageLoaded = isDataLoaded;
+        if(DataSourceName){
+            isUpdateData = false;
+            isPageLoaded = dataSource != nextProps.dataSource;
+            isUpdateChart = dataSource != nextProps.dataSource || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        }
         if(isUpdateData){
             this.getQualificationRateChartData();
-        }
-        if(dataSourceName != nextProps.dataSourceName){
-            this.editDataSourceName(dataSourceName);
-        }
-        if(qualityStatistics != nextState.qualityStatistics){
-            this.editDataSourceData(qualityStatistics);
         }
         let myChart = this.myChart;
         if(isUpdateChart){
             this.setQualificationRateChart();
         }
         myChart && myChart.resize();
-        if(isDataLoaded && componentState == "export"){
+        if(isPageLoaded && componentState == "export"){
             onDataLoaded && onDataLoaded();
         }
     }
@@ -98,110 +105,13 @@ class PartSizeQualificationRateChart extends Component {
         this.isMountedFlag = false;
     }
 
-    createDataSource(){
-        const {dataSource,onDataChange,componentId} = this.props;
-        if(componentId){
-            let newDataSource = [];
-            if(dataSource){
-                newDataSource = [].concat(dataSource);
-            }
-            newDataSource.push({
-                id: componentId,
-                data: {
-                    timeFrom: '',
-                    timeTo: '',
-                }
-            });
-            onDataChange(newDataSource);
-        }
-    }
-
-    editDataSourceName(newName){
-        const {dataSource,onDataChange,componentId} = this.props;
-        const newDataSource = [];
-        if(dataSource && componentId){
-            let isExistCurrentDataFlag = false;
-            dataSource.forEach(item => {
-                const {id,data} = item;
-                if(componentId == id){
-                    isExistCurrentDataFlag = true;
-                    newDataSource.push({
-                        id: id,
-                        name: newName,
-                        data: data
-                    });
-                }else{
-                    newDataSource.push(item);
-                }
-            });
-            if(!isExistCurrentDataFlag){
-                newDataSource.push({
-                    id: componentId,
-                    name: newName,
-                    data: {
-                        timeFrom: '',
-                        timeTo: '',
-                    }
-                });
-            }
-            onDataChange(newDataSource);
-        }
-    }
-
-    editDataSourceData(qualityStatistics){
-        const {dataSource,onDataChange,componentId,dataSourceName} = this.props;
-        const currentData = {};
-        if(qualityStatistics){
-            let timeFrom,timeTo;
-            qualityStatistics.forEach((item,index) => {
-                const {beginTime,target} = item || {};
-                const {detail} = target || {};
-                const {extraAttributes} = detail || {};
-                const {week} = extraAttributes || {};
-                if(index === 0){
-                    timeFrom = beginTime ? DateTime.parse(beginTime).toString() : beginTime;
-                }else if(index === qualityStatistics.length - 1){
-                    timeTo = beginTime ? DateTime.parse(beginTime).toString() : beginTime;
-                }
-            });
-            currentData.timeFrom = timeFrom;
-            currentData.timeTo = timeTo;
-        }
-        const newDataSource = [];
-        if(dataSource && componentId){
-            let isExistCurrentDataFlag = false;
-             dataSource.forEach(item => {
-                const {id,name} = item;
-                if(componentId == id){
-                    isExistCurrentDataFlag = true;
-                    newDataSource.push({
-                        id: id,
-                        name: name || dataSourceName,
-                        data: currentData
-                    });
-                }else{
-                    newDataSource.push(item);
-                }
-            });
-            if(!isExistCurrentDataFlag){
-                newDataSource.push({
-                    id: componentId,
-                    name: dataSourceName,
-                    data: currentData
-                });
-            }
-            onDataChange(newDataSource);
-        }
-    }
-
     setQualificationRateChart() {
-        const {lang,params,chartConfig} = this.props;
-        const {qualityStatistics,isLoading} = this.state;
-        if(isLoading){
-            return false;
-        }
+        const {lang,params,chartConfig,dataSource} = this.props;
+        const {DataSourceName} = params || {};
+        const {qualityStatistics} = this.state;
         const chartSet = Object.assign({},params,chartConfig,{lang});
-        const option = chartUtility.setQualificationRateChart(qualityStatistics,chartSet);
+        const chartData = DataSourceName ? dataSource : qualityStatistics;
+        const option = chartUtility.setQualificationRateChart(chartData,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.partSizeQRChart);
         if (myChart) {
             myChart.setOption(option);

@@ -12,19 +12,28 @@ class PartSizeQualificationRateControl extends Component {
     render() {
         const {component, zIndex,componentState,dataSource} = this.props;
         const {top,left,width,height,showFormatter,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
-            isUndeterminedSelected,timeFrom,timeTo,codes,limit,dataSourceName} = objectUtility.integratedReportComponentData(this.props);
+            isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         if (zIndex) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const params = {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
-            isUndeterminedSelected,timeFrom,timeTo,codes,limit};
+            isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName};
         const config = {showFormatter};
+        let qualificationRateData = null;
+        if(DataSourceName){
+            dataSource && dataSource.forEach(item => {
+                const {data,name} = item;
+                if(name == DataSourceName){
+                    qualificationRateData = data;
+                }
+            });
+        }
         if(componentState == 'export'){
             return <div className='v-view-report-component' style={defaultStyle}>
                 <PartSizeQualificationRateChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
-                                                dataSource={dataSource} dataSourceName={dataSourceName} onDataLoaded={this.handleListenChartMounted.bind(this)}
+                                                dataSource={qualificationRateData} onDataLoaded={this.handleListenChartMounted.bind(this)}
                                                 onDataChange={this.handleGetDataSource.bind(this)}/>
             </div>
         }
@@ -32,7 +41,7 @@ class PartSizeQualificationRateControl extends Component {
             <div className={className} style={defaultStyle}
                  onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <PartSizeQualificationRateChart componentState={componentState} componentId={component.id} params={params} chartConfig={config}
-                                                dataSource={dataSource} dataSourceName={dataSourceName} onDataChange={this.handleGetDataSource.bind(this)}/>
+                                                dataSource={qualificationRateData} onDataChange={this.handleGetDataSource.bind(this)}/>
             </div>
         )
     }

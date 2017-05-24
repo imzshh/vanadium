@@ -218,6 +218,7 @@ export default {
     dataSource:'数据源',
     dataSourceName:'数据源名',
     dataSourceNameNotNull:'数据源名不能为空',
+    dataSourceType:'数据源类型',
     dataType:'数据类型',
     date: '日期',
     dateSelect: '选择日期',

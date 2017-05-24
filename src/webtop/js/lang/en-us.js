@@ -221,6 +221,7 @@ export default {
     dataSource:'Data source',
     dataSourceName:'Data source name',
     dataSourceNameNotNull:'Data source name not null',
+    dataSourceType:'Data source type',
     dataType: 'Data type',
     date: 'Date',
     dateSelect: 'Select date',
