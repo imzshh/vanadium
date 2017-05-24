@@ -52,15 +52,14 @@ class ProductQualityPage extends Component {
                 pointIds.push(pointId);
             }
         });
-        const exportUrl =`/export/ProductQualityExport`;
-        let productQualityExportData = JSON.stringify({
-            "PointIds" : pointIds,
-            "PartId" : partId,
-            "Limit" : data.limit,
-            "TimeFrom" : data.timeFrom,
-            "TimeTo" : data.timeTo,
-            "Codes" : data.codes
-        });
+
+        let exportUrl = `/export/measurementGrid?modelId=${partId}`;
+        if (pointIds.length) {
+            pointIds.forEach(item => {
+                exportUrl += `&dimensionIds=${item}`;
+            })
+        }
+        exportUrl += `&timeFrom=${data.timeFrom}&timeTo=${data.timeTo}&limit=${data.limit}&codes=${data.codes}`;
         return (
             <div>
                 <div className='v-left-form'>
@@ -78,10 +77,9 @@ class ProductQualityPage extends Component {
                 </div>
                 <div className='v-right-chart'>
                     <Card className='productQualityExport'>
-                        <form className="productQualityExportForm" action={exportUrl} method="Post">
-                            <input type="hidden" name="productQualityExportPost" value={productQualityExportData} />
-                            <Button className="productQualityExportButton" type="ghost" htmlType="submit">{lang.export}</Button>               
-                        </form>
+                        <div className='v-pull-right'>
+                            <a href={exportUrl}>{lang.export}</a>
+                        </div>
                      </Card>
                     <div className='v-table-td'>
                         {
