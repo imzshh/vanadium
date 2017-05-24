@@ -68,7 +68,7 @@ class ViewReportPage extends Component {
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
                                         <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}
                                                                      reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
-                                                                     dataSource={pageDataSource} onDataChange={this.handleListenPageChange.bind(this)}/>
+                                                                     dataSource={pageDataSource}/>
                                     </div>
                                 </div>
                             </div>
@@ -76,7 +76,7 @@ class ViewReportPage extends Component {
                         <div className="v-make-report-set">
                             <ReportParamsSetBox component={currentComponent} state="view" selectKey={selectedTabKey}
                                                 reportFormItems={reportAttributes} pageFormItems={pageAttributes}
-                                                dataSource={pageDataSource} dataSourceFormItems={currentDataSourceConfig && currentDataSourceConfig.attributes}
+                                                dataSource={pageDataSource} dataSourceConfig={currentDataSourceConfig}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
                                                 onComponentChange={this.handleComponentFormParamsChange.bind(this)}
@@ -127,19 +127,13 @@ class ViewReportPage extends Component {
         this.setState({
             dataSourceConfigs: configs,
             currentDataSourceConfig: config,
-            paramsSetTabKey: 'dataSource',
+            selectedTabKey: 'dataSource',
         });
     }
 
     handleListenDataSourceChange(dataSource){
         this.setState({
             pageDataSource: dataSource,
-        });
-    }
-
-    handleListenPageChange(dataSource){
-        this.setState({
-            pageDataSource: dataSource
         });
     }
 

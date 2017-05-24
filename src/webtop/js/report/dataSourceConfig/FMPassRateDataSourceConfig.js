@@ -11,6 +11,7 @@ export function getFMPassRateConfig(lang) {
     },{
         label: lang.startTime,
         name: 'timeFrom',
+        editableInViewMode: true,
         controlType: 'dateTime',
         controlProps: {
             showTime: true,
@@ -21,6 +22,7 @@ export function getFMPassRateConfig(lang) {
     },{
         label: lang.endTime,
         name: 'timeTo',
+        editableInViewMode: true,
         controlType: 'dateTime',
         controlProps: {
             showTime: true,
@@ -31,36 +33,42 @@ export function getFMPassRateConfig(lang) {
     },{
         label: lang.carBodyCode,
         name: 'codes',
+        editableInViewMode: true,
         controlType: 'string',
         valueSource: 'specified',
         value: ''
     },{
         label: lang.samplesCount,
         name: 'limit',
+        editableInViewMode: true,
         controlType: 'number',
         valueSource: 'specified',
         value: ''
     },{
         label: 'Trend',
         name: 'isTrendSelected',
+        editableInViewMode: true,
         controlType: 'checkbox',
         valueSource: 'specified',
         value: true
     },{
         label: 'Spec',
         name: 'isSpecSelected',
+        editableInViewMode: true,
         controlType: 'checkbox',
         valueSource: 'specified',
         value: true
     },{
         label: 'Reject',
         name: 'isRejectSelected',
+        editableInViewMode: true,
         controlType: 'checkbox',
         valueSource: 'specified',
         value: false
     },{
         label: 'Undetermined',
         name: 'isUndeterminedSelected',
+        editableInViewMode: true,
         controlType: 'checkbox',
         valueSource: 'specified',
         value: false

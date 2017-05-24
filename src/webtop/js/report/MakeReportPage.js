@@ -141,7 +141,6 @@ class MakeReportPage extends Component {
             reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex} dataSource={componentDataSource}
                                             reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                             onTextChange={this.handleListenTextChange.bind(this)}
-                                            onDataChange={this.handleListenDataChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
         });
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
@@ -175,7 +174,7 @@ class MakeReportPage extends Component {
                         </div>
                         <div className="v-make-report-set">
                             <ReportParamsSetBox component={currentComponent} dataSource={pageDataSource} reportFormItems={reportFormItems}
-                                                pageFormItems={pageFormItems} selectKey={paramsSetTabKey} dataSourceFormItems={currentDataSourceConfig && currentDataSourceConfig.attributes}
+                                                pageFormItems={pageFormItems} selectKey={paramsSetTabKey} dataSourceConfig={currentDataSourceConfig}
                                                 onReportChange={this.handleReportFormParamsChange.bind(this)}
                                                 onPageChange={this.handlePageFormParamsChange.bind(this)}
                                                 onComponentChange={this.handleComponentFormParamsChange.bind(this)}
@@ -412,12 +411,6 @@ class MakeReportPage extends Component {
         this.zoomComponentType = type;
         this.setState({
             currentComponentStyle: style
-        });
-    }
-
-    handleListenDataChange(dataSource){
-        this.setState({
-            pageDataSource: dataSource
         });
     }
 

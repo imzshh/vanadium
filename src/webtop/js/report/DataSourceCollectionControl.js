@@ -7,6 +7,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Icon,Button,Form} from 'antd';
 import AddDataSourceFormModal from './AddDataSourceFormModal';
 import * as metricSetApi from '../apis/metricSetApi';
+import * as qualificationRateApi from  '../apis/qualificationRateApi';
 
 class DataSourceCollectionControl extends Component {
 
@@ -110,6 +111,37 @@ class DataSourceCollectionControl extends Component {
         });
     }
 
+    partSizePassRateDataRequest(params){
+        const {partId,regionId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
+            timeFrom,timeTo,codes,limit,dataSourceName,id} = params || {};
+        if ((partId || regionId) && ((timeFrom && timeTo) || limit)) {
+            let periodDate = new Date();
+            const options = {
+                modelId: partId,
+                regionId: regionId,
+                reportGroupType: 'cycle',
+                timeFrom: timeFrom,
+                timeTo: timeTo,
+                limit: limit,
+                codes: codes,
+                beginTime: periodDate,
+                isTrendSelected: isTrendSelected,
+                isSpecSelected: isSpecSelected,
+                isRejectSelected: isRejectSelected,
+                isUndeterminedSelected: isUndeterminedSelected
+            };
+            qualificationRateApi.getQualificationRate(options).then(({request,body}) => {
+                if(this.isMountedReportFlag){
+                    this.updateDataSourceData(body.qualityStatistics,id,dataSourceName);
+                }
+            }).catch(err => {
+                if(this.isMountedReportFlag) {
+                    this.props.setError(err);
+                }
+            });
+        }
+    }
+
     updateDataSourceData(metricSet,id,dataSourceName){
         const {onDataSourceChange,sourceData} = this.props;
         const dataList = sourceData ? [].concat(sourceData) : [];
@@ -117,7 +149,7 @@ class DataSourceCollectionControl extends Component {
         dataList && dataList.forEach(source => {
             if(source.id == id){
                 currentDataIsExist = true;
-                source.data = body.metricSet;
+                source.data = metricSet;
             }
         });
         if(!currentDataIsExist){
@@ -135,15 +167,17 @@ class DataSourceCollectionControl extends Component {
         const {dataSources,ulParams} = this.props;
         dataSources && dataSources.forEach(dataSource => {
             const {type,name,attributes,id} = dataSource;
+            const params = {name,id};
+            attributes && attributes.forEach(item => {
+                params[item.name] = item.value;
+                if(item.valueSource == 'queryString' && item.sourceFieldName){
+                    params[item.name] = ulParams && ulParams[item.sourceFieldName];
+                }
+            });
             if(type == 'dimensionChart'){
-                const params = {name,id};
-                attributes && attributes.forEach(item => {
-                    params[item.name] = item.value;
-                    if(item.valueSource == 'queryString' && item.sourceFieldName){
-                        params[item.name] = ulParams && ulParams[item.sourceFieldName];
-                    }
-                });
                 this.dimensionChartDataRequest(params);
+            }else if(type == 'partSizePassRate'){
+                this.partSizePassRateDataRequest(params);
             }
         });
     }

@@ -45,7 +45,7 @@ export function getTextAttributeConfig(lang) {
     },{
         groupName: lang.data,
         groupId: 5,
-        label: lang.dataType,
+        label: lang.dataSourceType,
         name: 'DataSourceType',
         valueSource: 'specified',
         controlType: 'select',
@@ -86,6 +86,27 @@ export function getTextAttributeConfig(lang) {
         valueSource: 'specified',
         controlType: 'select',
         value: ''
+    },{
+        groupName: lang.data,
+        groupId: 5,
+        label: lang.valueType,
+        name: 'ValueType',
+        valueSource: 'specified',
+        controlType: 'select',
+        controlChildren: [{
+            value: 'dateTime',
+            name: lang.time
+        },{
+            value: 'string',
+            name: lang.string
+        },{
+            value: 'number',
+            name: lang.number
+        },{
+            value: 'object',
+            name: lang.object
+        }],
+        value: 'string'
     },{
         groupName: lang.data,
         groupId: 5,

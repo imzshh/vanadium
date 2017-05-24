@@ -9,8 +9,15 @@ export function getDimensionChartConfig(lang) {
         controlType: 'string',
         value: ''
     },{
+        label: lang.part,
+        name: 'partId',
+        controlType: 'part',
+        valueSource: 'specified',
+        value: ''
+    },{
         label: lang.startTime,
         name: 'timeFrom',
+        editableInViewMode: true,
         controlType: 'dateTime',
         controlProps: {
             showTime: true,
@@ -21,6 +28,7 @@ export function getDimensionChartConfig(lang) {
     },{
         label: lang.endTime,
         name: 'timeTo',
+        editableInViewMode: true,
         controlType: 'dateTime',
         controlProps: {
             showTime: true,
@@ -31,19 +39,15 @@ export function getDimensionChartConfig(lang) {
     },{
         label: lang.carBodyCode,
         name: 'codes',
+        editableInViewMode: true,
         controlType: 'string',
         valueSource: 'specified',
         value: ''
     },{
         label: lang.samplesCount,
         name: 'limit',
+        editableInViewMode: true,
         controlType: 'number',
-        valueSource: 'specified',
-        value: ''
-    },{
-        label: lang.part,
-        name: 'partId',
-        controlType: 'part',
         valueSource: 'specified',
         value: ''
     }];

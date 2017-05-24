@@ -61,8 +61,8 @@ class DimensionChart extends Component {
                                 <div ref="dimensionChart" className='v-report-chart'/>
                             </li> :
                             <li>
-                                {DataSourceName ? <LoadingControl title=" " isLoading={isLoading}/> : ''}
-                                {DataSourceName ? <DefaultContentPromptControl isShow={!data && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/> : ''}
+                                {!DataSourceName ? <LoadingControl title=" " isLoading={isLoading}/> : ''}
+                                {!DataSourceName ? <DefaultContentPromptControl isShow={!data && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/> : ''}
                                 <div ref="dimensionChart" className={chartClassName}/>
                             </li>
                     }
@@ -84,8 +84,8 @@ class DimensionChart extends Component {
                             <div ref="dimensionChart" className='v-report-chart'/>
                         </li> :
                         <li>
-                            {DataSourceName ? <LoadingControl title=" " isLoading={isLoading}/> : ''}
-                            {DataSourceName ? <DefaultContentPromptControl isShow={!data && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/> : ''}
+                            {!DataSourceName ? <LoadingControl title=" " isLoading={isLoading}/> : ''}
+                            {!DataSourceName ? <DefaultContentPromptControl isShow={!data && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/> : ''}
                             <div ref="dimensionChart" className={chartClassName}/>
                         </li>
                 }
@@ -118,18 +118,19 @@ class DimensionChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
+        let myChart = this.myChart;
         const {onLoaded,componentState,params,metricSet,chartConfig} = this.props;
         const {DataSourceName} = params || {};
-        let myChart = this.myChart;
         const {metrics,isDataLoaded} = this.state;
-        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
+        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
         let isUpdateChart = metrics != nextState.metrics || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         let isLoaded = isDataLoaded;
         if(DataSourceName){
-            isLoaded = metricSet != nextProps.metricSet && metricSet;
+            isUpdateData = false;
+            isLoaded = metricSet != nextProps.metricSet;
             isUpdateChart = metricSet != nextProps.metricSet || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         }
-        if(isUpdateData && !DataSourceName){
+        if(isUpdateData){
             this.listMetricsRequest();
         }
         if(isUpdateChart){
@@ -148,13 +149,10 @@ class DimensionChart extends Component {
     setDimensionChart(){
         const {lang,params,metricSet,chartConfig} = this.props;
         const {DataSourceName} = params || {};
-        const {metrics,isLoading} = this.state;
-        if(isLoading){
-            return false;
-        }
+        const {metrics} = this.state;
         const chartSet = Object.assign({},params,chartConfig,{lang});
-        const data = DataSourceName ? metricSet : metrics;
-        const option = chartUtility.setDimensionChart(data,chartSet);
+        const chartData = DataSourceName ? metricSet : metrics;
+        const option = chartUtility.setDimensionChart(chartData,chartSet);
         let myChart = this.myChart;
         if(myChart){
             myChart.setOption(option);

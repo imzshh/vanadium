@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/5/15.
  */
 import React, {Component, PropTypes} from 'react';
+import DateTime from '../../utilities/DateTime';
 import * as objectUtility from '../../utilities/objectUtility';
 
 class AttributeControl extends Component {
@@ -9,7 +10,7 @@ class AttributeControl extends Component {
     render() {
         const {zIndex,componentState,dataSource} = this.props;
         const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,fontWeightChecked,
-            deleteLineChecked,underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,FormatString} = objectUtility.integratedReportComponentData(this.props);
+            deleteLineChecked,underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString} = objectUtility.integratedReportComponentData(this.props);
         let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(zIndex){
             divStyle = Object.assign(divStyle,{zIndex: zIndex});
@@ -53,7 +54,13 @@ class AttributeControl extends Component {
                 }else if(CollectionSelectType == 'Last'){
                     collectionItem = data[data.length - 1];
                 }
-                collectionItem && FieldName && (value = collectionItem[FieldName]);
+                if(collectionItem && FieldName){
+                    value = collectionItem[FieldName];
+                    if(ValueType == 'dateTime' && value){
+                        let format = FormatString || null;
+                        value = DateTime.parse(value).toString(format);
+                    }
+                }
             }
         }
         const textClassName = componentState == 'view' || componentState == 'export' ? "v-text-span" : 'v-text-span-edit';
