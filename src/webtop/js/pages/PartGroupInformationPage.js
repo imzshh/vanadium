@@ -17,13 +17,14 @@ class PartGroupInformationPage extends Component {
         super(props);
         this.state = {
             name: undefined,
-            groupId: undefined
+            groupId: undefined,
+            description: undefined
         };
     }
 
     render(){
         const {partGroups,lang} = this.props;
-        const {name,groupId} = this.state;
+        const {name,groupId,description} = this.state;
         const formItemLayout = {
             labelCol: { span: 3 },
             wrapperCol: { span: 15 },
@@ -49,6 +50,9 @@ class PartGroupInformationPage extends Component {
                         <Form.Item {...formItemLayout} label={lang.name}>
                             <Input value={name} placeholder={lang.partName} onChange={this.handlePartNameChange.bind(this)}/>
                         </Form.Item>
+                        <Form.Item {...formItemLayout} label={lang.description}>
+                            <Input value={description} type="textarea" placeholder={lang.description} onChange={this.handlePartDescriptionChange.bind(this)}/>
+                        </Form.Item>
                         <Form.Item {...formItemLayout} label={lang.group}>
                             <Select onChange={this.handleSelectGroupChange.bind(this)} value={groupId} placeholder={lang.selectGroup}>
                                 {loopOptions(partGroups)}
@@ -73,10 +77,11 @@ class PartGroupInformationPage extends Component {
 
     componentWillMount(){
         const {partGroups,parts,params} = this.props;
-        const {partName,groupId} = this.initFormValue(partGroups,parts,params.partId) || {};
+        const {partName,groupId,description} = this.initFormValue(partGroups,parts,params.partId) || {};
         this.setState({
             name: partName,
-            groupId: groupId
+            groupId: groupId,
+            description: description
         });
     }
 
@@ -94,10 +99,11 @@ class PartGroupInformationPage extends Component {
             parts != this.props.parts ||
             params.partId != this.props.params.partId;
         if(isUpdateForm){
-            const {partName,groupId} = this.initFormValue(partGroups,parts,params.partId) || {};
+            const {partName,groupId,description} = this.initFormValue(partGroups,parts,params.partId) || {};
             this.setState({
                 name: partName,
-                groupId: groupId
+                groupId: groupId,
+                description: description
             });
         }
     }
@@ -107,7 +113,7 @@ class PartGroupInformationPage extends Component {
     }
 
     initFormValue(partGroups,parts,partId){
-        let partName = undefined,groupId = undefined;
+        let partName = undefined,groupId = undefined,description = undefined;
         if(partGroups){
             partGroups.forEach(group => {
                 const subItems = group.get('subItems');
@@ -124,15 +130,22 @@ class PartGroupInformationPage extends Component {
             parts.forEach(part => {
                 if(part.get('id') == partId){
                     partName = part.get('name');
+                    description = part.get('description');
                 }
             });
         }
-        return {partName,groupId};
+        return {partName,groupId,description};
     }
 
     handlePartNameChange(e){
         this.setState({
             name: e.target.value
+        });
+    }
+
+    handlePartDescriptionChange(e){
+        this.setState({
+            description: e.target.value
         });
     }
 
@@ -227,7 +240,7 @@ class PartGroupInformationPage extends Component {
 
     updatePartName(){
         const {params,setError,lang} = this.props;
-        const {name} = this.state;
+        const {name,description} = this.state;
         if(!name){
             message.error(lang.nameNotNull);
             return;
@@ -236,7 +249,8 @@ class PartGroupInformationPage extends Component {
             modelId: params.partId,
             model: {
                 code: name,
-                name: name
+                name: name,
+                description: description
             }
         };
         modelApi.editModel(options).then(() => {
