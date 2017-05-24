@@ -27,7 +27,7 @@ class AddDataSourceFormModal extends Component {
             wrapperCol: {span: 16},
         };
         return (
-            <Modal visible={visible} title={lang.formItem} onOk={this.handleSureSelectDataSource.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
+            <Modal visible={visible} title={lang.data} onOk={this.handleSureSelectDataSource.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <Form horizontal style={{marginTop: 8}}>
                     <FormItem {...formItemLayout} label={lang.dataSourceName} required={true}>
                         <Input value={dataSourceName} onChange={this.handleDataSourceNameChange.bind(this)}/>
@@ -35,7 +35,7 @@ class AddDataSourceFormModal extends Component {
                     <FormItem {...formItemLayout} label={lang.dataSource}>
                         <Select value={dataSourceType} onChange={this.handleSelectDataSourceChange.bind(this)}>
                             <Option value="partSizePassRate">{lang.partSizeQualificationRateChart}</Option>
-                            <Option value="dimensionChart">{lang.dimensionChartNav}</Option>
+                            <Option value="dimensionChart">{lang.measuringData}</Option>
                         </Select>
                     </FormItem>
                 </Form>

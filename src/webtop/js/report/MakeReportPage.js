@@ -263,7 +263,7 @@ class MakeReportPage extends Component {
                     name: 'paperType',
                     controlType: 'select',
                     valueSource: 'specified',
-                    value: 'portrait',
+                    value: 'landscape',
                     controlChildren: [{
                         value: 'portrait',
                         name: lang.verticalDir
@@ -431,19 +431,19 @@ class MakeReportPage extends Component {
             const {attributes} = item || [];
             if(attributes && attributes.length){
                 let left = 0,top = 0,beginX = 0,beginY = 0,endX = 0,endY = 0;
-                attributes.forEach(item => {
-                    if(item.name == 'top'){
-                        top = item.value;
-                    }else if(item.name == 'left'){
-                        left = item.value;
-                    }else if(item.name == 'beginX'){
-                        beginX = item.value;
-                    }else if(item.name == 'beginY'){
-                        beginY = item.value;
-                    }else if(item.name == 'endX'){
-                        endX = item.value;
-                    }else if(item.name == 'endY'){
-                        endY = item.value;
+                attributes.forEach(attribute => {
+                    if(attribute.name == 'top'){
+                        top = attribute.value;
+                    }else if(attribute.name == 'left'){
+                        left = attribute.value;
+                    }else if(attribute.name == 'beginX'){
+                        beginX = attribute.value;
+                    }else if(attribute.name == 'beginY'){
+                        beginY = attribute.value;
+                    }else if(attribute.name == 'endX'){
+                        endX = attribute.value;
+                    }else if(attribute.name == 'endY'){
+                        endY = attribute.value;
                     }
                 });
                 this.curentComponentXY = {

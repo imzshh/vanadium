@@ -403,6 +403,7 @@ export default {
     meanQualificationRate: '平均合格率',
     measured: '实测值',
     measurementFilesBackupLocation: '测试文件备份路径',
+    measuringData:'测量数据',
     measuringEndTime:'测量结束时间',
     measuringStartTime:'测量开始时间',
     measuringTime:'测量时间',
