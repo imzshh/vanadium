@@ -219,7 +219,7 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleUpReportPage(){
-        const {report,page,pageId} = this.props;
+        const {report,page,pageId,onPage} = this.props;
         if(report && pageId){
             let upIndex = 0;
             const reportList = [].concat(report);
@@ -229,12 +229,15 @@ class ReportHeaderToolControl extends Component {
                     upIndex = index - 1;
                 }
             });
-            upIndex >= 0 && this.handleChangeReport(reportList,report[upIndex]);
+            if(upIndex >= 0){
+                this.handleChangeReport(reportList,report[upIndex]);
+                onPage && onPage({total:reportList.length,pageNum:upIndex+1});
+            }
         }
     }
 
     handleDownReportPage(){
-        const {report,page,pageId} = this.props;
+        const {report,page,pageId,onPage} = this.props;
         if(report && pageId){
             let nextIndex = 0;
             const reportList = [].concat(report);
@@ -245,7 +248,10 @@ class ReportHeaderToolControl extends Component {
                     nextIndex = index + 1;
                 }
             });
-            reportLength >= nextIndex + 1 && this.handleChangeReport(reportList,report[nextIndex]);
+            if(reportLength >= nextIndex + 1){
+                this.handleChangeReport(reportList,report[nextIndex]);
+                onPage && onPage({total:reportLength,pageNum:nextIndex+1});
+            }
         }
     }
 

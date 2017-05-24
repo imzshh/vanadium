@@ -24,16 +24,8 @@ import TextControl from './text/TextControl';
 
 class ReportTemplateCanvasControl extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            pageDataSource: []
-        };
-    }
-
     render(){
-        const {page,isPaging,state,style,reportAttributes,pageAttributes,params,dataSource} = this.props;
-        const {pageDataSource} = this.state;
+        const {page,isPaging,state,style,reportAttributes,pageAttributes,params,dataSource,pageSetting} = this.props;
         const pageItems = [];
         let componentList = page ? [].concat(page) : [];
         componentList.forEach((item,index) => {
@@ -56,6 +48,7 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'dimensionAttribute':
                     ComponentType = DimensionAttributeControl;
+                    currentDataSource = dataSource;
                     break;
                 case 'dimensionChart':
                     ComponentType = DimensionChartControl;
@@ -100,7 +93,7 @@ class ReportTemplateCanvasControl extends Component {
                 return null;
             }
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource}
-                                          reportAttributes={reportAttributes} pageAttributes={pageAttributes}
+                                          reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting}
                                           params={params} onSet={this.handleSureSelectComponent.bind(this)}
                                           onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });

@@ -50,6 +50,7 @@ class MakeReportPage extends Component {
             dataSourceConfigs: [],
             currentDataSourceConfig: null,
             paramsSetTabKey: 'report',
+            currentPageInfo: null,
             rightClickSet: null
         };
         this.initComponentMoveXY = null;
@@ -64,7 +65,7 @@ class MakeReportPage extends Component {
     render(){
         const {lang,params} = this.props;
         const {currentReport,currentComponentId,initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,dataSourceConfigs,
-            reportFormItems,rightClickSet,currentReportName,pageFormItems,paramsSetTabKey,pageDataSource,currentDataSourceConfig} = this.state;
+            reportFormItems,rightClickSet,currentReportName,pageFormItems,paramsSetTabKey,pageDataSource,currentDataSourceConfig,currentPageInfo} = this.state;
         let currentComponent = [];
         const reportItems = [];
         let componentList = pageComponents ? [].concat(pageComponents) : [];
@@ -89,6 +90,7 @@ class MakeReportPage extends Component {
                     break;
                 case 'dimensionAttribute':
                     ComponentType = DimensionAttributeControl;
+                    componentDataSource = pageDataSource;
                     break;
                 case 'dimensionChart':
                     ComponentType = DimensionChartControl;
@@ -139,7 +141,7 @@ class MakeReportPage extends Component {
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
             reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex} dataSource={componentDataSource}
-                                            reportAttributes={reportFormItems} pageAttributes={pageFormItems}
+                                            reportAttributes={reportFormItems} pageAttributes={pageFormItems} pageSetting={currentPageInfo}
                                             onTextChange={this.handleListenTextChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
         });
@@ -155,6 +157,7 @@ class MakeReportPage extends Component {
                             <ReportHeaderToolControl report={currentReport} page={pageComponents} pageId={currentPageId}
                                                      reportAttributes={reportFormItems} pageAttributes={pageFormItems} dataSourceConfigs={dataSourceConfigs}
                                                      router={this.context.router} params={params} name={currentReportName}
+                                                     onPage={this.handleGetCurrentPageInfo.bind(this)}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div id="make_report" className="v-make-report-content">
@@ -208,6 +211,12 @@ class MakeReportPage extends Component {
     componentWillUnmount(){
         this.isMountedReportFlag = false;
         this.removeResizeCanvasListener();
+    }
+
+    handleGetCurrentPageInfo(page){
+        this.setState({
+            currentPageInfo: page
+        });
     }
 
     handleListenDataSourceSelect(configs,config){
@@ -800,6 +809,7 @@ class MakeReportPage extends Component {
                     pageAttributes = pages[0].attributes;
                 }
                 this.setState({
+                    currentPageInfo: {total: reports.length || 1,pageNum:1},
                     currentReportName: name,
                     currentReport: reports,
                     pageComponents: page,

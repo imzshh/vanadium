@@ -25,7 +25,8 @@ class ViewReportPage extends Component {
             reportFormItems: [],
             pageFormItems: [],
             pageDataSource: [],
-            dataSourceConfigs: []
+            dataSourceConfigs: [],
+            currentPageInfo: null
         };
     }
 
@@ -33,8 +34,7 @@ class ViewReportPage extends Component {
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
         const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems,selectedTabKey,pageDataSource,
-            dataSourceConfigs,currentDataSourceConfig} = this.state;
-        const {attributes} = currentComponent || {};
+            dataSourceConfigs,currentDataSourceConfig,currentPageInfo} = this.state;
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
         const reportAttributes = reportFormItems ? [].concat(reportFormItems) : [];
         const pageAttributes = pageFormItems ? [].concat(pageFormItems) : [];
@@ -66,9 +66,9 @@ class ViewReportPage extends Component {
                             <div className="v-report-canvas">
                                 <div className="v-report-canvas-content">
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
-                                        <ReportTemplateCanvasControl state="view" page={pageComponents} onSelect={this.handleSelectComponent.bind(this)}
+                                        <ReportTemplateCanvasControl state="view" page={pageComponents} pageSetting={currentPageInfo} onSelect={this.handleSelectComponent.bind(this)}
                                                                      reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
-                                                                     dataSource={pageDataSource}/>
+                                                                     dataSource={pageDataSource} onPage={this.handleGetCurrentPageInfo.bind(this)}/>
                                     </div>
                                 </div>
                             </div>
@@ -101,6 +101,12 @@ class ViewReportPage extends Component {
 
     componentWillUnmount(){
         this.isMountedReportFlag = false;
+    }
+
+    handleGetCurrentPageInfo(page){
+        this.setState({
+            currentPageInfo: page
+        });
     }
 
     handleReportFormParamsChange(formItems){
@@ -190,9 +196,10 @@ class ViewReportPage extends Component {
             reportApi.getReportById(reportId).then(({response,body}) => {
                 if(this.isMountedReportFlag){
                     const {detail,name} = body.report || {};
-                    const {pages,attributes,dataSources} = detail || {};
+                    const {pages = [],attributes,dataSources} = detail || {};
                     const item = pages && pages.length ? pages[0] : null;
                     this.setState({
+                        currentPageInfo: {total: pages.length || 1,pageNum:1},
                         dataSourceConfigs: dataSources || [],
                         report: pages || [],
                         reportName: name,

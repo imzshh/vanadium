@@ -46,7 +46,7 @@ class ExportReportTemplatePage extends Component {
             }
             reportItems.push(<ReportTemplateCanvasControl page={item.components} key={item.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributeList} params={urlParams} dataSource={pageDataSource}
-                                                          index={index} isPaging={true} state="export"
+                                                          index={index} isPaging={true} state="export" pageSetting={{total: currentReport.length,pageNum: index + 1}}
                                                           onLoaded={this.handleComponentDataLoaded.bind(this)}/>);
             if(!paramsLength && index < currentReport.length - 1){
                 reportItems.push(<div className="v-report-canvas-placeholder" key={index}></div>);
@@ -70,6 +70,10 @@ class ExportReportTemplatePage extends Component {
 
     componentDidMount() {
         this.isMountedReportTplFlag = true;
+        const {listPartsRequest,parts} = this.props;
+        if(!parts || !parts.count()){
+            listPartsRequest();
+        }
         this.getReportsTemplate();
     }
 
@@ -127,9 +131,11 @@ class ExportReportTemplatePage extends Component {
 export default reduxUtility.connectComponent({
     component: ExportReportTemplatePage,
     stateProps: [
-        'lang'
+        'lang',
+        'parts'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listPartsRequest'
     ]
 });
