@@ -184,12 +184,13 @@ class CpPpPage extends Component {
     }
 
     getTimeAndShowFormatterFormData(data){
+        const {reportDurationType,statisticPeriodType} = this.state;
         this.setState({
             timeFrom: data.timeFrom,
             timeTo: data.timeTo,
             subTimeFrom: data.subTimeFrom,
             subTimeTo: data.subTimeTo,
-            statisticPeriodType: data.showType
+            statisticPeriodType: reportDurationType != 16 ? statisticPeriodType : data.showType
         });
     }
 
