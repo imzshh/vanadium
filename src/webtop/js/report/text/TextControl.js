@@ -40,7 +40,7 @@ class TextControl extends Component {
         const showInput = componentState != 'view' && (zIndex || !text);
         return <div style={divStyle} onMouseDown={this.handleSelectCurrentTextComponent.bind(this)}>
             {
-                showInput ? <Input type="textarea" value={text || ''} style={textStyle}
+                showInput ? <Input type="textarea" value={text || ''} style={textStyle} className="v-text-input"
                                 onChange={this.handleTextChange.bind(this)}/> :
                     <span className="v-text-span" style={textStyle}>{text}</span>
             }

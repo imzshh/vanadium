@@ -26,7 +26,7 @@ class PartSizeQualificationRateControl extends Component {
             dataSource && dataSource.forEach(item => {
                 const {data,name} = item;
                 if(name == DataSourceName){
-                    qualificationRateData = data;
+                    qualificationRateData = data || [];
                 }
             });
         }

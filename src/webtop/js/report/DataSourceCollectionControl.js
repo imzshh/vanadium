@@ -43,12 +43,12 @@ class DataSourceCollectionControl extends Component {
 
     componentDidMount(){
         this.isMountedReportFlag = true;
-        this.getDimensionChartData();
+        this.getDataSourceData();
     }
 
     componentDidUpdate(nextProps){
         if(nextProps.dataSources != this.props.dataSources){
-            this.getDimensionChartData();
+            this.getDataSourceData();
         }
     }
 
@@ -87,8 +87,8 @@ class DataSourceCollectionControl extends Component {
 
     dimensionChartDataRequest(params){
         const {setError} = this.props;
-        const {timeFrom,timeTo,codes,limit,partId,id,dataSourceName} = params || {};
-        if(((!timeFrom || !timeTo) && !limit) || !partId){
+        const {timeFrom,timeTo,codes,limit,partId,id,dataSourceName,dimensionIds} = params || {};
+        if(((!timeFrom || !timeTo) && !limit) || (!partId && !dimensionIds && !dimensionIds.length)){
             return false;
         }
         const options = {
@@ -96,8 +96,8 @@ class DataSourceCollectionControl extends Component {
             timeTo: timeTo,
             codes: codes,
             limit: limit,
-            // modelId: parseInt(partId,10),
-            dimensionIds: [4,3,6,1163],
+            modelId: partId,
+            dimensionIds: dimensionIds,
             includeDimensionStatistic: true
         };
         metricSetApi.getDimensionMetricSet(options).then(({response,body}) => {
@@ -163,7 +163,7 @@ class DataSourceCollectionControl extends Component {
     }
 
     /*---------------------------------- get dimension chart data source start ---------------------------------*/
-    getDimensionChartData(){
+    getDataSourceData(){
         const {dataSources,ulParams} = this.props;
         dataSources && dataSources.forEach(dataSource => {
             const {type,name,attributes,id} = dataSource;
@@ -172,6 +172,9 @@ class DataSourceCollectionControl extends Component {
                 params[item.name] = item.value;
                 if(item.valueSource == 'queryString' && item.sourceFieldName){
                     params[item.name] = ulParams && ulParams[item.sourceFieldName];
+                }
+                if(item.controlType == "number" && params[item.name]){
+                    params[item.name] = parseInt(params[item.name],10);
                 }
             });
             if(type == 'dimensionChart'){

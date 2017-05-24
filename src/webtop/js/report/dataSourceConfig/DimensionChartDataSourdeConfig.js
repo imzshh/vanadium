@@ -15,6 +15,15 @@ export function getDimensionChartConfig(lang) {
         valueSource: 'specified',
         value: ''
     },{
+        label: lang.dimension,
+        name: 'dimensionIds',
+        controlType: 'dimension',
+        controlProps: {
+            multiple: true
+        },
+        valueSource: 'specified',
+        value: []
+    },{
         label: lang.startTime,
         name: 'timeFrom',
         editableInViewMode: true,

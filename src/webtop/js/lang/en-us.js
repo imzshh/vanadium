@@ -406,6 +406,7 @@ export default {
     meanQualificationRate: 'Mean qualification rate',
     measured: 'Actual',
     measurementFilesBackupLocation: 'Test file backup path',
+    measuringData:'Measuring data',
     measuringEndTime:'Measuring end time',
     measuringStartTime:'Measuring start time',
     measuringTime:'Measured at',
