@@ -28,14 +28,8 @@ class PartSizeQualificationRateChart extends Component {
         const {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,limit,DataSourceName} = params || {};
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
-        let contentClassName = isLoading || !qualityStatistics ? 'v-hide-div' : '';
-        let loadingFlag = isLoading;
-        let promptFlag = !qualityStatistics && !isLoading;
-        if(DataSourceName){
-            contentClassName = !dataSource ? 'v-hide-div' : '';
-            loadingFlag = !dataSource;
-            promptFlag = false;
-        }
+        const chartData = DataSourceName ? dataSource : qualityStatistics;
+        const contentClassName = isLoading || !chartData ? 'v-hide-div' : '';
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit)){
             subTitle = lang.noSelectedSamples;
@@ -49,20 +43,20 @@ class PartSizeQualificationRateChart extends Component {
                     <div ref="partSizeQRChart" className='v-report-chart'/>
                 </div>
                 <div className="v-PartSizeQualificationRate-table">
-                    <PartSizeQualificationRateTable data={DataSourceName ? dataSource : qualityStatistics} params={tableParams}/>
+                    <PartSizeQualificationRateTable data={chartData} params={tableParams}/>
                 </div>
             </div>
         }
         return (
             <div className="v-report-component-wrapper">
-                <LoadingControl isLoading={loadingFlag}/>
-                <DefaultContentPromptControl isShow={promptFlag} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
+                <LoadingControl isLoading={isLoading}/>
+                <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
                 <div className={contentClassName}>
                     <div className="v-PartSizeQualificationRate-chart">
                         <div ref="partSizeQRChart" className='v-report-chart'/>
                     </div>
                     <div className="v-PartSizeQualificationRate-table">
-                        <PartSizeQualificationRateTable data={DataSourceName ? dataSource : qualityStatistics} params={tableParams}/>
+                        <PartSizeQualificationRateTable data={chartData} params={tableParams}/>
                     </div>
                 </div>
             </div>
@@ -72,8 +66,32 @@ class PartSizeQualificationRateChart extends Component {
     componentDidMount() {
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.partSizeQRChart);
+        const {dataSource,componentState,onDataLoaded} = this.props;
         const {DataSourceName} = this.props.params || {};
-        !DataSourceName && this.getQualificationRateChartData();
+        if(DataSourceName){
+            if(dataSource){
+                this.setQualificationRateChart();
+                if(componentState == "export"){
+                    onDataLoaded && onDataLoaded();
+                }
+            }else{
+                this.setState({
+                    isLoading: true
+                });
+            }
+        }else{
+            this.getQualificationRateChartData();
+        }
+    }
+
+    componentWillReceiveProps(nextProps,nextState){
+        const {params,dataSource} = nextProps;
+        const {DataSourceName} = params || {};
+        if(DataSourceName && dataSource != this.props.dataSource){
+            this.setState({
+                isLoading: false
+            });
+        }
     }
 
     componentDidUpdate(nextProps,nextState) {

@@ -47,6 +47,11 @@
   }
 }
 
+.v-text-input {
+  overflow: hidden;
+  resize: none;
+}
+
 .v-text-span {
   position: relative;
   display: inline-block;
