@@ -61,7 +61,7 @@ class MakeReportToolBox extends Component {
                             <Icon type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('productQualityReport')}} draggable={true}>
-                            <Icon type="table"/><span>{lang.measuredQualityForm}</span>
+                            <Icon type="table"/><span>{lang.dimensionQualityDataGrid}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('dimensionAttribute')}} draggable={true}>
                             <Icon type="info"/><span>{lang.sampleInfo}</span>
