@@ -1,7 +1,6 @@
 /**
  * Created by benyue.liu on 2017/4/19.
  */
-import {getTextAttributeConfig} from './textAttribute/TextAttributeControlConfig';
 import {getControlChartConfig} from './controlChart/ControlChartControlConfig';
 import {getCIIChartConfig} from './ciiChart/CIIChartControlConfig';
 import {getCpOrPpChartConfig} from './cpOrPpChart/CpOrPpChartControlConfig';
@@ -24,7 +23,6 @@ export function getFormConfig(lang,type) {
         return null;
     }
     const config = {
-        'attribute': getTextAttributeConfig(lang),
         'controlChart': getControlChartConfig(lang),
         'ciiChart': getCIIChartConfig(lang),
         'cpOrPpChart': getCpOrPpChartConfig(lang),

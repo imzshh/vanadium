@@ -9,12 +9,12 @@ import TendencyChart from './TendencyChart';
 class TendencyChartControl extends Component {
 
     render(){
-        const {component,zIndex,componentState} = this.props;
-        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,
+        const {component,selected,componentState} = this.props;
+        const {top,left,width,height,zIndex,dimensionId,timeFrom,timeTo,limit,
             chartType,valueType,isShowNullValue} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
-        if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
+        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        if(selected){
+            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const params = {dimensionId,timeFrom,timeTo,limit};

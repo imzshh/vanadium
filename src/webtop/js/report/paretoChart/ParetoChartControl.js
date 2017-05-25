@@ -9,11 +9,11 @@ import ParetoChart from './ParetoChart';
 class ParetoChartControl extends Component {
 
     render(){
-        const {component,zIndex,componentState} = this.props;
-        const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,baseLineSet} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
-        if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
+        const {component,selected,componentState} = this.props;
+        const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,baseLineSet,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        if(selected){
+            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const paretoParams = {partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,baseLineSet};

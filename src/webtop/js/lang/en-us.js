@@ -653,6 +653,7 @@ export default {
     promptMessage: 'Prompt information',
     psProcess: 'Issue process',
     qualificationRateChart: 'Qualification rate chart',
+    quality: 'Quality',
     query: 'Query',
     queryByRegion: 'Search by region',
     queryBySample: 'Search by sample',
@@ -987,5 +988,6 @@ export default {
     weight: 'Weight',
     width: 'Width',
     workshop: 'Workshop',
+    zIndex: 'zIndex',
     zoomRate: 'Zoom'
 }

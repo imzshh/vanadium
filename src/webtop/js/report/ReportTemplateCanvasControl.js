@@ -4,7 +4,6 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility';
-import TextAttributeControl from './textAttribute/TextAttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -33,10 +32,6 @@ class ReportTemplateCanvasControl extends Component {
             let ComponentType = null;
             let currentDataSource = null;
             switch (type){
-                case 'attribute':
-                    ComponentType = TextAttributeControl;
-                    currentDataSource = dataSource;
-                    break;
                 case 'controlChart':
                     ComponentType = ControlChartControl;
                     break;
@@ -87,6 +82,7 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'text':
                     ComponentType = TextControl;
+                    currentDataSource = dataSource;
                     break;
             }
             if(!ComponentType){
@@ -157,9 +153,9 @@ class ReportTemplateCanvasControl extends Component {
         }
     }
 
-    handleSureSelectComponent(item,index){
+    handleSureSelectComponent(e,item,index){
         const {onSelect} = this.props;
-        onSelect && onSelect(item,index);
+        onSelect && onSelect(e,item,index);
     }
 }
 

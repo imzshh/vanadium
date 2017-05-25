@@ -650,6 +650,7 @@ export default {
     promptMessage: '提示信息',
     psProcess: '问题解决',
     qualificationRateChart: '合格率报表',
+    quality: '质量',
     query: '查询',
     queryByRegion: '按区域查询',
     queryBySample: '按样本查询',
@@ -984,5 +985,6 @@ export default {
     weight: '粗体',
     width: '宽',
     workshop: '车间',
+    zIndex: '层级',
     zoomRate: '缩放比'
 }

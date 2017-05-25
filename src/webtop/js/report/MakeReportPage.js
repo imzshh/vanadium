@@ -5,7 +5,6 @@ import React, {Component, PropTypes} from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import TextAttributeControl from './textAttribute/TextAttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -72,13 +71,9 @@ class MakeReportPage extends Component {
         componentList.forEach((item,index) => {
             const {type} = item || {};
             let ComponentType = null;
-            let zIndex = null;
+            let selected = false;
             let componentDataSource = null;
             switch (type){
-                case 'attribute':
-                    ComponentType = TextAttributeControl;
-                    componentDataSource = pageDataSource;
-                    break;
                 case 'controlChart':
                     ComponentType = ControlChartControl;
                     break;
@@ -129,18 +124,19 @@ class MakeReportPage extends Component {
                     break;
                 case 'text':
                     ComponentType = TextControl;
+                    componentDataSource = pageDataSource;
                     break;
             }
             if(!ComponentType){
                 return null;
             }
             if(currentComponentId === item.id && initZoomComponent){
-                zIndex = 5;
+                selected = true;
                 currentComponent = item;
                 reportItems.push(<ZoomComponent key={index} current={item}
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
-            reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex} dataSource={componentDataSource}
+            reportItems.push(<ComponentType component={item} key={item.id} index={index} dataSource={componentDataSource} selected={selected}
                                             reportAttributes={reportFormItems} pageAttributes={pageFormItems} pageSetting={currentPageInfo}
                                             onTextChange={this.handleListenTextChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
@@ -497,10 +493,9 @@ class MakeReportPage extends Component {
         const currentState = {
             currentComponentId: item.id,
             paramsSetTabKey: 'component',
-            initZoomComponent: !initZoomComponent,
+            initZoomComponent: true,
         };
         if(currentComponentId != item.id){
-            currentState.initZoomComponent = true;
             currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
         }
         this.setState(currentState);
@@ -534,10 +529,20 @@ class MakeReportPage extends Component {
         e = e || window.event;
         const {rightClickSet} = this.state;
         if(rightClickSet){
-            this.setState({
+            const updateState = {
                 initZoomComponent: true,
                 rightClickSet: null
-            });
+            };
+            if(!this.isComponentMove && !this.zoomComponentType){
+                updateState.initZoomComponent = false;
+            }
+            this.setState(updateState);
+        }else{
+            if(!this.isComponentMove && !this.zoomComponentType){
+                this.setState({
+                    initZoomComponent: false
+                });
+            }
         }
         return false;
     }

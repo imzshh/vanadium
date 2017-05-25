@@ -10,7 +10,7 @@ class ZoomComponent extends Component {
         const {type} = current || {};
         let componentStyle = this.getComponentStyle();
         const {top,left,width,height} = componentStyle;
-        let defaultStyle = {position: 'absolute',top,left,width,height};
+        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex: 110};
         if(type == 'dimensionChart'){
             return null;
         }else if(type == 'dimensionAttribute'){
@@ -23,6 +23,7 @@ class ZoomComponent extends Component {
             const {beginX,beginY,endX,endY} = componentStyle;
             const ulStyle = {
                 position: 'absolute',
+                zIndex: 110,
                 top: beginY < endY ? beginY - 1 : endY - 1,
                 left: beginX < endX ? beginX - 1 : endX - 1,
                 width: Math.abs(beginX - endX) + 2,

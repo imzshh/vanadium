@@ -9,12 +9,12 @@ import CpOrPpChart from './CpOrPpChart';
 class CpOrPpChartControl extends Component {
 
     render(){
-        const {component,zIndex,componentState} = this.props;
+        const {component,selected,componentState} = this.props;
         const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,
-            reportStatType,spec,reject,showFormatter} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
-        if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
+            reportStatType,spec,reject,showFormatter,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        if(selected){
+            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const cpOrPpParams = {partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,

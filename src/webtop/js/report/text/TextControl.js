@@ -2,67 +2,71 @@
  * Created by benyue.liu on 2017/4/19.
  */
 import React, {Component, PropTypes} from 'react';
+import DateTime from '../../utilities/DateTime';
 import * as objectUtility from '../../utilities/objectUtility';
-import {Input} from 'antd';
+import TextAttribute from './TextAttribute';
 
 class TextControl extends Component {
 
     render() {
-        const {component,zIndex,componentState} = this.props;
-        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
-            deleteLineChecked,underlineChecked} = objectUtility.integratedReportComponentData(this.props);
+        const {componentState,dataSource,selected} = this.props;
+        const {top,left,width,height,zIndex,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
+            deleteLineChecked,underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString} = objectUtility.integratedReportComponentData(this.props);
         let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
-        if(zIndex){
-            divStyle = Object.assign(divStyle,{zIndex: zIndex});
+        if(selected){
+            divStyle = Object.assign(divStyle,{zIndex: 100});
         }
-        let textStyle = {
-            color: `rgb(${fontColor[0]},${fontColor[1]},${fontColor[2]})`,
-            fontFamily: fontFamily || 'normal',
-            fontStyle: 'normal',
-            fontSize: fontSize || 12
-        };
-        if(fontItalicChecked){
-            textStyle.fontStyle = 'italic';
+        let value = text;
+        let data = null;
+        if(DataSourceName){
+            dataSource && dataSource.forEach(item => {
+                if(DataSourceName == item.name){
+                    data = item.data;
+                }
+            });
         }
-        if(fontWeightChecked){
-            textStyle.fontWeight = 'bold';
-        }
-        if(deleteLineChecked && underlineChecked){
-            textStyle.textDecoration = 'line-through underline';
-        }else{
-            if(deleteLineChecked){
-                textStyle.textDecoration = 'line-through';
+        if(data && DataSourceType){
+            if(DataSourceType == 'Object'){
+                FieldName && (value = data[FieldName]);
+            }else if(DataSourceType == 'Collection' && CollectionSelectType){
+                let collectionItem = null;
+                if(CollectionSelectType == 'First'){
+                    collectionItem = data[0];
+                }else if(CollectionSelectType == 'Last'){
+                    collectionItem = data[data.length - 1];
+                }
+                if(collectionItem && FieldName){
+                    value = collectionItem[FieldName];
+                    if(ValueType == 'dateTime' && value){
+                        let format = FormatString || null;
+                        value = DateTime.parse(value).toString(format);
+                    }
+                }
             }
-            if(underlineChecked){
-                textStyle.textDecoration = 'underline';
-            }
         }
-        const showInput = componentState != 'view' && (zIndex || !text);
+        const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,
+            deleteLineChecked,underlineChecked,DataSourceName};
         return <div style={divStyle} onMouseDown={this.handleSelectCurrentTextComponent.bind(this)}>
-            {
-                showInput ? <Input type="textarea" value={text || ''} style={textStyle} className="v-text-input"
-                                onChange={this.handleTextChange.bind(this)}/> :
-                    <span className="v-text-span" style={textStyle}>{text}</span>
-            }
+            <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}
+                           onTextChange={this.handleTextChange.bind(this)}
+                           onLoaded={this.handleListenTextComponentLoaded.bind(this)}/>
         </div>
     }
 
-    componentDidMount(){
+    handleListenTextComponentLoaded(){
         const {componentState,onLoaded} = this.props;
         if(componentState == "export"){
             onLoaded && onLoaded();
         }
     }
 
-    handleTextChange(e){
-        e = e || window.event;
-        e.stopPropagation();
+    handleTextChange(value){
         const {component,onTextChange,index} = this.props;
         const {attributes} = component || {};
         let list = attributes && [].concat(attributes);
         list && list.forEach(item => {
             if(item.name == 'text'){
-                item.value = e.target.value;
+                item.value = value;
             }
         });
         const currentComponent = Object.assign({},component,{attributes: list});

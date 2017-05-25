@@ -50,6 +50,7 @@
 .v-text-input {
   overflow: hidden;
   resize: none;
+  background-color: #FFFFFF;
 }
 
 .v-text-span {
@@ -60,6 +61,7 @@
   cursor: text;
   font-size: 12px;
   line-height: 1.5;
+  background-color: #FFFFFF;
 }
 
 .v-text-span-edit {
@@ -71,4 +73,5 @@
   cursor: move;
   font-size: 12px;
   border: 1px dashed $border-color;
+  background-color: #FFFFFF;
 }
