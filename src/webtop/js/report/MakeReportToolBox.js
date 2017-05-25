@@ -61,25 +61,15 @@ class MakeReportToolBox extends Component {
                             <Icon type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('productQualityReport')}} draggable={true}>
-                            <Icon type="table"/><span>{lang.productQualityReport}</span>
+                            <Icon type="table"/><span>{lang.measuredQualityForm}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('dimensionAttribute')}} draggable={true}>
                             <Icon type="info"/><span>{lang.sampleInfo}</span>
                         </li>
                     </ul>
                 </GroupControl>
-                {/*<GroupControl title={lang.table}>*/}
-                    {/*<ul className="v-tool-list v-tool-margin">*/}
-                        {/*<li onDragEnd={() => {this.handleSetReportBox('productQualityReport')}} draggable={true}>*/}
-                            {/*<Icon type="table"/><span>{lang.productQualityReport}</span>*/}
-                        {/*</li>*/}
-                    {/*</ul>*/}
-                {/*</GroupControl>*/}
                 <GroupControl title={lang.attribute}>
                     <ul className="v-tool-list v-tool-margin">
-                        {/*<li onDragEnd={() => {this.handleSetReportBox('node')}} draggable={true}>*/}
-                            {/*<Icon type="credit-card"/><span>{lang.node}</span>*/}
-                        {/*</li>*/}
                         <li onDragEnd={() => {this.handleSetReportBox('attribute')}} draggable={true}>
                             <Icon type="info"/><span>{lang.attribute}</span>
                         </li>

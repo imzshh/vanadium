@@ -403,6 +403,7 @@ export default {
     maximal: '最大值',
     meanQualificationRate: '平均合格率',
     measured: '实测值',
+    measuredQualityForm: '测量质量表格',
     measurementFilesBackupLocation: '测试文件备份路径',
     measuringData:'测量数据',
     measuringEndTime:'测量结束时间',

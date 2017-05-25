@@ -406,6 +406,7 @@ export default {
     maximal: 'Max',
     meanQualificationRate: 'Mean qualification rate',
     measured: 'Actual',
+    measuredQualityForm: 'Measured quality form',
     measurementFilesBackupLocation: 'Test file backup path',
     measuringData:'Measuring data',
     measuringEndTime:'Measuring end time',

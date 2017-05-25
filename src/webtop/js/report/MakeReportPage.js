@@ -718,9 +718,8 @@ class MakeReportPage extends Component {
         }
         const {pageComponents} = this.state;
         this.isEndDragFlag = false;
-        let reportComponents = [],len = 0;
+        let reportComponents = [];
         if(pageComponents){
-            len = pageComponents.length;
             reportComponents = [].concat(pageComponents);
         }
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};
