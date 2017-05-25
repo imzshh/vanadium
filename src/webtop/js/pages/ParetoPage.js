@@ -93,7 +93,7 @@ class ParetoPage extends Component {
         let baseLineHtml = <Form.Item label={lang.baseLine} {...layoutFormat}>
                                 <InputNumber value={baseLine} step={0.01} onChange={this.handleBaseLineChange.bind(this)}/>
                             </Form.Item>;
-        const exportUrl =`/export/ParetoExport?Limit=${sampleFormData.limit}&MeasuredAtFrom=${sampleFormData.timeFrom}&MeasuredAtTo=${sampleFormData.timeTo}&Codes=${sampleFormData.codes}&RegionId=${regionId}&ModelId=${partId}&OrderByDesc=${orderByDesc}&SigmaLine=${sigmaLine}&SixSigmaLine=${sixSigmaLine}&CpLine=${cpLine}&CpkLine=${cpkLine}&Displayline=${displayLine}&AvgLine=${avgLine}&RangeLine=${rangeLine}&CalcModel=${chartType}`;
+        const exportUrl =`/export/dimensionPareto?limit=${sampleFormData.limit}&timeFrom=${sampleFormData.timeFrom}&timeTo=${sampleFormData.timeTo}&codes=${sampleFormData.codes}&regionId=${regionId}&modelId=${partId}&orderByDesc=${orderByDesc}&sigmaLine=${sigmaLine}&sixSigmaLine=${sixSigmaLine}&cpLine=${cpLine}&cpkLine=${cpkLine}&displayline=${displayLine}&avgLine=${avgLine}&rangeLine=${rangeLine}&statType=${chartType}`;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         return <div>
                 <div className='v-left-form'>
