@@ -47,9 +47,9 @@ class LineControl extends Component {
         }
     }
 
-    handleSelectLineComponent(){
+    handleSelectLineComponent(e){
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

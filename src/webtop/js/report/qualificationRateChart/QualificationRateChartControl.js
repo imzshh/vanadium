@@ -39,9 +39,9 @@ class QualificationRateChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent() {
+    handleSelectCurrentComponent(e) {
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

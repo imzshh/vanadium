@@ -27,7 +27,7 @@ export function getDimensionAttributeConfig(lang) {
         valueSource: 'specified',
         value: 800
     },{
-        groupName: lang.data,
+        groupName: lang.binding,
         groupId: 5,
         label: lang.dataSource,
         name: 'DataSourceName',

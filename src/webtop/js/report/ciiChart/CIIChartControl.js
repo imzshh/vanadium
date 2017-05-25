@@ -42,9 +42,9 @@ class CIIChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(){
+    handleSelectCurrentComponent(e){
         const {onSet,index,component} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 export default reduxUtility.connectComponent({

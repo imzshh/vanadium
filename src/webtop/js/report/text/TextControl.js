@@ -69,9 +69,9 @@ class TextControl extends Component {
         onTextChange && onTextChange(currentComponent,index);
     }
 
-    handleSelectCurrentTextComponent(){
+    handleSelectCurrentTextComponent(e){
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

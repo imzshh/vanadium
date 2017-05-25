@@ -56,9 +56,9 @@ class PartSizeQualificationRateControl extends Component {
         onDataChange && onDataChange(dataSource);
     }
 
-    handleSelectCurrentComponent() {
+    handleSelectCurrentComponent(e) {
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

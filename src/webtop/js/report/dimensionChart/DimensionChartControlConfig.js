@@ -59,7 +59,7 @@ export function getDimensionChartConfig(lang) {
         valueSource: 'specified',
         value: ''
     },{
-        groupName: lang.data,
+        groupName: lang.binding,
         groupId: 5,
         label: lang.dataSource,
         name: 'DataSourceName',

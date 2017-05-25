@@ -39,9 +39,9 @@ class CpOrPpChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(){
+    handleSelectCurrentComponent(e){
         const {component,index,onSet} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 export default reduxUtility.connectComponent({

@@ -53,9 +53,10 @@ class DimensionChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(){
+    handleSelectCurrentComponent(e){
+        e = e || window.event;
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 export default reduxUtility.connectComponent({

@@ -37,9 +37,10 @@ class DimensionAttributeControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentDimensionAttributeComponent(){
+    handleSelectCurrentDimensionAttributeComponent(e){
+        e = e || window.event;
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

@@ -93,9 +93,9 @@ class AttributeControl extends Component {
         }
     }
 
-    handleSelectCurrentAttributeComponent(){
+    handleSelectCurrentAttributeComponent(e){
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

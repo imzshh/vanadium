@@ -167,10 +167,10 @@ class MakeReportPage extends Component {
                                          onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                          onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                          onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
-                                        {reportItems}
                                         <ul className="v-report-canvas-content-tools" style={rightClickSet}>
-                                            <li onClick={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
+                                            <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                         </ul>
+                                        {reportItems}
                                     </div>
                                 </div>
                             </div>
@@ -416,11 +416,16 @@ class MakeReportPage extends Component {
         });
     }
 
-    handleListenZoomComponent(type,style){
+    handleListenZoomComponent(e,type,style){
         this.zoomComponentType = type;
+        this.zoomComponentXY = {
+            zoomX: e.pageX,
+            zoomY: e.pageY,
+        };
         this.setState({
             currentComponentStyle: style
         });
+        return true;
     }
 
     handleListenTextChange(item,index){
@@ -433,9 +438,33 @@ class MakeReportPage extends Component {
         this.setState(currentState);
     }
 
-    handleSelectComponent(item,index){
+    handleSelectComponent(e,item,index){
+        e = e || window.event;
+        const {currentComponentId,rightClickSet,initZoomComponent} = this.state;
         this.isComponentMove = true;
-        const {currentComponentId} = this.state;
+        if(e.button === 2){
+            if(rightClickSet){
+                this.setState({
+                    currentComponentId: item.id,
+                    rightClickSet: null
+                });
+            }else{
+                const {top,left} = this.boxCoordinate;
+                this.setState({
+                    currentComponentId: item.id,
+                    rightClickSet: {
+                        top: e.pageY - top,
+                        left: e.pageX - left,
+                        display: 'block'
+                    }
+                });
+            }
+            return false;
+        }
+        this.initComponentMoveXY = {
+            x: e.pageX,
+            y: e.pageY
+        };
         if(index || index === 0){
             const {attributes} = item || [];
             if(attributes && attributes.length){
@@ -468,9 +497,10 @@ class MakeReportPage extends Component {
         const currentState = {
             currentComponentId: item.id,
             paramsSetTabKey: 'component',
-            initZoomComponent: true,
+            initZoomComponent: !initZoomComponent,
         };
         if(currentComponentId != item.id){
+            currentState.initZoomComponent = true;
             currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
         }
         this.setState(currentState);
@@ -502,41 +532,22 @@ class MakeReportPage extends Component {
     /*---------------------------------- move start ---------------------------------*/
     handleListenMouseDown(e){
         e = e || window.event;
-        const {rightClickSet,initZoomComponent} = this.state;
-        if(e.button === 2){
-            if(rightClickSet || !this.isComponentMove){
-                this.setState({
-                    initZoomComponent: false,
-                    rightClickSet: null
-                });
-            }
-            return false;
-        }
-        if(this.zoomComponentType){
-            this.zoomComponentXY = {
-                zoomX: e.pageX,
-                zoomY: e.pageY,
-            };
-            return true;
-        }
-        if(this.isComponentMove){
-            this.initComponentMoveXY = {
-                x: e.pageX,
-                y: e.pageY
-            };
-            return true;
-        }
-        if(initZoomComponent){
+        const {rightClickSet} = this.state;
+        if(rightClickSet){
             this.setState({
-                initZoomComponent: false,
+                initZoomComponent: true,
+                rightClickSet: null
             });
         }
-        return true;
+        return false;
     }
 
     handleListenMouseMove(e){
         e = e || window.event;
         e.preventDefault();
+        if(e.button === 2){
+            return false;
+        }
         if(this.zoomComponentType){
             this.listenComponentZoom(e);
         }
@@ -549,16 +560,6 @@ class MakeReportPage extends Component {
     handleListenMouseUp(e){
         e = e || window.event;
         e.preventDefault();
-        if(e.button === 2 && this.state.currentComponentId && this.isComponentMove){
-            const {top,left} = this.boxCoordinate;
-            this.setState({
-                rightClickSet: {
-                    top: e.pageY - top,
-                    left: e.pageX - left,
-                    display: 'block'
-                }
-            });
-        }
         this.isComponentMove = false;
         this.initComponentMoveXY = null;
         this.curentComponentXY = null;
@@ -570,9 +571,12 @@ class MakeReportPage extends Component {
 
     handleListenCanvasContextMenu(e){
         e = e || window.event;
+        const {currentComponentId} = this.state;
         if(e.button === 2){
-            e.preventDefault();
-            return false;
+            if(currentComponentId){
+                e.preventDefault();
+                return false;
+            }
         }
     }
     /*---------------------------------- move end ---------------------------------*/

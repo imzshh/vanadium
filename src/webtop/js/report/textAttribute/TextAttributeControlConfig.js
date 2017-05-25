@@ -35,7 +35,7 @@ export function getTextAttributeConfig(lang) {
         valueSource: 'specified',
         value: 200
     },{
-        groupName: lang.data,
+        groupName: lang.binding,
         groupId: 5,
         label: lang.dataSource,
         name: 'DataSourceName',
@@ -43,7 +43,7 @@ export function getTextAttributeConfig(lang) {
         controlType: 'string',
         value: ''
     },{
-        groupName: lang.data,
+        groupName: lang.binding,
         groupId: 5,
         label: lang.dataSourceType,
         name: 'DataSourceType',
@@ -61,7 +61,7 @@ export function getTextAttributeConfig(lang) {
         }],
         value: 'Value'
     },{
-        groupName: lang.data,
+        groupName: lang.binding,
         groupId: 5,
         label: lang.selectOption,
         name: 'CollectionSelectType',
@@ -79,7 +79,7 @@ export function getTextAttributeConfig(lang) {
         }],
         value: 'Last'
     },{
-        groupName: lang.data,
+        groupName: lang.binding,
         groupId: 5,
         label: lang.fieldName,
         name: 'FieldName',
@@ -87,7 +87,7 @@ export function getTextAttributeConfig(lang) {
         controlType: 'select',
         value: ''
     },{
-        groupName: lang.data,
+        groupName: lang.binding,
         groupId: 5,
         label: lang.valueType,
         name: 'ValueType',
@@ -108,7 +108,7 @@ export function getTextAttributeConfig(lang) {
         }],
         value: 'string'
     },{
-        groupName: lang.data,
+        groupName: lang.binding,
         groupId: 5,
         label: 'format',
         name: 'FormatString',

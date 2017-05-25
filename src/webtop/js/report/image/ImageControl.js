@@ -33,9 +33,10 @@ class ImageControl extends Component {
         }
     }
 
-    handleSelectCurrentImageComponent(){
+    handleSelectCurrentImageComponent(e){
+        e = e || window.event;
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

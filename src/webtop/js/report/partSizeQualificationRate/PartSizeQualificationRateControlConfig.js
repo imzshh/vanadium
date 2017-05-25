@@ -35,7 +35,7 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         valueSource: 'specified',
         value: 600
     },{
-        groupName: lang.data,
+        groupName: lang.binding,
         groupId: 8,
         label: lang.dataSource,
         name: 'DataSourceName',
