@@ -9,12 +9,12 @@ import DimensionAttributeTable from './DimensionAttributeTable';
 class DimensionAttributeControl extends Component {
 
     render() {
-        const {zIndex,dataSource,pageSetting,componentState} = this.props;
+        const {selected,dataSource,pageSetting,componentState} = this.props;
         const {total,pageNum} = pageSetting || {};
-        const {top,left,width,imageData = '',DataSourceName,modelName,plantName} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height:"91px",overflow: 'hidden'};
-        if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
+        const {top,left,width,imageData = '',DataSourceName,modelName,plantName,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width,zIndex,height:"91px",overflow: 'hidden'};
+        if(selected){
+            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }
         const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};
         let data = null;
@@ -37,9 +37,10 @@ class DimensionAttributeControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentDimensionAttributeComponent(){
+    handleSelectCurrentDimensionAttributeComponent(e){
+        e = e || window.event;
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

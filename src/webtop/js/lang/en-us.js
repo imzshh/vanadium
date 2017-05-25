@@ -112,6 +112,7 @@ export default {
     benchmark: 'Fixture',
     benchmarkCode: 'Fixture code',
     betweenRejectAndSpec: 'between reject and spec',
+    binding: 'binding',
     bySample: 'By sample',
     byTime: 'By time',
     calculateType: 'Calculate type',
@@ -260,6 +261,7 @@ export default {
     dimensionCode:'Dimension code',
     dimensionChartNav:'Dimension charts',
     dimensionLevel:'Dimension level',
+    dimensionQualityDataGrid: 'Dimension quality data grid',
     disabled: 'disabled',
     discoveryTime: 'Discovery time',
     displayline:'Split line setting：',
@@ -652,6 +654,7 @@ export default {
     promptMessage: 'Prompt information',
     psProcess: 'Issue process',
     qualificationRateChart: 'Qualification rate chart',
+    quality: 'Quality',
     query: 'Query',
     queryByRegion: 'Search by region',
     queryBySample: 'Search by sample',
@@ -711,6 +714,7 @@ export default {
     sampleNav: 'Samples',
     sampleCode: 'Sample code',
     sampleCompare: 'Compare samples',
+    sampleInfo: 'Sample information',
     sampleSet:'Samples setting',
     sampleSettingOfThisPart:'Samples setting',
     sampleManagement:'Sample management',
@@ -985,5 +989,6 @@ export default {
     weight: 'Weight',
     width: 'Width',
     workshop: 'Workshop',
+    zIndex: 'zIndex',
     zoomRate: 'Zoom'
 }

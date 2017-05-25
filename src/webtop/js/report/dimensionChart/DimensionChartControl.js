@@ -9,11 +9,11 @@ import DimensionChart from './DimensionChart';
 class DimensionChartControl extends Component {
 
     render(){
-        const {zIndex,componentState,dataSource} = this.props;
-        const {controlType,top,left,dimensionId,timeFrom,timeTo,limit,chartType,DataSourceName,isShowNullValue} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left};
-        if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
+        const {selected,componentState,dataSource} = this.props;
+        const {controlType,top,left,dimensionId,timeFrom,timeTo,limit,chartType,DataSourceName,isShowNullValue,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,zIndex};
+        if(selected){
+            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }
         const chartParams = {dimensionId,timeFrom,timeTo,limit,DataSourceName};
         const chartConfig = {chartType,isShowNullValue};
@@ -53,9 +53,10 @@ class DimensionChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(){
+    handleSelectCurrentComponent(e){
+        e = e || window.event;
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 export default reduxUtility.connectComponent({

@@ -7,11 +7,11 @@ import * as objectUtility from '../../utilities/objectUtility';
 class ImageControl extends Component {
 
     render() {
-        const {zIndex,componentState} = this.props;
-        const {top,left,width,height,imageData = ''} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
-        if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
+        const {selected,componentState} = this.props;
+        const {top,left,width,height,imageData = '',zIndex} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex,overflow: 'hidden'};
+        if(selected){
+            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }
         const imgClassName = componentState == 'view' ? 'v-report-image' : 'v-report-image v-cursor-move';
         const divClassName = componentState == 'view' ? 'v-report-image v-report-image-text' : 'v-report-image v-report-image-text v-cursor-move';
@@ -33,9 +33,10 @@ class ImageControl extends Component {
         }
     }
 
-    handleSelectCurrentImageComponent(){
+    handleSelectCurrentImageComponent(e){
+        e = e || window.event;
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

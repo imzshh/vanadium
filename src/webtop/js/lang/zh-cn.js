@@ -109,6 +109,7 @@ export default {
     benchmark: '基准',
     benchmarkCode: '基准号',
     betweenRejectAndSpec: 'reject与spec之间',
+    binding: '绑定',
     bySample: '按样本',
     byTime: '按时间',
     calculateType: '计算方式',
@@ -257,6 +258,7 @@ export default {
     dimensionCode:'测点编号',
     dimensionChartNav:'测点图',
     dimensionLevel:'测点级别',
+    dimensionQualityDataGrid: '测点质量表格',
     disabled: '禁用',
     discoveryTime: '发现时间',
     displayline:'分隔直线设定：',
@@ -649,6 +651,7 @@ export default {
     promptMessage: '提示信息',
     psProcess: '问题解决',
     qualificationRateChart: '合格率报表',
+    quality: '质量',
     query: '查询',
     queryByRegion: '按区域查询',
     queryBySample: '按样本查询',
@@ -708,6 +711,7 @@ export default {
     sampleNav: '样本',
     sampleCode: '样本编号',
     sampleCompare: '对比样本',
+    sampleInfo: '样本信息',
     sampleSet:'样本设置',
     sampleSettingOfThisPart:'本零件样本设置',
     sampleManagement:'样本管理',
@@ -982,5 +986,6 @@ export default {
     weight: '粗体',
     width: '宽',
     workshop: '车间',
+    zIndex: '层级',
     zoomRate: '缩放比'
 }

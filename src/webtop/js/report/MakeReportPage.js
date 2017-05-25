@@ -5,7 +5,6 @@ import React, {Component, PropTypes} from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import TextAttributeControl from './textAttribute/TextAttributeControl';
 import ControlChartControl from './controlChart/ControlChartControl';
 import CIIChartControl from './ciiChart/CIIChartControl';
 import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
@@ -72,13 +71,9 @@ class MakeReportPage extends Component {
         componentList.forEach((item,index) => {
             const {type} = item || {};
             let ComponentType = null;
-            let zIndex = null;
+            let selected = false;
             let componentDataSource = null;
             switch (type){
-                case 'attribute':
-                    ComponentType = TextAttributeControl;
-                    componentDataSource = pageDataSource;
-                    break;
                 case 'controlChart':
                     ComponentType = ControlChartControl;
                     break;
@@ -129,18 +124,19 @@ class MakeReportPage extends Component {
                     break;
                 case 'text':
                     ComponentType = TextControl;
+                    componentDataSource = pageDataSource;
                     break;
             }
             if(!ComponentType){
                 return null;
             }
             if(currentComponentId === item.id && initZoomComponent){
-                zIndex = 5;
+                selected = true;
                 currentComponent = item;
                 reportItems.push(<ZoomComponent key={index} current={item}
                                                 onZoom={this.handleListenZoomComponent.bind(this)}/>);
             }
-            reportItems.push(<ComponentType component={item} key={item.id} index={index} zIndex={zIndex} dataSource={componentDataSource}
+            reportItems.push(<ComponentType component={item} key={item.id} index={index} dataSource={componentDataSource} selected={selected}
                                             reportAttributes={reportFormItems} pageAttributes={pageFormItems} pageSetting={currentPageInfo}
                                             onTextChange={this.handleListenTextChange.bind(this)}
                                                 onSet={this.handleSelectComponent.bind(this)}/>);
@@ -167,10 +163,10 @@ class MakeReportPage extends Component {
                                          onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                          onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
                                          onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
-                                        {reportItems}
                                         <ul className="v-report-canvas-content-tools" style={rightClickSet}>
-                                            <li onClick={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
+                                            <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                         </ul>
+                                        {reportItems}
                                     </div>
                                 </div>
                             </div>
@@ -416,11 +412,16 @@ class MakeReportPage extends Component {
         });
     }
 
-    handleListenZoomComponent(type,style){
+    handleListenZoomComponent(e,type,style){
         this.zoomComponentType = type;
+        this.zoomComponentXY = {
+            zoomX: e.pageX,
+            zoomY: e.pageY,
+        };
         this.setState({
             currentComponentStyle: style
         });
+        return true;
     }
 
     handleListenTextChange(item,index){
@@ -433,9 +434,33 @@ class MakeReportPage extends Component {
         this.setState(currentState);
     }
 
-    handleSelectComponent(item,index){
+    handleSelectComponent(e,item,index){
+        e = e || window.event;
+        const {currentComponentId,rightClickSet,initZoomComponent} = this.state;
         this.isComponentMove = true;
-        const {currentComponentId} = this.state;
+        if(e.button === 2){
+            if(rightClickSet){
+                this.setState({
+                    currentComponentId: item.id,
+                    rightClickSet: null
+                });
+            }else{
+                const {top,left} = this.boxCoordinate;
+                this.setState({
+                    currentComponentId: item.id,
+                    rightClickSet: {
+                        top: e.pageY - top,
+                        left: e.pageX - left,
+                        display: 'block'
+                    }
+                });
+            }
+            return false;
+        }
+        this.initComponentMoveXY = {
+            x: e.pageX,
+            y: e.pageY
+        };
         if(index || index === 0){
             const {attributes} = item || [];
             if(attributes && attributes.length){
@@ -502,41 +527,32 @@ class MakeReportPage extends Component {
     /*---------------------------------- move start ---------------------------------*/
     handleListenMouseDown(e){
         e = e || window.event;
-        const {rightClickSet,initZoomComponent} = this.state;
-        if(e.button === 2){
-            if(rightClickSet || !this.isComponentMove){
+        const {rightClickSet} = this.state;
+        if(rightClickSet){
+            const updateState = {
+                initZoomComponent: true,
+                rightClickSet: null
+            };
+            if(!this.isComponentMove && !this.zoomComponentType){
+                updateState.initZoomComponent = false;
+            }
+            this.setState(updateState);
+        }else{
+            if(!this.isComponentMove && !this.zoomComponentType){
                 this.setState({
-                    initZoomComponent: false,
-                    rightClickSet: null
+                    initZoomComponent: false
                 });
             }
-            return false;
         }
-        if(this.zoomComponentType){
-            this.zoomComponentXY = {
-                zoomX: e.pageX,
-                zoomY: e.pageY,
-            };
-            return true;
-        }
-        if(this.isComponentMove){
-            this.initComponentMoveXY = {
-                x: e.pageX,
-                y: e.pageY
-            };
-            return true;
-        }
-        if(initZoomComponent){
-            this.setState({
-                initZoomComponent: false,
-            });
-        }
-        return true;
+        return false;
     }
 
     handleListenMouseMove(e){
         e = e || window.event;
         e.preventDefault();
+        if(e.button === 2){
+            return false;
+        }
         if(this.zoomComponentType){
             this.listenComponentZoom(e);
         }
@@ -549,16 +565,6 @@ class MakeReportPage extends Component {
     handleListenMouseUp(e){
         e = e || window.event;
         e.preventDefault();
-        if(e.button === 2 && this.state.currentComponentId && this.isComponentMove){
-            const {top,left} = this.boxCoordinate;
-            this.setState({
-                rightClickSet: {
-                    top: e.pageY - top,
-                    left: e.pageX - left,
-                    display: 'block'
-                }
-            });
-        }
         this.isComponentMove = false;
         this.initComponentMoveXY = null;
         this.curentComponentXY = null;
@@ -570,9 +576,12 @@ class MakeReportPage extends Component {
 
     handleListenCanvasContextMenu(e){
         e = e || window.event;
+        const {currentComponentId} = this.state;
         if(e.button === 2){
-            e.preventDefault();
-            return false;
+            if(currentComponentId){
+                e.preventDefault();
+                return false;
+            }
         }
     }
     /*---------------------------------- move end ---------------------------------*/
@@ -709,9 +718,8 @@ class MakeReportPage extends Component {
         }
         const {pageComponents} = this.state;
         this.isEndDragFlag = false;
-        let reportComponents = [],len = 0;
+        let reportComponents = [];
         if(pageComponents){
-            len = pageComponents.length;
             reportComponents = [].concat(pageComponents);
         }
         const {x = 0,y = 0} = this.dragOrDropInitXY || {};

@@ -10,11 +10,11 @@ import HistogramChart from './HistogramChart';
 class HistogramChartControl extends Component {
 
     render() {
-        const {component,zIndex,componentState} = this.props;
-        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
-        if (zIndex) {
-            defaultStyle = Object.assign(defaultStyle, {zIndex: zIndex});
+        const {component,selected,componentState} = this.props;
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        if (selected) {
+            defaultStyle = Object.assign(defaultStyle, {zIndex: 100});
         }
         const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
         const params = {dimensionId,timeFrom,timeTo,limit};
@@ -36,9 +36,9 @@ class HistogramChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent() {
+    handleSelectCurrentComponent(e) {
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

@@ -10,18 +10,20 @@ class ZoomComponent extends Component {
         const {type} = current || {};
         let componentStyle = this.getComponentStyle();
         const {top,left,width,height} = componentStyle;
-        let defaultStyle = {position: 'absolute',top,left,width,height};
+        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex: 110};
         if(type == 'dimensionChart'){
             return null;
         }else if(type == 'dimensionAttribute'){
+            defaultStyle.height = 90;
             return <ul className="v-report-zoom" style={defaultStyle}>
-                <li className="v-zoom-w-resize" onMouseDown={this.handleZoomComponent.bind(this,'w')}/>
-                <li className="v-zoom-e-resize" onMouseDown={this.handleZoomComponent.bind(this,'e')}/>
+                <li className="v-zoom-w-resize" onMouseDown={(e) => this.handleZoomComponent(e,'w')}/>
+                <li className="v-zoom-e-resize" onMouseDown={(e) => this.handleZoomComponent(e,'e')}/>
             </ul>;
         }else if(type == 'line'){
             const {beginX,beginY,endX,endY} = componentStyle;
             const ulStyle = {
                 position: 'absolute',
+                zIndex: 110,
                 top: beginY < endY ? beginY - 1 : endY - 1,
                 left: beginX < endX ? beginX - 1 : endX - 1,
                 width: Math.abs(beginX - endX) + 2,
@@ -38,28 +40,28 @@ class ZoomComponent extends Component {
             return (
                 <ul className="v-report-line-zoom" style={ulStyle}>
                     <li className="v-zoom-line-resize" style={leftStyle}
-                        onMouseDown={this.handleZoomComponent.bind(this,'left')}/>
+                        onMouseDown={(e) => this.handleZoomComponent(e,'left')}/>
                     <li className="v-zoom-line-resize" style={rightStyle}
-                        onMouseDown={this.handleZoomComponent.bind(this,'right')}/>
+                        onMouseDown={(e) => this.handleZoomComponent(e,'right')}/>
                 </ul>
             )
         }
         return <ul className="v-report-zoom" style={defaultStyle}>
-            <li className="v-zoom-nw-resize" onMouseDown={this.handleZoomComponent.bind(this,'nw')}/>
-            <li className="v-zoom-n-resize" onMouseDown={this.handleZoomComponent.bind(this,'n')}/>
-            <li className="v-zoom-ne-resize" onMouseDown={this.handleZoomComponent.bind(this,'ne')}/>
-            <li className="v-zoom-w-resize" onMouseDown={this.handleZoomComponent.bind(this,'w')}/>
-            <li className="v-zoom-e-resize" onMouseDown={this.handleZoomComponent.bind(this,'e')}/>
-            <li className="v-zoom-sw-resize" onMouseDown={this.handleZoomComponent.bind(this,'sw')}/>
-            <li className="v-zoom-s-resize" onMouseDown={this.handleZoomComponent.bind(this,'s')}/>
-            <li className="v-zoom-se-resize" onMouseDown={this.handleZoomComponent.bind(this,'se')}/>
+            <li className="v-zoom-nw-resize" onMouseDown={(e) => this.handleZoomComponent(e,'nw')}/>
+            <li className="v-zoom-n-resize" onMouseDown={(e) => this.handleZoomComponent(e,'n')}/>
+            <li className="v-zoom-ne-resize" onMouseDown={(e) => this.handleZoomComponent(e,'ne')}/>
+            <li className="v-zoom-w-resize" onMouseDown={(e) => this.handleZoomComponent(e,'w')}/>
+            <li className="v-zoom-e-resize" onMouseDown={(e) => this.handleZoomComponent(e,'e')}/>
+            <li className="v-zoom-sw-resize" onMouseDown={(e) => this.handleZoomComponent(e,'sw')}/>
+            <li className="v-zoom-s-resize" onMouseDown={(e) => this.handleZoomComponent(e,'s')}/>
+            <li className="v-zoom-se-resize" onMouseDown={(e) => this.handleZoomComponent(e,'se')}/>
         </ul>
     }
 
-    handleZoomComponent(zoomType){
+    handleZoomComponent(e,zoomType){
         const {onZoom} = this.props;
         const style = this.getComponentStyle();
-        onZoom && onZoom(zoomType,style);
+        onZoom && onZoom(e,zoomType,style);
     }
 
     getComponentStyle(){

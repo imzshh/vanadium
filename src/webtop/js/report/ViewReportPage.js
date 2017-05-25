@@ -174,7 +174,7 @@ class ViewReportPage extends Component {
         });
     }
 
-    handleSelectComponent(item){
+    handleSelectComponent(e,item){
         this.setState({
             currentComponent: item,
             selectedTabKey: 'component'

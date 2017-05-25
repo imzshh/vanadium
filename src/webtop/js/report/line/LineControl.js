@@ -7,17 +7,18 @@ import * as objectUtility from '../../utilities/objectUtility';
 class LineControl extends Component {
 
     render() {
-        const {zIndex} = this.props;
-        const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0]} = objectUtility.integratedReportComponentData(this.props);
+        const {selected} = this.props;
+        const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0],zIndex} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {
             position: 'absolute',
             top: beginY < endY ? beginY - 1 : endY - 1,
             left: beginX < endX ? beginX - 1: endX - 1,
             width: Math.abs(beginX - endX) + lineWidth,
             height: Math.abs(beginY - endY) + lineWidth,
+            zIndex: zIndex
         };
-        if(zIndex){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: zIndex});
+        if(selected){
+            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }
         const lineStyle = {
             position: 'relative',
@@ -47,9 +48,9 @@ class LineControl extends Component {
         }
     }
 
-    handleSelectLineComponent(){
+    handleSelectLineComponent(e){
         const {onSet,component,index} = this.props;
-        onSet && onSet(component,index);
+        onSet && onSet(e,component,index);
     }
 }
 

@@ -35,6 +35,100 @@ export function getTextConfig(lang) {
         valueSource: 'specified',
         value: 200
     },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.zIndex,
+        name: 'zIndex',
+        controlType: 'number',
+        controlProps: {
+            min: 0,
+            max: 20,
+            step: 1
+        },
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.binding,
+        groupId: 5,
+        label: lang.dataSource,
+        name: 'DataSourceName',
+        valueSource: 'specified',
+        controlType: 'string',
+        value: ''
+    },{
+        groupName: lang.binding,
+        groupId: 5,
+        label: lang.dataSourceType,
+        name: 'DataSourceType',
+        valueSource: 'specified',
+        controlType: 'select',
+        controlChildren: [{
+            value: 'Value',
+            name: lang.value
+        },{
+            value: 'Object',
+            name: lang.object
+        },{
+            value: 'Collection',
+            name: lang.collection
+        }],
+        value: 'Value'
+    },{
+        groupName: lang.binding,
+        groupId: 5,
+        label: lang.selectOption,
+        name: 'CollectionSelectType',
+        valueSource: 'specified',
+        controlType: 'select',
+        controlChildren: [{
+            value: 'First',
+            name: lang.first
+        },{
+            value: 'Last',
+            name: lang.last
+        },{
+            value: 'current',
+            name: lang.current
+        }],
+        value: 'Last'
+    },{
+        groupName: lang.binding,
+        groupId: 5,
+        label: lang.fieldName,
+        name: 'FieldName',
+        valueSource: 'specified',
+        controlType: 'select',
+        value: ''
+    },{
+        groupName: lang.binding,
+        groupId: 5,
+        label: lang.valueType,
+        name: 'ValueType',
+        valueSource: 'specified',
+        controlType: 'select',
+        controlChildren: [{
+            value: 'dateTime',
+            name: lang.time
+        },{
+            value: 'string',
+            name: lang.string
+        },{
+            value: 'number',
+            name: lang.number
+        },{
+            value: 'object',
+            name: lang.object
+        }],
+        value: 'string'
+    },{
+        groupName: lang.binding,
+        groupId: 5,
+        label: 'format',
+        name: 'FormatString',
+        valueSource: 'specified',
+        controlType: 'string',
+        value: ''
+    },{
         groupName: lang.text,
         groupId: 2,
         label: lang.color,

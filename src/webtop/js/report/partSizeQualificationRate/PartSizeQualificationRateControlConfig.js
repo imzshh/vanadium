@@ -35,7 +35,20 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         valueSource: 'specified',
         value: 600
     },{
-        groupName: lang.data,
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.zIndex,
+        name: 'zIndex',
+        controlType: 'number',
+        controlProps: {
+            min: 0,
+            max: 20,
+            step: 1
+        },
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.binding,
         groupId: 8,
         label: lang.dataSource,
         name: 'DataSourceName',

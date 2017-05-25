@@ -19,6 +19,19 @@ export function getDimensionChartConfig(lang) {
         valueSource: 'specified',
         value: 0
     },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.zIndex,
+        name: 'zIndex',
+        controlType: 'number',
+        controlProps: {
+            min: 0,
+            max: 20,
+            step: 1
+        },
+        valueSource: 'specified',
+        value: 0
+    },{
         groupName: lang.sample,
         groupId: 2,
         label: lang.startTime,
@@ -59,7 +72,7 @@ export function getDimensionChartConfig(lang) {
         valueSource: 'specified',
         value: ''
     },{
-        groupName: lang.data,
+        groupName: lang.binding,
         groupId: 5,
         label: lang.dataSource,
         name: 'DataSourceName',
