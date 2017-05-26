@@ -5,27 +5,12 @@ import React, {Component, PropTypes} from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import ControlChartControl from './controlChart/ControlChartControl';
-import CIIChartControl from './ciiChart/CIIChartControl';
-import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
 import DataSourceCollectionControl from './DataSourceCollectionControl';
-import DimensionAttributeControl from './dimensionAttribute/DimensionAttributeControl';
-import DimensionChartControl from './dimensionChart/DimensionChartControl';
-import HistogramChartControl from './histogramChart/HistogramChartControl';
-import ImageControl from './image/ImageControl';
-import LineControl from './line/LineControl';
 import MakeReportToolBox from './MakeReportToolBox';
-import NodeControl from './node/NodeControl';
-import ParetoChartControl from './paretoChart/ParetoChartControl';
-import PartSizeQualificationRateControl from './partSizeQualificationRate/PartSizeQualificationRateControl';
-import ProductQualityReportControl from './productQualityReport/ProductQualityReportControl';
-import QualificationRateChartControl from './qualificationRateChart/QualificationRateChartControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
-import SixSigmaChartControl from './sixSigmaChart/SixSigmaChartControl';
-import TendencyChartControl from './tendencyChart/TendencyChartControl';
-import TextControl from './text/TextControl';
 import ZoomComponent from './ZoomComponent';
+import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import {Form} from 'antd';
 import uuid from 'node-uuid';
 import * as reportApi from '../apis/reportApi';
@@ -35,20 +20,15 @@ class MakeReportPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            currentReport: [],
+            reportTpl: null,
             currentReportName: '',
-            currentComponentId: null,
+            currentComponent: null,
             currentComponentStyle: null,
             initZoomComponent: false,
             pageComponents: [],
             currentPageId: null,
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
-            reportFormItems: [],
-            pageFormItems: [],
             pageDataSource: [],
-            dataSourceConfigs: [],
-            currentDataSourceConfig: null,
-            paramsSetTabKey: 'report',
             currentPageInfo: null,
             rightClickSet: null
         };
@@ -63,85 +43,17 @@ class MakeReportPage extends Component {
 
     render(){
         const {lang,params} = this.props;
-        const {currentReport,currentComponentId,initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,dataSourceConfigs,
-            reportFormItems,rightClickSet,currentReportName,pageFormItems,paramsSetTabKey,pageDataSource,currentDataSourceConfig,currentPageInfo} = this.state;
-        let currentComponent = [];
-        const reportItems = [];
-        let componentList = pageComponents ? [].concat(pageComponents) : [];
-        componentList.forEach((item,index) => {
-            const {type} = item || {};
-            let ComponentType = null;
-            let selected = false;
-            let componentDataSource = null;
-            switch (type){
-                case 'controlChart':
-                    ComponentType = ControlChartControl;
-                    break;
-                case 'ciiChart':
-                    ComponentType = CIIChartControl;
-                    break;
-                case 'cpOrPpChart':
-                    ComponentType = CpOrPpChartControl;
-                    break;
-                case 'dimensionAttribute':
-                    ComponentType = DimensionAttributeControl;
-                    componentDataSource = pageDataSource;
-                    break;
-                case 'dimensionChart':
-                    ComponentType = DimensionChartControl;
-                    componentDataSource = pageDataSource;
-                    break;
-                case 'histogramChart':
-                    ComponentType = HistogramChartControl;
-                    break;
-                case 'image':
-                    ComponentType = ImageControl;
-                    break;
-                case 'line':
-                    ComponentType = LineControl;
-                    break;
-                case 'node':
-                    ComponentType = NodeControl;
-                    break;
-                case 'paretoChart':
-                    ComponentType = ParetoChartControl;
-                    break;
-                case 'partSizeQualificationRate':
-                    ComponentType = PartSizeQualificationRateControl;
-                    componentDataSource = pageDataSource;
-                    break;
-                case 'productQualityReport':
-                    ComponentType = ProductQualityReportControl;
-                    break;
-                case 'qualificationRateChart':
-                    ComponentType = QualificationRateChartControl;
-                    break;
-                case 'sixSigmaChart':
-                    ComponentType = SixSigmaChartControl;
-                    break;
-                case 'tendencyChart':
-                    ComponentType = TendencyChartControl;
-                    break;
-                case 'text':
-                    ComponentType = TextControl;
-                    componentDataSource = pageDataSource;
-                    break;
+        const {initZoomComponent,pageComponents,ReportParamsSetBox,currentPageId,reportTpl,
+            rightClickSet,currentReportName,pageDataSource,currentPageInfo,currentComponent} = this.state;
+        const currentComponentId = currentComponent ? currentComponent.id : "";
+        const {attributes,dataSources,pages} = reportTpl || {};
+        let pageAttributes = [];
+        pages && pages.forEach(page => {
+            if(currentPageId == page.id){
+                pageAttributes = page.attributes;
             }
-            if(!ComponentType){
-                return null;
-            }
-            if(currentComponentId === item.id && initZoomComponent){
-                selected = true;
-                currentComponent = item;
-                reportItems.push(<ZoomComponent key={index} current={item}
-                                                onZoom={this.handleListenZoomComponent.bind(this)}/>);
-            }
-            reportItems.push(<ComponentType component={item} key={item.id} index={index} dataSource={componentDataSource} selected={selected}
-                                            reportAttributes={reportFormItems} pageAttributes={pageFormItems} pageSetting={currentPageInfo}
-                                            onTextChange={this.handleListenTextChange.bind(this)}
-                                                onSet={this.handleSelectComponent.bind(this)}/>);
         });
-        const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
+        const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container">
@@ -150,9 +62,8 @@ class MakeReportPage extends Component {
                             <MakeReportToolBox onSet={this.handleSetReport.bind(this)}/>
                         </div>
                         <div className="v-report-header">
-                            <ReportHeaderToolControl report={currentReport} page={pageComponents} pageId={currentPageId}
-                                                     reportAttributes={reportFormItems} pageAttributes={pageFormItems} dataSourceConfigs={dataSourceConfigs}
-                                                     router={this.context.router} params={params} name={currentReportName}
+                            <ReportHeaderToolControl reportTpl={reportTpl} page={pageComponents} pageId={currentPageId}
+                                                     params={params} name={currentReportName}
                                                      onPage={this.handleGetCurrentPageInfo.bind(this)}
                                                      onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
@@ -166,25 +77,27 @@ class MakeReportPage extends Component {
                                         <ul className="v-report-canvas-content-tools" style={rightClickSet}>
                                             <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                         </ul>
-                                        {reportItems}
+                                        <ReportTemplateCanvasControl page={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
+                                                                     reportAttributes={attributes} pageAttributes={pageAttributes}
+                                                                     onSelect={this.handleSelectComponent.bind(this)}
+                                                                     onPage={this.handleGetCurrentPageInfo.bind(this)}/>
+                                        {
+                                            initZoomComponent && currentComponentId ? <ZoomComponent key="zoom" current={currentComponent}
+                                                           onZoom={this.handleListenZoomComponent.bind(this)}/> : ''
+                                        }
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox component={currentComponent} dataSource={pageDataSource} reportFormItems={reportFormItems}
-                                                pageFormItems={pageFormItems} selectKey={paramsSetTabKey} dataSourceConfig={currentDataSourceConfig}
-                                                onReportChange={this.handleReportFormParamsChange.bind(this)}
-                                                onPageChange={this.handlePageFormParamsChange.bind(this)}
-                                                onComponentChange={this.handleComponentFormParamsChange.bind(this)}
-                                                onDataSourceChange={this.handleDataSourceFormParamsChange.bind(this)}
-                                                onTabChange={this.handleParamsSetTabChange.bind(this)}/>
+                            <ReportParamsSetBox component={currentComponent} dataSource={pageDataSource} reportTpl={reportTpl} pageId={currentPageId}/>
+                                                {/*onComponentChange={this.handleComponentFormParamsChange.bind(this)}*/}
+
                         </div>
                     </div>
                     <div className="v-report-data-source">
-                        <DataSourceCollectionControl dataSources={dataSourceConfigs} report={currentReport} sourceData={pageDataSource}
-                                                     onDataSourceChange={this.handleListenDataSourceChange.bind(this)}
-                                                     onChange={this.handleListenDataSourceSelect.bind(this)}/>
+                        <DataSourceCollectionControl dataSources={dataSources} report={pages} sourceData={pageDataSource}
+                                                     onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                     </div>
                 </div>
             </div>
@@ -212,14 +125,6 @@ class MakeReportPage extends Component {
     handleGetCurrentPageInfo(page){
         this.setState({
             currentPageInfo: page
-        });
-    }
-
-    handleListenDataSourceSelect(configs,config){
-        this.setState({
-            dataSourceConfigs: configs,
-            currentDataSourceConfig: config,
-            paramsSetTabKey: 'dataSource'
         });
     }
 
@@ -297,13 +202,11 @@ class MakeReportPage extends Component {
                 }]
             };
         }
-        const {attributes,pages} = reportTemplate || {};
+        const {pages} = reportTemplate || {};
         this.setState({
-            currentReport: pages || [],
-            reportFormItems: attributes,
+            reportTpl: reportTemplate,
             pageComponents: pages[0] ? pages[0].components : [],
-            currentPageId: pages[0] ? pages[0].id : uuid.v1(),
-            pageFormItems: pages[0] ? pages[0].attributes : [],
+            currentPageId: pages[0] ? pages[0].id : uuid.v1()
         });
     }
 
@@ -311,11 +214,12 @@ class MakeReportPage extends Component {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
-        const {pageComponents,currentComponentId} = this.state;
-        if(pageComponents && currentComponentId){
+        const {pageComponents,currentComponent} = this.state;
+        const {id} = currentComponent || {};
+        if(pageComponents && id){
             const components = [].concat(pageComponents);
             components.forEach((item,index) => {
-                if(item.id == currentComponentId){
+                if(item.id == id){
                     components.splice(index,1);
                 }
             });
@@ -326,30 +230,10 @@ class MakeReportPage extends Component {
         }
     }
 
-    handleParamsSetTabChange(key){
-        this.setState({
-            paramsSetTabKey: key
-        });
-    }
-
-    handleReportFormParamsChange(formItems){
-        this.setState({
-            reportFormItems: formItems
-        });
-    }
-
-    handlePageFormParamsChange(formItems){
-        this.setState({
-            pageFormItems: formItems
-        });
-    }
-
     handleChangeCurrentReport(report,page){
-        const {id,components,attributes} = page || {};
+        const {id,components} = page || {};
         this.setState({
-            currentReport: report,
             pageComponents: components,
-            pageFormItems: attributes,
             currentPageId: id
         },() => {
             webtopUtility.setLocalStorageItem('report_template',JSON.stringify(report));
@@ -357,12 +241,13 @@ class MakeReportPage extends Component {
     }
 
     handleComponentFormParamsChange(formItems){
-        const {currentComponentId,pageComponents} = this.state;
+        const {currentComponent,pageComponents} = this.state;
+        const {id} = currentComponent || {};
         if(formItems){
             let newList = pageComponents ? [].concat(pageComponents) : [];
             let style = {};
             newList.forEach((item,index) => {
-                if(item.id == currentComponentId){
+                if(item.id == id){
                     newList[index] = Object.assign({},item,{attributes: formItems});
                 }
             });
@@ -390,20 +275,6 @@ class MakeReportPage extends Component {
                 currentComponentStyle: style
             });
         }
-    }
-
-    handleDataSourceFormParamsChange(formItems){
-        const {dataSourceConfigs,currentDataSourceConfig} = this.state;
-        const {id} = currentDataSourceConfig || {};
-        let configs = dataSourceConfigs ? [].concat(dataSourceConfigs) : [];
-        configs.forEach(item => {
-            if(item.id == id){
-                item.attributes = formItems;
-            }
-        });
-        this.setState({
-            dataSourceConfigs: configs,
-        });
     }
 
     handleListenDataSourceChange(dataSource){
@@ -436,18 +307,18 @@ class MakeReportPage extends Component {
 
     handleSelectComponent(e,item,index){
         e = e || window.event;
-        const {currentComponentId,rightClickSet,initZoomComponent} = this.state;
+        const {currentComponent,rightClickSet,initZoomComponent} = this.state;
         this.isComponentMove = true;
         if(e.button === 2){
             if(rightClickSet){
                 this.setState({
-                    currentComponentId: item.id,
+                    currentComponent: item,
                     rightClickSet: null
                 });
             }else{
                 const {top,left} = this.boxCoordinate;
                 this.setState({
-                    currentComponentId: item.id,
+                    currentComponent: item,
                     rightClickSet: {
                         top: e.pageY - top,
                         left: e.pageX - left,
@@ -490,12 +361,12 @@ class MakeReportPage extends Component {
                 };
             }
         }
+        const {id} = currentComponent || {};
         const currentState = {
-            currentComponentId: item.id,
-            paramsSetTabKey: 'component',
+            currentComponent: item,
             initZoomComponent: true,
         };
-        if(currentComponentId != item.id){
+        if(id != item.id){
             currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
         }
         this.setState(currentState);
@@ -576,9 +447,9 @@ class MakeReportPage extends Component {
 
     handleListenCanvasContextMenu(e){
         e = e || window.event;
-        const {currentComponentId} = this.state;
+        const {currentComponent} = this.state;
         if(e.button === 2){
-            if(currentComponentId){
+            if(currentComponent){
                 e.preventDefault();
                 return false;
             }
@@ -588,21 +459,22 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- zoom component setting start ---------------------------------*/
     listenComponentZoom(e){
-        const {pageComponents,currentComponentId} = this.state;
+        const {pageComponents,currentComponent} = this.state;
+        const {id} = currentComponent || {};
         const {zoomX,zoomY} = this.zoomComponentXY || {};
         const zoomType = this.zoomComponentType;
-        if(!zoomType || !currentComponentId){
+        if(!zoomType || !id){
             return;
         }
         const changeStyle = this.getZoomComponentValue({
             zoomX: e.pageX - zoomX,
             zoomY: e.pageY - zoomY
         });
-        if(pageComponents && currentComponentId){
+        if(pageComponents && id){
             const list = [].concat(pageComponents);
             const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
             list.forEach(item => {
-                if(item.id == currentComponentId){
+                if(item.id == id){
                     const attributes = item.attributes ? [].concat(item.attributes) : item.attributes;
                     attributes && attributes.forEach(attr => {
                         switch (attr.name){
@@ -748,8 +620,7 @@ class MakeReportPage extends Component {
         reportComponents.push(component);
         this.setState({
             pageComponents: reportComponents,
-            currentComponentId: component.id,
-            paramsSetTabKey: 'component',
+            currentComponent: component,
             initZoomComponent: true
         });
     }
@@ -764,13 +635,14 @@ class MakeReportPage extends Component {
             yValue = e.pageY - initXY.y;
         }
         if((xValue || xValue === 0) && (yValue || yValue === 0)){
-            const {pageComponents,currentComponentId} = this.state;
+            const {pageComponents,currentComponent} = this.state;
+            const {id} = currentComponent || {};
             const xy = this.curentComponentXY;
             const {x,y,beginX,beginY,endX,endY} = xy || {};
-            if(pageComponents && currentComponentId){
+            if(pageComponents && id){
                 const list = [].concat(pageComponents);
                 list && list.forEach(component => {
-                    if(component.id == currentComponentId){
+                    if(component.id == id){
                         const attributes = component.attributes ? [].concat(component.attributes) : component.attributes;
                         attributes && attributes.forEach(item => {
                             if(component.type == 'line'){
@@ -808,22 +680,18 @@ class MakeReportPage extends Component {
         reportApi.getReportById(reportId).then(({response,body}) => {
             if(this.isMountedReportFlag){
                 const {detail,name} = body.report || {};
-                const {pages,attributes,dataSources} = detail || {};
-                let reports = [],page = [],id = null,pageAttributes = {};
+                const {pages} = detail || {};
+                let reports = [],page = [],id = null;
                 if(pages && pages.length){
                     reports = pages;
                     page = pages[0].components;
                     id = pages[0].id;
-                    pageAttributes = pages[0].attributes;
                 }
                 this.setState({
+                    reportTpl: detail,
                     currentPageInfo: {total: reports.length || 1,pageNum:1},
                     currentReportName: name,
-                    currentReport: reports,
                     pageComponents: page,
-                    reportFormItems: attributes,
-                    pageFormItems: pageAttributes,
-                    dataSourceConfigs: dataSources,
                     currentPageId: id
                 });
             }

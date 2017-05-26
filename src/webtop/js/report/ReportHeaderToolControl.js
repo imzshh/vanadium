@@ -22,12 +22,13 @@ class ReportHeaderToolControl extends Component {
     }
 
     render(){
-        const {lang,report,pageId,state} = this.props;
+        const {lang,reportTpl,pageId,state} = this.props;
         const {reportName} = this.state;
-        let pageCount = report ? report.length : 1;
+        const {pages} = reportTpl || {};
+        let pageCount = pages ? pages.length : 1;
         let pageNum = 1;
-        if(report && pageId) {
-            report.forEach((item,index) => {
+        if(pages && pageId) {
+            pages.forEach((item,index) => {
                 if(pageId == item.id){
                     pageNum = index + 1;
                 }
@@ -127,17 +128,8 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleSaveReport(){
-        const {report,page,pageId,pageAttributes} = this.props;
-        if(report && pageId){
-            const reportList = [].concat(report);
-            reportList.forEach(item => {
-                if(pageId == item.id){
-                    item.components = page;
-                    item.attributes = pageAttributes;
-                }
-            });
-            this.saveReportTemplate(reportList);
-        }
+        const {reportTpl} = this.props;
+        this.saveReportTemplate(reportTpl);
     }
 
     handleEditReport(){
@@ -186,21 +178,19 @@ class ReportHeaderToolControl extends Component {
     }
 
     parseExportReportUrlParams(){
-        const {report,pageId,pageAttributes,reportAttributes} = this.props;
+        const {reportTpl} = this.props;
+        const {attributes,pages} = reportTpl || {};
         const urlParams = {};
-        reportAttributes && reportAttributes.forEach(reportAttr => {
+        attributes && attributes.forEach(reportAttr => {
             if(reportAttr.valueSource == 'queryString'){
                 urlParams[reportAttr.sourceFieldName] = reportAttr.value;
             }
         });
-        if(report){
-            const reportList = [].concat(report);
-            reportList.forEach(item => {
-                let attributes = item.attributes;
-                if(pageId == item.id){
-                    attributes = pageAttributes;
-                }
-                attributes && attributes.forEach(pageAttr => {
+        if(pages){
+            const pageList = [].concat(pages);
+            pageList.forEach(item => {
+                let pageAttributes = item.attributes;
+                pageAttributes && pageAttributes.forEach(pageAttr => {
                     if(pageAttr.valueSource == 'queryString'){
                         urlParams[pageAttr.sourceFieldName] = pageAttr.value;
                     }
@@ -219,64 +209,66 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleUpReportPage(){
-        const {report,page,pageId,onPage} = this.props;
-        if(report && pageId){
+        const {reportTpl,pageId,onPage} = this.props;
+        const {pages} = reportTpl || {};
+        if(pages && pageId){
             let upIndex = 0;
-            const reportList = [].concat(report);
-            reportList.forEach((item,index) => {
+            const pageList = [].concat(pages);
+            pageList.forEach((item,index) => {
                 if(pageId == item.id){
-                    item.components = page;
                     upIndex = index - 1;
                 }
             });
             if(upIndex >= 0){
-                this.handleChangeReport(reportList,report[upIndex]);
-                onPage && onPage({total:reportList.length,pageNum:upIndex+1});
+                this.handleChangeReport(pageList,pages[upIndex]);
+                onPage && onPage({total:pageList.length,pageNum:upIndex+1});
             }
         }
     }
 
     handleDownReportPage(){
-        const {report,page,pageId,onPage} = this.props;
-        if(report && pageId){
+        const {reportTpl,pageId,onPage} = this.props;
+        const {pages} = reportTpl || {};
+        if(pages && pageId){
             let nextIndex = 0;
-            const reportList = [].concat(report);
-            const reportLength = report.length;
-            reportList.forEach((item,index) => {
+            const pageList = [].concat(pages);
+            const pageLength = pages.length;
+            pageList.forEach((item,index) => {
                 if(pageId == item.id){
-                    item.components = page;
                     nextIndex = index + 1;
                 }
             });
-            if(reportLength >= nextIndex + 1){
-                this.handleChangeReport(reportList,report[nextIndex]);
-                onPage && onPage({total:reportLength,pageNum:nextIndex+1});
+            if(pageLength >= nextIndex + 1){
+                this.handleChangeReport(pageList,pages[nextIndex]);
+                onPage && onPage({total:pageLength,pageNum:nextIndex+1});
             }
         }
     }
 
     handleJumpToPage(value){
-        const {report,page,pageId} = this.props;
-        if(report && value && report[value-1]){
-            const reportList = [].concat(report);
-            reportList.forEach(item => {
-                if(pageId == item.id){
-                    item.components = page;
-                }
+        const {reportTpl,page,pageId} = this.props;
+        const {pages} = reportTpl || {};
+        if(pages && value && pages[value-1]){
+            const pageList = [].concat(pages);
+            pageList.forEach(item => {
+                // if(pageId == item.id){
+                //     item.components = page;
+                // }
             });
-            this.handleChangeReport(reportList,report[value-1]);
+            this.handleChangeReport(pageList,pages[value-1]);
         }
     }
 
     handleAddReportPage(){
-        const {report,page,pageId} = this.props;
-        let reportList = [];
-        if(report){
-            reportList = [].concat(report);
-            reportList.forEach(item => {
-                if(item.id == pageId){
-                    item.components = page;
-                }
+        const {reportTpl,page,pageId} = this.props;
+        const {pages} = reportTpl || {};
+        let pagesList = [];
+        if(pages){
+            pagesList = [].concat(pages);
+            pagesList.forEach(item => {
+                // if(item.id == pageId){
+                //     item.components = page;
+                // }
             });
         }
         const newPage = {
@@ -284,23 +276,24 @@ class ReportHeaderToolControl extends Component {
             attributes: [],
             components: []
         };
-        reportList.push(newPage);
-        this.handleChangeReport(reportList,newPage);
+        pagesList.push(newPage);
+        this.handleChangeReport(pagesList,newPage);
     }
 
     handleDeleteReportPage(){
-        const {lang,report,pageId} = this.props;
+        const {lang,reportTpl,pageId} = this.props;
+        const {pages} = reportTpl || {};
         confirm({
             title: lang.sureDeleteReportPage,
             onOk: () => {
-                if(report && pageId){
-                    const reportList = [].concat(report);
-                    reportList.forEach((item,index) => {
+                if(pages && pageId){
+                    const pageList = [].concat(pages);
+                    pageList.forEach((item,index) => {
                         if(item.id == pageId){
-                            reportList.splice(index,1);
+                            pageList.splice(index,1);
                         }
                     });
-                    this.handleChangeReport(reportList,reportList[0]);
+                    this.handleChangeReport(pageList,pageList[0]);
                 }
             },
             onCancel() {},
@@ -317,7 +310,7 @@ class ReportHeaderToolControl extends Component {
             return null;
         }
         this.isSaveReportFinishedFlag = false;
-        const {lang,reportAttributes,dataSourceConfigs} = this.props;
+        const {lang} = this.props;
         const {reportId} = this.props.params || {};
         const {reportName} = this.state;
         if(!reportName){
@@ -327,11 +320,7 @@ class ReportHeaderToolControl extends Component {
         }
         const options = {
             category: "ReportsTemplate",
-            detail: {
-                attributes: reportAttributes || [],
-                dataSources: dataSourceConfigs || [],
-                pages: reportTpl
-            },
+            detail: reportTpl,
             name: reportName,
             targetId: '',
             targetType: "report"
@@ -345,7 +334,7 @@ class ReportHeaderToolControl extends Component {
     }
 
     createReportTemplate(options){
-        const {router,setError,lang,listReportsTemplateRequest} = this.props;
+        const {setError,lang,listReportsTemplateRequest} = this.props;
         reportApi.createReport({report:options}).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -364,7 +353,7 @@ class ReportHeaderToolControl extends Component {
     }
 
     updateReportTemplate(options){
-        const {router,setError,lang,listReportsTemplateRequest} = this.props;
+        const {setError,lang,listReportsTemplateRequest} = this.props;
         const reportId = options.id;
         reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
             if(this.isMountedFlag){

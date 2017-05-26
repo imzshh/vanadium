@@ -65,7 +65,7 @@ class DataSourceCollectionControl extends Component {
 
     handleSelectDataSource(dataSource){
         const {onChange,dataSources} = this.props;
-        onChange(dataSources,dataSource);
+        onChange && onChange(dataSources,dataSource);
     }
 
     handleSureAddDataSource(dataSource){
@@ -75,7 +75,7 @@ class DataSourceCollectionControl extends Component {
             const {onChange,dataSources} = this.props;
             const items = dataSources ? [].concat(dataSources) : [];
             items.push(dataSource);
-            onChange(items,dataSource);
+            onChange && onChange(items,dataSource);
         });
     }
 

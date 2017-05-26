@@ -24,13 +24,14 @@ import TextControl from './text/TextControl';
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {page,isPaging,state,style,reportAttributes,pageAttributes,params,dataSource,pageSetting} = this.props;
+        const {page,isPaging,state,style,reportAttributes,componentId,pageAttributes,params,dataSource,pageSetting} = this.props;
         const pageItems = [];
         let componentList = page ? [].concat(page) : [];
         componentList.forEach((item,index) => {
             const {type} = item || {};
             let ComponentType = null;
             let currentDataSource = null;
+            let selected = false;
             switch (type){
                 case 'controlChart':
                     ComponentType = ControlChartControl;
@@ -88,9 +89,13 @@ class ReportTemplateCanvasControl extends Component {
             if(!ComponentType){
                 return null;
             }
-            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource}
-                                          reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting}
-                                          params={params} onSet={this.handleSureSelectComponent.bind(this)}
+            if((!state || state == "edit") && componentId === item.id){
+                selected = true;
+            }
+            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource} params={params}
+                                          reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
+                                          onTextChange={this.handleListenTextChange.bind(this)}
+                                          onSet={this.handleSureSelectComponent.bind(this)}
                                           onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
         let className = "v-canvas-normal";
@@ -156,6 +161,10 @@ class ReportTemplateCanvasControl extends Component {
     handleSureSelectComponent(e,item,index){
         const {onSelect} = this.props;
         onSelect && onSelect(e,item,index);
+    }
+
+    handleListenTextChange(){
+
     }
 }
 
