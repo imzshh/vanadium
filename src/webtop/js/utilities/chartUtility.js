@@ -60,7 +60,7 @@ function getDisplayColorViaReject(tolerance,value) {
 }
 
 function getDisplayColorViaTrendAndSpec(tolerance,value) {
-    const {RejectUpper,RejectLower,SpecUpper,SpecLower,TrendLower,TrendUpper} = tolerance || {};
+    const {SpecUpper,SpecLower,TrendLower,TrendUpper} = tolerance || {};
     if (SpecLower < TrendLower && SpecUpper > TrendUpper){
         if (TrendLower <= value && value <= TrendUpper){
             return webtopUtility.getGreenColor();
@@ -81,7 +81,7 @@ function getDisplayColorViaTrendAndSpec(tolerance,value) {
 }
 
 function getDisplayColorViaSpecAndReject(tolerance,value) {
-    const {RejectUpper,RejectLower,SpecUpper,SpecLower,TrendLower,TrendUpper} = tolerance || {};
+    const {RejectUpper,RejectLower,SpecUpper,SpecLower} = tolerance || {};
     if (SpecLower <= value && value <= SpecUpper) {
         return webtopUtility.getGreenColor();
     } else if (RejectLower <= value && value <= RejectUpper) {
@@ -128,7 +128,7 @@ function getDisplayColorViaTrendAndSpecAndReject(tolerance,value) {
 }
 
 function getMeasuredValueDisplayColor(tolerance,value) {
-    if (!value && value !== 0) {
+    if (value == null) {
         return webtopUtility.getGrayColor();
     }
     var isTrendSet = isTrendToleranceSet(tolerance);
@@ -202,32 +202,35 @@ export function setMetricChart(chartData,chartSet){
                         }else if(valueType == 'deviation'){
                             value = metric.deviation;
                         }
-                        if(value || value === 0 || isShowNullValue){
-                            if(value || value === 0){
-                                if(maxValue || maxValue === 0){
+                        if(value != null || isShowNullValue){
+                            if(value != null){
+                                if(maxValue != null){
                                     maxValue = maxValue > value ? maxValue : value;
                                 }else{
                                     maxValue = value;
                                 }
-                                if(minValue || minValue === 0){
+                                if(minValue != null){
                                     minValue = minValue < value ? minValue : value;
                                 }else{
                                     minValue = value;
                                 }
                             }
                             barColor = getMeasuredValueDisplayColor(tolerance,metric.deviation);
+                            if(metric.flag == 4 || metric.flag == 8){
+                                barColor = webtopUtility.getGrayColor();
+                            }
                             if (dimensionIndex === 0) {
                                 const date = metric.time ? DateTime.parse(metric.time).toString() : '';
                                 const code = metric.code || metric.name || '';
                                 xAxis.push(`${lang.sampleCode}:${code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
                             }
                             yAxis.push({value: value,itemStyle: {normal: {color: barColor}}});
-                            (ut || ut === 0) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                            (lt || lt === 0) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                            (us || us === 0) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                            (ls || ls === 0) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                            (ur || ur === 0) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
-                            (lr || lr === 0) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            (ut != null) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            (lt != null) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            (us != null) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            (ls != null) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            (ur != null) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            (lr != null) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
                         }
                     }else{
                         if(isShowNullValue){
@@ -237,12 +240,12 @@ export function setMetricChart(chartData,chartSet){
                                 xAxis.push(`${lang.sampleCode}:${code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
                             }
                             yAxis.push({value: ''});
-                            (ut || ut === 0) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                            (lt || lt === 0) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
-                            (us || us === 0) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                            (ls || ls === 0) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
-                            (ur || ur === 0) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
-                            (lr || lr === 0) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            (ut != null) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            (lt != null) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                            (us != null) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            (ls != null) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                            (ur != null) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                            (lr != null) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
                         }
                     }
                 }
