@@ -16,36 +16,38 @@ class ViewReportPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            report: [],
+            reportTpl: null,
             reportName: '',
-            pageComponents: [],
             pageId: '',
-            selectedTabKey: 'report',
-            currentComponent: null,
-            reportFormItems: [],
-            pageFormItems: [],
-            pageDataSource: [],
-            dataSourceConfigs: [],
-            currentPageInfo: null
+            currentComponentKey: null,
+            isUpdateFormParams: false,
+            pageInfo: null
         };
     }
 
     render(){
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
-        const {report,pageComponents,pageId,reportName,currentComponent,reportFormItems,pageFormItems,selectedTabKey,pageDataSource,
-            dataSourceConfigs,currentDataSourceConfig,currentPageInfo} = this.state;
-        const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: reportFormItems}});
-        const reportAttributes = reportFormItems ? [].concat(reportFormItems) : [];
-        const pageAttributes = pageFormItems ? [].concat(pageFormItems) : [];
+        const {reportTpl,pageId,reportName,currentComponentKey,pageDataSource,pageInfo} = this.state;
+        const {dataSources,attributes,pages} = reportTpl || {};
+        const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
+        const reportAttributes = attributes ? Object.assign({},attributes) : null;
+        let pageAttributes = null;
+        let pageComponents = null;
+        if(pages && pageId){
+            pageAttributes = pages["_"+pageId] && pages["_"+pageId].attributes;
+            pageComponents = pages["_"+pageId] && pages["_"+pageId].components;
+        }
         if((Object.keys(urlParams)).length){
-            reportAttributes && reportAttributes.forEach(reportItem => {
+            reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
+                const reportItem = reportAttributes[reportItemKey];
                 const sourceFieldValue = urlParams[reportItem.sourceFieldName];
                 if(reportItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
                     reportItem.value = sourceFieldValue;
                 }
             });
-            pageAttributes && pageAttributes.forEach(pageItem => {
+            pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
+                const pageItem = pageAttributes[pageItemKey];
                 const sourceFieldValue = urlParams[pageItem.sourceFieldName];
                 if(pageItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
                     pageItem.value = sourceFieldValue;
@@ -57,37 +59,31 @@ class ViewReportPage extends Component {
                 <div className="v-main-container">
                     <div className="v-view-report">
                         <div className="v-report-header">
-                            <ReportHeaderToolControl report={report} page={pageComponents} pageId={pageId} params={params}
-                                                     router={this.context.router} name={reportName} state='view' dataSourceConfigs={dataSourceConfigs}
-                                                     reportAttributes={reportAttributes} pageAttributes={pageAttributes}
-                                                     onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
+                            <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageId={pageId} params={params}
+                                                     router={this.context.router} name={reportName} state='view'
+                                                     onPage={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div className="v-make-report-content">
                             <div className="v-report-canvas">
                                 <div className="v-report-canvas-content">
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
-                                        <ReportTemplateCanvasControl state="view" page={pageComponents} pageSetting={currentPageInfo} onSelect={this.handleSelectComponent.bind(this)}
+                                        <ReportTemplateCanvasControl state="view" page={pageComponents} pageSetting={pageInfo} dataSource={pageDataSource}
                                                                      reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}
-                                                                     dataSource={pageDataSource} onPage={this.handleGetCurrentPageInfo.bind(this)}/>
+                                                                     onSelect={this.handleSelectComponent.bind(this)}/>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox component={currentComponent} state="view" selectKey={selectedTabKey}
-                                                reportFormItems={reportAttributes} pageFormItems={pageAttributes}
-                                                dataSource={pageDataSource} dataSourceConfig={currentDataSourceConfig}
-                                                onReportChange={this.handleReportFormParamsChange.bind(this)}
-                                                onPageChange={this.handlePageFormParamsChange.bind(this)}
-                                                onComponentChange={this.handleComponentFormParamsChange.bind(this)}
-                                                onDataSourceChange={this.handleDataSourceFormParamsChange.bind(this)}
-                                                onTabChange={this.handleTabChange.bind(this)}/>
+                            <ReportParamsSetBox selectedKey={currentComponentKey} state="view" reportTpl={reportTpl} pageId={pageId}
+                                                dataSource={pageDataSource} onChange={this.handleComponentFormParamsChange.bind(this)}
+                                                onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
+                                                onDataChange={this.handleDataSourceFormParamsChange.bind(this)}/>
                         </div>
                     </div>
-                    <div className="v-view-report-data-source">
-                        <DataSourceCollectionControl dataSources={dataSourceConfigs} report={report} sourceData={pageDataSource} state="view"
-                                                     onDataSourceChange={this.handleListenDataSourceChange.bind(this)}
-                                                     onChange={this.handleListenDataSourceSelect.bind(this)}/>
+                    <div className="v-hide-div">
+                        <DataSourceCollectionControl dataSources={dataSources} report={reportTpl} sourceData={pageDataSource} state="view"
+                                                     onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                     </div>
                 </div>
             </div>
@@ -103,37 +99,25 @@ class ViewReportPage extends Component {
         this.isMountedReportFlag = false;
     }
 
-    handleGetCurrentPageInfo(page){
+    handleComponentTreeNodeSelect(key){
         this.setState({
-            currentPageInfo: page
+            currentComponentKey: key
         });
     }
 
-    handleReportFormParamsChange(formItems){
+    handleDataSourceFormParamsChange(dataSource){
+        const {reportTpl,isUpdateFormParams} = this.state;
+        const {dataSources} = reportTpl || {};
+        let newDataSources = {};
+        if(dataSources){
+            newDataSources = Object.assign({},dataSources);
+        }
+        newDataSources["_"+dataSource.id] = dataSource;
+        const tpl = reportTpl ? Object.assign({},reportTpl,{dataSources: newDataSources}) : {dataSources: newDataSources};
         this.setState({
-            reportFormItems: formItems
-        });
-    }
-
-    handleDataSourceFormParamsChange(formItems){
-        const {dataSourceConfigs,currentDataSourceConfig} = this.state;
-        const {id} = currentDataSourceConfig || {};
-        let configs = dataSourceConfigs ? [].concat(dataSourceConfigs) : [];
-        configs.forEach(item => {
-            if(item.id == id){
-                item.attributes = formItems;
-            }
-        });
-        this.setState({
-            dataSourceConfigs: configs,
-        });
-    }
-
-    handleListenDataSourceSelect(configs,config){
-        this.setState({
-            dataSourceConfigs: configs,
-            currentDataSourceConfig: config,
-            selectedTabKey: 'dataSource',
+            reportTpl: tpl,
+            currentComponentKey: "_" + dataSource.id,
+            isUpdateFormParams: !isUpdateFormParams
         });
     }
 
@@ -143,50 +127,53 @@ class ViewReportPage extends Component {
         });
     }
 
-    handlePageFormParamsChange(formItems){
-        this.setState({
-            pageFormItems: formItems
-        });
-    }
-
-    handleComponentFormParamsChange(formItems){
-        const {pageComponents,currentComponent} = this.state;
-        if(formItems && currentComponent){
-            const {id} = currentComponent || {};
-            const newList = pageComponents ? [].concat(pageComponents) : [];
-            let selectComponent = null;
-            newList && newList.forEach(item => {
-                if(id == item.id){
-                    item.attributes = formItems;
-                    selectComponent = item;
-                }
-            });
-            this.setState({
-                pageComponents: newList,
-                currentComponent: selectComponent
-            });
+    handleComponentFormParamsChange(attrs,tabKey){
+        const {currentComponentKey,pageId,reportTpl,isUpdateFormParams} = this.state;
+        const tpl = Object.assign({},reportTpl);
+        const {pages,dataSources} = tpl || {};
+        if(tabKey == 'dataSources' && currentComponentKey){
+            dataSources[currentComponentKey].attributes = attrs;
+            tpl.dataSources = dataSources;
         }
-    }
-
-    handleTabChange(selectedTabKey){
+        if(tabKey == 'components' && currentComponentKey){
+            if(currentComponentKey == 'report_one'){
+                tpl.attributes = attrs;
+            }else if(currentComponentKey == 'current_page'){
+                pages["_"+pageId].attributes = attrs;
+                tpl.pages = pages;
+            }else{
+                const currentPage = pages["_"+pageId];
+                const currentComponents = currentPage ? currentPage.components : {};
+                if(currentComponentKey && currentComponents[currentComponentKey]){
+                    currentComponents[currentComponentKey].attributes = attrs;
+                    currentPage.components = currentComponents;
+                    pages["_"+pageId] = currentPage;
+                    tpl.pages = pages;
+                }
+            }
+        }
         this.setState({
-            selectedTabKey: selectedTabKey
+            reportTpl: tpl,
+            isUpdateFormParams: !isUpdateFormParams
         });
     }
 
     handleSelectComponent(e,item){
         this.setState({
-            currentComponent: item,
-            selectedTabKey: 'component'
+            currentComponentKey: "_"+item.id
         });
     }
 
-    handleChangeCurrentReport(report,item){
-        this.setState({
-            pageComponents: item.components,
-            pageFormItems: item.attributes,
-            pageId: item.id
-        });
+    handleChangeCurrentReport(reportTpl,page,info){
+        const {id} = page || {};
+        const updateState = {
+            reportTpl: reportTpl,
+            pageId: id
+        };
+        if(info){
+            updateState.pageInfo = info;
+        }
+        this.setState(updateState);
     }
 
     getReportsTemplate(){
@@ -196,17 +183,18 @@ class ViewReportPage extends Component {
             reportApi.getReportById(reportId).then(({response,body}) => {
                 if(this.isMountedReportFlag){
                     const {detail,name} = body.report || {};
-                    const {pages = [],attributes,dataSources} = detail || {};
-                    const item = pages && pages.length ? pages[0] : null;
+                    const reportTpl = objectUtility.parseReportTemplateData(detail);
+                    let reports = detail && detail.pages;
+                    let pageId = null;
+                    if(reports && reports.length){
+                        pageId = reports[0].id;
+                    }
                     this.setState({
-                        currentPageInfo: {total: pages.length || 1,pageNum:1},
-                        dataSourceConfigs: dataSources || [],
-                        report: pages || [],
+                        reportTpl: reportTpl,
+                        isUpdateFormParams: !this.state.isUpdateFormParams,
+                        pageInfo: {total: reports.length || 1,pageNum:1},
                         reportName: name,
-                        reportFormItems: attributes || [],
-                        pageFormItems: item ? item.attributes : [],
-                        pageComponents: item ? item.components : [],
-                        pageId: item ? item.id : ''
+                        pageId: pageId
                     });
                 }
             }).catch(err => {
@@ -217,7 +205,6 @@ class ViewReportPage extends Component {
         }
     }
 }
-
 
 ViewReportPage.contextTypes = {
     router: PropTypes.object.isRequired

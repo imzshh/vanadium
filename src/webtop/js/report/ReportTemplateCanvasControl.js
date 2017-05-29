@@ -112,42 +112,10 @@ class ReportTemplateCanvasControl extends Component {
     componentWillMount(){
         const {page} = this.props;
         this.loadingComponentDataCount = 0;
-        if(page && page.length){
-            this.loadingComponentDataCount = page.length;
+        const componentCount = page ? Object.keys(page) : 0;
+        if(componentCount){
+            this.loadingComponentDataCount = componentCount;
         }
-    }
-
-    // shouldComponentUpdate(nextProps,nextState){
-    //     const {reportAttributes,pageAttributes,page,params,dataSource} = nextProps;
-    //     return !this.isEqualArrayOfObject(reportAttributes,this.props.reportAttributes) ||
-    //         !this.isEqualArrayOfObject(pageAttributes,this.props.pageAttributes) ||
-    //         !this.isEqualArrayOfObject(page,this.props.page) ||
-    //         dataSource != this.props.dataSource ||
-    //         !objectUtility.isEqualObj(params,this.props.params);
-    // }
-
-    isEqualArrayOfObject(array1,array2){
-        let isEqual = true;
-        if((!array1 && array2) || (array1 && !array2)){
-            isEqual = false;
-        }else if(array1 && array2){
-            if(array1.length != array2.length){
-                isEqual = false;
-            }else{
-                array1.forEach((item,index) => {
-                    if(objectUtility.getDataType(item) == 'object' && objectUtility.getDataType(item) == objectUtility.getDataType(array2[index])){
-                        if(!objectUtility.isEqualObj(item,array2[index])){
-                            isEqual = false;
-                        }
-                    }else if(objectUtility.getDataType(item) == 'array' && objectUtility.getDataType(item) == objectUtility.getDataType(array2[index])){
-                        isEqual = this.isEqualArrayOfObject(item,array2[index]);
-                    }else{
-                        isEqual = item == array2[index];
-                    }
-                });
-            }
-        }
-        return isEqual;
     }
 
     handleListenComponentLoadingCount(){

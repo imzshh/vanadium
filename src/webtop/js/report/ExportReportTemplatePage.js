@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as apiUtility from '../utilities/apiUtility';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DataSourceCollectionControl from './DataSourceCollectionControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
@@ -13,20 +14,21 @@ class ExportReportTemplatePage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            currentReport: [],
-            reportAttributes: [],
-            pageDataSource: [],
-            dataSourceConfigs: []
+            reportTpl: null,
+            pageInfo: {},
+            pageDataSource: []
         };
     }
 
     render(){
-        const {currentReport,reportAttributes,pageDataSource,dataSourceConfigs} = this.state;
+        const {reportTpl,pageDataSource,pageInfo} = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
-        const reportAttributeList = reportAttributes ? [].concat(reportAttributes) : [];
+        const {attributes,pages,dataSources} = reportTpl || {};
+        const reportAttributes = attributes && Object.assign({},attributes);
         if(paramsLength){
-            reportAttributeList && reportAttributeList.forEach(reportItem => {
+            reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
+                const reportItem = reportAttributes[reportItemKey];
                 const sourceFieldValue = urlParams[reportItem.sourceFieldName];
                 if(reportItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
                     reportItem.value = sourceFieldValue;
@@ -34,21 +36,23 @@ class ExportReportTemplatePage extends Component {
             });
         }
         const reportItems = [];
-        currentReport && currentReport.forEach((item,index) => {
-            const pageAttributes = item.attributes ? [].concat(item.attributes) : [];
+        pages && Object.keys(pages).forEach((pageKey,index) => {
+            const page = pages[pageKey];
+            const pageAttributes = page.attributes && Object.assign({},page.attributes);
             if(paramsLength){
-                pageAttributes && pageAttributes.forEach(pageItem => {
+                pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
+                    const pageItem = pageAttributes[pageItemKey];
                     const sourceFieldValue = urlParams[pageItem.sourceFieldName];
                     if(pageItem.valueSource == 'queryString' && sourceFieldValue !== undefined){
                         pageItem.value = sourceFieldValue;
                     }
                 });
             }
-            reportItems.push(<ReportTemplateCanvasControl page={item.components} key={item.id} pageAttributes={pageAttributes}
-                                                          reportAttributes={reportAttributeList} params={urlParams} dataSource={pageDataSource}
-                                                          index={index} isPaging={true} state="export" pageSetting={{total: currentReport.length,pageNum: index + 1}}
+            reportItems.push(<ReportTemplateCanvasControl page={page.components} key={page.id} pageAttributes={pageAttributes}
+                                                          reportAttributes={attributes} params={urlParams} dataSource={pageDataSource}
+                                                          index={index} isPaging={true} state="export" pageSetting={pageInfo}
                                                           onLoaded={this.handleComponentDataLoaded.bind(this)}/>);
-            if(!paramsLength && index < currentReport.length - 1){
+            if(!paramsLength && pageInfo.total && index < pageInfo.total - 1){
                 reportItems.push(<div className="v-report-canvas-placeholder" key={index}></div>);
             }
         });
@@ -56,7 +60,7 @@ class ExportReportTemplatePage extends Component {
             <div className="v-export-report">
                 {reportItems}
                 <div className="v-hide-div">
-                    <DataSourceCollectionControl dataSources={dataSourceConfigs} report={currentReport} sourceData={pageDataSource} state="view"
+                    <DataSourceCollectionControl dataSources={dataSources} sourceData={pageDataSource} state="view"
                                                  onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>
             </div>
@@ -78,10 +82,12 @@ class ExportReportTemplatePage extends Component {
     }
 
     componentWillUpdate(nextProps,nextState){
-        const {currentReport} = nextState;
-        if(currentReport != this.state.currentReport){
-            if(currentReport && currentReport.length){
-                this.pageDataLoadCount = currentReport.length;
+        const {reportTpl} = nextState;
+        if(reportTpl != this.state.reportTpl){
+            const {pages} = reportTpl || {};
+            let len = pages ? (Object.keys(pages)).length : 0;
+            if(len){
+                this.pageDataLoadCount = len;
             }else{
                 window.dataLoadOverFlag = true;
             }
@@ -100,6 +106,7 @@ class ExportReportTemplatePage extends Component {
 
     handleComponentDataLoaded(){
         this.pageDataLoadCount = this.pageDataLoadCount - 1;
+        console.log("pageDataLoadCount",this.pageDataLoadCount);
         if(!this.pageDataLoadCount || this.pageDataLoadCount === 0){
             window.dataLoadOverFlag = true;
         }
@@ -112,11 +119,11 @@ class ExportReportTemplatePage extends Component {
             reportApi.getReportById(reportId).then(({response,body}) => {
                 if(this.isMountedReportTplFlag){
                     const {detail} = body.report || {};
-                    const {attributes,pages,dataSources} = detail || {};
+                    const reportTpl = objectUtility.parseReportTemplateData(detail);
+                    let reports = detail && detail.pages;
                     this.setState({
-                        dataSourceConfigs: dataSources || [],
-                        currentReport: pages || [],
-                        reportAttributes: attributes
+                        reportTpl: reportTpl,
+                        pageInfo: {total: reports.length || 1,pageNum:1}
                     });
                 }
             }).catch(err => {

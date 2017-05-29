@@ -11,7 +11,7 @@ import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import ZoomComponent from './ZoomComponent';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
-import {Form} from 'antd';
+import {Form,message} from 'antd';
 import uuid from 'node-uuid';
 import * as reportApi from '../apis/reportApi';
 
@@ -39,6 +39,7 @@ class MakeReportPage extends Component {
         this.zoomComponentType = null;
         this.zoomComponentXY = null;
         this.boxCoordinate = null;
+        this.isSaveReportFinishedFlag = true;
     }
 
     render(){
@@ -67,8 +68,8 @@ class MakeReportPage extends Component {
                         <div className="v-report-header">
                             <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageId={currentPageId}
                                                      params={params} name={currentReportName}
-                                                     onPage={this.handleGetCurrentPageInfo.bind(this)}
-                                                     onChangeReport={this.handleChangeCurrentReport.bind(this)}/>
+                                                     onSave={this.handleSaveReportTemplate.bind(this)}
+                                                     onPage={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
                         <div id="make_report" className="v-make-report-content">
                             <div className="v-report-canvas">
@@ -86,8 +87,7 @@ class MakeReportPage extends Component {
                                         }
                                         <ReportTemplateCanvasControl page={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
                                                                      reportAttributes={attributes} pageAttributes={pageAttributes}
-                                                                     onSelect={this.handleSelectComponent.bind(this)}
-                                                                     onPage={this.handleGetCurrentPageInfo.bind(this)}/>
+                                                                     onSelect={this.handleSelectComponent.bind(this)}/>
                                     </div>
                                 </div>
                             </div>
@@ -126,12 +126,6 @@ class MakeReportPage extends Component {
         this.removeResizeCanvasListener();
     }
 
-    handleGetCurrentPageInfo(page){
-        this.setState({
-            currentPageInfo: page
-        });
-    }
-
     addResizeCanvasListener(){
         if(window.addEventListener){
             window.addEventListener('resize',() => {
@@ -155,9 +149,27 @@ class MakeReportPage extends Component {
         }
     }
 
+    /*---------------------------------- page setting start ---------------------------------*/
+    handleChangeCurrentReport(reportTpl,page,info){
+        const {id} = page || {};
+        const updateState = {
+            reportTpl: reportTpl,
+            currentPageId: id
+        };
+        if(info){
+            updateState.currentPageInfo = info;
+        }
+        this.setState(updateState,() => {
+            webtopUtility.setLocalStorageItem('report_template',JSON.stringify(reportTpl));
+        });
+    }
+    /*---------------------------------- page setting end ---------------------------------*/
+
+    /*---------------------------------- init report setting start ---------------------------------*/
     initReportParamsSet(){
         const {lang} = this.props;
-        const reportTpl = {
+        const  pageId = uuid.v1();
+        return {
             attributes: {
                 paperType: {
                     label: lang.paperType,
@@ -188,16 +200,19 @@ class MakeReportPage extends Component {
                     value: 1
                 }
             },
-            dataSources: {}
+            dataSources: {},
+            pages: {
+                ["_"+pageId]: {
+                    id: pageId,
+                    attributes: {},
+                    components: {}
+                }
+            }
         };
-        reportTpl.pages["_"+uuid.v1()] = {
-            id: uuid.v1(),
-            attributes: {},
-            components: {}
-        };
-        return reportTpl;
     }
+    /*---------------------------------- init report setting end ---------------------------------*/
 
+    /*---------------------------------- init report start ---------------------------------*/
     initReportPage(){
         const {reportId} = this.props.params || {};
         if(reportId && reportId != 'new'){
@@ -224,10 +239,13 @@ class MakeReportPage extends Component {
         });
         this.setState({
             reportTpl: reportTemplate,
-            currentPageId: pageId
+            currentPageId: pageId,
+            isUpdateFormParams: !this.state.isUpdateFormParams
         });
     }
+    /*---------------------------------- init report end ---------------------------------*/
 
+    /*---------------------------------- delete current component start ---------------------------------*/
     handleDeleteCurrentComponent(e){
         e = e || window.event;
         e.preventDefault();
@@ -251,30 +269,9 @@ class MakeReportPage extends Component {
             });
         }
     }
+    /*---------------------------------- delete current component end ---------------------------------*/
 
-    handleChangeCurrentReport(reportTpl,page){
-        const {id} = page || {};
-        this.setState({
-            reportTpl: reportTpl,
-            currentPageId: id
-        },() => {
-            webtopUtility.setLocalStorageItem('report_template',JSON.stringify(reportTpl));
-        });
-    }
-
-    handleComponentTreeNodeSelect(key){
-        const {reportTpl} = this.state;
-        const {dataSources} = reportTpl || {};
-        const updateState = {
-            currentComponentKey: key,
-            initZoomComponent: false
-        };
-        if("report_one" != key && "current_page" != key && dataSources && !dataSources[key]){
-            updateState.initZoomComponent = true;
-        }
-        this.setState(updateState);
-    }
-
+    /*---------------------------------- dataSource form change start ---------------------------------*/
     handleDataSourcesFormChange(dataSource){
         const {reportTpl,isUpdateFormParams} = this.state;
         const {dataSources} = reportTpl || {};
@@ -290,7 +287,32 @@ class MakeReportPage extends Component {
             isUpdateFormParams: !isUpdateFormParams
         });
     }
+    /*---------------------------------- dataSource form change end ---------------------------------*/
 
+    /*---------------------------------- dataSource change start ---------------------------------*/
+    handleListenDataSourceChange(dataSource){
+        this.setState({
+            pageDataSource: dataSource
+        });
+    }
+    /*---------------------------------- dataSource change end ---------------------------------*/
+
+    /*---------------------------------- component tree select start ---------------------------------*/
+    handleComponentTreeNodeSelect(key){
+        const {reportTpl} = this.state;
+        const {dataSources} = reportTpl || {};
+        const updateState = {
+            currentComponentKey: key,
+            initZoomComponent: false
+        };
+        if("report_one" != key && "current_page" != key && dataSources && !dataSources[key]){
+            updateState.initZoomComponent = true;
+        }
+        this.setState(updateState);
+    }
+    /*---------------------------------- component tree select end ---------------------------------*/
+
+    /*---------------------------------- form change start ---------------------------------*/
     handleComponentFormParamsChange(attrs,tabKey){
         const {currentComponentKey,currentPageId,reportTpl,isUpdateFormParams} = this.state;
         const tpl = Object.assign({},reportTpl);
@@ -348,13 +370,9 @@ class MakeReportPage extends Component {
             currentComponentStyle: style
         });
     }
+    /*---------------------------------- form change end ---------------------------------*/
 
-    handleListenDataSourceChange(dataSource){
-        this.setState({
-            pageDataSource: dataSource
-        });
-    }
-
+    /*---------------------------------- select component zoom type start ---------------------------------*/
     handleListenZoomComponent(e,type,style){
         this.zoomComponentType = type;
         this.zoomComponentXY = {
@@ -366,6 +384,7 @@ class MakeReportPage extends Component {
         });
         return true;
     }
+    /*---------------------------------- select component zoom type end ---------------------------------*/
 
     handleListenTextChange(item,index){
         const {pageComponents} = this.state;
@@ -377,6 +396,7 @@ class MakeReportPage extends Component {
         this.setState(currentState);
     }
 
+    /*---------------------------------- select or switch start ---------------------------------*/
     handleSelectComponent(e,item,index){
         e = e || window.event;
         const {currentComponentKey,rightClickSet} = this.state;
@@ -445,6 +465,7 @@ class MakeReportPage extends Component {
         }
         this.setState(currentState);
     }
+    /*---------------------------------- select or switch end ---------------------------------*/
 
     /*---------------------------------- drag or drop start ---------------------------------*/
     handleListenDragOver(ev){
@@ -766,14 +787,13 @@ class MakeReportPage extends Component {
     }
     /*---------------------------------- move component setting end ---------------------------------*/
 
-    /*---------------------------------- get report start ---------------------------------*/
+    /*---------------------------------- report data start ---------------------------------*/
     getReportTemplateData(reportId){
         const {setError} = this.props;
         reportApi.getReportById(reportId).then(({response,body}) => {
             if(this.isMountedReportFlag){
                 const {detail,name} = body.report || {};
-                const reportTpl = this.parseReportTemplateData(detail);
-                const {pages} = reportTpl;
+                const reportTpl = objectUtility.parseReportTemplateData(detail);
                 let reports = detail && detail.pages;
                 let pageId = null;
                 if(reports && reports.length){
@@ -794,64 +814,54 @@ class MakeReportPage extends Component {
         });
     }
 
-    parseReportTemplateData(detail){
-        const reportTpl = {};
-        if(detail){
-            const {pages,attributes,dataSources} = detail;
-            reportTpl.attributes = this.parseAttributesToJson(attributes);
-            reportTpl.dataSources = this.parseDataSourcesToJson(dataSources);
-            if(pages){
-                const pageJson = {};
-                pages.forEach(page => {
-                    const {id} = page;
-                    pageJson["_"+id] = {
-                        id: id,
-                        attributes: this.parseAttributesToJson(page.attributes),
-                        components: this.parseComponentsToJson(page.components),
-                    };
-                });
-                reportTpl.pages = pageJson;
-            }
+    handleSaveReportTemplate(options){
+        const {reportId} = this.props.params;
+        if(reportId && reportId != 'new'){
+            options.id = reportId;
+            this.updateReportTemplate(options);
+        }else{
+            this.createReportTemplate(options);
         }
-        return reportTpl;
     }
 
-    parseAttributesToJson(attributes){
-        const attributeJson = {};
-        attributes && attributes.forEach(attribute => {
-            const {name} = attribute;
-            attributeJson[name] = attribute;
+    createReportTemplate(options){
+        const {setError,lang,listReportsTemplateRequest} = this.props;
+        reportApi.createReport({report:options}).then(({request,body}) => {
+            if(this.isMountedReportFlag){
+                this.isSaveReportFinishedFlag = true;
+                message.success(lang.addSuccessfully);
+                webtopUtility.removeLocalStorageItem('report_template');
+            }
+        }).then(() => {
+            listReportsTemplateRequest && listReportsTemplateRequest();
+        }).catch(err => {
+            if(this.isMountedReportFlag){
+                this.isSaveReportFinishedFlag = true;
+                message.error(lang.addFailed);
+                setError && setError(err);
+            }
         });
-        return attributeJson;
     }
 
-    parseDataSourcesToJson(dataSources){
-        const dataSourceJson = {};
-        dataSources && dataSources.forEach(dataSource => {
-            const {id,type,name,attributes} = dataSource || {};
-            dataSourceJson["_"+id] = {
-                id,
-                type,
-                name,
-                attributes: this.parseAttributesToJson(attributes)
-            };
+    updateReportTemplate(options){
+        const {setError,lang,listReportsTemplateRequest} = this.props;
+        const reportId = options.id;
+        reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
+            if(this.isMountedReportFlag){
+                this.isSaveReportFinishedFlag = true;
+                message.success(lang.editSuccessfully);
+                webtopUtility.removeLocalStorageItem('report_template');
+            }
+        }).then(() => {
+            listReportsTemplateRequest && listReportsTemplateRequest();
+        }).catch(err => {
+            if(this.isMountedReportFlag){
+                this.isSaveReportFinishedFlag = true;
+                message.error(lang.editFailed);
+                setError && setError(err);
+            }
         });
-        return dataSourceJson;
     }
-
-    parseComponentsToJson(components){
-        const componentJson = {};
-        components && components.forEach(component => {
-            const {id,type,attributes} = component || {};
-            componentJson["_"+id] = {
-                id,
-                type,
-                attributes: this.parseAttributesToJson(attributes)
-            };
-        });
-        return componentJson;
-    }
-    /*---------------------------------- get report end ---------------------------------*/
 }
 
 MakeReportPage.contextTypes = {
@@ -864,6 +874,7 @@ export default reduxUtility.connectComponent({
         'lang'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'listReportsTemplateRequest'
     ]
 });

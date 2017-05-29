@@ -216,3 +216,63 @@ export function isExistRelativeAttribute(component,valueSource) {
     });
     return isExistRelative;
 }
+
+/*---------------------------------- report data end ---------------------------------*/
+export function parseReportTemplateData(detail){
+    const reportTpl = {};
+    if(detail){
+        const {pages,attributes,dataSources} = detail;
+        reportTpl.attributes = parseAttributesToJson(attributes);
+        reportTpl.dataSources = parseDataSourcesToJson(dataSources);
+        if(pages){
+            const pageJson = {};
+            pages.forEach(page => {
+                const {id} = page;
+                pageJson["_"+id] = {
+                    id: id,
+                    attributes: parseAttributesToJson(page.attributes),
+                    components: parseComponentsToJson(page.components),
+                };
+            });
+            reportTpl.pages = pageJson;
+        }
+    }
+    return reportTpl;
+}
+
+function parseAttributesToJson(attributes){
+    const attributeJson = {};
+    attributes && attributes.forEach(attribute => {
+        const {name} = attribute;
+        attributeJson[name] = attribute;
+    });
+    return attributeJson;
+}
+
+function parseDataSourcesToJson(dataSources){
+    const dataSourceJson = {};
+    dataSources && dataSources.forEach(dataSource => {
+        const {id,type,name,attributes} = dataSource || {};
+        dataSourceJson["_"+id] = {
+            id,
+            type,
+            name,
+            attributes: parseAttributesToJson(attributes)
+        };
+    });
+    return dataSourceJson;
+}
+
+function parseComponentsToJson(components){
+    const componentJson = {};
+    components && components.forEach(component => {
+        const {id,type,attributes} = component || {};
+        componentJson["_"+id] = {
+            id,
+            type,
+            attributes: parseAttributesToJson(attributes)
+        };
+    });
+    return componentJson;
+}
+/*---------------------------------- parse report template end ---------------------------------*/

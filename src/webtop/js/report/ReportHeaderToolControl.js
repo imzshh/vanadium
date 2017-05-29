@@ -8,7 +8,6 @@ import {Icon,Input,InputNumber,Modal,Tooltip,Select,message} from 'antd';
 const Option = Select.Option;
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
-import base64 from 'base-64';
 import * as reportApi from '../apis/reportApi';
 
 class ReportHeaderToolControl extends Component {
@@ -129,8 +128,27 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleSaveReport(){
-        const {reportTpl} = this.props;
-        this.saveReportTemplate(reportTpl);
+        const {reportTpl,onSave} = this.props;
+        if(!this.isSaveReportFinishedFlag){
+            return null;
+        }
+        this.isSaveReportFinishedFlag = false;
+        const {lang} = this.props;
+        const {reportName} = this.state;
+        if(!reportName){
+            message.error(lang.nameNotNull);
+            this.isSaveReportFinishedFlag = true;
+            return false;
+        }
+        const detail = this.parseReportTpl(reportTpl);
+        const options = {
+            category: "ReportsTemplate",
+            detail: detail,
+            name: reportName,
+            targetId: '',
+            targetType: "report"
+        };
+        onSave && onSave(options);
     }
 
     parseReportTpl(reportTpl){
@@ -260,42 +278,42 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleUpReportPage(){
-        const {reportTpl,pageId,pageComponents,onPage} = this.props;
+        const {reportTpl,pageId,pageComponents} = this.props;
         const {pages} = reportTpl || {};
         if(pages && pageId){
             let upIndex = 0,total = 0,currentPage = null;
             const pagesJson = Object.assign({},pages);
-            Object.keys(pagesJson).forEach((itemKey,index) => {
+            const keys = Object.keys(pagesJson);
+            keys.forEach((itemKey,index) => {
                 const item = pagesJson[itemKey];
                 total++;
                 if(pageId == item.id){
-                    upIndex = index - 1;
+                    upIndex = index ? index - 1 : 0;
                     item.components = pageComponents;
                     pagesJson[itemKey] = item;
                 }
-                if(upIndex == index){
-                    currentPage = item;
-                }
             });
+            if(keys[upIndex]){
+                currentPage = pagesJson[keys[upIndex]];
+            }
             if(upIndex >= 0){
                 const report = Object.assign({},reportTpl,{pages: pagesJson});
-                this.handleChangeReport(report,currentPage);
-                onPage && onPage({total:total,pageNum:upIndex+1});
+                this.handleChangeReport(report,currentPage,{total:total || 1,pageNum:upIndex+1});
             }
         }
     }
 
     handleDownReportPage(){
-        const {reportTpl,pageId,pageComponents,onPage} = this.props;
+        const {reportTpl,pageId,pageComponents} = this.props;
         const {pages} = reportTpl || {};
         if(pages && pageId){
             const pagesJson = Object.assign({},pages);
             let nextIndex = 0;
-            let pageLength = 0;
+            let total = 0;
             let currentPage = null;
             Object.keys(pagesJson).forEach((itemKey,index) => {
                 const item = pagesJson[itemKey];
-                pageLength++;
+                total++;
                 if(pageId == item.id){
                     nextIndex = index + 1;
                     item.components = pageComponents;
@@ -305,10 +323,9 @@ class ReportHeaderToolControl extends Component {
                     currentPage = item;
                 }
             });
-            if(pageLength >= nextIndex + 1){
+            if(total >= nextIndex + 1){
                 const report = Object.assign({},reportTpl,{pages: pagesJson});
-                this.handleChangeReport(report,currentPage);
-                onPage && onPage({total:pageLength,pageNum:nextIndex+1});
+                this.handleChangeReport(report,currentPage,{total:total || 1,pageNum:nextIndex+1});
             }
         }
     }
@@ -319,8 +336,10 @@ class ReportHeaderToolControl extends Component {
         if(pages && value){
             const pagesJson = Object.assign({},pages);
             let currentPage = null;
+            let total = 0;
             Object.keys(pagesJson).forEach((itemKey,index) => {
                 const item = pagesJson[itemKey];
+                total++;
                 if(pageId == item.id){
                     item.components = pageComponents;
                     pagesJson[itemKey] = item;
@@ -330,7 +349,7 @@ class ReportHeaderToolControl extends Component {
                 }
             });
             const report = Object.assign({},reportTpl,{pages: pagesJson});
-            this.handleChangeReport(report,currentPage);
+            this.handleChangeReport(report,currentPage,{total:total || 1,pageNum:value});
         }
     }
 
@@ -338,7 +357,9 @@ class ReportHeaderToolControl extends Component {
         const {reportTpl,pageComponents,pageId} = this.props;
         const {pages} = reportTpl || {};
         let pagesJson = {};
+        let total = 1;
         if(pages){
+            total = Object.keys(pages).length || 1;
             pagesJson = Object.assign({},pages);
             if(pagesJson["_"+pageId]){
                 pagesJson["_"+pageId].components = pageComponents;
@@ -352,7 +373,7 @@ class ReportHeaderToolControl extends Component {
         };
         pagesJson["_"+id] = newPage;
         const report = Object.assign({},reportTpl,{pages: pagesJson});
-        this.handleChangeReport(report,newPage);
+        this.handleChangeReport(report,newPage,{total:total,pageNum:total});
     }
 
     handleDeleteReportPage(){
@@ -364,95 +385,27 @@ class ReportHeaderToolControl extends Component {
                 if(pages && pageId){
                     const pagesJson = {};
                     let page = null;
+                    let total = 0;
                     Object.keys(pages).forEach((key,index) => {
                         if(key != "_"+pageId){
                             pagesJson[key] = pages[key];
-                        }
-                    });
-                    Object.keys(pagesJson).forEach((pageKey,index) => {
-                        if(index == 0){
-                            page = pagesJson[pageKey];
+                            if(total == 0){
+                                page = pages[key];
+                            }
+                            total++;
                         }
                     });
                     const report = Object.assign({},reportTpl,{pages: pagesJson});
-                    this.handleChangeReport(report,page);
+                    this.handleChangeReport(report,page,{total:total || 1,pageNum:1});
                 }
             },
             onCancel() {},
         });
     }
 
-    handleChangeReport(report,page){
-        const {onChangeReport} = this.props;
-        onChangeReport && onChangeReport(report,page);
-    }
-
-    saveReportTemplate(reportTpl){
-        if(!this.isSaveReportFinishedFlag){
-            return null;
-        }
-        this.isSaveReportFinishedFlag = false;
-        const {lang} = this.props;
-        const {reportId} = this.props.params || {};
-        const {reportName} = this.state;
-        if(!reportName){
-            message.error(lang.nameNotNull);
-            this.isSaveReportFinishedFlag = true;
-            return false;
-        }
-        const detail = this.parseReportTpl(reportTpl);
-        const options = {
-            category: "ReportsTemplate",
-            detail: detail,
-            name: reportName,
-            targetId: '',
-            targetType: "report"
-        };
-        if(reportId && reportId != 'new'){
-            options.id = reportId;
-            this.updateReportTemplate(options);
-        }else{
-            this.createReportTemplate(options);
-        }
-    }
-
-    createReportTemplate(options){
-        const {setError,lang,listReportsTemplateRequest} = this.props;
-        reportApi.createReport({report:options}).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.isSaveReportFinishedFlag = true;
-                message.success(lang.addSuccessfully);
-                webtopUtility.removeLocalStorageItem('report_template');
-            }
-        }).then(() => {
-            listReportsTemplateRequest && listReportsTemplateRequest();
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.isSaveReportFinishedFlag = true;
-                message.error(lang.addFailed);
-                setError && setError(err);
-            }
-        });
-    }
-
-    updateReportTemplate(options){
-        const {setError,lang,listReportsTemplateRequest} = this.props;
-        const reportId = options.id;
-        reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.isSaveReportFinishedFlag = true;
-                message.success(lang.editSuccessfully);
-                webtopUtility.removeLocalStorageItem('report_template');
-            }
-        }).then(() => {
-            listReportsTemplateRequest && listReportsTemplateRequest();
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.isSaveReportFinishedFlag = true;
-                message.error(lang.editFailed);
-                setError && setError(err);
-            }
-        });
+    handleChangeReport(report,page,info){
+        const {onPage} = this.props;
+        onPage && onPage(report,page,info);
     }
 }
 

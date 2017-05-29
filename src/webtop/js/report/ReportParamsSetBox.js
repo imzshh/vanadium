@@ -46,11 +46,11 @@ class ReportParamsSetBox extends Component {
         });
         pages && Object.keys(pages).forEach(pageKey => {
             const page = pages[pageKey];
-            if(pageKey == selectedKey){
-                formLevel = "page";
-                currentFormItems = page.attributes;
-            }
             if(pageId == page.id){
+                if("current_page" == selectedKey){
+                    formLevel = "page";
+                    currentFormItems = page.attributes;
+                }
                 currentPage = page;
                 const components = page.components;
                 pageAttributes = page.attributes;
