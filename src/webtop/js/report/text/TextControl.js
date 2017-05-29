@@ -10,7 +10,7 @@ class TextControl extends Component {
 
     render() {
         const {componentState,dataSource,selected} = this.props;
-        const {top,left,width,height,zIndex,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
+        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
             deleteLineChecked,underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString} = objectUtility.integratedReportComponentData(this.props);
         let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(selected){
@@ -61,16 +61,14 @@ class TextControl extends Component {
     }
 
     handleTextChange(value){
-        const {component,onTextChange,index} = this.props;
+        const {component,onTextChange} = this.props;
         const {attributes} = component || {};
-        let list = attributes && [].concat(attributes);
-        list && list.forEach(item => {
-            if(item.name == 'text'){
-                item.value = value;
-            }
-        });
-        const currentComponent = Object.assign({},component,{attributes: list});
-        onTextChange && onTextChange(currentComponent,index);
+        let attributesJson = attributes && Object.assign({},attributes);
+        if(attributesJson.text){
+            attributesJson.text.value = value;
+        }
+        const currentComponent = Object.assign({},component,{attributes: attributesJson});
+        onTextChange && onTextChange(currentComponent);
     }
 
     handleSelectCurrentTextComponent(e){

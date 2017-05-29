@@ -24,7 +24,7 @@ import TextControl from './text/TextControl';
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {page,isPaging,state,style,reportAttributes,componentId,pageAttributes,params,dataSource,pageSetting} = this.props;
+        const {page,isPaging,state,style,reportAttributes,selectedKey,pageAttributes,params,dataSource,pageSetting} = this.props;
         const pageItems = [];
         page && Object.keys(page).forEach((key,index) => {
             const item = page[key];
@@ -89,7 +89,7 @@ class ReportTemplateCanvasControl extends Component {
             if(!ComponentType){
                 return null;
             }
-            if((!state || state == "edit") && componentId === item.id){
+            if((!state || state == "edit") && selectedKey === key){
                 selected = true;
             }
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource} params={params}
@@ -131,8 +131,9 @@ class ReportTemplateCanvasControl extends Component {
         onSelect && onSelect(e,item,index);
     }
 
-    handleListenTextChange(){
-
+    handleListenTextChange(component){
+        const {selectedKey,onTextChange} = this.props;
+        onTextChange && onTextChange(component,selectedKey);
     }
 }
 

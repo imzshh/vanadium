@@ -86,7 +86,8 @@ class MakeReportPage extends Component {
                                                                                                      onZoom={this.handleListenZoomComponent.bind(this)}/> : ''
                                         }
                                         <ReportTemplateCanvasControl page={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
-                                                                     reportAttributes={attributes} pageAttributes={pageAttributes}
+                                                                     reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
+                                                                     onTextChange={this.handleListenTextChange.bind(this)}
                                                                      onSelect={this.handleSelectComponent.bind(this)}/>
                                     </div>
                                 </div>
@@ -386,14 +387,21 @@ class MakeReportPage extends Component {
     }
     /*---------------------------------- select component zoom type end ---------------------------------*/
 
-    handleListenTextChange(item,index){
-        const {pageComponents} = this.state;
-        const newList = [].concat(pageComponents);
-        newList[index] = item;
-        const currentState = {
-            pageComponents: newList
-        };
-        this.setState(currentState);
+    handleListenTextChange(item,key){
+        const {reportTpl,currentPageId} = this.state;
+        const tpl = reportTpl && Object.assign({},reportTpl);
+        const {pages} = tpl || {};
+        if(pages && currentPageId) {
+            const components = pages["_" + currentPageId] && pages["_" + currentPageId].components;
+            if (components && key) {
+                components[key] = item;
+                pages["_" + currentPageId].components = components;
+                tpl.pages = pages;
+                this.setState({
+                    reportTpl: tpl
+                });
+            }
+        }
     }
 
     /*---------------------------------- select or switch start ---------------------------------*/
