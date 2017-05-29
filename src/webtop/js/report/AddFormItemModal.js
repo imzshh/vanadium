@@ -94,7 +94,8 @@ class AddFormItemModal extends Component {
         let sourceFieldFormItem = <Input value={sourceField} onChange={this.handleSourceFieldNameInputChange.bind(this)}/>;
         if(valueSource == 'reportAttribute' || valueSource == 'pageAttribute'){
             const selectOptions = [];
-            sourceFieldNameList && sourceFieldNameList.map((item,index) => {
+            sourceFieldNameList && Object.keys(sourceFieldNameList).forEach((itemKey,index) => {
+                const item = sourceFieldNameList[itemKey];
                 if(item.controlType == controlType){
                     selectOptions.push(<Option value={item.name} key={index}>{item.label}</Option>);
                 }
@@ -171,12 +172,13 @@ class AddFormItemModal extends Component {
             message.error(lang.fieldNameNotNull);
             return false;
         }
-        const items = formItems ? [].concat(formItems) : [];
+        const items = {};
         let isExistName = false;
-        items && items.forEach((formItem,index) => {
+        formItems && Object.keys(formItems).forEach((key,index) => {
+            const formItem = formItems[key];
             if(formItem.name == name){
                 if(item){
-                    items[index] = Object.assign({},formItem,values);
+                    items[key] = Object.assign({},formItem,values);
                 }else{
                     isExistName = true;
                 }
@@ -187,7 +189,7 @@ class AddFormItemModal extends Component {
                 message.error(lang.existField);
                 return false;
             }else{
-                items.push(values);
+                items[name] = values;
             }
         }
         onSure && onSure(items);

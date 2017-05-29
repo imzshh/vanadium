@@ -26,8 +26,8 @@ class ReportTemplateCanvasControl extends Component {
     render(){
         const {page,isPaging,state,style,reportAttributes,componentId,pageAttributes,params,dataSource,pageSetting} = this.props;
         const pageItems = [];
-        let componentList = page ? [].concat(page) : [];
-        componentList.forEach((item,index) => {
+        page && Object.keys(page).forEach((key,index) => {
+            const item = page[key];
             const {type} = item || {};
             let ComponentType = null;
             let currentDataSource = null;
@@ -117,14 +117,14 @@ class ReportTemplateCanvasControl extends Component {
         }
     }
 
-    shouldComponentUpdate(nextProps,nextState){
-        const {reportAttributes,pageAttributes,page,params,dataSource} = nextProps;
-        return !this.isEqualArrayOfObject(reportAttributes,this.props.reportAttributes) ||
-            !this.isEqualArrayOfObject(pageAttributes,this.props.pageAttributes) ||
-            !this.isEqualArrayOfObject(page,this.props.page) ||
-            dataSource != this.props.dataSource ||
-            !objectUtility.isEqualObj(params,this.props.params);
-    }
+    // shouldComponentUpdate(nextProps,nextState){
+    //     const {reportAttributes,pageAttributes,page,params,dataSource} = nextProps;
+    //     return !this.isEqualArrayOfObject(reportAttributes,this.props.reportAttributes) ||
+    //         !this.isEqualArrayOfObject(pageAttributes,this.props.pageAttributes) ||
+    //         !this.isEqualArrayOfObject(page,this.props.page) ||
+    //         dataSource != this.props.dataSource ||
+    //         !objectUtility.isEqualObj(params,this.props.params);
+    // }
 
     isEqualArrayOfObject(array1,array2){
         let isEqual = true;

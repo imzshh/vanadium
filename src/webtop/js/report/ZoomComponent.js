@@ -10,7 +10,7 @@ class ZoomComponent extends Component {
         const {type} = current || {};
         let componentStyle = this.getComponentStyle();
         const {top,left,width,height} = componentStyle;
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex: 110};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         if(type == 'dimensionChart'){
             return null;
         }else if(type == 'dimensionAttribute'){
@@ -23,7 +23,6 @@ class ZoomComponent extends Component {
             const {beginX,beginY,endX,endY} = componentStyle;
             const ulStyle = {
                 position: 'absolute',
-                zIndex: 110,
                 top: beginY < endY ? beginY - 1 : endY - 1,
                 left: beginX < endX ? beginX - 1 : endX - 1,
                 width: Math.abs(beginX - endX) + 2,
@@ -67,34 +66,32 @@ class ZoomComponent extends Component {
         const {current} = this.props;
         const {attributes} = current || {};
         let componentStyle = {};
-        attributes && attributes.forEach(item => {
-            switch (item.name){
-                case 'top':
-                    componentStyle.top = item.value;
-                    break;
-                case 'left':
-                    componentStyle.left = item.value;
-                    break;
-                case 'width':
-                    componentStyle.width = item.value;
-                    break;
-                case 'height':
-                    componentStyle.height = item.value;
-                    break;
-                case 'beginX':
-                    componentStyle.beginX = item.value;
-                    break;
-                case 'beginY':
-                    componentStyle.beginY = item.value;
-                    break;
-                case 'endX':
-                    componentStyle.endX = item.value;
-                    break;
-                case 'endY':
-                    componentStyle.endY = item.value;
-                    break;
+        if(attributes){
+            if(attributes.top){
+                componentStyle.top = attributes.top.value;
             }
-        });
+            if(attributes.left){
+                componentStyle.left = attributes.left.value;
+            }
+            if(attributes.width){
+                componentStyle.width = attributes.width.value;
+            }
+            if(attributes.height){
+                componentStyle.height = attributes.height.value;
+            }
+            if(attributes.beginX){
+                componentStyle.beginX = attributes.beginX.value;
+            }
+            if(attributes.beginY){
+                componentStyle.beginY = attributes.beginY.value;
+            }
+            if(attributes.endX){
+                componentStyle.endX = attributes.endX.value;
+            }
+            if(attributes.endY){
+                componentStyle.endY = attributes.endY.value;
+            }
+        }
         return componentStyle;
     }
 }

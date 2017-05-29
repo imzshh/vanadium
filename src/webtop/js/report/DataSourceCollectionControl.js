@@ -23,7 +23,8 @@ class DataSourceCollectionControl extends Component {
         const {dataSources,state} = this.props;
         const {addDataSourceModalVisible,AddDataSourceFormModal} = this.state;
         let dataSourceComponents = [];
-        dataSources && dataSources.forEach(item => {
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const item = dataSources[key];
             const {id,name} = item;
             dataSourceComponents.push(<Button key={id} onClick={() => this.handleSelectDataSource(item)}>{name}</Button>);
         });
@@ -165,10 +166,12 @@ class DataSourceCollectionControl extends Component {
     /*---------------------------------- get dimension chart data source start ---------------------------------*/
     getDataSourceData(){
         const {dataSources,ulParams} = this.props;
-        dataSources && dataSources.forEach(dataSource => {
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const dataSource = dataSources[key];
             const {type,name,attributes,id} = dataSource;
             const params = {name,id};
-            attributes && attributes.forEach(item => {
+            attributes && Object.keys(attributes).forEach(itemKey => {
+                const item = attributes[itemKey];
                 params[item.name] = item.value;
                 if(item.valueSource == 'queryString' && item.sourceFieldName){
                     params[item.name] = ulParams && ulParams[item.sourceFieldName];

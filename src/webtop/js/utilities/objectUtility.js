@@ -162,8 +162,9 @@ export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
     }else if(valueSource == 'pageAttribute'){
         relationFormItems = pageAttributes;
     }
-    relationFormItems && relationFormItems.forEach(item => {
-        if(item.name == sourceFieldName){
+    if(relationFormItems && sourceFieldName){
+        const item = relationFormItems[sourceFieldName];
+        if(item){
             if(!item.valueSource || item.valueSource == 'specified'){
                 fieldValue = item.value;
             }else if(item.valueSource == 'queryString'){
@@ -176,7 +177,7 @@ export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
                 fieldValue = getSourceFieldValue(item.valueSource,item.sourceFieldName,attributesObj);
             }
         }
-    });
+    }
     return fieldValue;
 }
 
@@ -185,7 +186,8 @@ export function integratedReportComponentData(props) {
     const {attributes} = component || {};
     const componentData = {reportAttributes,pageAttributes,attributes,componentState,params};
     const componentConfig = {};
-    attributes && attributes.forEach(item => {
+    attributes && Object.keys(attributes).forEach(key => {
+        const item = attributes[key];
         if(!item.valueSource || item.valueSource == 'specified'){
             componentConfig[item.name] = item.value;
         }else if(item.valueSource == 'queryString'){

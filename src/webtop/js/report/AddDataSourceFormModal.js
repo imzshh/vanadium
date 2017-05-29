@@ -51,17 +51,19 @@ class AddDataSourceFormModal extends Component {
             return false;
         }
         let dataSourceFormItems = getDataSourceConfig(lang,dataSourceType);
+        const dataAttribute = {};
         dataSourceFormItems && dataSourceFormItems.forEach(item => {
             const {name,valueSource} = item;
             if(name == "dataSourceName" && valueSource == 'specified'){
                 item.value = dataSourceName;
             }
+            dataAttribute[name] = item;
         });
         onSure({
             id: uuid.v1(),
             type: dataSourceType,
             name: dataSourceName,
-            attributes: dataSourceFormItems
+            attributes: dataAttribute
         });
     }
 

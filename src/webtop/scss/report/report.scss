@@ -45,7 +45,7 @@
   top: 90px;
   left: 200px;
   right: 300px;
-  bottom: 100px;
+  bottom: 0;
   background-color: #eeeeee;
   overflow: auto;
 }
@@ -67,7 +67,7 @@
     top: 90px;
     left: 0;
     right: 300px;
-    bottom: 100px;
+    bottom: 0;
     background-color: #eeeeee;
     overflow: auto;
   }
@@ -147,12 +147,6 @@
   }
   .ant-tabs-tab {
     margin-right: 0;
-  }
-  .ant-tabs {
-    height: 100%;
-  }
-  .ant-tabs-content {
-    height: 100%;
   }
 }
 

@@ -3,48 +3,135 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Tabs} from 'antd';
-import AttributesSettingControl from './AttributesSettingControl';
+import {getFormConfig} from './reportFormConfigIndex';
+import {getDataSourceConfig} from './dataSourceConfig/configIndex';
+import {Tabs,Icon,Button,Form} from 'antd';
 const TabPane = Tabs.TabPane;
+import PageComponentsTree from './PageComponentsTree';
+import ReportDataSourcesTree from './ReportDataSourcesTree';
+import FormSetControl from './FormSetControl';
 
 class ReportParamsSetBox extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            selectedTabKey: "component"
+            selectedTabKey: "components"
         };
     }
 
     render(){
-        const {lang,component,state,reportTpl,pageId,dataSource} = this.props;
+        const {lang,component,state,reportTpl,pageId,dataSource,selectedKey} = this.props;
         const {selectedTabKey} = this.state;
         const {id} = component || {};
-        return (
+        let formConfig = [];
+        let pageAttributes = [];
+        let currentFormItems = [];
+        let formLevel = "";
+        let attributeObj = {};
+        let isGroup = false;
+        let currentPage = null;
+        const {pages,attributes,dataSources} = reportTpl || {};
+        if("report_one" == selectedKey){
+            currentFormItems = attributes;
+            formLevel = "report";
+        }
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const {type,name} = dataSources[key];
+            if(key == selectedKey){
+                formLevel = "dataSource";
+                attributeObj = dataSources[key].attributes;
+                formConfig = getDataSourceConfig(lang,type);
+            }
+        });
+        pages && Object.keys(pages).forEach(pageKey => {
+            const page = pages[pageKey];
+            if(pageKey == selectedKey){
+                formLevel = "page";
+                currentFormItems = page.attributes;
+            }
+            if(pageId == page.id){
+                currentPage = page;
+                const components = page.components;
+                pageAttributes = page.attributes;
+                components && Object.keys(components).forEach((componentKey,index) => {
+                    const currentComponent = components[componentKey];
+                    if(componentKey == selectedKey){
+                        isGroup = true;
+                        formLevel = "component";
+                        attributeObj = currentComponent.attributes;
+                        if(id == selectedKey){
+                            attributeObj = component.attributes;
+                        }
+                        formConfig = getFormConfig(lang,currentComponent.type);
+                    }
+                });
+            }
+        });
+        formConfig && formConfig.forEach(item => {
+            const attribute = attributeObj[item.name];
+            currentFormItems[item.name] = Object.assign({},item,attribute);
+        });
+        return(
             <div className="v-report-set-content">
-                <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
-                    <TabPane key="component" tab={lang.component}>
-                        <AttributesSettingControl  key="form" reportTpl={reportTpl} state={state} pageId={pageId} componentId={id}
-                                                  type="components" dataSource={dataSource} onChange={this.handleSureAttributeFormSet.bind(this)}/>
-                    </TabPane>
-                    <TabPane key="dataSource" tab={lang.dataSource}>
-                        <AttributesSettingControl  key="data" reportTpl={reportTpl} state={state} type="dataSource" dataSource={dataSource}
-                                                  onChange={this.handleSureAttributeFormSet.bind(this)}/>
-                    </TabPane>
-                </Tabs>
+                <div className="v-attribute-component-tree">
+                    <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
+                        <TabPane key="components" tab={lang.component}>
+                            <PageComponentsTree options={currentPage} reportAttributes={attributes} selectedKey={selectedKey}
+                                                onSelect={this.handleSelectTreeNode.bind(this)}/>
+                        </TabPane>
+                        <TabPane key="dataSources" tab={lang.dataSource}>
+                            <ReportDataSourcesTree options={dataSources} selectedKey={selectedKey} onSelect={this.handleSelectTreeNode.bind(this)}
+                                                   onAddDataSource={this.handleAddDataSourceOk.bind(this)}/>
+                        </TabPane>
+                    </Tabs>
+                </div>
+                <div className="v-attribute-component-form">
+                    <FormSetControl state={state} formItems={currentFormItems} reportFormItems={attributes} dataSource={dataSource}
+                                    level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes}
+                                    onChange={this.handleListenCurrentFormChange.bind(this)}/>
+                </div>
             </div>
         )
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        const {isUpdate,selectedKey} = this.props;
+        const {selectedTabKey} = this.state;
+        return nextProps.isUpdate != isUpdate || nextState.selectedTabKey != selectedTabKey ||
+            nextProps.selectedKey != selectedKey;
+    }
+
+    componentWillReceiveProps(nextProps){
+        const {selectedKey,reportTpl} = nextProps;
+        if(selectedKey != this.props.selectedKey){
+            const {dataSources} = reportTpl || {};
+            this.setState({
+                selectedTabKey: dataSources && dataSources[selectedKey] ? "dataSources" : "components"
+            });
+        }
+    }
+
+    handleAddDataSourceOk(dataSource){
+        const {onDataChange} = this.props;
+        onDataChange && onDataChange(dataSource);
+    }
+
+    handleSelectTreeNode(key){
+        const {onTreeSelect} = this.props;
+        onTreeSelect && onTreeSelect(key);
+    }
+
+    handleListenCurrentFormChange(formItems){
+        const {onChange} = this.props;
+        const {selectedTabKey} = this.state;
+        onChange && onChange(formItems,selectedTabKey);
     }
 
     handleSwitchSettingTab(key){
         this.setState({
             selectedTabKey: key
         });
-    }
-
-    handleSureAttributeFormSet(tpl){
-        const {onChange} = this.props;
-        onChange && onChange(tpl);
     }
 }
 
