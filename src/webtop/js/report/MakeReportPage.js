@@ -251,23 +251,26 @@ class MakeReportPage extends Component {
         e = e || window.event;
         e.preventDefault();
         e.stopPropagation();
-        const {reportTpl,currentComponentKey,currentPageId} = this.state;
-        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
-        const {pages} = tpl;
-        const pageComponents = pages && pages["_"+currentPageId] && pages["_"+currentPageId].components;
-        if(pageComponents && currentComponentKey){
-            const components = {};
-            Object.keys(pageComponents).forEach(key => {
-                if(key != currentComponentKey){
-                    components[key] = pageComponents[key];
-                }
-            });
-            pages["_"+currentPageId].components = components;
-            tpl.pages = pages;
-            this.setState({
-                reportTpl: tpl,
-                rightClickSet: null
-            });
+        if(e.button === 0){
+            const {reportTpl,currentComponentKey,currentPageId} = this.state;
+            const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+            const {pages} = tpl;
+            const pageComponents = pages && pages["_"+currentPageId] && pages["_"+currentPageId].components;
+            if(pageComponents && currentComponentKey){
+                const components = {};
+                Object.keys(pageComponents).forEach(key => {
+                    if(key != currentComponentKey){
+                        components[key] = pageComponents[key];
+                    }
+                });
+                pages["_"+currentPageId].components = components;
+                tpl.pages = pages;
+                this.setState({
+                    reportTpl: tpl,
+                    currentComponentKey: null,
+                    rightClickSet: null
+                });
+            }
         }
     }
     /*---------------------------------- delete current component end ---------------------------------*/
@@ -375,7 +378,11 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- select component zoom type start ---------------------------------*/
     handleListenZoomComponent(e,type,style){
+        e = e || window.event;
         this.zoomComponentType = type;
+        if(e.button === 2){
+            return false;
+        }
         this.zoomComponentXY = {
             zoomX: e.pageX,
             zoomY: e.pageY,
@@ -407,25 +414,19 @@ class MakeReportPage extends Component {
     /*---------------------------------- select or switch start ---------------------------------*/
     handleSelectComponent(e,item,index){
         e = e || window.event;
-        const {currentComponentKey,rightClickSet} = this.state;
+        const {currentComponentKey} = this.state;
         this.isComponentMove = true;
         if(e.button === 2){
-            if(rightClickSet){
-                this.setState({
-                    currentComponentKey: "_"+item.id,
-                    rightClickSet: null
-                });
-            }else{
-                const {top,left} = this.boxCoordinate;
-                this.setState({
-                    currentComponentKey: "_"+item.id,
-                    rightClickSet: {
-                        top: e.pageY - top,
-                        left: e.pageX - left,
-                        display: 'block'
-                    }
-                });
-            }
+            const {top,left} = this.boxCoordinate;
+            this.setState({
+                initZoomComponent: true,
+                currentComponentKey: "_"+item.id,
+                rightClickSet: {
+                    top: e.pageY - top,
+                    left: e.pageX - left,
+                    display: 'block'
+                }
+            });
             return false;
         }
         this.initComponentMoveXY = {
@@ -501,22 +502,23 @@ class MakeReportPage extends Component {
     /*---------------------------------- move start ---------------------------------*/
     handleListenMouseDown(e){
         e = e || window.event;
-        const {rightClickSet} = this.state;
-        if(rightClickSet){
+        if(e.button === 2){
+            if(!this.isComponentMove && !this.zoomComponentType){
+                this.setState({
+                    currentComponentKey: null,
+                    initZoomComponent: false,
+                    rightClickSet: null
+                });
+            }
+        }else{
             const updateState = {
-                initZoomComponent: true,
                 rightClickSet: null
             };
             if(!this.isComponentMove && !this.zoomComponentType){
+                updateState.currentComponentKey = null;
                 updateState.initZoomComponent = false;
             }
             this.setState(updateState);
-        }else{
-            if(!this.isComponentMove && !this.zoomComponentType){
-                this.setState({
-                    initZoomComponent: false
-                });
-            }
         }
         return false;
     }
