@@ -14,7 +14,7 @@ class TextControl extends Component {
             deleteLineChecked,underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString} = objectUtility.integratedReportComponentData(this.props);
         let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
         if(selected){
-            divStyle = Object.assign(divStyle,{zIndex: 100});
+            divStyle = Object.assign(divStyle,{zIndex: 110});
         }
         let value = text;
         let data = null;

@@ -1,6 +1,7 @@
 @import "../components/variables";
 
 .v-report-zoom {
+  cursor: move;
   border: 1px solid $primary-color;
   li {
     position: absolute;
@@ -56,6 +57,7 @@
 }
 
 .v-report-line-zoom {
+  cursor: move;
   li {
     position: absolute;
     width: 10px;

@@ -75,7 +75,7 @@
       cursor: pointer;
     }
     &:last-child {
-      height: 100px;
+      height: 99px;
       border-bottom: 1px solid $border-color;
     }
   }
@@ -98,4 +98,9 @@
 .v-dimension-chart-font {
   font-size: 10px;
   transform: scale(0.8);
+}
+
+.v-dimension-chart-control-move {
+  cursor: move;
+  border: 1px solid $primary-color;
 }

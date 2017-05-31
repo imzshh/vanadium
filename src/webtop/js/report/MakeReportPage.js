@@ -83,6 +83,7 @@ class MakeReportPage extends Component {
                                         </ul>
                                         {
                                             initZoomComponent && currentComponentKey ? <ZoomComponent key="zoom" current={currentComponent}
+                                                                                                      onMove={this.handleListenMoveComponent.bind(this)}
                                                                                                      onZoom={this.handleListenZoomComponent.bind(this)}/> : ''
                                         }
                                         <ReportTemplateCanvasControl page={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
@@ -473,6 +474,62 @@ class MakeReportPage extends Component {
             currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
         }
         this.setState(currentState);
+    }
+
+    handleListenMoveComponent(e){
+        e = e || window.event;
+        const {reportTpl,currentComponentKey,currentPageId} = this.state;
+        const {pages} = reportTpl || {};
+        this.isComponentMove = true;
+        if(e.button === 2){
+            const {top,left} = this.boxCoordinate;
+            this.setState({
+                rightClickSet: {
+                    top: e.pageY - top,
+                    left: e.pageX - left,
+                    display: 'block'
+                }
+            });
+            return false;
+        }
+        this.initComponentMoveXY = {
+            x: e.pageX,
+            y: e.pageY
+        };
+        if(pages && currentPageId){
+            const pageComponents = pages["_"+currentPageId] && pages["_"+currentPageId].components;
+            const component = pageComponents && pageComponents[currentComponentKey];
+            const {attributes} = component || {};
+            if(attributes){
+                let left = 0,top = 0,beginX = 0,beginY = 0,endX = 0,endY = 0;
+                if(attributes.top){
+                    top = attributes.top.value;
+                }
+                if(attributes.left){
+                    left = attributes.left.value;
+                }
+                if(attributes.beginX){
+                    beginX = attributes.beginX.value;
+                }
+                if(attributes.beginY){
+                    beginY = attributes.beginY.value;
+                }
+                if(attributes.endX){
+                    endX = attributes.endX.value;
+                }
+                if(attributes.endY){
+                    endY = attributes.endY.value;
+                }
+                this.curentComponentXY = {
+                    x: left || 0,
+                    y: top || 0,
+                    beginX: beginX || 0,
+                    beginY: beginY || 0,
+                    endX: endX || 0,
+                    endY: endY || 0,
+                };
+            }
+        }
     }
     /*---------------------------------- select or switch end ---------------------------------*/
 
