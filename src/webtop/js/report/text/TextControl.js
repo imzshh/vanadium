@@ -49,7 +49,7 @@ class TextControl extends Component {
         const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,
             deleteLineChecked,underlineChecked,DataSourceName};
         return <div style={divStyle}>
-            <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentTextComponent.bind(this)}>
+            <div className="v-edit-report-component v-position-relative" onMouseDown={this.handleSelectCurrentTextComponent.bind(this)}>
                 <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}
                                onTextChange={this.handleTextChange.bind(this)}
                                onLoaded={this.handleListenTextComponentLoaded.bind(this)}/>
