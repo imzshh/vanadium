@@ -1,5 +1,6 @@
 import React, {Component, PropTypes} from 'react';
 import echarts, {line, bar} from 'echarts';
+import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Row,Col,Radio,Form,Checkbox,Card,Button,Table,message} from 'antd';
@@ -12,6 +13,7 @@ import TendencyMetricChart from '../components/TendencyMetricsChart';
 import TendencyMetricGrid from '../components/TendencyMetricsGrid';
 import SamplesSettingCard from  '../components/SamplesSettingCard';
 import ExportAction from '../actions/exportActions';
+import * as activityApi from '../apis/activityApi';
 import * as metricSetApi from '../apis/metricSetApi';
 class TendencyPage extends Component {
 
@@ -168,21 +170,61 @@ class TendencyPage extends Component {
     }
 
     listMetricsRequest(options){
+        const {lang,setError} = this.props;
         if(!options){
-            const {lang} = this.props;
             message.error(lang.noPointSelect);
         }
         if (this.state.isLoading) {return false;}
         this.setState({isLoading : true});
+        let metricSet = null;
         metricSetApi.getDimensionMetricSet(options).then(({request,body}) => {
             if(this.isMountedFlag){
+                metricSet = body.metricSet;
+            }
+        }).then(() => {
+            this.listDimensionActivitiesRequest(metricSet);
+        }).catch(err => {
+            if(this.isMountedFlag){
+                setError(err);
+                this.setState({isLoading : false});
+            }
+        });
+    }
+
+    listDimensionActivitiesRequest(metricSet){
+        const {setError} = this.props;
+        const {pointId} = this.props.params;
+        const {dimensions} = metricSet || {};
+        let timeFrom = '',timeTo = '';
+        if(dimensions && dimensions[0]){
+            const {metrics} = dimensions[0];
+            if(metrics && metrics.length){
+                const firstMetrics = metrics[0];
+                if(firstMetrics.time){
+                    timeFrom = DateTime.parse(firstMetrics.time).toString();
+                }
+                const lastMetrics = metrics[metrics.length - 1];
+                if(lastMetrics.time){
+                    timeTo = DateTime.parse(lastMetrics.time).toString();
+                }
+            }
+        }
+        const options = {
+            dimensionId: pointId,
+            timeFrom: timeFrom,
+            timeTo: timeTo
+        };
+        activityApi.listDimensionActivities(options).then(({response,body}) => {
+            if(this.isMountedFlag) {
                 this.setState({
-                    tendencyMetrics: body.metricSet,
-                    isLoading : false
+                    tendencyMetrics: metricSet,
+                    dimensionActivities: body.activities,
+                    isLoading: false
                 });
             }
         }).catch(err => {
             if(this.isMountedFlag){
+                setError(err);
                 this.setState({isLoading : false});
             }
         });
@@ -230,5 +272,7 @@ export default reduxUtility.connectComponent({
     stateProps: [
         'lang',
      ],
-    actionProps: []
+    actionProps: [
+        'setError'
+    ]
 });
