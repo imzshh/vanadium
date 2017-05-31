@@ -9,7 +9,6 @@ import DataSourceCollectionControl from './DataSourceCollectionControl';
 import MakeReportToolBox from './MakeReportToolBox';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
-import ZoomComponent from './ZoomComponent';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import {Form,message} from 'antd';
 import uuid from 'node-uuid';
@@ -24,7 +23,6 @@ class MakeReportPage extends Component {
             currentReportName: '',
             currentComponentKey: null,
             currentComponentStyle: null,
-            initZoomComponent: false,
             currentPageId: null,
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
             pageDataSource: [],
@@ -44,7 +42,7 @@ class MakeReportPage extends Component {
 
     render(){
         const {lang,params} = this.props;
-        const {initZoomComponent,ReportParamsSetBox,currentPageId,reportTpl,isUpdateFormParams,
+        const {ReportParamsSetBox,currentPageId,reportTpl,isUpdateFormParams,
             rightClickSet,currentReportName,pageDataSource,currentPageInfo,currentComponentKey} = this.state;
         const {attributes,dataSources,pages} = reportTpl || {};
         let pageAttributes = [];
@@ -81,14 +79,10 @@ class MakeReportPage extends Component {
                                         <ul className="v-report-canvas-content-tools" style={rightClickSet}>
                                             <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
                                         </ul>
-                                        {
-                                            initZoomComponent && currentComponentKey ? <ZoomComponent key="zoom" current={currentComponent}
-                                                                                                      onMove={this.handleListenMoveComponent.bind(this)}
-                                                                                                     onZoom={this.handleListenZoomComponent.bind(this)}/> : ''
-                                        }
                                         <ReportTemplateCanvasControl page={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
                                                                      reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                      onTextChange={this.handleListenTextChange.bind(this)}
+                                                                     onZoom={this.handleListenZoomComponent.bind(this)}
                                                                      onSelect={this.handleSelectComponent.bind(this)}/>
                                     </div>
                                 </div>
@@ -304,16 +298,9 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- component tree select start ---------------------------------*/
     handleComponentTreeNodeSelect(key){
-        const {reportTpl} = this.state;
-        const {dataSources} = reportTpl || {};
-        const updateState = {
-            currentComponentKey: key,
-            initZoomComponent: false
-        };
-        if("report_one" != key && "current_page" != key && dataSources && !dataSources[key]){
-            updateState.initZoomComponent = true;
-        }
-        this.setState(updateState);
+        this.setState({
+            currentComponentKey: key
+        });
     }
     /*---------------------------------- component tree select end ---------------------------------*/
 
@@ -420,7 +407,6 @@ class MakeReportPage extends Component {
         if(e.button === 2){
             const {top,left} = this.boxCoordinate;
             this.setState({
-                initZoomComponent: true,
                 currentComponentKey: "_"+item.id,
                 rightClickSet: {
                     top: e.pageY - top,
@@ -468,7 +454,6 @@ class MakeReportPage extends Component {
         }
         const currentState = {
             currentComponentKey: "_"+item.id,
-            initZoomComponent: true,
         };
         if(currentComponentKey != "_"+item.id){
             currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
@@ -563,7 +548,6 @@ class MakeReportPage extends Component {
             if(!this.isComponentMove && !this.zoomComponentType){
                 this.setState({
                     currentComponentKey: null,
-                    initZoomComponent: false,
                     rightClickSet: null
                 });
             }
@@ -573,7 +557,6 @@ class MakeReportPage extends Component {
             };
             if(!this.isComponentMove && !this.zoomComponentType){
                 updateState.currentComponentKey = null;
-                updateState.initZoomComponent = false;
             }
             this.setState(updateState);
         }
@@ -658,22 +641,22 @@ class MakeReportPage extends Component {
                 }
             }
             if(componentAttributes.beginX){
-                if(beginX !== undefined && type != 'line'){
+                if(beginX !== undefined && type == 'line'){
                     componentAttributes.beginX.value = beginX;
                 }
             }
             if(componentAttributes.beginY){
-                if(beginY !== undefined && type != 'line'){
+                if(beginY !== undefined && type == 'line'){
                     componentAttributes.beginY.value = beginY;
                 }
             }
             if(componentAttributes.endX){
-                if(endX !== undefined && type != 'line'){
+                if(endX !== undefined && type == 'line'){
                     componentAttributes.endX.value = endX;
                 }
             }
             if(componentAttributes.endY){
-                if(endY !== undefined && type != 'line'){
+                if(endY !== undefined && type == 'line'){
                     componentAttributes.endY.value = endY;
                 }
             }
@@ -793,8 +776,7 @@ class MakeReportPage extends Component {
         }
         this.setState({
             reportTpl: reportObj,
-            currentComponentKey: "_"+component.id,
-            initZoomComponent: true
+            currentComponentKey: "_"+component.id
         });
     }
     /*---------------------------------- init component end ---------------------------------*/

@@ -310,11 +310,10 @@ body > div:nth-child(2n + 5) > div > div.ant-modal-wrap {
     z-index: 10;
     width: 8px;
     height: 8px;
-    background-color: #ffffff;
-    border: 1px solid $border-color;
+    background-color: $primary-color;
     &:nth-child(1){
-      left: 0;
-      top: 0;
+      left: -4px;
+      top: -4px;
     }
     &:nth-child(2){
       left: 50%;

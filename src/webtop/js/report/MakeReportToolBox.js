@@ -68,13 +68,6 @@ class MakeReportToolBox extends Component {
                         </li>
                     </ul>
                 </GroupControl>
-                <GroupControl title={lang.attribute}>
-                    <ul className="v-tool-list v-tool-margin">
-                        <li onDragEnd={() => {this.handleSetReportBox('attribute')}} draggable={true}>
-                            <Icon type="info"/><span>{lang.attribute}</span>
-                        </li>
-                    </ul>
-                </GroupControl>
             </div>
         )
     }

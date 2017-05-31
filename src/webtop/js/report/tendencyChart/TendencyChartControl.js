@@ -13,21 +13,35 @@ class TendencyChartControl extends Component {
         const {top,left,width,height,zIndex,dimensionId,timeFrom,timeTo,limit,
             chartType,valueType,isShowNullValue} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        let zoomClassName = 'v-hide-div';
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
+            zoomClassName = '';
         }
-        const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         const params = {dimensionId,timeFrom,timeTo,limit};
         const config = {chartType,valueType,isShowNullValue};
         if(componentState == 'export'){
-            return <div className='v-view-report-component' style={defaultStyle}>
+            return <div className='v-report-component' style={defaultStyle}>
                 <TendencyChart componentState={componentState} params={params} chartConfig={config}
                                onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
         return (
-            <div className={className} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <TendencyChart componentState={componentState} params={params} chartConfig={config}/>
+            <div className={className} style={defaultStyle} >
+                <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                    <TendencyChart componentState={componentState} params={params} chartConfig={config}/>
+                </div>
+                <div className={zoomClassName}>
+                    <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTendencyChartComponent(e,'nw',defaultStyle)}></div>
+                    <div className="v-zoom-n-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTendencyChartComponent(e,'n',defaultStyle)}></div>
+                    <div className="v-zoom-ne-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTendencyChartComponent(e,'ne',defaultStyle)}></div>
+                    <div className="v-zoom-w-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTendencyChartComponent(e,'w',defaultStyle)}></div>
+                    <div className="v-zoom-e-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTendencyChartComponent(e,'e',defaultStyle)}></div>
+                    <div className="v-zoom-sw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTendencyChartComponent(e,'sw',defaultStyle)}></div>
+                    <div className="v-zoom-s-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTendencyChartComponent(e,'s',defaultStyle)}></div>
+                    <div className="v-zoom-se-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTendencyChartComponent(e,'se',defaultStyle)}></div>
+                </div>
             </div>
         )
     }
@@ -37,10 +51,16 @@ class TendencyChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-
     handleSelectCurrentComponent(e){
         const {onSet,component,index} = this.props;
         onSet && onSet(e,component,index);
+    }
+
+    handleZoomTendencyChartComponent(e,type,style){
+        e = e || window.event;
+        e.stopPropagation();
+        const {onZoom} = this.props;
+        onZoom && onZoom(e,type,style);
     }
 }
 export default reduxUtility.connectComponent({

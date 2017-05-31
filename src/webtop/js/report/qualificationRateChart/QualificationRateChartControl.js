@@ -13,23 +13,36 @@ class QualificationRateChartControl extends Component {
         const {top,left,width,height,zIndex,partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit,showFormatter} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        let zoomClassName = 'v-hide-div';
         if (selected) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: 100});
+            zoomClassName = '';
         }
-        const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         const passRateParams = {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit};
         const chartConfig = {showFormatter};
         if(componentState == 'export'){
-            return <div className='v-view-report-component' style={defaultStyle}>
+            return <div className='v-report-component' style={defaultStyle}>
                 <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}
                                         onLoaded={this.handleListenPassRateChartMounted.bind(this)}/>
             </div>
         }
         return (
-            <div className={className} style={defaultStyle}
-                 onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}/>
+            <div className={className} style={defaultStyle}>
+                <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                    <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}/>
+                </div>
+                <div className={zoomClassName}>
+                    <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPassRateComponent(e,'nw',defaultStyle)}></div>
+                    <div className="v-zoom-n-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPassRateComponent(e,'n',defaultStyle)}></div>
+                    <div className="v-zoom-ne-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPassRateComponent(e,'ne',defaultStyle)}></div>
+                    <div className="v-zoom-w-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPassRateComponent(e,'w',defaultStyle)}></div>
+                    <div className="v-zoom-e-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPassRateComponent(e,'e',defaultStyle)}></div>
+                    <div className="v-zoom-sw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPassRateComponent(e,'sw',defaultStyle)}></div>
+                    <div className="v-zoom-s-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPassRateComponent(e,'s',defaultStyle)}></div>
+                    <div className="v-zoom-se-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPassRateComponent(e,'se',defaultStyle)}></div>
+                </div>
             </div>
         )
     }
@@ -42,6 +55,13 @@ class QualificationRateChartControl extends Component {
     handleSelectCurrentComponent(e) {
         const {onSet,component,index} = this.props;
         onSet && onSet(e,component,index);
+    }
+
+    handleZoomPassRateComponent(e,type,style){
+        e = e || window.event;
+        e.stopPropagation();
+        const {onZoom} = this.props;
+        onZoom && onZoom(e,type,style);
     }
 }
 

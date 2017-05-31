@@ -10,11 +10,13 @@ class TextControl extends Component {
 
     render() {
         const {componentState,dataSource,selected} = this.props;
-        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
+        const {top,left,width,height,zIndex,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
             deleteLineChecked,underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString} = objectUtility.integratedReportComponentData(this.props);
-        let divStyle = {position: 'absolute',top,left,width,height,overflow: 'hidden'};
+        let divStyle = {position: 'absolute',top,left,width,height,zIndex};
+        let zoomClassName = 'v-hide-div';
         if(selected){
             divStyle = Object.assign(divStyle,{zIndex: 110});
+            zoomClassName = '';
         }
         let value = text;
         let data = null;
@@ -46,10 +48,22 @@ class TextControl extends Component {
         }
         const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,
             deleteLineChecked,underlineChecked,DataSourceName};
-        return <div style={divStyle} onMouseDown={this.handleSelectCurrentTextComponent.bind(this)}>
-            <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}
-                           onTextChange={this.handleTextChange.bind(this)}
-                           onLoaded={this.handleListenTextComponentLoaded.bind(this)}/>
+        return <div style={divStyle}>
+            <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentTextComponent.bind(this)}>
+                <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}
+                               onTextChange={this.handleTextChange.bind(this)}
+                               onLoaded={this.handleListenTextComponentLoaded.bind(this)}/>
+            </div>
+            <div className={zoomClassName}>
+                <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTextComponent(e,'nw',divStyle)}></div>
+                <div className="v-zoom-n-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTextComponent(e,'n',divStyle)}></div>
+                <div className="v-zoom-ne-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTextComponent(e,'ne',divStyle)}></div>
+                <div className="v-zoom-w-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTextComponent(e,'w',divStyle)}></div>
+                <div className="v-zoom-e-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTextComponent(e,'e',divStyle)}></div>
+                <div className="v-zoom-sw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTextComponent(e,'sw',divStyle)}></div>
+                <div className="v-zoom-s-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTextComponent(e,'s',divStyle)}></div>
+                <div className="v-zoom-se-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTextComponent(e,'se',divStyle)}></div>
+            </div>
         </div>
     }
 
@@ -74,6 +88,13 @@ class TextControl extends Component {
     handleSelectCurrentTextComponent(e){
         const {onSet,component,index} = this.props;
         onSet && onSet(e,component,index);
+    }
+
+    handleZoomTextComponent(e,type,style){
+        e = e || window.event;
+        e.stopPropagation();
+        const {onZoom} = this.props;
+        onZoom && onZoom(e,type,style);
     }
 }
 

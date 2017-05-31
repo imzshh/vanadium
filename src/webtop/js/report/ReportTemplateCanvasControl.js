@@ -96,6 +96,7 @@ class ReportTemplateCanvasControl extends Component {
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
                                           onTextChange={this.handleListenTextChange.bind(this)}
                                           onSet={this.handleSureSelectComponent.bind(this)}
+                                          onZoom={this.handleListenZoomComponent.bind(this)}
                                           onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
         let className = "v-canvas-normal";
@@ -134,6 +135,11 @@ class ReportTemplateCanvasControl extends Component {
     handleListenTextChange(component){
         const {selectedKey,onTextChange} = this.props;
         onTextChange && onTextChange(component,selectedKey);
+    }
+
+    handleListenZoomComponent(e,type,style){
+        const {onZoom} = this.props;
+        onZoom && onZoom(e,type,style);
     }
 }
 

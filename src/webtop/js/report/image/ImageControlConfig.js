@@ -33,7 +33,7 @@ export function getImageConfig(lang) {
         value: 200
     },{
         groupName: lang.size,
-        groupId: 1,
+        groupId: 2,
         label: lang.zIndex,
         name: 'zIndex',
         controlType: 'number',
