@@ -33,17 +33,17 @@ export function getImageConfig(lang) {
         value: 200
     },{
         groupName: lang.size,
-        groupId: 1,
+        groupId: 2,
         label: lang.zIndex,
         name: 'zIndex',
         controlType: 'number',
         controlProps: {
-            min: 0,
+            min: 1,
             max: 20,
             step: 1
         },
         valueSource: 'specified',
-        value: 0
+        value: 1
     },{
         groupName: lang.basic,
         groupId: 1,

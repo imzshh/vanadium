@@ -2,6 +2,7 @@
  * Created by Administrator on 2016-7-13.
  */
 import React, {Component, PropTypes} from 'react';
+import * as chartUtility from '../utilities/chartUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
@@ -41,8 +42,10 @@ class ComparisonOfActivityChart extends Component {
 
     setChartOption(){
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const {animation,data,chartType} = this.props;
-        let series = [],xAxis = [],isActivity = false,activityAddFlag = false;
+        const {animation,data,chartType,isShowNullValue,lang} = this.props;
+        let series = [],xAxis = [],isActivity = false;
+        let maxValue = null;
+        let minValue = null;
         if (data) {
             const {activity,metricSet} = data;
             const {detail} = activity || {};
@@ -57,8 +60,7 @@ class ComparisonOfActivityChart extends Component {
             const cycleObj = this.getCycleData(cycles);
             const dimensionObj = this.getDimensionData(dimensions,metrics);
             let dimensionSeries = [],activitySeries = [],limitSeries = [];
-            metrics.forEach(metric => {
-                let deviationFlag = true;
+            metrics.forEach((metric,index) => {
                 let limitStyle = {
                     normal: {
                         color: webtop.getGreenColor()
@@ -69,8 +71,8 @@ class ComparisonOfActivityChart extends Component {
                     if(isNextSampleCode){
                         if(!isActivity){
                             isActivity = true;
-                            let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
-                            activitySeries.push(0.001);
+                            let activityDate = activity.occurredAt ? DateTime.parse(activity.occurredAt).toString() : '';
+                            activitySeries.push(0);
                             activitySeries.push('');
                             dimensionSeries.push('');
                             xAxis.push(detail.nextSampleCode + ' / ' + activityDate);
@@ -79,11 +81,11 @@ class ComparisonOfActivityChart extends Component {
                         }
                     }else{
                         let time1 = new Date(currentCycle.startedAt);
-                        let time2 = new Date(activity.createdAt);
+                        let time2 = new Date(activity.occurredAt);
                         if(time2 < time1 && !isActivity){
                             isActivity = true;
-                            let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
-                            activitySeries.push(0.001);
+                            let activityDate = activity.occurredAt ? DateTime.parse(activity.occurredAt).toString() : '';
+                            activitySeries.push(0);
                             activitySeries.push('');
                             dimensionSeries.push('');
                             xAxis.push(activity.title + ' / ' + activityDate);
@@ -92,41 +94,49 @@ class ComparisonOfActivityChart extends Component {
                         }
                     }
                     xAxis.push(currentCycle.code + ' / ' + currentCycle.date);
-                    if(metric.flag == 0 || metric.flag == 2){
-                        deviationFlag = false;
-                    }
                     const currentDimension = dimensionObj['dimension_'+metric.dimensionId];
+                    if(index == 0){
+                        const tolerance = chartUtility.getMeasuredValueMaxOrMin(currentDimension.tolerance,"deviation");
+                        maxValue = tolerance.maxValue;
+                        minValue = tolerance.minValue;
+                    }
                     if (currentDimension) {
                         limitSeries = currentDimension.limitSeries;
-                        if(deviationFlag){
-                            if(metric.deviation > currentDimension.ut && currentDimension.us >= metric.deviation){
-                                limitStyle.normal.color =  webtop.getYellowColor();
-                            }else if(metric.deviation > currentDimension.us){
-                                limitStyle.normal.color =  webtop.getRedColor();
-                            }else if(metric.deviation >= currentDimension.ls && currentDimension.lt > metric.deviation){
-                                limitStyle.normal.color =  webtop.getYellowColor();
-                            }else if(metric.deviation < currentDimension.ls){
-                                limitStyle.normal.color =  webtop.getRedColor();
-                            }else if(metric.deviation <= currentDimension.ut){
-                                limitStyle.normal.color =  webtop.getGreenColor();
-                            }else if(metric.deviation >= currentDimension.lt){
-                                limitStyle.normal.color =  webtop.getGreenColor();
+                        let deviationValue = metric.deviation;
+                        if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
+                            if(deviationValue != null || isShowNullValue) {
+                                if (deviationValue != null) {
+                                    if (maxValue != null) {
+                                        maxValue = maxValue > deviationValue ? maxValue : deviationValue;
+                                    } else {
+                                        maxValue = deviationValue;
+                                    }
+                                    if (minValue != null) {
+                                        minValue = minValue < deviationValue ? minValue : deviationValue;
+                                    } else {
+                                        minValue = deviationValue;
+                                    }
+                                }
+                                limitStyle.normal.color = chartUtility.getMeasuredValueDisplayColor(currentDimension.tolerance, deviationValue);
+                                if (metric.flag == 4 || metric.flag == 8) {
+                                    limitStyle.normal.color = webtop.getGrayColor();
+                                }
+                                dimensionSeries.push({value: deviationValue, itemStyle: limitStyle});
                             }
-                            if(metric.flag == 4 || metric.flag == 8){
-                                limitStyle.normal.color =  webtop.getGrayColor();
-                            }
-                            dimensionSeries.push({value:metric.deviation,itemStyle: limitStyle});
                         }else{
-                            limitStyle.normal.color =  webtop.getGreenColor();
-                            dimensionSeries.push({value:'',itemStyle: limitStyle});
+                            if(isShowNullValue){
+                                limitStyle.normal.color =  webtop.getGreenColor();
+                                dimensionSeries.push({value:'',itemStyle: limitStyle});
+                            }
                         }
                     }
                 }
             });
-
+            maxValue = (maxValue + 0.1).toFixed(2);
+            minValue = (minValue - 0.1).toFixed(2);
             if(!isActivity){
-                let activityDate = activity.createdAt ? DateTime.parse(activity.createdAt).toString() : '';
-                activitySeries.push(0.001);
+                let activityDate = activity.occurredAt ? DateTime.parse(activity.occurredAt).toString() : '';
+                activitySeries.push(0);
                 dimensionSeries.push('');
                 let title = activity.title;
                 if(detail && detail.nextSampleCode){
@@ -135,7 +145,7 @@ class ComparisonOfActivityChart extends Component {
                 xAxis.push(title + ' / ' + activityDate);
             }
             let dimensionObjSeries = {
-                name: 'value',
+                name: lang.deviation,
                 type: chartType,
                 data: dimensionSeries
             };
@@ -179,7 +189,9 @@ class ComparisonOfActivityChart extends Component {
                 data:xAxis
             },
             yAxis: {
-                type: 'value'
+                type: 'value',
+                min: minValue,
+                max: maxValue
             },
             series: series
         };
@@ -233,7 +245,9 @@ class ComparisonOfActivityChart extends Component {
             const tolerances = dimension.tolerances;
             const limitSeries = [];
             let ur = '',lr = '',ut = '',lt = '',us = '',ls = '';
+            let toleranceValues = {};
             tolerances.forEach(tolerance => {
+                toleranceValues[tolerance.code] = tolerance.value;
                 if (tolerance.code == 'Nominal') {
                     return;
                 }
@@ -288,6 +302,7 @@ class ComparisonOfActivityChart extends Component {
             });
             dimensionObj['dimension_'+dimension.id] = {
                 limitSeries: limitSeries,
+                tolerance: toleranceValues,
                 ur,
                 lr,
                 us,

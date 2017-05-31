@@ -17,9 +17,20 @@ class LineControl extends Component {
             height: Math.abs(beginY - endY) + lineWidth,
             zIndex: zIndex
         };
+        const componentStyle = {beginX,beginY,endX,endY};
+        let zoomClassName = 'v-hide-div';
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
+            zoomClassName = '';
         }
+        const leftStyle = {
+            left: beginX ? beginX - defaultStyle.left - 5 : -5,
+            top: beginY ? beginY - defaultStyle.top - 5 : -5,
+        };
+        const rightStyle = {
+            left: endX ? endX - defaultStyle.left - 5 : -5,
+            top: endY ? endY- defaultStyle.top - 5 : -5,
+        };
         const lineStyle = {
             position: 'relative',
             cursor: 'pointer',
@@ -35,10 +46,20 @@ class LineControl extends Component {
         let x2 = endX - defaultStyle.left;
         let y1 = beginY - defaultStyle.top;
         let y2 = endY - defaultStyle.top;
-        return <svg width={`${itemWidth}px`} height={`${itemHeight}px`} style={defaultStyle}>
+        return (
+            <div style={defaultStyle}>
+                <svg width={`${itemWidth}px`} height={`${itemHeight}px`} className="v-svg-line">
                     <line x1={x1} y1={y1} x2={x2} y2={y2} style={lineStyle}
-                        onMouseDown={this.handleSelectLineComponent.bind(this)}/>
-            </svg>
+                          onMouseDown={this.handleSelectLineComponent.bind(this)}/>
+                </svg>
+                <div className={zoomClassName}>
+                    <div className="v-zoom-line-resize v-report-zoom-pointer" style={leftStyle}
+                        onMouseDown={(e) => this.handleZoomLineComponent(e,'left',componentStyle)}></div>
+                    <div className="v-zoom-line-resize v-report-zoom-pointer" style={rightStyle}
+                        onMouseDown={(e) => this.handleZoomLineComponent(e,'right',componentStyle)}></div>
+                </div>
+            </div>
+        )
     }
 
     componentDidMount(){
@@ -51,6 +72,12 @@ class LineControl extends Component {
     handleSelectLineComponent(e){
         const {onSet,component,index} = this.props;
         onSet && onSet(e,component,index);
+    }
+
+    handleZoomLineComponent(e,type,style){
+        e = e || window.event;
+        const {onZoom} = this.props;
+        onZoom && onZoom(e,type,style);
     }
 }
 

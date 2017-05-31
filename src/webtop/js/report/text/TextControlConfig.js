@@ -41,12 +41,12 @@ export function getTextConfig(lang) {
         name: 'zIndex',
         controlType: 'number',
         controlProps: {
-            min: 0,
+            min: 1,
             max: 20,
             step: 1
         },
         valueSource: 'specified',
-        value: 0
+        value: 1
     },{
         groupName: lang.binding,
         groupId: 5,

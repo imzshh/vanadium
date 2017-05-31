@@ -40,8 +40,8 @@ class AddPointsBox extends Component {
                 if(statistic == 'sixSigma'){
                     name = '6σ';
                 }
-                let liItem = <li key={statistic}>{name}</li>;
-                let liItemValue = <li key={index}>-</li>;
+                let liItem = <li key={statistic}><div className="v-li-children-content">{name}</div></li>;
+                let liItemValue = <li key={index}><div className="v-li-children-content">-</div></li>;
                 ulChildrenValue.push(liItemValue);
                 ulChildren.push(liItem);
             });

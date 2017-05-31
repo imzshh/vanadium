@@ -162,8 +162,9 @@ export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
     }else if(valueSource == 'pageAttribute'){
         relationFormItems = pageAttributes;
     }
-    relationFormItems && relationFormItems.forEach(item => {
-        if(item.name == sourceFieldName){
+    if(relationFormItems && sourceFieldName){
+        const item = relationFormItems[sourceFieldName];
+        if(item){
             if(!item.valueSource || item.valueSource == 'specified'){
                 fieldValue = item.value;
             }else if(item.valueSource == 'queryString'){
@@ -176,7 +177,7 @@ export function getSourceFieldValue(valueSource,sourceFieldName,attributesObj){
                 fieldValue = getSourceFieldValue(item.valueSource,item.sourceFieldName,attributesObj);
             }
         }
-    });
+    }
     return fieldValue;
 }
 
@@ -185,7 +186,8 @@ export function integratedReportComponentData(props) {
     const {attributes} = component || {};
     const componentData = {reportAttributes,pageAttributes,attributes,componentState,params};
     const componentConfig = {};
-    attributes && attributes.forEach(item => {
+    attributes && Object.keys(attributes).forEach(key => {
+        const item = attributes[key];
         if(!item.valueSource || item.valueSource == 'specified'){
             componentConfig[item.name] = item.value;
         }else if(item.valueSource == 'queryString'){
@@ -214,3 +216,63 @@ export function isExistRelativeAttribute(component,valueSource) {
     });
     return isExistRelative;
 }
+
+/*---------------------------------- report data end ---------------------------------*/
+export function parseReportTemplateData(detail){
+    const reportTpl = {};
+    if(detail){
+        const {pages,attributes,dataSources} = detail;
+        reportTpl.attributes = parseAttributesToJson(attributes);
+        reportTpl.dataSources = parseDataSourcesToJson(dataSources);
+        if(pages){
+            const pageJson = {};
+            pages.forEach(page => {
+                const {id} = page;
+                pageJson["_"+id] = {
+                    id: id,
+                    attributes: parseAttributesToJson(page.attributes),
+                    components: parseComponentsToJson(page.components),
+                };
+            });
+            reportTpl.pages = pageJson;
+        }
+    }
+    return reportTpl;
+}
+
+function parseAttributesToJson(attributes){
+    const attributeJson = {};
+    attributes && attributes.forEach(attribute => {
+        const {name} = attribute;
+        attributeJson[name] = attribute;
+    });
+    return attributeJson;
+}
+
+function parseDataSourcesToJson(dataSources){
+    const dataSourceJson = {};
+    dataSources && dataSources.forEach(dataSource => {
+        const {id,type,name,attributes} = dataSource || {};
+        dataSourceJson["_"+id] = {
+            id,
+            type,
+            name,
+            attributes: parseAttributesToJson(attributes)
+        };
+    });
+    return dataSourceJson;
+}
+
+function parseComponentsToJson(components){
+    const componentJson = {};
+    components && components.forEach(component => {
+        const {id,type,attributes} = component || {};
+        componentJson["_"+id] = {
+            id,
+            type,
+            attributes: parseAttributesToJson(attributes)
+        };
+    });
+    return componentJson;
+}
+/*---------------------------------- parse report template end ---------------------------------*/

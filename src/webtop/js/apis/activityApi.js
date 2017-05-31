@@ -70,3 +70,11 @@ export function listDimensionMetricSet(options) {
         return response;
     });
 }
+
+export function listDimensionActivities(options) {
+    var requestOptions = {
+        endPoint: `/dcas/dimensions/${options.dimensionId}/activities`,
+        body: options
+    };
+    return apiUtility.get(requestOptions);
+}

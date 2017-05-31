@@ -11,22 +11,34 @@ class ProductQualityReportControl extends Component {
     render(){
         const {component,selected,componentState} = this.props;
         const {top,left,width,height,timeFrom,timeTo,limit,partId,regionId,dimensionIds,zIndex} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex,overflow: 'hidden'};
+        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        let zoomClassName = 'v-hide-div';
         if (selected) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: 100});
+            zoomClassName = '';
         }
-        const className = componentState == 'view' ? 'v-view-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         const params = {timeFrom,timeTo,limit,partId,regionId,dimensionIds};
         if(componentState == 'export'){
-            return <div className='v-view-report-component' style={defaultStyle}>
+            return <div className='v-report-component' style={defaultStyle}>
                 <ProductQualityControl componentState={componentState} params={params} onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
         return (
-            <div className={className} style={defaultStyle}
-                 onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <ProductQualityControl componentState={componentState} params={params}
-                                       onDataChange={this.handleGetProductQualityDataSource.bind(this)}/>
+            <div className={className} style={defaultStyle}>
+                <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                    <ProductQualityControl componentState={componentState} params={params}/>
+                </div>
+                <div className={zoomClassName}>
+                    <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomProductQualityComponent(e,'nw',defaultStyle)}></div>
+                    <div className="v-zoom-n-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomProductQualityComponent(e,'n',defaultStyle)}></div>
+                    <div className="v-zoom-ne-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomProductQualityComponent(e,'ne',defaultStyle)}></div>
+                    <div className="v-zoom-w-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomProductQualityComponent(e,'w',defaultStyle)}></div>
+                    <div className="v-zoom-e-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomProductQualityComponent(e,'e',defaultStyle)}></div>
+                    <div className="v-zoom-sw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomProductQualityComponent(e,'sw',defaultStyle)}></div>
+                    <div className="v-zoom-s-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomProductQualityComponent(e,'s',defaultStyle)}></div>
+                    <div className="v-zoom-se-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomProductQualityComponent(e,'se',defaultStyle)}></div>
+                </div>
             </div>
         )
     }
@@ -36,13 +48,16 @@ class ProductQualityReportControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleGetProductQualityDataSource(){
-
-    }
-
     handleSelectCurrentComponent(e) {
         const {onSet,component,index} = this.props;
         onSet && onSet(e,component,index);
+    }
+
+    handleZoomProductQualityComponent(e,type,style){
+        e = e || window.event;
+        e.stopPropagation();
+        const {onZoom} = this.props;
+        onZoom && onZoom(e,type,style);
     }
 }
 

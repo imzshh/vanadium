@@ -8,7 +8,6 @@ import {Icon,Input,InputNumber,Modal,Tooltip,Select,message} from 'antd';
 const Option = Select.Option;
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
-import base64 from 'base-64';
 import * as reportApi from '../apis/reportApi';
 
 class ReportHeaderToolControl extends Component {
@@ -22,13 +21,15 @@ class ReportHeaderToolControl extends Component {
     }
 
     render(){
-        const {lang,report,pageId,state} = this.props;
+        const {lang,reportTpl,pageId,state} = this.props;
         const {reportName} = this.state;
-        let pageCount = report ? report.length : 1;
+        const {pages} = reportTpl || {};
+        let pageCount = 0;
         let pageNum = 1;
-        if(report && pageId) {
-            report.forEach((item,index) => {
-                if(pageId == item.id){
+        if(pages && pageId) {
+            Object.keys(pages).forEach((key,index) => {
+                pageCount++;
+                if("_"+pageId == key){
                     pageNum = index + 1;
                 }
             });
@@ -127,17 +128,75 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleSaveReport(){
-        const {report,page,pageId,pageAttributes} = this.props;
-        if(report && pageId){
-            const reportList = [].concat(report);
-            reportList.forEach(item => {
-                if(pageId == item.id){
-                    item.components = page;
-                    item.attributes = pageAttributes;
-                }
-            });
-            this.saveReportTemplate(reportList);
+        const {reportTpl,onSave} = this.props;
+        if(!this.isSaveReportFinishedFlag){
+            return null;
         }
+        this.isSaveReportFinishedFlag = false;
+        const {lang} = this.props;
+        const {reportName} = this.state;
+        if(!reportName){
+            message.error(lang.nameNotNull);
+            this.isSaveReportFinishedFlag = true;
+            return false;
+        }
+        const detail = this.parseReportTpl(reportTpl);
+        const options = {
+            category: "ReportsTemplate",
+            detail: detail,
+            name: reportName,
+            targetId: '',
+            targetType: "report"
+        };
+        onSave && onSave(options);
+    }
+
+    parseReportTpl(reportTpl){
+        let report = {};
+        if(reportTpl){
+            const {pages,attributes,dataSources} = reportTpl;
+            const attributeList = [];
+            const dataSourceList = [];
+            const pageList = [];
+            attributes && Object.keys(attributes).forEach(attrKey => {
+                attributeList.push(attributes[attrKey]);
+            });
+            dataSources && Object.keys(dataSources).forEach(dataKey => {
+                const dataSource = dataSources[dataKey];
+                const dataAttributes = dataSource.attributes;
+                const dataAttributeList = [];
+                dataAttributes && Object.assign(dataAttributes).forEach(dataAttrKey => {
+                    dataAttributeList.push(dataAttributes[dataAttrKey]);
+                });
+                dataSource.attributes = dataAttributeList;
+                dataSourceList.push(dataSource);
+            });
+            pages && Object.keys(pages).forEach(pageKey => {
+                const page = pages[pageKey];
+                const components = page.components;
+                const pageAttributes = page.attributes;
+                const componentList = [];
+                const pageAttributeList = [];
+                components && Object.keys(components).forEach(componentKey => {
+                    const component = components[componentKey];
+                    const componentAttributes = component.attributes;
+                    const componentAttributeList = [];
+                    componentAttributes && Object.keys(componentAttributes).forEach(cPageAttrKey => {
+                        componentAttributeList.push(componentAttributes[cPageAttrKey]);
+                    });
+                    component.attributes = componentAttributeList;
+                    componentList.push(component);
+                });
+                pageAttributes && Object.keys(pageAttributes).forEach(pageAttrKey => {
+                    pageAttributeList.push(pageAttributes[pageAttrKey]);
+                });
+                page.components = componentList;
+                page.attributes = pageAttributeList;
+                pageList.push(page);
+            });
+            report = {pages:pageList,attributes:attributeList,dataSources:dataSourceList};
+        }
+        return report;
     }
 
     handleEditReport(){
@@ -186,21 +245,21 @@ class ReportHeaderToolControl extends Component {
     }
 
     parseExportReportUrlParams(){
-        const {report,pageId,pageAttributes,reportAttributes} = this.props;
+        const {reportTpl} = this.props;
+        const {attributes,pages} = reportTpl || {};
         const urlParams = {};
-        reportAttributes && reportAttributes.forEach(reportAttr => {
+        attributes && Object.keys(attributes).forEach(key => {
+            const reportAttr = attributes[key];
             if(reportAttr.valueSource == 'queryString'){
                 urlParams[reportAttr.sourceFieldName] = reportAttr.value;
             }
         });
-        if(report){
-            const reportList = [].concat(report);
-            reportList.forEach(item => {
-                let attributes = item.attributes;
-                if(pageId == item.id){
-                    attributes = pageAttributes;
-                }
-                attributes && attributes.forEach(pageAttr => {
+        if(pages){
+            Object.keys(pages).forEach(itemKey => {
+                const item = pages[itemKey];
+                let pageAttributes = item.attributes;
+                pageAttributes && Object.keys(pageAttributes).forEach(pageAttrKey => {
+                    const pageAttr = pageAttributes[pageAttrKey];
                     if(pageAttr.valueSource == 'queryString'){
                         urlParams[pageAttr.sourceFieldName] = pageAttr.value;
                     }
@@ -219,168 +278,134 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleUpReportPage(){
-        const {report,page,pageId,onPage} = this.props;
-        if(report && pageId){
-            let upIndex = 0;
-            const reportList = [].concat(report);
-            reportList.forEach((item,index) => {
+        const {reportTpl,pageId,pageComponents} = this.props;
+        const {pages} = reportTpl || {};
+        if(pages && pageId){
+            let upIndex = 0,total = 0,currentPage = null;
+            const pagesJson = Object.assign({},pages);
+            const keys = Object.keys(pagesJson);
+            keys.forEach((itemKey,index) => {
+                const item = pagesJson[itemKey];
+                total++;
                 if(pageId == item.id){
-                    item.components = page;
-                    upIndex = index - 1;
+                    upIndex = index ? index - 1 : 0;
+                    item.components = pageComponents;
+                    pagesJson[itemKey] = item;
                 }
             });
+            if(keys[upIndex]){
+                currentPage = pagesJson[keys[upIndex]];
+            }
             if(upIndex >= 0){
-                this.handleChangeReport(reportList,report[upIndex]);
-                onPage && onPage({total:reportList.length,pageNum:upIndex+1});
+                const report = Object.assign({},reportTpl,{pages: pagesJson});
+                this.handleChangeReport(report,currentPage,{total:total || 1,pageNum:upIndex+1});
             }
         }
     }
 
     handleDownReportPage(){
-        const {report,page,pageId,onPage} = this.props;
-        if(report && pageId){
+        const {reportTpl,pageId,pageComponents} = this.props;
+        const {pages} = reportTpl || {};
+        if(pages && pageId){
+            const pagesJson = Object.assign({},pages);
             let nextIndex = 0;
-            const reportList = [].concat(report);
-            const reportLength = report.length;
-            reportList.forEach((item,index) => {
+            let total = 0;
+            let currentPage = null;
+            Object.keys(pagesJson).forEach((itemKey,index) => {
+                const item = pagesJson[itemKey];
+                total++;
                 if(pageId == item.id){
-                    item.components = page;
                     nextIndex = index + 1;
+                    item.components = pageComponents;
+                    pagesJson[itemKey] = item;
+                }
+                if(nextIndex == index){
+                    currentPage = item;
                 }
             });
-            if(reportLength >= nextIndex + 1){
-                this.handleChangeReport(reportList,report[nextIndex]);
-                onPage && onPage({total:reportLength,pageNum:nextIndex+1});
+            if(total >= nextIndex + 1){
+                const report = Object.assign({},reportTpl,{pages: pagesJson});
+                this.handleChangeReport(report,currentPage,{total:total || 1,pageNum:nextIndex+1});
             }
         }
     }
 
     handleJumpToPage(value){
-        const {report,page,pageId} = this.props;
-        if(report && value && report[value-1]){
-            const reportList = [].concat(report);
-            reportList.forEach(item => {
+        const {reportTpl,pageComponents,pageId} = this.props;
+        const {pages} = reportTpl || {};
+        if(pages && value){
+            const pagesJson = Object.assign({},pages);
+            let currentPage = null;
+            let total = 0;
+            Object.keys(pagesJson).forEach((itemKey,index) => {
+                const item = pagesJson[itemKey];
+                total++;
                 if(pageId == item.id){
-                    item.components = page;
+                    item.components = pageComponents;
+                    pagesJson[itemKey] = item;
+                }
+                if(index == value - 1){
+                    currentPage = item;
                 }
             });
-            this.handleChangeReport(reportList,report[value-1]);
+            const report = Object.assign({},reportTpl,{pages: pagesJson});
+            this.handleChangeReport(report,currentPage,{total:total || 1,pageNum:value});
         }
     }
 
     handleAddReportPage(){
-        const {report,page,pageId} = this.props;
-        let reportList = [];
-        if(report){
-            reportList = [].concat(report);
-            reportList.forEach(item => {
-                if(item.id == pageId){
-                    item.components = page;
-                }
-            });
+        const {reportTpl,pageComponents,pageId} = this.props;
+        const {pages} = reportTpl || {};
+        let pagesJson = {};
+        let total = 1;
+        if(pages){
+            total = Object.keys(pages).length || 1;
+            pagesJson = Object.assign({},pages);
+            if(pagesJson["_"+pageId]){
+                pagesJson["_"+pageId].components = pageComponents;
+            }
         }
+        let id = uuid.v1();
         const newPage = {
-            id: uuid.v1(),
-            attributes: [],
-            components: []
+            id: id,
+            attributes: {},
+            components: {}
         };
-        reportList.push(newPage);
-        this.handleChangeReport(reportList,newPage);
+        pagesJson["_"+id] = newPage;
+        const report = Object.assign({},reportTpl,{pages: pagesJson});
+        this.handleChangeReport(report,newPage,{total:total,pageNum:total});
     }
 
     handleDeleteReportPage(){
-        const {lang,report,pageId} = this.props;
+        const {lang,reportTpl,pageId} = this.props;
+        const {pages} = reportTpl || {};
         confirm({
             title: lang.sureDeleteReportPage,
             onOk: () => {
-                if(report && pageId){
-                    const reportList = [].concat(report);
-                    reportList.forEach((item,index) => {
-                        if(item.id == pageId){
-                            reportList.splice(index,1);
+                if(pages && pageId){
+                    const pagesJson = {};
+                    let page = null;
+                    let total = 0;
+                    Object.keys(pages).forEach((key,index) => {
+                        if(key != "_"+pageId){
+                            pagesJson[key] = pages[key];
+                            if(total == 0){
+                                page = pages[key];
+                            }
+                            total++;
                         }
                     });
-                    this.handleChangeReport(reportList,reportList[0]);
+                    const report = Object.assign({},reportTpl,{pages: pagesJson});
+                    this.handleChangeReport(report,page,{total:total || 1,pageNum:1});
                 }
             },
             onCancel() {},
         });
     }
 
-    handleChangeReport(report,page){
-        const {onChangeReport} = this.props;
-        onChangeReport && onChangeReport(report,page);
-    }
-
-    saveReportTemplate(reportTpl){
-        if(!this.isSaveReportFinishedFlag){
-            return null;
-        }
-        this.isSaveReportFinishedFlag = false;
-        const {lang,reportAttributes,dataSourceConfigs} = this.props;
-        const {reportId} = this.props.params || {};
-        const {reportName} = this.state;
-        if(!reportName){
-            message.error(lang.nameNotNull);
-            this.isSaveReportFinishedFlag = true;
-            return false;
-        }
-        const options = {
-            category: "ReportsTemplate",
-            detail: {
-                attributes: reportAttributes || [],
-                dataSources: dataSourceConfigs || [],
-                pages: reportTpl
-            },
-            name: reportName,
-            targetId: '',
-            targetType: "report"
-        };
-        if(reportId && reportId != 'new'){
-            options.id = reportId;
-            this.updateReportTemplate(options);
-        }else{
-            this.createReportTemplate(options);
-        }
-    }
-
-    createReportTemplate(options){
-        const {router,setError,lang,listReportsTemplateRequest} = this.props;
-        reportApi.createReport({report:options}).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.isSaveReportFinishedFlag = true;
-                message.success(lang.addSuccessfully);
-                webtopUtility.removeLocalStorageItem('report_template');
-            }
-        }).then(() => {
-            listReportsTemplateRequest && listReportsTemplateRequest();
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.isSaveReportFinishedFlag = true;
-                message.error(lang.addFailed);
-                setError && setError(err);
-            }
-        });
-    }
-
-    updateReportTemplate(options){
-        const {router,setError,lang,listReportsTemplateRequest} = this.props;
-        const reportId = options.id;
-        reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
-            if(this.isMountedFlag){
-                this.isSaveReportFinishedFlag = true;
-                message.success(lang.editSuccessfully);
-                webtopUtility.removeLocalStorageItem('report_template');
-            }
-        }).then(() => {
-            listReportsTemplateRequest && listReportsTemplateRequest();
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.isSaveReportFinishedFlag = true;
-                message.error(lang.editFailed);
-                setError && setError(err);
-            }
-        });
+    handleChangeReport(report,page,info){
+        const {onPage} = this.props;
+        onPage && onPage(report,page,info);
     }
 }
 

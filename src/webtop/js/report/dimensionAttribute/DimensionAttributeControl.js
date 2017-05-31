@@ -12,9 +12,11 @@ class DimensionAttributeControl extends Component {
         const {selected,dataSource,pageSetting,componentState} = this.props;
         const {total,pageNum} = pageSetting || {};
         const {top,left,width,imageData = '',DataSourceName,modelName,plantName,zIndex} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,zIndex,height:"91px",overflow: 'hidden'};
+        let defaultStyle = {position: 'absolute',top,left,width,zIndex,height:"91px"};
+        let zoomClassName = "v-hide-div";
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
+            zoomClassName = "";
         }
         const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};
         let data = null;
@@ -25,10 +27,15 @@ class DimensionAttributeControl extends Component {
                 }
             });
         }
-        return <div style={defaultStyle}
-                    onMouseDown={this.handleSelectCurrentDimensionAttributeComponent.bind(this)}>
-            <DimensionAttributeTable componentState={componentState} params={params} dataSource={data}
-                                     onLoaded={this.handleListenAttributeTableLoaded.bind(this)}/>
+        return <div style={defaultStyle}>
+            <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentDimensionAttributeComponent.bind(this)}>
+                <DimensionAttributeTable componentState={componentState} params={params} dataSource={data}
+                                         onLoaded={this.handleListenAttributeTableLoaded.bind(this)}/>
+            </div>
+            <div className={zoomClassName}>
+                <div className="v-zoom-w-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomDimensionAttributeComponent(e,'w',defaultStyle)}></div>
+                <div className="v-zoom-e-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomDimensionAttributeComponent(e,'e',defaultStyle)}></div>
+            </div>
         </div>
     }
 
@@ -41,6 +48,13 @@ class DimensionAttributeControl extends Component {
         e = e || window.event;
         const {onSet,component,index} = this.props;
         onSet && onSet(e,component,index);
+    }
+
+    handleZoomDimensionAttributeComponent(e,type,style){
+        e = e || window.event;
+        e.stopPropagation();
+        const {onZoom} = this.props;
+        onZoom && onZoom(e,type,style);
     }
 }
 

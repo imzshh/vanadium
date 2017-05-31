@@ -183,8 +183,8 @@ class PointDetailsChart extends Component {
     }
 
     setChart(){
-        const {data,chartType,animation,pointId,isShowNullValue,settings,position} = this.props;
-        let series = [],xAxis = [],isShowChart = false,dimensionName = '';
+        const {data,chartType,animation,pointId,isShowNullValue,settings,position,lang} = this.props;
+        let series = [],xAxis = [],isShowChart = false;
         if(data){
             const {dimensions,cycles,metrics} = data;
             if(!cycles.length || !metrics.length){
@@ -243,12 +243,11 @@ class PointDetailsChart extends Component {
                         urAxis.push(currentDimension.ur);
                         lrAxis.push(currentDimension.lr);
                         xAxis.push(cCycle.code + ' / ' + cCycle.startedAt);
-                        dimensionName = currentDimension.dimensionName;
                     }
                 }
             });
             let obj = {
-                name: dimensionName,
+                name: lang.deviation,
                 type: 'bar',
                 data: yAxis
             };
