@@ -8,6 +8,7 @@ export default {
     activeAccount:'激活账户',
     activity:'事件日志',
     activityNav:'事件日志',
+    activityTime:'事件时间',
     actual: '实测值',
     actualMonitoringPointsCount:'实际测量点数',
     add: '添加',

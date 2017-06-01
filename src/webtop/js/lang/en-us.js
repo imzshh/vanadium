@@ -11,6 +11,7 @@ export default {
     activeAccount:'Active account',
     activity:'Activity',
     activityNav:'Activities',
+    activityTime: 'Activity time',
     actual: 'Actual',
     actualMonitoringPointsCount:'measured dimensions',
     add: 'Add',
