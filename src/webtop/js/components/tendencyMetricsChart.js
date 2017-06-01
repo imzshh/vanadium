@@ -67,13 +67,13 @@ class TendencyMetricChart extends Component {
     }
 
     setChart(){
-        const {chartData,lang,chartSet} = this.props;
-        let chartParams = {lang};
+        const {chartData,lang,chartSet,activities} = this.props;
+        let chartParams = {lang,isShowActivities: true};
         if(chartSet){
-            chartParams = Object.assign({},chartSet,{lang});
+            chartParams = Object.assign({},chartSet,{lang,isShowActivities: true});
         }
         const myChart = this.myChart = echarts.init(this.refs.container);
-        const option = chartUtility.setMetricChart(chartData,chartParams);
+        const option = chartUtility.setMetricChart(chartData,chartParams,activities);
         myChart.setOption(option);
     }
 }

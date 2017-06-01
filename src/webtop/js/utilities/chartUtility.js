@@ -1,6 +1,8 @@
 /**
  * Created by benyue.liu on 2017/4/21.
  */
+import * as jsonUtility from './jsonUtility';
+import * as typeUtility from './typeUtility';
 import * as webtopUtility from './webtopUtility';
 import DateTime from './DateTime';
 
@@ -195,10 +197,34 @@ export function getMeasuredValueMaxOrMin(tolerance,valueType) {
     return {maxValue,minValue};
 }
 
-export function setMetricChart(chartData,chartSet){
-    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false,lang} = chartSet || {};
+function parseDimensionActivities(activities,metrics){
+    let metricsCode = [];
+    metrics && metrics.forEach(item => {
+        metricsCode.push(item.cycle.code);
+    });
+    let activityList = null;
+    if(activities){
+        activityList = [];
+        activities.forEach(activity => {
+            if (typeUtility.isString(activity.detail)) {
+                activity.detail = jsonUtility.parse(activity.detail);
+                const {nextCycleCode} = activity.detail || {};
+                if(metricsCode.indexOf(nextCycleCode) > -1){
+                    activity.isExistEqualCycleCode = true;
+                }
+            }
+            activityList.push(Object.assign({},activity,{isUsed:false}));
+        });
+    }
+    return activityList;
+}
+
+export function setMetricChart(chartData,chartSet,activities){
+    const {chartType = 'line',valueType = 'deviation',isShowActivities,isShowNullValue = false,lang} = chartSet || {};
     let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
     let maxValue = null,minValue = null;
+    let activitiesYAxis = [];
+    let activityList = null;
     if(chartData){
         let {dimensions} = chartData;
         dimensions && dimensions.forEach((dimension,dimensionIndex) => {
@@ -218,14 +244,7 @@ export function setMetricChart(chartData,chartSet){
             let ls = valueType == 'deviation' ? tolerance.SpecLower : tolerance.SpecLower + tolerance.Nominal;
             let ur = valueType == 'deviation' ? tolerance.RejectUpper : tolerance.RejectUpper + tolerance.Nominal;
             let lr = valueType == 'deviation' ? tolerance.RejectLower : tolerance.RejectLower + tolerance.Nominal;
-            let baseLineValue = '';
-            if((ut || ut === 0) && (lt || lt === 0)){
-                baseLineValue = (ut + lt)/2;
-            }else if((us || us === 0) && (ls || ls === 0)){
-                baseLineValue = (us + ls)/2;
-            }else if((ur || ur === 0) && (lr || lr === 0)){
-                baseLineValue = (ur + lr)/2;
-            }
+            activityList = parseDimensionActivities(activities,metrics);
             metrics && metrics.forEach(function (metric) {
                 if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
                     let barColor = webtopUtility.getGreenColor(),
@@ -255,7 +274,47 @@ export function setMetricChart(chartData,chartSet){
                         if (dimensionIndex === 0) {
                             const date = metric.time ? DateTime.parse(metric.time).toString() : '';
                             const { code } = metric.cycle || {};
+                            if(isShowActivities && activityList){
+                                const metricDate = new Date(metric.time);
+                                activityList.forEach(activity => {
+                                    const {isExistEqualCycleCode} = activity;
+                                    const {nextCycleCode} = activity.detail || {};
+                                    const activityTime = activity.occurredAt ? DateTime.parse(activity.occurredAt).toString() : '';
+                                    if(isExistEqualCycleCode && nextCycleCode == code && !activity.isUsed){
+                                        activity.isUsed = true;
+                                        xAxis.push(`${activity.title}`+ " / " + `${lang.activityTime}:${activityTime}`);
+                                        activitiesYAxis.push(0);
+                                        yAxis.push({value: ''});
+                                        (ut != null) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                                        (lt != null) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                                        (us != null) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                                        (ls != null) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                                        (ur != null) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                                        (lr != null) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                                    }
+                                });
+                                activityList.forEach(activity => {
+                                    const {occurredAt,title,isExistEqualCycleCode} = activity;
+                                    const activityDate = new Date(occurredAt);
+                                    const activityTime = occurredAt ? DateTime.parse(occurredAt).toString() : '';
+                                    if(activityDate <= metricDate && !activity.isUsed && !isExistEqualCycleCode){
+                                        activity.isUsed = true;
+                                        xAxis.push(`${title}`+ " / " + `${lang.activityTime}:${activityTime}`);
+                                        activitiesYAxis.push(0);
+                                        yAxis.push({value: ''});
+                                        (ut != null) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                                        (lt != null) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                                        (us != null) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                                        (ls != null) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                                        (ur != null) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                                        (lr != null) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                                    }
+                                });
+                            }
                             xAxis.push(`${lang.sampleCode}:${code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
+                        }
+                        if(isShowActivities){
+                            activitiesYAxis.push('');
                         }
                         yAxis.push({value: value,itemStyle: {normal: {color: barColor}}});
                         (ut != null) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
@@ -270,7 +329,47 @@ export function setMetricChart(chartData,chartSet){
                         if (dimensionIndex === 0) {
                             const date = metric.time ? DateTime.parse(metric.time).toString() : '';
                             const {code} = metric.cycle || {};
+                            if(isShowActivities && activityList){
+                                const metricDate = new Date(metric.time);
+                                activityList.forEach(activity => {
+                                    const {isExistEqualCycleCode} = activity;
+                                    const {nextCycleCode} = activity.detail || {};
+                                    const activityTime = activity.occurredAt ? DateTime.parse(activity.occurredAt).toString() : '';
+                                    if(isExistEqualCycleCode && nextCycleCode == code && !activity.isUsed){
+                                        activity.isUsed = true;
+                                        xAxis.push(`${activity.title}`+ " / " + `${lang.activityTime}:${activityTime}`);
+                                        activitiesYAxis.push(0);
+                                        yAxis.push({value: ''});
+                                        (ut != null) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                                        (lt != null) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                                        (us != null) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                                        (ls != null) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                                        (ur != null) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                                        (lr != null) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                                    }
+                                });
+                                activityList.forEach(activity => {
+                                    const {occurredAt,title,isExistEqualCycleCode} = activity;
+                                    const activityDate = new Date(occurredAt);
+                                    const activityTime = occurredAt ? DateTime.parse(occurredAt).toString() : '';
+                                    if(activityDate <= metricDate && !activity.isUsed && !isExistEqualCycleCode){
+                                        activity.isUsed = true;
+                                        xAxis.push(`${title}`+ " / " + `${lang.activityTime}:${activityTime}`);
+                                        activitiesYAxis.push(0);
+                                        yAxis.push({value: ''});
+                                        (ut != null) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                                        (lt != null) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                                        (us != null) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                                        (ls != null) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                                        (ur != null) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                                        (lr != null) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                                    }
+                                });
+                            }
                             xAxis.push(`${lang.sampleCode}:${code || ""}`+ " / " + `${lang.measuringTime}:${date}`);
+                        }
+                        if(isShowActivities){
+                            activitiesYAxis.push('');
                         }
                         yAxis.push({value: ''});
                         (ut != null) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
@@ -284,6 +383,24 @@ export function setMetricChart(chartData,chartSet){
             });
             maxValue = (maxValue + 0.1).toFixed(2);
             minValue = (minValue - 0.1).toFixed(2);
+            if(isShowActivities){
+                activityList.forEach(activity => {
+                    const {occurredAt,title} = activity;
+                    const activityTime = occurredAt ? DateTime.parse(occurredAt).toString() : '';
+                    if(!activity.isUsed){
+                        activity.isUsed = true;
+                        xAxis.push(`${title}`+ " / " + `${lang.activityTime}:${activityTime}`);
+                        activitiesYAxis.push(0);
+                        yAxis.push({value: ''});
+                        (ut != null) && utAxis.push({value: ut,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                        (lt != null) && ltAxis.push({value: lt,itemStyle: {normal: {color: webtopUtility.getGreenColor()}}});
+                        (us != null) && usAxis.push({value: us,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                        (ls != null) && lsAxis.push({value: ls,itemStyle: {normal: {color: webtopUtility.getYellowColor()}}});
+                        (ur != null) && urAxis.push({value: ur, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                        (lr != null) && lrAxis.push({value: lr, itemStyle: {normal: {color: webtopUtility.getRedColor()}}});
+                    }
+                });
+            }
         });
     }
     const option = {
@@ -371,6 +488,23 @@ export function setMetricChart(chartData,chartSet){
             }
         ]
     };
+    if(isShowActivities){
+        option.series.push({
+            type: 'line',
+            symbol: 'circle',
+            stack: 'activity',
+            symbolSize: 10,
+            showAllSymbol:true,
+            tooltip : {
+                show: true,
+                trigger: 'item',
+                formatter: null
+            },
+            data: activitiesYAxis,
+            itemStyle: {normal: {color: webtopUtility.getRedColor()}},
+            lineStyle: {normal: {width: 0}}
+        });
+    }
     return option;
 }
 /*--------------------------------------------- Tendency chart setting end ---------------------------------------------*/

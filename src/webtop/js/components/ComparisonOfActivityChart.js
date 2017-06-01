@@ -75,7 +75,7 @@ class ComparisonOfActivityChart extends Component {
                             activitySeries.push(0);
                             activitySeries.push('');
                             dimensionSeries.push('');
-                            xAxis.push(detail.nextSampleCode + ' / ' + activityDate);
+                            xAxis.push(activity.title + ' / ' + activityDate);
                         }else{
                             activitySeries.push('');
                         }
@@ -134,7 +134,7 @@ class ComparisonOfActivityChart extends Component {
             });
             maxValue = (maxValue + 0.1).toFixed(2);
             minValue = (minValue - 0.1).toFixed(2);
-            if(!isActivity){
+            if(!isActivity && activity){
                 let activityDate = activity.occurredAt ? DateTime.parse(activity.occurredAt).toString() : '';
                 activitySeries.push(0);
                 dimensionSeries.push('');

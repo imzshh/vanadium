@@ -32,13 +32,14 @@ class TendencyPage extends Component {
                 limit: 50
             },
             tendencyMetrics: {},
+            dimensionActivities: null,
             isLoading : false
         };
     }
 
     render() {
         const {lang} = this.props;
-        const {sampleFormData,tendencyMetrics,chartType,valueType,isShowNullValue} = this.state;
+        const {sampleFormData,tendencyMetrics,chartType,valueType,isShowNullValue,dimensionActivities} = this.state;
         let statistics = [];
         if(tendencyMetrics.dimensions){
             statistics = this.trimStatisticsData(tendencyMetrics.dimensions);
@@ -86,7 +87,7 @@ class TendencyPage extends Component {
                 </div>
                 <div className='v-points-chart-content'>
                     <Card title={switchHtml} extra={cardButtonHtml}>
-                        <TendencyMetricChart chartData={tendencyMetrics} chartSet={chartSet} animation={false}/>
+                        <TendencyMetricChart activities={dimensionActivities} chartData={tendencyMetrics} chartSet={chartSet} animation={false}/>
                     </Card>
                     <TendencyMetricGrid
                         statistics={statistics} valueType={this.state.valueType}
@@ -212,7 +213,8 @@ class TendencyPage extends Component {
         const options = {
             dimensionId: pointId,
             timeFrom: timeFrom,
-            timeTo: timeTo
+            timeTo: timeTo,
+            orderBy: 'occurredAt'
         };
         activityApi.listDimensionActivities(options).then(({response,body}) => {
             if(this.isMountedFlag) {
