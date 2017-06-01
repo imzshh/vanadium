@@ -62,7 +62,7 @@ class TopNav extends Component {
         }
         return (
             <div className="v-one-level-menu">
-                <div className="v-logo"><Link to="/parts"><span>iDAS</span></Link></div>
+                <Link className="v-logo" to="/parts"><span>iDAS</span></Link>
                 {
                     noNav ? "" :
                         <div className='v-menu v-nav-no-border-bottom'>

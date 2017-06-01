@@ -33,8 +33,8 @@ class AccountActivationPage extends Component {
         const {getFieldDecorator} = this.props.form;
         const {isLoading,organizationName,inviterName,account} = this.state;
         return (
-            <div className="v-register-page">
-                <div className="v-register-form-container" style={{paddingBottom:'25px'}}>
+            <div className="v-signin-page">
+                <div className="v-signin-form-container" style={{paddingBottom:'25px'}}>
                     <h2>{lang.login}</h2>
                     <div  style={{marginTop:'15px'}}>
                         {lang.inviteInformation(inviterName)}

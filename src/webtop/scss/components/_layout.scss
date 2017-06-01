@@ -20,20 +20,16 @@
   border-bottom: 1px solid #DBDBDB;
 
   .v-logo {
-    @extend .v-position-icon;
-    font-size: 24px;
-
-    a {
-      color: #666666 !important;
+      float: left;
       display: block;
-      background: url(../images/logo-idas-navbar.png) no-repeat center;
-      width: 77px;
+      padding: 0 10px;
+      background: url(../images/logo-50x50.png) no-repeat center -1px;
+      width: 70px;
       height: 50px;
 
       span {
         display: none;
       }
-    }
   }
 
   .ant-menu-horizontal > .ant-menu-item-selected,
