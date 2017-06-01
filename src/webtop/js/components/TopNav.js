@@ -72,8 +72,11 @@ class TopNav extends Component {
                 <div className="v-pull-right">
                     <InvitationModal visible={InvitationModalVisible} onHide={this.handleInvitationModal.bind(this)}/>
                     <LanguageSwitchBox type="menu"/>
-                    <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>
-                        <span style={{position: 'relative'}}>{lang.invitation}</span></a>
+                    {
+                        !appState.isEnterpriseVersion &&
+                        <a className="v-invitation-link" href="javascript:;" onClick={this.handleInviteLabelClick.bind(this)}>
+                            <span style={{position: 'relative'}}>{lang.invitation}</span></a>
+                    }
                     <a href="javascript:;"  className="v-notification-icon"
                        onClick={this.handleOpenNotificationClick.bind(this)}>
                             {
