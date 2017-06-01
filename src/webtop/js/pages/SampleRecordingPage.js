@@ -57,7 +57,7 @@ class SampleRecordingPage extends Component {
                         )}
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.sampleCode} style={{ paddingBottom: '15px' }}>
-                        {getFieldDecorator('sampleCode')(<Input type="text" style={{ width: 200 }} onKeyDown={this.handleListEnter.bind(this)}/>)}
+                        {getFieldDecorator('sampleCode')(<Input type="text" style={{ width: 200 }} onKeyDown={this.handleListenEnter.bind(this)}/>)}
                     </FormItem>
                     <div style={btnStyle}>
                         <Button type="primary" onClick={this.handleFormSubmit.bind(this)}>{lang.ok}</Button>
@@ -128,9 +128,11 @@ class SampleRecordingPage extends Component {
         $inputs && $inputs[1].focus();
     }
 
-    handleListEnter(){
-        const $inputs = this.$inputs;
-        $inputs && $inputs[2].focus();
+    handleListenEnter(e){
+        if(e.keyCode === 13){
+            const $inputs = this.$inputs;
+            $inputs && $inputs[2].focus();
+        }
     }
 
     handleDimensionInputListerEnter(index){
