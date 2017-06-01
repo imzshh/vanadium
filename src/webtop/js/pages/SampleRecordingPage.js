@@ -138,7 +138,7 @@ class SampleRecordingPage extends Component {
     handleDimensionInputListerEnter(index){
         const $inputs = this.$inputs;
         if($inputs){
-            $inputs.forEach((item,i) => {
+            Array.prototype.forEach.call($inputs,(item,i) => {
                 if(index + 2 == i && i < $inputs.length - 1){
                     $inputs[i+1].focus();
                 }
@@ -158,7 +158,7 @@ class SampleRecordingPage extends Component {
         if(!$inputs){
             return;
         }
-        $inputs.forEach((d,index) => {
+        Array.prototype.forEach.call($inputs,(d,index) => {
             if(index <= 1){
                 return;
             }
@@ -181,10 +181,11 @@ class SampleRecordingPage extends Component {
             this.props.clearError();
             message.success(lang.saveSuccess);
             callback();
-            dimensionWrap.querySelectorAll('.deviation').forEach(c => {
+            const $deviation = dimensionWrap.querySelectorAll('.deviation');
+            Array.prototype.forEach.call($deviation,(c) => {
                 c.innerHTML = '';
             });
-            $inputs.forEach((d) => {
+            Array.prototype.forEach.call($inputs,(d) => {
                 d.value = '';
             });
         });
