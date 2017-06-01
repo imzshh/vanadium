@@ -101,7 +101,7 @@ class DimensionAttributeTable extends Component {
         }
         const tableClassName = isLoading ? 'v-hide-div' : '';
         return (
-            <div className="v-report-component-wrapper v-dimension-attribute-table-border">
+            <div className="v-report-component-wrapper">
                 {
                     componentState == 'export' ? '' : <LoadingControl title=" " isLoading={isLoading}/>
                 }
@@ -110,8 +110,8 @@ class DimensionAttributeTable extends Component {
                         <li className="v-column-first v-table-ul-column">
                             {
                                 imageData ? <img src={imageData} alt="No image selected" width={"100%"}
-                                                 height={89}/> :
-                                    <div style={{width: "100%",height: 89}}>No image selected</div>
+                                                 height={58}/> :
+                                    <div style={{width: "100%",height: 58}}>No image selected</div>
                             }
                         </li>
                         <li className="v-column-second v-table-ul-column">
@@ -148,7 +148,7 @@ class DimensionAttributeTable extends Component {
                                 <li className="v-table-ul-row">
                                     <span>To: {timeTo}</span>
                                 </li>
-                                <li className="v-table-ul-row">
+                                <li className="v-table-ul-row v-table-td-center">
                                     <span>Page: {pageNum} of {total}</span>
                                 </li>
                             </ul>

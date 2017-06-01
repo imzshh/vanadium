@@ -12,10 +12,8 @@ class DimensionChartControl extends Component {
         const {selected,componentState,dataSource} = this.props;
         const {controlType,top,left,dimensionId,timeFrom,timeTo,limit,chartType,DataSourceName,isShowNullValue,zIndex} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,zIndex};
-        let controlClassName = '';
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
-            controlClassName = "v-dimension-chart-control-move";
         }
         const chartParams = {dimensionId,timeFrom,timeTo,limit,DataSourceName};
         const chartConfig = {chartType,isShowNullValue};
@@ -37,15 +35,15 @@ class DimensionChartControl extends Component {
         }
         if(controlType != 'two'){
             return (
-                <div className={controlClassName} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                     <DimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} metricSet={metricSet}
-                                    onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
+                                    selected={selected} onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
                 </div>
             )
         }
         return (
-            <div className={controlClassName} style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <DimensionChart componentState={componentState} chartConfig={chartConfig} params={chartParams} metricSet={metricSet}/>
+            <div style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <DimensionChart selected={selected} componentState={componentState} chartConfig={chartConfig} params={chartParams} metricSet={metricSet}/>
             </div>
         )
     }
