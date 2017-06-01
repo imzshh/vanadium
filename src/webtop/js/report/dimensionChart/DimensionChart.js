@@ -22,7 +22,7 @@ class DimensionChart extends Component {
     }
 
     render(){
-        const {controlType,params,componentState,lang,metricSet} = this.props;
+        const {controlType,params,componentState,lang,metricSet,selected} = this.props;
         const {metrics,isLoading} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,DataSourceName} = params || {};
         const data = DataSourceName ? metricSet : metrics;
@@ -45,9 +45,15 @@ class DimensionChart extends Component {
         if(!dimensionId){
             subTitle = lang.noPointSelect;
         }
+        let controlClassName = 'v-dimension-control';
+        let controlTwoClassName = 'v-dimension-control-two';
+        if(selected){
+            controlClassName = "v-dimension-control v-dimension-chart-control-move";
+            controlTwoClassName = "v-dimension-control-two v-dimension-chart-control-move";
+        }
         if(controlType != 'two'){
             return (
-                <ul className="v-dimension-control-two">
+                <ul className={controlTwoClassName}>
                     <li>{dimensionName}</li>
                     <li>
                         <ul className="v-dimension-control-header">
@@ -70,7 +76,7 @@ class DimensionChart extends Component {
             )
         }
         return (
-            <ul className="v-dimension-control">
+            <ul className={controlClassName}>
                 <li>
                     <ul className="v-dimension-control-header">
                         <li>-1.50</li>

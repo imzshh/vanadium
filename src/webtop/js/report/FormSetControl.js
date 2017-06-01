@@ -393,7 +393,7 @@ class FormSetControl extends Component {
     }
 
     handleListenFormItemChange(data,item,type){
-        const {formItems} = this.props;
+        const {currentFormItems} = this.state;
         const {name,valueSource,value,controlType,controlProps} = item || {};
         const {originalSize} = controlProps || {};
         const newFormItems = {};
@@ -401,8 +401,8 @@ class FormSetControl extends Component {
         if(!type || type == 'value'){
             itemValue = this.parseFormItemValue(data,item);
         }
-        formItems && Object.keys(formItems).forEach(key => {
-            const formItem = formItems[key];
+        currentFormItems && Object.keys(currentFormItems).forEach(key => {
+            const formItem = currentFormItems[key];
             const itemObj = {
                 name: formItem.name,
                 valueSource: formItem.valueSource

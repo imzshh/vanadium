@@ -3,20 +3,21 @@
 .v-dimension-control {
   position: relative;
   width: 180px;
-  height: 200px;
+  height: 180px;
   cursor: move;
   border: 1px solid $border-color;
   background-color: #FFFFFF;
   >li{
     display: block;
-    height: 20px;
+    height: 15px;
+    font-size: 9px;
     box-sizing: border-box;
     border-bottom: 1px solid $border-color;
     &:nth-child(2) {
       height: 120px;
     }
     &:nth-child(3) {
-      line-height: 20px;
+      line-height: 15px;
       text-align: center;
       cursor: pointer;
     }
@@ -29,9 +30,10 @@
     height: 100%;
     >li {
       display: inline-block;
-      line-height: 20px;
+      line-height: 15px;
       text-align: center;
       box-sizing: border-box;
+      font-size: 9px;
       width: 50px;
       &:not(:last-child) {
         border-right: 1px solid $border-color;
@@ -45,8 +47,9 @@
   .v-dimension-control-footer {
     height: 100%;
     >li {
-      display: inline-block;
-      line-height: 20px;
+      display: inline;
+      float: left;
+      line-height: 15px;
       text-align: center;
       box-sizing: border-box;
       width: 25%;
@@ -59,23 +62,24 @@
 
 .v-dimension-control-two {
   position: relative;
-  width: 180px;
-  height: 140px;
+  width: 140px;
+  height: 110px;
   cursor: move;
   border: 1px solid $border-color;
   background-color: #FFFFFF;
   >li{
     display: block;
-    height: 20px;
+    height: 15px;
+    font-size: 9px;
     box-sizing: border-box;
     border-bottom: 1px solid $border-color;
     &:nth-child(1) {
-      line-height: 20px;
+      line-height: 15px;
       text-align: center;
       cursor: pointer;
     }
     &:last-child {
-      height: 99px;
+      height: 80px;
       border-bottom: 1px solid $border-color;
     }
   }
@@ -83,8 +87,9 @@
   .v-dimension-control-header {
     height: 100%;
     >li {
-      display: inline-block;
-      line-height: 20px;
+      display: inline;
+      float: left;
+      line-height: 15px;
       padding-left: 2px;
       box-sizing: border-box;
       width: 50%;

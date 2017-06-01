@@ -595,7 +595,7 @@ export function setDimensionChart(chartData,chartSet){
             top: 0,
             textStyle: {
                 fontWeight: 'normal',
-                fontSize: 10
+                fontSize: 9
             }
         },
         tooltip: {
@@ -603,10 +603,10 @@ export function setDimensionChart(chartData,chartSet){
             show: yAxis.length ? true : false
         },
         grid: {
-            top: 20,
+            top: 16,
             left: 30,
             right: 5,
-            bottom: 35,
+            bottom: 30,
             containLabel: false
         },
         xAxis: {
@@ -614,8 +614,9 @@ export function setDimensionChart(chartData,chartSet){
             axisLabel:{
                 rotate: 90,
                 interval: 0,
+                margin: 3,
                 textStyle: {
-                    fontSize: 10,
+                    fontSize: 8,
                     fontWeight: 'normal'
                 }
             },
@@ -628,7 +629,7 @@ export function setDimensionChart(chartData,chartSet){
             type: 'value',
             axisLabel:{
                 textStyle: {
-                    fontSize: 10,
+                    fontSize: 8,
                     fontWeight: 'normal'
                 }
             },
