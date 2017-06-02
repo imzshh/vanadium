@@ -206,7 +206,8 @@ class MakeReportPage extends Component {
     /*---------------------------------- init report start ---------------------------------*/
     cacheTemplateInNew(reportTpl){
         const {routes} = this.props;
-        if(routes[2] && routes[2].path == 'new' && reportTpl){
+        const routePath = routes[2] && routes[2].path;
+        if((routePath == 'new' || routePath == 'edit') && reportTpl){
             webtopUtility.setLocalStorageItem('report_template',JSON.stringify(reportTpl));
         }
     }
