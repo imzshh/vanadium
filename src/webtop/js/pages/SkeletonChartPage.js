@@ -29,7 +29,6 @@ class SkeletonChartPage extends Component {
         const {lang,params,parts,appState} = this.props;
         const {partId} = params;
         const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData,isAddSkeletonChart,metricSet} = this.state;
-        const isAdmin = webtopUtility.isAdminUser(appState);
         const part = partId && parts.getById(partId);
         const isPermission = webtopUtility.isPermissionOfTemplateManagement(appState,part);
         let skeletonId = '',leftNavStyle = "v-point-chart-only-view";
@@ -46,7 +45,6 @@ class SkeletonChartPage extends Component {
         if(reports && reports.length){
             skeletonList = reports;
         }
-
         return (
             <div className='v-page-content'>
                 <div className={leftNavStyle}>
