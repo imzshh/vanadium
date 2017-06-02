@@ -172,6 +172,13 @@ class Root extends Component {
                         </Route>
                         <Route path="parts" component={PartInfoPage}/>
                         <Route path="parts/:partId(/regions/:regionId)" component={PartPage}>
+                            <Route path="correlation" component={CorrelationPage}>
+                                <Route path="correlationMatrix" component={CorrelationMatrixPage}/>
+                                <Route path="correlationOrder" component={CorrelationOrderPage}/>
+                                <Route path="correlationScatter" component={CorrelationScatterPage}/>
+                                <Route path="correlationTrendChart" component={CorrelationTrendChartPage}/>
+                                <Route path="crossCorrelationParts" component={CrossCorrelationPartsPage}/>
+                            </Route>
                             <Route path="details" component={DataDetailsPage}>
                                 <Route path="activityManagement" component={ActivityManagementPage}/>
                                 <Route path="alarmEvents" component={AlarmEventsPage}/>
@@ -182,25 +189,6 @@ class Root extends Component {
                                 <Route path="productQuality" component={ProductQualityPage}/>
                                 <Route path="qualificationRate" component={QualificationRatePage}/>
                                 <Route path="sixSigmaChart" component={SixSigmaChartPage}/>
-                            </Route>
-                            <Route path="points" component={PointsIndexPage}/>
-                            <Route path="points/:pointId" component={PointsDetailsPage}>
-                                <Route path="controlChart" component={ControlChartPage}/>
-                                <Route path="histogram" component={HistogramPage}/>
-                                <Route path="tendency" component={TendencyPage}/>
-                            </Route>
-                            <Route path="correlation" component={CorrelationPage}>
-                                <Route path="correlationMatrix" component={CorrelationMatrixPage}/>
-                                <Route path="correlationOrder" component={CorrelationOrderPage}/>
-                                <Route path="correlationScatter" component={CorrelationScatterPage}/>
-                                <Route path="correlationTrendChart" component={CorrelationTrendChartPage}/>
-                                <Route path="crossCorrelationParts" component={CrossCorrelationPartsPage}/>
-                            </Route>
-                            <Route path="samples" component={SamplesPage}>
-                                <Route path="sampleDetail/:sampleId" component={SampleDetailPage}/>
-                                <Route path="sampleManagement" component={SampleManagementPage}/>
-                                <Route path="recordSamples" component={SampleRecordingPage}/>
-                                <Route path="leadSamples" component={LeadSamplesPage}/>
                             </Route>
                             <Route path="partSetting" component={PartSettingPage}>
                                 <Route path="alarmSetting" component={AlarmSettingPage}/>
@@ -213,6 +201,24 @@ class Root extends Component {
                                 <Route path="new" component={EditPointChartPage}/>
                                 <Route path=":reportId" component={ViewPointChartPage}/>
                                 <Route path=":reportId/edit" component={EditPointChartPage}/>
+                            </Route>
+                            <Route path="points" component={PointsIndexPage}/>
+                            <Route path="points/:pointId" component={PointsDetailsPage}>
+                                <Route path="controlChart" component={ControlChartPage}/>
+                                <Route path="histogram" component={HistogramPage}/>
+                                <Route path="tendency" component={TendencyPage}/>
+                            </Route>
+                            <Route path="reportsTpl" component={ReportInfoPage}/>
+                            <Route path="reportsTpl" component={ReportPage}>
+                                <Route path="new" component={MakeReportPage}/>
+                                <Route path=":reportId" component={ViewReportPage}/>
+                                <Route path=":reportId/edit" component={MakeReportPage}/>
+                            </Route>
+                            <Route path="samples" component={SamplesPage}>
+                                <Route path="sampleDetail/:sampleId" component={SampleDetailPage}/>
+                                <Route path="sampleManagement" component={SampleManagementPage}/>
+                                <Route path="recordSamples" component={SampleRecordingPage}/>
+                                <Route path="leadSamples" component={LeadSamplesPage}/>
                             </Route>
                             <Route path="skeleton" component={SkeletonChartPage}/>
                             <Route path="skeleton/:skeletonId" component={SkeletonChartPage}/>
