@@ -19,7 +19,7 @@
 
 .v-report-template-menu {
   width: 100%;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .v-report-template-item {
@@ -55,8 +55,14 @@
   cursor: pointer;
   font-size: 16px;
   float: right;
+  a {
+    color: $dark-color;
+  }
   color: $dark-color;
   &:hover {
+    a {
+      color: $primary-color;
+    }
     color: $primary-color;
   }
 }
