@@ -35,7 +35,7 @@ class CIIChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                     <CIIChart componentState={componentState} params={params} chartConfig={config}/>
                 </div>
                 <div className={zoomClassName}>

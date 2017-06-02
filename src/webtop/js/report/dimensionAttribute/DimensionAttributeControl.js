@@ -28,7 +28,7 @@ class DimensionAttributeControl extends Component {
             });
         }
         return <div style={defaultStyle}>
-            <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentDimensionAttributeComponent.bind(this)}>
+            <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleSelectCurrentDimensionAttributeComponent.bind(this)}>
                 <DimensionAttributeTable componentState={componentState} params={params} dataSource={data}
                                          onLoaded={this.handleListenAttributeTableLoaded.bind(this)}/>
             </div>

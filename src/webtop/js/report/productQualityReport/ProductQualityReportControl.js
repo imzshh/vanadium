@@ -26,7 +26,7 @@ class ProductQualityReportControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                     <ProductQualityControl componentState={componentState} params={params}/>
                 </div>
                 <div className={zoomClassName}>

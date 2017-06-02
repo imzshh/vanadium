@@ -896,6 +896,7 @@ export default {
     sureDeleteFormItem: (name) => {return `您确认要删除“${name}”表单项？`},
     sureDeletePoint:'您确认要删除测点',
     sureDeleteReportPage: '确认要删除当前报表设置页？',
+    sureDeleteReportTemplate: (name) => {return `确认要删除“${name}”？`},
     sureDeleteSelectedAdjustment:'您确认要删除当前选中的调整项吗？',
     sureDeleteSelectedCalibration:'您确认要删除当前选中的标定项吗？',
     sureDeleteSelectedDimension:'您确认要删除当前选中的测点吗？',

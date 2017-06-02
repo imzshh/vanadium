@@ -30,7 +30,7 @@ class CpOrPpChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                     <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig}/>
                 </div>
                 <div className={zoomClassName}>

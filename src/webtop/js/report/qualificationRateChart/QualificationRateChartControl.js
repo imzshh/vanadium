@@ -30,7 +30,7 @@ class QualificationRateChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                     <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}/>
                 </div>
                 <div className={zoomClassName}>
