@@ -9,6 +9,7 @@ const Option = Select.Option;
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
 import * as reportApi from '../apis/reportApi';
+import * as objectUtility from '../utilities/objectUtility';
 
 class ReportHeaderToolControl extends Component {
 
@@ -220,27 +221,27 @@ class ReportHeaderToolControl extends Component {
         // }
         if(state == 'view'){
             const {reportId} = params;
-            const href = this.parseExportReportUrlParams();
-            const http = location.protocol;
+            const queryString = this.parseExportReportUrlParams();
+            const protocol = location.protocol;
             const host = location.host;
-            let url = `/app/#/exportReports/reportTemplate/${reportId}`;
-            if(href){
-                url = `${url}?${href}`;
+            let reportUrl = `/app/#/exportReports/reportTemplate/${reportId}`;
+            if(queryString){
+                reportUrl = `${reportUrl}?${queryString}`;
             }
             if(host){
-                url = `${host}` + url;
-                if(http){
-                    url = `${http}//` + url;
+                reportUrl = `${host}` + reportUrl;
+                if(protocol){
+                    reportUrl = `${protocol}//` + reportUrl;
                 }
             }
-            let path = `/export/pdf?url=${encodeURIComponent(url)}`;
+            let exportPdfUrl = `/export/pdf?url=${encodeURIComponent(reportUrl)}`;
             if(host){
-                path = `${host}` + path;
-                if(http){
-                    path = `${http}//` + path;
+                exportPdfUrl = `${host}` + exportPdfUrl;
+                if(protocol){
+                    exportPdfUrl = `${protocol}//` + exportPdfUrl;
                 }
             }
-            location.href = path;
+            location.href = exportPdfUrl;
         }
     }
 
@@ -266,15 +267,8 @@ class ReportHeaderToolControl extends Component {
                 });
             });
         }
-        let url = '';
-        Object.keys(urlParams).forEach(key => {
-            if(url){
-                url = url + `&${key}=${urlParams[key]}`;
-            }else{
-                url = `${key}=${urlParams[key]}`;
-            }
-        });
-        return url;
+
+        return objectUtility.serializeToFormUrlencoded(urlParams);
     }
 
     handleUpReportPage(){
