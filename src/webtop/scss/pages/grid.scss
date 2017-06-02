@@ -160,3 +160,20 @@
   height: 100%;
   overflow: hidden;
 }
+
+.v-data-grid-thead-td {
+  display: block;
+  width: 100%;
+  padding: 5px 0;
+  text-align: center;
+}
+
+.v-data-grid-tbody-td {
+  display: block;
+  height: 35px;
+  width: 100%;
+  line-height: 35px;
+  text-align: center;
+  margin: 0;
+  word-break: break-all;
+}

@@ -18,37 +18,23 @@ class DataGridTable extends Component {
     render(){
         const {lang,cycles,dimensions,metrics,dimensionIds} = this.props;
         let tableStyle = {
-            height: 'calc(100vh - 265px)',
+            height: 'calc(100vh - 270px)',
             minHeight: 300
         };
         let columns = [];
-        const headStyle = {
-            textAlign: 'center',
-            height:'35px',
-            width: '100%'
-        };
-        const spanStyle = {
-            display: 'block',
-            height: '35px',
-            lineHeight: '35px',
-            textAlign: 'center',
-            width: 140,
-            margin: 0,
-            wordBreak: 'break-all'
-        };
         if(cycles&&cycles.length){
             columns = [{
-                title: <div style={headStyle}>{lang.monitoring}</div>,
+                title: <div className="v-data-grid-thead-td">{lang.monitoring}</div>,
                 key:'name',
                 dataIndex:'name',
                 render: (item,data,index) => {
-                    return <span style={Object.assign({},spanStyle,{width: 100})}>{data.name}</span>
+                    return <span className="v-data-grid-tbody-td">{data.name}</span>
                 },
-                width: 100
+                width: 120
             }];
             cycles.forEach(item => {
                 let date = item.startedAt ? DateTime.parse(item.startedAt).toString() : '';
-                const titleHtml = <div style={headStyle}>
+                const titleHtml = <div className="v-data-grid-thead-td">
                     <span>{item.code}</span><br/>
                     <span>{date}</span>
                 </div>;
@@ -64,7 +50,7 @@ class DataGridTable extends Component {
                         };
                         const value = data['cycles_'+ item.id];
                         if(!value && value !== 0){
-                            return <span style={spanStyle}>
+                            return <span className="v-data-grid-tbody-td">
                                 {value}
                             </span>;
                         }
@@ -95,20 +81,14 @@ class DataGridTable extends Component {
                 if(!menu.key){
                     menu.key = menu.id;
                 }
+                if(dimensionIds && dimensionIds.length && dimensionIds.indexOf(menu.id + '') == -1){
+                    return;
+                }
                 if(metricObj['dimension_'+menu.key]){
                     menu = Object.assign({},menu,metricObj['dimension_'+menu.key]);
                 }
                 dataSource.push(menu);
             });
-            if(dimensionIds && dimensionIds.length){
-                let array = [];
-                dimensions.forEach(item => {
-                    if(dimensionIds.indexOf(item.key + '') !== -1 && array.indexOf(item) == -1){
-                        array.push(item);
-                    }
-                });
-                dataSource = array;
-            }
         }
         let pagination = {
             pageSize: 50,
@@ -119,7 +99,7 @@ class DataGridTable extends Component {
             dataGridTableHtmlStyle = 'v-hide-div';
             spinHtmlStyle = 'v-init-loading';
         }
-        const xValue = columns.length > 1 ? 100 + 140*(columns.length - 1) : 100;
+        const xValue = columns.length > 1 ? 120 + 140*(columns.length - 1) : 120;
         let tableParams = {
             columns: columns,
             dataSource: []
