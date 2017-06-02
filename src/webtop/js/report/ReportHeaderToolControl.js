@@ -64,6 +64,11 @@ class ReportHeaderToolControl extends Component {
                         <Icon type="export"/>
                     </Tooltip>
                 </li>
+                <li onClick={this.handleViewReport.bind(this)}>
+                    <Tooltip placement="top" title={lang.view}>
+                        <Icon type="eye"/>
+                    </Tooltip>
+                </li>
             </ul>;
         }
         return (
@@ -208,17 +213,21 @@ class ReportHeaderToolControl extends Component {
         }
     }
 
+    handleViewReport(){
+        const {router,params} = this.props;
+        if(params && params.reportId){
+            const href = this.parseExportReportUrlParams();
+            let exportUrl = `/exportReports/reportTemplate/${params.reportId}`;
+            if(href){
+                exportUrl = exportUrl + '?' + href;
+            }
+            router.push(exportUrl);
+            return false;
+        }
+    }
+
     handleExportReport(){
-        const {router,params,state} = this.props;
-        // if(params && params.reportId){
-        //     const href = this.parseExportReportUrlParams();
-        //     let exportUrl = `/exportReports/reportTemplate/${params.reportId}`;
-        //     if(href){
-        //         exportUrl = exportUrl + '?' + href;
-        //     }
-        //     router.push(exportUrl);
-        //     return false;
-        // }
+        const {params,state} = this.props;
         if(state == 'view'){
             const {reportId} = params;
             const queryString = this.parseExportReportUrlParams();

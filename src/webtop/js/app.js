@@ -134,6 +134,7 @@ class Root extends Component {
                         <Route path="reports" component={ReportInfoPage}/>
                         <Route path="reports" component={ReportPage}>
                             <Route path="new" component={MakeReportPage}/>
+                            <Route path="edit" component={MakeReportPage}/>
                             <Route path=":reportId" component={ViewReportPage}/>
                             <Route path=":reportId/edit" component={MakeReportPage}/>
                         </Route>

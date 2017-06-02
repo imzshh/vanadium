@@ -24,6 +24,23 @@
   height: 100%;
 }
 
+.v-modal-link {
+  display: block;
+  text-align: center;
+  padding: 20px 30px;
+  width: 100%;
+  cursor: pointer;
+  color: $dark-color;
+  &:hover {
+    background-color: $border-color;
+    color: $primary-color;
+  }
+  &:not(:last-child){
+    box-sizing: border-box;
+    border-bottom: 1px solid $border-color;
+  }
+}
+
 .v-make-report-tool {
   position: absolute;
   top: 50px;
