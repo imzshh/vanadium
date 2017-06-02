@@ -698,4 +698,8 @@ export function removeEventHandler(type, func) {
     }
 }
 
+export function openDownloadURL(url) {
+    location.href = url;
+}
+
 export const apiPath = "/api/v1";

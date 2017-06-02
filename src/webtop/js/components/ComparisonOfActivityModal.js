@@ -3,6 +3,8 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as objectUtility from '../utilities/objectUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,Table,Card,InputNumber,Modal,Spin,message} from 'antd';
 import {listComparisonOfActivities,listDimensionMetricSet} from '../apis/activityApi';
 
@@ -238,6 +240,7 @@ class ComparisonOfActivityModal extends Component {
                     <li>{lang.samplesCount}:</li>
                     <li><InputNumber value={samples} style={{margin:'0 3px'}} onChange={this.handleSamplesChange.bind(this)}></InputNumber></li>
                     <li><Button type='primary' onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button></li>
+                    <li><Button type='button' onClick={this.handleBtnExportClick.bind(this)}>{lang.export}</Button></li>
                 </ul>
                 <Card>
                     <ComparisonOfActivityChart data={chartsData} animation={false} chartType='bar' onClick={this.handleChartClick.bind(this)}/>
@@ -261,7 +264,7 @@ class ComparisonOfActivityModal extends Component {
         let isUpdateTable = (nextProps.visible == true && nextProps.visible != this.props.visible) ||
             nextState.samples != this.state.samples;
         if(isUpdateTable){
-            this.getPointsData(nextProps);
+            this.queryData(nextProps);
         }
         if(nextState.dimensionId != this.state.dimensionId || isUpdateTable){
             this.getDimensionMetricSetData(nextState);
@@ -294,12 +297,12 @@ class ComparisonOfActivityModal extends Component {
         return className;
     }
 
-    getPointsData(nowProps){
-        const {activity,partId,regionId,lang} = nowProps;
+    getPointsData(props){
+        const { activity, partId, regionId, lang } = props;
         const {samples} = this.state;
         if(!activity || !activity.id){
             message.error(lang.noSelectedActivity);
-            return;
+            return null;
         }
         const options = {
             backtracking: samples,
@@ -311,24 +314,36 @@ class ComparisonOfActivityModal extends Component {
             options.modelId = partId;
         }else{
             message.error(lang.noSelectedPart);
-            return;
+            return null;
         }
-        listComparisonOfActivities(options).then(({request,body}) => {
-            if(this.isMountedFlag){
+
+        return options;
+    }
+
+    queryData(props) {
+        var options = this.getPointsData(props);
+        listComparisonOfActivities(options).then(({ request, body }) => {
+            if (this.isMountedFlag) {
                 this.setState({
                     comparisons: body.comparisons,
                     dimensionId: (body.comparisons)[0].dimension.id
                 });
             }
         }).catch(err => {
-            if(this.isMountedFlag) {
+            if (this.isMountedFlag) {
                 this.props.setError(err);
             }
         });
     }
 
     handleQueryClick(){
-        this.getPointsData(this.props);
+        this.queryData(this.props);
+    }
+
+    handleBtnExportClick() {
+        var options = this.getPointsData(this.props);
+        var url = "/export/activityDimensionStatisticComparisons?" + objectUtility.serializeToFormUrlencoded(options);
+        webtopUtility.openDownloadURL(url);
     }
 
     handleGetTableRowData(data){
@@ -365,9 +380,8 @@ class ComparisonOfActivityModal extends Component {
         let dataSource = [];
         const list = ['amount','average','sigma','sixSigma','cp','cpk','pp','ppk','minimal','maximal','range','percentageInSpec'];
         if(data){
-            data.forEach(item => {
-                let dimension = item.dimension;
-                let comparison = item.comparison;
+            data.forEach(comparison => {
+                let dimension = comparison.dimension;
                 let obj = {
                     key: dimension.id,
                     pointName: dimension.name
