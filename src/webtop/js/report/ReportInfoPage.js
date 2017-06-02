@@ -4,9 +4,10 @@
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Spin,Icon,message,Modal,Dropdown,Button} from 'antd';
+const confirm = Modal.confirm;
 import {Link} from 'react-router';
 
-import Grid from '../components/Grid';
+import * as reportApi from '../apis/reportApi';
 
 class ReportInfoPage extends Component {
 
@@ -20,13 +21,23 @@ class ReportInfoPage extends Component {
     render(){
         const {lang,reportsTemplate} = this.props;
         const {modalVisible} = this.state;
-        const reports = [];
+        const reportTplMenu = [];
         reportsTemplate && reportsTemplate.forEach(item => {
-            reports.push({
-                id: item.get('id'),
-                name: item.get('name'),
-                url: `reports/${item.get('id')}`
-            });
+            reportTplMenu.push(<div className="v-report-template-item" key={item.get('id')}>
+                <div className="v-template-btn-menu">
+                    <div className="v-template-btn-menu-item">
+                        <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
+                            <Icon type="delete"/>
+                        </span>
+                    </div>
+                    <div className="v-template-btn-menu-item">
+                        <Link to={`reports/${item.get('id')}/edit`}>
+                            <Icon type="edit"/>
+                        </Link>
+                    </div>
+                </div>
+                <Link to={`reports/${item.get('id')}`} className="v-template-menu-link">{item.get('name')}</Link>
+            </div>);
         });
         return (
             <div className="v-app-wrap">
@@ -40,7 +51,9 @@ class ReportInfoPage extends Component {
                                     <Link to={'/reports/new'} className="v-modal-link">{lang.newTemplate}</Link>
                                 </Modal>
                             </div>
-                            <Grid data={reports} span={6} gutter={16} isLink={true}/>
+                            <div className="v-report-template-menu">
+                                {reportTplMenu}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -49,10 +62,15 @@ class ReportInfoPage extends Component {
     }
 
     componentDidMount() {
+        this.isMountedFlag = true;
         const {reportsTemplate,listReportsTemplateRequest} = this.props;
         if(!reportsTemplate || !reportsTemplate.count()){
             listReportsTemplateRequest();
         }
+    }
+
+    componentWillUnmount(){
+        this.isMountedFlag = false;
     }
 
     handleCloseModal(){
@@ -64,6 +82,29 @@ class ReportInfoPage extends Component {
     handleAddReportTemplateClick(){
         this.setState({
             modalVisible: true
+        });
+    }
+
+    handleDeleteCurrentReportTpl(report){
+        const reportId = report.get('id');
+        const reportName = report.get('name');
+        const {setError,lang} = this.props;
+        confirm({
+            title: lang.sureDeleteReportTemplate(reportName),
+            onOk: () => {
+                reportApi.deleteReportById(reportId).then(() => {
+                    if(this.isMountedFlag){
+                        message.success(lang.deletedSuccessfully);
+                    }
+                }).catch(err => {
+                    if(this.isMountedFlag){
+                        setError(err);
+                    }
+                });
+            },
+            onCancel() {
+
+            },
         });
     }
 }
