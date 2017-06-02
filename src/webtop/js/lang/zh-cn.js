@@ -876,6 +876,7 @@ export default {
     summarySetting: '概览设置',
     summaryType: '概览类型',
     surpassReject: '超过reject',
+    systemDetectUnsavedTemplatesAndOpen: '系统检测出有未保存的模板，是否打开？',
     systemInitialize: '系统初始化',
     systemManagement: '系统管理',
     systemSet: '系统设置',

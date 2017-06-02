@@ -11,6 +11,7 @@ import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import {Form,Modal,message} from 'antd';
+const confirm = Modal.confirm;
 import uuid from 'node-uuid';
 import * as reportApi from '../apis/reportApi';
 
@@ -207,13 +208,13 @@ class MakeReportPage extends Component {
     cacheTemplateInNew(reportTpl){
         const {routes} = this.props;
         const routePath = routes[2] && routes[2].path;
-        if((routePath == 'new' || routePath == 'edit') && reportTpl){
+        if(routePath == 'new' && reportTpl){
             webtopUtility.setLocalStorageItem('report_template',JSON.stringify(reportTpl));
         }
     }
 
     initReportPage(){
-        const {routes} = this.props;
+        const {routes,lang} = this.props;
         const {reportId} = this.props.params || {};
         if(reportId){
             this.getReportTemplateData(reportId);
@@ -227,12 +228,25 @@ class MakeReportPage extends Component {
                 console.log(err);
             }
         }
-        if(!reportTemplate || (routes[2] && routes[2].path == 'new')){
-            if(routes[2] && routes[2].path == 'new'){
-                webtopUtility.removeLocalStorageItem('report_template');
-            }
+        if(reportTemplate){
+            confirm({
+                title: lang.systemDetectUnsavedTemplatesAndOpen,
+                onOk: () => {
+                    this.setReportTemplate(reportTemplate);
+                },
+                onCancel: () => {
+                    webtopUtility.removeLocalStorageItem('report_template');
+                    reportTemplate = this.initReportParamsSet();
+                    this.setReportTemplate(reportTemplate);
+                },
+            });
+        }else{
             reportTemplate = this.initReportParamsSet();
+            this.setReportTemplate(reportTemplate);
         }
+    }
+
+    setReportTemplate(reportTemplate){
         const {pages} = reportTemplate || {};
         let pageId = null;
         pages && Object.keys(pages).forEach((key,index) => {

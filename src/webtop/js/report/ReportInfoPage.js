@@ -46,10 +46,6 @@ class ReportInfoPage extends Component {
                         <div className="v-part-info-content">
                             <div className="v-toolbar" style={{marginBottom: 10}}>
                                 <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReportTemplate}</Button>
-                                <Modal visible={modalVisible} footer={false} closable={false} onCancel={this.handleCloseModal.bind(this)}>
-                                    <Link to={'/reports/edit'} className="v-modal-link">{lang.cacheTemplate}</Link>
-                                    <Link to={'/reports/new'} className="v-modal-link">{lang.newTemplate}</Link>
-                                </Modal>
                             </div>
                             <div className="v-report-template-menu">
                                 {reportTplMenu}
@@ -73,22 +69,14 @@ class ReportInfoPage extends Component {
         this.isMountedFlag = false;
     }
 
-    handleCloseModal(){
-        this.setState({
-            modalVisible: false
-        });
-    }
-
     handleAddReportTemplateClick(){
-        this.setState({
-            modalVisible: true
-        });
+        this.context.router.push('/reports/new');
     }
 
     handleDeleteCurrentReportTpl(report){
         const reportId = report.get('id');
         const reportName = report.get('name');
-        const {setError,lang} = this.props;
+        const {setError,listReportsTemplateRequest,lang} = this.props;
         confirm({
             title: lang.sureDeleteReportTemplate(reportName),
             onOk: () => {
@@ -96,6 +84,8 @@ class ReportInfoPage extends Component {
                     if(this.isMountedFlag){
                         message.success(lang.deletedSuccessfully);
                     }
+                }).then(() => {
+                    listReportsTemplateRequest();
                 }).catch(err => {
                     if(this.isMountedFlag){
                         setError(err);

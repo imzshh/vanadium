@@ -879,6 +879,7 @@ export default {
     summarySetting: 'Summary setting',
     summaryType: 'Summary type',
     surpassReject: 'Surpass reject',
+    systemDetectUnsavedTemplatesAndOpen: 'Does the system detect unsaved templates, is it open?',
     systemInitialize: 'System initialize',
     systemManagement: 'System management',
     systemSet: 'System setting',
