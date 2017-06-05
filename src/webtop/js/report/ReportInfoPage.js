@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 import {Spin,Icon,Row,Col,message,Modal,Dropdown,Button} from 'antd';
 const confirm = Modal.confirm;
 
@@ -11,7 +12,7 @@ import Grid from '../components/Grid';
 class ReportInfoPage extends Component {
 
     render(){
-        const {lang,reportsTemplate,params} = this.props;
+        const {lang,reportsTemplate,params,appState,parts} = this.props;
         const {partId,regionId} = params || {};
         const reports = [];
         reportsTemplate && reportsTemplate.forEach(item => {
@@ -32,20 +33,32 @@ class ReportInfoPage extends Component {
         if(partId){
             paddingTop = '100px';
         }
+        const part = partId && parts.getById(partId);
+        const isPermission = webtopUtility.isPermissionOfTemplateManagement(appState,part);
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container"  style={{paddingTop: paddingTop}}>
                     <div className="v-part-info">
                         <div className="v-part-info-content">
-                            <div className="v-toolbar" style={{marginBottom: 10}}>
-                                <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReportTemplate}</Button>
-                            </div>
+                            {
+                                isPermission ? <div className="v-toolbar" style={{marginBottom: 10}}>
+                                    <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReportTemplate}</Button>
+                                </div> : ''
+                            }
                             <Grid data={reports} span={6} gutter={16} isLink={true}/>
                         </div>
                     </div>
                 </div>
             </div>
         )
+    }
+
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
     }
 
     componentDidMount() {
@@ -76,6 +89,8 @@ export default reduxUtility.connectComponent({
     component: ReportInfoPage,
     stateProps: [
         'lang',
+        'appState',
+        'parts',
         'reportsTemplate'
     ],
     actionProps: [

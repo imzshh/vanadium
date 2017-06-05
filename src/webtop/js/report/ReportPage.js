@@ -3,6 +3,7 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
 
 class ReportPage extends Component {
 
@@ -13,12 +14,25 @@ class ReportPage extends Component {
             </div>
         )
     }
+
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
+    }
 }
+
+ReportPage.contextTypes = {
+    router: PropTypes.object.isRequired
+};
 
 export default reduxUtility.connectComponent({
     component: ReportPage,
     stateProps: [
-        'lang'
+        'lang',
+        'appState'
     ],
     actionProps: [
         'setError'

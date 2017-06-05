@@ -22,7 +22,8 @@ class ReportHeaderToolControl extends Component {
     }
 
     render(){
-        const {lang,reportTpl,pageId,state} = this.props;
+        const {lang,reportTpl,pageId,state,parts,appState} = this.props;
+        const {partId} = this.props.params;
         const {reportName} = this.state;
         const {pages} = reportTpl || {};
         let pageCount = 0;
@@ -35,6 +36,8 @@ class ReportHeaderToolControl extends Component {
                 }
             });
         }
+        const part = partId && parts.getById(partId);
+        const isPermission = webtopUtility.isPermissionOfTemplateManagement(appState,part);
         if(state == 'view'){
             return <ul className="v-report-header-content">
                 <li>
@@ -54,11 +57,13 @@ class ReportHeaderToolControl extends Component {
                     <InputNumber min={1} max={pageCount} value={pageNum}
                                  onChange={this.handleJumpToPage.bind(this)}/>{`/${pageCount}`}
                 </li>
-                <li onClick={this.handleEditReport.bind(this)}>
-                    <Tooltip placement="top" title={lang.edit}>
-                        <Icon type="edit"/>
-                    </Tooltip>
-                </li>
+                {
+                    isPermission ? <li onClick={this.handleEditReport.bind(this)}>
+                        <Tooltip placement="top" title={lang.edit}>
+                            <Icon type="edit"/>
+                        </Tooltip>
+                    </li> : ''
+                }
                 <li onClick={this.handleExportReport.bind(this)}>
                     <Tooltip placement="top" title={lang.export}>
                         <Icon type="export"/>
@@ -413,7 +418,9 @@ class ReportHeaderToolControl extends Component {
 export default reduxUtility.connectComponent({
     component: ReportHeaderToolControl,
     stateProps: [
-        'lang'
+        'lang',
+        'appState',
+        'parts'
     ],
     actionProps: [
         'setError',

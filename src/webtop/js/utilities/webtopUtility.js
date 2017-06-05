@@ -121,11 +121,13 @@ export function getFirstNav(data){
             name: lang.psProcess
         });
     }
-    firstNav.push({
-        id: 'reports',
-        url: isLite ? "" : `/reports`,
-        name: lang.reportNav
-    });
+    // if(isAdmin || sysPermission['TemplateManagement']){
+    //     firstNav.push({
+    //         id: 'reports',
+    //         url: isLite ? "" : `/reports`,
+    //         name: lang.reportNav
+    //     });
+    // }
     return firstNav;
 }
 
@@ -440,7 +442,7 @@ export function getPartsSubNav(data) {
     if(isAdmin || (permission && permission['View'])){
         partsNavList = [{
             id: 'reportsTpl',
-            url: url + 'reportsTpl',
+            url: isLite ? "" : url + 'reportsTpl',
             name: lang.reportNav
         },{
             id: 'pointChart',
