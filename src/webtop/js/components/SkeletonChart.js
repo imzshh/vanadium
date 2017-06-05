@@ -62,7 +62,7 @@ class SkeletonChart extends Component {
                 this.setChartOptions();
             }
         }else{
-            if(nextProps.chartData != chartData && chartData){
+            if(nextProps.chartData != chartData){
                 this.setChartOptions();
             }
         }
