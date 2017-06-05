@@ -168,9 +168,10 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- init report setting start ---------------------------------*/
     initReportParamsSet(){
-        const {lang} = this.props;
+        const {lang,params} = this.props;
+        const {partId} = params || {};
         const  pageId = uuid.v1();
-        return {
+        const reportTpl = {
             attributes: {
                 paperType: {
                     label: lang.paperType,
@@ -184,7 +185,8 @@ class MakeReportPage extends Component {
                     },{
                         value: 'landscape',
                         name: lang.horizontalDir
-                    }]
+                    }],
+                    disableEditAttribute: true
                 },
                 zoom: {
                     label: lang.zoomRate,
@@ -197,6 +199,7 @@ class MakeReportPage extends Component {
                         included: false
                     },
                     editableInViewMode: true,
+                    disableEditAttribute: true,
                     valueSource: 'specified',
                     value: 1
                 }
@@ -210,6 +213,17 @@ class MakeReportPage extends Component {
                 }
             }
         };
+        if(partId){
+            reportTpl.attributes.partId = {
+                label: lang.part,
+                name: 'partId',
+                controlType: 'part',
+                disableEditAttribute: true,
+                valueSource: 'specified',
+                value: partId
+            };
+        }
+        return reportTpl;
     }
     /*---------------------------------- init report setting end ---------------------------------*/
 

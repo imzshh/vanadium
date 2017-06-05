@@ -221,6 +221,7 @@ export default {
     dataFormat: 'Data format',
     dataGrid:'Raw data',
     dataSource:'Data source',
+    dataSourceAlreadyExists:'Data source already exists',
     dataSourceName:'Data source name',
     dataSourceNameNotNull:'Data source name not null',
     dataSourceType:'Data source type',

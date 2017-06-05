@@ -44,10 +44,21 @@ class AddDataSourceFormModal extends Component {
     }
 
     handleSureSelectDataSource(){
-        const {onSure,lang} = this.props;
+        const {onSure,lang,dataSources} = this.props;
         const {dataSourceType,dataSourceName} = this.state;
         if(!dataSourceName){
             message.error(lang.dataSourceNameNotNull);
+            return false;
+        }
+        let isExistDataSource = false;
+        dataSources && Object.keys(dataSources).forEach(key => {
+            const {name} = dataSources[key];
+            if(dataSourceName == name){
+                isExistDataSource = true;
+            }
+        });
+        if(isExistDataSource){
+            message.error(lang.dataSourceAlreadyExists);
             return false;
         }
         let dataSourceFormItems = getDataSourceConfig(lang,dataSourceType);

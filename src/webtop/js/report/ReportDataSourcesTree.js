@@ -32,7 +32,7 @@ class ReportDataSourcesTree extends Component {
                     {dataSourceNodes}
                     <TreeNode key="add_dataSource" title={<Button type="dashed" style={{width: 100,height: 30}}><Icon type="plus"/></Button>} />
                 </Tree>
-                <AddDataSourceFormModal visible={addDataSourceModalVisible} onSure={this.handleSureAddDataSource.bind(this)}
+                <AddDataSourceFormModal visible={addDataSourceModalVisible} dataSources={options} onSure={this.handleSureAddDataSource.bind(this)}
                                         onCancel={this.handleCancelModal.bind(this)}/>
             </div>
         )
