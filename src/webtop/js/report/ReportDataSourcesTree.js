@@ -23,7 +23,7 @@ class ReportDataSourcesTree extends Component {
         const dataSourceNodes = [];
         options && Object.keys(options).forEach(key => {
             const dataSource = options[key];
-            dataSourceNodes.push(<TreeNode key={key} title={dataSource.id} />);
+            dataSourceNodes.push(<TreeNode key={key} title={dataSource.name} />);
         });
         return (
             <div>

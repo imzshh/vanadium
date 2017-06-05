@@ -166,7 +166,7 @@ class ReportHeaderToolControl extends Component {
                 const dataSource = dataSources[dataKey];
                 const dataAttributes = dataSource.attributes;
                 const dataAttributeList = [];
-                dataAttributes && Object.assign(dataAttributes).forEach(dataAttrKey => {
+                dataAttributes && Object.keys(dataAttributes).forEach(dataAttrKey => {
                     dataAttributeList.push(dataAttributes[dataAttrKey]);
                 });
                 dataSource.attributes = dataAttributeList;
@@ -202,9 +202,16 @@ class ReportHeaderToolControl extends Component {
 
     handleEditReport(){
         const {router,params} = this.props;
-        const {reportId} = params || {};
+        const {reportId,partId,regionId} = params || {};
         if(reportId && reportId != 'new'){
-            router && router.push(`/reports/${reportId}/edit`);
+            let editReportUrl = `/reports/${reportId}/edit`;
+            if(partId){
+                editReportUrl = `parts/${partId}/reportsTpl/${reportId}/edit`;
+                if(regionId){
+                    editReportUrl = `parts/${partId}/regions/${regionId}/reportsTpl/${reportId}/edit`;
+                }
+            }
+            router && router.push(editReportUrl);
         }
     }
 

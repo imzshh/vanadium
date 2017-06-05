@@ -438,13 +438,11 @@ export function getPartsSubNav(data) {
     const permission = getPartPermissionsByPart(part);
     let partsNavList = [];
     if(isAdmin || (permission && permission['View'])){
-        partsNavList = [
-        //     {
-        //     id: 'reportsTpl',
-        //     url: url + 'reportsTpl',
-        //     name: lang.reportNav
-        // },
-            {
+        partsNavList = [{
+            id: 'reportsTpl',
+            url: url + 'reportsTpl',
+            name: lang.reportNav
+        },{
             id: 'pointChart',
             url: url + 'pointChart',
             name: lang.dimensionChartNav

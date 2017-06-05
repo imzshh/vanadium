@@ -56,10 +56,15 @@ class MakeReportPage extends Component {
             currentComponent = pageComponents[currentComponentKey] || {};
         }
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
+        const {partId} = params || {};
+        let makeReportLayout = 'v-app-wrap';
+        if(partId){
+            makeReportLayout = 'v-make-report-in-part';
+        }
         return (
-            <div className="v-app-wrap">
+            <div className={makeReportLayout}>
                 <div className="v-main-container">
-                    <div className="v-make-report-page">
+                    <div className='v-make-report-page'>
                         <div className="v-make-report-tool">
                             <MakeReportToolBox onSet={this.handleSetReport.bind(this)}/>
                         </div>
@@ -312,7 +317,7 @@ class MakeReportPage extends Component {
         let style = {};
         if(tabKey == 'dataSources' && currentComponentKey){
             dataSources[currentComponentKey].attributes = attrs;
-            tpl.dataSources = dataSources;
+            tpl.dataSources = Object.assign({},dataSources);
         }
         if(tabKey == 'components' && currentComponentKey){
             if(currentComponentKey == 'report_one'){

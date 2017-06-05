@@ -53,8 +53,13 @@ class ViewReportPage extends Component {
                 }
             });
         }
+        const {partId} = params || {};
+        let viewReportLayout = 'v-app-wrap';
+        if(partId){
+            viewReportLayout = 'v-make-report-in-part';
+        }
         return (
-            <div className="v-app-wrap">
+            <div className={viewReportLayout}>
                 <div className="v-main-container">
                     <div className="v-view-report">
                         <div className="v-report-header">

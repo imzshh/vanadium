@@ -11,18 +11,30 @@ import Grid from '../components/Grid';
 class ReportInfoPage extends Component {
 
     render(){
-        const {lang,reportsTemplate} = this.props;
+        const {lang,reportsTemplate,params} = this.props;
+        const {partId,regionId} = params || {};
         const reports = [];
         reportsTemplate && reportsTemplate.forEach(item => {
+            let reportDetailsUrl = `reports/${item.get('id')}`;
+            if(partId){
+                reportDetailsUrl = `parts/${partId}/reportsTpl/${item.get('id')}`;
+                if(regionId){
+                    reportDetailsUrl = `parts/${partId}/regions/${regionId}/reportsTpl/${item.get('id')}`;
+                }
+            }
             reports.push({
                 id: item.get('id'),
                 name: item.get('name'),
-                url: `reports/${item.get('id')}`
+                url: reportDetailsUrl
             });
         });
+        let paddingTop = '60px';
+        if(partId){
+            paddingTop = '100px';
+        }
         return (
             <div className="v-app-wrap">
-                <div className="v-main-container"  style={{paddingTop: '60px'}}>
+                <div className="v-main-container"  style={{paddingTop: paddingTop}}>
                     <div className="v-part-info">
                         <div className="v-part-info-content">
                             <div className="v-toolbar" style={{marginBottom: 10}}>
@@ -44,7 +56,15 @@ class ReportInfoPage extends Component {
     }
 
     handleAddReportTemplateClick(){
-        this.context.router.push('/reports/new');
+        const {partId,regionId} = this.props.params;
+        let newReportUrl = `reports/new`;
+        if(partId){
+            newReportUrl = `parts/${partId}/reportsTpl/new`;
+            if(regionId){
+                newReportUrl = `parts/${partId}/regions/${regionId}/reportsTpl/new`;
+            }
+        }
+        this.context.router.push(newReportUrl);
     }
 }
 

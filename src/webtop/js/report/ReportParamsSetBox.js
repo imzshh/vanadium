@@ -104,7 +104,7 @@ class ReportParamsSetBox extends Component {
 
     componentWillReceiveProps(nextProps){
         const {selectedKey,reportTpl} = nextProps;
-        if(selectedKey != this.props.selectedKey){
+        if(selectedKey != this.props.selectedKey && selectedKey){
             const {dataSources} = reportTpl || {};
             this.setState({
                 selectedTabKey: dataSources && dataSources[selectedKey] ? "dataSources" : "components"
