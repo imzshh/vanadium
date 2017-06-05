@@ -197,10 +197,15 @@ export function getMeasuredValueMaxOrMin(tolerance,valueType) {
     return {maxValue,minValue};
 }
 
-function parseDimensionActivities(activities,metrics){
+function parseDimensionActivities(activities,metrics,cycleJson){
     let metricsCode = [];
     metrics && metrics.forEach(item => {
-        metricsCode.push(item.cycle.code);
+        let cycle = item.cycle;
+        if(cycleJson){
+            cycle = item.cycleId && cycleJson[item.cycleId];
+        }
+        const cycleCode = cycle && cycle.code;
+        metricsCode.push(cycleCode);
     });
     let activityList = null;
     if(activities){
@@ -219,6 +224,17 @@ function parseDimensionActivities(activities,metrics){
     return activityList;
 }
 
+function parseCyclesDataToJson(cycles){
+    let cycleJson = null;
+    if(cycles){
+        cycleJson = {};
+        cycles.forEach(cycle => {
+            cycleJson["cycle_"+cycle.id] = cycle;
+        });
+    }
+    return cycleJson;
+}
+
 export function setMetricChart(chartData,chartSet,activities){
     const {chartType = 'line',valueType = 'deviation',isShowActivities,isShowNullValue = false,lang} = chartSet || {};
     let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
@@ -226,9 +242,13 @@ export function setMetricChart(chartData,chartSet,activities){
     let activitiesYAxis = [];
     let activityList = null;
     if(chartData){
-        let {dimensions} = chartData;
+        let {dimensions,cycles} = chartData;
+        const cycleJson = parseCyclesDataToJson(cycles);
         dimensions && dimensions.forEach((dimension,dimensionIndex) => {
-            const {statistic,tolerances,metrics} = dimension;
+            let {statistic,tolerances,metrics} = dimension;
+            if(!metrics){
+                metrics = chartData.metrics;
+            }
             let tolerance =  {};
             if(tolerances){
                 tolerances.forEach(item => {
@@ -244,8 +264,17 @@ export function setMetricChart(chartData,chartSet,activities){
             let ls = valueType == 'deviation' ? tolerance.SpecLower : tolerance.SpecLower + tolerance.Nominal;
             let ur = valueType == 'deviation' ? tolerance.RejectUpper : tolerance.RejectUpper + tolerance.Nominal;
             let lr = valueType == 'deviation' ? tolerance.RejectLower : tolerance.RejectLower + tolerance.Nominal;
-            activityList = parseDimensionActivities(activities,metrics);
+            if(isShowActivities){
+                activityList = parseDimensionActivities(activities,metrics,cycleJson);
+            }
             metrics && metrics.forEach(function (metric) {
+                if(metric.dimensionId != dimension.id){
+                    return;
+                }
+                let cycle = metric.cycle;
+                if(cycleJson && metric.cycleId){
+                    cycle = cycleJson["cycle_"+metric.cycleId];
+                }
                 if(metric.flag == 1 || metric.flag == 4 || metric.flag == 8){
                     let barColor = webtopUtility.getGreenColor(),
                         value = '';
@@ -273,7 +302,7 @@ export function setMetricChart(chartData,chartSet,activities){
                         }
                         if (dimensionIndex === 0) {
                             const date = metric.time ? DateTime.parse(metric.time).toString() : '';
-                            const { code } = metric.cycle || {};
+                            const { code } = cycle || {};
                             if(isShowActivities && activityList){
                                 const metricDate = new Date(metric.time);
                                 activityList.forEach(activity => {
@@ -328,7 +357,7 @@ export function setMetricChart(chartData,chartSet,activities){
                     if(isShowNullValue){
                         if (dimensionIndex === 0) {
                             const date = metric.time ? DateTime.parse(metric.time).toString() : '';
-                            const {code} = metric.cycle || {};
+                            const {code} = cycle || {};
                             if(isShowActivities && activityList){
                                 const metricDate = new Date(metric.time);
                                 activityList.forEach(activity => {
@@ -383,7 +412,7 @@ export function setMetricChart(chartData,chartSet,activities){
             });
             maxValue = (maxValue + 0.1).toFixed(2);
             minValue = (minValue - 0.1).toFixed(2);
-            if(isShowActivities){
+            if(isShowActivities && activityList){
                 activityList.forEach(activity => {
                     const {occurredAt,title} = activity;
                     const activityTime = occurredAt ? DateTime.parse(occurredAt).toString() : '';
