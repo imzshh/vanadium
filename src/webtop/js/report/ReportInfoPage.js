@@ -63,8 +63,28 @@ class ReportInfoPage extends Component {
 
     componentDidMount() {
         const {reportsTemplate,listReportsTemplateRequest} = this.props;
+        const {partId} = this.props.params;
         if(!reportsTemplate || !reportsTemplate.count()){
-            listReportsTemplateRequest();
+            const options = {
+                targetType: 'part',
+                targetId: partId,
+                category: 'PartReport'
+            };
+            listReportsTemplateRequest(options);
+        }
+    }
+
+    componentDidUpdate(nextProps){
+        const {listReportsTemplateRequest} = this.props;
+        const {partId} = this.props.params;
+        const nextParams = nextProps.params;
+        if(partId != nextParams.partId){
+            const options = {
+                targetType: 'part',
+                targetId: partId,
+                category: 'PartReport'
+            };
+            listReportsTemplateRequest(options);
         }
     }
 

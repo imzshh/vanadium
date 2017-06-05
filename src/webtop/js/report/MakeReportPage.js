@@ -894,6 +894,7 @@ class MakeReportPage extends Component {
 
     createReportTemplate(options){
         const {setError,lang,listReportsTemplateRequest} = this.props;
+        const {partId} = this.props.params;
         reportApi.createReport({report:options}).then(({request,body}) => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -901,7 +902,12 @@ class MakeReportPage extends Component {
                 webtopUtility.removeLocalStorageItem('report_template');
             }
         }).then(() => {
-            listReportsTemplateRequest && listReportsTemplateRequest();
+            const options = {
+                targetType: 'part',
+                targetId: partId,
+                category: 'PartReport'
+            };
+            listReportsTemplateRequest && listReportsTemplateRequest(options);
         }).catch(err => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -913,6 +919,7 @@ class MakeReportPage extends Component {
 
     updateReportTemplate(options){
         const {setError,lang,listReportsTemplateRequest} = this.props;
+        const {partId} = this.props.params;
         const reportId = options.id;
         reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
             if(this.isMountedReportFlag){
@@ -921,7 +928,12 @@ class MakeReportPage extends Component {
                 webtopUtility.removeLocalStorageItem('report_template');
             }
         }).then(() => {
-            listReportsTemplateRequest && listReportsTemplateRequest();
+            const options = {
+                targetType: 'part',
+                targetId: partId,
+                category: 'PartReport'
+            };
+            listReportsTemplateRequest && listReportsTemplateRequest(options);
         }).catch(err => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;

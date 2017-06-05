@@ -135,6 +135,7 @@ class ReportHeaderToolControl extends Component {
 
     handleSaveReport(){
         const {reportTpl,onSave} = this.props;
+        const {partId} = this.props.params;
         if(!this.isSaveReportFinishedFlag){
             return null;
         }
@@ -148,11 +149,11 @@ class ReportHeaderToolControl extends Component {
         }
         const detail = this.parseReportTpl(reportTpl);
         const options = {
-            category: "ReportsTemplate",
+            category: "PartReport",
             detail: detail,
             name: reportName,
-            targetId: '',
-            targetType: "report"
+            targetId: partId,
+            targetType: "part"
         };
         onSave && onSave(options);
     }
@@ -423,7 +424,6 @@ export default reduxUtility.connectComponent({
         'parts'
     ],
     actionProps: [
-        'setError',
-        'listReportsTemplateRequest'
+        'setError'
     ]
 });
