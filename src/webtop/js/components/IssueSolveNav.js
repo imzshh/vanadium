@@ -32,6 +32,15 @@ class IssueSolveNav extends Component {
             </div>
         )
     }
+
+    componentDidMount(){
+        const { pendingIssues, listPendingIssuesCountRequest,routes} = this.props;
+        if(routes && routes.length > 1 && routes[1].path.indexOf('PSProcess') != -1){
+            if(!pendingIssues || !pendingIssues.length){
+                listPendingIssuesCountRequest();
+            }
+        }
+    }
 }
 
 export default reduxUtility.connectComponent({
@@ -42,6 +51,6 @@ export default reduxUtility.connectComponent({
         'pendingIssues'
     ],
     actionProps: [
-        'listPendingIssuesRequest'
+        'listPendingIssuesCountRequest'
     ]
 });

@@ -1,10 +1,10 @@
 /**
- * Created by benyue.liu on 2016/10/28.
+ * Created by benyue.liu on 2016/10/25.
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Steps,Button,Input,Collapse,message} from 'antd';
+import {Steps,Button,Collapse,Input,message} from 'antd';
 const Step = Steps.Step;
 const Panel = Collapse.Panel;
 
@@ -12,33 +12,40 @@ import IssueProcessTable from '../components/IssueProcessTable';
 import IssueProcessSearchForm from '../components/IssueProcessSearchForm';
 import * as issueApi from '../apis/issueApi';
 
-class AllIssueProcessPage extends Component {
+class IssueListSection extends Component {
 
     constructor(props){
         super(props);
         this.state = {
+            pageSize: 20,
             showType: null,
-            issues: null
+            issues: null,
+            isLoading: false,
         };
     }
 
     render(){
         const {lang} = this.props;
-        const {showType,issues} = this.state;
+        const {
+            showType,
+            pageNum,
+            pageSize,
+            totalCount,
+            issues,
+            isLoading
+        } = this.state;
         const tableStyle = {
             height: `calc(100vh - 260px)`,
             minHeight: 300
         };
         if(showType == 'advanced'){
-            tableStyle.height = `calc(100vh - 290px)`;
+            tableStyle.height = `calc(100vh - 390px)`;
         }
         return (
             <div className="v-ps-table-content">
                 <IssueProcessSearchForm onCommonSearch={this.handleCommonSearchIssueProcess.bind(this)} onShowType={this.handleGetShowTypeChange.bind(this)}
                                         onAdvancedSearch={this.handleAdvancedSearchIssueProcess.bind(this)}/>
-                <IssueProcessTable data={issues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)} cancel={true}>
-
-                </IssueProcessTable>
+                <IssueProcessTable data={issues} style={tableStyle} onRowClick={this.handleGetRowData.bind(this)} isLoading={isLoading} pageNum={pageNum} totalCount={totalCount} pageSize={pageSize} onPagenationChange={this.handlePagenationChange.bind(this)} />
             </div>
         )
     }
@@ -53,7 +60,15 @@ class AllIssueProcessPage extends Component {
 
     componentDidMount(){
         this.isMountedFlag = true;
-        this.getMyIssueList();
+        this.queryIssueList(1);
+    }
+
+    componentDidUpdate(prevProps, prevState) {
+        let originGroup = this.getIssueGroupFromProps(prevProps);
+        let newGroup = this.getIssueGroupFromProps(this.props);
+        if (originGroup != newGroup) {
+            this.queryIssueList(1);
+        }
     }
 
     componentWillUnmount(){
@@ -69,7 +84,7 @@ class AllIssueProcessPage extends Component {
     handleCommonSearchIssueProcess(value){
         if(value){
             const options = {
-                queryType: 4,
+                queryType: 2,
                 key: value
             };
             this.listIssuesByFuzzyQuery(options);
@@ -79,11 +94,20 @@ class AllIssueProcessPage extends Component {
     handleAdvancedSearchIssueProcess(values){
         if(values){
             const options = {
-                queryType: 4,
+                queryType: 2,
                 queryCondition: values
             };
             this.listIssuesByAdvancedSearch(options);
         }
+    }
+
+    handlePagenationChange(pageNum, pageSize) {
+        console.log(pageNum, pageSize);
+        this.setState({
+            pageNum: pageNum,
+        }, () => {
+            this.queryIssueList(pageNum);
+        });
     }
 
     handleGetRowData(data){
@@ -93,14 +117,48 @@ class AllIssueProcessPage extends Component {
         }
     }
 
-    getMyIssueList() {
-        issueApi.listUncompletedIssue().then(({request,body}) => {
+    getIssueGroupFromProps(props) {
+        let {group} = props;
+        if (group) {
+            return group;
+        }
+
+        group = props.routes[this.props.routes.length - 1].path;
+        if (group == 'my-participated') {
+            group = 'myParticipated';
+        } else if (group == 'my-pending') {
+            group = 'myPending';
+        }
+
+        return group;
+    }
+
+    queryIssueList(pageNum) {
+        let group = this.getIssueGroupFromProps(this.props);
+        let {pageSize} = this.state;
+
+        let listIssuesOption = {
+            group,
+            pageNum,
+            pageSize,
+        };
+
+        this.setState({
+            isLoading: true,
+        });
+        issueApi.listIssues(listIssuesOption).then(({request,body}) => {
             if(this.isMountedFlag){
                 this.setState({
-                    issues: body.issues
+                    isLoading: false,
+                    issues: body.issues.list,
+                    pageNum: body.issues.pageNum,
+                    totalCount: body.issues.totalCount,
                 });
             }
         }).catch(err => {
+            this.setState({
+                isLoading: false,
+            });
             if(this.isMountedFlag){
                 this.props.setError(err);
             }
@@ -136,12 +194,12 @@ class AllIssueProcessPage extends Component {
     }
 }
 
-AllIssueProcessPage.contextTypes = {
+IssueListSection.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: AllIssueProcessPage,
+    component: IssueListSection,
     stateProps: [
         'lang',
         'appState'

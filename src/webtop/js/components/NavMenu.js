@@ -8,18 +8,14 @@ import {Menu,Badge,Modal,Tooltip} from 'antd';
 class NavMenu extends Component {
 
     render(){
-        let {data,current,pendingIssues,lang} = this.props;
+        let {data,current,pendingIssuesCount,lang} = this.props;
         let menus = [];
         if(data && data.length){
             data.forEach(item => {
                 let title = item.name;
                 if(item.id == 'issues'){
-                    let issueCount = 0;
-                    if(pendingIssues){
-                        issueCount = pendingIssues.length;
-                    }
                     title = <div>
-                            {item.name}<Badge count={issueCount} overflowCount={10} style={{marginTop: '-3px'}}/>
+                            {item.name}<Badge count={pendingIssuesCount} overflowCount={10} style={{marginTop: '-3px'}}/>
                         </div>;
                 }
                 if(!item.url){
@@ -42,15 +38,6 @@ class NavMenu extends Component {
 
     componentWillMount(){
         this.pushPageUrl();
-    }
-
-    componentDidMount(){
-        const {pendingIssues,listPendingIssuesRequest,routes} = this.props;
-        if(routes && routes.length > 1 && routes[1].path.indexOf('PSProcess') != -1){
-            if(!pendingIssues || !pendingIssues.length){
-                listPendingIssuesRequest();
-            }
-        }
     }
 
     pushPageUrl(){
@@ -98,10 +85,9 @@ export default reduxUtility.connectComponent({
     component: NavMenu,
     stateProps: [
         'lang',
-        'pendingIssues'
+        'pendingIssuesCount'
     ],
     actionProps: [
         'setError',
-        'listPendingIssuesRequest'
     ]
 });

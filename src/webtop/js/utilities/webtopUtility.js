@@ -117,7 +117,7 @@ export function getFirstNav(data){
     if(isAdmin || sysPermission['IssueFeedback']){
         firstNav.push({
             id: 'PSProcess',
-            url: isLite ? "" : `/PSProcess`,
+            url: isLite ? "" : `/PSProcess/issues`,
             name: lang.psProcess
         });
     }
@@ -498,7 +498,7 @@ export function getPSProcessSubNav(data) {
             psProcessNavList.push({
                 id: 'initiatingProcess',
                 url: url + 'initiatingProcess',
-                name: lang.initiateProcess
+                name: lang.newIssue
             });
         }
     }
@@ -514,32 +514,39 @@ export function getIssueListSubNav(data) {
     const permission = getSystemPermissions(appState);
     const issueListNav = [];
     if(isAdmin || permission){
-        if(isAdmin || permission['IssueFeedback']){
+        if (isAdmin || permission['IssueFeedback']) {
             issueListNav.push({
-                id: 'aboutMe',
-                url: url + 'aboutMe',
-                name: lang.aboutMe
+                id: 'my-pending',
+                url: url + 'my-pending',
+                name: lang.issueGroupMyPending
             });
         }
         if(isAdmin || permission['IssueFeedback']){
             issueListNav.push({
-                id: 'pending',
-                url:  url + 'pending',
-                name: lang.myTask
+                id: 'my-participated',
+                url: url + 'my-participated',
+                name: lang.issueGroupMyParticipated
             });
         }
         if(isAdmin || permission['IssueQuery']){
             issueListNav.push({
-                id: 'all',
-                url:  url + 'all',
-                name: lang.allIssueProcess
+                id: 'open',
+                url:  url + 'open',
+                name: lang.issueGroupAllOpen
+            });
+        }
+        if (isAdmin || permission['IssueFeedback']){
+            issueListNav.push({
+                id: 'draft',
+                url:  url + 'draft',
+                name: lang.issueGroupDraft
             });
         }
         if(isAdmin || permission['IssueQuery']){
             issueListNav.push({
                 id: 'canceled',
                 url:  url + 'canceled',
-                name: lang.canceledProcess
+                name: lang.issueGroupCanceled
             });
         }
     }

@@ -1,18 +1,23 @@
-/**
- * Created by benyue.liu on 2016/10/28.
- */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
+import * as webtopUtility from '../utilities/webtopUtility';
+import * as issueApi from '../apis/issueApi';
 
 import ThreeLevelNav from '../components/ThreeLevelNav';
 
-class IssueListPage extends Component {
+class IssueListContainer extends Component {
+    constructor(props) {
+        super(props);
+        this.state = {
+            showType: null,
+            issues: null
+        };
+    }
 
     render(){
         const {routes,lang,appState} = this.props;
         let url = `/PSProcess/issues/`;
-        const data = webtop.getIssueListSubNav({appState,url,lang});
+        const data = webtopUtility.getIssueListSubNav({appState,url,lang});
         const divStyle = {
             position: 'relative',
             top: '30px',
@@ -21,6 +26,7 @@ class IssueListPage extends Component {
             width: '100%',
             height: '100%'
         };
+
         return(
             <div>
                 <ThreeLevelNav data={data} routes={routes} context={this.context}></ThreeLevelNav>
@@ -33,19 +39,20 @@ class IssueListPage extends Component {
 
     componentWillMount(){
         const {appState} = this.props;
-        const isLite = webtop.isLiteApp(appState);
+        const isLite = webtopUtility.isLiteApp(appState);
         if(isLite){
             this.context.router.push('/liteInfo');
         }
     }
+
 }
 
-IssueListPage.contextTypes = {
+IssueListContainer.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: IssueListPage,
+    component: IssueListContainer,
     stateProps: [
         'lang',
         'appState'

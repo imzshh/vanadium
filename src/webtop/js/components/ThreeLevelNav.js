@@ -11,8 +11,7 @@ const MenuItem = Menu.Item;
 class ThreeLevelNav extends Component {
 
     render(){
-        let {data,routes,params} = this.props;
-        let selectedKey = '';
+        let {selectedKey, data,routes,params} = this.props;
         if(data && data.length){
             data.forEach(item => {
                 if(routes){

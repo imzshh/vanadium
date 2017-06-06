@@ -562,7 +562,7 @@ class ViewIssueDetailPage extends Component {
                     if (isReturn) {
                         promptMes = lang.returnSuccessfully;
                     }
-                    this.context.router.push(`/PSProcess/issues/aboutMe`);
+                    this.context.router.push(`/PSProcess/issues/my-participated`);
                 }
                 message.success(promptMes);
             }
@@ -609,9 +609,9 @@ class ViewIssueDetailPage extends Component {
             return;
         }
         const {issueTitle} = this.state;
-        let title = issueTitle + '...';
-        if (issueTitle && issueTitle.length > 5) {
-            title = issueTitle.substring(0, 5) + '...';
+        let title = issueTitle;
+        if (issueTitle && issueTitle.length > 10) {
+            title = issueTitle.substring(0, 10) + '...';
         }
         confirm({
             title: lang.sureCancelIssue(title),
