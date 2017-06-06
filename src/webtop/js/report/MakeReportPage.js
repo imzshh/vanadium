@@ -53,10 +53,15 @@ class MakeReportPage extends Component {
             pageComponents = pages["_"+currentPageId] && pages["_"+currentPageId].components;
         }
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
+        const {partId} = params || {};
+        let makeReportLayout = 'v-app-wrap';
+        if(partId){
+            makeReportLayout = 'v-make-report-in-part';
+        }
         return (
-            <div className="v-app-wrap">
+            <div className={makeReportLayout}>
                 <div className="v-main-container">
-                    <div className="v-make-report-page">
+                    <div className='v-make-report-page'>
                         <div className="v-make-report-tool">
                             <MakeReportToolBox onSet={this.handleSetReport.bind(this)}/>
                         </div>
@@ -159,9 +164,10 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- init report setting start ---------------------------------*/
     initReportParamsSet(){
-        const {lang} = this.props;
+        const {lang,params} = this.props;
+        const {partId} = params || {};
         const  pageId = uuid.v1();
-        return {
+        const reportTpl = {
             attributes: {
                 paperType: {
                     label: lang.paperType,
@@ -175,7 +181,8 @@ class MakeReportPage extends Component {
                     },{
                         value: 'landscape',
                         name: lang.horizontalDir
-                    }]
+                    }],
+                    disableEditAttribute: true
                 },
                 zoom: {
                     label: lang.zoomRate,
@@ -188,6 +195,7 @@ class MakeReportPage extends Component {
                         included: false
                     },
                     editableInViewMode: true,
+                    disableEditAttribute: true,
                     valueSource: 'specified',
                     value: 1
                 }
@@ -201,6 +209,17 @@ class MakeReportPage extends Component {
                 }
             }
         };
+        if(partId){
+            reportTpl.attributes.partId = {
+                label: lang.part,
+                name: 'partId',
+                controlType: 'part',
+                disableEditAttribute: true,
+                valueSource: 'specified',
+                value: partId
+            };
+        }
+        return reportTpl;
     }
     /*---------------------------------- init report setting end ---------------------------------*/
 
@@ -336,7 +355,7 @@ class MakeReportPage extends Component {
         let style = {};
         if(tabKey == 'dataSources' && currentComponentKey){
             dataSources[currentComponentKey].attributes = attrs;
-            tpl.dataSources = dataSources;
+            tpl.dataSources = Object.assign({},dataSources);
         }
         if(tabKey == 'components' && currentComponentKey){
             if(currentComponentKey == 'report_one'){
@@ -853,6 +872,7 @@ class MakeReportPage extends Component {
 
     createReportTemplate(options){
         const {setError,lang,listReportsTemplateRequest} = this.props;
+        const {partId} = this.props.params;
         reportApi.createReport({report:options}).then(({request,body}) => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -862,7 +882,12 @@ class MakeReportPage extends Component {
                 this.context.router.push(`/reports/${id}/edit`);
             }
         }).then(() => {
-            listReportsTemplateRequest && listReportsTemplateRequest();
+            const options = {
+                targetType: 'part',
+                targetId: partId,
+                category: 'PartReport'
+            };
+            listReportsTemplateRequest && listReportsTemplateRequest(options);
         }).catch(err => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -874,6 +899,7 @@ class MakeReportPage extends Component {
 
     updateReportTemplate(options){
         const {setError,lang,listReportsTemplateRequest} = this.props;
+        const {partId} = this.props.params;
         const reportId = options.id;
         reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
             if(this.isMountedReportFlag){
@@ -882,7 +908,12 @@ class MakeReportPage extends Component {
                 webtopUtility.removeLocalStorageItem('report_template');
             }
         }).then(() => {
-            listReportsTemplateRequest && listReportsTemplateRequest();
+            const options = {
+                targetType: 'part',
+                targetId: partId,
+                category: 'PartReport'
+            };
+            listReportsTemplateRequest && listReportsTemplateRequest(options);
         }).catch(err => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;

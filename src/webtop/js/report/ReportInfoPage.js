@@ -3,7 +3,17 @@
  */
 import React, {Component, PropTypes} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Spin,Icon,message,Modal,Dropdown,Button} from 'antd';
+import * as webtopUtility from '../utilities/webtopUtility';
+import {
+    Spin,
+    Icon,
+    Row,
+    Col,
+    message,
+    Modal,
+    Dropdown,
+    Button
+} from 'antd';
 const confirm = Modal.confirm;
 import {Link} from 'react-router';
 
@@ -14,41 +24,51 @@ class ReportInfoPage extends Component {
     constructor(props){
         super(props);
         this.state = {
-            modalVisible: false
         }
     }
 
     render(){
         const {lang,reportsTemplate} = this.props;
-        const {modalVisible} = this.state;
-        const reportTplMenu = [];
-        reportsTemplate && reportsTemplate.forEach(item => {
-            reportTplMenu.push(<div className="v-report-template-item" key={item.get('id')}>
-                <div className="v-template-btn-menu">
-                    <div className="v-template-btn-menu-item">
-                        <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
-                            <Icon type="delete"/>
-                        </span>
-                    </div>
-                    <div className="v-template-btn-menu-item">
-                        <Link to={`reports/${item.get('id')}/edit`}>
-                            <Icon type="edit"/>
-                        </Link>
-                    </div>
-                </div>
-                <Link to={`reports/${item.get('id')}`} className="v-template-menu-link">{item.get('name')}</Link>
-            </div>);
-        });
+
+        let paddingTop = '60px';
+        if(partId){
+            paddingTop = '100px';
+        }
+        const part = partId && parts.getById(partId);
+        const hasPermission = webtopUtility.isPermissionOfTemplateManagement(appState,part);
         return (
             <div className="v-app-wrap">
-                <div className="v-main-container"  style={{paddingTop: '60px'}}>
+                <div className="v-main-container"  style={{paddingTop: paddingTop}}>
                     <div className="v-part-info">
                         <div className="v-part-info-content">
-                            <div className="v-toolbar" style={{marginBottom: 10}}>
-                                <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReportTemplate}</Button>
-                            </div>
+                            {
+                                hasPermission &&
+                                <div className="v-toolbar" style={{marginBottom: 10}}>
+                                    <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReportTemplate}</Button>
+                                </div>
+                            }
                             <div className="v-report-template-menu">
-                                {reportTplMenu}
+                                {
+                                    reportsTemplate && reportsTemplate.map(item => {
+                                        return (
+                                            <div className="v-report-template-item" key={item.get('id')}>
+                                                <div className="v-template-btn-menu">
+                                                    <div className="v-template-btn-menu-item">
+                                                        <span onClick={() => this.handleDeleteCurrentReportTpl(item)}>
+                                                            <Icon type="delete" />
+                                                        </span>
+                                                    </div>
+                                                    <div className="v-template-btn-menu-item">
+                                                        <Link to={`reports/${item.get('id')}/edit`}>
+                                                            <Icon type="edit" />
+                                                        </Link>
+                                                    </div>
+                                                </div>
+                                                <Link to={`reports/${item.get('id')}`} className="v-template-menu-link">{item.get('name')}</Link>
+                                            </div>
+                                        );
+                                    })
+                                }
                             </div>
                         </div>
                     </div>
@@ -57,11 +77,39 @@ class ReportInfoPage extends Component {
         )
     }
 
+    componentWillMount(){
+        const {appState} = this.props;
+        const isLite = webtopUtility.isLiteApp(appState);
+        if(isLite){
+            this.context.router.push('/liteInfo');
+        }
+    }
+
     componentDidMount() {
         this.isMountedFlag = true;
         const {reportsTemplate,listReportsTemplateRequest} = this.props;
+        const {partId} = this.props.params;
         if(!reportsTemplate || !reportsTemplate.count()){
-            listReportsTemplateRequest();
+            const options = {
+                targetType: 'part',
+                targetId: partId,
+                category: 'PartReport'
+            };
+            listReportsTemplateRequest(options);
+        }
+    }
+
+    componentDidUpdate(nextProps){
+        const {listReportsTemplateRequest} = this.props;
+        const {partId} = this.props.params;
+        const nextParams = nextProps.params;
+        if(partId != nextParams.partId){
+            const options = {
+                targetType: 'part',
+                targetId: partId,
+                category: 'PartReport'
+            };
+            listReportsTemplateRequest(options);
         }
     }
 
@@ -70,7 +118,15 @@ class ReportInfoPage extends Component {
     }
 
     handleAddReportTemplateClick(){
-        this.context.router.push('/reports/new');
+        const {partId,regionId} = this.props.params;
+        let newReportUrl = `reports/new`;
+        if(partId){
+            newReportUrl = `parts/${partId}/reportsTpl/new`;
+            if(regionId){
+                newReportUrl = `parts/${partId}/regions/${regionId}/reportsTpl/new`;
+            }
+        }
+        this.context.router.push(newReportUrl);
     }
 
     handleDeleteCurrentReportTpl(report){
@@ -107,6 +163,8 @@ export default reduxUtility.connectComponent({
     component: ReportInfoPage,
     stateProps: [
         'lang',
+        'appState',
+        'parts',
         'reportsTemplate'
     ],
     actionProps: [

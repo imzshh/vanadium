@@ -83,11 +83,7 @@ export function listSummaryReportsRequest(options){
     }
 }
 
-export function listReportsTemplateRequest(){
-    const options = {
-        targetType: 'report',
-        category: 'ReportsTemplate'
-    };
+export function listReportsTemplateRequest(options){
     return dispatch => {
         reportApi.listReports(options).then(({response, body}) => {
                 const err = body.error;

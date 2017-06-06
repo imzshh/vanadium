@@ -23,7 +23,7 @@ class ReportDataSourcesTree extends Component {
         const dataSourceNodes = [];
         options && Object.keys(options).forEach(key => {
             const dataSource = options[key];
-            dataSourceNodes.push(<TreeNode key={key} title={dataSource.id} />);
+            dataSourceNodes.push(<TreeNode key={key} title={dataSource.name} />);
         });
         return (
             <div>
@@ -32,7 +32,7 @@ class ReportDataSourcesTree extends Component {
                     {dataSourceNodes}
                     <TreeNode key="add_dataSource" title={<Button type="dashed" style={{width: 100,height: 30}}><Icon type="plus"/></Button>} />
                 </Tree>
-                <AddDataSourceFormModal visible={addDataSourceModalVisible} onSure={this.handleSureAddDataSource.bind(this)}
+                <AddDataSourceFormModal visible={addDataSourceModalVisible} dataSources={options} onSure={this.handleSureAddDataSource.bind(this)}
                                         onCancel={this.handleCancelModal.bind(this)}/>
             </div>
         )

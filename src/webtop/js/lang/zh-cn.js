@@ -219,6 +219,7 @@ export default {
     dataFormat: '数据格式',
     dataGrid:'数据列表',
     dataSource:'数据源',
+    dataSourceAlreadyExists:'数据源已存在',
     dataSourceName:'数据源名',
     dataSourceNameNotNull:'数据源名不能为空',
     dataSourceType:'数据源类型',

@@ -92,11 +92,7 @@ class FormSetControl extends Component {
                 items = itemCroup.items;
             }
             let {label,value,name,controlType,controlProps,valueSource,sourceFieldName,editableInViewMode,
-                controlChildren,controlBefore,controlAfter,sourceFieldValueType} = formItem || {};
-            let attributeState = 'edit';
-            if(name == 'zoom' || name == 'paperType'){
-                attributeState = null;
-            }
+                controlChildren,controlBefore,controlAfter,sourceFieldValueType,disableEditAttribute} = formItem || {};
             let ComponentType = null;
             let componentProps = {
                 value: value,
@@ -240,7 +236,7 @@ class FormSetControl extends Component {
                     {itemComponent}
                     {controlAfter}
                     {
-                        (level == 'report' || level == 'page') && state != 'view' && attributeState == 'edit' && valueSource ?
+                        (level == 'report' || level == 'page') && state != 'view' && !disableEditAttribute && valueSource ?
                             <div>
                                 <span className="v-report-delete-btn" onClick={() => this.handleEditFormItem(formItem)}><Icon type="edit" /></span>
                                 <span className="v-report-delete-btn" onClick={() => this.handleDeleteFormItem(formItem)}><Icon type="close-circle-o" /></span>

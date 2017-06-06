@@ -22,7 +22,8 @@ class ReportHeaderToolControl extends Component {
     }
 
     render(){
-        const {lang,reportTpl,pageId,state} = this.props;
+        const {lang,reportTpl,pageId,state,parts,appState} = this.props;
+        const {partId} = this.props.params;
         const {reportName} = this.state;
         const {pages} = reportTpl || {};
         let pageCount = 0;
@@ -35,6 +36,8 @@ class ReportHeaderToolControl extends Component {
                 }
             });
         }
+        const part = partId && parts.getById(partId);
+        const isPermission = webtopUtility.isPermissionOfTemplateManagement(appState,part);
         if(state == 'view'){
             return <ul className="v-report-header-content">
                 <li>
@@ -54,11 +57,13 @@ class ReportHeaderToolControl extends Component {
                     <InputNumber min={1} max={pageCount} value={pageNum}
                                  onChange={this.handleJumpToPage.bind(this)}/>{`/${pageCount}`}
                 </li>
-                <li onClick={this.handleEditReport.bind(this)}>
-                    <Tooltip placement="top" title={lang.edit}>
-                        <Icon type="edit"/>
-                    </Tooltip>
-                </li>
+                {
+                    isPermission ? <li onClick={this.handleEditReport.bind(this)}>
+                        <Tooltip placement="top" title={lang.edit}>
+                            <Icon type="edit"/>
+                        </Tooltip>
+                    </li> : ''
+                }
                 <li onClick={this.handleExportReport.bind(this)}>
                     <Tooltip placement="top" title={lang.export}>
                         <Icon type="export"/>
@@ -135,6 +140,7 @@ class ReportHeaderToolControl extends Component {
 
     handleSaveReport(){
         const {reportTpl,onSave} = this.props;
+        const {partId} = this.props.params;
         if(!this.isSaveReportFinishedFlag){
             return null;
         }
@@ -148,11 +154,11 @@ class ReportHeaderToolControl extends Component {
         }
         const detail = this.parseReportTpl(reportTpl);
         const options = {
-            category: "ReportsTemplate",
+            category: "PartReport",
             detail: detail,
             name: reportName,
-            targetId: '',
-            targetType: "report"
+            targetId: partId,
+            targetType: "part"
         };
         onSave && onSave(options);
     }
@@ -171,7 +177,7 @@ class ReportHeaderToolControl extends Component {
                 const dataSource = dataSources[dataKey];
                 const dataAttributes = dataSource.attributes;
                 const dataAttributeList = [];
-                dataAttributes && Object.assign(dataAttributes).forEach(dataAttrKey => {
+                dataAttributes && Object.keys(dataAttributes).forEach(dataAttrKey => {
                     dataAttributeList.push(dataAttributes[dataAttrKey]);
                 });
                 dataSource.attributes = dataAttributeList;
@@ -207,9 +213,16 @@ class ReportHeaderToolControl extends Component {
 
     handleEditReport(){
         const {router,params} = this.props;
-        const {reportId} = params || {};
+        const {reportId,partId,regionId} = params || {};
         if(reportId && reportId != 'new'){
-            router && router.push(`/reports/${reportId}/edit`);
+            let editReportUrl = `/reports/${reportId}/edit`;
+            if(partId){
+                editReportUrl = `parts/${partId}/reportsTpl/${reportId}/edit`;
+                if(regionId){
+                    editReportUrl = `parts/${partId}/regions/${regionId}/reportsTpl/${reportId}/edit`;
+                }
+            }
+            router && router.push(editReportUrl);
         }
     }
 
@@ -415,10 +428,11 @@ class ReportHeaderToolControl extends Component {
 export default reduxUtility.connectComponent({
     component: ReportHeaderToolControl,
     stateProps: [
-        'lang'
+        'lang',
+        'appState',
+        'parts'
     ],
     actionProps: [
-        'setError',
-        'listReportsTemplateRequest'
+        'setError'
     ]
 });

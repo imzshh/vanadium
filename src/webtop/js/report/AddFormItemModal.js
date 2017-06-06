@@ -172,9 +172,9 @@ class AddFormItemModal extends Component {
             message.error(lang.fieldNameNotNull);
             return false;
         }
-        const items = {};
+        const items = formItems ? Object.assign({},formItems) : {};
         let isExistName = false;
-        formItems && Object.keys(formItems).forEach((key,index) => {
+        items && Object.keys(items).forEach((key,index) => {
             const formItem = formItems[key];
             if(formItem.name == name){
                 if(item){
