@@ -118,7 +118,6 @@ export default reduxUtility.connectComponent({
         'changeAppState',
         'clearError',
         'listPartsRequest',
-        'listGroupsRequest',
         'loadAppInitialBootData'
     ]
 });

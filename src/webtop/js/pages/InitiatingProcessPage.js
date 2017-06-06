@@ -61,7 +61,6 @@ class InitiatingProcessPage extends Component {
     componentDidMount(){
         const {users,userListDataRequest} = this.props;
         this.isMountedFlag = true;
-        this.getAboutMeIssueList();
         this.getIssueTypesOrReasonsRequest();
         if(!users.count()){
             userListDataRequest();
@@ -141,7 +140,7 @@ class InitiatingProcessPage extends Component {
             issueApi.editIssue({issue,issueId}).then(({request,body}) => {
                 if(this.isMountedFlag){
                     message.success(lang.addSuccessfully);
-                    this.context.router.push(`/PSProcess/issues/aboutMe`);
+                    this.context.router.push(`/PSProcess/issues/my-participated`);
                 }
             }).catch(err => {
                 if(this.isMountedFlag){
@@ -152,7 +151,7 @@ class InitiatingProcessPage extends Component {
             issueApi.createIssue({issue}).then(({request, body}) => {
                 if (this.isMountedFlag) {
                     message.success(lang.addSuccessfully);
-                    this.context.router.push(`/PSProcess/issues/aboutMe`);
+                    this.context.router.push(`/PSProcess/issues/my-participated`);
                 }
             }).catch(err => {
                 if (this.isMountedFlag) {
@@ -160,19 +159,6 @@ class InitiatingProcessPage extends Component {
                 }
             });
         }
-    }
-
-    getAboutMeIssueList() {
-        issueApi.listPendingIssue().then(({request,body}) => {
-            if(this.isMountedFlag){
-                const issues = body.issues;
-                this.initFormData(issues);
-            }
-        }).catch(err => {
-            if(this.isMountedFlag){
-                this.props.setError(err);
-            }
-        });
     }
 
     initFormData(issues){

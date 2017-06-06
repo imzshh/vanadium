@@ -74,37 +74,17 @@ export function deleteIssue(issueId) {
     return apiUtility.del(requestOptions);
 }
 
-export function listPendingIssue() {
+export function listPendingIssuesCount() {
     var requestOptions = {
-        endPoint: `/qs/issues/pending`
+        endPoint: `/qs/myPendingIssuesCount`
     };
     return apiUtility.get(requestOptions);
 }
 
-export function listMyIssue() {
+export function listIssues(option) {
     var requestOptions = {
-        endPoint: `/qs/issues/my`
-    };
-    return apiUtility.get(requestOptions);
-}
-
-export function listArchivedIssue() {
-    var requestOptions = {
-        endPoint: `/qs/issues/archived`
-    };
-    return apiUtility.get(requestOptions);
-}
-
-export function listUncompletedIssue() {
-    var requestOptions = {
-        endPoint: `/qs/issues/uncompleted`
-    };
-    return apiUtility.get(requestOptions);
-}
-
-export function listCanceledIssue() {
-    var requestOptions = {
-        endPoint: `/qs/issues/Canceled`
+        endPoint: `/qs/issues`,
+        body: option
     };
     return apiUtility.get(requestOptions);
 }

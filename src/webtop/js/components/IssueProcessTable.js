@@ -21,7 +21,7 @@ class IssueProcessTable extends Component {
     }
 
     render(){
-        const {lang,style,data} = this.props;
+        const {lang,style,data, pageSize, totalCount, pageNum, isLoading} = this.props;
         const {dataSource,filteredInfo} = this.state;
         let tableStyle = {
             height: 400
@@ -102,15 +102,17 @@ class IssueProcessTable extends Component {
             width: '150px'
         }];
         const pagination = {
-            pageSize:50,
-            total:dataSource.length
+            pageSize: pageSize || 50,
+            current: pageNum,
+            total: totalCount || 0,
+            onChange: this.props.onPagenationChange && this.props.onPagenationChange.bind(this)
         };
         let tableParams = {
             columns: columns,
             dataSource: [],
             scroll: {x:1320}
         };
-        if(dataSource && dataSource.length){
+        if(dataSource){
             tableParams = {
                 columns: columns,
                 dataSource: dataSource,
@@ -120,7 +122,7 @@ class IssueProcessTable extends Component {
             };
         }
         let tableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
-        if(!data){
+        if(isLoading){
             tableHtmlStyle = 'v-hide-div';
             spinHtmlStyle = 'v-init-loading';
         }
@@ -132,7 +134,7 @@ class IssueProcessTable extends Component {
                     </Table>
                 </div>
                 <div className={spinHtmlStyle}>
-                    {lang.pleaseWaitLoadingData} <Spin />
+                    <Spin /> {lang.pleaseWaitLoadingData}
                 </div>
             </div>
         )

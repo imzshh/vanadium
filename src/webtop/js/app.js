@@ -16,16 +16,13 @@ import {
 import configureStore from './store/configureStore';
 
 // Page的引用，按照字母顺序排序
-import AboutMeProcessPage from './pages/AboutMeProcessPage';
 import ActivityManagementPage from './pages/ActivityManagementPage';
 import AccountActivationPage from './pages/AccountActivationPage'; 
 import AdjustmentPage from './pages/AdjustmentPage';
 import AlarmEventsPage from './pages/AlarmEventsPage';
 import AlarmSettingPage from './pages/AlarmSettingPage';
-import AllIssueProcessPage from './pages/AllIssueProcessPage';
 import BatchPartPermissionsPage from './pages/BatchPartPermissionsPage';
 import CalibrationPage from './pages/CalibrationPage';
-import CanceledIssueProcessPage from './pages/CanceledIssueProcessPage';
 import CaseLibraryPage from './pages/CaseLibraryPage';
 import CiiPage from './pages/CIIPage';
 import CIIReportPage from './pages/CIIReportPage';
@@ -49,7 +46,8 @@ import EditSummaryChartPage from './pages/EditSummaryChartPage';
 import RetrievePasswordPage from './pages/RetrievePasswordPage';
 import FixturesPage from './pages/FixturesPage';
 import InitiatingProcessPage from './pages/InitiatingProcessPage';
-import IssueListPage from './pages/IssueListPage';
+import IssueListContainer from './pages/IssueListContainer';
+import IssueListSection from './pages/IssueListSection';
 import HistogramPage from './pages/HistogramPage';
 import HistogramReportPage from './pages/HistogramReportPage';
 import IssueTypeManagementPage from './pages/IssueTypeManagementPage';
@@ -59,7 +57,6 @@ import LeadSamplesPage from './pages/LeadSamplesPage';
 import LiteVersionInfoPage from './pages/LiteVersionInfoPage';
 import MonitoringLevelManagementPage from './pages/MonitoringLevelManagementPage';
 import MonitoringManagementPage from './pages/MonitoringManagementPage';
-import MyProcessPage from './pages/MyProcessPage';
 import NotificationDetailsPage from './pages/NotificationDetailsPage';
 import NotificationListPage from './pages/NotificationListPage';
 import NotificationPage from './pages/NotificationPage';
@@ -162,13 +159,14 @@ class Root extends Component {
                         <Route path="PSProcess" component={ProblemSolvingProcessPage}>
                             <Route path="caseLibrary" component={CaseLibraryPage}/>
                             <Route path="caseLibrary/:issueId" component={ViewIssueDetailPage}/>
-                            <Route path="issues" component={IssueListPage}>
-                                <Route path="pending" component={MyProcessPage}/>
-                                <Route path="all" component={AllIssueProcessPage}/>
-                                <Route path="aboutMe" component={AboutMeProcessPage}/>
-                                <Route path="canceled" component={CanceledIssueProcessPage}/>
-                                <Route path=":issueId" component={ViewIssueDetailPage}/>
+                            <Route path="issues" component={IssueListContainer}>
+                                <Route path="my-participated" component={IssueListSection}/>
+                                <Route path="my-pending" component={IssueListSection}/>
+                                <Route path="open" component={IssueListSection}/>
+                                <Route path="canceled" component={IssueListSection}/>
+                                <Route path="draft" component={IssueListSection}/>
                             </Route>
+                            <Route path="issues/:issueId" component={ViewIssueDetailPage}/>
                             <Route path="initiatingProcess" component={InitiatingProcessPage}/>
                         </Route>
                         <Route path="parts" component={PartInfoPage}/>

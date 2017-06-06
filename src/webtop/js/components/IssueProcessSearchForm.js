@@ -252,15 +252,12 @@ class IssueProcessSearchForm extends Component {
 
     componentDidMount(){
         const {users,userListDataRequest,issueTypesOrReasons,listIssueTypesOrReasonsRequest,
-            groups,listGroupsRequest,parts,listPartsRequest} = this.props;
+            groups,parts,listPartsRequest} = this.props;
         if(!issueTypesOrReasons || !issueTypesOrReasons.length){
             listIssueTypesOrReasonsRequest(['issueTypes,issueReasons']);
         }
         if(!users.count()){
             userListDataRequest();
-        }
-        if(!groups || !groups.count()){
-            listGroupsRequest();
         }
         if(!parts || !parts.count()){
             listPartsRequest();
@@ -415,7 +412,6 @@ export default reduxUtility.connectComponent({
     actionProps: [
         'listIssueTypesOrReasonsRequest',
         'userListDataRequest',
-        'listGroupsRequest',
         'listPartsRequest'
     ]
 });

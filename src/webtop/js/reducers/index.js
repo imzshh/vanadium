@@ -57,6 +57,9 @@ export const parts = reducerUtility.createDataTableReducer(partHandlers);
 import partGroupHandlers from './partGroupHandlers';
 export const partGroups = reducerUtility.createDataTableReducer(partGroupHandlers);
 
+import pendingIssuesCountHandlers from './pendingIssuesCountHandlers';
+export const pendingIssuesCount = reducerUtility.createReducer(0, pendingIssuesCountHandlers);
+
 import qualificationRateHandlers from './qualificationRateHandlers';
 export const qualificationRate = reducerUtility.createReducer(null, qualificationRateHandlers);
 
