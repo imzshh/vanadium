@@ -10,7 +10,8 @@ import MakeReportToolBox from './MakeReportToolBox';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
-import {Form,message} from 'antd';
+import {Form,Modal,message} from 'antd';
+const confirm = Modal.confirm;
 import uuid from 'node-uuid';
 import * as reportApi from '../apis/reportApi';
 
@@ -47,13 +48,9 @@ class MakeReportPage extends Component {
         const {attributes,dataSources,pages} = reportTpl || {};
         let pageAttributes = [];
         let pageComponents = {};
-        let currentComponent = {};
         if(pages && currentPageId){
             pageAttributes = pages["_"+currentPageId] && pages["_"+currentPageId].attributes;
             pageComponents = pages["_"+currentPageId] && pages["_"+currentPageId].components;
-        }
-        if(pageComponents && currentComponentKey){
-            currentComponent = pageComponents[currentComponentKey] || {};
         }
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         return (
@@ -106,7 +103,6 @@ class MakeReportPage extends Component {
 
     componentDidMount() {
         this.isMountedReportFlag = true;
-        webtopUtility.removeLocalStorageItem('report_template');
         const $div = document.getElementById('make_report');
         const $canvas = document.getElementById('make_report_canvas');
         this.boxCoordinate = {
@@ -156,7 +152,7 @@ class MakeReportPage extends Component {
             updateState.currentPageInfo = info;
         }
         this.setState(updateState,() => {
-            webtopUtility.setLocalStorageItem('report_template',JSON.stringify(reportTpl));
+            this.cacheTemplateInNew(reportTpl);
         });
     }
     /*---------------------------------- page setting end ---------------------------------*/
@@ -209,9 +205,17 @@ class MakeReportPage extends Component {
     /*---------------------------------- init report setting end ---------------------------------*/
 
     /*---------------------------------- init report start ---------------------------------*/
+    cacheTemplateInNew(reportTpl){
+        const {reportId} = this.props.params;
+        if(!reportId && reportTpl){
+            webtopUtility.setLocalStorageItem('report_template',JSON.stringify(reportTpl));
+        }
+    }
+
     initReportPage(){
+        const {lang} = this.props;
         const {reportId} = this.props.params || {};
-        if(reportId && reportId != 'new'){
+        if(reportId){
             this.getReportTemplateData(reportId);
             return false;
         }
@@ -223,9 +227,25 @@ class MakeReportPage extends Component {
                 console.log(err);
             }
         }
-        if(!reportTemplate){
+        if(reportTemplate){
+            confirm({
+                title: lang.systemDetectUnsavedTemplatesAndOpen,
+                onOk: () => {
+                    this.setReportTemplate(reportTemplate);
+                },
+                onCancel: () => {
+                    webtopUtility.removeLocalStorageItem('report_template');
+                    reportTemplate = this.initReportParamsSet();
+                    this.setReportTemplate(reportTemplate);
+                },
+            });
+        }else{
             reportTemplate = this.initReportParamsSet();
+            this.setReportTemplate(reportTemplate);
         }
+    }
+
+    setReportTemplate(reportTemplate){
         const {pages} = reportTemplate || {};
         let pageId = null;
         pages && Object.keys(pages).forEach((key,index) => {
@@ -264,6 +284,8 @@ class MakeReportPage extends Component {
                     reportTpl: tpl,
                     currentComponentKey: null,
                     rightClickSet: null
+                },() => {
+                    this.cacheTemplateInNew(tpl);
                 });
             }
         }
@@ -284,6 +306,8 @@ class MakeReportPage extends Component {
             reportTpl: tpl,
             currentComponentKey: "_" + dataSource.id,
             isUpdateFormParams: !isUpdateFormParams
+        },() => {
+            this.cacheTemplateInNew(tpl);
         });
     }
     /*---------------------------------- dataSource form change end ---------------------------------*/
@@ -360,6 +384,8 @@ class MakeReportPage extends Component {
             reportTpl: tpl,
             isUpdateFormParams: !isUpdateFormParams,
             currentComponentStyle: style
+        },() => {
+            this.cacheTemplateInNew(tpl);
         });
     }
     /*---------------------------------- form change end ---------------------------------*/
@@ -394,6 +420,8 @@ class MakeReportPage extends Component {
                 tpl.pages = pages;
                 this.setState({
                     reportTpl: tpl
+                },() => {
+                    this.cacheTemplateInNew(tpl);
                 });
             }
         }
@@ -459,62 +487,6 @@ class MakeReportPage extends Component {
             currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
         }
         this.setState(currentState);
-    }
-
-    handleListenMoveComponent(e){
-        e = e || window.event;
-        const {reportTpl,currentComponentKey,currentPageId} = this.state;
-        const {pages} = reportTpl || {};
-        this.isComponentMove = true;
-        if(e.button === 2){
-            const {top,left} = this.boxCoordinate;
-            this.setState({
-                rightClickSet: {
-                    top: e.pageY - top,
-                    left: e.pageX - left,
-                    display: 'block'
-                }
-            });
-            return false;
-        }
-        this.initComponentMoveXY = {
-            x: e.pageX,
-            y: e.pageY
-        };
-        if(pages && currentPageId){
-            const pageComponents = pages["_"+currentPageId] && pages["_"+currentPageId].components;
-            const component = pageComponents && pageComponents[currentComponentKey];
-            const {attributes} = component || {};
-            if(attributes){
-                let left = 0,top = 0,beginX = 0,beginY = 0,endX = 0,endY = 0;
-                if(attributes.top){
-                    top = attributes.top.value;
-                }
-                if(attributes.left){
-                    left = attributes.left.value;
-                }
-                if(attributes.beginX){
-                    beginX = attributes.beginX.value;
-                }
-                if(attributes.beginY){
-                    beginY = attributes.beginY.value;
-                }
-                if(attributes.endX){
-                    endX = attributes.endX.value;
-                }
-                if(attributes.endY){
-                    endY = attributes.endY.value;
-                }
-                this.curentComponentXY = {
-                    x: left || 0,
-                    y: top || 0,
-                    beginX: beginX || 0,
-                    beginY: beginY || 0,
-                    endX: endX || 0,
-                    endY: endY || 0,
-                };
-            }
-        }
     }
     /*---------------------------------- select or switch end ---------------------------------*/
 
@@ -670,6 +642,8 @@ class MakeReportPage extends Component {
             const report = Object.assign({},reportTpl,{pages:pageObj});
             this.setState({
                 reportTpl: report
+            },() => {
+                this.cacheTemplateInNew(report);
             });
         }
     }
@@ -777,6 +751,8 @@ class MakeReportPage extends Component {
         this.setState({
             reportTpl: reportObj,
             currentComponentKey: "_"+component.id
+        },() => {
+            this.cacheTemplateInNew(reportObj);
         });
     }
     /*---------------------------------- init component end ---------------------------------*/
@@ -830,6 +806,8 @@ class MakeReportPage extends Component {
                 const report = Object.assign({},reportTpl,{pages:pagesJson});
                 this.setState({
                     reportTpl: report
+                },() => {
+                    this.cacheTemplateInNew(report);
                 });
             }
         }
@@ -880,6 +858,8 @@ class MakeReportPage extends Component {
                 this.isSaveReportFinishedFlag = true;
                 message.success(lang.addSuccessfully);
                 webtopUtility.removeLocalStorageItem('report_template');
+                const {id} = body.report;
+                this.context.router.push(`/reports/${id}/edit`);
             }
         }).then(() => {
             listReportsTemplateRequest && listReportsTemplateRequest();

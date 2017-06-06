@@ -19,7 +19,7 @@ class ImageControl extends Component {
         const divClassName = componentState == 'view' ? 'v-report-image v-report-image-text' : 'v-report-image v-report-image-text v-cursor-move';
         return (
             <div style={defaultStyle}>
-                <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
+                <div className="v-background-color-white v-report-chart v-overflow-hidden" onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
                     {
                         imageData ? <img src={imageData} alt="No image selected" width={defaultStyle.width}
                                          height={defaultStyle.height} className={imgClassName}/> :

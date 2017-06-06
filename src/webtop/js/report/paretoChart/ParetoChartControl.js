@@ -26,7 +26,7 @@ class ParetoChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-edit-report-component" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                     <ParetoChart componentState={componentState} params={paretoParams}/>
                 </div>
                 <div className={zoomClassName}>
