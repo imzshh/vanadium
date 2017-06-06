@@ -1,9 +1,9 @@
 /**
  * Created by benyue.liu on 2016/5/3.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,Select,Menu,message,Modal,Switch} from 'antd';
+import {Button,Form,Input,Select,Menu,message,Modal,Switch} from 'antd';
 import {addImportFeeds,editImportFeeds,deleteImportFeeds} from '../apis/importingFeedsApi';
 import VForm from '../components/VForm';
 

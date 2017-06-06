@@ -1,7 +1,7 @@
 /**
  * Created by Administrator on 2016-7-13.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as webtopUtility from '../utilities/webtopUtility';

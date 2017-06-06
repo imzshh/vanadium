@@ -1,9 +1,8 @@
 /**
  * Created by benyue.liu on 2016/9/21.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
 import {Menu,Button,Radio,Checkbox,Input,message} from 'antd';
 import * as metricSetApi from '../apis/metricSetApi';
 import * as reportApi from '../apis/reportApi';

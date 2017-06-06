@@ -1,9 +1,9 @@
 /**
  * Created by benyue.liu on 2016/5/23.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Row,Col,Input,Table,message,Modal} from 'antd';
+import {Button,Form,Input,Table,message,Modal} from 'antd';
 import {listMonitoringLevels,addMonitoringLevel,editMonitoringLevel,deleteMonitoringLevel} from '../apis/monitoringLevelApi';
 
 const confirm = Modal.confirm;

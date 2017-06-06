@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/18.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import * as reduxUtility from '../../utilities/reduxUtility';

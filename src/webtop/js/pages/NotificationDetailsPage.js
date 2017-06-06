@@ -1,9 +1,8 @@
 /**
  * Created by benyue.liu on 2017/4/12.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import DateTime from '../utilities/DateTime';
 import * as notificationApi from '../apis/notificationApi';
 import AlarmNotificationDetails from '../components/AlarmNotificationDetails';
 import {Button,Menu,Icon,Modal,message} from 'antd';

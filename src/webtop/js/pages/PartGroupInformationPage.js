@@ -1,9 +1,9 @@
 /**
  * Created by benyue.liu on 2017/1/5.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component,PropTypes} from 'react';
+// import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
 import {Spin,Icon,Form,Input,Button,Modal,Select,message} from 'antd';
 const Option = Select.Option;
 const confirm = Modal.confirm;

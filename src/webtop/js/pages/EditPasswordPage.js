@@ -1,9 +1,9 @@
 /**
  * Created by benyue.liu on 2016/5/3.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Form,Input,message} from 'antd';
+import {Button,Form,Input,message} from 'antd';
 import {editPwd} from '../apis/editPasswordApi';
 const createForm = Form.create;
 const FormItem = Form.Item;

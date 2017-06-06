@@ -1,7 +1,8 @@
 /**
  * Created by benyue.liu on 2016/9/7.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component,PropTypes} from 'react';
+// import PropTypes from 'prop-types';
 import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';

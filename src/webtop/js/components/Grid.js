@@ -1,8 +1,7 @@
 /**
  * Created by benyue.liu on 2016/12/23.
  */
-import React, {Component, PropTypes} from 'react';
-import * as reduxUtility from '../utilities/reduxUtility';
+import React, {Component} from 'react';
 import {Link} from 'react-router';
 import {Row,Col,Icon} from 'antd';
 

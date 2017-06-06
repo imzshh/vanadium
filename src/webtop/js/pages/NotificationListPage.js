@@ -1,7 +1,8 @@
 /**
  * Created by benyue.liu on 2017/4/11.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component,PropTypes} from 'react';
+// import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
 import {Button,Menu,Icon,Pagination,message} from 'antd';

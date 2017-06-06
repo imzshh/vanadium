@@ -1,7 +1,8 @@
 /**
  * Created by Administrator on 2016-7-8.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component,PropTypes} from 'react';
+// import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Menu,Modal,Button,Tooltip,Form,Input,Switch,InputNumber,Card,Table,Checkbox,Row,Col,message} from 'antd';

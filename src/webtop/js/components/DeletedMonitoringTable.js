@@ -1,10 +1,10 @@
 /**
  * Created by benyue.liu on 2016/5/20.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Spin,message,Table,Modal} from 'antd';
+import {Button,Spin,message,Table,Modal} from 'antd';
 import {recoverDimension} from '../apis/dimensionsApi';
 
 const confirm = Modal.confirm;

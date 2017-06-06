@@ -1,10 +1,9 @@
 /**
  * Created by idas on 2016/7/28.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtopUtility from '../utilities/webtopUtility';
-import {Row, Tree, Input} from 'antd';
+import {Tree, Input} from 'antd';
 const TreeNode = Tree.TreeNode;
 
 class RelatedPartAndDimensionTree extends Component {

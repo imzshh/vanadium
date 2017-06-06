@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/12.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 
 class ProductQualityTable extends Component {
 

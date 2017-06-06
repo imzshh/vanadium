@@ -1,12 +1,11 @@
 /**
  * Created by benyue.liu on 2016/12/22.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
 import {Button,message,Select,Input,Modal,Table} from 'antd';
 import {importCycles} from '../apis/cyclesApi';
-import SamplesTable from '../components/SamplesTable';
 const Option = Select.Option;
 
 class LeadSamplesPage extends Component {

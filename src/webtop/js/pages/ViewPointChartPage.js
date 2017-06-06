@@ -1,7 +1,8 @@
 /**
  * Created by benyue.liu on 2016/9/8.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component,PropTypes} from 'react';
+// import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Menu,Button,Radio,Checkbox,Input,Spin,message} from 'antd';

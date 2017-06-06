@@ -1,9 +1,8 @@
-import React, {Component, PropTypes} from 'react';
-import echarts, {line, bar} from 'echarts';
+import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Row,Col,Radio,Form,Checkbox,Card,Button,Table,message} from 'antd';
+import {Radio,Form,Checkbox,Card,Button,Table,message} from 'antd';
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;

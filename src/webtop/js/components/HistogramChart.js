@@ -1,7 +1,7 @@
 /**
  * Created by jianglei on 2016/4/27.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import echarts, {line, bar} from 'echarts';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';

@@ -1,7 +1,8 @@
 /**
  * Created by benyue.liu on 2016/10/28.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component,PropTypes} from 'react';
+// import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Steps,Button,Form,Input,Modal,DatePicker,Select,Spin,Icon,message} from 'antd';

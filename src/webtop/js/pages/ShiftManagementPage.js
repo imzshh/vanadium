@@ -1,10 +1,9 @@
 /**
  * Created by benyue.liu on 2016/5/23.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility';
-import * as typeUtility from '../utilities/typeUtility';
 import moment from 'moment';
 import {Button,message,TimePicker,Input,Select,Row,Col} from 'antd';
 const Option = Select.Option;

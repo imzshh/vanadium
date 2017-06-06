@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/3/20.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Select,Menu} from 'antd';

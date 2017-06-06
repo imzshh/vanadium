@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/5/20.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Row,Col,Form,Input,Menu,Collapse,message,Modal} from 'antd';
 import {editRegion,addRegion,deleteRegion} from '../apis/regionsApi';

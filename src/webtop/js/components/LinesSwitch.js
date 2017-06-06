@@ -1,9 +1,8 @@
 /**
  * Created by Administrator on 2016-7-25.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Link} from 'react-router';
 import {Cascader} from 'antd';
 
 class LinesSwitch extends Component {

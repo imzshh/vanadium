@@ -1,11 +1,10 @@
 /**
  * Created by jianglei on 2016/3/31.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as chartUtility from '../utilities/chartUtility';
 import * as webtop from '../utilities/webtopUtility';
-import DateTime from '../utilities/DateTime';
 import echarts, {line, bar} from 'echarts';
 import {Spin} from 'antd';
 

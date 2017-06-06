@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/5/22.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message,Tree,Modal,Menu} from 'antd';
 import {addFixture,deleteFixture} from '../apis/dimensionsApi';

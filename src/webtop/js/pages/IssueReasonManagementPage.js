@@ -1,9 +1,9 @@
 /**
  * Created by benyue.liu on 2016/5/23.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Form,Row,Col,Input,Table,message,Modal} from 'antd';
+import {Button,Form,Input,Table,message,Modal} from 'antd';
 import {lists,addListItem,editListItem,deleteListItem} from '../apis/listApi';
 
 const confirm = Modal.confirm;

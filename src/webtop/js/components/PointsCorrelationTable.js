@@ -1,7 +1,7 @@
 /**
  * Created by Administrator on 2016-7-11.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import {Table,Spin} from 'antd';
 
 class PointsCorrelationTable extends Component {

@@ -1,7 +1,7 @@
-import React, {Component, PropTypes} from 'react';
+import React, {Component,PropTypes} from 'react';
+// import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Link} from 'react-router';
-import {Col, Row,LocaleProvider,message} from 'antd';
+import {LocaleProvider,message} from 'antd';
 
 import AdministrationNav from '../components/AdministrationNav';
 import TopNav from '../components/TopNav';

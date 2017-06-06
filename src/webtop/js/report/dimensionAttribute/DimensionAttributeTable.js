@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/24.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import DateTime from '../../utilities/DateTime';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import LoadingControl from '../LoadingControl';

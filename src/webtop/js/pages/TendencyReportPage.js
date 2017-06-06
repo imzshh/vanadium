@@ -1,5 +1,4 @@
-import React, {Component, PropTypes} from 'react';
-import echarts, {line, bar} from 'echarts'
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {
     Row,

@@ -1,13 +1,12 @@
 /**
  * Created by benyue.liu on 2016/4/22.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as objectUtility from '../utilities/objectUtility'
 import {Button, Card, Row,Col,Form,Input,Menu, Table,Tree,Select,Collapse,message,Modal} from 'antd';
 import {delUser,addOneUser,editUser,editUserPwd} from '../apis/usersApi';
-import {getAppointUserPermissions,editAppointUserPermissionsSubmit} from '../apis/permissionApi';
-import {permissionsTree} from '../tree/permissionsTree';
+import {editAppointUserPermissionsSubmit} from '../apis/permissionApi';
 import VForm from '../components/VForm';
 import SystemFunctionTree from '../components/SystemFunctionTree';
 

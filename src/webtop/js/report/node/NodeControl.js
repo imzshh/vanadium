@@ -1,11 +1,10 @@
 /**
  * Created by benyue.liu on 2017/4/25.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as webtopUtility from '../../utilities/webtopUtility';
 import {Popover,Spin} from 'antd';
-import * as partSummaryApi from '../../apis/partSummaryApi';
 
 function integratedNodeData(component) {
     const {componentConfig} = component;

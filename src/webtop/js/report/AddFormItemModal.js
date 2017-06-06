@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/5.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Icon,Modal,DatePicker,Select,Slider,Switch,Form,Input,InputNumber,message} from 'antd';
 const FormItem = Form.Item;

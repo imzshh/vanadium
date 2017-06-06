@@ -1,10 +1,11 @@
 /**
  * Created by benyue.liu on 2016/5/9.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component,PropTypes} from 'react';
+// import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Row,Col,message,Modal,Table,Card,Pagination } from 'antd';
+import {Button,message,Modal,Table,Card,Pagination } from 'antd';
 import {listPagedCycles,deleteCycle} from '../apis/cyclesApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import SamplesTable from '../components/SamplesTable';

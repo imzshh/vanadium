@@ -1,8 +1,8 @@
 /**
  * Created by jianglei on 2016/4/20.
  */
-import React, {Component, PropTypes} from 'react';
-import {Row, Tree, Input,Popover} from 'antd';
+import React, {Component} from 'react';
+import {Tree, Input,Popover} from 'antd';
 const TreeNode = Tree.TreeNode;
 class FeatureTree extends Component {
 

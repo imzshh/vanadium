@@ -1,9 +1,8 @@
 /**
  * Created by benyue.liu on 2017/2/6.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtopUtility from '../utilities/webtopUtility';
 import {Menu,Modal,Button,Tooltip,Form,Input,InputNumber,Card,Table,Checkbox,Row,Col,message} from 'antd';
 
 class DimensionAlarmTable extends Component {

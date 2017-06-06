@@ -1,13 +1,11 @@
 /**
  * Created by jianglei on 2016/4/27.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import CiiChart from '../components/CiiChart';
 import * as ciiApi from  '../apis/ciiApi';
 import ExportAction from '../actions/exportActions';
-import * as typeUtility from '../utilities/typeUtility';
-import ParetoChart from '../components/ParetoChart';
 
 import {
     Row,

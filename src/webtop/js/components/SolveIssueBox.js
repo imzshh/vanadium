@@ -1,9 +1,8 @@
 /**
  * Created by benyue.liu on 2016/10/25.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtop from '../utilities/webtopUtility';
 import {Modal,Menu,Input,Button,Form,DatePicker,Checkbox,Select,Table,Switch,Tooltip,Icon,message} from 'antd';
 const FormItem = Form.Item;
 const Option = Select.Option;

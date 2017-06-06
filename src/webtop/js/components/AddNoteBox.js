@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/9/2.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as fontUtility from '../utilities/fontUtility';
 import {Menu,Button,message,Icon,Input} from 'antd';

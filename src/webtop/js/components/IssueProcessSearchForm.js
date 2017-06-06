@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/11/17.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Input,Row,Col,Button,Form,Select,DatePicker} from 'antd';
 const Option = Select.Option;

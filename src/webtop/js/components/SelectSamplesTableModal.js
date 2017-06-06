@@ -1,7 +1,7 @@
 /**
  * Created by idas on 2016/8/9.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {message,Table,Modal} from 'antd';
 

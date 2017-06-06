@@ -1,9 +1,8 @@
 /**
  * Created by jianglei on 2016/4/27.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import {Table} from 'antd';
-import * as webtop from '../utilities/webtopUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 
 class CorrelationArrangementGrid extends Component {

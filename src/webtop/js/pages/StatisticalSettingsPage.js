@@ -1,10 +1,8 @@
 /**
  * Created by benyue.liu on 2016/5/23.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as typeUtility from '../utilities/typeUtility';
-import DateTime from '../utilities/DateTime';
 import {Button,message,TimePicker,InputNumber} from 'antd';
 import VForm from '../components/VForm';
 import moment from "moment";

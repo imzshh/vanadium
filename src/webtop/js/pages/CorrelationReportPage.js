@@ -1,7 +1,7 @@
 /**
  * Created by jianglei on 2016/4/27.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import CorrelationArrangementGrid from '../components/CorrelationArrangementGrid';
 import * as correlationApi from '../apis/correlationApi';

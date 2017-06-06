@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/4/18.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
 
 class ImageControl extends Component {
