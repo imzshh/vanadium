@@ -1,18 +1,14 @@
 /**
  * Created by benyue.liu on 2017/5/3.
  */
-import React, {Component,PropTypes} from 'react';
-// import PropTypes from 'prop-types';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {
-    Spin,
     Icon,
-    Row,
-    Col,
     message,
     Modal,
-    Dropdown,
     Button
 } from 'antd';
 const confirm = Modal.confirm;

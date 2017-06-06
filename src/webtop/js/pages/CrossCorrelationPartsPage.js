@@ -1,11 +1,11 @@
 /**
  * Created by Administrator on 2016-7-6.
  */
-import React, {Component,PropTypes} from 'react';
-// import PropTypes from 'prop-types';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,Card,Radio,Checkbox,Table,message, Form} from 'antd';
+import {Button,Card,Radio,Checkbox} from 'antd';
 
 const RadioGroup = Radio.Group;
 const RadioButton = Radio.Button;

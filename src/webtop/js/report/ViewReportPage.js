@@ -1,8 +1,8 @@
 /**
  * Created by benyue.liu on 2017/5/3.
  */
-import React, {Component,PropTypes} from 'react';
-// import PropTypes from 'prop-types';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as apiUtility from '../utilities/apiUtility';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';

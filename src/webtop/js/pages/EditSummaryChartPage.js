@@ -1,5 +1,5 @@
-import React, {Component,PropTypes} from 'react';
-// import PropTypes from 'prop-types';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as uploadUtility from '../utilities/uploadUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
@@ -8,7 +8,6 @@ import uuid from 'node-uuid';
 
 import {
     Button,
-    Modal,
     Form,
     Input,
     message,

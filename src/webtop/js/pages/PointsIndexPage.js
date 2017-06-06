@@ -1,10 +1,9 @@
 /**
  * Created by benyue.liu on 2016/8/15.
  */
-import React, {Component,PropTypes} from 'react';
-// import PropTypes from 'prop-types';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu, message} from 'antd';
 
 class PointsIndexPage extends Component {
 

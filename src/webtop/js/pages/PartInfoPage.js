@@ -1,11 +1,11 @@
 /**
  * Created by benyue.liu on 2016/12/7.
  */
-import React, {Component,PropTypes} from 'react';
-// import PropTypes from 'prop-types';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Spin,Icon,message,Modal,Dropdown,Button} from 'antd';
+import {Icon,message,Modal,Dropdown,Button} from 'antd';
 const confirm = Modal.confirm;
 
 import AddPartSetModal from '../components/AddPartSetModal';

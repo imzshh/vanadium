@@ -1,12 +1,12 @@
 /**
  * Created by benyue.liu on 2016/9/7.
  */
-import React, {Component,PropTypes} from 'react';
-// import PropTypes from 'prop-types';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Menu,Button,Spin,Input} from 'antd';
+import {Spin} from 'antd';
 
 import * as fixtureChartApi from '../apis/fixtureChartApi';
 import * as reportApi from '../apis/reportApi';
