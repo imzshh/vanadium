@@ -1,8 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/10.
  */
-import React, {Component, PropTypes} from 'react';
-import DateTime from '../../utilities/DateTime';
+import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import PartSizeQualificationRateChart from './PartSizeQualificationRateChart';

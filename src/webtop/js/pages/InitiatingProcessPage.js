@@ -1,12 +1,13 @@
 /**
  * Created by benyue.liu on 2016/10/25.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as typeUtility from '../utilities/typeUtility';
 import * as jsonUtility from '../utilities/jsonUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Steps,Button,Form,Input,DatePicker,Modal,Select,message} from 'antd';
+import {Steps,Form,Input,Modal,Select,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
 const Option = Select.Option;

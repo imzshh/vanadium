@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/4/6.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {getFormConfig} from './reportFormConfigIndex';
 import GroupControl from './GroupControl';

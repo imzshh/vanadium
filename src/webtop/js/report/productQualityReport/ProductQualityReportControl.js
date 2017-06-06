@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/11.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
 import ProductQualityControl from './ProductQualityControl';

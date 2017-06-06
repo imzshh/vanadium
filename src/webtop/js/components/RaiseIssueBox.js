@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/10/19.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Card,Tree,Modal,Steps,DatePicker,Menu,Input,Button,Form,Select,Table,Icon,message} from 'antd';
 const Step = Steps.Step;

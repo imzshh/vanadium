@@ -1,16 +1,13 @@
 /**
  * Created by benyue.liu on 2016/5/9.
  */
-import React, {Component, PropTypes} from 'react';
-import ReactDOM from 'react-dom';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import DateTime from '../utilities/DateTime';
 import {Button,Spin,Card,Form,message,Table,Dropdown,Icon,Popover} from 'antd';
-import {getMetricSet,abandonDimension} from '../apis/metricSetApi';
+import {getMetricSet} from '../apis/metricSetApi';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
-import AbandonDimensionBox from '../components/AbandonDimensionBox';
 import DataGridTable from '../components/DataGridTable';
 
 const FormItem = Form.Item;

@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/11/9.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Form,Modal,InputNumber,Select,message} from 'antd';
 

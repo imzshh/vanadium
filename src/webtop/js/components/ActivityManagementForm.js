@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/5/24.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,DatePicker,message,Modal} from 'antd';
 import {addActivity,editActivity} from '../apis/activityApi';

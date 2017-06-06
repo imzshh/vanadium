@@ -1,7 +1,7 @@
 /**
  * Created by Administrator on 2016-7-6.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Button,Card,message,Spin} from 'antd';

@@ -1,7 +1,7 @@
 /**
  * Created by Administrator on 2016-7-14.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
 import {Form,Input,Modal,Radio,message} from 'antd';

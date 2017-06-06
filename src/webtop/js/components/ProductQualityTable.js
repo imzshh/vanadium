@@ -1,8 +1,7 @@
 /**
  * Created by Administrator on 2016-7-19.
  */
-import React, {Component, PropTypes} from 'react';
-import ReactDOM from 'react-dom';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';

@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/4/10.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
 import {Link} from "react-router";

@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/4/25.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,Card,Form,message} from 'antd';
 const createForm = Form.create;

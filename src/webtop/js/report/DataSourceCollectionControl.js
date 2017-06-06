@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/22.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DimensionChartDataSource from './dataSourceControl/DimensionChartDataSource';
 import PartSizeQualificationRateDataSource from './dataSourceControl/PartSizeQualificationRateDataSource';

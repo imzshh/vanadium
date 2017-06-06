@@ -1,7 +1,7 @@
 /**
  * Created by Administrator on 2016-7-8.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Card,Modal,Form,Tabs,Radio} from 'antd';
 

@@ -1,8 +1,7 @@
 /**
  * Created by benyue.liu on 2016/10/25.
  */
-import React, {Component, PropTypes} from 'react';
-import {Link} from 'react-router';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Icon} from 'antd';

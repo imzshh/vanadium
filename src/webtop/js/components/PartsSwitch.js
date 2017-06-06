@@ -1,10 +1,9 @@
 /**
  * Created by Administrator on 2016/6/15.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Link} from 'react-router';
 import {Cascader} from 'antd';
 
 class PartsSwitch extends Component {

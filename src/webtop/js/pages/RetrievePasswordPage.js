@@ -1,11 +1,11 @@
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Link} from 'react-router';
 import * as accountApi from  '../apis/accountApi';
 import {
     Alert,
     Button,
-    Col,
     Form,
     message,
     Input,

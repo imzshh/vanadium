@@ -1,9 +1,8 @@
 /**
  * Created by benyue.liu on 2016/9/28.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as currentUserApi from '../apis/currentUserApi';
 import {Form,Button,Input,Row,message} from 'antd';
 const FormItem = Form.Item;
 class PersonalBasicInfoPage extends Component {

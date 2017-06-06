@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/11/7.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import ReactDOM from 'react-dom';
 import uuid from 'node-uuid';
 import * as reduxUtility from '../utilities/reduxUtility';

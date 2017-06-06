@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/9/5.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Modal,Button,Form,Input,Checkbox,Radio,Select} from 'antd';
 const Option = Select.Option;

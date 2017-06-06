@@ -1,8 +1,7 @@
 /**
  * Created by benyue.liu on 2016/8/30.
  */
-import React, {Component, PropTypes} from 'react';
-import ReactDOM from 'react-dom';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Button,message,Input,Modal,Table} from 'antd';
 

@@ -1,7 +1,7 @@
 /**
  * Created by jianglei on 2016/3/31.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import {Table, Icon} from 'antd';
 
 class TendencyMetricGrid extends Component {

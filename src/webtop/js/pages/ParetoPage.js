@@ -1,10 +1,9 @@
 /**
  * Created by jianglei on 2016/4/27.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import * as typeUtility from '../utilities/typeUtility';
 import ParetoChart from '../components/ParetoChart';
 import  SamplesSettingCard from  '../components/SamplesSettingCard';
 import  StatisticTypeSettingCard from  '../components/StatisticTypeSettingCard';

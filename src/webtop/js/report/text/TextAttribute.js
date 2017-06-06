@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/25.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import {Input} from 'antd';
 
 class TextAttribute extends Component {

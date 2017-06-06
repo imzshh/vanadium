@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/5/22.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import {Tree} from 'antd';
 const TreeNode = Tree.TreeNode;
 

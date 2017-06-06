@@ -1,7 +1,8 @@
 /**
  * Created by idas on 2016/7/28.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import {Button,message,Modal,Spin} from 'antd';

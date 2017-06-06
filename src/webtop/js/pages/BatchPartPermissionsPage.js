@@ -1,9 +1,8 @@
 /**
  * Created by benyue.liu on 2016/10/11.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtopUtility from '../utilities/webtopUtility';
 import * as permissionsApi from '../apis/partsPermissionsApi';
 import {Menu,Button,Table,Select,Tree,message} from 'antd';
 const Option = Select.Option;

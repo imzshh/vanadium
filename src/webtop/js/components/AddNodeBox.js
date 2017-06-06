@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/9/5.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as uploadUtility from '../utilities/uploadUtility';

@@ -1,10 +1,11 @@
 /**
  * Created by Administrator on 2016-7-25.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Card,Tree,Icon,Modal,message} from 'antd';
+import {Modal,message} from 'antd';
 import * as stationApi from "../apis/stationApi";
 
 import FixtureNav from '../components/FixtureNav';

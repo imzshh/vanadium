@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2016/6/1.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import echarts, {line, bar} from 'echarts';
 import {Card,Spin} from 'antd';
 import * as reduxUtility from '../utilities/reduxUtility';

@@ -1,12 +1,12 @@
 /**
  * Created by benyue.liu on 2016/5/23.
  */
-import React, {Component, PropTypes} from 'react';
-import ReactDOM from 'react-dom';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
-import {Button,Row,Col,message,Modal,Spin,Table} from 'antd';
+import {Button,message,Modal,Spin,Table} from 'antd';
 import {listActivities,deleteActivity} from '../apis/activityApi';
 import ActivityManagementForm from '../components/ActivityManagementForm';
 import ComparisonOfActivityModal from '../components/ComparisonOfActivityModal';

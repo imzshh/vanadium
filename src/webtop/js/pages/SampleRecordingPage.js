@@ -1,10 +1,8 @@
 /**
  * Created by xingxing.wu on 2016/7/6.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtopUtility from '../utilities/webtopUtility';
-import DateTime from '../utilities/DateTime';
 import SampleRecordingList from '../components/SampleRecordingList';
 import {
     Button,

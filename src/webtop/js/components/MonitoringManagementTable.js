@@ -1,9 +1,8 @@
 /**
  * Created by benyue.liu on 2016/5/20.
  */
-import React, {Component, PropTypes} from 'react';
-import * as reduxUtility from '../utilities/reduxUtility';
-import {Table,Row,Col,Spin,Input,message} from 'antd';
+import React, {Component} from 'react';
+import {Table,Spin,Input,message} from 'antd';
 import {listMonitoringLevels} from '../apis/monitoringLevelApi';
 
 class MonitoringManagementTable extends Component {

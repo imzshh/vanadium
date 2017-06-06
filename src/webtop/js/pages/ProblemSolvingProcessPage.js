@@ -1,11 +1,10 @@
 /**
  * Created by benyue.liu on 2016/10/19.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Button,message} from 'antd';
-
 import IssueSolveNav from '../components/IssueSolveNav';
 
 class ProblemSolvingProcessPage extends Component {

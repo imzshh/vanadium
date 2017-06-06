@@ -1,10 +1,11 @@
 /**
  * Created by benyue.liu on 2016/10/14.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Modal,Table,Input,Button,Menu,Card,message} from 'antd';
+import {Modal,Input,Button,Menu,message} from 'antd';
 import * as reportApi from '../apis/reportApi';
 const confirm = Modal.confirm;
 import SkeletonChartSetModal from '../components/SkeletonChartSetModal';

@@ -1,10 +1,10 @@
 /**
  * Created by benyue.liu on 2017/4/4.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Menu,Icon,message} from 'antd';
-const SubMenu = Menu.SubMenu;
+import {Menu,Icon} from 'antd';
 
 class NotificationPage extends Component {
 

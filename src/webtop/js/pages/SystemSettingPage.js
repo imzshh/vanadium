@@ -1,9 +1,9 @@
 /**
  * Created by benyue.liu on 2016/4/19.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Row,Col,Form,Input,Collapse,Switch,Upload,message,Modal} from 'antd';
+import {Button,Form,Input,Collapse,Switch,Upload,message,Modal} from 'antd';
 import {saveSystemSettings, testSmsSetting, testEmailSetting} from '../apis/systemSettingApi'
 const Panel = Collapse.Panel;
 const createForm = Form.create;

@@ -1,11 +1,11 @@
 /**
  * Created by benyue.liu on 2016/6/1.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Modal,Table,Row,Col,Input,Button,Card,message} from 'antd';
+import {Modal,Table,Input,Button,Card,message} from 'antd';
 
 import ControlChart from '../components/ControlChart';
 import ControlChartSetBox from '../components/ControlChartSetBox';

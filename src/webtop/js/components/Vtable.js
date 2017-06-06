@@ -1,7 +1,7 @@
 /**
  * Created by idas on 2016/8/10.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import { Checkbox,Icon } from 'antd';
 
 class VTable extends Component {

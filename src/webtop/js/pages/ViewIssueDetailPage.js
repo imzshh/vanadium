@@ -1,13 +1,13 @@
 /**
  * Created by benyue.liu on 2016/10/28.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Steps,Button,Form,Input,Modal,DatePicker,Select,Spin,Icon,message} from 'antd';
+import {Steps,Button,Form,Input,Modal,Spin,Icon,message} from 'antd';
 const Step = Steps.Step;
 const FormItem = Form.Item;
-const Option = Select.Option;
 const confirm = Modal.confirm;
 
 import RaiseIssueBox from '../components/RaiseIssueBox';

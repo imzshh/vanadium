@@ -1,12 +1,10 @@
 /**
  * Created by spicy on 2017-01-18.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import DateTime from '../utilities/DateTime';
 import {Form,Input,Modal,Radio,Table,Row,Col,Collapse,Menu,message} from 'antd';
 import * as jsonUtility from '../utilities/jsonUtility.js';
-import * as typeUtility from '../utilities/typeUtility.js';
 import * as dimensionsApi from '../apis/dimensionsApi'
 
 const Panel = Collapse.Panel;

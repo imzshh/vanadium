@@ -1,13 +1,12 @@
 /**
  * Created by jianglei on 2016/4/27.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import CorrelationArrangementGrid from '../components/CorrelationArrangementGrid';
 import * as correlationApi from '../apis/correlationApi';
 import  SamplesSettingCard from  '../components/SamplesSettingCard';
-import * as typeUtility from '../utilities/typeUtility';
 import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 
 import {Card,Form,Button,InputNumber,Radio,message,Spin,Modal} from 'antd';

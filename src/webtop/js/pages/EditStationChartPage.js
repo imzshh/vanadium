@@ -1,11 +1,12 @@
 /**
  * Created by benyue.liu on 2016/9/7.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as uploadUtility from '../utilities/uploadUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Menu,Button,Icon,Input,message} from 'antd';
+import {Button,Input,message} from 'antd';
 import uuid from 'node-uuid';
 
 import AddImgBox from '../components/AddImgBox';

@@ -1,7 +1,7 @@
 /**
  * Created by spicy on 2017/01/27.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DateTime from '../utilities/DateTime';
 import {Modal,Timeline,Form,DatePicker,Select,Button,message} from 'antd';

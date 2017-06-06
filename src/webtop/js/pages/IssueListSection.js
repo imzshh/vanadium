@@ -1,13 +1,10 @@
 /**
  * Created by benyue.liu on 2016/10/25.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Steps,Button,Collapse,Input,message} from 'antd';
-const Step = Steps.Step;
-const Panel = Collapse.Panel;
-
 import IssueProcessTable from '../components/IssueProcessTable';
 import IssueProcessSearchForm from '../components/IssueProcessSearchForm';
 import * as issueApi from '../apis/issueApi';

@@ -35,7 +35,6 @@ import CorrelationScatterPage from './pages/CorrelationScatterPage';
 import CorrelationTrendChartPage from './pages/CorrelationTrendChartPage';
 import CpPpPage from './pages/CpPpPage';
 import CrossCorrelationPartsPage from './pages/CrossCorrelationPartsPage';
-import DashboardPage from './pages/DashboardPage';
 import DataDetailsPage from './pages/DataDetailsPage';
 import DataGridPage from './pages/DataGridPage';
 import DepartmentManagementPage from './pages/DepartmentManagementPage';

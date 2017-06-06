@@ -1,7 +1,7 @@
 /**
  * Created by idas on 2016/8/9.
  */
-import React, {Component, PropTypes} from 'react';
+import React, {Component} from 'react';
 import * as webtop from '../utilities/webtopUtility';
 import DateTime from '../utilities/DateTime';
 import echarts, {line, bar} from 'echarts';
