@@ -441,22 +441,24 @@ export function getPartsSubNav(data) {
     let partsNavList = [];
     if(isAdmin || (permission && permission['View'])){
         partsNavList = [{
-            id: 'reportsTpl',
-            url: isLite ? "" : url + 'reportsTpl',
-            name: lang.reportNav
-        },{
-            id: 'pointChart',
-            url: url + 'pointChart',
-            name: lang.dimensionChartNav
-        },{
-            id: 'skeleton',
-            url: isLite ? "" : url + 'skeleton',
-            name: lang.skeletonNav
-        },{
             id: 'details',
             url: url + 'details',
             name: lang.details
         },{
+            id: 'reportTpls',
+            url: isLite ? "" : url + 'reportTpls',
+            name: lang.reportNav
+        },
+        // {
+        //     id: 'pointChart',
+        //     url: url + 'pointChart',
+        //     name: lang.dimensionChartNav
+        // },{
+        //     id: 'skeleton',
+        //     url: isLite ? "" : url + 'skeleton',
+        //     name: lang.skeletonNav
+        // },
+        {
             id: 'points',
             url:  url + 'points',
             name: lang.monitoringNav

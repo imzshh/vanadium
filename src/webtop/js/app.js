@@ -109,7 +109,7 @@ import ViewPointChartPage from './pages/ViewPointChartPage';
 import ViewStationChartPage from './pages/ViewStationChartPage';
 import ViewSummaryChartPage from './pages/ViewSummaryChartPage';
 import MakeReportPage from './report/MakeReportPage';
-import ReportInfoPage from './report/ReportInfoPage';
+import ReportListPage from './report/ReportListPage';
 import ReportPage from './report/ReportPage';
 import ExportReportTemplatePage from './report/ExportReportTemplatePage';
 import ViewReportPage from './report/ViewReportPage';
@@ -131,7 +131,7 @@ class Root extends Component {
                             <Route path="unread" component={NotificationListPage}/>
                             <Route path=":notificationId" component={NotificationDetailsPage}/>
                         </Route>
-                        <Route path="reports" component={ReportInfoPage}/>
+                        <Route path="reports" component={ReportListPage}/>
                         <Route path="reports" component={ReportPage}>
                             <Route path="new" component={MakeReportPage}/>
                             <Route path="edit" component={MakeReportPage}/>
@@ -209,8 +209,8 @@ class Root extends Component {
                                 <Route path="histogram" component={HistogramPage}/>
                                 <Route path="tendency" component={TendencyPage}/>
                             </Route>
-                            <Route path="reportsTpl" component={ReportInfoPage}/>
-                            <Route path="reportsTpl" component={ReportPage}>
+                            <Route path="reportTpls" component={ReportListPage}/>
+                            <Route path="reportTpls" component={ReportPage}>
                                 <Route path="new" component={MakeReportPage}/>
                                 <Route path=":reportId" component={ViewReportPage}/>
                                 <Route path=":reportId/edit" component={MakeReportPage}/>
