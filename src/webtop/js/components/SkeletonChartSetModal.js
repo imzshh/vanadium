@@ -449,13 +449,16 @@ class SkeletonChartSetModal extends Component {
     }
 
     handleSureSkeletonChartSet(){
-        const {onSure} = this.props;
+        const {onShowModal,onSure} = this.props;
         const options = this.sureSkeletonChartSetData();
         if(!options){
             return;
         }
         if(onSure){
             onSure(options)
+        }
+        if(onShowModal){
+            onShowModal(false);
         }
     }
 

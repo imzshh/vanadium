@@ -71,7 +71,8 @@ class SkeletonChartPage extends Component {
                         </Menu>
                     </div>
                 </div>
-                <SkeletonChartViewAndEditBox data={skeletonChartData} onChange={this.saveSkeletonChartSetData.bind(this)} onMetricSet={this.handleGetSkeletonChartData.bind(this)}/>
+                <SkeletonChartViewAndEditBox data={skeletonChartData} params={params}
+                                             onChange={this.saveSkeletonChartSetData.bind(this)} onMetricSet={this.handleGetSkeletonChartData.bind(this)}/>
             </div>
         )
     }

@@ -2,7 +2,6 @@
  * Created by Administrator on 2016-7-6.
  */
 import React, {Component, PropTypes} from 'react';
-import ReactDOM from 'react-dom';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
 import {Button,Card,message,Spin} from 'antd';
@@ -11,7 +10,7 @@ import FeaturesMultipleTree from '../components/FeaturesMultipleTree';
 import SamplesSettingCard from '../components/SamplesSettingCard';
 import ProductQualityTable from '../components/ProductQualityTable';
 
-import * as productApi from '../apis/metricSetApi';
+import * as metricSetApi from '../apis/metricSetApi';
 
 class ProductQualityPage extends Component {
 
@@ -168,7 +167,7 @@ class ProductQualityPage extends Component {
         this.setState({
             isLoading : true
         },() => {
-            productApi.getMetricSet(options).then(({request,body}) => {
+            metricSetApi.getMetricSet(options).then(({request,body}) => {
                 if(this.isMountedFlag){
                     this.setState({
                         metricSet: body.metricSet,

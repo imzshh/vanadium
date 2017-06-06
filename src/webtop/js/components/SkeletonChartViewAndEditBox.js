@@ -126,6 +126,19 @@ class SkeletonChartViewAndEditBox extends Component {
         this.isMountedFlag = true;
     }
 
+    componentDidUpdate(nextProps,nextState){
+        const {onMetricSet} = this.props;
+        const {partId,regionId} = this.props.params;
+        const nextParams = nextProps.params || {};
+        if(partId != nextParams.partId || regionId != nextParams.regionId){
+            this.setState({
+                metricSet: null
+            },() => {
+                onMetricSet(null);
+            });
+        }
+    }
+
     componentWillUnmount(){
         this.isMountedFlag = false;
     }
