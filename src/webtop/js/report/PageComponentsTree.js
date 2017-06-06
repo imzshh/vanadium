@@ -16,7 +16,8 @@ class PageComponentsTree extends Component {
         const {components,id} = options || {};
         components && Object.keys(components).forEach((componentKey,index) => {
             const component = components[componentKey];
-            componentNodes.push(<TreeNode key={componentKey} title={component.id} />);
+            const componentName = this.getComponentNameByType(component.type);
+            componentNodes.push(<TreeNode key={componentKey} title={componentName} />);
         });
         if(id){
             pageNodes.push(<TreeNode key="current_page" title="Page">{componentNodes}</TreeNode>);
@@ -35,6 +36,59 @@ class PageComponentsTree extends Component {
     handleSelectTreeNode(keys) {
         const {onSelect} = this.props;
         onSelect && onSelect(keys[0]);
+    }
+
+    getComponentNameByType(type){
+        const {lang} = this.props;
+        let componentName = '';
+        switch (type){
+            case 'controlChart':
+                componentName = lang.controlChart;
+                break;
+            case 'ciiChart':
+                componentName = lang.ciiReport;
+                break;
+            case 'cpOrPpChart':
+                componentName = lang.cpCpkReport;
+                break;
+            case 'dimensionAttribute':
+                componentName = lang.sampleInfo;
+                break;
+            case 'dimensionChart':
+                componentName = `${lang.dimensionInfoBox}(${lang.simplification})`;
+                break;
+            case 'histogramChart':
+                componentName = lang.histogramChart;
+                break;
+            case 'image':
+                componentName = lang.image;
+                break;
+            case 'line':
+                componentName = lang.straightLine;
+                break;
+            case 'paretoChart':
+                componentName = lang.paretoChart;
+                break;
+            case 'partSizeQualificationRate':
+                componentName = lang.partSizeQualificationRateChart;
+                break;
+            case 'productQualityReport':
+                componentName = lang.dimensionQualityDataGrid;
+                break;
+            case 'qualificationRateChart':
+                componentName = lang.qualificationRateChart;
+                break;
+            case 'sixSigmaChart':
+                componentName = lang.sixSigmaReport;
+                break;
+            case 'tendencyChart':
+                componentName = lang.tendencyChart;
+                break;
+            case 'text':
+                componentName = lang.text;
+                break;
+        }
+        return componentName;
     }
 }
 

@@ -3,8 +3,8 @@
  */
 import DataTable from '../utilities/DataTable';
 const handlers = {
-    listReportsTemplateRequestSuccess(state, action){
-        return new DataTable(action.reportsTemplate);
+    listReportTemplatesRequestSuccess(state, action){
+        return new DataTable(action.reportTemplates);
     },
 
     signoutSuccess() {

@@ -871,7 +871,7 @@ class MakeReportPage extends Component {
     }
 
     createReportTemplate(options){
-        const {setError,lang,listReportsTemplateRequest} = this.props;
+        const {setError,lang,listReportTemplatesRequest} = this.props;
         const {partId} = this.props.params;
         reportApi.createReport({report:options}).then(({request,body}) => {
             if(this.isMountedReportFlag){
@@ -887,7 +887,7 @@ class MakeReportPage extends Component {
                 targetId: partId,
                 category: 'PartReport'
             };
-            listReportsTemplateRequest && listReportsTemplateRequest(options);
+            listReportTemplatesRequest && listReportTemplatesRequest(options);
         }).catch(err => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -898,7 +898,7 @@ class MakeReportPage extends Component {
     }
 
     updateReportTemplate(options){
-        const {setError,lang,listReportsTemplateRequest} = this.props;
+        const {setError,lang,listReportTemplatesRequest} = this.props;
         const {partId} = this.props.params;
         const reportId = options.id;
         reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
@@ -913,7 +913,7 @@ class MakeReportPage extends Component {
                 targetId: partId,
                 category: 'PartReport'
             };
-            listReportsTemplateRequest && listReportsTemplateRequest(options);
+            listReportTemplatesRequest && listReportTemplatesRequest(options);
         }).catch(err => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -935,6 +935,6 @@ export default reduxUtility.connectComponent({
     ],
     actionProps: [
         'setError',
-        'listReportsTemplateRequest'
+        'listReportTemplatesRequest'
     ]
 });

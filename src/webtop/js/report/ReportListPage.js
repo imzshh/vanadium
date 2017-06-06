@@ -19,7 +19,7 @@ import {Link} from 'react-router';
 
 import * as reportApi from '../apis/reportApi';
 
-class ReportInfoPage extends Component {
+class ReportListPage extends Component {
 
     constructor(props){
         super(props);
@@ -28,8 +28,8 @@ class ReportInfoPage extends Component {
     }
 
     render(){
-        const {lang,reportsTemplate} = this.props;
-
+        const {lang,reportTemplates,appState,parts} = this.props;
+        const {partId,regionId} = this.props.params;
         let paddingTop = '60px';
         if(partId){
             paddingTop = '100px';
@@ -44,12 +44,22 @@ class ReportInfoPage extends Component {
                             {
                                 hasPermission &&
                                 <div className="v-toolbar" style={{marginBottom: 10}}>
-                                    <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReportTemplate}</Button>
+                                    <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
                                 </div>
                             }
                             <div className="v-report-template-menu">
                                 {
-                                    reportsTemplate && reportsTemplate.map(item => {
+                                    reportTemplates && reportTemplates.map(item => {
+                                        let editReportUrl = `reports/${item.get('id')}/edit`;
+                                        let viewReportUrl = `reports/${item.get('id')}`;
+                                        if(partId){
+                                            editReportUrl = `parts/${partId}/reportTpls/${item.get('id')}/edit`;
+                                            viewReportUrl = `parts/${partId}/reportTpls/${item.get('id')}`;
+                                            if(regionId){
+                                                editReportUrl = `parts/${partId}/regions/${regionId}/reportTpls/${item.get('id')}/edit`;
+                                                viewReportUrl = `parts/${partId}/regions/${regionId}/reportTpls/${item.get('id')}`;
+                                            }
+                                        }
                                         return (
                                             <div className="v-report-template-item" key={item.get('id')}>
                                                 <div className="v-template-btn-menu">
@@ -59,12 +69,12 @@ class ReportInfoPage extends Component {
                                                         </span>
                                                     </div>
                                                     <div className="v-template-btn-menu-item">
-                                                        <Link to={`reports/${item.get('id')}/edit`}>
+                                                        <Link to={editReportUrl}>
                                                             <Icon type="edit" />
                                                         </Link>
                                                     </div>
                                                 </div>
-                                                <Link to={`reports/${item.get('id')}`} className="v-template-menu-link">{item.get('name')}</Link>
+                                                <Link to={viewReportUrl} className="v-template-menu-link">{item.get('name')}</Link>
                                             </div>
                                         );
                                     })
@@ -87,20 +97,20 @@ class ReportInfoPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {reportsTemplate,listReportsTemplateRequest} = this.props;
+        const {reportTemplates,listReportTemplatesRequest} = this.props;
         const {partId} = this.props.params;
-        if(!reportsTemplate || !reportsTemplate.count()){
+        if(!reportTemplates || !reportTemplates.count()){
             const options = {
                 targetType: 'part',
                 targetId: partId,
                 category: 'PartReport'
             };
-            listReportsTemplateRequest(options);
+            listReportTemplatesRequest(options);
         }
     }
 
     componentDidUpdate(nextProps){
-        const {listReportsTemplateRequest} = this.props;
+        const {listReportTemplatesRequest} = this.props;
         const {partId} = this.props.params;
         const nextParams = nextProps.params;
         if(partId != nextParams.partId){
@@ -109,7 +119,7 @@ class ReportInfoPage extends Component {
                 targetId: partId,
                 category: 'PartReport'
             };
-            listReportsTemplateRequest(options);
+            listReportTemplatesRequest(options);
         }
     }
 
@@ -121,9 +131,9 @@ class ReportInfoPage extends Component {
         const {partId,regionId} = this.props.params;
         let newReportUrl = `reports/new`;
         if(partId){
-            newReportUrl = `parts/${partId}/reportsTpl/new`;
+            newReportUrl = `parts/${partId}/reportTpls/new`;
             if(regionId){
-                newReportUrl = `parts/${partId}/regions/${regionId}/reportsTpl/new`;
+                newReportUrl = `parts/${partId}/regions/${regionId}/reportTpls/new`;
             }
         }
         this.context.router.push(newReportUrl);
@@ -132,7 +142,7 @@ class ReportInfoPage extends Component {
     handleDeleteCurrentReportTpl(report){
         const reportId = report.get('id');
         const reportName = report.get('name');
-        const {setError,listReportsTemplateRequest,lang} = this.props;
+        const {setError,listReportTemplatesRequest,lang} = this.props;
         confirm({
             title: lang.sureDeleteReportTemplate(reportName),
             onOk: () => {
@@ -141,7 +151,7 @@ class ReportInfoPage extends Component {
                         message.success(lang.deletedSuccessfully);
                     }
                 }).then(() => {
-                    listReportsTemplateRequest();
+                    listReportTemplatesRequest();
                 }).catch(err => {
                     if(this.isMountedFlag){
                         setError(err);
@@ -155,20 +165,20 @@ class ReportInfoPage extends Component {
     }
 }
 
-ReportInfoPage.contextTypes = {
+ReportListPage.contextTypes = {
     router: PropTypes.object.isRequired
 };
 
 export default reduxUtility.connectComponent({
-    component: ReportInfoPage,
+    component: ReportListPage,
     stateProps: [
         'lang',
         'appState',
         'parts',
-        'reportsTemplate'
+        'reportTemplates'
     ],
     actionProps: [
         'setError',
-        'listReportsTemplateRequest'
+        'listReportTemplatesRequest'
     ]
 })

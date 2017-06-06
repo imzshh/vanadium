@@ -83,7 +83,7 @@ export function listSummaryReportsRequest(options){
     }
 }
 
-export function listReportsTemplateRequest(options){
+export function listReportTemplatesRequest(options){
     return dispatch => {
         reportApi.listReports(options).then(({response, body}) => {
                 const err = body.error;
@@ -95,8 +95,8 @@ export function listReportsTemplateRequest(options){
                     return;
                 }
                 dispatch({
-                    type: 'listReportsTemplateRequestSuccess',
-                    reportsTemplate: body.reports
+                    type: 'listReportTemplatesRequestSuccess',
+                    reportTemplates: body.reports
                 });
             }
         );
