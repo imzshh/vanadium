@@ -254,7 +254,7 @@ export default {
     deptno:'Department code',
     details:'Details',
     deviationValue: 'Deviation value',
-    deviationValueMaximumMultiples: 'Deviation value maximum multiples',
+    deviationValueMagnification: 'Deviation value magnification',
     diff: 'Diff',
     dimension:'Dimension',
     dimensionAttribute: 'Dimension attribute',

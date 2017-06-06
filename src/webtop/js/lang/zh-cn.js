@@ -251,7 +251,7 @@ export default {
     deptno:'部门编码',
     details:'详情',
     deviationValue: '偏移值',
-    deviationValueMaximumMultiples: '偏差值最大倍数',
+    deviationValueMagnification: '偏差值放大倍数',
     diff: '差值',
     dimension:'测点',
     dimensionAttribute: '测点属性',
