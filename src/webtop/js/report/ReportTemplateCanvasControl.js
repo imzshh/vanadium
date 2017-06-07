@@ -17,6 +17,7 @@ import PartSizeQualificationRateControl from './partSizeQualificationRate/PartSi
 import ProductQualityReportControl from './productQualityReport/ProductQualityReportControl';
 import QualificationRateChartControl from './qualificationRateChart/QualificationRateChartControl';
 import SixSigmaChartControl from './sixSigmaChart/SixSigmaChartControl';
+import SkeletonChartControl from './skeletonChart/SkeletonChartControl';
 import TendencyChartControl from './tendencyChart/TendencyChartControl';
 import TextControl from './text/TextControl';
 import TidyDimensionChartControl from './tidyDimensionChart/TidyDimensionChartControl';
@@ -77,6 +78,9 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'sixSigmaChart':
                     ComponentType = SixSigmaChartControl;
+                    break;
+                case 'skeletonChart':
+                    ComponentType = SkeletonChartControl;
                     break;
                 case 'tendencyChart':
                     ComponentType = TendencyChartControl;

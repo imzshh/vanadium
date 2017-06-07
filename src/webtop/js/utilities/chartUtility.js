@@ -1564,6 +1564,178 @@ export function setParetoChart(chartData,chartSet) {
 }
 /*--------------------------------------------- Pareto chart setting end ---------------------------------------------*/
 
+/*--------------------------------------------- Skeleton chart setting end ---------------------------------------------*/
+export function setSkeletonChartOption(chartData,chartSet){
+    const {features,deviationScaleTimes = 100,axisYAutoRange,axisYMin,axisYMax,axisXAutoRange,axisXMin,axisXMax} = chartSet || {};
+    let yAxis = [],series = [];
+    let xMinValue = null;
+    let xMaxValue = null;
+    let yMinValue = null;
+    let yMaxValue = null;
+    if(axisXAutoRange){
+        axisXMin != null && (xMinValue = axisXMin);
+        axisXMax != null && (xMaxValue = axisXMax);
+    }
+    if(axisYAutoRange){
+        axisYMin != null && (yMinValue = axisYMin);
+        axisYMax != null && (yMaxValue = axisYMax);
+    }
+    if(features){
+        if(chartData){
+            const {dimensions} = chartData;
+            const cyclesJson = {};
+            dimensions && dimensions.forEach(dimension => {
+                const {metrics} = dimension;
+                metrics && metrics.forEach(metric => {
+                    const {id,code,startedAt} = metric.cycle;
+                    const cycle = cyclesJson['cycle_'+id] || {code: code,startedAt: startedAt ? DateTime.parse(startedAt).toString() : ''};
+                    cycle['dimension_'+metric.dimensionId] = {
+                        actual: metric.actual,
+                        deviation: metric.deviation,
+                        time: metric.time ? DateTime.parse(metric.time).toString() : ''
+                    };
+                    cyclesJson['cycle_'+id] = cycle;
+                });
+            });
+            Object.keys(cyclesJson).forEach((cycleKey,index) => {
+                const cycleItem = cyclesJson[cycleKey];
+                const {startedAt,code} = cycleItem;
+                const name = code + ' / ' + startedAt;
+                const pointYAxis = [];
+                features.forEach(feature => {
+                    let pointX = 0,pointY = 0;
+                    if(index === 0){
+                        const yAxisItem = getFeaturesAxisItem(feature);
+                        yAxis.push(yAxisItem);
+                    }
+                    const currentPointX = cycleItem['dimension_'+feature.pointXId];
+                    if(currentPointX){
+                        if (feature.useSpecifiedValueX) {
+                            pointX = feature.specifiedValueX;
+                        } else {
+                            if (currentPointX.actual && currentPointX.deviation) {
+                                pointX = feature.nominalValueX + currentPointX.deviation * deviationScaleTimes;
+                            } else {
+                                pointX = feature.nominalValueX;
+                            }
+                        }
+                    }
+                    const currentPointY = cycleItem['dimension_'+feature.pointYId];
+                    if(currentPointY){
+                        if (feature.useSpecifiedValueY) {
+                            pointY = feature.specifiedValueY;
+                        } else {
+                            if (currentPointY.actual && currentPointY.deviation) {
+                                pointY = feature.nominalValueY + currentPointY.deviation * deviationScaleTimes;
+                            } else {
+                                pointY = feature.nominalValueY;
+                            }
+                        }
+                    }
+                    pointYAxis.push([pointX,pointY]);
+                });
+                if(pointYAxis.length){
+                    const seriesObj = {
+                        name: name,
+                        smooth: true,
+                        type: 'line',
+                        symbol: 'circle',
+                        symbolSize: 6,
+                        itemStyle: {
+                            normal: {
+                                lineStyle:{
+                                    width:1
+                                }
+                            }
+                        },
+                        data: pointYAxis
+                    };
+                    series.push(seriesObj);
+                }
+            });
+            if(yAxis && yAxis.length){
+                series.push({
+                    type: 'line',
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    itemStyle: {
+                        normal: {
+                            color: webtopUtility.getGreenColor(),
+                            lineStyle:{
+                                width:1,
+                                color: webtopUtility.getGreenColor(),
+                            }
+                        }
+                    },
+                    data: yAxis
+                });
+            }
+        }
+    }
+
+    const option = {
+        animation: false,
+        tooltip: {
+            trigger: 'axis',
+            axisPointer:{
+                show: false,
+                type : 'cross'
+            },
+        },
+        grid: {
+            top: 8,
+            left: 50,
+            right: 0,
+            bottom: 30,
+            containLabel: false
+        },
+        xAxis: {
+            type: 'value',
+            min: xMinValue,
+            max: xMaxValue,
+            axisTick: {
+                show: false
+            }
+        },
+        yAxis: {
+            type: 'value',
+            min: yMinValue,
+            max: yMaxValue,
+            axisTick: {
+                show: false
+            }
+        },
+        series: series
+    };
+    return option;
+}
+
+function getFeaturesAxisItem(feature){
+    let limitStyle = {
+        normal: {
+            color: webtopUtility.getGreenColor(),
+            width: 1
+        }
+    };
+    let xValue = parseFloat(feature.nominalValueX);
+    if(xValue){
+        xValue = xValue.toFixed(2);
+    }
+    if(feature.offsetValueX){
+        xValue = xValue + parseInt(feature.offsetValueX,10);
+    }
+    let yValue = parseFloat(feature.nominalValueY);
+    if(yValue){
+        yValue = yValue.toFixed(2);
+    }
+    if(feature.offsetValueY){
+        yValue = yValue + parseInt(feature.offsetValueY,10);
+    }
+    return {value:[xValue,yValue],itemStyle: {lineStyle:limitStyle}};
+}
+/*--------------------------------------------- Skeleton chart setting end ---------------------------------------------*/
+
 /*--------------------------------------------- Percent setting start ---------------------------------------------*/
 export function getPercentData(data){
     if(!data || !data.length){

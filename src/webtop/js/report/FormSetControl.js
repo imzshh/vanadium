@@ -22,6 +22,7 @@ import SelectDimension from './SelectDimensionControl';
 import SelectPart from './SelectPartControl';
 import SelectRegionControl from './SelectRegionControl';
 import SelectStatisticParamsControl from './SelectStatisticParamsControl';
+import SettingFeaturesControl from './SettingFeaturesControl';
 import UpLoadButton from './UpLoadButton';
 import VCheckBox from './VCheckBox';
 
@@ -38,7 +39,7 @@ class FormSetControl extends Component {
     }
 
     render(){
-        const {lang,state,reportFormItems,pageFormItems,level,isGroup,dataSource} = this.props;
+        const {lang,state,reportFormItems,pageFormItems,level,isGroup,dataSource,params} = this.props;
         const {formItemModalVisible,AddFormItemModal,currentFormItem,currentFormItems} = this.state;
         const formItemLayout = {
             labelCol: {span: 6},
@@ -179,6 +180,14 @@ class FormSetControl extends Component {
                     controlChildren && controlChildren.forEach((item,index) => {
                         children.push(<Option value={item.value} key={index}>{item.name}</Option>);
                     });
+                    break;
+                case 'settingFeatures':
+                    ComponentType = SettingFeaturesControl;
+                    let partId = currentFormItems.partId && currentFormItems.partId.value;
+                    componentProps.params = params || {};
+                    if(partId){
+                        componentProps.params.partId = partId;
+                    }
                     break;
                 case 'slider':
                     ComponentType = Slider;
@@ -426,7 +435,7 @@ class FormSetControl extends Component {
                     itemObj.value = formItem.value;
                 }
             }
-            if(controlType == 'image' && originalSize){
+            if((controlType == 'image' && originalSize) || controlType == 'settingFeatures'){
                 const {height,width} = data || {};
                 if(formItem.name == 'height' && height){
                     itemObj.value = height;
