@@ -76,19 +76,16 @@ export function getTextConfig(lang) {
     },{
         groupName: lang.binding,
         groupId: 5,
-        label: lang.selectOption,
+        label: lang.collectionItem,
         name: 'CollectionSelectType',
         valueSource: 'specified',
         controlType: 'select',
         controlChildren: [{
             value: 'First',
-            name: lang.first
+            name: lang.firstItem
         },{
             value: 'Last',
-            name: lang.last
-        },{
-            value: 'current',
-            name: lang.current
+            name: lang.lastItem
         }],
         value: 'Last'
     },{
