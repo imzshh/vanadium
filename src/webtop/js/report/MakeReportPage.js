@@ -93,7 +93,7 @@ class MakeReportPage extends Component {
                         </div>
                         <div className="v-make-report-set">
                             <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={pageDataSource} reportTpl={reportTpl} pageId={currentPageId}
-                                                isUpdate={isUpdateFormParams} onChange={this.handleComponentFormParamsChange.bind(this)}
+                                                isUpdate={isUpdateFormParams} params={params} onChange={this.handleComponentFormParamsChange.bind(this)}
                                                 onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
                                                 onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
                         </div>

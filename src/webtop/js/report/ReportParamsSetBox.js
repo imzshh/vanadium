@@ -21,7 +21,7 @@ class ReportParamsSetBox extends Component {
     }
 
     render(){
-        const {lang,component,state,reportTpl,pageId,dataSource,selectedKey} = this.props;
+        const {lang,component,state,reportTpl,pageId,dataSource,selectedKey,params} = this.props;
         const {selectedTabKey} = this.state;
         const {id} = component || {};
         let formConfig = [];
@@ -88,7 +88,7 @@ class ReportParamsSetBox extends Component {
                 </div>
                 <div className="v-attribute-component-form">
                     <FormSetControl state={state} formItems={currentFormItems} reportFormItems={attributes} dataSource={dataSource}
-                                    level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes}
+                                    level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes} params={params}
                                     onChange={this.handleListenCurrentFormChange.bind(this)}/>
                 </div>
             </div>

@@ -10,7 +10,7 @@ class TendencyChartControl extends Component {
 
     render(){
         const {component,selected,componentState} = this.props;
-        const {top,left,width,height,zIndex,dimensionId,timeFrom,timeTo,limit,
+        const {top,left,width,height,zIndex,dimensionId,timeFrom,timeTo,limit,codes,
             chartType,valueType,isShowNullValue} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
         let zoomClassName = 'v-hide-div';
@@ -19,7 +19,7 @@ class TendencyChartControl extends Component {
             zoomClassName = '';
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
-        const params = {dimensionId,timeFrom,timeTo,limit};
+        const params = {dimensionId,timeFrom,timeTo,limit,codes};
         const config = {chartType,valueType,isShowNullValue};
         if(componentState == 'export'){
             return <div className='v-report-component' style={defaultStyle}>

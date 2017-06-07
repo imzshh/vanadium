@@ -54,6 +54,9 @@ class MakeReportToolBox extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('paretoChart')}} draggable={true}>
                             <Icon type="line-chart"/><span>{lang.paretoChart}</span>
                         </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('skeletonChart')}} draggable={true}>
+                            <Icon type="line-chart"/><span>{lang.skeletonChart}</span>
+                        </li>
                         <li onDragEnd={() => {this.handleSetReportBox('qualificationRateChart')}} draggable={true}>
                             <Icon type="line-chart"/><span>{lang.qualificationRateChart}</span>
                         </li>

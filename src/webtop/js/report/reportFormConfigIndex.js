@@ -15,6 +15,7 @@ import {getPartSizeQualificationRateChartConfig} from './partSizeQualificationRa
 import {getProductQualityReportConfig} from './productQualityReport/ProductQualityReportControlConfig';
 import {getQualificationRateChartConfig} from './qualificationRateChart/QualificationRateChartControlConfig';
 import {getSixSigmaChartConfig} from './sixSigmaChart/SixSigmaChartControlConfig';
+import {getSkeletonChartConfig} from './skeletonChart/SkeletonChartControlConfig';
 import {getTendencyChartConfig} from './tendencyChart/TendencyChartControlConfig';
 import {getTextConfig} from './text/TextControlConfig';
 
@@ -37,6 +38,7 @@ export function getFormConfig(lang,type) {
         'productQualityReport': getProductQualityReportConfig(lang),
         'qualificationRateChart': getQualificationRateChartConfig(lang),
         'sixSigmaChart': getSixSigmaChartConfig(lang),
+        'skeletonChart': getSkeletonChartConfig(lang),
         'tendencyChart': getTendencyChartConfig(lang),
         'text': getTextConfig(lang),
     };

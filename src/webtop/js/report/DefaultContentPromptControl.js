@@ -6,7 +6,7 @@ import React, {Component} from 'react';
 class DefaultContentPromptControl extends Component {
 
     render(){
-        const {isShow,title,subTitle} = this.props;
+        const {isShow,title,subTitle,isOpacity} = this.props;
         if(!isShow){
             return null;
         }
@@ -14,8 +14,12 @@ class DefaultContentPromptControl extends Component {
         if(subTitle){
             subContent = `( ${subTitle} )`;
         }
+        let promptClassName = 'v-report-prompt';
+        if(isOpacity){
+            promptClassName = 'v-report-prompt v-transparent';
+        }
         return (
-            <div className='v-report-prompt'>
+            <div className={promptClassName}>
                 <div className="v-prompt-content">
                     <span>{title}</span><br/>
                     <span>{subContent}</span>

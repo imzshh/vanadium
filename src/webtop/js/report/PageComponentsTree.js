@@ -81,6 +81,9 @@ class PageComponentsTree extends Component {
             case 'sixSigmaChart':
                 componentName = lang.sixSigmaReport;
                 break;
+            case 'skeletonChart':
+                componentName = lang.skeletonChart;
+                break;
             case 'tendencyChart':
                 componentName = lang.tendencyChart;
                 break;
