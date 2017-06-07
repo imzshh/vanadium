@@ -21,6 +21,7 @@ import QueryModeSetControl from './QueryModeSetControl';
 import SelectDimension from './SelectDimensionControl';
 import SelectPart from './SelectPartControl';
 import SelectRegionControl from './SelectRegionControl';
+import SelectStatisticParamsControl from './SelectStatisticParamsControl';
 import UpLoadButton from './UpLoadButton';
 import VCheckBox from './VCheckBox';
 
@@ -181,6 +182,9 @@ class FormSetControl extends Component {
                     break;
                 case 'slider':
                     ComponentType = Slider;
+                    break;
+                case 'statisticParams':
+                    ComponentType = SelectStatisticParamsControl;
                     break;
                 case 'string':
                     ComponentType = Input;

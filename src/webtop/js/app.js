@@ -206,8 +206,8 @@ class Root extends Component {
                                 <Route path="histogram" component={HistogramPage}/>
                                 <Route path="tendency" component={TendencyPage}/>
                             </Route>
-                            <Route path="reportTpls" component={ReportListPage}/>
-                            <Route path="reportTpls" component={ReportPage}>
+                            <Route path="reports" component={ReportListPage}/>
+                            <Route path="reports" component={ReportPage}>
                                 <Route path="new" component={MakeReportPage}/>
                                 <Route path=":reportId" component={ViewReportPage}/>
                                 <Route path=":reportId/edit" component={MakeReportPage}/>

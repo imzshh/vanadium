@@ -92,9 +92,9 @@ export function getDimensionChartConfig(lang) {
         groupId: 3,
         label: lang.statisticParams,
         name: 'statisticParams',
-        controlType: 'StatisticParamsSet',
+        controlType: 'statisticParams',
         valueSource: 'specified',
-        value: ''
+        value: []
     },{
         groupName: lang.basic,
         groupId: 3,

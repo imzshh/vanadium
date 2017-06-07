@@ -48,8 +48,7 @@ class ViewPointChartPage extends Component {
     }
 
     render(){
-        const {lang,appState} = this.props;
-        const userSettings = (appState && appState.userSettings) || [];
+        const {lang} = this.props;
         const {components,chartType,sampleSetModalVisible,sampleSetData,metricSet,isShowNullValue,statisticParams,reportName,isLoadingFlag,
             statisticParamsVisible,turnPageSetModalVisible,autoTurnPage,turnPageTimeInterval,refreshSetModalVisible,autoRefresh,refreshTimeInterval} = this.state;
         let url = this.getUrl();
@@ -97,7 +96,7 @@ class ViewPointChartPage extends Component {
                     </ul>
                 </div>
                 <div className="v-pointchart-content-chart">
-                    <PointChartContentBox components={components} url={url} statisticParams={statisticParams} chartType={chartType} settings={userSettings}
+                    <PointChartContentBox components={components} url={url} statisticParams={statisticParams} chartType={chartType}
                                           metricSet={metricSet} isShowNullValue={isShowNullValue}/>
                 </div>
             </div>

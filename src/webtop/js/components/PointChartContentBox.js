@@ -10,7 +10,7 @@ import PointNoteBox from '../components/PointNoteBox';
 
 class PointChartContentBox extends Component {
     render(){
-        const {components,url,statisticParams,chartType,settings,metricSet,isShowNullValue} = this.props;
+        const {components,url,statisticParams,chartType,metricSet,isShowNullValue} = this.props;
         let chartOptions = [],imgOptions = [],lineOptions = [],noteOptions = [];
         if(components){
             let referStyle = null;
@@ -53,7 +53,7 @@ class PointChartContentBox extends Component {
                     if(statisticParams && statisticParams.length){
                         statistic = statisticParams;
                     }
-                    const chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} settings={settings} statisticParams={statistic}
+                    const chartHtml = <PointDetailsChart position={position} key={component.id} pointId={pointId} style={styleObj} chartType={chartType} statisticParams={statistic}
                                                          url={url} isShowNullValue={isShowNullValue} animation={false} data={metricSet}/>;
                     chartOptions.push(chartHtml);
                 }else if(component.componentType == 'PartPicture'){
@@ -107,11 +107,10 @@ class PointChartContentBox extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {components,statisticParams,chartType,settings,metricSet,isShowNullValue,url} = nextProps;
+        const {components,statisticParams,chartType,metricSet,isShowNullValue,url} = nextProps;
         return components != this.props.components || statisticParams != this.props.statisticParams ||
-            chartType != this.props.chartType || settings != this.props.settings ||
-            metricSet != this.props.metricSet || isShowNullValue != this.props.isShowNullValue ||
-            url != this.props.url;
+            chartType != this.props.chartType || metricSet != this.props.metricSet ||
+            isShowNullValue != this.props.isShowNullValue || url != this.props.url;
     }
 }
 

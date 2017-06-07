@@ -873,14 +873,21 @@ class MakeReportPage extends Component {
 
     createReportTemplate(options){
         const {setError,lang,listReportTemplatesRequest} = this.props;
-        const {partId} = this.props.params;
+        const {partId,regionId} = this.props.params;
         reportApi.createReport({report:options}).then(({request,body}) => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
                 message.success(lang.addSuccessfully);
                 webtopUtility.removeLocalStorageItem('report_template');
                 const {id} = body.report;
-                this.context.router.push(`/reports/${id}/edit`);
+                let editReportUrl = `/reports/${id}/edit`;
+                if(partId){
+                    editReportUrl = `/parts/${partId}/reports/${id}/edit`;
+                    if(regionId){
+                        editReportUrl = `/parts/${partId}/regions/${regionId}/reports/${id}/edit`;
+                    }
+                }
+                this.context.router.push(editReportUrl);
             }
         }).then(() => {
             const options = {
@@ -906,7 +913,6 @@ class MakeReportPage extends Component {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
                 message.success(lang.editSuccessfully);
-                webtopUtility.removeLocalStorageItem('report_template');
             }
         }).then(() => {
             const options = {

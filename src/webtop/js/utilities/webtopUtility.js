@@ -445,8 +445,8 @@ export function getPartsSubNav(data) {
             url: url + 'details',
             name: lang.details
         },{
-            id: 'reportTpls',
-            url: isLite ? "" : url + 'reportTpls',
+            id: 'reports',
+            url: isLite ? "" : url + 'reports',
             name: lang.reportNav
         },
         // {

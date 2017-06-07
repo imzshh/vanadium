@@ -217,9 +217,9 @@ class ReportHeaderToolControl extends Component {
         if(reportId && reportId != 'new'){
             let editReportUrl = `/reports/${reportId}/edit`;
             if(partId){
-                editReportUrl = `parts/${partId}/reportTpls/${reportId}/edit`;
+                editReportUrl = `parts/${partId}/reports/${reportId}/edit`;
                 if(regionId){
-                    editReportUrl = `parts/${partId}/regions/${regionId}/reportTpls/${reportId}/edit`;
+                    editReportUrl = `parts/${partId}/regions/${regionId}/reports/${reportId}/edit`;
                 }
             }
             router && router.push(editReportUrl);

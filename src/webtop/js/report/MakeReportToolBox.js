@@ -39,8 +39,11 @@ class MakeReportToolBox extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('controlChart')}} draggable={true}>
                             <Icon type="line-chart"/><span>{lang.controlChart}</span>
                         </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('dimensionChart')}} draggable={true}>
+                        <li onDragEnd={() => {this.handleSetReportBox('tidyDimensionChart')}} draggable={true}>
                             <Icon type="line-chart"/><span>{`${lang.dimensionInfoBox}(${lang.simplification})`}</span>
+                        </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('dimensionChart')}} draggable={true}>
+                            <Icon type="line-chart"/><span>{lang.dimensionInfoBox}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('cpOrPpChart')}} draggable={true}>
                             <Icon type="line-chart"/><span>{lang.cpCpkReport}</span>

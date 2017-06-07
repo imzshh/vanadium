@@ -50,11 +50,11 @@ class ReportListPage extends Component {
                                         let editReportUrl = `reports/${item.get('id')}/edit`;
                                         let viewReportUrl = `reports/${item.get('id')}`;
                                         if(partId){
-                                            editReportUrl = `parts/${partId}/reportTpls/${item.get('id')}/edit`;
-                                            viewReportUrl = `parts/${partId}/reportTpls/${item.get('id')}`;
+                                            editReportUrl = `parts/${partId}/reports/${item.get('id')}/edit`;
+                                            viewReportUrl = `parts/${partId}/reports/${item.get('id')}`;
                                             if(regionId){
-                                                editReportUrl = `parts/${partId}/regions/${regionId}/reportTpls/${item.get('id')}/edit`;
-                                                viewReportUrl = `parts/${partId}/regions/${regionId}/reportTpls/${item.get('id')}`;
+                                                editReportUrl = `parts/${partId}/regions/${regionId}/reports/${item.get('id')}/edit`;
+                                                viewReportUrl = `parts/${partId}/regions/${regionId}/reports/${item.get('id')}`;
                                             }
                                         }
                                         return (
@@ -128,9 +128,9 @@ class ReportListPage extends Component {
         const {partId,regionId} = this.props.params;
         let newReportUrl = `reports/new`;
         if(partId){
-            newReportUrl = `parts/${partId}/reportTpls/new`;
+            newReportUrl = `parts/${partId}/reports/new`;
             if(regionId){
-                newReportUrl = `parts/${partId}/regions/${regionId}/reportTpls/new`;
+                newReportUrl = `parts/${partId}/regions/${regionId}/reports/new`;
             }
         }
         this.context.router.push(newReportUrl);

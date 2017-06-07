@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
+import * as webtopUtility from '../../utilities/webtopUtility';
 import * as metricSetApi from '../../apis/metricSetApi';
 import echarts, {line, bar} from 'echarts';
 import DefaultContentPromptControl from '../DefaultContentPromptControl';
@@ -22,20 +23,28 @@ class DimensionChart extends Component {
     }
 
     render(){
-        const {controlType,params,componentState,lang,metricSet,selected} = this.props;
+        const {params,componentState,lang,metricSet,selected} = this.props;
         const {metrics,isLoading} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,DataSourceName} = params || {};
         const data = DataSourceName ? metricSet : metrics;
         const {dimensions} = data || {};
         let dimensionName = '';
-        let rangeValue = '-';
         let meanValue = '-';
+        let specLowerValue = '-';
+        let specUpperValue = '-';
         if(dimensions){
-            const {statistic,code,name} = dimensions[0] || {};
-            const {range,average} = statistic || {};
+            const {statistic,code,name,tolerances} = dimensions[0] || {};
+            const {average} = statistic || {};
             dimensionName = code || name;
-            rangeValue = range ? range.toFixed(2) : '-';
             meanValue = average ? average.toFixed(2) : '-';
+            tolerances && tolerances.forEach(tolerance => {
+                if(tolerance.code == 'SpecLower' && tolerance.value != null){
+                    specLowerValue = tolerance.value;
+                }
+                if(tolerance.code == 'SpecUpper' && tolerance.value != null){
+                    specUpperValue = tolerance.value;
+                }
+            });
         }
         const chartClassName = isLoading || !data ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
@@ -46,42 +55,17 @@ class DimensionChart extends Component {
             subTitle = lang.noPointSelect;
         }
         let controlClassName = 'v-dimension-control';
-        let controlTwoClassName = 'v-dimension-control-two';
         if(selected){
             controlClassName = "v-dimension-control v-dimension-chart-control-move";
-            controlTwoClassName = "v-dimension-control-two v-dimension-chart-control-move";
         }
-        if(controlType != 'two'){
-            return (
-                <ul className={controlTwoClassName}>
-                    <li>{dimensionName}</li>
-                    <li>
-                        <ul className="v-dimension-control-header">
-                            <li>Range:{rangeValue}</li>
-                            <li>Mean:{meanValue}</li>
-                        </ul>
-                    </li>
-                    {
-                        componentState == 'export' ?
-                            <li>
-                                <div ref="dimensionChart" className='v-report-chart'/>
-                            </li> :
-                            <li>
-                                <LoadingControl title=" " isLoading={isLoading}/>
-                                <DefaultContentPromptControl isShow={!data && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/>
-                                <div ref="dimensionChart" className={chartClassName}/>
-                            </li>
-                    }
-                </ul>
-            )
-        }
+        const statisticOptions = this.parseStatisticParams();
         return (
             <ul className={controlClassName}>
                 <li>
                     <ul className="v-dimension-control-header">
-                        <li>-1.50</li>
+                        <li>{specLowerValue}</li>
                         <li>AV:{meanValue}</li>
-                        <li>1.50</li>
+                        <li>{specUpperValue}</li>
                     </ul>
                 </li>
                 {
@@ -98,18 +82,18 @@ class DimensionChart extends Component {
                 <li>{dimensionName}</li>
                 <li>
                     <ul className="v-dimension-control-footer">
-                        <li>CP</li>
-                        <li>6σ</li>
-                        <li>LST</li>
-                        <li>ACC</li>
+                        <li style={{backgroundColor: statisticOptions[0].color}}>{statisticOptions[0].name}</li>
+                        <li style={{backgroundColor: statisticOptions[1].color}}>{statisticOptions[1].name}</li>
+                        <li style={{backgroundColor: statisticOptions[2].color}}>{statisticOptions[2].name}</li>
+                        <li style={{backgroundColor: statisticOptions[3].color}}>{statisticOptions[3].name}</li>
                     </ul>
                 </li>
                 <li>
                     <ul className="v-dimension-control-footer">
-                        <li>5.32</li>
-                        <li>7.4</li>
-                        <li>6.45</li>
-                        <li>3.33</li>
+                        <li>{statisticOptions[0].value}</li>
+                        <li>{statisticOptions[1].value}</li>
+                        <li>{statisticOptions[2].value}</li>
+                        <li>{statisticOptions[3].value}</li>
                     </ul>
                 </li>
             </ul>
@@ -174,6 +158,179 @@ class DimensionChart extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    parseStatisticParams(){
+        let statisticOptions = [{
+            name: 'CP',
+            value: '-'
+        },{
+            name: '6σ',
+            value: '-'
+        },{
+            name: 'LST',
+            value: '-'
+        },{
+            name: 'ACC',
+            value: '-'
+        }];
+        const {params,metricSet} = this.props;
+        const {metrics} = this.state;
+        const {DataSourceName,statisticParams} = params || {};
+        const data = DataSourceName ? metricSet : metrics;
+        let cpLower = 1,
+            cpUpper = 1.33,
+            ppLower = 1,
+            ppUpper = 1.33,
+            ppkLower = 1,
+            ppkUpper = 1.33,
+            sixSigmaLower = 2,
+            sixSigmaUpper = 3,
+            cpkLower = 1,
+            cpkUpper = 1.33;
+        const {dimensions} = data || {};
+        let cpValue = '-';
+        let cpkValue = '-';
+        let ppValue = '-';
+        let ppkValue = '-';
+        let sixSigmaValue = '-';
+        let rangeValue = '-';
+        let percentageInSpecValue = '-';
+        let specLowerValue = '-';
+        let specUpperValue = '-';
+        if(dimensions){
+            const {statistic,tolerances} = dimensions[0] || {};
+            const {value,color} = this.getLastDimension(dimensions[0]);
+            let lastValue = value != null ? parseFloat(value).toFixed(2) : '-';
+            cpValue = statistic.cp != null ? parseFloat(statistic.cp).toFixed(2) : '-';
+            cpkValue = statistic.cpk != null ? parseFloat(statistic.cpk).toFixed(2) : '-';
+            ppValue = statistic.pp != null ? parseFloat(statistic.pp).toFixed(2) : '-';
+            ppkValue = statistic.ppk != null ? parseFloat(statistic.ppk).toFixed(2) : '-';
+            sixSigmaValue = statistic.sixSigma != null ? parseFloat(statistic.sixSigma).toFixed(2) : '-';
+            rangeValue = statistic.range != null ? parseFloat(statistic.range).toFixed(2) : '-';
+            percentageInSpecValue = statistic.percentageInSpec != null ? parseFloat(statistic.percentageInSpec).toFixed(2) : '-';
+            tolerances && tolerances.forEach(tolerance => {
+                if(tolerance.value == null){
+                    return;
+                }
+                if(tolerance.code == 'SpecLower'){
+                    specLowerValue = tolerance.value;
+                }else if(tolerance.code == 'SpecUpper'){
+                    specUpperValue = tolerance.value;
+                }else if(tolerance.code == 'CpLower'){
+                    cpLower = tolerance.value;
+                }else if(tolerance.code == 'CpUpper'){
+                    cpUpper = tolerance.value;
+                }else if(tolerance.code == 'PpLower'){
+                    ppLower = tolerance.value;
+                }else if(tolerance.code == 'PpUpper'){
+                    ppUpper = tolerance.value;
+                }else if(tolerance.code == 'PpkLower'){
+                    ppkLower = tolerance.value;
+                }else if(tolerance.code == 'PpkUpper'){
+                    ppkUpper = tolerance.value;
+                }else if(tolerance.code == 'SixSigmaLower'){
+                    sixSigmaLower = tolerance.value;
+                }else if(tolerance.code == 'SixSigmaUpper'){
+                    sixSigmaUpper = tolerance.value;
+                }else if(tolerance.code == 'CpkLower'){
+                    cpkLower = tolerance.value;
+                }else if(tolerance.code == 'CpkUpper'){
+                    cpkUpper = tolerance.value;
+                }
+            });
+            statisticOptions = [{
+                name: 'CP',
+                value: cpValue,
+                color: this.getBackgroundColor(statistic.cp,cpLower,cpUpper,'bigger')
+            },{
+                name: '6σ',
+                value: sixSigmaValue,
+                color: this.getBackgroundColor(statistic.sixSigma,sixSigmaLower,sixSigmaUpper)
+            },{
+                name: 'LST',
+                value: lastValue,
+                color: color
+            },{
+                name: 'ACC',
+                value: percentageInSpecValue
+            }];
+            if(statisticParams){
+                statisticParams.forEach((item,index) => {
+                    statisticOptions[index].name = item == 'sixSigma' ?  '6σ' : item;
+                    if(item == 'CP'){
+                        statisticOptions[index].value = cpValue;
+                        statisticOptions[index].color = this.getBackgroundColor(statistic.cp,cpLower,cpUpper,'bigger');
+                    }else if(item == 'CPK'){
+                        statisticOptions[index].value = cpkValue;
+                        statisticOptions[index].color = this.getBackgroundColor(statistic.cpk,cpkLower,cpkUpper,'bigger');
+                    }else if(item == 'PP'){
+                        statisticOptions[index].value = ppValue;
+                        statisticOptions[index].color = this.getBackgroundColor(statistic.pp,ppLower,ppUpper,'bigger');
+                    }else if(item == 'PPK'){
+                        statisticOptions[index].value = ppkValue;
+                        statisticOptions[index].color = this.getBackgroundColor(statistic.ppk,ppkLower,ppkUpper,'bigger');
+                    }else if(item == 'sixSigma'){
+                        statisticOptions[index].value = sixSigmaValue;
+                        statisticOptions[index].color = this.getBackgroundColor(statistic.sixSigma,sixSigmaLower,sixSigmaUpper);
+                    }else if(item == 'RNG'){
+                        statisticOptions[index].value = rangeValue;
+                    }else if(item == 'LST'){
+                        statisticOptions[index].value = lastValue;
+                        statisticOptions[index].color = color;
+                    }else if(item == 'ACC'){
+                        statisticOptions[index].value = percentageInSpecValue;
+                    }
+                });
+            }
+        }
+        return statisticOptions;
+    }
+
+    getLastDimension(dimension){
+        let dimensionObj = null;
+        if(dimension){
+            const {tolerances,metrics} = dimension;
+            const toleranceJson = {};
+            tolerances && tolerances.forEach(tolerance => {
+                toleranceJson[tolerance.code] = tolerance.value;
+            });
+            metrics && metrics.forEach(metric => {
+                if(metric.flag == 0 || metric.flag == 2){
+                    return;
+                }
+                let backgroundColor = webtopUtility.getGreenColor();
+                backgroundColor = chartUtility.getMeasuredValueDisplayColor(toleranceJson,metric.deviation);
+                if(metric.flag == 4 || metric.flag == 8){
+                    backgroundColor = webtopUtility.getGrayColor();
+                }
+                dimensionObj = {value:metric.deviation,color: backgroundColor};
+            });
+        }
+        return dimensionObj;
+    }
+
+    getBackgroundColor(value,lower,upper,tendency){
+        let backgroundColor;
+        if(lower == null || upper == null){
+            return backgroundColor;
+        }
+        if(value <= lower){
+            if(tendency == 'bigger'){
+                backgroundColor = webtopUtility.getRedColor();
+            }else{
+                backgroundColor = webtopUtility.getGreenColor();
+            }
+        }else if(value > lower && value < upper){
+            backgroundColor = webtopUtility.getYellowColor();
+        }else if(value >= upper){
+            if(tendency == 'bigger'){
+                backgroundColor = webtopUtility.getGreenColor();
+            }else{
+                backgroundColor = webtopUtility.getRedColor();
+            }
+        }
+        return backgroundColor;
     }
 
     setDimensionChart(){
@@ -242,7 +399,8 @@ class DimensionChart extends Component {
 export default reduxUtility.connectComponent({
     component: DimensionChart,
     stateProps: [
-        'lang'
+        'lang',
+        'appState'
     ],
     actionProps: [
         'setError'

@@ -1,0 +1,114 @@
+/**
+ * Created by benyue.liu on 2017/4/20.
+ */
+export function getTidyDimensionChartConfig(lang) {
+    return [{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.top,
+        name: 'top',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.left,
+        name: 'left',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 0
+    },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.zIndex,
+        name: 'zIndex',
+        controlType: 'number',
+        controlProps: {
+            min: 1,
+            max: 20,
+            step: 1
+        },
+        valueSource: 'specified',
+        value: 1
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.startTime,
+        name: 'timeFrom',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.endTime,
+        name: 'timeTo',
+        controlType: 'dateTime',
+        controlProps: {
+            showTime: true,
+            format: 'YYYY-MM-DD HH:mm:ss'
+        },
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.carBodyCode,
+        name: 'codes',
+        controlType: 'string',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.sample,
+        groupId: 2,
+        label: lang.samplesCount,
+        name: 'limit',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.binding,
+        groupId: 5,
+        label: lang.dataSource,
+        name: 'DataSourceName',
+        valueSource: 'specified',
+        controlType: 'string',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.dimension,
+        name: 'dimensionId',
+        controlType: 'dimension',
+        valueSource: 'specified',
+        value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.chartType,
+        name: 'chartType',
+        controlType: 'radioGroup',
+        valueSource: 'specified',
+        value: 'bar',
+        controlChildren: [{
+            value: 'bar',
+            name: lang.bar
+        },{
+            value: 'line',
+            name: lang.line
+        }]
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.showNullValues,
+        name: 'isShowNullValue',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    }];
+}
