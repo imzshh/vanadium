@@ -4,13 +4,13 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as objectUtility from '../../utilities/objectUtility';
-import DimensionChart from './DimensionChart';
+import TidyDimensionChart from './TidyDimensionChart';
 
 class DimensionChartControl extends Component {
 
     render(){
         const {selected,componentState,dataSource} = this.props;
-        const {controlType,top,left,dimensionId,timeFrom,timeTo,limit,chartType,DataSourceName,isShowNullValue,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,dimensionId,timeFrom,timeTo,limit,chartType,DataSourceName,isShowNullValue,zIndex} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,zIndex};
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
@@ -33,17 +33,10 @@ class DimensionChartControl extends Component {
                 }
             });
         }
-        if(controlType != 'two'){
-            return (
-                <div style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                    <DimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} metricSet={metricSet}
-                                    selected={selected} onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
-                </div>
-            )
-        }
         return (
             <div style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                <DimensionChart selected={selected} componentState={componentState} chartConfig={chartConfig} params={chartParams} metricSet={metricSet}/>
+                <TidyDimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} metricSet={metricSet}
+                                selected={selected} onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
             </div>
         )
     }
@@ -59,6 +52,7 @@ class DimensionChartControl extends Component {
         onSet && onSet(e,component,index);
     }
 }
+
 export default reduxUtility.connectComponent({
     component: DimensionChartControl,
     stateProps: [

@@ -1,7 +1,7 @@
 /**
  * Created by benyue.liu on 2017/4/20.
  */
-export function getDimensionChartConfig(lang) {
+export function getTidyDimensionChartConfig(lang) {
     return [{
         groupName: lang.size,
         groupId: 1,
@@ -85,14 +85,6 @@ export function getDimensionChartConfig(lang) {
         label: lang.dimension,
         name: 'dimensionId',
         controlType: 'dimension',
-        valueSource: 'specified',
-        value: ''
-    },{
-        groupName: lang.basic,
-        groupId: 3,
-        label: lang.statisticParams,
-        name: 'statisticParams',
-        controlType: 'StatisticParamsSet',
         valueSource: 'specified',
         value: ''
     },{

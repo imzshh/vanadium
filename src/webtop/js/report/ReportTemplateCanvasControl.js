@@ -19,6 +19,7 @@ import QualificationRateChartControl from './qualificationRateChart/Qualificatio
 import SixSigmaChartControl from './sixSigmaChart/SixSigmaChartControl';
 import TendencyChartControl from './tendencyChart/TendencyChartControl';
 import TextControl from './text/TextControl';
+import TidyDimensionChartControl from './tidyDimensionChart/TidyDimensionChartControl';
 
 class ReportTemplateCanvasControl extends Component {
 
@@ -82,6 +83,10 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'text':
                     ComponentType = TextControl;
+                    currentDataSource = dataSource;
+                    break;
+                case 'tidyDimensionChart':
+                    ComponentType = TidyDimensionChartControl;
                     currentDataSource = dataSource;
                     break;
             }

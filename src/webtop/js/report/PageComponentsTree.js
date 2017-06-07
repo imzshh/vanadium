@@ -55,7 +55,7 @@ class PageComponentsTree extends Component {
                 componentName = lang.sampleInfo;
                 break;
             case 'dimensionChart':
-                componentName = `${lang.dimensionInfoBox}(${lang.simplification})`;
+                componentName = lang.dimensionInfoBox;
                 break;
             case 'histogramChart':
                 componentName = lang.histogramChart;
@@ -86,6 +86,9 @@ class PageComponentsTree extends Component {
                 break;
             case 'text':
                 componentName = lang.text;
+                break;
+            case 'tidyDimensionChart':
+                componentName = `${lang.dimensionInfoBox}(${lang.simplification})`;
                 break;
         }
         return componentName;

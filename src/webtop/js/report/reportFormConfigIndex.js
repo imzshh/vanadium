@@ -17,6 +17,7 @@ import {getQualificationRateChartConfig} from './qualificationRateChart/Qualific
 import {getSixSigmaChartConfig} from './sixSigmaChart/SixSigmaChartControlConfig';
 import {getTendencyChartConfig} from './tendencyChart/TendencyChartControlConfig';
 import {getTextConfig} from './text/TextControlConfig';
+import {getTidyDimensionChartConfig} from './tidyDimensionChart/TidyDimensionChartControlConfig';
 
 export function getFormConfig(lang,type) {
     if(!type){
@@ -39,6 +40,7 @@ export function getFormConfig(lang,type) {
         'sixSigmaChart': getSixSigmaChartConfig(lang),
         'tendencyChart': getTendencyChartConfig(lang),
         'text': getTextConfig(lang),
+        'tidyDimensionChart': getTidyDimensionChartConfig(lang),
     };
     return config[type];
 }

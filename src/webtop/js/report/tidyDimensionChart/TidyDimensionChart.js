@@ -22,7 +22,7 @@ class DimensionChart extends Component {
     }
 
     render(){
-        const {controlType,params,componentState,lang,metricSet,selected} = this.props;
+        const {params,componentState,lang,metricSet,selected} = this.props;
         const {metrics,isLoading} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,DataSourceName} = params || {};
         const data = DataSourceName ? metricSet : metrics;
@@ -45,43 +45,17 @@ class DimensionChart extends Component {
         if(!dimensionId){
             subTitle = lang.noPointSelect;
         }
-        let controlClassName = 'v-dimension-control';
         let controlTwoClassName = 'v-dimension-control-two';
         if(selected){
-            controlClassName = "v-dimension-control v-dimension-chart-control-move";
             controlTwoClassName = "v-dimension-control-two v-dimension-chart-control-move";
         }
-        if(controlType != 'two'){
-            return (
-                <ul className={controlTwoClassName}>
-                    <li>{dimensionName}</li>
-                    <li>
-                        <ul className="v-dimension-control-header">
-                            <li>Range:{rangeValue}</li>
-                            <li>Mean:{meanValue}</li>
-                        </ul>
-                    </li>
-                    {
-                        componentState == 'export' ?
-                            <li>
-                                <div ref="dimensionChart" className='v-report-chart'/>
-                            </li> :
-                            <li>
-                                <LoadingControl title=" " isLoading={isLoading}/>
-                                <DefaultContentPromptControl isShow={!data && !isLoading} title={lang.dimensionChartNav} subTitle={subTitle}/>
-                                <div ref="dimensionChart" className={chartClassName}/>
-                            </li>
-                    }
-                </ul>
-            )
-        }
         return (
-            <ul className={controlClassName}>
+            <ul className={controlTwoClassName}>
+                <li>{dimensionName}</li>
                 <li>
                     <ul className="v-dimension-control-header">
-                        <li>-1.50</li>
-                        <li>AV:{meanValue}</li>
-                        <li>1.50</li>
+                        <li>Range:{rangeValue}</li>
+                        <li>Mean:{meanValue}</li>
                     </ul>
                 </li>
                 {
@@ -95,23 +69,6 @@ class DimensionChart extends Component {
                             <div ref="dimensionChart" className={chartClassName}/>
                         </li>
                 }
-                <li>{dimensionName}</li>
-                <li>
-                    <ul className="v-dimension-control-footer">
-                        <li>CP</li>
-                        <li>6σ</li>
-                        <li>LST</li>
-                        <li>ACC</li>
-                    </ul>
-                </li>
-                <li>
-                    <ul className="v-dimension-control-footer">
-                        <li>5.32</li>
-                        <li>7.4</li>
-                        <li>6.45</li>
-                        <li>3.33</li>
-                    </ul>
-                </li>
             </ul>
         )
     }

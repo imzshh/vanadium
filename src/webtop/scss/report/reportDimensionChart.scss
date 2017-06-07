@@ -3,7 +3,6 @@
 .v-dimension-control {
   position: relative;
   width: 180px;
-  height: 180px;
   cursor: move;
   border: 1px solid $border-color;
   background-color: #FFFFFF;
@@ -14,7 +13,7 @@
     box-sizing: border-box;
     border-bottom: 1px solid $border-color;
     &:nth-child(2) {
-      height: 120px;
+      height: 100px;
     }
     &:nth-child(3) {
       line-height: 15px;
@@ -79,7 +78,7 @@
       cursor: pointer;
     }
     &:last-child {
-      height: 80px;
+      height: 78px;
       border-bottom: 1px solid $border-color;
     }
   }
