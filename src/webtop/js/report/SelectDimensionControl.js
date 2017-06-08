@@ -86,7 +86,7 @@ class SelectDimensionControl extends Component {
         this.setState({
             modalVisible: false
         },() => {
-            if(dimension && dimension["dimension_"+id]){
+            if(!dimension || !dimension["dimension_"+id]){
                 detailsDimensionRequest(id);
             }
         });
