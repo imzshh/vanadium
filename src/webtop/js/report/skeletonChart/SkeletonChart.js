@@ -75,12 +75,12 @@ class SkeletonChart extends Component {
     }
 
     setSkeletonChart(){
-        const {lang,params,config} = this.props;
+        const {lang,params,config,componentState} = this.props;
         const {skeletonChartData,isLoading} = this.state;
         if(isLoading){
             return false;
         }
-        const chartSet = Object.assign({},params,config,{lang});
+        const chartSet = Object.assign({},params,config,{lang,componentState});
         const option = chartUtility.setSkeletonChartOption(skeletonChartData,chartSet);
         let myChart = this.myChart;
         if(myChart){

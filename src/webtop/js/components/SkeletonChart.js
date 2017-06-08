@@ -3,7 +3,7 @@
  */
 import React, {Component} from 'react';
 import echarts, {line, bar} from 'echarts';
-import {Card,Spin} from 'antd';
+import * as objectUtility from '../utilities/objectUtility';
 import * as pathUtility from '../utilities/pathUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
@@ -58,7 +58,7 @@ class SkeletonChart extends Component {
         if(isEdit){
             const {features} = chartSet || {};
             const nextChartSet = nextProps.chartSet || {};
-            if(nextChartSet.features != features){
+            if(nextChartSet.features != features || !objectUtility.isEqualObj(chartSet,nextChartSet)){
                 this.setChartOptions();
             }
         }else{
@@ -78,9 +78,25 @@ class SkeletonChart extends Component {
     setChartOptions(){
         const skeletonChart = this.skeletonChart = echarts.init(this.refs.container);
         const {animation,chartData,chartSet} = this.props;
-        const {features,deviationScaleTimes = 100,tooltip} = chartSet || {};
+        const {features,deviationScaleTimes = 100,tooltip,axisYAutoRange,axisYMin,axisYMax,axisXAutoRange,axisXMin,axisXMax} = chartSet || {};
         let yAxis = [],series = [];
+        let xMinValue = null;
+        let xMaxValue = null;
+        let yMinValue = null;
+        let yMaxValue = null;
+        if(axisXAutoRange){
+            axisXMin != null && (xMinValue = axisXMin);
+            axisXMax != null && (xMaxValue = axisXMax);
+        }
+        if(axisYAutoRange){
+            axisYMin != null && (yMinValue = axisYMin);
+            axisYMax != null && (yMaxValue = axisYMax);
+        }
         if(features){
+            features.forEach(feature => {
+                const yAxisItem = this.getFeaturesAxisItem(feature);
+                yAxis.push(yAxisItem);
+            });
             if(chartData){
                 const {dimensions,cycles,metrics} = chartData;
                 const metricObj = this.getMetricData(metrics);
@@ -91,10 +107,6 @@ class SkeletonChart extends Component {
                     const currentMetric = metricObj['cycle_'+cycle.id];
                     features.forEach(feature => {
                         let pointX = 0,pointY = 0;
-                        if(index === 0){
-                            const yAxisItem = this.getFeaturesAxisItem(feature);
-                            yAxis.push(yAxisItem);
-                        }
                         if (currentMetric) {
                             const currentPointX = currentMetric['dimension_'+feature.pointXId];
                             if(currentPointX){
@@ -144,24 +156,24 @@ class SkeletonChart extends Component {
                         series.push(seriesObj);
                     }
                 });
-                if(yAxis && yAxis.length){
-                    series.push({
-                        type: 'line',
-                        smooth: true,
-                        symbol: 'circle',
-                        symbolSize: 6,
-                        itemStyle: {
-                            normal: {
+            }
+            if(yAxis && yAxis.length){
+                series.push({
+                    type: 'line',
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    itemStyle: {
+                        normal: {
+                            color: webtop.getGreenColor(),
+                            lineStyle:{
+                                width:1,
                                 color: webtop.getGreenColor(),
-                                lineStyle:{
-                                    width:1,
-                                    color: webtop.getGreenColor(),
-                                }
                             }
-                        },
-                        data: yAxis
-                    });
-                }
+                        }
+                    },
+                    data: yAxis
+                });
             }
         }
 
@@ -184,12 +196,16 @@ class SkeletonChart extends Component {
             },
             xAxis: {
                 type: 'value',
+                min: xMinValue,
+                max: xMaxValue,
                 axisTick: {
                     show: false
                 }
             },
             yAxis: {
                 type: 'value',
+                min: yMinValue,
+                max: yMaxValue,
                 axisTick: {
                     show: false
                 }

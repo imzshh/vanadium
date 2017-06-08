@@ -14,15 +14,19 @@ class DefaultContentPromptControl extends Component {
         if(subTitle){
             subContent = `( ${subTitle} )`;
         }
-        let promptClassName = 'v-report-prompt';
+        let promptClassName = 'v-prompt';
         if(isOpacity){
-            promptClassName = 'v-report-prompt v-transparent';
+            promptClassName = 'v-prompt v-transparent';
         }
         return (
-            <div className={promptClassName}>
-                <div className="v-prompt-content">
-                    <span>{title}</span><br/>
-                    <span>{subContent}</span>
+            <div className="v-prompt-wrapper">
+                <div className={promptClassName}>
+                    <div className="v-prompt-content">
+                        <div className="v-overflow-hidden v-display-inline-block">
+                            <span>{title}</span><br/>
+                            <span>{subContent}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         )

@@ -34,7 +34,7 @@ class SkeletonChartSetModal extends Component {
     }
 
     render() {
-        const {lang,visible,params,metricSet} = this.props;
+        const {lang,visible,params} = this.props;
         const {name,axisXMin,axisXMax,axisYMin,axisYMax,dimensionsModalVisible,deviationScaleTimes,isAddDimension,
             axisXAutoRange,axisYAutoRange,components,features,backgroundImageBase64Data,selectedDimensionIndex} = this.state;
         const chartStyle = {
@@ -101,7 +101,13 @@ class SkeletonChartSetModal extends Component {
         const chartSet = {
             deviationScaleTimes,
             features,
-            backgroundImageBase64Data
+            backgroundImageBase64Data,
+            axisXMin,
+            axisXMax,
+            axisYMin,
+            axisYMax,
+            axisXAutoRange,
+            axisYAutoRange
         };
         let tableParams = {
             columns: columns,
@@ -116,10 +122,11 @@ class SkeletonChartSetModal extends Component {
             };
         }
         return (
-            <Modal maskClosable={false} width="850px" title={lang.skeletonChartEdit} visible={visible} onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
+            <Modal maskClosable={false} width="850px" title={lang.skeletonChartEdit} visible={visible}
+                   onOk={this.handleSureSkeletonChartSet.bind(this)} onCancel={this.handleCancelSkeletonChartSet.bind(this)}>
                 <div className="v-skeleton-chart-box">
                     <div className="v-skeleton-chart-box-left">
-                        <SkeletonChart style={chartStyle} isEdit={true} chartData={metricSet} chartSet={chartSet} animation={false}/>
+                        <SkeletonChart style={chartStyle} isEdit={true} chartSet={chartSet} animation={false}/>
                     </div>
                     <div className="v-skeleton-chart-box-right-form">
                         <ul className="v-skeleton-form-ul">
@@ -449,7 +456,7 @@ class SkeletonChartSetModal extends Component {
     }
 
     handleSureSkeletonChartSet(){
-        const {onShowModal,onSure} = this.props;
+        const {onSure} = this.props;
         const options = this.sureSkeletonChartSetData();
         if(!options){
             return;
@@ -457,15 +464,12 @@ class SkeletonChartSetModal extends Component {
         if(onSure){
             onSure(options)
         }
-        if(onShowModal){
-            onShowModal(false);
-        }
     }
 
     handleCancelSkeletonChartSet(){
         const {onShowModal} = this.props;
         if(onShowModal){
-            onShowModal(false);
+            onShowModal();
         }
     }
 }

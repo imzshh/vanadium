@@ -25,6 +25,7 @@ class SkeletonChartViewAndEditBox extends Component {
             features: [],
             components: null,
             metricSet: null,
+            componentConfig: {},
             backgroundImageBase64Data: '',
             deviationScaleTimes: 100,
             sampleSetModalVisible: false,
@@ -35,7 +36,7 @@ class SkeletonChartViewAndEditBox extends Component {
     render(){
         const {lang} = this.props;
         const {skeletonName,components,timeFrom,timeTo,codes,limit,sampleSetModalVisible,features,
-            backgroundImageBase64Data,metricSet,deviationScaleTimes,isLoadingFlag} = this.state;
+            backgroundImageBase64Data,metricSet,deviationScaleTimes,isLoadingFlag,componentConfig} = this.state;
         if(isLoadingFlag){
             return <div className="v-init-loading">
                 {lang.pleaseWaitLoadingData} <Spin />
@@ -61,10 +62,17 @@ class SkeletonChartViewAndEditBox extends Component {
             labelCol: { span: 7 },
             wrapperCol: { span: 15}
         };
+        const {axisXMin, axisXMax, axisYMin, axisYMax, axisXAutoRange, axisYAutoRange} = componentConfig || {};
         const chartSet = {
             deviationScaleTimes,
             features,
-            backgroundImageBase64Data
+            backgroundImageBase64Data,
+            axisXMin,
+            axisXMax,
+            axisYMin,
+            axisYMax,
+            axisXAutoRange,
+            axisYAutoRange
          };
          const dateFormat = "YYYY-MM-DD HH:mm:ss";
         return (
@@ -185,7 +193,8 @@ class SkeletonChartViewAndEditBox extends Component {
                 features: features,
                 components: components,
                 deviationScaleTimes: config.deviationScaleTimes || 100,
-                backgroundImageBase64Data: backgroundImageBase64Data
+                backgroundImageBase64Data: backgroundImageBase64Data,
+                componentConfig: config
             },() => {
                 this.getMetricSetDataRequest(sample,features);
             });
