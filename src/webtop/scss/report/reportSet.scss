@@ -63,3 +63,12 @@
   background-color: #FFFFFF;
   overflow: hidden;
 }
+
+.v-attributes-form-init {
+  .v-attribute-component-form-content {
+    bottom: 0;
+  }
+  .v-attribute-component-btn {
+    display: none;
+  }
+}

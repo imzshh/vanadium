@@ -134,7 +134,7 @@ export function getModelId(storeProps){
     } else if (partCatalogCurrentNode.type == 'region') {
       regionId = partCatalogCurrentNode.id;
       const region = regions.getById(regionId);
-      modelId = region.get('modelId');
+      modelId = region && region.get('modelId');
     }
     return modelId;
 }

@@ -49,7 +49,7 @@ class ExportReportTemplatePage extends Component {
                 });
             }
             reportItems.push(<ReportTemplateCanvasControl page={page.components} key={page.id} pageAttributes={pageAttributes}
-                                                          reportAttributes={attributes} params={urlParams} dataSource={pageDataSource}
+                                                          reportAttributes={reportAttributes} params={urlParams} dataSource={pageDataSource}
                                                           index={index} isPaging={true} state="export" pageSetting={pageInfo}
                                                           onLoaded={this.handleComponentDataLoaded.bind(this)}/>);
             if(!paramsLength && pageInfo.total && index < pageInfo.total - 1){
@@ -60,8 +60,8 @@ class ExportReportTemplatePage extends Component {
             <div className="v-export-report">
                 {reportItems}
                 <div className="v-hide-div">
-                    <DataSourceCollectionControl dataSources={dataSources} sourceData={pageDataSource} state="view"
-                                                 onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
+                    <DataSourceCollectionControl dataSources={dataSources} sourceData={pageDataSource} state="export" urlParams={urlParams}
+                                                 reportAttributes={reportAttributes} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                 </div>
             </div>
         )

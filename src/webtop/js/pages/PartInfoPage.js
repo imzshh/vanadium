@@ -172,7 +172,7 @@ class PartInfoPage extends Component {
                     subItems.forEach(subItem => {
                         partsOfGroup.push(subItem.get('id'));
                         const currentPart = parts.getById(subItem.get('id'));
-                        if(webtop.isExistPartPermission(appState,currentPart)){
+                        if(currentPart && webtop.hasPartPermission(appState,currentPart)){
                             partList.push({
                                 id: subItem.get('id'),
                                 name: currentPart.get('name')
@@ -186,7 +186,7 @@ class PartInfoPage extends Component {
         if(parts){
             const partsOfNoGroup = [];
             parts.forEach(part => {
-                if(webtop.isExistPartPermission(appState,part)){
+                if(webtop.hasPartPermission(appState,part)){
                     if(partsOfGroup.indexOf(part.get('id')) == -1){
                         partsOfNoGroup.push({
                             id: part.get('id'),

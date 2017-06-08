@@ -30,7 +30,7 @@ class SelectRegionControl extends Component {
         const nodes = [];
         if(parts){
             parts.forEach(part => {
-                if(webtopUtility.isExistPartPermission(appState,part)){
+                if(webtopUtility.hasPartPermission(appState,part)){
                     const partKey = 'part'+ '_'+ part.get('id');
                     const regions = part.get('regions');
                     let partTree = <TreeNode key={partKey} title={part.get('name')}/>;

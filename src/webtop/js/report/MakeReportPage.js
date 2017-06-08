@@ -99,7 +99,7 @@ class MakeReportPage extends Component {
                         </div>
                     </div>
                     <div className="v-hide-div">
-                        <DataSourceCollectionControl dataSources={dataSources} sourceData={pageDataSource}
+                        <DataSourceCollectionControl dataSources={dataSources} sourceData={pageDataSource} reportAttributes={attributes}
                                                      onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                     </div>
                 </div>

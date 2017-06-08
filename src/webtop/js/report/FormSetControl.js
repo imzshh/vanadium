@@ -32,6 +32,7 @@ class FormSetControl extends Component {
         super(props);
         this.state = {
             formItemModalVisible: false,
+            showSureButton: false,
             AddFormItemModal: Form.create()(AddFormItemModal),
             currentFormItem: null,
             currentFormItems: null,
@@ -40,7 +41,7 @@ class FormSetControl extends Component {
 
     render(){
         const {lang,state,reportFormItems,pageFormItems,level,isGroup,dataSource,params} = this.props;
-        const {formItemModalVisible,AddFormItemModal,currentFormItem,currentFormItems} = this.state;
+        const {formItemModalVisible,AddFormItemModal,currentFormItem,currentFormItems,showSureButton} = this.state;
         const formItemLayout = {
             labelCol: {span: 6},
             wrapperCol: {span: 17},
@@ -64,7 +65,7 @@ class FormSetControl extends Component {
             name: lang.reportAttribute,
             value: 'reportAttribute'
         }];
-        if(level == 'report' || level == 'dataSource'){
+        if(level == 'report'){
             valueSourceList = [{
                 name: lang.manualSetting,
                 value: 'specified'
@@ -72,7 +73,7 @@ class FormSetControl extends Component {
                 name: lang.urlParams,
                 value: 'queryString'
             }];
-        }else if(level == 'page'){
+        }else if(level == 'page' || level == 'dataSource'){
             valueSourceList = [{
                 name: lang.manualSetting,
                 value: 'specified'
@@ -271,8 +272,12 @@ class FormSetControl extends Component {
                 groups = [].concat(groups,items);
             }
         });
+        let formLayoutClassName = 'v-attributes-form-init';
+        if(showSureButton){
+            formLayoutClassName = '';
+        }
         return (
-            <div>
+            <div className={formLayoutClassName}>
                 <div className="v-attribute-component-form-content">
                     <Form horizontal style={{marginTop: isGroup ? 0 : 8}}>
                         {groups}
@@ -308,22 +313,26 @@ class FormSetControl extends Component {
     }
 
     handleSureFormSetting(){
-        const {onChange,level} = this.props;
-        const {currentFormItems} = this.state;
-        if(level == 'component'){
-            const formItems = {};
-            currentFormItems && Object.keys(currentFormItems).forEach(key => {
-                const {valueSource,sourceFieldName,value,name} = currentFormItems[key];
-                if(valueSource == "specified"){
-                    formItems[key] = {valueSource,value,name}
-                }else{
-                    formItems[key] = {valueSource,sourceFieldName,name}
-                }
-            });
-            onChange && onChange(formItems);
-        }else{
-            onChange && onChange(currentFormItems);
-        }
+        this.setState({
+            showSureButton: false
+        },() => {
+            const {onChange,level} = this.props;
+            const {currentFormItems} = this.state;
+            if(level == 'component'){
+                const formItems = {};
+                currentFormItems && Object.keys(currentFormItems).forEach(key => {
+                    const {valueSource,sourceFieldName,value,name} = currentFormItems[key];
+                    if(valueSource == "specified"){
+                        formItems[key] = {valueSource,value,name}
+                    }else{
+                        formItems[key] = {valueSource,sourceFieldName,name}
+                    }
+                });
+                onChange && onChange(formItems);
+            }else{
+                onChange && onChange(currentFormItems);
+            }
+        });
     }
 
     getKeysOfFields(data,index){
@@ -361,6 +370,7 @@ class FormSetControl extends Component {
             currentFormItem: null
         },() => {
             this.setState({
+                showSureButton: true,
                 currentFormItems: items
             });
         });
@@ -369,6 +379,7 @@ class FormSetControl extends Component {
     handleEditFormItem(formItem){
         this.setState({
             currentFormItem: formItem,
+            showSureButton: true,
             AddFormItemModal: Form.create()(AddFormItemModal),
             formItemModalVisible: true
         });
@@ -387,6 +398,7 @@ class FormSetControl extends Component {
                     }
                 });
                 this.setState({
+                    showSureButton: true,
                     currentFormItems: attributes
                 });
             },
@@ -447,6 +459,7 @@ class FormSetControl extends Component {
             newFormItems[key] = Object.assign({},formItem,itemObj);
         });
         this.setState({
+            showSureButton: true,
             currentFormItems: newFormItems
         });
     }

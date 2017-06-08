@@ -86,8 +86,8 @@ class ViewReportPage extends Component {
                         </div>
                     </div>
                     <div className="v-hide-div">
-                        <DataSourceCollectionControl dataSources={dataSources} report={reportTpl} sourceData={pageDataSource} state="view"
-                                                     onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
+                        <DataSourceCollectionControl dataSources={dataSources} reportAttributes={reportAttributes} report={reportTpl} sourceData={pageDataSource} state="view"
+                                                     urlParams={urlParams} onDataSourceChange={this.handleListenDataSourceChange.bind(this)}/>
                     </div>
                 </div>
             </div>

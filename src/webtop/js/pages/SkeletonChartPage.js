@@ -31,9 +31,9 @@ class SkeletonChartPage extends Component {
         const {partId} = params;
         const {reports,searchValue,skeletonChartSetModalVisible,skeletonChartData,isAddSkeletonChart,metricSet} = this.state;
         const part = partId && parts.getById(partId);
-        const isPermission = webtopUtility.isPermissionOfTemplateManagement(appState,part);
+        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
         let skeletonId = '',leftNavStyle = "v-point-chart-only-view";
-        if(isPermission){
+        if(hasTemplateManagementPermission){
             leftNavStyle = "v-pointchart-left-nav";
         }
         if(params.skeletonId){
@@ -50,7 +50,7 @@ class SkeletonChartPage extends Component {
             <div className='v-page-content'>
                 <div className={leftNavStyle}>
                     {
-                        isPermission ?
+                        hasTemplateManagementPermission ?
                             <div className="v-pointChart-btn">
                                 <div className="v-toolbar">
                                     <Button onClick={this.handleNewAddSkeletonChartClick.bind(this)}>{lang.newAdd}</Button>

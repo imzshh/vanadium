@@ -12,7 +12,7 @@ class SamplesTable extends Component {
         let {lang,sampleList,pagination,height,parts,params,appState} = this.props;
         const {partId} = params;
         const part = partId && parts.getById(partId);
-        const isPermission = webtopUtility.isPermissionOfSampleManagement(appState,part);
+        const hasSampleManagementPermission = part && webtopUtility.hasPermissionOfSampleManagement(appState,part);
         let tableHeight = 500,tableHtmlStyle = '',spinHtmlStyle = 'v-hide-div';
         if(height) {
             tableHeight = height;
@@ -35,7 +35,7 @@ class SamplesTable extends Component {
             title:lang.samplesType,
             key:'dataType',
             dataIndex:'dataType',
-            width: isPermission ? '20%' : "30%"
+            width: hasSampleManagementPermission ? '20%' : "30%"
         },{
             title:lang.allMonitoringCount,
             key:'expectedPointsCount',
@@ -47,7 +47,7 @@ class SamplesTable extends Component {
             dataIndex:'measuredPointsCount',
             width:'15%'
         }];
-        if(isPermission){
+        if(hasSampleManagementPermission){
             columns.push({
                 title: lang.operation,
                 render: (text,data,index) => {

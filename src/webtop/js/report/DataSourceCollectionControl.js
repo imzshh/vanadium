@@ -9,7 +9,7 @@ import PartSizeQualificationRateDataSource from './dataSourceControl/PartSizeQua
 class DataSourceCollectionControl extends Component {
 
     render(){
-        const {dataSources,ulParams} = this.props;
+        const {dataSources,urlParams} = this.props;
         let dataSourceComponents = [];
         dataSources && Object.keys(dataSources).forEach(key => {
             const dataSource = dataSources[key];
@@ -19,7 +19,9 @@ class DataSourceCollectionControl extends Component {
                 const item = attributes[itemKey];
                 options[item.name] = item.value;
                 if(item.valueSource == 'queryString' && item.sourceFieldName){
-                    options[item.name] = ulParams && ulParams[item.sourceFieldName];
+                    options[item.name] = urlParams && urlParams[item.sourceFieldName];
+                }else if(item.valueSource == 'reportAttribute' && item.sourceFieldName){
+                    options[item.name] = this.getReportAttributeParam(item.sourceFieldName);
                 }
                 if(item.controlType == "number" && options[item.name]){
                     options[item.name] = parseInt(options[item.name],10);
@@ -46,8 +48,23 @@ class DataSourceCollectionControl extends Component {
     }
 
     shouldComponentUpdate(nextProps){
-        const {dataSources,ulParams} = this.props;
-        return nextProps.dataSources != dataSources || nextProps.ulParams != ulParams;
+        const {dataSources,urlParams,reportAttributes} = this.props;
+        return nextProps.dataSources != dataSources || nextProps.reportAttributes != reportAttributes || nextProps.urlParams != urlParams;
+    }
+
+    getReportAttributeParam(fieldName){
+        const {reportAttributes,urlParams,state} = this.props;
+        let reportParamValue;
+        if(reportAttributes && reportAttributes[fieldName]){
+            const {name,value,valueSource,sourceFieldName} = reportAttributes[fieldName];
+            if(name == fieldName){
+                reportParamValue = value;
+                if(valueSource == 'queryString' && state == 'export'){
+                    reportParamValue = urlParams && urlParams[sourceFieldName];
+                }
+            }
+        }
+        return reportParamValue;
     }
 
     updateDataSourceData(metricSet,id,dataSourceName){

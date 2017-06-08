@@ -170,8 +170,7 @@ class SelectPointsModal extends Component {
             return null;
         }
         const {parts} = this.props;
-        const model = parts.getById(modelId);
-        return model;
+        return parts.getById(modelId);
     }
 
     handleTableRowClick(data){

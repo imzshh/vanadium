@@ -251,7 +251,7 @@ export function getDetailsSubNav(data) {
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = getPartPermissionsByPart(part);
+    const permission = part && getPartPermissionsByPart(part);
     let detailsNavList = [];
     if(isAdmin || (permission && permission["View"])){
         detailsNavList = [{
@@ -302,7 +302,7 @@ export function getPointsSubNav(data) {
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = getPartPermissionsByPart(part);
+    const permission = part && getPartPermissionsByPart(part);
     let pointsNavList = [];
     if(isAdmin || (permission && permission["View"])){
         pointsNavList = [{
@@ -329,7 +329,7 @@ export function getSamplesSubNav(data){
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = getPartPermissionsByPart(part);
+    const permission = part && getPartPermissionsByPart(part);
     let samplesNavList = [];
     if(isAdmin || (permission && permission["View"])){
         samplesNavList.push({
@@ -363,7 +363,7 @@ export function getCorrelationSubNav(data){
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = getPartPermissionsByPart(part);
+    const permission = part && getPartPermissionsByPart(part);
     let correlationNavList = [];
     if(isAdmin || (permission && permission['View'])){
         correlationNavList = [{
@@ -398,7 +398,7 @@ export function getPartSettingSubNav(data){
     const {appState,parts,partId,url,lang} = data;
     const isAdmin = isAdminUser(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = getPartPermissionsByPart(part);
+    const permission = part && getPartPermissionsByPart(part);
     let partSettingNavList = [];
     if(isAdmin || (permission && permission['View'])){
         partSettingNavList.push({
@@ -437,7 +437,7 @@ export function getPartsSubNav(data) {
     const isAdmin = isAdminUser(appState);
     const isLite = isLiteApp(appState);
     const part = partId && parts && parts.getById(partId);
-    const permission = getPartPermissionsByPart(part);
+    const permission = part && getPartPermissionsByPart(part);
     let partsNavList = [];
     if(isAdmin || (permission && permission['View'])){
         partsNavList = [{
@@ -599,7 +599,7 @@ export function canAccessPart(part) {
     return part.get('permissions') && (part.get('permissions')).count();
 }
 
-export function isExistPartPermission(appState,part) {
+export function hasPartPermission(appState, part) {
     if(!appState){
         return false;
     }
@@ -611,7 +611,7 @@ export function isExistPartPermission(appState,part) {
     return isAdmin;
 }
 
-export function isExistRelatedPermission(appState) {
+export function hasRelatedPermission(appState) {
     if(!appState){
         return false;
     }
@@ -620,23 +620,23 @@ export function isExistRelatedPermission(appState) {
     return isAdmin || sysPermission['DeviceMonitoring'] === 1;
 }
 
-export function isPermissionOfSampleManagement(appState,part) {
-    return isPermission(appState,part,'SampleManagement');
+export function hasPermissionOfSampleManagement(appState, part) {
+    return hasPermission(appState,part,'SampleManagement');
 }
 
-export function isPermissionOfEventManagement(appState,part) {
-    return isPermission(appState,part,'EventManagement');
+export function hasPermissionOfEventManagement(appState, part) {
+    return hasPermission(appState,part,'EventManagement');
 }
 
-export function isPermissionOfDimensionManagement(appState,part) {
-    return isPermission(appState,part,'DimensionManagement');
+export function hasPermissionOfDimensionManagement(appState, part) {
+    return hasPermission(appState,part,'DimensionManagement');
 }
 
-export function isPermissionOfTemplateManagement(appState,part) {
-    return isPermission(appState,part,'TemplateManagement');
+export function hasPermissionOfTemplateManagement(appState, part) {
+    return hasPermission(appState,part,'TemplateManagement');
 }
 
-export function isPermission(appState,part,type) {
+export function hasPermission(appState, part, type) {
     if(!appState && !type){
         return false;
     }
