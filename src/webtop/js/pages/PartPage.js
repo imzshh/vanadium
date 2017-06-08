@@ -89,7 +89,7 @@ class PartPage extends Component {
             }else if(nodes[0] == 'region'){
                 const {regions} = this.props;
                 const region = regions.getById(nodes[1]);
-                const modelId = region.get('modelId');
+                const modelId = region && region.get('modelId');
                 if(modelId){
                     this.changeRegionIdInLocationUrl(modelId,nodes[1]);
                 }

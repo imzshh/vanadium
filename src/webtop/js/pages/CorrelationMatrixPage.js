@@ -271,8 +271,7 @@ class CorrelationMatrixPage extends Component {
         const {partId} = this.props.params;
         if(partId){
             const {parts} = this.props;
-            const model = parts.getById(partId);
-            return model;
+            return parts.getById(partId);
         }
         return null;
     }

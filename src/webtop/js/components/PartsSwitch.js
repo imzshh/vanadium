@@ -32,10 +32,10 @@ class PartsSwitch extends Component {
                     if(!this.partIdNodes.length){
                         this.partIdNodes.push(item.get('id'));
                     }
-                    const currentObj = parts.getById(item.get('id'));
-                    if(webtopUtility.isExistPartPermission(appState,currentObj)){
+                    const part = parts.getById(item.get('id'));
+                    if(part && webtopUtility.hasPartPermission(appState,part)){
                         children.push({
-                            label: currentObj.get('name'),
+                            label: part.get('name'),
                             value: 'part' + '-' + item.get('id')
                         });
                     }
@@ -53,7 +53,7 @@ class PartsSwitch extends Component {
             };
             const partsOutGroup = [];
             parts.forEach(part => {
-                if(webtopUtility.isExistPartPermission(appState,part)){
+                if(webtopUtility.hasPartPermission(appState,part)){
                     if(partsInGroup.indexOf(part.get('id')) == -1){
                         partsOutGroup.push({
                             label: part.get('name'),

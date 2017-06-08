@@ -198,9 +198,9 @@ class DimensionChart extends Component {
         let percentageInSpecValue = '-';
         let specLowerValue = '-';
         let specUpperValue = '-';
-        if(dimensions){
+        if(dimensions && dimensions[0]){
             const {statistic,tolerances} = dimensions[0] || {};
-            const {value,color} = this.getLastDimension(dimensions[0]);
+            const {value,color} = this.getLastDimension(dimensions[0]) || {};
             let lastValue = value != null ? parseFloat(value).toFixed(2) : '-';
             cpValue = statistic.cp != null ? parseFloat(statistic.cp).toFixed(2) : '-';
             cpkValue = statistic.cpk != null ? parseFloat(statistic.cpk).toFixed(2) : '-';

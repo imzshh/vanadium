@@ -34,17 +34,17 @@ class RelatedDimensionPage extends Component {
                 {lang.pleaseWaitLoadingData} <Spin />
             </div>
         }
-        const isRelatedPermission = webtopUtility.isExistRelatedPermission(appState);
+        const hasRelatedPermission = webtopUtility.hasRelatedPermission(appState);
         const currentPart = partId && parts.getById(partId);
-        const isPartPermission = webtopUtility.isExistPartPermission(appState,currentPart);
+        const hasPartPermission = currentPart && webtopUtility.hasPartPermission(appState,currentPart);
         return (
             <div className='v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
-                        <Button onClick={this.handleShowSelectPointsModal.bind(this)} disabled={!isRelatedPermission}>{lang.addRelated}</Button>
-                        <Button onClick={this.handleDeleteSelectedRelatedDimension.bind(this)} disabled={!isRelatedPermission}>{lang.cancelRelated}</Button>
-                        <Button onClick={this.handleViewPoints.bind(this)} disabled={!isPartPermission}>{lang.view}</Button>
+                        <Button onClick={this.handleShowSelectPointsModal.bind(this)} disabled={!hasRelatedPermission}>{lang.addRelated}</Button>
+                        <Button onClick={this.handleDeleteSelectedRelatedDimension.bind(this)} disabled={!hasRelatedPermission}>{lang.cancelRelated}</Button>
+                        <Button onClick={this.handleViewPoints.bind(this)} disabled={!hasPartPermission}>{lang.view}</Button>
                     </div>
                     <SelectPointsModal visible={selectPointsModalVisible} onIsShowModal={this.handleShowOrHideSelectPointsModal.bind(this)}
                                        onSelectPoints={this.handleGetSelectedPoint.bind(this)}></SelectPointsModal>

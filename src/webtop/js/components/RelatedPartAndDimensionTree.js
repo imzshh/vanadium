@@ -53,6 +53,9 @@ class RelatedPartAndDimensionTree extends Component {
                 let key = 'part_' + partItemId;
                 let partOption = null;
                 const currentPart = parts.getById(partItemId);
+                if(!currentPart){
+                    return;
+                }
                 if(showDimension){
                     let dimensionsTree = dimensionObj['part_'+partItemId] || [];
                     if (dimensionsTree.length) {

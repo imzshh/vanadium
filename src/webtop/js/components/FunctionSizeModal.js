@@ -445,11 +445,9 @@ class FunctionSizeModal extends Component {
     }
 
     getModel(props) {
-        let modelId = props.partId;
-        if(modelId){
-            let {parts} = props;
-            const model = parts.getById(modelId);
-            return model;
+        const {partId,parts} = props;
+        if(partId){
+            return parts.getById(partId);
         }
         return null;
     }

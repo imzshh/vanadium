@@ -34,7 +34,7 @@ class DimensionChartDataSource extends Component {
     dimensionChartDataRequest(params){
         const {setError,onUpdate} = this.props;
         const {timeFrom,timeTo,codes,limit,partId,id,dataSourceName,dimensionIds} = params || {};
-        if(((!timeFrom || !timeTo) && !limit) || (!partId && !dimensionIds && !dimensionIds.length)){
+        if(((!timeFrom || !timeTo) && !limit) || (!partId && (!dimensionIds || !dimensionIds.length))){
             return false;
         }
         const options = {

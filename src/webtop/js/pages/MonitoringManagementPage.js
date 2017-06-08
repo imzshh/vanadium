@@ -40,7 +40,7 @@ class MonitoringManagementPage extends Component {
         let {feature,regionVisible,deviceVisible,DeletedMonitoringVisible,deletedFeatures,fixtures,functionSizeVisible,queryValue,leadDimensionsModalVisible,isCreateDimension} = this.state;
         const {partId,regionId} = this.props.params;
         const part = partId && parts.getById(partId);
-        const isPermission = webtopUtility.isPermissionOfDimensionManagement(appState,part);
+        const hasDimensionManagementPermission = part && webtopUtility.hasPermissionOfDimensionManagement(appState,part);
         let pId = '',rId = '';
         if(partId){
             pId = partId;
@@ -59,7 +59,7 @@ class MonitoringManagementPage extends Component {
         return (
             <div ref='container'>
                 {
-                    isPermission ?
+                    hasDimensionManagementPermission ?
                         <div className="v-toolbar v-btn-list-padding">
                             <Button onClick={this.handlerNewFunctionSizeClick.bind(this)}>{lang.newFunctionSize}</Button>
                             <Button onClick={this.handlerNewDimensionClick.bind(this)}>{lang.createDimension}</Button>
@@ -132,8 +132,7 @@ class MonitoringManagementPage extends Component {
         const {partId} = props.params;
         if(partId){
             const {parts} = props;
-            const model = parts.getById(partId);
-            return model;
+            return parts.getById(partId);
         }else{
             const {lang} = this.props;
             message.error(lang.noSelectedPart);

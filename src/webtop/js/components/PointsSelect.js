@@ -40,8 +40,7 @@ class PointsSelect extends Component {
         const {partId} = this.props;
         if(partId){
             const {parts} = this.props;
-            let model = parts.getById(partId);
-            return model;
+            return parts.getById(partId);
         }
         return null;
     }

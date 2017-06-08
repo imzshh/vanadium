@@ -32,17 +32,17 @@ class RelatedPartPage extends Component {
                 {lang.pleaseWaitLoadingData} <Spin />
             </div>
         }
-        const isRelatedPermission = webtopUtility.isExistRelatedPermission(appState);
+        const hasRelatedPermission = webtopUtility.hasRelatedPermission(appState);
         const currentPart = relatedPartId && parts.getById(relatedPartId);
-        const isPartPermission = webtopUtility.isExistPartPermission(appState,currentPart);
+        const hasPartPermission = currentPart && webtopUtility.hasPartPermission(appState,currentPart);
         return (
             <div className='v-hide-left-nav'>
                 <div className='v-fixture-content-left'></div>
                 <div className='v-fixture-tools'>
                     <div className='v-toolbar'>
-                        <Button onClick={this.handleShowSelectPartModal.bind(this)} disabled={!isRelatedPermission}>{lang.addRelated}</Button>
-                        <Button onClick={this.handleDeleteSelectedRelatedPart.bind(this)} disabled={!isRelatedPermission}>{lang.cancelRelated}</Button>
-                        <Button onClick={this.handleViewPoints.bind(this)} disabled={!isPartPermission}>{lang.view}</Button>
+                        <Button onClick={this.handleShowSelectPartModal.bind(this)} disabled={!hasRelatedPermission}>{lang.addRelated}</Button>
+                        <Button onClick={this.handleDeleteSelectedRelatedPart.bind(this)} disabled={!hasRelatedPermission}>{lang.cancelRelated}</Button>
+                        <Button onClick={this.handleViewPoints.bind(this)} disabled={!hasPartPermission}>{lang.view}</Button>
                     </div>
                     <SelectPartModal title={lang.selectRelatedPart} visible={selectPartModalVisible}
                                      onIsShowModal={this.handleShowOrHideSelectPartModal.bind(this)} onSelected={this.handleGetSelectedPart.bind(this)}></SelectPartModal>

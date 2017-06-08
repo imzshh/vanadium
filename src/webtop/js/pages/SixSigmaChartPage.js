@@ -54,8 +54,10 @@ class SixSigmaChartPage extends Component {
         let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
         const exportUrl =`/export/SixSigmaChartExport?PartId=${partId}&statisticPeriodType=${statisticPeriodType}&showType=${showType}&SubTimeTo=${subTimeTo}&SubTimeFrom=${subTimeFrom}&timeTo=${timeTo}&Timefrom=${timeFrom}&SixSigmaSpec=${sixSigmaSpec}&SixSigmaReject=${sixSigmaReject}`;
         const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
-        const cardSwitchHtml = <div className="sixSigmaButton"><ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}/>
-        <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject}/></div>;
+        const cardSwitchHtml = <div className="sixSigmaButton">
+            <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}/>
+            <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject}/>
+        </div>;
         return (
             <div>
             
@@ -69,7 +71,7 @@ class SixSigmaChartPage extends Component {
                         <TimeAndShowFormatterForm type={statisticPeriodType} data={formatter} lang={lang} onChange={this.getTimeAndShowFormatterFormData.bind(this)}/>
                     </Card>
                     <div className='v-btn'>
-                        <div className="v-query-btn" extra={cardButtonHtml}>
+                        <div className="v-query-btn">
                             <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>

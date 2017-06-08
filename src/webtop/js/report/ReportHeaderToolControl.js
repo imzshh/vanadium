@@ -37,7 +37,7 @@ class ReportHeaderToolControl extends Component {
             });
         }
         const part = partId && parts.getById(partId);
-        const isPermission = webtopUtility.isPermissionOfTemplateManagement(appState,part);
+        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
         if(state == 'view'){
             return <ul className="v-report-header-content">
                 <li>
@@ -58,7 +58,7 @@ class ReportHeaderToolControl extends Component {
                                  onChange={this.handleJumpToPage.bind(this)}/>{`/${pageCount}`}
                 </li>
                 {
-                    isPermission ? <li onClick={this.handleEditReport.bind(this)}>
+                    hasTemplateManagementPermission ? <li onClick={this.handleEditReport.bind(this)}>
                         <Tooltip placement="top" title={lang.edit}>
                             <Icon type="edit"/>
                         </Tooltip>

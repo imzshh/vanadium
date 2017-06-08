@@ -30,7 +30,7 @@ class SelectPartOrRegionModal extends Component {
                 const itemId = item.get('id');
                 partInGroup.push(itemId);
                 const currentPart = parts.getById(itemId);
-                if(webtopUtility.isExistPartPermission(appState,currentPart)){
+                if(currentPart && webtopUtility.hasPartPermission(appState,currentPart)){
                     const regionOption = this.getRegionsNode(itemId);
                     if(regionOption && regionOption.length){
                         partOption.push(<TreeNode key={'part_'+ itemId} title={currentPart && currentPart.get('name')}>{regionOption}</TreeNode>);
@@ -46,7 +46,7 @@ class SelectPartOrRegionModal extends Component {
         });
         const partOutGroup = [];
         parts && parts.forEach(part => {
-            if(webtopUtility.isExistPartPermission(appState,part)){
+            if(webtopUtility.hasPartPermission(appState,part)){
                 if(partInGroup.indexOf(part.get('id')) == -1){
                     const regionOption = this.getRegionsNode(part.get('id'));
                     if(regionOption && regionOption.length){

@@ -31,7 +31,7 @@ class PartsTree extends Component {
                         partsInGroup.push(item.get('id'));
                         const partKey = 'part_' + item.get('id');
                         const currentPart = parts.getById(item.get('id'));
-                        if(webtopUtility.isExistPartPermission(appState,currentPart)){
+                        if(currentPart && webtopUtility.hasPartPermission(appState,currentPart)){
                             partTrees.push(<TreeNode key={partKey} title={currentPart && currentPart.get('name')}/>);
                         }
                     });
@@ -44,7 +44,7 @@ class PartsTree extends Component {
         if(parts){
             const partsOutGroup = [];
             parts.forEach(part => {
-                if(webtopUtility.isExistPartPermission(appState,part)){
+                if(webtopUtility.hasPartPermission(appState,part)){
                     if(partsInGroup.indexOf(part.get('id')) == -1){
                         const partKey = 'part'+ '_'+ part.get('id');
                         partsOutGroup.push(<TreeNode key={partKey} title={part.get('name')}/>);

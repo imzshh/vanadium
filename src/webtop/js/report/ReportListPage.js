@@ -32,14 +32,14 @@ class ReportListPage extends Component {
             paddingTop = '100px';
         }
         const part = partId && parts.getById(partId);
-        const hasPermission = webtopUtility.isPermissionOfTemplateManagement(appState,part);
+        const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
         return (
             <div className="v-app-wrap">
                 <div className="v-main-container"  style={{paddingTop: paddingTop}}>
                     <div className="v-part-info">
                         <div className="v-part-info-content">
                             {
-                                hasPermission &&
+                                hasTemplateManagementPermission &&
                                 <div className="v-toolbar" style={{marginBottom: 10}}>
                                     <Button onClick={this.handleAddReportTemplateClick.bind(this)}>{lang.addReport}</Button>
                                 </div>
