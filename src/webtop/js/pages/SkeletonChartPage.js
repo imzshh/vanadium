@@ -56,8 +56,7 @@ class SkeletonChartPage extends Component {
                                     <Button onClick={this.handleNewAddSkeletonChartClick.bind(this)}>{lang.newAdd}</Button>
                                     <Button onClick={this.handleEditCurrentSkeletonChart.bind(this)}>{lang.edit}</Button>
                                     <Button onClick={this.handleDeleteCurrentSkeletonChart.bind(this)}>{lang.delete}</Button>
-                                    <SkeletonChartSetModal data={isAddSkeletonChart ? null : skeletonChartData} visible={skeletonChartSetModalVisible}
-                                                           params={params} metricSet={isAddSkeletonChart ? null : metricSet}
+                                    <SkeletonChartSetModal data={isAddSkeletonChart ? null : skeletonChartData} visible={skeletonChartSetModalVisible} params={params}
                                                            onSure={this.handleSureSkeletonChartSet.bind(this)} onShowModal={this.handleShowOrHideSkeletonChartSetModal.bind(this)}/>
                                 </div>
                             </div> : ""
@@ -90,9 +89,6 @@ class SkeletonChartPage extends Component {
         this.isMountedFlag = true;
         const {skeletonId} = this.props.params;
         this.getSkeletonChartReportsList();
-        if(skeletonId){
-            this.getSkeletonChartData(skeletonId);
-        }
     }
 
     componentDidUpdate(nextProps){
@@ -150,13 +146,13 @@ class SkeletonChartPage extends Component {
         });
     }
 
-    handleShowOrHideSkeletonChartSetModal(visible){
+    handleShowOrHideSkeletonChartSetModal(){
         const {lang} = this.props;
         confirm({
             title: lang.sureCancelSkeletonChartSet,
             onOk: () => {
                 this.setState({
-                    skeletonChartSetModalVisible: visible
+                    skeletonChartSetModalVisible: false
                 });
             },
             onCancel() {},
@@ -196,7 +192,7 @@ class SkeletonChartPage extends Component {
         this.context.router.push(url);
     }
 
-    getSkeletonChartReportsList(){
+    getSkeletonChartReportsList(skeletonId){
         const {partId} = this.props.params;
         if(!partId){
             return;
@@ -212,9 +208,13 @@ class SkeletonChartPage extends Component {
                 this.setState({
                     reports: reports
                 },() => {
-                    if(reports && reports.length){
-                        this.pushUrl(reports[0].id);
-                        this.getSkeletonChartData(reports[0].id);
+                    let currentSkeletonId = skeletonId;
+                    if(!skeletonId && reports && reports.length){
+                        currentSkeletonId = reports[0].id;
+                    }
+                    if(currentSkeletonId){
+                        this.pushUrl(currentSkeletonId);
+                        this.getSkeletonChartData(currentSkeletonId);
                     }
                 });
             }
@@ -250,8 +250,10 @@ class SkeletonChartPage extends Component {
             report: data
         };
         this.isSaveSkeletonChartFinishedFlag = false;
+        let skeletonId = null;
         reportApi.createReport(options).then(({request,body}) => {
             this.isSaveSkeletonChartFinishedFlag = true;
+            skeletonId = body.report && body.report.id;
             if(this.isMountedFlag){
                 this.setState({
                     skeletonChartSetModalVisible: false
@@ -260,7 +262,7 @@ class SkeletonChartPage extends Component {
                 });
             }
         }).then(() => {
-            this.getSkeletonChartReportsList();
+            this.getSkeletonChartReportsList(skeletonId);
         }).catch(err => {
             this.isSaveSkeletonChartFinishedFlag = true;
             if(this.isMountedFlag){
@@ -296,6 +298,8 @@ class SkeletonChartPage extends Component {
                     message.success(lang.editSuccessfully);
                 });
             }
+        }).then(() => {
+            this.getSkeletonChartReportsList(skeletonId);
         }).catch(err => {
             this.isSaveSkeletonChartFinishedFlag = true;
             if(this.isMountedFlag){
@@ -320,7 +324,6 @@ class SkeletonChartPage extends Component {
                 this.setState({
                     skeletonChartData: null
                 });
-                this.pushUrl();
             }
         }).then(() => {
             this.getSkeletonChartReportsList();

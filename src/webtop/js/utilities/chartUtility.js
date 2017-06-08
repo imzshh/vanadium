@@ -1566,7 +1566,7 @@ export function setParetoChart(chartData,chartSet) {
 
 /*--------------------------------------------- Skeleton chart setting end ---------------------------------------------*/
 export function setSkeletonChartOption(chartData,chartSet){
-    const {features,deviationScaleTimes = 100,axisYAutoRange,axisYMin,axisYMax,axisXAutoRange,axisXMin,axisXMax} = chartSet || {};
+    const {features,deviationScaleTimes = 100,axisYAutoRange,axisYMin,axisYMax,axisXAutoRange,axisXMin,axisXMax,componentState} = chartSet || {};
     let yAxis = [],series = [];
     let xMinValue = null;
     let xMaxValue = null;
@@ -1581,7 +1581,7 @@ export function setSkeletonChartOption(chartData,chartSet){
         axisYMax != null && (yMaxValue = axisYMax);
     }
     if(features){
-        if(chartData){
+        if(chartData && (componentState == 'view' || componentState == 'export')){
             const {dimensions} = chartData;
             const cyclesJson = {};
             dimensions && dimensions.forEach(dimension => {
@@ -1653,24 +1653,28 @@ export function setSkeletonChartOption(chartData,chartSet){
                     series.push(seriesObj);
                 }
             });
-            if(yAxis && yAxis.length){
-                series.push({
-                    type: 'line',
-                    smooth: true,
-                    symbol: 'circle',
-                    symbolSize: 6,
-                    itemStyle: {
-                        normal: {
+        }
+        features.forEach(feature => {
+            const yAxisItem = getFeaturesAxisItem(feature);
+            yAxis.push(yAxisItem);
+        });
+        if(yAxis && yAxis.length){
+            series.push({
+                type: 'line',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 6,
+                itemStyle: {
+                    normal: {
+                        color: webtopUtility.getGreenColor(),
+                        lineStyle:{
+                            width:1,
                             color: webtopUtility.getGreenColor(),
-                            lineStyle:{
-                                width:1,
-                                color: webtopUtility.getGreenColor(),
-                            }
                         }
-                    },
-                    data: yAxis
-                });
-            }
+                    }
+                },
+                data: yAxis
+            });
         }
     }
 

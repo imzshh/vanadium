@@ -11,33 +11,24 @@ class SkeletonChartControl extends Component {
     render(){
         const {component,selected,componentState} = this.props;
         const {top,left,width,height,zIndex,features,timeFrom,timeTo,limit,codes,axisYAutoRange,axisYMin,axisYMax,
-                imageData,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax} = objectUtility.integratedReportComponentData(this.props);
+                deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
-        const imageStyle = {position: 'absolute',top:0,left:0,width,height};
         let zoomClassName = 'v-hide-div';
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
             zoomClassName = '';
         }
-        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
+        const className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
         const params = {features,timeFrom,timeTo,limit,codes};
         const chartConfig = {axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax};
         if(componentState == 'export'){
-            return <div className='v-report-component' style={defaultStyle}>
-                {
-                    imageData && <img src={imageData} alt=" " width={defaultStyle.width} style={imageStyle}
-                                     height={defaultStyle.height} className="v-report-image"/>
-                }
+            return <div className='v-dashed-border' style={defaultStyle}>
                 <SkeletonChart componentState={componentState} params={params} config={chartConfig}
                                onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle} >
-                {
-                    imageData && <img src={imageData} alt=" " width={defaultStyle.width} style={imageStyle}
-                                      height={defaultStyle.height} className="v-report-image"/>
-                }
                 <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                     <SkeletonChart componentState={componentState} params={params} config={chartConfig}/>
                 </div>

@@ -162,17 +162,5 @@ export function getSkeletonChartConfig(lang) {
         },
         valueSource: 'specified',
         value: 100
-    },{
-        groupName: lang.basic,
-        groupId: 3,
-        label: lang.image,
-        name: 'imageData',
-        controlType: 'image',
-        controlProps: {
-            type: 'image',
-            originalSize: true
-        },
-        valueSource: 'specified',
-        value: ''
     }];
 }

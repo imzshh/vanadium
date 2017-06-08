@@ -52,7 +52,7 @@ class SamplesTable extends Component {
                 title: lang.operation,
                 render: (text,data,index) => {
                     return <span>
-                    <a onClick={this.handleDelete.bind(this,data,index)}>{lang.delete}</a>
+                    <a onClick={(e) => this.handleDelete(e,data,index)}>{lang.delete}</a>
                 </span>
                 },
                 width:'10%'
@@ -113,7 +113,9 @@ class SamplesTable extends Component {
         )
     }
 
-    handleDelete(data){
+    handleDelete(e,data){
+        e = e || window.event;
+        e.stopPropagation();
         if(this.props.onDelete){
             this.props.onDelete(data.id);
         }
