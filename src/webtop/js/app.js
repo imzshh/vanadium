@@ -127,13 +127,13 @@ class Root extends Component {
                             <Route path="unread" component={NotificationListPage}/>
                             <Route path=":notificationId" component={NotificationDetailsPage}/>
                         </Route>
-                        <Route path="reports" component={ReportListPage}/>
-                        <Route path="reports" component={ReportPage}>
-                            <Route path="new" component={MakeReportPage}/>
-                            <Route path="edit" component={MakeReportPage}/>
-                            <Route path=":reportId" component={ViewReportPage}/>
-                            <Route path=":reportId/edit" component={MakeReportPage}/>
-                        </Route>
+                        {/*<Route path="reports" component={ReportListPage}/>*/}
+                        {/*<Route path="reports" component={ReportPage}>*/}
+                            {/*<Route path="new" component={MakeReportPage}/>*/}
+                            {/*<Route path="edit" component={MakeReportPage}/>*/}
+                            {/*<Route path=":reportId" component={ViewReportPage}/>*/}
+                            {/*<Route path=":reportId/edit" component={MakeReportPage}/>*/}
+                        {/*</Route>*/}
                         {/*<Route path="summary" component={SummaryChartsPage}>*/}
                             {/*<Route path="new" component={EditSummaryChartPage}/>*/}
                             {/*<Route path=":reportId" component={ViewSummaryChartPage}/>*/}
@@ -195,11 +195,11 @@ class Root extends Component {
                                 <Route path="partPermissions" component={PartPermissionsPage}/>
                                 <Route path="partGroupInfo" component={PartGroupInformationPage}/>
                             </Route>
-                            <Route path="pointChart" component={PointChartPage}>
-                                <Route path="new" component={EditPointChartPage}/>
-                                <Route path=":reportId" component={ViewPointChartPage}/>
-                                <Route path=":reportId/edit" component={EditPointChartPage}/>
-                            </Route>
+                            {/*<Route path="pointChart" component={PointChartPage}>*/}
+                                {/*<Route path="new" component={EditPointChartPage}/>*/}
+                                {/*<Route path=":reportId" component={ViewPointChartPage}/>*/}
+                                {/*<Route path=":reportId/edit" component={EditPointChartPage}/>*/}
+                            {/*</Route>*/}
                             <Route path="points" component={PointsIndexPage}/>
                             <Route path="points/:pointId" component={PointsDetailsPage}>
                                 <Route path="controlChart" component={ControlChartPage}/>
@@ -218,8 +218,8 @@ class Root extends Component {
                                 <Route path="recordSamples" component={SampleRecordingPage}/>
                                 <Route path="leadSamples" component={LeadSamplesPage}/>
                             </Route>
-                            <Route path="skeleton" component={SkeletonChartPage}/>
-                            <Route path="skeleton/:skeletonId" component={SkeletonChartPage}/>
+                            {/*<Route path="skeleton" component={SkeletonChartPage}/>*/}
+                            {/*<Route path="skeleton/:skeletonId" component={SkeletonChartPage}/>*/}
                         </Route>
                     </Route>
                     <Route path="/admin" component={AdministrationContainer}>
