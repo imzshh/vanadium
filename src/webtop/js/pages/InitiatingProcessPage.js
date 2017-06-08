@@ -15,6 +15,7 @@ const confirm = Modal.confirm;
 
 import RaiseIssueBox from '../components/RaiseIssueBox';
 import * as issueApi from '../apis/issueApi';
+import IssueState from '../utilities/ProblemResolveIssueState';
 
 class InitiatingProcessPage extends Component {
 
@@ -90,7 +91,7 @@ class InitiatingProcessPage extends Component {
         confirm({
             title: lang.confirmSaveRaiseIssueForm,
             onOk: () => {
-                this.handleCreateIssue(data,2);
+                this.handleCreateIssue(data, IssueState.Raising);
             },
             onCancel() {
             },
@@ -102,7 +103,7 @@ class InitiatingProcessPage extends Component {
         confirm({
             title: lang.confirmSubmitRaiseIssueForm,
             onOk: () => {
-                this.handleCreateIssue(data,4);
+                this.handleCreateIssue(data, IssueState.Distributing);
             },
             onCancel() {
             },
@@ -131,9 +132,9 @@ class InitiatingProcessPage extends Component {
             category: "QS",
             detail: newDetail
         };
-        if(state == 2){
+        if(state == IssueState.Raising){ // Raising
             issue.updatedAt = currentTime;
-        }else if(state == 4){
+        }else if(state == IssueState.Distributing){ // Distributing
             issue.startedAt = currentTime;
         }
         if(issueId){
@@ -157,26 +158,6 @@ class InitiatingProcessPage extends Component {
             }).catch(err => {
                 if (this.isMountedFlag) {
                     this.props.setError(err);
-                }
-            });
-        }
-    }
-
-    initFormData(issues){
-        if(issues && issues.length){
-            let isContinueFlag = true;
-            issues.forEach(item => {
-                if(isContinueFlag && (item.state == 2 || item == 1)){
-                    isContinueFlag = false;
-                    let detail = item.detail;
-                    if (detail && typeUtility.isString(detail)) {
-                        detail = jsonUtility.parse(detail);
-                    }
-                    this.setState({
-                        issueDetail: detail,
-                        issueTitle: item.title,
-                        issueId: item.id
-                    });
                 }
             });
         }

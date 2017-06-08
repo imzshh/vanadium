@@ -9,6 +9,7 @@ import DateTime from '../utilities/DateTime';
 import {Table,Spin,Tooltip,Input,Modal,message} from 'antd';
 
 import * as issueApi from '../apis/issueApi';
+import IssueState from '../utilities/ProblemResolveIssueState';
 
 class IssueProcessTable extends Component {
 
@@ -270,50 +271,24 @@ class IssueProcessTable extends Component {
     }
 
     setStateDescribe(state){
+        const stateLangNameMap = {
+            [IssueState.Raising]: 'raising',
+            [IssueState.Distributing]: 'distributing',
+            [IssueState.Analyzing]: 'analyzing',
+            [IssueState.Solving]: 'solving',
+            [IssueState.Verifying]: 'verifying',
+            [IssueState.Resolved]: 'resolved',
+            [IssueState.Archived]: 'archived',
+            [IssueState.Canceled]: 'canceled',
+        };
         const {lang} = this.props;
-        let stateDescribe = lang.waitRaise;
-        switch (state){
-            case 1:
-                stateDescribe = lang.waitRaise;
-                break;
-            case 2:
-                stateDescribe = lang.raising;
-                break;
-            case 4:
-                stateDescribe = lang.waitDistribute;
-                break;
-            case 8:
-                stateDescribe = lang.distributing ;
-                break;
-            case 16:
-                stateDescribe = lang.waitAnalyze;
-                break;
-            case 32:
-                stateDescribe = lang.analyzing;
-                break;
-            case 64:
-                stateDescribe = lang.waitSolve;
-                break;
-            case 128:
-                stateDescribe = lang.solving;
-                break;
-            case 256:
-                stateDescribe = lang.waitVerify;
-                break;
-            case 512:
-                stateDescribe = lang.verifying;
-                break;
-            case 1024:
-                stateDescribe = lang.archived;
-                break;
-            case 2048:
-                stateDescribe = lang.canceled;
-                break;
-            default:
-                stateDescribe = lang.waitRaise;
-                break;
+
+        let langName = stateLangNameMap[state];
+        if (!langName) {
+            langName = 'raising';
         }
-        return stateDescribe;
+
+        return lang[langName];
     }
 }
 

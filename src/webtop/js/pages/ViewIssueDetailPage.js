@@ -18,6 +18,7 @@ import DistributeIssueBox from '../components/DistributeIssueBox';
 import IssueDescriptionBox from '../components/IssueDescriptionBox';
 import IssueDescriptionFormModal from '../components/IssueDescriptionFormModal';
 import * as issueApi from '../apis/issueApi';
+import IssueState from '../utilities/ProblemResolveIssueState';
 
 class ViewIssueDetailPage extends Component {
 
@@ -66,45 +67,18 @@ class ViewIssueDetailPage extends Component {
             marginLeft: '8px',
             fontSize: '10px'
         };
-        let current = 0;
-        switch (issueState) {
-            case 1:
-                current = 0;
-                break;
-            case 2:
-                current = 0;
-                break;
-            case 4:
-                current = 1;
-                break;
-            case 8:
-                current = 1;
-                break;
-            case 16:
-                current = 2;
-                break;
-            case 32:
-                current = 2;
-                break;
-            case 64:
-                current = 3;
-                break;
-            case 128:
-                current = 3;
-                break;
-            case 256:
-                current = 4;
-                break;
-            case 512:
-                current = 4;
-                break;
-            case 1024:
-                current = 5;
-                break;
-            default:
-                current = 0;
-                break;
-        }
+        const issueStateStepMap = {
+            [IssueState.Raising]: 0,
+            [IssueState.Distributing]: 1,
+            [IssueState.Analyzing]: 2,
+            [IssueState.Solving]: 3,
+            [IssueState.Verifying]: 4,
+            [IssueState.Resolved]: 5,
+            [IssueState.Archived]: 5,
+            [IssueState.Canceled]: 5,
+        };
+
+        let currentStep = issueStateStepMap[issueState] || 0;
 
         const {readOnly,cancelPermission} = this.isMyIssueProcess(issueState, issueDetail);
         let rejectReason = null, rejectTime = null;
@@ -127,7 +101,7 @@ class ViewIssueDetailPage extends Component {
                 <Form horizontal>
                     <FormItem required {...formItemLayout} label={lang.title}>
                         {
-                            current == 0 ?
+                            currentStep == 0 ?
                                 <Input value={issueTitle} onChange={this.handleSetIssueTitleChange.bind(this)}/> :
                                 issueTitle
                         }
@@ -146,71 +120,71 @@ class ViewIssueDetailPage extends Component {
                             </FormItem> : ''
                     }
                 </Form>
-                <Steps direction="vertical" current={current}>
+                <Steps direction="vertical" current={currentStep}>
                     {
-                        current >= 0 ?
+                        currentStep >= 0 ?
                             <Step title={<span style={spanStyle}
                                                onClick={this.handleShowOrHideRaiseIssueFormClick.bind(this)}>
                                                 {lang.raiseIssue}<Icon
                                 type={isShowRaiseIssueFormFlag ? "caret-down" : "caret-right"}
                                 style={iconStyle}/></span>}
                                   description={isShowRaiseIssueFormFlag ?
-                                      <RaiseIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 0)}
+                                      <RaiseIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 0)}
                                                      onChange={this.handleCreateRaiseIssue.bind(this)}
                                                      onSave={this.handleSaveRaiseIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
                     {
-                        current >= 1 ?
+                        currentStep >= 1 ?
                             <Step title={<span style={spanStyle}
                                                onClick={this.handleShowOrHideDistributeIssueFormClick.bind(this)}>
                                                 {lang.distributeIssue}<Icon
                                 type={isShowDistributeIssueFormFlag ? "caret-down" : "caret-right"}
                                 style={iconStyle}/></span>}
                                   description={isShowDistributeIssueFormFlag ?
-                                      <DistributeIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 1)}
+                                      <DistributeIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 1)}
                                                        onChange={this.handleCreateDistributeIssue.bind(this)}
                                                        onReturn={this.handleReturnDistributeIssue.bind(this)}
                                                        onSave={this.handleSaveDistributeIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
                     {
-                        current >= 2 ?
+                        currentStep >= 2 ?
                             <Step title={<span style={spanStyle}
                                                onClick={this.handleShowOrHideAnalyzeIssueFormClick.bind(this)}>
                                                 {lang.analyzeIssue}<Icon
                                 type={isShowAnalyzeIssueFormFlag ? "caret-down" : "caret-right"}
                                 style={iconStyle}/></span>}
                                   description={isShowAnalyzeIssueFormFlag ?
-                                      <AnalyzeIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 2)}
+                                      <AnalyzeIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 2)}
                                                        onChange={this.handleCreateAnalyzeIssue.bind(this)}
                                                        onReturn={this.handleReturnAnalyzeIssue.bind(this)}
                                                        onSave={this.handleSaveAnalyzeIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
                     {
-                        current >= 3 ?
+                        currentStep >= 3 ?
                             <Step title={<span style={spanStyle}
                                                onClick={this.handleShowOrHideSolveIssueFormClick.bind(this)}>
                                                 {lang.solveIssue}<Icon
                                 type={isShowSolveIssueFormFlag ? "caret-down" : "caret-right"}
                                 style={iconStyle}/></span>}
                                   description={isShowSolveIssueFormFlag ?
-                                      <SolveIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 3)}
+                                      <SolveIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 3)}
                                                      onChange={this.handleCreateSolveIssue.bind(this)}
                                                      onReturn={this.handleReturnSolveIssue.bind(this)}
                                                      onSave={this.handleSaveSolveIssueDraft.bind(this)}/> : ''}>
                             </Step> : []
                     }
                     {
-                        current >= 4 ?
+                        currentStep >= 4 ?
                             <Step title={<span style={spanStyle}
                                                onClick={this.handleShowOrHideVerifyIssueFormClick.bind(this)}>
                                                 {lang.verifyIssue}<Icon
                                 type={isShowVerifyIssueFormFlag ? "caret-down" : "caret-right"}
                                 style={iconStyle}/></span>}
                                   description={isShowVerifyIssueFormFlag ?
-                                      <VerifyIssueBox formData={issueDetail} isEdit={!readOnly && !(current > 4)}
+                                      <VerifyIssueBox formData={issueDetail} isEdit={!readOnly && !(currentStep > 4)}
                                                       onChange={this.handleCreateVerifyIssue.bind(this)}
                                                       onReturn={this.handleReturnVerifyIssue.bind(this)}
                                                       onSave={this.handleSaveVerifyIssueDraft.bind(this)}/> : ''}>
@@ -265,15 +239,15 @@ class ViewIssueDetailPage extends Component {
         if(currentUserId == detail.distributePersonId){
             cancelPermission = true;
         }
-        if ((state == 1 || state == 2) && currentUserId == detail.raisePersonId) {
+        if ((state == IssueState.Raising) && currentUserId == detail.raisePersonId) {
             readOnly = false;
-        } else if ((state == 4 || state == 8) && currentUserId == detail.distributePersonId) {
+        } else if ((state == IssueState.Distributing) && currentUserId == detail.distributePersonId) {
             readOnly = false;
-        }else if ((state == 16 || state == 32) && currentUserId == detail.analyzePersonId) {
+        }else if ((state == IssueState.Analyzing) && currentUserId == detail.analyzePersonId) {
             readOnly = false;
-        } else if ((state == 64 || state == 128) && currentUserId == detail.solvePersonId) {
+        } else if ((state == IssueState.Solving) && currentUserId == detail.solvePersonId) {
             readOnly = false;
-        } else if ((state == 256 || state == 512) && currentUserId == detail.verifyPersonId) {
+        } else if ((state == IssueState.Verifying) && currentUserId == detail.verifyPersonId) {
             readOnly = false;
         }
         return {readOnly,cancelPermission};
@@ -284,21 +258,21 @@ class ViewIssueDetailPage extends Component {
         if (returnToState) {
             let newData = null;
             const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
-            if (returnToState == 128) {
+            if (returnToState == IssueState.Solving) {
                 newData = {
                     verifyDescription: null,
                     verifyResult: null,
                     solveRejectReason: reasonSet,
                     solveRejectTime: currentTime
                 };
-            } else if (returnToState == 32) {
+            } else if (returnToState == IssueState.Analyzing) {
                 newData = {
                     verifyPersonId: '',
                     solveTasks: [],
                     analyzeRejectReason: reasonSet,
                     analyzeRejectTime: currentTime
                 };
-            } else if (returnToState == 2) {
+            } else if (returnToState == IssueState.Raising) {
                 newData = {
                     analyzeDescription: null,
                     dueTime: undefined,
@@ -315,7 +289,7 @@ class ViewIssueDetailPage extends Component {
                 newData = Object.assign({}, issueDetail, newData);
             }
             if (newData) {
-                this.handleEditIssue(newData, returnToState);
+                this.handleEditIssue(newData, returnToState, 'reject');
             }
         }
     }
@@ -375,54 +349,55 @@ class ViewIssueDetailPage extends Component {
     }
 
     handleCreateRaiseIssue(data) {
-        this.handleEditIssue(data, 4);
+        this.handleEditIssue(data, IssueState.Distributing, 'submit');
     }
 
     handleSaveRaiseIssueDraft(data) {
-        this.handleEditIssue(data, 2);
+        this.handleEditIssue(data, IssueState.Raising, 'save');
     }
 
     handleCreateDistributeIssue(data) {
-        this.handleEditIssue(data, 16);
+        this.handleEditIssue(data, IssueState.Analyzing, 'submit');
     }
 
     handleSaveDistributeIssueDraft(data) {
-        this.handleEditIssue(data, 8);
+        this.handleEditIssue(data, IssueState.Distributing, 'save');
     }
 
     handleReturnDistributeIssue() {
         this.setState({
-            returnToState: 2,
+            returnToState: IssueState.Raising,
             reasonSetModalVisible: true
         });
     }
 
     handleCreateAnalyzeIssue(data) {
-        this.handleEditIssue(data, 64);
+        // 提交分析表单，问题变为待解决状态
+        this.handleEditIssue(data, IssueState.Solving, 'submit');
     }
 
     handleSaveAnalyzeIssueDraft(data) {
-        this.handleEditIssue(data, 32);
+        this.handleEditIssue(data, IssueState.Analyzing, 'save');
     }
 
     handleReturnAnalyzeIssue() {
         this.setState({
-            returnToState: 2,
+            returnToState: IssueState.Distributing,
             reasonSetModalVisible: true
         });
     }
 
     handleCreateSolveIssue(data) {
-        this.handleEditIssue(data, 256);
+        this.handleEditIssue(data, IssueState.Verifying, 'submit');
     }
 
     handleSaveSolveIssueDraft(data) {
-        this.handleEditIssue(data, 128);
+        this.handleEditIssue(data, IssueState.Solving, 'save');
     }
 
     handleReturnSolveIssue() {
         this.setState({
-            returnToState: 32,
+            returnToState: IssueState.Analyzing,
             reasonSetModalVisible: true
         });
     }
@@ -430,24 +405,24 @@ class ViewIssueDetailPage extends Component {
     handleCreateVerifyIssue(data) {
         const {lang} = this.props;
         if(data && data.verifyResult == lang.valid){
-            this.handleEditIssue(data, 1024);
+            this.handleEditIssue(data, IssueState.Archived, 'submit');
         }else{
-            this.handleEditIssue(data, 128);
+            this.handleEditIssue(data, IssueState.Solving, 'submit');
         }
     }
 
     handleSaveVerifyIssueDraft(data) {
-        this.handleEditIssue(data, 512);
+        this.handleEditIssue(data, IssueState.Verifying, 'save');
     }
 
     handleReturnVerifyIssue() {
         this.setState({
-            returnToState: 128,
+            returnToState: IssueState.Solving,
             reasonSetModalVisible: true
         });
     }
 
-    handleEditIssue(detail, state) {
+    handleEditIssue(detail, state, submitType) {
         if (!detail) {
             return;
         }
@@ -466,65 +441,55 @@ class ViewIssueDetailPage extends Component {
             });
             return;
         }
-        const isReturn = (state == 2 || state == 32 || state == 128) && state < issueState;
+        const isReturn = state < issueState;
         if(isReturn){
             this.submitFormRequest(detail, state);
         }else{
             let confirmTitle = lang.confirmSubmitForm;
             if(state >= issueState){
                 switch (state){
-                    case 2:
-                        confirmTitle = lang.confirmSaveRaiseIssueForm;
-                        break;
-                    case 4:
+                    case IssueState.Raising:
                         confirmTitle = lang.confirmSubmitRaiseIssueForm;
                         break;
-                    case 8:
-                        confirmTitle = lang.confirmSaveDistributeIssueForm;
-                        break;
-                    case 16:
+                    case IssueState.Distributing:
                         confirmTitle = lang.confirmSubmitDistributeIssueForm;
                         break;
-                    case 32:
-                        confirmTitle = lang.confirmSaveAnalyzeIssueForm;
-                        break;
-                    case 64:
+                    case IssueState.Analyzing:
                         confirmTitle = lang.confirmSubmitAnalyzeIssueForm;
                         break;
-                    case 128:
-                        confirmTitle = lang.confirmSaveSolveIssueForm;
-                        break;
-                    case 256:
+                    case IssueState.Solving:
                         confirmTitle = lang.confirmSubmitSolveIssueForm;
                         break;
-                    case 512:
-                        confirmTitle = lang.confirmSaveVerifyIssueForm;
-                        break;
-                    case 1024:
+                    case IssueState.Verifying:
                         confirmTitle = lang.confirmSubmitVerifyIssueForm;
                         break;
                 }
             }
-            confirm({
-                title: confirmTitle,
-                onOk: () => {
-                    this.submitFormRequest(detail, state);
-                },
-                onCancel() {
-                },
-            });
+
+            if (submitType == "submit") {
+                confirm({
+                    title: confirmTitle,
+                    onOk: () => {
+                        this.submitFormRequest(detail, state, submitType);
+                    },
+                    onCancel() {
+                    },
+                });
+            } else {
+                this.submitFormRequest(detail, state);
+            }
         }
     }
 
-    submitFormRequest(detail,state){
+    submitFormRequest(detail, state, submitType){
         const {lang} = this.props;
         const {issueId} = this.props.params;
         const {issueTitle, issueState,startedAt,updatedAt,finishedAt} = this.state;
         const {priority, dueTime} =  detail || {};
         const currentTime = new Date().format('yyyy-MM-dd HH:mm:ss');
-        const isReturn = (state == 2 || state == 32 || state == 128) && state < issueState;
-        const isSave = (state == 2 || state == 32 || state == 128) && state >= issueState;
-        const isSubmit = (state == 4 || state == 64 || state == 256) && state >= issueState;
+        const isReturn = submitType == "reject";
+        const isSave = submitType == "save";
+        const isSubmit = submitType == "submit";
         const issue = {
             id: issueId,
             title: issueTitle,
@@ -535,13 +500,13 @@ class ViewIssueDetailPage extends Component {
             detail: detail
         };
 
-        if (state == 2 || state == 4) {
+        if (state == IssueState.Raising) {
             if(isSubmit){
                 issue.startedAt = currentTime;
             }else{
                 issue.startedAt = startedAt;
             }
-        } else if (state == 1024) {
+        } else if (state == IssueState.Archived) {
             issue.finishedAt  = currentTime;
         } else {
             issue.updatedAt = currentTime;

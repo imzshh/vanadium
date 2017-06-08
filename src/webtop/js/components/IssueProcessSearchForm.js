@@ -6,6 +6,8 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {Input,Row,Col,Button,Form,Select,DatePicker} from 'antd';
 const Option = Select.Option;
 
+import IssueState from '../utilities/ProblemResolveIssueState';
+
 class IssueProcessSearchForm extends Component {
 
     constructor(props){
@@ -368,31 +370,19 @@ class IssueProcessSearchForm extends Component {
     setStateDescribe(){
         const {lang} = this.props;
         return [{
-            state: 2,
+            state: IssueState.Raising,
             name: lang.raising
         },{
-            state: 4,
-            name: lang.waitDistribute
-        },{
-            state: 8,
+            state: IssueState.Distributing,
             name: lang.distributing
         },{
-            state: 16,
-            name: lang.waitAnalyze
-        },{
-            state: 32,
+            state: IssueState.Analyzing,
             name: lang.analyzing
         },{
-            state: 64,
-            name: lang.waitSolve
-        },{
-            state: 128,
+            state: IssueState.Solving,
             name: lang.solving
         },{
-            state: 256,
-            name: lang.waitVerify
-        },{
-            state: 512,
+            state: IssueState.Verifying,
             name: lang.verifying
         }];
     }
