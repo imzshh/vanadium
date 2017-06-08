@@ -9,7 +9,7 @@ const TreeNode = Tree.TreeNode;
 class PageComponentsTree extends Component {
 
     render(){
-        const {selectedKey,options,reportAttributes} = this.props;
+        const {selectedKey,options,reportAttributes,lang} = this.props;
         const reportNodes = [];
         const pageNodes = [];
         const componentNodes = [];
@@ -20,10 +20,10 @@ class PageComponentsTree extends Component {
             componentNodes.push(<TreeNode key={componentKey} title={componentName} />);
         });
         if(id){
-            pageNodes.push(<TreeNode key="current_page" title="Page">{componentNodes}</TreeNode>);
+            pageNodes.push(<TreeNode key="current_page" title={lang.pageAttribute}>{componentNodes}</TreeNode>);
         }
         if(reportAttributes){
-            reportNodes.push(<TreeNode key="report_one" title="Report">{pageNodes}</TreeNode>);
+            reportNodes.push(<TreeNode key="report_one" title={lang.reportAttribute}>{pageNodes}</TreeNode>);
         }
         return (
             <Tree showLine={true} defaultExpandedKeys={['report_one','current_page']} selectedKeys={[selectedKey]}
