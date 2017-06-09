@@ -1,0 +1,35 @@
+/**
+ * Created by benyue.liu on 2017/6/9.
+ */
+import React, {Component} from 'react';
+import {Select} from 'antd';
+const Option = Select.Option;
+
+
+class SelectFormControl extends Component {
+
+    render(){
+        const {children,value,placeholder} = this.props;
+        return (
+            <Select value={value} placeholder={placeholder} onChange={this.handleSelectedValueChange.bind(this)}>
+                {
+                    children && children.map((item,index) => {
+                        return <Option value={item.value} key={index}>{item.name}</Option>;
+                    })
+                }
+            </Select>
+        )
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        const {value} = this.props;
+        return nextProps.value != value;
+    }
+
+    handleSelectedValueChange(value){
+        const {onChange} = this.props;
+        onChange(value);
+    }
+}
+
+module.exports = SelectFormControl;
