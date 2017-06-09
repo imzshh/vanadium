@@ -88,7 +88,7 @@ class ReportParamsSetBox extends Component {
                 </div>
                 <div className="v-attribute-component-form">
                     <FormSetControl state={state} formItems={currentFormItems} reportFormItems={attributes} dataSource={dataSource}
-                                    level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes} params={params}
+                                    level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes} params={params} formType={selectedKey}
                                     onChange={this.handleListenCurrentFormChange.bind(this)}/>
                 </div>
             </div>

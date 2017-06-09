@@ -79,7 +79,7 @@ class SettingFeaturesControl extends Component {
             <div>
                 <Modal title={lang.monitoring} visible={modalVisible} onOk={this.handleSureDimensionSetting.bind(this)} onCancel={this.handleCloseSettingModal.bind(this)}>
                     <div>
-                        <div className="v-toolbar">
+                        <div className="v-toolbar" style={{padding: '5px 8px'}}>
                             <Button onClick={this.handleAddDimensionItem.bind(this)}>{lang.add}</Button>
                             <Button onClick={this.handleEditSelectedDimensionRow.bind(this)}>{lang.edit}</Button>
                             <Button onClick={this.handleDeleteSelectedDimensionRow.bind(this)}>{lang.delete}</Button>
@@ -97,7 +97,7 @@ class SettingFeaturesControl extends Component {
                 <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
-                <span className="v-report-delete-btn" onClick={this.handleCancelPartId.bind(this)}><Icon type="close-circle-o" /></span>
+                <span className={features && features.length ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelPartId.bind(this)}><Icon type="close-circle-o" /></span>
             </div>
         )
     }

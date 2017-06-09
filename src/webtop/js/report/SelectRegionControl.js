@@ -58,7 +58,7 @@ class SelectRegionControl extends Component {
                 <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
-                <span className="v-report-delete-btn" onClick={this.handleCancelRegionId.bind(this)}><Icon type="close-circle-o" /></span>
+                <span className={value ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelRegionId.bind(this)}><Icon type="close-circle-o" /></span>
             </div>
         )
     }
