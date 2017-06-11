@@ -86,7 +86,7 @@ class ViewPointChartPage extends Component {
                                       onChange={this.handleShowNullValueChanged.bind(this)}>{lang.isShowNullValue}</Checkbox>
                             <SamplesSettingModal title={lang.changeSamplesSetting} data={sampleSetData} visible={sampleSetModalVisible} showContent={false}
                                                  onQuery={this.getSampleSetFormData.bind(this)} onShowModal={this.handleHideSampleSetModal.bind(this)}/>
-                            <StatisticParamsModal visible={statisticParamsVisible} onIsShowModal={this.handleShowOrHideStatisticParamsModal.bind(this)}
+                            <StatisticParamsModal visible={statisticParamsVisible} onHide={this.handleHideStatisticParamsModal.bind(this)}
                                                   data={statisticParams} onChange={this.handleGetTableSelectedValue.bind(this)}/>
                             <TurnPageSetModal visible={turnPageSetModalVisible} isAuto={autoTurnPage} second={turnPageTimeInterval}
                                               onIsShowModal={this.handleShowOrHideTurnPageSetModal.bind(this)} onChange={this.handleGetTurnPageSetChangeValue.bind(this)}/>
@@ -340,9 +340,9 @@ class ViewPointChartPage extends Component {
         });
     }
 
-    handleShowOrHideStatisticParamsModal(visible){
+    handleHideStatisticParamsModal(){
         this.setState({
-            statisticParamsVisible: visible
+            statisticParamsVisible: false
         });
     }
 
@@ -358,7 +358,8 @@ class ViewPointChartPage extends Component {
         }
         webtop.setLocalStorageItem('pointChartPage',JSON.stringify(pageParams));
         this.setState({
-            statisticParams: keys
+            statisticParams: keys,
+            statisticParamsVisible: false
         });
     }
 

@@ -23,7 +23,7 @@ class SelectPartControl extends Component {
         return (
             <div>
                 <SelectPartModal title={lang.part} visible={modalVisible}
-                                 onIsShowModal={this.handleHideModal.bind(this)} onSelected={this.handleSelectedPart.bind(this)}/>
+                                 onHide={this.handleHideModal.bind(this)} onSelected={this.handleSelectedPart.bind(this)}/>
                 <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
@@ -71,8 +71,12 @@ class SelectPartControl extends Component {
     }
 
     handleSelectedPart(value){
-        const {onChange} = this.props;
-        onChange && onChange(value);
+        this.setState({
+            modalVisible: false
+        },() => {
+            const {onChange} = this.props;
+            onChange && onChange(value);
+        });
     }
 
     handleCancelPartId(){

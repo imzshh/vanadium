@@ -22,7 +22,7 @@ class SelectStatisticParamsControl extends Component {
         let btnTitle = lang.statisticParams;
         return (
             <div>
-                <StatisticParamsModal visible={modalVisible} onIsShowModal={this.handleHideStatisticParamsModal.bind(this)}
+                <StatisticParamsModal visible={modalVisible} onHide={this.handleHideStatisticParamsModal.bind(this)}
                                       data={value || []} onChange={this.handleSelectedStatisticParams.bind(this)}/>
                 <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}

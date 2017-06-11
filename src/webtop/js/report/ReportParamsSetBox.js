@@ -7,6 +7,7 @@ import {getFormConfig} from './reportFormConfigIndex';
 import {getDataSourceConfig} from './dataSourceConfig/configIndex';
 import {Tabs,Icon,Button,Form} from 'antd';
 const TabPane = Tabs.TabPane;
+import AttributesForm from './AttributesForm';
 import PageComponentsTree from './PageComponentsTree';
 import ReportDataSourcesTree from './ReportDataSourcesTree';
 import FormSetControl from './FormSetControl';
@@ -87,7 +88,7 @@ class ReportParamsSetBox extends Component {
                     </Tabs>
                 </div>
                 <div className="v-attribute-component-form">
-                    <FormSetControl state={state} formItems={currentFormItems} reportFormItems={attributes} dataSource={dataSource}
+                    <AttributesForm state={state} formItems={currentFormItems} reportFormItems={attributes} dataSource={dataSource}
                                     level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes} params={params}
                                     onChange={this.handleListenCurrentFormChange.bind(this)}/>
                 </div>

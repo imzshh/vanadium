@@ -45,11 +45,11 @@ class RelatedPartPage extends Component {
                         <Button onClick={this.handleViewPoints.bind(this)} disabled={!hasPartPermission}>{lang.view}</Button>
                     </div>
                     <SelectPartModal title={lang.selectRelatedPart} visible={selectPartModalVisible}
-                                     onIsShowModal={this.handleShowOrHideSelectPartModal.bind(this)} onSelected={this.handleGetSelectedPart.bind(this)}></SelectPartModal>
+                                     onHide={this.handleHideSelectPartModal.bind(this)} onSelected={this.handleGetSelectedPart.bind(this)}/>
                 </div>
                 <div className='v-fixture-content-right'>
                         <RelatedPartAndDimensionTree data={relatedData} partId={relatedPartId}
-                                                     onSelect={this.handleGetSelectedRelatedPart.bind(this)}></RelatedPartAndDimensionTree>
+                                                     onSelect={this.handleGetSelectedRelatedPart.bind(this)}/>
                 </div>
             </div>
         )
@@ -116,14 +116,18 @@ class RelatedPartPage extends Component {
         });
     }
 
-    handleShowOrHideSelectPartModal(visible){
+    handleHideSelectPartModal(){
         this.setState({
-            selectPartModalVisible: visible
+            selectPartModalVisible: false
         });
     }
 
     handleGetSelectedPart(partId){
-        this.putRelatedPart(partId);
+        this.setState({
+            selectPartModalVisible: false
+        },() => {
+            this.putRelatedPart(partId);
+        });
     }
 
     handleDeleteSelectedRelatedPart(){
