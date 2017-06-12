@@ -305,9 +305,15 @@ class FormSetControl extends Component {
     }
 
     componentWillReceiveProps(nextProps){
-        if(nextProps.formItems != this.props.formItems){
+        const {formItems,formType} = this.props;
+        if(nextProps.formItems != formItems){
             this.setState({
                 currentFormItems: nextProps.formItems
+            });
+        }
+        if(nextProps.formType != formType){
+            this.setState({
+                showSureButton: false
             });
         }
     }
