@@ -117,7 +117,7 @@ class SigninPage extends Component {
 
             loadAppInitialBootData({forceLoad: true}, (err) => {
                 if (err) {
-                    message.error(error.message);
+                    message.error(err.message);
                     return;
                 }
                 this.props.clearError();

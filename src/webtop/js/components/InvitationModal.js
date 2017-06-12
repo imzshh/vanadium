@@ -48,7 +48,7 @@ class InvitationModal extends Component {
         const formItemLayoutWithOutLabel = {
             wrapperCol: { span: 18, offset: 6 },
         };
-        const keys = getFieldValue('keys');
+        const keys = getFieldValue('keys') || [];
         const formItems = keys.map((k, index) => {
         return (
                 <FormItem
