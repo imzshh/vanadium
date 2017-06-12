@@ -8,15 +8,16 @@ const CheckboxGroup = Checkbox.Group;
 class CheckBoxGroupFormControl extends Component {
 
     render(){
-        const {value,horizontal,children} = this.props;
+        const {value,horizontal,children,disabled} = this.props;
         if(horizontal){
             const options = [];
             children && children.forEach(item => {
                 options.push({label: item.name,value: item.value});
             });
-            return <CheckboxGroup value={value || []} options={options} onChange={this.handleCheckboxGroupValueChange.bind(this)}/>
+            return <CheckboxGroup value={value || []} options={options} disabled={disabled || false}
+                                  onChange={this.handleCheckboxGroupValueChange.bind(this)}/>
         }
-        return <Checkbox.Group value={value || []} onChange={this.handleCheckboxGroupValueChange.bind(this)}>
+        return <Checkbox.Group value={value || []} disabled={disabled || false} onChange={this.handleCheckboxGroupValueChange.bind(this)}>
                 {
                     children && children.map((item,index) => {
                         return <Checkbox value={item.value} key={index}>{item.name}</Checkbox>;
@@ -26,13 +27,13 @@ class CheckBoxGroupFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
-        return nextProps.value != value;
+        const {value,disabled} = this.props;
+        return nextProps.value != value || nextProps.disabled != disabled;
     }
 
     handleCheckboxGroupValueChange(value){
         const {onChange} = this.props;
-        onChange(value);
+        onChange && onChange(value);
     }
 }
 

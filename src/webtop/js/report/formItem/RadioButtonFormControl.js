@@ -10,9 +10,9 @@ const RadioGroup = Radio.Group;
 class RadioButtonFormControl extends Component {
 
     render(){
-        const {children,value} = this.props;
+        const {children,value,disabled} = this.props;
         return (
-            <RadioGroup value={value} onChange={this.handleRadioValueChange.bind(this)}>
+            <RadioGroup value={value} disabled={disabled || false} onChange={this.handleRadioValueChange.bind(this)}>
                 {
                     children && children.map((item,index) => {
                         return <RadioButton value={item.value} key={index}>{item.name}</RadioButton>;
@@ -23,13 +23,13 @@ class RadioButtonFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
-        return nextProps.value != value;
+        const {value,disabled} = this.props;
+        return nextProps.value != value || nextProps.disabled != disabled;
     }
 
     handleRadioValueChange(e){
         const {onChange} = this.props;
-        onChange(e.target.value);
+        onChange && onChange(e.target.value);
     }
 }
 

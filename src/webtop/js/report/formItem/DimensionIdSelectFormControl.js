@@ -17,7 +17,7 @@ class DimensionIdSelectFormControl extends Component {
     }
 
     render(){
-        const {lang,multiple,dimension,value} = this.props;
+        const {lang,multiple,dimension,value,disabled} = this.props;
         let dimensionName = '';
         if(dimension){
             const data = dimension['dimension_'+value];
@@ -28,10 +28,10 @@ class DimensionIdSelectFormControl extends Component {
         const {modalVisible} = this.state;
         let btnTitle = dimensionName || lang.pointSelect;
         return (
-            <div>
+            <div className="v-display-inline">
                 <SelectPointsModal visible={modalVisible} multiple={multiple} onIsShowModal={this.handleHideModal.bind(this)}
                                    onSelect={this.handleSelectDimensionId.bind(this)}/>
-                <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
+                <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
                 <span className={value ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelDimensionId.bind(this)}><Icon type="close-circle-o" /></span>
@@ -40,9 +40,10 @@ class DimensionIdSelectFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value,dimension} = this.props;
+        const {value,dimension,disabled} = this.props;
         const {modalVisible} = this.state;
-        return nextProps.value != value || nextProps.dimension != dimension || nextState.modalVisible != modalVisible;
+        return nextProps.value != value || nextProps.disabled != disabled ||
+            nextProps.dimension != dimension || nextState.modalVisible != modalVisible;
     }
 
     componentDidMount(){

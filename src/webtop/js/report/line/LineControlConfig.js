@@ -73,13 +73,15 @@ export function getLineConfig(lang) {
         label: lang.lineType,
         name: 'lineType',
         controlType: 'select',
-        controlChildren: [{
-            name: lang.solidLine,
-            value: 'solid'
-        },{
-            name: lang.dashedLine,
-            value: 'dashed'
-        }],
+        controlProps: {
+            children: [{
+                name: lang.solidLine,
+                value: 'solid'
+            },{
+                name: lang.dashedLine,
+                value: 'dashed'
+            }],
+        },
         valueSource: 'specified',
         value: 'solid'
     }];

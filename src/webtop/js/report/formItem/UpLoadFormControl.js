@@ -4,19 +4,19 @@
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as uploadUtility from '../../utilities/uploadUtility';
-import {Button} from 'antd';
+import {Button,Icon} from 'antd';
 
 class UpLoadFormControl extends Component {
 
     render(){
-        const {lang,title} = this.props;
+        const {lang,title,value,disabled} = this.props;
         return (
-            <div>
-                <Button style={{position: 'relative'}}>
+            <div className="v-display-inline">
+                <Button style={{position: 'relative'}} disabled={disabled || false}>
                     {title || lang.uploadFile}
                     <input type="file" className="v-report-upload-input" onChange={this.handleUploadImageClick.bind(this)}/>
                 </Button>
-                <span className={features && features.length ? "v-report-delete-btn" : "v-hide-div"}
+                <span className={value ? "v-report-delete-btn" : "v-hide-div"}
                       onClick={this.handleDeleteCurrentImage.bind(this)}>
                     <Icon type="close-circle-o" />
                 </span>
@@ -25,8 +25,8 @@ class UpLoadFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
-        return nextProps.value != value;
+        const {value,disabled} = this.props;
+        return nextProps.value != value || nextProps.disabled != disabled;
     }
 
     componentDidMount(){

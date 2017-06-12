@@ -24,13 +24,13 @@ class CheckBoxTreeFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
-        return nextProps.value != value;
+        const {value,disabled} = this.props;
+        return nextProps.value != value || nextProps.disabled != disabled;
     }
 
     handleSelectedValues(keys){
         const {onChange} = this.props;
-        onChange(keys);
+        onChange && onChange(keys);
     }
 }
 

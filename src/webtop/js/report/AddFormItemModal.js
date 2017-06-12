@@ -7,7 +7,7 @@ import {Icon,Modal,DatePicker,Select,Slider,Switch,Form,Input,InputNumber,messag
 const FormItem = Form.Item;
 const Option = Select.Option;
 import moment from 'moment';
-import InputColor from './InputColor';
+import ColorFormControl from './formItem/ColorFormControl';
 
 class AddFormItemModal extends Component {
 
@@ -108,7 +108,7 @@ class AddFormItemModal extends Component {
                 sourceFieldFormItem = <DatePicker value={sourceField ? moment(sourceField,'YYYY-MM-DD HH:mm:ss') : null} format="YYYY-MM-DD HH:mm:ss"
                                                   onChange={this.handleSourceFieldNameDateChange.bind(this)}/>;
             }else if(controlType == 'color'){
-                sourceFieldFormItem = <InputColor value={sourceField} onChange={this.handleSourceFieldNameColorChange.bind(this)}/>
+                sourceFieldFormItem = <ColorFormControl value={sourceField} onChange={this.handleSourceFieldNameColorChange.bind(this)}/>
             }else if(controlType == 'number'){
                 sourceFieldFormItem = <InputNumber value={sourceField} onChange={this.handleSourceFieldNameNumberChange.bind(this)}/>
             }

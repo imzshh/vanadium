@@ -10,9 +10,9 @@ const Option = Select.Option;
 class FontFamilySelectFormControl extends Component {
 
     render(){
-        const {value,placeholder} = this.props;
+        const {value,placeholder,disabled} = this.props;
         return (
-            <Select value={value} placeholder={placeholder} onChange={this.handleSelectFamilyChange.bind(this)}>
+            <Select value={value} placeholder={placeholder} disabled={disabled || false} onChange={this.handleSelectFamilyChange.bind(this)}>
                 {
                     fontFamilyList && fontFamilyList.forEach((family,index) => {
                         return <Option key={index} value={family.value}>
@@ -25,8 +25,8 @@ class FontFamilySelectFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
-        return nextProps.value != value;
+        const {value,disabled} = this.props;
+        return nextProps.value != value || nextProps.disabled != disabled;
     }
 
     handleSelectFamilyChange(value){

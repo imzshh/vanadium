@@ -101,18 +101,20 @@ export function getControlChartConfig(lang) {
         label: lang.controlChartModel,
         name: 'controlChartModes',
         controlType: 'select',
+        controlProps: {
+            children: [{
+                value: 'Average-Range',
+                name: lang.averageAndRange
+            },{
+                value: 'Average-StandardDeviation',
+                name: lang.averageAndStandardDeviation
+            },{
+                value: 'Individual-MovingRange',
+                name: lang.individualMovingRange
+            }]
+        },
         valueSource: 'specified',
         value: 'Average-Range',
-        controlChildren: [{
-            value: 'Average-Range',
-            name: lang.averageAndRange
-        },{
-            value: 'Average-StandardDeviation',
-            name: lang.averageAndStandardDeviation
-        },{
-            value: 'Individual-MovingRange',
-            name: lang.individualMovingRange
-        }]
     },{
         groupName: lang.basic,
         groupId: 3,

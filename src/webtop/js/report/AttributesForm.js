@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/6/9.
  */
 import React, {Component} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {Icon,Modal,Button,Form} from 'antd';
 const FormItem = Form.Item;
@@ -27,24 +28,58 @@ class AttributesForm extends Component {
     render(){
         const {lang,state,reportFormItems,pageFormItems,level,isGroup,dataSource,params} = this.props;
         const {formItemModalVisible,AddFormItemModal,currentFormItem,currentFormItems,showSureButton} = this.state;
-        const formItemLayout = {
-            labelCol: {span: 6},
-            wrapperCol: {span: 17},
-        };
-        const itemLayout = {
-            wrapperCol: {span: 17,offset: 6}
-        };
         const addBtnLayout = {
             wrapperCol: {span: 22,offset: 1}
         };
         const itemGroupObj = {};
+        let dataSourceValue = null,collectionSelectType = null;
         currentFormItems && Object.keys(currentFormItems).forEach((key,i) => {
             const formItem = currentFormItems[key];
+            let {valueSource,name,value,controlProps} = formItem;
+            let attributes = null;
+            if(valueSource == 'reportAttribute'){
+                attributes = reportFormItems;
+            }else if(valueSource == 'pageAttribute'){
+                attributes = pageFormItems;
+            }
             let items = [],itemCroup = itemGroupObj['group_'+formItem.groupId];
             if(itemCroup){
                 items = itemCroup.items;
             }
-            items.push(<AttributesFormItem key={i} formItem={formItem} attributes={reportFormItems}/>);
+            if(name == 'DataSourceName' && dataSource){
+                dataSource.forEach(dataSourceItem => {
+                    if(dataSourceItem.name == value){
+                        dataSourceValue = dataSourceItem.data;
+                    }
+                });
+            }
+            if(name == 'CollectionSelectType' && dataSourceValue){
+                collectionSelectType = value;
+            }
+            if(name == 'FieldName' && dataSourceValue){
+                const keys = this.getChildrenOfFieldName(dataSourceValue,collectionSelectType);
+                if(keys.length){
+                    const controlChildren = [];
+                    keys.forEach(key => {
+                        controlChildren.push({
+                            name: key,
+                            value: key
+                        });
+                    });
+                    if(!controlProps){
+                        controlProps = {};
+                    }
+                    formItem.controlProps = Object.assign({},controlProps,{children: controlChildren});
+                }
+            }
+            if(!valueSource && formItem.groupId == null){
+                return;
+            }
+            items.push(<AttributesFormItem key={i} formItem={formItem} attributes={attributes} formItems={currentFormItems}
+                                           level={level} state={state} params={params}
+                                           onEdit={this.handleEditFormItem.bind(this)}
+                                           onDelete={this.handleDeleteFormItem.bind(this)}
+                                           onChange={this.handleListenFormItemChange.bind(this)}/>);
             let {editableInViewMode} = formItem || {};
             if(state != 'view' || editableInViewMode){
                 itemGroupObj['group_'+formItem.groupId] = {
@@ -100,6 +135,33 @@ class AttributesForm extends Component {
                 currentFormItems: nextProps.formItems
             });
         }
+        if(nextProps.formState != this.props.formState){
+            this.setState({
+                showSureButton: false
+            });
+        }
+    }
+
+    getChildrenOfFieldName(data,collectionSelectType){
+        const dataType = objectUtility.getDataType(data);
+        let keys = [];
+        switch (dataType){
+            case 'array':
+                let arrayItem = null;
+                if(collectionSelectType == 'First'){
+                    arrayItem = data[0];
+                }else if(collectionSelectType == 'Last'){
+                    arrayItem = data[data.length - 1];
+                }else{
+
+                }
+                arrayItem && (keys = Object.keys(arrayItem));
+                break;
+            case 'object':
+                keys = Object.keys(data);
+                break;
+        }
+        return keys;
     }
 
     handleSureFormSetting(){

@@ -17,14 +17,14 @@ class StatisticParamsSelectFormControl extends Component {
     }
 
     render(){
-        const {lang,value} = this.props;
+        const {lang,value,disabled} = this.props;
         const {modalVisible} = this.state;
         let btnTitle = lang.statisticParams;
         return (
-            <div>
+            <div className="v-display-inline">
                 <StatisticParamsModal visible={modalVisible} onHide={this.handleHideStatisticParamsModal.bind(this)}
                                       data={value || []} onChange={this.handleSelectedStatisticParams.bind(this)}/>
-                <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
+                <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
                 <span className={value && value.length ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelPartId.bind(this)}>
@@ -35,9 +35,9 @@ class StatisticParamsSelectFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
+        const {value,disabled} = this.props;
         const {modalVisible} = this.state;
-        return nextProps.value != value || nextState.modalVisible != modalVisible;
+        return nextProps.value != value || nextProps.disabled != disabled || nextState.modalVisible != modalVisible;
     }
 
     handleHideStatisticParamsModal(){

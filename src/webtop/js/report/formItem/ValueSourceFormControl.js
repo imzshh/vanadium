@@ -9,11 +9,8 @@ const Option = Select.Option;
 class ValueSourceFormControl extends Component {
 
     render(){
-        const {value,placeholder,lang,type} = this.props;
+        const {value,placeholder,lang,type,disabled} = this.props;
         let valueSourceChildren = [{
-            name: lang.manualSetting,
-            value: 'specified'
-        },{
             name: lang.urlParams,
             value: 'queryString'
         },{
@@ -25,17 +22,11 @@ class ValueSourceFormControl extends Component {
         }];
         if(type == 'report'){
             valueSourceChildren = [{
-                name: lang.manualSetting,
-                value: 'specified'
-            },{
                 name: lang.urlParams,
                 value: 'queryString'
             }];
         }else if(type == 'page' || type == 'dataSource'){
             valueSourceChildren = [{
-                name: lang.manualSetting,
-                value: 'specified'
-            },{
                 name: lang.urlParams,
                 value: 'queryString'
             },{
@@ -44,7 +35,8 @@ class ValueSourceFormControl extends Component {
             }];
         }
         return (
-            <Select value={value} placeholder={placeholder} onChange={this.handleSelectedValueChange.bind(this)}>
+            <Select value={value} placeholder={placeholder} style={{marginTop: 5,marginBottom: 5}}
+                    disabled={disabled || false} onChange={this.handleSelectedValueChange.bind(this)}>
                 {
                     valueSourceChildren && valueSourceChildren.map((item,index) => {
                         return <Option value={item.value} key={index}>{item.name}</Option>;
@@ -55,13 +47,13 @@ class ValueSourceFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
-        return nextProps.value != value;
+        const {value,disabled} = this.props;
+        return nextProps.value != value || nextProps.disabled != disabled;
     }
 
     handleSelectedValueChange(value){
         const {onChange} = this.props;
-        onChange(value);
+        onChange && onChange(value);
     }
 }
 

@@ -17,14 +17,14 @@ class PartIdSelectFormControl extends Component {
     }
 
     render(){
-        const {lang,value} = this.props;
+        const {lang,value,disabled} = this.props;
         const {modalVisible} = this.state;
         let btnTitle = this.parsePart() || lang.selectPart;
         return (
-            <div>
+            <div className="v-display-inline">
                 <SelectPartModal title={lang.part} visible={modalVisible}
                                  onHide={this.handleHideModal.bind(this)} onSelected={this.handleSelectedPart.bind(this)}/>
-                <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
+                <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
                 <span className={value ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelPartId.bind(this)}><Icon type="close-circle-o" /></span>
@@ -33,9 +33,10 @@ class PartIdSelectFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value,parts} = this.props;
+        const {value,parts,disabled} = this.props;
         const {modalVisible} = this.state;
-        return nextProps.value != value || nextProps.parts != parts || nextState.modalVisible != modalVisible;
+        return nextProps.value != value || nextProps.disabled != disabled ||
+            nextProps.parts != parts || nextState.modalVisible != modalVisible;
     }
 
     componentDidMount(){

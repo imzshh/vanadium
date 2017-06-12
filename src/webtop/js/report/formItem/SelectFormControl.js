@@ -9,9 +9,9 @@ const Option = Select.Option;
 class SelectFormControl extends Component {
 
     render(){
-        const {children,value,placeholder} = this.props;
+        const {children,value,placeholder,disabled} = this.props;
         return (
-            <Select value={value} placeholder={placeholder} onChange={this.handleSelectedValueChange.bind(this)}>
+            <Select value={value} placeholder={placeholder} disabled={disabled || false} onChange={this.handleSelectedValueChange.bind(this)}>
                 {
                     children && children.map((item,index) => {
                         return <Option value={item.value} key={index}>{item.name}</Option>;
@@ -22,13 +22,13 @@ class SelectFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
-        return nextProps.value != value;
+        const {value,disabled,children} = this.props;
+        return nextProps.value != value || nextProps.children != children || nextProps.disabled != disabled;
     }
 
     handleSelectedValueChange(value){
         const {onChange} = this.props;
-        onChange(value);
+        onChange && onChange(value);
     }
 }
 

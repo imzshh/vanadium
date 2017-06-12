@@ -20,7 +20,7 @@ class RegionIdSelectFormControl extends Component {
     }
 
     render(){
-        const {lang,value,appState,parts} = this.props;
+        const {lang,value,appState,parts,disabled} = this.props;
         const {modalVisible,regionId} = this.state;
         let btnTitle = this.parseRegion() || lang.selectRegion;
         let selectedKey = '';
@@ -48,14 +48,14 @@ class RegionIdSelectFormControl extends Component {
             });
         }
         return (
-            <div>
+            <div className="v-display-inline">
                 <Modal maskClosable={false} title={lang.selectRegion} visible={modalVisible}
                        onCancel={this.handleHideModal.bind(this)} onOk={this.handleSureSelectedRegion.bind(this)}>
                     <Tree defaultExpandAll onSelect={this.handleSelectedRegionId.bind(this)} selectedKeys={[selectedKey]}>
                         {nodes}
                     </Tree>
                 </Modal>
-                <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
+                <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
                 <span className={value ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelRegionId.bind(this)}><Icon type="close-circle-o" /></span>
@@ -64,9 +64,10 @@ class RegionIdSelectFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value,parts} = this.props;
+        const {value,parts,disabled} = this.props;
         const {modalVisible} = this.state;
-        return nextProps.value != value || nextProps.parts != parts || nextState.modalVisible != modalVisible;
+        return nextProps.value != value || nextProps.disabled != disabled ||
+            nextProps.parts != parts || nextState.modalVisible != modalVisible;
     }
 
     componentDidMount(){

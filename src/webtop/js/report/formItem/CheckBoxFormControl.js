@@ -7,7 +7,7 @@ import {Checkbox} from 'antd';
 class CheckBoxFormControl extends Component {
 
     render(){
-        const {value,type} = this.props;
+        const {value,type,disabled} = this.props;
         let options = {
             value: value
         };
@@ -16,12 +16,15 @@ class CheckBoxFormControl extends Component {
                 checked: value
             };
         }
+        if(disabled){
+            options.disabled = disabled;
+        }
         return <Checkbox {...options} onChange={this.handleCheckboxValueChange.bind(this)}/>;
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
-        return nextProps.value != value;
+        const {value,disabled} = this.props;
+        return nextProps.value != value || nextProps.disabled != disabled;
     }
 
     handleCheckboxValueChange(e){
@@ -30,7 +33,7 @@ class CheckBoxFormControl extends Component {
         if(!type || type == 'checked'){
             value = e.target.checked;
         }
-        onChange(value);
+        onChange && onChange(value);
     }
 }
 

@@ -20,7 +20,7 @@ class FeaturesSettingFormControl extends Component {
     }
 
     render(){
-        const {lang,params} = this.props;
+        const {lang,params,disabled} = this.props;
         const {modalVisible,isAddDimension,dimensionsModalVisible,features,selectedDimensionIndex} = this.state;
         let btnTitle = lang.pointSelect;
         let selectedDimensionRow = null;
@@ -76,7 +76,7 @@ class FeaturesSettingFormControl extends Component {
             };
         }
         return (
-            <div>
+            <div className="v-display-inline">
                 <Modal title={lang.monitoring} visible={modalVisible} onOk={this.handleSureDimensionSetting.bind(this)} onCancel={this.handleCloseSettingModal.bind(this)}>
                     <div>
                         <div className="v-toolbar">
@@ -94,7 +94,7 @@ class FeaturesSettingFormControl extends Component {
                         </div>
                     </div>
                 </Modal>
-                <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
+                <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
                 <span className={features && features.length ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelPartId.bind(this)}><Icon type="close-circle-o" /></span>
@@ -103,9 +103,9 @@ class FeaturesSettingFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
+        const {value,disabled} = this.props;
         const {modalVisible} = this.state;
-        return nextProps.value != value || nextState.modalVisible != modalVisible;
+        return nextProps.value != value || nextProps.disabled != disabled || nextState.modalVisible != modalVisible;
     }
 
     componentDidMount(){

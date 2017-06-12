@@ -10,10 +10,10 @@ const Option = Select.Option;
 class FontSizeSelectFormControl extends Component {
 
     render(){
-        const {value,placeholder} = this.props;
+        const {value,placeholder,disabled} = this.props;
         const sizeValue = value != null ? value + '' : value;
         return (
-            <Select value={sizeValue} placeholder={placeholder} onChange={this.handleSelectFontSizeChange.bind(this)}>
+            <Select value={sizeValue} placeholder={placeholder} disabled={disabled || false} onChange={this.handleSelectFontSizeChange.bind(this)}>
                 {
                     fontSizeList && fontSizeList.map((size,index) => {
                         const optionValue = size.value + '';
@@ -27,8 +27,8 @@ class FontSizeSelectFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value} = this.props;
-        return nextProps.value != value;
+        const {value,disabled} = this.props;
+        return nextProps.value != value || nextProps.disabled != disabled;
     }
 
     handleSelectFontSizeChange(value){

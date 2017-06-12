@@ -101,30 +101,34 @@ export function getTendencyChartConfig(lang) {
         label: lang.chartType,
         name: 'chartType',
         controlType: 'radioGroup',
+        controlProps: {
+            children: [{
+                value: 'line',
+                name: lang.line
+            },{
+                value: 'bar',
+                name: lang.bar
+            }]
+        },
         valueSource: 'specified',
         value: 'line',
-        controlChildren: [{
-            value: 'line',
-            name: lang.line
-        },{
-            value: 'bar',
-            name: lang.bar
-        }]
     },{
         groupName: lang.basic,
         groupId: 3,
         label: lang.showValue,
         name: 'valueType',
         controlType: 'radioGroup',
+        controlProps: {
+            children: [{
+                value: 'deviation',
+                name: lang.deviation
+            },{
+                value: 'measured',
+                name: lang.measured
+            }]
+        },
         valueSource: 'specified',
         value: 'deviation',
-        controlChildren: [{
-            value: 'deviation',
-            name: lang.deviation
-        },{
-            value: 'measured',
-            name: lang.measured
-        }]
     },{
         groupName: lang.basic,
         groupId: 3,

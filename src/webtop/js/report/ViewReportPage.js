@@ -9,7 +9,7 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import DataSourceCollectionControl from './DataSourceCollectionControl';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
-import FormSetControl from './FormSetControl';
+import AttributesForm from './AttributesForm';
 import * as reportApi from '../apis/reportApi';
 
 class ViewReportPage extends Component {
@@ -80,7 +80,7 @@ class ViewReportPage extends Component {
                         </div>
                         <div className="v-make-report-set">
                             <div className="v-report-set-content">
-                                <FormSetControl state="view" formItems={attributes} dataSource={pageDataSource} level="report"
+                                <AttributesForm state="view" formItems={attributes} dataSource={pageDataSource} level="report"
                                                 onChange={this.handleComponentFormParamsChange.bind(this)}/>
                             </div>
                         </div>
