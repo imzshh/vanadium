@@ -5,8 +5,8 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {getFormConfig} from './reportFormConfigIndex';
 import GroupControl from './GroupControl';
-import {Icon} from 'antd';
 import uuid from 'node-uuid';
+import FontAwesome from './../components/FontAwesome';
 
 class MakeReportToolBox extends Component {
 
@@ -16,61 +16,61 @@ class MakeReportToolBox extends Component {
         return (
             <div className="v-report-tool-content">
                 <GroupControl title={lang.basic}>
-                    <ul className="v-tool-list v-tool-margin">
+                    <ul className="v-tool-list v-tool-margin v-tools-padding">
                         <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
-                            <Icon type="file-text"/><span>{lang.text}</span>
+                            <FontAwesome type="file-text-o"/><span>{lang.text}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
-                            <Icon type="picture"/><span>{lang.image}</span>
+                            <FontAwesome type="picture-o"/><span>{lang.image}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('line')}} draggable={true}>
-                            <Icon type="minus"/><span>{lang.straightLine}</span>
+                            <FontAwesome type="minus"/><span>{lang.straightLine}</span>
                         </li>
                     </ul>
                 </GroupControl>
                 <GroupControl title={lang.quality}>
-                    <ul className="v-tool-list v-tool-margin">
+                    <ul className="v-tool-list v-tool-margin v-tools-padding">
                         <li onDragEnd={() => {this.handleSetReportBox('tendencyChart')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{lang.tendencyChart}</span>
+                            <FontAwesome type="line-chart"/><span>{lang.tendencyChart}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('histogramChart')}} draggable={true}>
-                            <Icon type="bar-chart"/><span>{lang.histogramChart}</span>
+                            <FontAwesome type="bar-chart"/><span>{lang.histogramChart}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('controlChart')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{lang.controlChart}</span>
+                            <FontAwesome type="line-chart"/><span>{lang.controlChart}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('tidyDimensionChart')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{`${lang.dimensionInfoBox}(${lang.simplification})`}</span>
+                            <FontAwesome type="square-o"/><span>{`${lang.dimensionInfoBox}(${lang.simplification})`}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('dimensionChart')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{lang.dimensionInfoBox}</span>
+                            <FontAwesome type="square-o"/><span>{lang.dimensionInfoBox}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('cpOrPpChart')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{lang.cpCpkReport}</span>
+                            <FontAwesome type="line-chart"/><span>{lang.cpCpkReport}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('sixSigmaChart')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{lang.sixSigmaReport}</span>
+                            <FontAwesome type="line-chart"/><span>{lang.sixSigmaReport}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('ciiChart')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{lang.ciiReport}</span>
+                            <FontAwesome type="line-chart"/><span>{lang.ciiReport}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('paretoChart')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{lang.paretoChart}</span>
+                            <FontAwesome type="line-chart"/><span>{lang.paretoChart}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('skeletonChart')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{lang.skeletonChart}</span>
+                            <FontAwesome type="line-chart"/><span>{lang.skeletonChart}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('qualificationRateChart')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{lang.qualificationRateChart}</span>
+                            <FontAwesome type="line-chart"/><span>{lang.qualificationRateChart}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('partSizeQualificationRate')}} draggable={true}>
-                            <Icon type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
+                            <FontAwesome type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('productQualityReport')}} draggable={true}>
-                            <Icon type="table"/><span>{lang.dimensionQualityDataGrid}</span>
+                            <FontAwesome type="table"/><span>{lang.dimensionQualityDataGrid}</span>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('dimensionAttribute')}} draggable={true}>
-                            <Icon type="info"/><span>{lang.sampleInfo}</span>
+                            <FontAwesome type="info"/><span>{lang.sampleInfo}</span>
                         </li>
                     </ul>
                 </GroupControl>
