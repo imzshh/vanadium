@@ -36,12 +36,6 @@ class AttributesForm extends Component {
         currentFormItems && Object.keys(currentFormItems).forEach((key,i) => {
             const formItem = currentFormItems[key];
             let {valueSource,name,value,controlProps} = formItem;
-            let attributes = null;
-            if(valueSource == 'reportAttribute'){
-                attributes = reportFormItems;
-            }else if(valueSource == 'pageAttribute'){
-                attributes = pageFormItems;
-            }
             let items = [],itemCroup = itemGroupObj['group_'+formItem.groupId];
             if(itemCroup){
                 items = itemCroup.items;
@@ -75,13 +69,13 @@ class AttributesForm extends Component {
             if(!valueSource && formItem.groupId == null){
                 return;
             }
-            items.push(<AttributesFormItem key={i} formItem={formItem} attributes={attributes} formItems={currentFormItems}
-                                           level={level} state={state} params={params}
-                                           onEdit={this.handleEditFormItem.bind(this)}
-                                           onDelete={this.handleDeleteFormItem.bind(this)}
-                                           onChange={this.handleListenFormItemChange.bind(this)}/>);
             let {editableInViewMode} = formItem || {};
             if(state != 'view' || editableInViewMode){
+                items.push(<AttributesFormItem key={i} formItem={formItem} attributes={currentFormItems} reportAttributes={reportFormItems}
+                                               pageAttributes={pageFormItems} level={level} state={state} params={params}
+                                               onEdit={this.handleEditFormItem.bind(this)}
+                                               onDelete={this.handleDeleteFormItem.bind(this)}
+                                               onChange={this.handleListenFormItemChange.bind(this)}/>);
                 itemGroupObj['group_'+formItem.groupId] = {
                     name: formItem.groupName,
                     items: items

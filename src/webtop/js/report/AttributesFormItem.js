@@ -23,9 +23,9 @@ class AttributesFormItem extends Component {
     }
 
     render(){
-        const {formItem,attributes,state,level,params,lang} = this.props;
+        const {formItem,reportAttributes,pageAttributes,state,level,params,lang} = this.props;
         const {isShowBindValueSourceBox,checkedValueSource} = this.state;
-        const {controlType,value,label,controlProps,sourceFieldName,valueSource,editableInViewMode} = formItem || {};
+        const {controlType,value,label,controlProps,sourceFieldName,valueSource,disableEditAttribute} = formItem || {};
         let ComponentItem = controlType && attributesItems[controlType];
         if(!ComponentItem){
             return null;
@@ -57,14 +57,14 @@ class AttributesFormItem extends Component {
                         {
                             valueSource == 'queryString' && state != 'view' ?
                                 <TextboxFormControl value={sourceFieldName} disabled={!checkedValueSource} onChange={this.handleListenFieldNameChange.bind(this)}/> :
-                                <SourceFieldNameFormControl value={sourceFieldName} attributes={attributes} valueType={controlType}
-                                                            disabled={!checkedValueSource} onChange={this.handleListenSourceFieldNameChange.bind(this)}/>
+                                <SourceFieldNameFormControl value={sourceFieldName} reportAttributes={reportAttributes} pageAttributes={pageAttributes} valueType={controlType}
+                                                            valueSource={valueSource} disabled={!checkedValueSource} onChange={this.handleListenSourceFieldNameChange.bind(this)}/>
                         }
                     </div>
                 </div>
                 <div>
                     {
-                        (level == 'report' || level == 'page') && (!state || state == 'edit') && editableInViewMode ?
+                        (level == 'report' || level == 'page') && (!state || state == 'edit') && !disableEditAttribute ?
                             <div>
                                 <span className="v-report-delete-btn" onClick={() => this.handleEditFormItem(formItem)}><Icon type="edit" /></span>
                                 <span className="v-report-delete-btn" onClick={() => this.handleDeleteFormItem(formItem)}><Icon type="close-circle-o" /></span>

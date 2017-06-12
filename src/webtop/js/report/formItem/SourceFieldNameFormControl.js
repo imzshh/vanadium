@@ -8,8 +8,14 @@ const Option = Select.Option;
 class SourceFieldNameFormControl extends Component {
 
     render(){
-        const {value,placeholder,attributes,valueType,disabled} = this.props;
+        const {value,placeholder,reportAttributes,pageAttributes,valueType,disabled,valueSource} = this.props;
         const options = [];
+        let attributes = null;
+        if(valueSource == 'reportAttribute'){
+            attributes = reportAttributes;
+        }else if(valueSource == 'pageAttribute'){
+            attributes = pageAttributes;
+        }
         attributes && Object.keys(attributes).map((key,index) => {
             const {label,name,controlType} = attributes[key];
             if(valueType == controlType){
@@ -25,8 +31,9 @@ class SourceFieldNameFormControl extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {value,attributes,disabled} = this.props;
-        return nextProps.value != value || nextProps.disabled != disabled || nextProps.attributes != attributes;
+        const {value,reportAttributes,pageAttributes,disabled} = this.props;
+        return nextProps.value != value || nextProps.disabled != disabled ||
+            nextProps.reportAttributes != reportAttributes || nextProps.pageAttributes != pageAttributes;
     }
 
     handleSelectedValueChange(value){
