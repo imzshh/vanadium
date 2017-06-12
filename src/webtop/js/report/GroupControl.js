@@ -24,7 +24,7 @@ class GroupControl extends Component {
                     <span><Icon type={showContent ? 'caret-up' : 'caret-down'}/></span>
                     <label>{title}</label>
                 </div>
-                <div className={showContent ? "v-report-setting-content" : 'v-hide-div'}>
+                <div className={showContent ? "" : 'v-hide-div'}>
                     {children}
                 </div>
             </div>

@@ -96,10 +96,10 @@ class ReportParamsSetBox extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {isUpdate,selectedKey} = this.props;
+        const {isUpdate,selectedKey,lang} = this.props;
         const {selectedTabKey} = this.state;
         return nextProps.isUpdate != isUpdate || nextState.selectedTabKey != selectedTabKey ||
-            nextProps.selectedKey != selectedKey;
+            nextProps.selectedKey != selectedKey || nextProps.lang != lang;
     }
 
     componentWillReceiveProps(nextProps){

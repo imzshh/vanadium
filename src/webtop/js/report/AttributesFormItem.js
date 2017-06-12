@@ -33,35 +33,43 @@ class AttributesFormItem extends Component {
         if(controlProps){
             controlProps.params = controlProps.params ? Object.assign({},controlProps.params,params) : params;
         }
-        const valueSourceClassName = isShowBindValueSourceBox ? '' : 'v-hide-div';
+        const valueSourceClassName = isShowBindValueSourceBox ? 'v-bind-form-item-layout' : 'v-hide-div';
         const valueSourceValue = !valueSource || valueSource == 'specified' ? '' : valueSource;
         const isShowIcon = !state || state == 'edit';
         return (
             <div>
-                <div className="v-form-item">
-                    <span>
-                        <div className="v-form-item-label">
-                            <div className={isShowIcon ? "v-form-item-icon" : "v-hide-div"} onClick={this.handleTriggerBindingState.bind(this)}>
-                                <Icon type="ellipsis" />
-                            </div>
-                            {label}
+                <ul className="v-form-item-layout">
+                    <li>
+                        <div className={isShowIcon ? "v-form-item-icon" : "v-hide-div"} onClick={this.handleTriggerBindingState.bind(this)}>
+                            <Icon type="ellipsis" />
                         </div>
-                    </span>：
-                    <ComponentItem value={value} {...controlProps} onChange={this.handleListenFormItemValueChange.bind(this)}/>
-                </div>
-                <div className={valueSourceClassName}>
-                    <CheckBoxFormControl value={checkedValueSource} onChange={this.handleBindValueSourceChange.bind(this)}/>{lang.binding}
-                    <div className="v-display-inline">
+                    </li>
+                    <li>
+                        <div className="v-form-item-label">
+                            {label}
+                        </div>:
+                    </li>
+                    <li>
+                        <ComponentItem value={value} {...controlProps} onChange={this.handleListenFormItemValueChange.bind(this)}/>
+                    </li>
+                </ul>
+                <ul className={valueSourceClassName}>
+                    <li>
+                        <CheckBoxFormControl value={checkedValueSource} onChange={this.handleBindValueSourceChange.bind(this)}/> {lang.binding}
+                    </li>
+                    <li>
                         <ValueSourceFormControl value={valueSourceValue} disabled={!checkedValueSource} type={level}
                                                 onChange={this.handleListenValueSourceValueChange.bind(this)}/>
+                    </li>
+                    <li>
                         {
                             valueSource == 'queryString' && state != 'view' ?
                                 <TextboxFormControl value={sourceFieldName} disabled={!checkedValueSource} onChange={this.handleListenFieldNameChange.bind(this)}/> :
                                 <SourceFieldNameFormControl value={sourceFieldName} reportAttributes={reportAttributes} pageAttributes={pageAttributes} valueType={controlType}
                                                             valueSource={valueSource} disabled={!checkedValueSource} onChange={this.handleListenSourceFieldNameChange.bind(this)}/>
                         }
-                    </div>
-                </div>
+                    </li>
+                </ul>
                 <div>
                     {
                         (level == 'report' || level == 'page') && (!state || state == 'edit') && !disableEditAttribute ?
@@ -76,9 +84,9 @@ class AttributesFormItem extends Component {
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {formItem,attributes} = this.props;
+        const {formItem,attributes,lang} = this.props;
         const {isShowBindValueSourceBox,checkedValueSource} = this.state;
-        return nextProps.attributes != attributes || nextProps.formItem != formItem ||
+        return nextProps.attributes != attributes || nextProps.formItem != formItem || nextProps.lang != lang ||
                 nextState.isShowBindValueSourceBox != isShowBindValueSourceBox || nextState.checkedValueSource != checkedValueSource;
     }
 
