@@ -124,9 +124,11 @@ class CpPpReportChart extends Component {
                 let colorBar = webtop.getGreenColor();
                 const reportName = reportStatType ? reportStatType.toLocaleUpperCase() : reportStatType;
                 if(menu.name == `${reportName}≥${reject}`){
-                    colorBar = webtop.getRedColor();
+                    colorBar = webtop.getGreenColor();
                 }else if(menu.name == `${reject}>${reportName}≥${spec}`){
                     colorBar = webtop.getYellowColor();
+                }else if(menu.name == `${spec}>${reportName}`){
+                    colorBar = webtop.getRedColor();
                 }
                 let obj = {
                     name: menu.name,

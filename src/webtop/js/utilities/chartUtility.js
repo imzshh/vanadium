@@ -1010,7 +1010,7 @@ export function setCIIChart(chartData,chartSet) {
 
 /*--------------------------------------------- CP/CPK/PP/PPK/SixSigma chart setting start ---------------------------------------------*/
 export function setRangeStatisticsChart(chartData,subChartData,chartSet){
-    let {showFormatter,periodType,reportDurationType,spec,reject,reportStatType,lang} = chartSet || {};
+    let {showFormatter,periodType,reportDurationType,spec,reject,reportStatType,lang,reportType} = chartSet || {};
     if(periodType){
         periodType = parseInt(periodType,10);
     }
@@ -1070,8 +1070,16 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
             const reportName = reportStatType && reportStatType != '6σ' ? reportStatType.toLocaleUpperCase() : reportStatType;
             if(menu.name == `${reportName}≥${reject}`){
                 colorBar = webtopUtility.getRedColor();
+                if(reportType == 'cp(k)/pp(k)'){
+                    colorBar = webtopUtility.getGreenColor();
+                }
             }else if(menu.name == `${reject}>${reportName}≥${spec}`){
                 colorBar = webtopUtility.getYellowColor();
+            }else if(menu.name == `${spec}>${reportName}`){
+                colorBar = webtopUtility.getGreenColor();
+                if(reportType == 'cp(k)/pp(k)'){
+                    colorBar = webtopUtility.getRedColor();
+                }
             }
             series.push({
                 name: menu.name,
@@ -1276,7 +1284,8 @@ export function setQualificationRateChart(chartData,chartSet) {
         } else if (reportGroupType === "period") {
             chartData.forEach(rate=> {
                 setRate(rate);
-                xAxis.push(rate.formattedBeginTime || rate.beginTime);
+                const beginTime = rate.beginTime ? DateTime.parse(rate.beginTime).toString() : '';
+                xAxis.push(beginTime);
             });
         }
         if(showFormatter == 'percentage'){
