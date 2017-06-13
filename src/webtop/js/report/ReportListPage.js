@@ -148,7 +148,13 @@ class ReportListPage extends Component {
                         message.success(lang.deletedSuccessfully);
                     }
                 }).then(() => {
-                    listReportTemplatesRequest();
+                    const {partId} = this.props.params;
+                    const options = {
+                        targetType: 'part',
+                        targetId: partId,
+                        category: 'PartReport'
+                    };
+                    listReportTemplatesRequest(options);
                 }).catch(err => {
                     if(this.isMountedFlag){
                         setError(err);
