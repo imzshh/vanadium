@@ -271,7 +271,7 @@ class ComparisonOfActivityModal extends Component {
     componentDidUpdate(nextProps,nextState){
         const {visible,activity} = this.props;
         const {samples} = this.state;
-        const isUpdateTable = (visible && nextProps.visible != visible) || nextState.samples != samples || nextProps.activity.id != activity.id;
+        const isUpdateTable = visible && (nextState.samples != samples || nextProps.visible != visible || nextProps.activity.id != activity.id);
         if(isUpdateTable){
             this.getComparisonsData();
         }
