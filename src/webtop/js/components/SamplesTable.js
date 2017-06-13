@@ -69,12 +69,12 @@ class SamplesTable extends Component {
         };
         let samples = [];
         if(sampleList && sampleList.length){
-            sampleList.forEach((item) => {
+            sampleList.forEach((item,index) => {
                 let extraAttributes = item.detail && item.detail.extraAttributes || {};
                 let dateTime = item.measuredAt || item.startedAt;
                 let time = dateTime ? DateTime.parse(dateTime).toString() : dateTime;
                 let sampleItem = {
-                    key: item.id,
+                    key: index,
                     id: item.id,
                     measuringTime: time,
                     code: item.code,
