@@ -18,10 +18,10 @@ class ComparisonOfActivityModal extends Component {
         this.state = {
             samples: 50,
             dimensionId: '',
-            activity: null,
+            activity: props.activity,
             activityVisible: false,
             comparisons: null,
-            chartsData: []
+            chartsData: null
         };
     }
 
@@ -238,16 +238,24 @@ class ComparisonOfActivityModal extends Component {
             <Modal maskClosable={false} footer={[]} onCancel={this.handleCancelModal.bind(this)} visible={visible} width={800}>
                 <ul className='v-activity-ul'>
                     <li>{lang.samplesCount}:</li>
-                    <li><InputNumber value={samples} style={{margin:'0 3px'}} onChange={this.handleSamplesChange.bind(this)}></InputNumber></li>
+                    <li><InputNumber value={samples} style={{margin:'0 3px'}} onChange={this.handleSamplesChange.bind(this)}/></li>
                     <li><Button type='primary' onClick={this.handleQueryClick.bind(this)}>{lang.query}</Button></li>
                     <li><Button type='button' onClick={this.handleBtnExportClick.bind(this)}>{lang.export}</Button></li>
                 </ul>
                 <Card>
-                    <ComparisonOfActivityChart data={chartsData} animation={false} chartType='bar' onClick={this.handleChartClick.bind(this)}/>
-                    <ActivityModal visible={activityVisible} data={activity} onIsShowModal={this.handleIsShowActivityModal.bind(this)}/>
+                    {
+                        chartsData ?
+                            <ComparisonOfActivityChart data={chartsData} animation={false} chartType='bar' onClick={this.handleChartClick.bind(this)}/> :
+                            <div style={{height: 300,textAlign: 'center',paddingTop: 145}}>
+                                {
+                                    comparisons ?  <Spin /> : ''
+                                }
+                            </div>
+                    }
+                    <ActivityModal visible={activityVisible} data={activity} onCancel={this.handleIsShowActivityModal.bind(this)}/>
                 </Card>
                 <div className={spinStyle} style={{height: '400px'}}>
-                    {lang.pleaseWaitLoadingData} <Spin />
+                    <Spin /> {lang.loading}
                 </div>
                 <div className={tableStyle}>
                     <Table {...tableParams} onRowClick={this.handleGetTableRowData.bind(this)} rowClassName={this.settingRowStyle.bind(this)} size="middle"/>
@@ -260,14 +268,12 @@ class ComparisonOfActivityModal extends Component {
         this.isMountedFlag = true;
     }
 
-    componentWillUpdate(nextProps,nextState){
-        let isUpdateTable = (nextProps.visible == true && nextProps.visible != this.props.visible) ||
-            nextState.samples != this.state.samples;
+    componentDidUpdate(nextProps,nextState){
+        const {visible,activity} = this.props;
+        const {samples} = this.state;
+        const isUpdateTable = (visible && nextProps.visible != visible) || nextState.samples != samples || nextProps.activity.id != activity.id;
         if(isUpdateTable){
-            this.queryData(nextProps);
-        }
-        if(nextState.dimensionId != this.state.dimensionId || isUpdateTable){
-            this.getDimensionMetricSetData(nextState);
+            this.getComparisonsData();
         }
     }
 
@@ -275,9 +281,9 @@ class ComparisonOfActivityModal extends Component {
         this.isMountedFlag = false;
     }
 
-    handleIsShowActivityModal(visible){
+    handleIsShowActivityModal(){
         this.setState({
-            activityVisible: visible
+            activityVisible: false
         });
     }
 
@@ -297,8 +303,8 @@ class ComparisonOfActivityModal extends Component {
         return className;
     }
 
-    getPointsData(props){
-        const { activity, partId, regionId, lang } = props;
+    getPointsData(){
+        const { activity, partId, regionId, lang } = this.props;
         const {samples} = this.state;
         if(!activity || !activity.id){
             message.error(lang.noSelectedActivity);
@@ -320,41 +326,60 @@ class ComparisonOfActivityModal extends Component {
         return options;
     }
 
-    queryData(props) {
-        var options = this.getPointsData(props);
-        listComparisonOfActivities(options).then(({ request, body }) => {
-            if (this.isMountedFlag) {
-                this.setState({
-                    comparisons: body.comparisons,
-                    dimensionId: (body.comparisons)[0].dimension.id
-                });
-            }
-        }).catch(err => {
-            if (this.isMountedFlag) {
-                this.props.setError(err);
-            }
+    getComparisonsData() {
+        let options = this.getPointsData();
+        if(!options){
+            return;
+        }
+        let dimensionId;
+        this.setState({
+            dimensionId: '',
+            comparisons: null,
+            chartsData: null
+        },() => {
+            listComparisonOfActivities(options).then(({ request, body }) => {
+                if (this.isMountedFlag) {
+                    const comparisons = body.comparisons;
+                    if(comparisons && comparisons[0] && comparisons[0].dimension){
+                        dimensionId = comparisons[0].dimension.id;
+                    }
+                    this.setState({
+                        comparisons: comparisons,
+                        dimensionId: dimensionId
+                    });
+                }
+            }).then(() => {
+                this.getDimensionMetricSetData(dimensionId);
+            }).catch(err => {
+                if (this.isMountedFlag) {
+                    this.props.setError(err);
+                }
+            });
         });
     }
 
     handleQueryClick(){
-        this.queryData(this.props);
+        this.getComparisonsData();
     }
 
     handleBtnExportClick() {
-        var options = this.getPointsData(this.props);
+        var options = this.getPointsData();
         var url = "/export/activityDimensionStatisticComparisons?" + objectUtility.serializeToFormUrlencoded(options);
         webtopUtility.openDownloadURL(url);
     }
 
     handleGetTableRowData(data){
         this.setState({
-            dimensionId: data.key
+            dimensionId: data.key,
+            chartsData: null
+        },() => {
+            this.getDimensionMetricSetData(data.key);
         });
     }
 
-    getDimensionMetricSetData(nowState){
+    getDimensionMetricSetData(dimensionId){
         const {activity} = this.props;
-        const {samples,dimensionId} = nowState;
+        const {samples} = this.state;
         if(!dimensionId){
             return;
         }
@@ -409,9 +434,8 @@ class ComparisonOfActivityModal extends Component {
     }
 
     handleCancelModal(){
-        if(this.props.onIsShowModal){
-            this.props.onIsShowModal(false);
-        }
+        const {onCancel} = this.props;
+        onCancel && onCancel();
     }
 }
 

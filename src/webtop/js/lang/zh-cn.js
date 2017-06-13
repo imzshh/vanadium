@@ -399,7 +399,7 @@ export default {
     line: '折线图',
     lineType: '线段型状',
     lineWidth: '线段粗细',
-    loading: '正在加载……',
+    loading: '正在加载...',
     login: '登录',
     loginModel: '登录模式',
     loginName: '登录名',
