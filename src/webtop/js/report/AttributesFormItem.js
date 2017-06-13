@@ -8,6 +8,7 @@ import attributesItems from './formItem/index';
 import SourceFieldNameFormControl from './formItem/SourceFieldNameFormControl';
 import ValueSourceFormControl from './formItem/ValueSourceFormControl';
 import TextboxFormControl from './formItem/TextboxFormControl';
+import FontAwesome from '../components/FontAwesome';
 import {Icon,Form} from 'antd';
 const FormItem = Form.Item;
 
@@ -25,7 +26,7 @@ class AttributesFormItem extends Component {
     render(){
         const {formItem,reportAttributes,pageAttributes,state,level,params,lang} = this.props;
         const {isShowBindValueSourceBox,checkedValueSource} = this.state;
-        const {controlType,value,label,controlProps,sourceFieldName,valueSource,disableEditAttribute} = formItem || {};
+        const {controlType,value,label,controlProps = {},sourceFieldName,valueSource,disableEditAttribute} = formItem || {};
         let ComponentItem = controlType && attributesItems[controlType];
         if(!ComponentItem){
             return null;
@@ -33,60 +34,77 @@ class AttributesFormItem extends Component {
         if(controlProps){
             controlProps.params = controlProps.params ? Object.assign({},controlProps.params,params) : params;
         }
-        const valueSourceClassName = isShowBindValueSourceBox ? 'v-bind-form-item-layout' : 'v-hide-div';
-        const valueSourceValue = !valueSource || valueSource == 'specified' ? '' : valueSource;
-        const isShowIcon = !state || state == 'edit';
-        return (
-            <div>
-                <ul className="v-form-item-layout">
-                    <li>
-                        <div className={isShowIcon ? "v-form-item-icon" : "v-hide-div"} onClick={this.handleTriggerBindingState.bind(this)}>
-                            <Icon type="ellipsis" />
-                        </div>
-                    </li>
-                    <li>
-                        <div className="v-form-item-label">
-                            {label}
-                        </div>:
-                    </li>
-                    <li>
-                        <ComponentItem value={value} {...controlProps} onChange={this.handleListenFormItemValueChange.bind(this)}/>
-                    </li>
-                </ul>
-                <ul className={valueSourceClassName}>
-                    <li>
-                        <CheckBoxFormControl value={checkedValueSource} onChange={this.handleBindValueSourceChange.bind(this)}/> {lang.binding}
-                    </li>
-                    <li>
-                        <ValueSourceFormControl value={valueSourceValue} disabled={!checkedValueSource} type={level}
-                                                onChange={this.handleListenValueSourceValueChange.bind(this)}/>
-                    </li>
-                    <li>
-                        {
-                            valueSource == 'queryString' && state != 'view' ?
-                                <TextboxFormControl value={sourceFieldName} disabled={!checkedValueSource} onChange={this.handleListenFieldNameChange.bind(this)}/> :
-                                <SourceFieldNameFormControl value={sourceFieldName} reportAttributes={reportAttributes} pageAttributes={pageAttributes} valueType={controlType}
-                                                            valueSource={valueSource} disabled={!checkedValueSource} onChange={this.handleListenSourceFieldNameChange.bind(this)}/>
-                        }
-                    </li>
-                </ul>
-                <div>
+        let valueSourceBox = '';
+        if(isShowBindValueSourceBox){
+            const valueSourceValue = !valueSource || valueSource == 'specified' ? '' : valueSource;
+            valueSourceBox = <div className="v-bind-form-item-layout">
+                <div className="v-bind-layout-item">
+                    <CheckBoxFormControl value={checkedValueSource} onChange={this.handleBindValueSourceChange.bind(this)}/> {lang.binding}
+                </div>
+                <div className="v-bind-layout-item">
+                    <ValueSourceFormControl value={valueSourceValue} disabled={!checkedValueSource} type={level}
+                                            onChange={this.handleListenValueSourceValueChange.bind(this)}/>
+                </div>
+                <div className="v-bind-layout-item">
                     {
-                        (level == 'report' || level == 'page') && (!state || state == 'edit') && !disableEditAttribute ?
-                            <div>
-                                <span className="v-report-delete-btn" onClick={() => this.handleEditFormItem(formItem)}><Icon type="edit" /></span>
-                                <span className="v-report-delete-btn" onClick={() => this.handleDeleteFormItem(formItem)}><Icon type="close-circle-o" /></span>
-                            </div> : ''
+                        valueSource == 'queryString' && state != 'view' ?
+                            <TextboxFormControl value={sourceFieldName} disabled={!checkedValueSource} onChange={this.handleListenFieldNameChange.bind(this)}/> :
+                            <SourceFieldNameFormControl value={sourceFieldName} reportAttributes={reportAttributes} pageAttributes={pageAttributes} valueType={controlType}
+                                                        valueSource={valueSource} disabled={!checkedValueSource} onChange={this.handleListenSourceFieldNameChange.bind(this)}/>
                     }
                 </div>
+            </div>
+        }
+        let editBtn = '';
+        if((level == 'report' || level == 'page') && (!state || state == 'edit') && !disableEditAttribute){
+            editBtn = <div>
+                <span className="v-report-delete-btn" onClick={() => this.handleEditFormItem(formItem)}><Icon type="edit" /></span>
+                <span className="v-report-delete-btn" onClick={() => this.handleDeleteFormItem(formItem)}><Icon type="close-circle-o" /></span>
+            </div>;
+        }
+        const isShowIcon = !state || state == 'edit';
+        let iconType = "link";
+        let fontClassName = "v-form-item-icon v-primary-color";
+        if(!valueSource || valueSource == 'specified'){
+            iconType = "ellipsis-h";
+            fontClassName = "v-form-item-icon";
+        }else{
+            controlProps.disabled = true;
+        }
+        let formItemValue = value;
+        if(valueSource == 'queryString'){
+            formItemValue = null;
+        }else if(valueSource == 'reportAttribute' || valueSource == 'pageAttribute'){
+            formItemValue = this.getBindValueSourceValue(valueSource,sourceFieldName);
+        }
+        return (
+            <div className="v-position-relative">
+                <div className="v-form-item-layout">
+                    <div className="v-layout-item">
+                        <div className={isShowIcon ? fontClassName : "v-hide-div"} onClick={this.handleTriggerBindingState.bind(this)}>
+                            <FontAwesome type={iconType} />
+                        </div>
+                    </div>
+                    <div className="v-layout-item">
+                        <div className="v-form-item-label">{label}</div>
+                    </div>
+                    <div className="v-layout-item">
+                        <div className="v-layout-item-formItem">
+                            <ComponentItem value={formItemValue} {...controlProps} onChange={this.handleListenFormItemValueChange.bind(this)}/>
+                        </div>
+                    </div>
+                </div>
+                {valueSourceBox}
+                {editBtn}
             </div>
         )
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {formItem,attributes,lang} = this.props;
+        const {formItem,lang,reportAttributes,pageAttributes} = this.props;
         const {isShowBindValueSourceBox,checkedValueSource} = this.state;
-        return nextProps.attributes != attributes || nextProps.formItem != formItem || nextProps.lang != lang ||
+        return nextProps.formItem != formItem || nextProps.lang != lang ||
+            nextProps.reportAttributes != reportAttributes || nextProps.pageAttributes != pageAttributes||
                 nextState.isShowBindValueSourceBox != isShowBindValueSourceBox || nextState.checkedValueSource != checkedValueSource;
     }
 
@@ -95,6 +113,35 @@ class AttributesFormItem extends Component {
         this.setState({
             checkedValueSource: !checkedValueSource
         });
+    }
+
+    getBindValueSourceValue(valueSource,sourceFieldName){
+        const {reportAttributes,pageAttributes} = this.props;
+        let currentValue = null;
+        if(valueSource == 'reportAttribute'){
+            const reportItem = reportAttributes[sourceFieldName];
+            if(reportItem){
+                currentValue = reportItem.value;
+                if(reportItem.valueSource == 'queryString'){
+                    currentValue = null;
+                }
+            }else{
+                currentValue = null;
+            }
+        }else if(valueSource == 'pageAttribute'){
+            const pageItem = pageAttributes[sourceFieldName];
+            if(pageItem){
+                currentValue = pageItem.value;
+                if(pageItem.valueSource == 'queryString'){
+                    currentValue = null;
+                }else if(pageItem.valueSource == 'reportAttribute'){
+                    currentValue = this.getBindValueSourceValue(pageItem.valueSource,pageItem.sourceFieldName);
+                }
+            }else{
+                currentValue = null;
+            }
+        }
+        return currentValue;
     }
 
     handleTriggerBindingState(){

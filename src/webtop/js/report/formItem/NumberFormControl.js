@@ -9,7 +9,7 @@ class NumberFormControl extends Component {
     render(){
         const {value,placeholder,min,max,step,disabled} = this.props;
         return (
-            <InputNumber value={value} placeholder={placeholder} min={min} max={max} step={step}
+            <InputNumber value={value} placeholder={placeholder} min={min} max={max} step={step} style={{width: '100%'}}
                          disabled={disabled || false} onChange={this.handleNumberValueChange.bind(this)}/>
         )
     }

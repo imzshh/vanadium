@@ -6,27 +6,30 @@
 
 .v-form-item-icon {
   display: inline;
-  padding: 0 8px;
-  border: 1px solid $border-color;
+  padding: 0 3px;
   font-size: 14px;
   cursor: pointer;
 }
 
 .v-form-item-label {
-  display: inline-block;
-  width: 60px;
+  display: block;
+  width: 70px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .v-form-item-layout {
+  position: relative;
   padding: 5px 8px;
-  li {
+  .v-layout-item {
     display: inline-block;
     &:not(:last-child) {
       margin-right: 3px;
     }
+  }
+  .v-layout-item-formItem {
+    width: 180px;
   }
 }
 
@@ -35,7 +38,7 @@
   border-top: 1px solid $border-color;
   border-bottom: 1px solid $border-color;
   padding: 5px 8px;
-  li {
+  .v-bind-layout-item {
     display: inline-block;
     &:not(:last-child) {
       margin-right: 3px;
@@ -51,4 +54,8 @@
 
 .v-tools-padding {
   padding: 8px;
+}
+
+.v-primary-color {
+  color: $primary-color
 }

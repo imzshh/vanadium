@@ -18,23 +18,21 @@ class AttributesForm extends Component {
         super(props);
         this.state = {
             formItemModalVisible: false,
-            showSureButton: false,
             AddFormItemModal: Form.create()(AddFormItemModal),
-            currentFormItem: null,
-            currentFormItems: null,
+            currentFormItem: null
         };
     }
 
     render(){
-        const {lang,state,reportFormItems,pageFormItems,level,isGroup,dataSource,params} = this.props;
-        const {formItemModalVisible,AddFormItemModal,currentFormItem,currentFormItems,showSureButton} = this.state;
+        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup,dataSource,params} = this.props;
+        const {formItemModalVisible,AddFormItemModal,currentFormItem} = this.state;
         const addBtnLayout = {
             wrapperCol: {span: 22,offset: 1}
         };
         const itemGroupObj = {};
         let dataSourceValue = null,collectionSelectType = null;
-        currentFormItems && Object.keys(currentFormItems).forEach((key,i) => {
-            const formItem = currentFormItems[key];
+        formItems && Object.keys(formItems).forEach((key,i) => {
+            const formItem = formItems[key];
             let {valueSource,name,value,controlProps} = formItem;
             let items = [],itemCroup = itemGroupObj['group_'+formItem.groupId];
             if(itemCroup){
@@ -71,7 +69,7 @@ class AttributesForm extends Component {
             }
             let {editableInViewMode} = formItem || {};
             if(state != 'view' || editableInViewMode){
-                items.push(<AttributesFormItem key={i} formItem={formItem} attributes={currentFormItems} reportAttributes={reportFormItems}
+                items.push(<AttributesFormItem key={i} formItem={formItem} reportAttributes={reportFormItems}
                                                pageAttributes={pageFormItems} level={level} state={state} params={params}
                                                onEdit={this.handleEditFormItem.bind(this)}
                                                onDelete={this.handleDeleteFormItem.bind(this)}
@@ -91,12 +89,8 @@ class AttributesForm extends Component {
                 groups = [].concat(groups,items);
             }
         });
-        let formLayoutClassName = 'v-attributes-form-init';
-        if(showSureButton){
-            formLayoutClassName = '';
-        }
         return (
-            <div className={formLayoutClassName}>
+            <div className='v-attributes-form-init'>
                 <div className="v-attribute-component-form-content">
                     <Form horizontal style={{marginTop: isGroup ? 0 : 8}}>
                         {groups}
@@ -108,32 +102,14 @@ class AttributesForm extends Component {
                                     </Button>
                                 </FormItem> : ''
                         }
-                        <AddFormItemModal visible={formItemModalVisible} level={level} formItems={currentFormItems} item={currentFormItem}
+                        <AddFormItemModal visible={formItemModalVisible} level={level} formItems={formItems} item={currentFormItem}
                                           reportAttributes={reportFormItems} pageAttributes={pageFormItems}
                                           onSure={this.handleSureAddFormItem.bind(this)}
                                           onCancel={this.handleCancelFormItemModal.bind(this)}/>
                     </Form>
                 </div>
-                <div className="v-attribute-component-btn">
-                    <div className="v-toolbar">
-                        <Button onClick={this.handleSureFormSetting.bind(this)}>{lang.ok}</Button>
-                    </div>
-                </div>
             </div>
         )
-    }
-
-    componentWillReceiveProps(nextProps){
-        if(nextProps.formItems != this.props.formItems){
-            this.setState({
-                currentFormItems: nextProps.formItems
-            });
-        }
-        if(nextProps.formState != this.props.formState){
-            this.setState({
-                showSureButton: false
-            });
-        }
     }
 
     getChildrenOfFieldName(data,collectionSelectType){
@@ -158,27 +134,22 @@ class AttributesForm extends Component {
         return keys;
     }
 
-    handleSureFormSetting(){
-        this.setState({
-            showSureButton: false
-        },() => {
-            const {onChange,level} = this.props;
-            const {currentFormItems} = this.state;
-            if(level == 'component'){
-                const formItems = {};
-                currentFormItems && Object.keys(currentFormItems).forEach(key => {
-                    const {valueSource,sourceFieldName,value,name} = currentFormItems[key];
-                    if(valueSource == "specified"){
-                        formItems[key] = {valueSource,value,name}
-                    }else{
-                        formItems[key] = {valueSource,sourceFieldName,name}
-                    }
-                });
-                onChange && onChange(formItems);
-            }else{
-                onChange && onChange(currentFormItems);
-            }
-        });
+    handleSureFormSetting(formItems){
+        const {onChange,level} = this.props;
+        if(level == 'component'){
+            const items = {};
+            formItems && Object.keys(formItems).forEach(key => {
+                const {valueSource,sourceFieldName,value,name} = formItems[key];
+                if(valueSource == "specified"){
+                    items[key] = {valueSource,value,name}
+                }else{
+                    items[key] = {valueSource,sourceFieldName,name}
+                }
+            });
+            onChange && onChange(items);
+        }else{
+            onChange && onChange(formItems);
+        }
     }
 
     handleOpenAddFormItemModal(){
@@ -193,17 +164,13 @@ class AttributesForm extends Component {
             formItemModalVisible: false,
             currentFormItem: null
         },() => {
-            this.setState({
-                showSureButton: true,
-                currentFormItems: items
-            });
+            this.handleSureFormSetting(items);
         });
     }
 
     handleEditFormItem(formItem){
         this.setState({
             currentFormItem: formItem,
-            showSureButton: true,
             AddFormItemModal: Form.create()(AddFormItemModal),
             formItemModalVisible: true
         });
@@ -214,17 +181,14 @@ class AttributesForm extends Component {
         confirm({
             title: lang.sureDeleteFormItem(formItem.label),
             onOk: () => {
-                const attributes = [];
+                const attributes = {};
                 formItems && Object.keys(formItems).forEach(key => {
                     const item = formItems[key];
                     if(formItem.name != key){
                         attributes[key] = item;
                     }
                 });
-                this.setState({
-                    showSureButton: true,
-                    currentFormItems: attributes
-                });
+                this.handleSureFormSetting(attributes);
             },
             onCancel() {},
         });
@@ -237,15 +201,12 @@ class AttributesForm extends Component {
         });
     }
 
-    handleListenFormItemChange(item,width,heigth){
-        const {currentFormItems} = this.state;
+    handleListenFormItemChange(item,width,height){
+        const {formItems} = this.props;
         const {name} = item || {};
-        const newFormItems = Object.assign({},currentFormItems);
+        const newFormItems = Object.assign({},formItems);
         newFormItems[name] = Object.assign({},item);
-        this.setState({
-            showSureButton: true,
-            currentFormItems: newFormItems
-        });
+        this.handleSureFormSetting(newFormItems);
     }
 }
 

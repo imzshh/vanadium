@@ -129,7 +129,9 @@ class MakeReportPage extends Component {
         this.shifyKeyBoardState = null;
         webtopUtility.addEventHandler('keydown',(e) => {
             const {currentComponentKey} = this.state;
-            if(currentComponentKey){
+            const isCancelPreventDefault = e.keyCode == 16 || e.keyCode == 37 || e.keyCode == 38 ||
+                e.keyCode == 39 || e.keyCode == 40;
+            if(currentComponentKey && isCancelPreventDefault){
                 e = e || window.event;
                 e.stopPropagation();
                 e.preventDefault();
