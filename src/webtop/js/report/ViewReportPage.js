@@ -19,7 +19,7 @@ class ViewReportPage extends Component {
         this.state = {
             reportTpl: null,
             reportName: '',
-            pageId: '',
+            pageIndex: '',
             isUpdateFormParams: false,
             pageInfo: null
         };
@@ -28,15 +28,15 @@ class ViewReportPage extends Component {
     render(){
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
-        const {reportTpl,pageId,reportName,pageDataSource,pageInfo} = this.state;
+        const {reportTpl,pageIndex,reportName,pageDataSource,pageInfo} = this.state;
         const {dataSources,attributes,pages} = reportTpl || {};
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         const reportAttributes = attributes ? Object.assign({},attributes) : null;
         let pageAttributes = null;
         let pageComponents = null;
-        if(pages && pageId){
-            pageAttributes = pages["_"+pageId] && pages["_"+pageId].attributes;
-            pageComponents = pages["_"+pageId] && pages["_"+pageId].components;
+        if(pages && pageIndex != null){
+            pageAttributes = pages[pageIndex] && pages[pageIndex].attributes;
+            pageComponents = pages[pageIndex] && pages[pageIndex].components;
         }
         if((Object.keys(urlParams)).length){
             reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
@@ -64,7 +64,7 @@ class ViewReportPage extends Component {
                 <div className="v-main-container">
                     <div className="v-view-report">
                         <div className="v-report-header">
-                            <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageId={pageId} params={params}
+                            <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageIndex={pageIndex} params={params}
                                                      router={this.context.router} name={reportName} state='view'
                                                      onPage={this.handleChangeCurrentReport.bind(this)}/>
                         </div>
@@ -119,11 +119,10 @@ class ViewReportPage extends Component {
         });
     }
 
-    handleChangeCurrentReport(reportTpl,page,info){
-        const {id} = page || {};
+    handleChangeCurrentReport(reportTpl,pageIndex,info){
         const updateState = {
             reportTpl: reportTpl,
-            pageId: id
+            pageIndex: pageIndex
         };
         if(info){
             updateState.pageInfo = info;
@@ -140,16 +139,12 @@ class ViewReportPage extends Component {
                     const {detail,name} = body.report || {};
                     const reportTpl = objectUtility.parseReportTemplateData(detail);
                     let reports = detail && detail.pages;
-                    let pageId = null;
-                    if(reports && reports.length){
-                        pageId = reports[0].id;
-                    }
                     this.setState({
                         reportTpl: reportTpl,
                         isUpdateFormParams: !this.state.isUpdateFormParams,
                         pageInfo: {total: reports.length || 1,pageNum:1},
                         reportName: name,
-                        pageId: pageId
+                        pageIndex: 0
                     });
                 }
             }).catch(err => {

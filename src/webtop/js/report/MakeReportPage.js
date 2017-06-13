@@ -25,7 +25,7 @@ class MakeReportPage extends Component {
             currentReportName: '',
             currentComponentKey: null,
             currentComponentStyle: null,
-            currentPageId: null,
+            currentPageIndex: null,
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
             pageDataSource: [],
             currentPageInfo: null,
@@ -45,14 +45,14 @@ class MakeReportPage extends Component {
 
     render(){
         const {lang,params} = this.props;
-        const {ReportParamsSetBox,currentPageId,reportTpl,isUpdateFormParams,
+        const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,
             rightClickSet,currentReportName,pageDataSource,currentPageInfo,currentComponentKey} = this.state;
         const {attributes,dataSources,pages} = reportTpl || {};
         let pageAttributes = [];
         let pageComponents = {};
-        if(pages && currentPageId){
-            pageAttributes = pages["_"+currentPageId] && pages["_"+currentPageId].attributes;
-            pageComponents = pages["_"+currentPageId] && pages["_"+currentPageId].components;
+        if(pages && currentPageIndex != null){
+            pageAttributes = pages[currentPageIndex] && pages[currentPageIndex].attributes;
+            pageComponents = pages[currentPageIndex] && pages[currentPageIndex].components;
         }
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         const {partId} = params || {};
@@ -68,7 +68,7 @@ class MakeReportPage extends Component {
                             <MakeReportToolBox onSet={this.handleSetReport.bind(this)}/>
                         </div>
                         <div className="v-report-header">
-                            <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageId={currentPageId}
+                            <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageIndex={currentPageIndex}
                                                      params={params} name={currentReportName}
                                                      onSave={this.handleSaveReportTemplate.bind(this)}
                                                      onPage={this.handleChangeCurrentReport.bind(this)}/>
@@ -93,7 +93,7 @@ class MakeReportPage extends Component {
                             </div>
                         </div>
                         <div className="v-make-report-set">
-                            <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={pageDataSource} reportTpl={reportTpl} pageId={currentPageId}
+                            <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={pageDataSource} reportTpl={reportTpl} pageIndex={currentPageIndex}
                                                 isUpdate={isUpdateFormParams} params={params} onChange={this.handleComponentFormParamsChange.bind(this)}
                                                 onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
                                                 onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
@@ -194,11 +194,10 @@ class MakeReportPage extends Component {
     }
 
     /*---------------------------------- page setting start ---------------------------------*/
-    handleChangeCurrentReport(reportTpl,page,info){
-        const {id} = page || {};
+    handleChangeCurrentReport(reportTpl,pageIndex,info){
         const updateState = {
             reportTpl: reportTpl,
-            currentPageId: id
+            currentPageIndex: pageIndex
         };
         if(info){
             updateState.currentPageInfo = info;
@@ -315,15 +314,9 @@ class MakeReportPage extends Component {
 
     setReportTemplate(reportTemplate){
         const {pages} = reportTemplate || {};
-        let pageId = null;
-        pages && Object.keys(pages).forEach((key,index) => {
-            if(index === 0){
-                pageId = pages[key].id;
-            }
-        });
         this.setState({
             reportTpl: reportTemplate,
-            currentPageId: pageId,
+            currentPageIndex: 0,
             isUpdateFormParams: !this.state.isUpdateFormParams
         });
     }
@@ -335,10 +328,10 @@ class MakeReportPage extends Component {
         e.preventDefault();
         e.stopPropagation();
         if(e.button === 0){
-            const {reportTpl,currentComponentKey,currentPageId} = this.state;
+            const {reportTpl,currentComponentKey,currentPageIndex} = this.state;
             const tpl = reportTpl ? Object.assign({},reportTpl) : {};
             const {pages} = tpl;
-            const pageComponents = pages && pages["_"+currentPageId] && pages["_"+currentPageId].components;
+            const pageComponents = pages && pages[currentPageIndex] && pages[currentPageIndex].components;
             if(pageComponents && currentComponentKey){
                 const components = {};
                 Object.keys(pageComponents).forEach(key => {
@@ -346,7 +339,7 @@ class MakeReportPage extends Component {
                         components[key] = pageComponents[key];
                     }
                 });
-                pages["_"+currentPageId].components = components;
+                pages[currentPageIndex].components = components;
                 tpl.pages = pages;
                 this.setState({
                     reportTpl: tpl,
@@ -398,9 +391,9 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- Keyboard start ---------------------------------*/
     listenKeyboardEvent(value,direction){
-        const {currentComponentKey,currentPageId,reportTpl,isUpdateFormParams} = this.state;
+        const {currentComponentKey,currentPageIndex,reportTpl,isUpdateFormParams} = this.state;
         const {pages} = reportTpl || {};
-        const pageComponents = pages["_"+currentPageId].components;
+        const pageComponents = pages[currentPageIndex].components;
         if(pageComponents && currentComponentKey){
             const {id,attributes,type} = pageComponents[currentComponentKey] || {};
             let componentAttributes = Object.assign({},attributes);
@@ -435,11 +428,11 @@ class MakeReportPage extends Component {
             if(componentsJson["_"+id]){
                 componentsJson["_"+id].attributes = componentAttributes;
             }
-            const pagesJson = Object.assign({},pages);
-            if(pagesJson["_"+currentPageId]){
-                pagesJson["_"+currentPageId].components = componentsJson;
+            const pageArray = [].concat(pages);
+            if(pageArray[currentPageIndex]){
+                pageArray[currentPageIndex].components = componentsJson;
             }
-            const report = Object.assign({},reportTpl,{pages:pagesJson});
+            const report = Object.assign({},reportTpl,{pages:pageArray});
             this.setState({
                 reportTpl: report,
                 isUpdateFormParams: !isUpdateFormParams
@@ -452,7 +445,7 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- form change start ---------------------------------*/
     handleComponentFormParamsChange(attrs,tabKey){
-        const {currentComponentKey,currentPageId,reportTpl,isUpdateFormParams} = this.state;
+        const {currentComponentKey,currentPageIndex,reportTpl,isUpdateFormParams} = this.state;
         const tpl = Object.assign({},reportTpl);
         const {pages,dataSources} = tpl || {};
         let style = {};
@@ -464,15 +457,15 @@ class MakeReportPage extends Component {
             if(currentComponentKey == 'report_one'){
                 tpl.attributes = attrs;
             }else if(currentComponentKey == 'current_page'){
-                pages["_"+currentPageId].attributes = attrs;
+                pages[currentPageIndex].attributes = attrs;
                 tpl.pages = pages;
             }else{
-                const currentPage = pages["_"+currentPageId];
+                const currentPage = pages[currentPageIndex];
                 const currentComponents = currentPage ? currentPage.components : {};
                 if(currentComponentKey && currentComponents[currentComponentKey]){
                     currentComponents[currentComponentKey].attributes = attrs;
                     currentPage.components = currentComponents;
-                    pages["_"+currentPageId] = currentPage;
+                    pages[currentPageIndex] = currentPage;
                     tpl.pages = pages;
                 }
                 const {top,left,width,height,beginX,beginY,endX,endY} = attrs;
@@ -531,14 +524,14 @@ class MakeReportPage extends Component {
     /*---------------------------------- select component zoom type end ---------------------------------*/
 
     handleListenTextChange(item,key){
-        const {reportTpl,currentPageId} = this.state;
+        const {reportTpl,currentPageIndex} = this.state;
         const tpl = reportTpl && Object.assign({},reportTpl);
         const {pages} = tpl || {};
-        if(pages && currentPageId) {
-            const components = pages["_" + currentPageId] && pages["_" + currentPageId].components;
+        if(pages && currentPageIndex != null) {
+            const components = pages[currentPageIndex] && pages[currentPageIndex].components;
             if (components && key) {
                 components[key] = item;
-                pages["_" + currentPageId].components = components;
+                pages[currentPageIndex].components = components;
                 tpl.pages = pages;
                 this.setState({
                     reportTpl: tpl
@@ -701,7 +694,7 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- zoom component setting start ---------------------------------*/
     listenComponentZoom(e){
-        const {reportTpl,currentComponentKey,currentPageId} = this.state;
+        const {reportTpl,currentComponentKey,currentPageIndex} = this.state;
         const {pages} = reportTpl || {};
         const {zoomX,zoomY} = this.zoomComponentXY || {};
         const zoomType = this.zoomComponentType;
@@ -712,7 +705,7 @@ class MakeReportPage extends Component {
             zoomX: e.pageX - zoomX,
             zoomY: e.pageY - zoomY
         });
-        let pageComponents = pages["_"+currentPageId].components;
+        let pageComponents = pages[currentPageIndex].components;
         if(pageComponents && currentComponentKey){
             const componentsJson = Object.assign({},pageComponents);
             const {id,attributes,type} = pageComponents[currentComponentKey] || {};
@@ -757,11 +750,11 @@ class MakeReportPage extends Component {
             if(componentsJson["_"+id]){
                 componentsJson["_"+id].attributes = componentAttributes;
             }
-            let pageObj = Object.assign({},pages);
-            if(pageObj["_"+currentPageId]){
-                pageObj["_"+currentPageId].components = componentsJson;
+            let pageArray = [].concat(pages);
+            if(pageArray[currentPageIndex]){
+                pageArray[currentPageIndex].components = componentsJson;
             }
-            const report = Object.assign({},reportTpl,{pages:pageObj});
+            const report = Object.assign({},reportTpl,{pages:pageArray});
             this.setState({
                 reportTpl: report
             },() => {
@@ -829,11 +822,11 @@ class MakeReportPage extends Component {
         if(!component){
             return null;
         }
-        const {reportTpl,currentPageId} = this.state;
+        const {reportTpl,currentPageIndex} = this.state;
         const {pages} = reportTpl || {};
         this.isEndDragFlag = false;
         let componentsJson = null;
-        let pageComponents = pages["_"+currentPageId].components;
+        let pageComponents = pages[currentPageIndex].components;
         if(pageComponents){
             componentsJson = Object.assign({},pageComponents);
         }
@@ -864,11 +857,11 @@ class MakeReportPage extends Component {
         componentsJson["_"+component.id] = {id: component.id,type: component.type,attributes: newAttributes};
         let reportObj = null;
         if(pages){
-            const pagesJson = Object.assign({},pages);
-            if(pagesJson["_"+currentPageId]){
-                pagesJson["_"+currentPageId].components = componentsJson;
+            const pageArray = [].concat(pages);
+            if(pageArray[currentPageIndex]){
+                pageArray[currentPageIndex].components = componentsJson;
             }
-            reportObj = Object.assign({},reportTpl,{pages: pagesJson})
+            reportObj = Object.assign({},reportTpl,{pages: pageArray})
         }
         this.setState({
             reportTpl: reportObj,
@@ -888,9 +881,9 @@ class MakeReportPage extends Component {
             yValue = e.pageY - initXY.y;
         }
         if((xValue || xValue === 0) && (yValue || yValue === 0)){
-            const {currentComponentKey,currentPageId,reportTpl} = this.state;
+            const {currentComponentKey,currentPageIndex,reportTpl} = this.state;
             const {pages} = reportTpl || {};
-            const pageComponents = pages["_"+currentPageId].components;
+            const pageComponents = pages[currentPageIndex].components;
             const xy = this.curentComponentXY;
             const {x,y,beginX,beginY,endX,endY} = xy || {};
             if(pageComponents && currentComponentKey){
@@ -921,11 +914,11 @@ class MakeReportPage extends Component {
                 if(componentsJson["_"+id]){
                     componentsJson["_"+id].attributes = componentAttributes;
                 }
-                const pagesJson = Object.assign({},pages);
-                if(pagesJson["_"+currentPageId]){
-                    pagesJson["_"+currentPageId].components = componentsJson;
+                const pageArray = [].concat(pages);
+                if(pageArray[currentPageIndex]){
+                    pageArray[currentPageIndex].components = componentsJson;
                 }
-                const report = Object.assign({},reportTpl,{pages:pagesJson});
+                const report = Object.assign({},reportTpl,{pages:pageArray});
                 this.setState({
                     reportTpl: report
                 },() => {
@@ -945,15 +938,12 @@ class MakeReportPage extends Component {
                 const reportTpl = objectUtility.parseReportTemplateData(detail);
                 let reports = detail && detail.pages;
                 let pageId = null;
-                if(reports && reports.length){
-                    pageId = reports[0].id;
-                }
                 this.setState({
                     reportTpl: reportTpl,
                     isUpdateFormParams: !this.state.isUpdateFormParams,
                     currentPageInfo: {total: reports.length || 1,pageNum:1},
                     currentReportName: name,
-                    currentPageId: pageId
+                    currentPageIndex: 0
                 });
             }
         }).catch(err => {

@@ -21,7 +21,7 @@ class ReportParamsSetBox extends Component {
     }
 
     render(){
-        const {lang,component,state,reportTpl,pageId,dataSource,selectedKey,params} = this.props;
+        const {lang,component,state,reportTpl,pageIndex,dataSource,selectedKey,params} = this.props;
         const {selectedTabKey} = this.state;
         const {id} = component || {};
         let formConfig = [];
@@ -44,9 +44,8 @@ class ReportParamsSetBox extends Component {
                 formConfig = getDataSourceConfig(lang,type);
             }
         });
-        pages && Object.keys(pages).forEach(pageKey => {
-            const page = pages[pageKey];
-            if(pageId == page.id){
+        pages && pages.forEach((page,index) => {
+            if(pageIndex == index){
                 if("current_page" == selectedKey){
                     formLevel = "page";
                     currentFormItems = page.attributes;

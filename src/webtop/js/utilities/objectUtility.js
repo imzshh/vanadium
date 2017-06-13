@@ -225,16 +225,16 @@ export function parseReportTemplateData(detail){
         reportTpl.attributes = parseAttributesToJson(attributes);
         reportTpl.dataSources = parseDataSourcesToJson(dataSources);
         if(pages){
-            const pageJson = {};
-            pages.forEach(page => {
+            const pageArray = [];
+            pages.forEach((page,index) => {
                 const {id} = page;
-                pageJson["_"+id] = {
+                pageArray[index] = {
                     id: id,
                     attributes: parseAttributesToJson(page.attributes),
                     components: parseComponentsToJson(page.components),
                 };
             });
-            reportTpl.pages = pageJson;
+            reportTpl.pages = pageArray;
         }
     }
     return reportTpl;
