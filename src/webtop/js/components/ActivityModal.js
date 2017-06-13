@@ -14,15 +14,15 @@ class ActivityModal extends Component {
     render(){
         const {visible,data,lang} = this.props;
         const { getFieldDecorator } = this.props.form;
+        if(!data){
+            return null;
+        }
         let {title,occurredAt,detail} = data || {};
         const {nextCycleCode,content} = detail || {};
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 14}
         };
-        if(!data){
-            return null;
-        }
         if(occurredAt){
             occurredAt = DateTime.parse(occurredAt).toString();
         }

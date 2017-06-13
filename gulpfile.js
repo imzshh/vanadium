@@ -8,7 +8,8 @@ var vanadiumVersion = require('./package.json').version;
 var versions = {
     vanadium: vanadiumVersion,
     antd: require("antd/package.json").version,
-    babelPolyfill: require("babel-polyfill/package.json").version
+    babelPolyfill: require("babel-polyfill/package.json").version,
+    fontAwesome: require("font-awesome/package.json").version
 };
 
 var nodeRoot = "./node_modules";
@@ -45,6 +46,7 @@ gulp.task("html", function () {
     return gulp.src(sourceRoot + '/webtop/index.html')
         .pipe(replace('/vendors/antd/', './lib/antd-' + versions.antd + '/'))
         .pipe(replace('/build/webtop/lib/vanadium-' + versions.vanadium + '/', './lib/vanadium-' + versions.vanadium + '/'))
+        .pipe(replace('/node_modules/font-awesome/', './lib/font-awesome-' + versions.fontAwesome + '/'))
         .pipe(replace('<script src="/node_modules/systemjs/dist/system.js"></script>', ''))
         .pipe(replace('/app/index.js', './lib/vanadium-' + versions.vanadium + '/js/vanadium-webtop.js'))
         .pipe(gulp.dest(destinationRoot));
@@ -61,8 +63,12 @@ gulp.task("vendors-babel-polyfill", function () {
         .pipe(gulp.dest(destinationRoot + '/lib/babel-polyfill-' + versions.babelPolyfill));
 });
 
+gulp.task("vendors-font-awesome", function () {
+    return gulp.src(nodeRoot + '/font-awesome/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/font-awesome-' + versions.fontAwesome));
+});
 
-gulp.task("vendors", ["vendors-antd", "vendors-babel-polyfill"], function () {
+gulp.task("vendors", ["vendors-antd", "vendors-babel-polyfill", "vendors-font-awesome"], function () {
 
 });
 

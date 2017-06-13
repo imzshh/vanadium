@@ -128,7 +128,7 @@ class ActivityManagementForm extends Component {
                 }
             }
         };
-        if(activity.key){
+        if(activity && activity.key){
             options.activityId = activity.key;
             options.activity.id = activity.key;
             this.handleEditActivity(options);

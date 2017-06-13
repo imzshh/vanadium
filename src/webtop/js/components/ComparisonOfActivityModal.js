@@ -270,8 +270,10 @@ class ComparisonOfActivityModal extends Component {
 
     componentDidUpdate(nextProps,nextState){
         const {visible,activity} = this.props;
+        const {id} = activity || {};
+        const nextActivity = nextProps.activity || {};
         const {samples} = this.state;
-        const isUpdateTable = visible && (nextState.samples != samples || nextProps.visible != visible || nextProps.activity.id != activity.id);
+        const isUpdateTable = visible && (nextState.samples != samples || nextProps.visible != visible || nextActivity.id != id);
         if(isUpdateTable){
             this.getComparisonsData();
         }
@@ -380,7 +382,7 @@ class ComparisonOfActivityModal extends Component {
     getDimensionMetricSetData(dimensionId){
         const {activity} = this.props;
         const {samples} = this.state;
-        if(!dimensionId){
+        if(!dimensionId || !activity){
             return;
         }
         let options = {
