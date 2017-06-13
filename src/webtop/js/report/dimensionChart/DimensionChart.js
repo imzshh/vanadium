@@ -113,6 +113,7 @@ class DimensionChart extends Component {
         this.myChart = echarts.init(this.refs.dimensionChart);
         const {metricSet,componentState,onLoaded} = this.props;
         const {DataSourceName} = this.props.params || {};
+        this.getDimensionData();
         if(DataSourceName){
             if(metricSet){
                 this.setDimensionChart();
@@ -354,6 +355,14 @@ class DimensionChart extends Component {
         }
     }
 
+    getDimensionData(){
+        const {detailsDimensionRequest,dimension,params} = this.props;
+        const {dimensionId} = params || {};
+        if((!dimension || !dimension['dimension_']) && dimensionId){
+            detailsDimensionRequest(dimensionId);
+        }
+    }
+
     listMetricsRequest(){
         const options = this.setRequestArgs();
         if(!options){
@@ -412,6 +421,7 @@ export default reduxUtility.connectComponent({
         'dimension'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'detailsDimensionRequest'
     ]
 });

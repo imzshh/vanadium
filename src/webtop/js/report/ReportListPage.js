@@ -94,16 +94,14 @@ class ReportListPage extends Component {
 
     componentDidMount() {
         this.isMountedFlag = true;
-        const {reportTemplates,listReportTemplatesRequest} = this.props;
+        const {listReportTemplatesRequest} = this.props;
         const {partId} = this.props.params;
-        if(!reportTemplates || !reportTemplates.count()){
-            const options = {
-                targetType: 'part',
-                targetId: partId,
-                category: 'PartReport'
-            };
-            listReportTemplatesRequest(options);
-        }
+        const options = {
+            targetType: 'part',
+            targetId: partId,
+            category: 'PartReport'
+        };
+        listReportTemplatesRequest(options);
     }
 
     componentDidUpdate(nextProps){
