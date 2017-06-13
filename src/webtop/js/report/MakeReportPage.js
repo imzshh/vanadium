@@ -40,6 +40,7 @@ class MakeReportPage extends Component {
         this.zoomComponentXY = null;
         this.boxCoordinate = null;
         this.isSaveReportFinishedFlag = true;
+        this.shifyKeyBoardState = null;
     }
 
     render(){
@@ -125,26 +126,69 @@ class MakeReportPage extends Component {
     }
 
     addResizeCanvasListener(){
-        if(window.addEventListener){
-            window.addEventListener('resize',() => {
-                if(this.isMountedReportFlag){
-                    const $div = document.getElementById('make_report');
-                    const $canvas = document.getElementById('make_report_canvas');
-                    this.boxCoordinate = {
-                        top: $div.offsetTop + $canvas.offsetTop,
-                        left: $div.offsetLeft + $canvas.offsetLeft,
-                    };
+        this.shifyKeyBoardState = null;
+        webtopUtility.addEventHandler('keydown',(e) => {
+            const {currentComponentKey} = this.state;
+            if(currentComponentKey){
+                e = e || window.event;
+                e.stopPropagation();
+                e.preventDefault();
+                switch (e.keyCode){
+                    case 16:
+                        this.shifyKeyBoardState = 16;
+                        break;
+                    case 37:
+                        const leftValue = this.shifyKeyBoardState == 16 ? -5 : -1;
+                        this.listenKeyboardEvent(leftValue,'hor');
+                        break;
+                    case 38:
+                        const topValue = this.shifyKeyBoardState == 16 ? -5 : -1;
+                        this.listenKeyboardEvent(topValue,'ver');
+                        break;
+                    case 39:
+                        const rightValue = this.shifyKeyBoardState == 16 ? 5 : 1;
+                        this.listenKeyboardEvent(rightValue,'hor');
+                        break;
+                    case 40:
+                        const bottomValue = this.shifyKeyBoardState == 16 ? 5 : 1;
+                        this.listenKeyboardEvent(bottomValue,'ver');
+                        break;
                 }
-            },false);
-        }
+            }
+        });
+        webtopUtility.addEventHandler('keyup',(e) => {
+            const {currentComponentKey} = this.state;
+            if(currentComponentKey){
+                e = e || window.event;
+                e.stopPropagation();
+                e.preventDefault();
+                if(e.keyCode == 16){
+                    this.shifyKeyBoardState = null;
+                }
+            }
+        });
+        webtopUtility.addEventHandler('resize',() => {
+            if(this.isMountedReportFlag){
+                const $div = document.getElementById('make_report');
+                const $canvas = document.getElementById('make_report_canvas');
+                this.boxCoordinate = {
+                    top: $div.offsetTop + $canvas.offsetTop,
+                    left: $div.offsetLeft + $canvas.offsetLeft,
+                };
+            }
+        });
     }
 
     removeResizeCanvasListener(){
-        if(window.removeEventListener){
-            window.removeEventListener('resize',()=>{
-                window.addEventListener = null;
-            });
-        }
+        webtopUtility.removeEventHandler('keydown',() => {
+
+        });
+        webtopUtility.removeEventHandler('keyup',() => {
+
+        });
+        webtopUtility.removeEventHandler('resize',()=>{
+
+        });
     }
 
     /*---------------------------------- page setting start ---------------------------------*/
@@ -347,6 +391,60 @@ class MakeReportPage extends Component {
         });
     }
     /*---------------------------------- component tree select end ---------------------------------*/
+
+    /*---------------------------------- Keyboard start ---------------------------------*/
+    listenKeyboardEvent(value,direction){
+        const {currentComponentKey,currentPageId,reportTpl,isUpdateFormParams} = this.state;
+        const {pages} = reportTpl || {};
+        const pageComponents = pages["_"+currentPageId].components;
+        if(pageComponents && currentComponentKey){
+            const {id,attributes,type} = pageComponents[currentComponentKey] || {};
+            let componentAttributes = Object.assign({},attributes);
+            if(type == 'line'){
+                if(direction == 'hor'){
+                    if(componentAttributes.beginX){
+                        componentAttributes.beginX.value += value;
+                    }
+                    if(componentAttributes.endX){
+                        componentAttributes.endX.value += value;
+                    }
+                }else if(direction == 'ver'){
+                    if(componentAttributes.beginY){
+                        componentAttributes.beginY.value += value;
+                    }
+                    if(componentAttributes.endY){
+                        componentAttributes.endY.value += value;
+                    }
+                }
+            }else{
+                if(direction == 'hor'){
+                    if(componentAttributes.left){
+                        componentAttributes.left.value += value;
+                    }
+                }else if(direction == 'ver'){
+                    if(componentAttributes.top){
+                        componentAttributes.top.value += value;
+                    }
+                }
+            }
+            const componentsJson = Object.assign({},pageComponents);
+            if(componentsJson["_"+id]){
+                componentsJson["_"+id].attributes = componentAttributes;
+            }
+            const pagesJson = Object.assign({},pages);
+            if(pagesJson["_"+currentPageId]){
+                pagesJson["_"+currentPageId].components = componentsJson;
+            }
+            const report = Object.assign({},reportTpl,{pages:pagesJson});
+            this.setState({
+                reportTpl: report,
+                isUpdateFormParams: !isUpdateFormParams
+            },() => {
+                this.cacheTemplateInNew(report);
+            });
+        }
+    }
+    /*---------------------------------- Keyboard end ---------------------------------*/
 
     /*---------------------------------- form change start ---------------------------------*/
     handleComponentFormParamsChange(attrs,tabKey){

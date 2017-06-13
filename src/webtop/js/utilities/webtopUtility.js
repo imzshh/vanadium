@@ -692,7 +692,7 @@ export function addEventHandler(type,func){
         throw new Error;
     }
     if(window.addEventListener){
-        window.addEventListener(type, func);
+        window.addEventListener(type, func, false);
     }else if(window.attachEvent){
         window.attachEvent("on" + type, func);
     }else{
@@ -705,7 +705,7 @@ export function removeEventHandler(type, func) {
         throw new Error;
     }
     if (window.removeEventListener){
-        window.removeEventListener(type, func);
+        window.removeEventListener(type, func, false);
     } else if (window.detachEvent){
         window.detachEvent("on" + type, func);
     }else {
