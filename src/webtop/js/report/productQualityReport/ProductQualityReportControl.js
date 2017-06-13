@@ -10,7 +10,7 @@ class ProductQualityReportControl extends Component {
 
     render(){
         const {component,selected,componentState} = this.props;
-        const {top,left,width,height,timeFrom,timeTo,limit,partId,regionId,dimensionIds,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds,zIndex} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
         let zoomClassName = 'v-hide-div';
         if (selected) {
@@ -18,7 +18,7 @@ class ProductQualityReportControl extends Component {
             zoomClassName = '';
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
-        const params = {timeFrom,timeTo,limit,partId,regionId,dimensionIds};
+        const params = {timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds};
         if(componentState == 'export'){
             return <div className='v-report-component' style={defaultStyle}>
                 <ProductQualityControl componentState={componentState} params={params} onLoaded={this.handleListenChartMounted.bind(this)}/>

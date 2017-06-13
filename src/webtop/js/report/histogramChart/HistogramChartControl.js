@@ -11,7 +11,7 @@ class HistogramChartControl extends Component {
 
     render() {
         const {component,selected,componentState} = this.props;
-        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,codes,limit,zIndex} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
         let zoomClassName = 'v-hide-div';
         if (selected) {
@@ -19,7 +19,7 @@ class HistogramChartControl extends Component {
             zoomClassName = '';
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
-        const params = {dimensionId,timeFrom,timeTo,limit};
+        const params = {dimensionId,timeFrom,timeTo,codes,limit};
         if(componentState == 'export'){
             return <div className='v-report-component' style={defaultStyle}>
                 <HistogramChart componentState={componentState} params={params} onLoaded={this.handleListenChartMounted.bind(this)}/>
