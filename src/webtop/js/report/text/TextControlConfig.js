@@ -62,16 +62,18 @@ export function getTextConfig(lang) {
         name: 'DataSourceType',
         valueSource: 'specified',
         controlType: 'select',
-        controlChildren: [{
-            value: 'Value',
-            name: lang.value
-        },{
-            value: 'Object',
-            name: lang.object
-        },{
-            value: 'Collection',
-            name: lang.collection
-        }],
+        controlProps: {
+            children: [{
+                value: 'Value',
+                name: lang.value
+            },{
+                value: 'Object',
+                name: lang.object
+            },{
+                value: 'Collection',
+                name: lang.collection
+            }],
+        },
         value: 'Value'
     },{
         groupName: lang.binding,
@@ -80,13 +82,15 @@ export function getTextConfig(lang) {
         name: 'CollectionSelectType',
         valueSource: 'specified',
         controlType: 'select',
-        controlChildren: [{
-            value: 'First',
-            name: lang.firstItem
-        },{
-            value: 'Last',
-            name: lang.lastItem
-        }],
+        controlProps: {
+            children: [{
+                value: 'First',
+                name: lang.firstItem
+            },{
+                value: 'Last',
+                name: lang.lastItem
+            }],
+        },
         value: 'Last'
     },{
         groupName: lang.binding,
@@ -103,19 +107,21 @@ export function getTextConfig(lang) {
         name: 'ValueType',
         valueSource: 'specified',
         controlType: 'select',
-        controlChildren: [{
-            value: 'dateTime',
-            name: lang.time
-        },{
-            value: 'string',
-            name: lang.string
-        },{
-            value: 'number',
-            name: lang.number
-        },{
-            value: 'object',
-            name: lang.object
-        }],
+        controlProps: {
+            children: [{
+                value: 'dateTime',
+                name: lang.time
+            },{
+                value: 'string',
+                name: lang.string
+            },{
+                value: 'number',
+                name: lang.number
+            },{
+                value: 'object',
+                name: lang.object
+            }],
+        },
         value: 'string'
     },{
         groupName: lang.binding,

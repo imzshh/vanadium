@@ -150,16 +150,15 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         name: 'showFormatter',
         valueSource: 'specified',
         controlType: 'radioGroup',
-        controlChildren: [{
-            value: 'percentage',
-            name: lang.percentage
-        },{
-            value: 'number',
-            name: lang.amount
-        }],
+        controlProps: {
+            children: [{
+                value: 'percentage',
+                name: lang.percentage
+            },{
+                value: 'number',
+                name: lang.amount
+            }],
+        },
         value: 'percentage'
-    },{
-        name: 'isShowLegend',
-        value: false
     }];
 }

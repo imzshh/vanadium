@@ -1,18 +1,23 @@
 /**
- * Created by benyue.liu on 2017/5/8.
+ * Created by benyue.liu on 2017/6/9.
  */
 import React, {Component} from 'react';
 
-class InputColor extends Component {
+class ColorFormControl extends Component {
 
     render(){
-        const {value=[0,0,0]} = this.props;
+        const {value=[0,0,0],disabled} = this.props;
         let color = `rgb(${value[0]},${value[1]},${value[2]})`;
         const lineColor = color.colorHex();
         return (
             <input className="ant-input" type="color" value={lineColor} style={{width: '100%'}}
-                   onChange={this.handleColorChange.bind(this)} />
+                   disabled={disabled || false} onChange={this.handleColorChange.bind(this)} />
         )
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        const {value,disabled} = this.props;
+        return nextProps.value != value || nextProps.disabled != disabled;
     }
 
     handleColorChange(e){
@@ -24,4 +29,4 @@ class InputColor extends Component {
     }
 }
 
-module.exports = InputColor;
+module.exports = ColorFormControl;

@@ -1,14 +1,14 @@
 /**
- * Created by benyue.liu on 2017/5/11.
+ * Created by benyue.liu on 2017/6/11.
  */
 import React, {Component} from 'react';
-import * as reduxUtility from '../utilities/reduxUtility';
-import * as webtopUtility from '../utilities/webtopUtility';
-import {Button,Icon,Modal,Tree,message} from 'antd';
+import * as reduxUtility from '../../utilities/reduxUtility';
+import * as webtopUtility from '../../utilities/webtopUtility';
+import {Button,Icon,Modal,Tree} from 'antd';
 
 const TreeNode = Tree.TreeNode;
 
-class SelectRegionControl extends Component {
+class RegionIdSelectFormControl extends Component {
 
     constructor(props){
         super(props);
@@ -20,7 +20,7 @@ class SelectRegionControl extends Component {
     }
 
     render(){
-        const {lang,value,appState,parts} = this.props;
+        const {lang,value,appState,parts,disabled} = this.props;
         const {modalVisible,regionId} = this.state;
         let btnTitle = this.parseRegion() || lang.selectRegion;
         let selectedKey = '';
@@ -48,19 +48,26 @@ class SelectRegionControl extends Component {
             });
         }
         return (
-            <div>
+            <div className="v-display-inline">
                 <Modal maskClosable={false} title={lang.selectRegion} visible={modalVisible}
                        onCancel={this.handleHideModal.bind(this)} onOk={this.handleSureSelectedRegion.bind(this)}>
                     <Tree defaultExpandAll onSelect={this.handleSelectedRegionId.bind(this)} selectedKeys={[selectedKey]}>
                         {nodes}
                     </Tree>
                 </Modal>
-                <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
+                <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
                 <span className={value ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelRegionId.bind(this)}><Icon type="close-circle-o" /></span>
             </div>
         )
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        const {value,parts,disabled} = this.props;
+        const {modalVisible} = this.state;
+        return nextProps.value != value || nextProps.disabled != disabled ||
+            nextProps.parts != parts || nextState.modalVisible != modalVisible;
     }
 
     componentDidMount(){
@@ -77,11 +84,11 @@ class SelectRegionControl extends Component {
 
     parseRegion(){
         const {parts,value} = this.props;
-        if(!value || !parts || !parts.count()){
+        if(!value){
             return null;
         }
         let regionName = '';
-        parts.forEach(part => {
+        parts && parts.forEach(part => {
             const regions = part.get('regions');
             regions && regions.forEach(region => {
                 if(value == region.get('id')){
@@ -134,7 +141,7 @@ class SelectRegionControl extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: SelectRegionControl,
+    component: RegionIdSelectFormControl,
     stateProps: [
         'lang',
         'parts',

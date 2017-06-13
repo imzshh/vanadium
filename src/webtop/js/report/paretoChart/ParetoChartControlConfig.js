@@ -128,13 +128,15 @@ export function getParetoChartConfig(lang) {
         name: 'orderByDesc',
         valueSource: 'specified',
         controlType: 'radioGroup',
-        controlChildren: [{
-            value: false,
-            name: lang.asc
-        },{
-            value: true,
-            name: lang.desc
-        }],
+        controlProps: {
+            children: [{
+                value: false,
+                name: lang.asc
+            },{
+                value: true,
+                name: lang.desc
+            }],
+        },
         value: true
     }];
 }

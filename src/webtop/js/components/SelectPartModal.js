@@ -22,7 +22,7 @@ class SelectPartModal extends Component {
 
         return (
             <Modal maskClosable={false} title={title} visible={visible} onCancel={this.handleCancelModal.bind(this)} onOk={this.handleSureSelectedPart.bind(this)}>
-                <PartsTree onlyPart={true} partId={partId} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}></PartsTree>
+                <PartsTree onlyPart={true} partId={partId} noShowLevel='region' onSelect={this.handleSelectedPartId.bind(this)}/>
             </Modal>
         )
     }
@@ -43,21 +43,14 @@ class SelectPartModal extends Component {
     }
 
     handleSureSelectedPart(){
-        const {onSelected,onIsShowModal} = this.props;
+        const {onSelected} = this.props;
         const {partId} = this.state;
-        if(onSelected){
-            onSelected(partId);
-        }
-        if(onIsShowModal){
-            onIsShowModal(false);
-        }
+        onSelected && onSelected(partId);
     }
 
     handleCancelModal(){
-        const {onIsShowModal} = this.props;
-        if(onIsShowModal){
-            onIsShowModal(false);
-        }
+        const {onHide} = this.props;
+        onHide && onHide();
     }
 }
 

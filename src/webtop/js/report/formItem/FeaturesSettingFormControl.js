@@ -1,18 +1,18 @@
 /**
- * Created by benyue.liu on 2017/6/7.
+ * Created by benyue.liu on 2017/6/11.
  */
 import React, {Component} from 'react';
-import * as reduxUtility from '../utilities/reduxUtility';
+import * as reduxUtility from '../../utilities/reduxUtility';
 import {Button,Icon,Modal,Table} from 'antd';
-import SkeletonChartDimensionSelectModal from '../components/SkeletonChartDimensionSelectModal';
+import SkeletonChartDimensionSelectModal from '../../components/SkeletonChartDimensionSelectModal';
 
-class SettingFeaturesControl extends Component {
+class FeaturesSettingFormControl extends Component {
 
     constructor(props){
         super(props);
         this.state = {
             modalVisible: false,
-            dimensionListIndex: null,
+            selectedDimensionIndex: null,
             isAddDimension: false,
             dimensionsModalVisible: false,
             features: props.value
@@ -20,8 +20,8 @@ class SettingFeaturesControl extends Component {
     }
 
     render(){
-        const {lang,params} = this.props;
-        const {modalVisible,isAddDimension,dimensionsModalVisible,features,dimensionListIndex} = this.state;
+        const {lang,params,disabled} = this.props;
+        const {modalVisible,isAddDimension,dimensionsModalVisible,features,selectedDimensionIndex} = this.state;
         let btnTitle = lang.pointSelect;
         let selectedDimensionRow = null;
         const columns = [{
@@ -36,7 +36,7 @@ class SettingFeaturesControl extends Component {
         const dataSource = [];
         if(features && features.length){
             features.forEach((feature,index) => {
-                if(dimensionListIndex == index){
+                if(selectedDimensionIndex == index){
                     selectedDimensionRow = feature;
                 }
                 let featureX = feature.displayX,featureY = feature.displayY;
@@ -76,7 +76,7 @@ class SettingFeaturesControl extends Component {
             };
         }
         return (
-            <div>
+            <div className="v-display-inline">
                 <Modal title={lang.monitoring} visible={modalVisible} onOk={this.handleSureDimensionSetting.bind(this)} onCancel={this.handleCloseSettingModal.bind(this)}>
                     <div>
                         <div className="v-toolbar" style={{padding: '5px 8px'}}>
@@ -94,12 +94,18 @@ class SettingFeaturesControl extends Component {
                         </div>
                     </div>
                 </Modal>
-                <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
+                <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
                 <span className={features && features.length ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelPartId.bind(this)}><Icon type="close-circle-o" /></span>
             </div>
         )
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        const {value,disabled} = this.props;
+        const {modalVisible} = this.state;
+        return nextProps.value != value || nextProps.disabled != disabled || nextState.modalVisible != modalVisible;
     }
 
     componentDidMount(){
@@ -133,13 +139,13 @@ class SettingFeaturesControl extends Component {
     }
 
     handleSureDimensionData(data){
-        const {features,dimensionListIndex,isAddDimension} = this.state;
+        const {features,selectedDimensionIndex,isAddDimension} = this.state;
         let newList = [];
         if(features && features.length){
             newList = [].concat(features);
         }
-        if(!isAddDimension && dimensionListIndex != null){
-            newList[dimensionListIndex] = data;
+        if(!isAddDimension && selectedDimensionIndex != null){
+            newList[selectedDimensionIndex] = data;
         }else{
             newList.push(data);
         }
@@ -160,14 +166,14 @@ class SettingFeaturesControl extends Component {
     }
 
     handleDeleteSelectedDimensionRow(){
-        const {dimensionListIndex,features} = this.state;
-        if(dimensionListIndex == null){
+        const {selectedDimensionIndex,features} = this.state;
+        if(selectedDimensionIndex == null){
             return;
         }
         const newList = [].concat(features);
-        newList.splice(dimensionListIndex,1);
+        newList.splice(selectedDimensionIndex,1);
         this.setState({
-            dimensionListIndex: null,
+            selectedDimensionIndex: null,
             features: newList
         });
     }
@@ -182,7 +188,7 @@ class SettingFeaturesControl extends Component {
 
     featureMoveUpOrDown(type){
         const {features} = this.state;
-        let index = this.state.dimensionListIndex;
+        let index = this.state.selectedDimensionIndex;
         if(index != null && features && features.length > 1){
             let newList = [].concat(features);
             if(type == 'up' && index != null && index > 0){
@@ -195,7 +201,7 @@ class SettingFeaturesControl extends Component {
                 index++;
             }
             this.setState({
-                dimensionListIndex: index,
+                selectedDimensionIndex: index,
                 features: newList
             });
         }
@@ -217,14 +223,14 @@ class SettingFeaturesControl extends Component {
 
     handleSelectDimensionRowData(row,index){
         this.setState({
-            dimensionListIndex: index
+            selectedDimensionIndex: index
         });
     }
 
     settingRowStyle(value){
-        const {dimensionListIndex} = this.state;
+        const {selectedDimensionIndex} = this.state;
         let className = '';
-        if(dimensionListIndex == value.key){
+        if(selectedDimensionIndex == value.key){
             className = 'v-table-tr';
         }
         return className;
@@ -232,7 +238,7 @@ class SettingFeaturesControl extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: SettingFeaturesControl,
+    component: FeaturesSettingFormControl,
     stateProps: [
         'lang'
     ],

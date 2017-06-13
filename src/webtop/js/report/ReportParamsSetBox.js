@@ -5,11 +5,11 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import {getFormConfig} from './reportFormConfigIndex';
 import {getDataSourceConfig} from './dataSourceConfig/configIndex';
-import {Tabs,Icon,Button,Form} from 'antd';
+import {Tabs} from 'antd';
 const TabPane = Tabs.TabPane;
+import AttributesForm from './AttributesForm';
 import PageComponentsTree from './PageComponentsTree';
 import ReportDataSourcesTree from './ReportDataSourcesTree';
-import FormSetControl from './FormSetControl';
 
 class ReportParamsSetBox extends Component {
 
@@ -87,19 +87,19 @@ class ReportParamsSetBox extends Component {
                     </Tabs>
                 </div>
                 <div className="v-attribute-component-form">
-                    <FormSetControl state={state} formItems={currentFormItems} reportFormItems={attributes} dataSource={dataSource}
-                                    level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes} params={params} formType={selectedKey}
-                                    onChange={this.handleListenCurrentFormChange.bind(this)}/>
+                    <AttributesForm state={state} formItems={currentFormItems} reportFormItems={attributes} dataSource={dataSource}
+                                    level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes} params={params}
+                                    formState={selectedKey} onChange={this.handleListenCurrentFormChange.bind(this)}/>
                 </div>
             </div>
         )
     }
 
     shouldComponentUpdate(nextProps,nextState){
-        const {isUpdate,selectedKey} = this.props;
+        const {isUpdate,selectedKey,lang} = this.props;
         const {selectedTabKey} = this.state;
         return nextProps.isUpdate != isUpdate || nextState.selectedTabKey != selectedTabKey ||
-            nextProps.selectedKey != selectedKey;
+            nextProps.selectedKey != selectedKey || nextProps.lang != lang;
     }
 
     componentWillReceiveProps(nextProps){

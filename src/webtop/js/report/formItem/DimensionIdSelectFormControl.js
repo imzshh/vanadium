@@ -1,24 +1,23 @@
 /**
- * Created by benyue.liu on 2017/4/20.
+ * Created by benyue.liu on 2017/6/9.
  */
 import React, {Component} from 'react';
-import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Icon,message} from 'antd';
+import * as reduxUtility from '../../utilities/reduxUtility';
+import {Button,Icon} from 'antd';
 
-import SelectPointsModal from '../components/SelectPointsModal';
+import SelectPointsModal from '../../components/SelectPointsModal';
 
-class SelectDimensionControl extends Component {
+class DimensionIdSelectFormControl extends Component {
 
     constructor(props){
         super(props);
         this.state = {
-            modalVisible: false,
-            dimensionName: null
+            modalVisible: false
         }
     }
 
     render(){
-        const {lang,multiple,dimension,value} = this.props;
+        const {lang,multiple,dimension,value,disabled} = this.props;
         let dimensionName = '';
         if(dimension){
             const data = dimension['dimension_'+value];
@@ -29,15 +28,22 @@ class SelectDimensionControl extends Component {
         const {modalVisible} = this.state;
         let btnTitle = dimensionName || lang.pointSelect;
         return (
-            <div>
+            <div className="v-display-inline">
                 <SelectPointsModal visible={modalVisible} multiple={multiple} onIsShowModal={this.handleHideModal.bind(this)}
-                                   onSelect={this.handleGetSelectedPoint.bind(this)}/>
-                <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
+                                   onSelect={this.handleSelectDimensionId.bind(this)}/>
+                <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
                 <span className={value ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelDimensionId.bind(this)}><Icon type="close-circle-o" /></span>
             </div>
         )
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        const {value,dimension,disabled} = this.props;
+        const {modalVisible} = this.state;
+        return nextProps.value != value || nextProps.disabled != disabled ||
+            nextProps.dimension != dimension || nextState.modalVisible != modalVisible;
     }
 
     componentDidMount(){
@@ -55,8 +61,7 @@ class SelectDimensionControl extends Component {
             return null;
         }
         if(dimension && Object.keys(dimension).length){
-            const data = dimension['dimension_'+value];
-            if(!data){
+            if(!dimension['dimension_'+value]){
                 detailsDimensionRequest(value);
             }
         }else{
@@ -76,21 +81,21 @@ class SelectDimensionControl extends Component {
         });
     }
 
-    handleGetSelectedPoint(values){
+    handleSelectDimensionId(item){
         const {onChange,multiple,dimension,detailsDimensionRequest} = this.props;
-        let id = values;
-        if(!multiple){
-            const {dimensionId} = values || {};
-            id = dimensionId;
-        }
         this.setState({
             modalVisible: false
         },() => {
-            if(!dimension || !dimension["dimension_"+id]){
-                detailsDimensionRequest(id);
+            let values = item;
+            if(!multiple){
+                const {dimensionId} = item || {};
+                values = dimensionId;
+                if(!dimension || !dimension["dimension_"+dimensionId]){
+                    detailsDimensionRequest(dimensionId);
+                }
             }
+            onChange && onChange(values);
         });
-        onChange && onChange(id);
     }
 
     handleCancelDimensionId(){
@@ -100,7 +105,7 @@ class SelectDimensionControl extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: SelectDimensionControl,
+    component: DimensionIdSelectFormControl,
     stateProps: [
         'lang',
         'dimension'

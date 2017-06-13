@@ -1,13 +1,13 @@
 /**
- * Created by benyue.liu on 2017/6/7.
+ * Created by benyue.liu on 2017/6/11.
  */
 import React, {Component} from 'react';
-import * as reduxUtility from '../utilities/reduxUtility';
+import * as reduxUtility from '../../utilities/reduxUtility';
 import {Button,Icon} from 'antd';
 
-import StatisticParamsModal from '../components/StatisticParamsModal';
+import StatisticParamsModal from '../../components/StatisticParamsModal';
 
-class SelectStatisticParamsControl extends Component {
+class StatisticParamsSelectFormControl extends Component {
 
     constructor(props){
         super(props);
@@ -17,19 +17,27 @@ class SelectStatisticParamsControl extends Component {
     }
 
     render(){
-        const {lang,value} = this.props;
+        const {lang,value,disabled} = this.props;
         const {modalVisible} = this.state;
         let btnTitle = lang.statisticParams;
         return (
-            <div>
-                <StatisticParamsModal visible={modalVisible} onIsShowModal={this.handleHideStatisticParamsModal.bind(this)}
+            <div className="v-display-inline">
+                <StatisticParamsModal visible={modalVisible} onHide={this.handleHideStatisticParamsModal.bind(this)}
                                       data={value || []} onChange={this.handleSelectedStatisticParams.bind(this)}/>
-                <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
+                <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
-                <span className={value ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelPartId.bind(this)}><Icon type="close-circle-o" /></span>
+                <span className={value && value.length ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelPartId.bind(this)}>
+                    <Icon type="close-circle-o" />
+                </span>
             </div>
         )
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        const {value,disabled} = this.props;
+        const {modalVisible} = this.state;
+        return nextProps.value != value || nextProps.disabled != disabled || nextState.modalVisible != modalVisible;
     }
 
     handleHideStatisticParamsModal(){
@@ -60,7 +68,7 @@ class SelectStatisticParamsControl extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: SelectStatisticParamsControl,
+    component: StatisticParamsSelectFormControl,
     stateProps: [
         'lang',
         'parts'

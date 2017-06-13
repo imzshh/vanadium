@@ -53,20 +53,22 @@ export function getSixSigmaChartConfig(lang) {
         label: lang.timeType,
         name: 'periodType',
         controlType: 'select',
+        controlProps: {
+            children: [{
+                value: '2',
+                name: lang.daily
+            },{
+                value: '4',
+                name: lang.weekly
+            },{
+                value: '8',
+                name: lang.monthly
+            },{
+                value: '16',
+                name: lang.anyTime
+            }],
+        },
         valueSource: 'specified',
-        controlChildren: [{
-            value: '2',
-            name: lang.daily
-        },{
-            value: '4',
-            name: lang.weekly
-        },{
-            value: '8',
-            name: lang.monthly
-        },{
-            value: '16',
-            name: lang.anyTime
-        }],
         value: '2'
     },{
         groupName: lang.time,

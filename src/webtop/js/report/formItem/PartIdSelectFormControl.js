@@ -1,13 +1,13 @@
 /**
- * Created by benyue.liu on 2017/4/26.
+ * Created by benyue.liu on 2017/6/9.
  */
 import React, {Component} from 'react';
-import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,Icon,message} from 'antd';
+import * as reduxUtility from '../../utilities/reduxUtility';
+import {Button,Icon} from 'antd';
 
-import SelectPartModal from '../components/SelectPartModal';
+import SelectPartModal from '../../components/SelectPartModal';
 
-class SelectPartControl extends Component {
+class PartIdSelectFormControl extends Component {
 
     constructor(props){
         super(props);
@@ -17,19 +17,26 @@ class SelectPartControl extends Component {
     }
 
     render(){
-        const {lang,value} = this.props;
+        const {lang,value,disabled} = this.props;
         const {modalVisible} = this.state;
         let btnTitle = this.parsePart() || lang.selectPart;
         return (
-            <div>
+            <div className="v-display-inline">
                 <SelectPartModal title={lang.part} visible={modalVisible}
-                                 onIsShowModal={this.handleHideModal.bind(this)} onSelected={this.handleSelectedPart.bind(this)}/>
-                <Button style={{position: 'relative'}} onClick={this.handleShowModalClick.bind(this)}>
+                                 onHide={this.handleHideModal.bind(this)} onSelected={this.handleSelectedPart.bind(this)}/>
+                <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
                 <span className={value ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelPartId.bind(this)}><Icon type="close-circle-o" /></span>
             </div>
         )
+    }
+
+    shouldComponentUpdate(nextProps,nextState){
+        const {value,parts,disabled} = this.props;
+        const {modalVisible} = this.state;
+        return nextProps.value != value || nextProps.disabled != disabled ||
+            nextProps.parts != parts || nextState.modalVisible != modalVisible;
     }
 
     componentDidMount(){
@@ -46,11 +53,11 @@ class SelectPartControl extends Component {
 
     parsePart(){
         const {parts,value} = this.props;
-        if(!value || !parts || !parts.count()){
+        if(!value){
             return null;
         }
         let partName = '';
-        parts.forEach(part => {
+        parts && parts.forEach(part => {
             if(value == part.get('id')){
                 partName = part.get('code') || part.get('name');
             }
@@ -71,8 +78,12 @@ class SelectPartControl extends Component {
     }
 
     handleSelectedPart(value){
-        const {onChange} = this.props;
-        onChange && onChange(value);
+        this.setState({
+            modalVisible: false
+        },() => {
+            const {onChange} = this.props;
+            onChange && onChange(value);
+        });
     }
 
     handleCancelPartId(){
@@ -82,7 +93,7 @@ class SelectPartControl extends Component {
 }
 
 export default reduxUtility.connectComponent({
-    component: SelectPartControl,
+    component: PartIdSelectFormControl,
     stateProps: [
         'lang',
         'parts'

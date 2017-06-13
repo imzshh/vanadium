@@ -53,20 +53,22 @@ export function getCpOrPpChartConfig(lang) {
         label: lang.timeType,
         name: 'periodType',
         controlType: 'select',
+        controlProps: {
+            children: [{
+                value: '2',
+                name: lang.daily
+            },{
+                value: '4',
+                name: lang.weekly
+            },{
+                value: '8',
+                name: lang.monthly
+            },{
+                value: '16',
+                name: lang.anyTime
+            }],
+        },
         valueSource: 'specified',
-        controlChildren: [{
-            value: '2',
-            name: lang.daily
-        },{
-            value: '4',
-            name: lang.weekly
-        },{
-            value: '8',
-            name: lang.monthly
-        },{
-            value: '16',
-            name: lang.anyTime
-        }],
         value: '2'
     },{
         groupName: lang.time,
@@ -98,20 +100,22 @@ export function getCpOrPpChartConfig(lang) {
         label: lang.showType,
         name: 'reportDurationType',
         controlType: 'select',
+        controlProps: {
+            children: [{
+                value: '1',
+                name: lang.hourly
+            },{
+                value: '2',
+                name: lang.daily
+            },{
+                value: '4',
+                name: lang.weekly
+            },{
+                value: '8',
+                name: lang.monthly
+            }],
+        },
         valueSource: 'specified',
-        controlChildren: [{
-            value: '1',
-            name: lang.hourly
-        },{
-            value: '2',
-            name: lang.daily
-        },{
-            value: '4',
-            name: lang.weekly
-        },{
-            value: '8',
-            name: lang.monthly
-        }],
         value: '1'
     },{
         groupName: lang.basic,
@@ -127,20 +131,22 @@ export function getCpOrPpChartConfig(lang) {
         label: lang.paramSelect,
         name: 'reportStatType',
         controlType: 'radio',
+        controlProps: {
+            children: [{
+                value: 'Cp',
+                name: 'CP',
+            },{
+                value: 'Cpk',
+                name: 'CPK'
+            },{
+                value: 'Pp',
+                name: 'PP'
+            },{
+                value: 'Ppk',
+                name: 'PPK'
+            }],
+        },
         valueSource: 'specified',
-        controlChildren: [{
-            value: 'Cp',
-            name: 'CP',
-        },{
-            value: 'Cpk',
-            name: 'CPK'
-        },{
-            value: 'Pp',
-            name: 'PP'
-        },{
-            value: 'Ppk',
-            name: 'PPK'
-        }],
         value: 'Cp'
     },{
         groupName: lang.basic,
@@ -150,7 +156,7 @@ export function getCpOrPpChartConfig(lang) {
         valueSource: 'specified',
         controlType: 'checkboxGroup',
         controlProps: {
-            options: [{ label: 'X', value: 'x' },{ label: 'Y', value: 'y' },{ label: 'Z', value: 'z' }],
+            children: [{ name: 'X', value: 'x' },{ name: 'Y', value: 'y' },{ name: 'Z', value: 'z' }],
         },
         value: ['x','y','z']
     },{
@@ -160,13 +166,15 @@ export function getCpOrPpChartConfig(lang) {
         name: 'showFormatter',
         valueSource: 'specified',
         controlType: 'radioGroup',
-        controlChildren: [{
-            value: 'percentage',
-            name: lang.percentage
-        },{
-            value: 'number',
-            name: lang.amount
-        }],
+        controlProps: {
+            children: [{
+                value: 'percentage',
+                name: lang.percentage
+            },{
+                value: 'number',
+                name: lang.amount
+            }],
+        },
         value: 'percentage'
     },{
         groupName: lang.threshold,

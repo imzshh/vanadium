@@ -93,15 +93,17 @@ export function getTidyDimensionChartConfig(lang) {
         label: lang.chartType,
         name: 'chartType',
         controlType: 'radioGroup',
+        controlProps: {
+            children: [{
+                value: 'bar',
+                name: lang.bar
+            },{
+                value: 'line',
+                name: lang.line
+            }]
+        },
         valueSource: 'specified',
         value: 'bar',
-        controlChildren: [{
-            value: 'bar',
-            name: lang.bar
-        },{
-            value: 'line',
-            name: lang.line
-        }]
     },{
         groupName: lang.basic,
         groupId: 3,

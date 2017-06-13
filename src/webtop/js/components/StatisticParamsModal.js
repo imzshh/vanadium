@@ -3,7 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Button,message,Modal,Table} from 'antd';
+import {Modal,Table} from 'antd';
 
 class StatisticParamsModal extends Component {
 
@@ -60,9 +60,10 @@ class StatisticParamsModal extends Component {
             };
         }
         return (
-            <Modal maskClosable={false} title={lang.statisticParams} visible={visible} onOk={this.handleSelectedOk.bind(this)} onCancel={this.handleHideModal.bind(this)}>
+            <Modal maskClosable={false} title={lang.statisticParams} visible={visible}
+                   onOk={this.handleSelectedOk.bind(this)} onCancel={this.handleHideModal.bind(this)}>
                 <Table rowSelection={rowSelection} {...tableParams} showHeader={false} pagination={false}
-                       onRowClick={this.handlerRowClick.bind(this)}></Table>
+                       onRowClick={this.handlerRowClick.bind(this)}/>
             </Modal>
         )
     }
@@ -110,19 +111,14 @@ class StatisticParamsModal extends Component {
     }
 
     handleSelectedOk(){
-        if(this.props.onChange){
-            const {selectedRowKeys} = this.state;
-            this.props.onChange(selectedRowKeys);
-        }
-        if(this.props.onIsShowModal){
-            this.props.onIsShowModal(false);
-        }
+        const {selectedRowKeys} = this.state;
+        const {onChange} = this.props;
+        onChange && onChange(selectedRowKeys);
     }
 
     handleHideModal(){
-        if(this.props.onIsShowModal){
-            this.props.onIsShowModal(false);
-        }
+        const {onHide} = this.props;
+        onHide && onHide();
     }
 }
 
