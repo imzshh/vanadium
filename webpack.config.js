@@ -33,15 +33,9 @@ if (__DEV__) {
     ];
 }
 
-var sourceMapFilename = null;
-if (__DEV__) {
-    sourceMapFilename = '[file].map';
-}
+var sourceMapFilename = '[file].map';
 
-var devtool = null;
-if (__DEV__) {
-    devtool = 'source-map';
-}
+var devtool = 'source-map';
 
 var externals = {};
 if (__DEV__) {
