@@ -540,7 +540,7 @@ export function setMetricChart(chartData,chartSet,activities){
 
 /*--------------------------------------------- Dimension chart setting start ---------------------------------------------*/
 export function setDimensionChart(chartData,chartSet){
-    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false,lang} = chartSet || {};
+    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false,lang,noTitle} = chartSet || {};
     let xAxis = [], yAxis = [],  usAxis = [], lsAxis = [];
     let maxValue = null,minValue = null;
     let specUpper = '';
@@ -620,6 +620,7 @@ export function setDimensionChart(chartData,chartSet){
         animation: false,
         title: {
             text: `Tol: ${specUpper}\\${specLower}`,
+            show: !noTitle,
             right: 0,
             top: 0,
             textStyle: {
@@ -632,7 +633,7 @@ export function setDimensionChart(chartData,chartSet){
             show: yAxis.length ? true : false
         },
         grid: {
-            top: 16,
+            top: !noTitle ? 16 : 5,
             left: 30,
             right: 5,
             bottom: 30,

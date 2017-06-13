@@ -10,13 +10,13 @@ class DimensionChartControl extends Component {
 
     render(){
         const {selected,componentState,dataSource} = this.props;
-        const {top,left,dimensionId,timeFrom,timeTo,limit,chartType,DataSourceName,isShowNullValue,statisticParams,
+        const {top,left,dimensionId,timeFrom,timeTo,codes,limit,chartType,DataSourceName,isShowNullValue,statisticParams,
             zIndex} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,zIndex};
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }
-        const chartParams = {dimensionId,timeFrom,timeTo,limit,DataSourceName,statisticParams};
+        const chartParams = {dimensionId,timeFrom,timeTo,codes,limit,DataSourceName,statisticParams};
         const chartConfig = {chartType,isShowNullValue};
         let metricSet = null;
         if(DataSourceName && dataSource){
