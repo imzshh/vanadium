@@ -220,15 +220,17 @@ class MakeReportPage extends Component {
                     label: lang.paperType,
                     name: 'paperType',
                     controlType: 'select',
+                    controlProps: {
+                        children: [{
+                            value: 'portrait',
+                            name: lang.verticalDir
+                        },{
+                            value: 'landscape',
+                            name: lang.horizontalDir
+                        }],
+                    },
                     valueSource: 'specified',
                     value: 'landscape',
-                    controlChildren: [{
-                        value: 'portrait',
-                        name: lang.verticalDir
-                    },{
-                        value: 'landscape',
-                        name: lang.horizontalDir
-                    }],
                     disableEditAttribute: true
                 },
                 zoom: {

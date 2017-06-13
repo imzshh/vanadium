@@ -5,22 +5,22 @@
 }
 
 .v-form-item-icon {
-  display: inline;
   padding: 0 3px;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .v-form-item-label {
-  display: block;
-  width: 70px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: inline;
+  .v-label-wrapper {
+    width: 70px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }
 
 .v-form-item-layout {
-  position: relative;
   padding: 5px 8px;
   .v-layout-item {
     display: inline-block;
@@ -30,6 +30,9 @@
   }
   .v-layout-item-formItem {
     width: 180px;
+    .ant-slider {
+      margin: 0;
+    }
   }
 }
 

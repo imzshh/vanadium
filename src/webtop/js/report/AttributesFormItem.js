@@ -86,7 +86,9 @@ class AttributesFormItem extends Component {
                         </div>
                     </div>
                     <div className="v-layout-item">
-                        <div className="v-form-item-label">{label}</div>
+                        <div className="v-form-item-label">
+                            <div className="v-label-wrapper">{label}</div>
+                        </div>
                     </div>
                     <div className="v-layout-item">
                         <div className="v-layout-item-formItem">

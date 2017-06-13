@@ -411,8 +411,10 @@ class ReportHeaderToolControl extends Component {
                             total++;
                         }
                     });
-                    const report = Object.assign({},reportTpl,{pages: pagesJson});
-                    this.handleChangeReport(report,page,{total:total || 1,pageNum:1});
+                    if(total){
+                        const report = Object.assign({},reportTpl,{pages: pagesJson});
+                        this.handleChangeReport(report,page,{total:total || 1,pageNum:1});
+                    }
                 }
             },
             onCancel() {},
