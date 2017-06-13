@@ -11,7 +11,7 @@ class FontAwesome extends Component {
             return null;
         }
         return (
-            <i className={`fa fa-${type}`} aria-hidden="true"></i>
+            <i className={`fa fa-fw fa-${type}`} aria-hidden="true"></i>
         )
     }
 }
