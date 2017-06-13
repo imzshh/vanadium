@@ -98,7 +98,7 @@ class ActivityManagementPage extends Component {
                     <Button onClick={this.handleContrastClick.bind(this)}>{lang.contrast}</Button>
 
                     <ComparisonOfActivityModal partId={partId} regionId={regionId} activity={activity} visible={comparisonVisible}
-                                               onIsShowModal={this.handleIsShowComparisonOfActivityModal.bind(this)}></ComparisonOfActivityModal>
+                                               onCancel={this.handleIsShowComparisonOfActivityModal.bind(this)}/>
                     <Modal maskClosable={false} title={formTitle} visible={activityFormVisible} footer={[]}
                            onCancel={this.handleCancelActivityFormModal.bind(this)}>
                         <div className='v-form-container-sm'>
@@ -109,7 +109,7 @@ class ActivityManagementPage extends Component {
                     </Modal>
                 </div>
                 <div style={{marginLeft: '8px'}}>
-                    <Table size='middle' pagination={false} rowClassName={this.settingRowStyle.bind(this)} {...tableParams} onRowClick={this.handleSelected.bind(this)} bordered></Table>
+                    <Table size='middle' pagination={false} rowClassName={this.settingRowStyle.bind(this)} {...tableParams} onRowClick={this.handleSelected.bind(this)} bordered/>
                 </div>
             </div>
         )
@@ -168,9 +168,9 @@ class ActivityManagementPage extends Component {
         });
     }
 
-    handleIsShowComparisonOfActivityModal(visible){
+    handleIsShowComparisonOfActivityModal(){
         this.setState({
-            comparisonVisible: visible
+            comparisonVisible: false
         });
     }
 

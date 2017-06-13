@@ -14,6 +14,8 @@ class ActivityModal extends Component {
     render(){
         const {visible,data,lang} = this.props;
         const { getFieldDecorator } = this.props.form;
+        let {title,occurredAt,detail} = data || {};
+        const {nextCycleCode,content} = detail || {};
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 14}
@@ -21,16 +23,15 @@ class ActivityModal extends Component {
         if(!data){
             return null;
         }
-        let occurredAt = undefined;
-        if(data.occurredAt){
-            occurredAt = DateTime.parse(data.occurredAt).toString();
+        if(occurredAt){
+            occurredAt = DateTime.parse(occurredAt).toString();
         }
         return (
             <Modal maskClosable={false} title={lang.viewActivity} onOk={this.handleShowModal.bind(this)} onCancel={this.handleHideModal.bind(this)} visible={visible}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
                         <FormItem {...formItemLayout} label={lang.title}>
-                            {getFieldDecorator('title', { initialValue: data.title })(
+                            {getFieldDecorator('title', { initialValue: title })(
                                 <Input disabled={true} />
                             )}
                         </FormItem>
@@ -40,7 +41,7 @@ class ActivityModal extends Component {
                             )}
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.nextSampleCode}>
-                            {getFieldDecorator('title', { initialValue:  data.detail.nextCycleCode})(
+                            {getFieldDecorator('title', { initialValue:  nextCycleCode})(
                                 <Input disabled={true} />
                             )}
                         </FormItem>
@@ -52,7 +53,7 @@ class ActivityModal extends Component {
                             <Input type="textarea" disabled={true}/>
                         </FormItem>
                         <FormItem {...formItemLayout} label={lang.content}>
-                            {getFieldDecorator('content', { initialValue: data.detail.content })(
+                            {getFieldDecorator('content', { initialValue: content })(
                                 <Input type="textarea" disabled={true} />
                             )}
                         </FormItem>
@@ -63,15 +64,13 @@ class ActivityModal extends Component {
     }
 
     handleShowModal(){
-        if(this.props.onIsShowModal){
-            this.props.onIsShowModal(false);
-        }
+        const {onCancel} = this.props;
+        onCancel && onCancel();
     }
 
     handleHideModal(){
-        if(this.props.onIsShowModal){
-            this.props.onIsShowModal(false);
-        }
+        const {onCancel} = this.props;
+        onCancel && onCancel();
     }
 }
 
