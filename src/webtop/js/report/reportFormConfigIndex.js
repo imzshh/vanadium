@@ -9,6 +9,7 @@ import {getDimensionChartConfig} from './dimensionChart/DimensionChartControlCon
 import {getHistogramChartConfig} from './histogramChart/HistogramChartControlConfig';
 import {getImageConfig} from './image/ImageControlConfig';
 import {getLineConfig} from './line/LineControlConfig';
+import {getMeasuredValueInfoConfig} from './measuredValueInfo/MeasuredValueInfoControlConfig';
 import {getNodeConfig} from './node/NodeControlConfig';
 import {getParetoChartConfig} from './paretoChart/ParetoChartControlConfig';
 import {getPartSizeQualificationRateChartConfig} from './partSizeQualificationRate/PartSizeQualificationRateControlConfig';
@@ -33,6 +34,7 @@ export function getFormConfig(lang,type) {
         'histogramChart': getHistogramChartConfig(lang),
         'image': getImageConfig(lang),
         'line': getLineConfig(lang),
+        'measuredValueInfo': getMeasuredValueInfoConfig(lang),
         'node': getNodeConfig(lang),
         'paretoChart': getParetoChartConfig(lang),
         'partSizeQualificationRate': getPartSizeQualificationRateChartConfig(lang),

@@ -426,6 +426,7 @@ export default {
     measuringStartTime:'Measuring start time',
     measuringTime:'Measured at',
     measuringValue:'Measuring value',
+    measuringValueInfo:'Measuring value info',
     menuItemAlarmManagement: 'Alarm management',
     menuItemAlarmView: 'View alarm',
     menuItemCIIReport: 'CII report',
