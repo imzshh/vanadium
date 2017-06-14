@@ -108,6 +108,9 @@ class ReportTemplateCanvasControl extends Component {
                                           onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
         let className = "v-canvas-normal";
+        if (!state || state === "edit") {
+            className += " v-canvas-with-dot-bg";
+        }
         if(state == 'export' && isPaging){
             className = "v-canvas-component-container v-paging-tag";
         }

@@ -187,6 +187,10 @@
   overflow: hidden;
 }
 
+.v-canvas-with-dot-bg {
+  background: #FFFFFF url('../images/report-dot-grid-bg.png') left top;
+}
+
 .v-report-loading {
   display: table;
   width: 100%;
