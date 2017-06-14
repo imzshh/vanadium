@@ -85,6 +85,9 @@ export function getParetoChartConfig(lang) {
         label: lang.samplesCount,
         name: 'limit',
         controlType: 'number',
+        controlProps: {
+            min: 0
+        },
         valueSource: 'specified',
         value: ''
     },{
@@ -99,19 +102,157 @@ export function getParetoChartConfig(lang) {
         groupName: lang.basic,
         groupId: 3,
         label: lang.statisticType,
-        name: 'baseLineSet',
-        controlType: 'baseLineSet',
+        name: 'statType',
+        controlType: 'select',
+        controlProps: {
+            children: [{
+                value: 'Average',
+                name: lang.average
+            },{
+                value: 'Range',
+                name: lang.range
+            },{
+                value: 'Sigma',
+                name: lang.sigma
+            },{
+                value: 'SixSigma',
+                name: lang.sixSigma
+            },{
+                value: 'CP',
+                name: lang.cpValue
+            },{
+                value: 'CPK',
+                name: lang.cpkValue
+            },{
+                value: 'PP',
+                name: lang.ppValue
+            },{
+                value: 'PPK',
+                name: lang.ppkValue
+            },{
+                value: 'SPEC',
+                name: lang.percentageOfPass
+            }]
+        },
         valueSource: 'specified',
-        value: {
-            statType: 'Average',
-            avgLine:0.2,
-            rangeLine: 0.2,
-            sigmaLine: 0.2,
-            sixSigmaLine: 1.33,
-            cpLine: 3,
-            cpkLine: 3,
-            specLine: 0
-        }
+        value: 'Average'
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.baseLine,
+        name: 'avgLine',
+        valueSource: 'specified',
+        relevanceSource: 'statType',
+        relevanceField: "Average",
+        controlType: 'number',
+        controlProps: {
+            step: 0.01
+        },
+        value: 0.2
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.baseLine,
+        name: 'rangeLine',
+        valueSource: 'specified',
+        relevanceSource: 'statType',
+        relevanceField: "Range",
+        controlType: 'number',
+        controlProps: {
+            step: 0.01
+        },
+        value: 0.2
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.baseLine,
+        name: 'sigmaLine',
+        valueSource: 'specified',
+        relevanceSource: 'statType',
+        relevanceField: "Sigma",
+        controlType: 'number',
+        controlProps: {
+            step: 0.01,
+        },
+        value: 0.2
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.baseLine,
+        name: 'sixSigmaLine',
+        valueSource: 'specified',
+        relevanceSource: 'statType',
+        relevanceField: "SixSigma",
+        controlType: 'number',
+        controlProps: {
+            step: 0.01,
+        },
+        value: 1.33
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.baseLine,
+        name: 'cpLine',
+        valueSource: 'specified',
+        relevanceSource: 'statType',
+        relevanceField: "CP",
+        controlType: 'number',
+        controlProps: {
+            step: 0.01,
+        },
+        value: 3
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.baseLine,
+        name: 'cpkLine',
+        valueSource: 'specified',
+        relevanceSource: 'statType',
+        relevanceField: "CPK",
+        controlType: 'number',
+        controlProps: {
+            step: 0.01,
+        },
+        value: 3
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.baseLine,
+        name: 'ppLine',
+        valueSource: 'specified',
+        relevanceSource: 'statType',
+        relevanceField: 'PP',
+        controlType: 'number',
+        controlProps: {
+            step: 0.01,
+        },
+        value: 3
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.baseLine,
+        name: 'ppkLine',
+        valueSource: 'specified',
+        relevanceSource: 'statType',
+        relevanceField: 'PPK',
+        controlType: 'number',
+        controlProps: {
+            step: 0.01,
+        },
+        value: 3
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.baseLine,
+        name: 'specLine',
+        valueSource: 'specified',
+        relevanceSource: 'statType',
+        relevanceField: "SPEC",
+        controlType: 'number',
+        controlProps: {
+            step: 0.01,
+        },
+        value: 0
     },{
         groupName: lang.basic,
         groupId: 3,

@@ -9,7 +9,7 @@ class SliderFormControl extends Component {
     render(){
         const {value,included,min,max,step,disabled} = this.props;
         return (
-            <Slider value={value} min={min} max={max} step={step} included={included}
+            <Slider value={value} min={min} max={max} step={step} included={included} style={{marginTop: 7}}
                     disabled={disabled || false} onChange={this.handleSliderValueChange.bind(this)}/>
         )
     }

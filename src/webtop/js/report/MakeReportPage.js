@@ -120,9 +120,29 @@ class MakeReportPage extends Component {
         this.initReportPage();
     }
 
+    componentDidUpdate(nextProps,nextState){
+        const {params} = this.props;
+        const nextParams = nextProps.params;
+        if(params.partId != nextParams.partId){
+            this.initReportPage();
+            this.getReportListOfCurrentPart();
+        }
+    }
+
     componentWillUnmount(){
         this.isMountedReportFlag = false;
         this.removeResizeCanvasListener();
+    }
+
+    getReportListOfCurrentPart(){
+        const {listReportTemplatesRequest} = this.props;
+        const {partId} = this.props.params;
+        const options = {
+            targetType: 'part',
+            targetId: partId,
+            category: 'PartReport'
+        };
+        listReportTemplatesRequest(options);
     }
 
     addResizeCanvasListener(){
@@ -249,13 +269,11 @@ class MakeReportPage extends Component {
                 }
             },
             dataSources: {},
-            pages: {
-                ["_"+pageId]: {
-                    id: pageId,
-                    attributes: {},
-                    components: {}
-                }
-            }
+            pages: [{
+                id: pageId,
+                attributes: {},
+                components: {}
+            }]
         };
         if(partId){
             reportTpl.attributes.partId = {
@@ -273,28 +291,41 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- init report start ---------------------------------*/
     cacheTemplateInNew(reportTpl){
-        const {reportId} = this.props.params;
-        if(!reportId && reportTpl){
-            webtopUtility.setLocalStorageItem('report_template',JSON.stringify(reportTpl));
+        const {reportId,partId} = this.props.params;
+        const {currentPageIndex} = this.state;
+        const {pages} = reportTpl || {};
+        let isCacheReportTemplate = false;
+        if(currentPageIndex != null && pages){
+            const {components} = pages[currentPageIndex] || {};
+            if(components && Object.keys(components).length){
+                isCacheReportTemplate = true;
+            }
+        }
+        if(!reportId && isCacheReportTemplate){
+            webtopUtility.setLocalStorageItem('report_template',JSON.stringify({modelId: partId,detail: reportTpl}));
         }
     }
 
     initReportPage(){
         const {lang} = this.props;
-        const {reportId} = this.props.params || {};
+        const {reportId,partId} = this.props.params || {};
         if(reportId){
             this.getReportTemplateData(reportId);
             return false;
         }
-        let reportTemplate = webtopUtility.getLocalStorageItem('report_template');
-        if(reportTemplate){
+        let reportData = webtopUtility.getLocalStorageItem('report_template');
+        let reportTemplate;
+        let modelId;
+        if(reportData){
             try {
-                reportTemplate = JSON.parse(reportTemplate);
+                reportData = JSON.parse(reportData);
+                reportTemplate = reportData.detail;
+                modelId = reportData.modelId;
             }catch (err){
                 console.log(err);
             }
         }
-        if(reportTemplate){
+        if(reportTemplate && modelId == partId){
             confirm({
                 title: lang.systemDetectUnsavedTemplatesAndOpen,
                 onOk: () => {
@@ -313,7 +344,6 @@ class MakeReportPage extends Component {
     }
 
     setReportTemplate(reportTemplate){
-        const {pages} = reportTemplate || {};
         this.setState({
             reportTpl: reportTemplate,
             currentPageIndex: 0,
@@ -964,7 +994,7 @@ class MakeReportPage extends Component {
     }
 
     createReportTemplate(options){
-        const {setError,lang,listReportTemplatesRequest} = this.props;
+        const {setError,lang} = this.props;
         const {partId,regionId} = this.props.params;
         reportApi.createReport({report:options}).then(({request,body}) => {
             if(this.isMountedReportFlag){
@@ -982,12 +1012,7 @@ class MakeReportPage extends Component {
                 this.context.router.push(editReportUrl);
             }
         }).then(() => {
-            const options = {
-                targetType: 'part',
-                targetId: partId,
-                category: 'PartReport'
-            };
-            listReportTemplatesRequest && listReportTemplatesRequest(options);
+            this.getReportListOfCurrentPart();
         }).catch(err => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;
@@ -998,7 +1023,7 @@ class MakeReportPage extends Component {
     }
 
     updateReportTemplate(options){
-        const {setError,lang,listReportTemplatesRequest} = this.props;
+        const {setError,lang} = this.props;
         const {partId} = this.props.params;
         const reportId = options.id;
         reportApi.updateReport({report:options,reportId: reportId}).then(({request,body}) => {
@@ -1007,12 +1032,7 @@ class MakeReportPage extends Component {
                 message.success(lang.editSuccessfully);
             }
         }).then(() => {
-            const options = {
-                targetType: 'part',
-                targetId: partId,
-                category: 'PartReport'
-            };
-            listReportTemplatesRequest && listReportTemplatesRequest(options);
+            this.getReportListOfCurrentPart();
         }).catch(err => {
             if(this.isMountedReportFlag){
                 this.isSaveReportFinishedFlag = true;

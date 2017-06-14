@@ -67,9 +67,17 @@ class AttributesForm extends Component {
             if(!valueSource && formItem.groupId == null){
                 return;
             }
-            let {editableInViewMode} = formItem || {};
+            let {editableInViewMode,relevanceSource,relevanceField} = formItem || {};
+            let isHide = false;
+            if(relevanceSource){
+                isHide = true;
+                const relevanceValue = formItems[relevanceSource] && formItems[relevanceSource].value;
+                if(relevanceField && relevanceField == relevanceValue){
+                    isHide = false;
+                }
+            }
             if(state != 'view' || editableInViewMode){
-                items.push(<AttributesFormItem key={i} formItem={formItem} reportAttributes={reportFormItems}
+                !isHide && items.push(<AttributesFormItem key={i} formItem={formItem} reportAttributes={reportFormItems}
                                                pageAttributes={pageFormItems} level={level} state={state} params={params}
                                                onEdit={this.handleEditFormItem.bind(this)}
                                                onDelete={this.handleDeleteFormItem.bind(this)}
@@ -84,7 +92,7 @@ class AttributesForm extends Component {
         Object.keys(itemGroupObj).forEach((key,index) => {
             const {name,items} = itemGroupObj[key] || {};
             if(isGroup){
-                groups.push(<GroupControl title={name} key={index}>{items}</GroupControl>)
+                items && items.length && groups.push(<GroupControl title={name} key={index}>{items}</GroupControl>)
             }else{
                 groups = [].concat(groups,items);
             }
@@ -203,8 +211,17 @@ class AttributesForm extends Component {
 
     handleListenFormItemChange(item,width,height){
         const {formItems} = this.props;
-        const {name} = item || {};
+        const {name,controlProps} = item || {};
+        const {type,originalSize} = controlProps || {};
         const newFormItems = Object.assign({},formItems);
+        if(type == 'image' && originalSize){
+            if(newFormItems.width && width != null){
+                newFormItems.width.value = width;
+            }
+            if(newFormItems.height && height != null){
+                newFormItems.height.value = height;
+            }
+        }
         newFormItems[name] = Object.assign({},item);
         this.handleSureFormSetting(newFormItems);
     }

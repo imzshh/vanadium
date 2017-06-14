@@ -813,6 +813,7 @@ export default {
     showFormatter: '显示方式',
     showPercentage: '显示百分比',
     showType: '显示类型',
+    showXAxisLabel: '显示X轴标签',
     showValue: '显示值',
     skeletonChart: '轮廓图',
     skeletonChartEdit: '编辑轮廓图',

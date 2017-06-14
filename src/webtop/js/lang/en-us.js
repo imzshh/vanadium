@@ -816,6 +816,7 @@ export default {
     showFormatter: 'Show method',
     showPercentage: 'Show the percentage',
     showType: 'Period type',
+    showXAxisLabel: 'Show x-axis label',
     showValue: 'Show value',
     skeletonChart: 'Skeleton',
     skeletonNav: 'Skeletons',

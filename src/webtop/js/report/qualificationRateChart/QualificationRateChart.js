@@ -24,10 +24,13 @@ class QualificationRateChart extends Component {
     render() {
         const {params,componentState,lang} = this.props;
         const {isLoading,qualityStatistics} = this.state;
-        const {timeFrom,timeTo,limit,partId} = params || {};
+        const {timeFrom,timeTo,limit,codes,reportGroupType,reportDurationType,beginTime,partId} = params || {};
         const chartClassName = isLoading || !qualityStatistics ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        const isCycle = reportGroupType == 'cycle' && ((timeFrom && timeTo) || limit || codes);
+        const isRegion = reportGroupType == 'region' && ((timeFrom && timeTo) || limit || codes);
+        const isTime = reportGroupType == 'period' && (beginTime && reportDurationType);
+        if(!(isCycle || isRegion || isTime)){
             subTitle = lang.noSelectedSamples;
         }
         if(!partId){
@@ -118,18 +121,22 @@ class QualificationRateChart extends Component {
 
     setRequestArgs() {
         const {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
-            timeFrom,timeTo,codes,limit} = this.props.params || {};
+            timeFrom,timeTo,codes,limit,reportDurationType,reportGroupType,beginTime} = this.props.params || {};
         let options = null;
-        if (partId && ((timeFrom && timeTo) || limit)) {
-            let periodDate = new Date();
+        let durationType = reportDurationType ? parseInt(reportDurationType,10) : reportDurationType;
+        const isCycle = reportGroupType == 'cycle' && ((timeFrom && timeTo) || limit || codes);
+        const isRegion = reportGroupType == 'region' && ((timeFrom && timeTo) || limit || codes);
+        const isTime = reportGroupType == 'period' && (beginTime && reportDurationType);
+        if (partId && (isCycle || isRegion || isTime)) {
             options = {
                 modelId: partId,
-                reportGroupType: 'cycle',
+                reportGroupType: reportGroupType || 'cycle',
+                reportDurationType: durationType,
                 timeFrom: timeFrom,
                 timeTo: timeTo,
                 limit: limit,
                 codes: codes,
-                beginTime: periodDate,
+                beginTime: beginTime,
                 isTrendSelected: isTrendSelected,
                 isSpecSelected: isSpecSelected,
                 isRejectSelected: isRejectSelected,

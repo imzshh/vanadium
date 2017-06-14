@@ -24,10 +24,10 @@ class ParetoChart extends Component {
     render(){
         const {params,componentState,lang} = this.props;
         const {isLoading,paretoItems} = this.state;
-        const {partId,timeFrom,timeTo,limit} = params || {};
+        const {partId,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !paretoItems ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
         }
         if(!partId){
@@ -52,15 +52,16 @@ class ParetoChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params} = this.props;
+        const {onLoaded,componentState,params,chartConfig} = this.props;
         const paretoChart = this.paretoChart;
         const {paretoItems,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = paretoItems != nextState.paretoItems;
+        const isUpdateChart = paretoItems != nextState.paretoItems || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isUpdateData){
             this.getParetoChartData();
         }
         if(isUpdateChart){
+            this.paretoChart = echarts.init(this.refs.paretoChart);
             this.setParetoChart();
         }
         paretoChart && paretoChart.resize();
@@ -74,12 +75,12 @@ class ParetoChart extends Component {
     }
 
     setParetoChart(){
-        const {lang,params} = this.props;
+        const {lang,params,chartConfig} = this.props;
         const {paretoItems,isLoading} = this.state;
         if(isLoading){
             return false;
         }
-        const chartSet = Object.assign({},params,{lang});
+        const chartSet = Object.assign({},params,chartConfig,{lang});
         const option = chartUtility.setParetoChart(paretoItems,chartSet);
         const paretoChart = this.paretoChart;
         paretoChart && paretoChart.setOption(option);
@@ -115,10 +116,9 @@ class ParetoChart extends Component {
     }
 
     setRequestAgs(){
-        const {partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,baseLineSet} = this.props.params || {};
-        const {statType,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,specLine} = baseLineSet || {};
+        const {partId,timeFrom,timeTo,codes,limit,orderByDesc,statType} = this.props.params || {};
         let options = null;
-        if(partId && ((timeFrom && timeTo) || limit)){
+        if(partId && ((timeFrom && timeTo) || limit || codes)){
             if(!statType){
                 return null;
             }
@@ -129,15 +129,7 @@ class ParetoChart extends Component {
                 codes: codes,
                 limit: limit,
                 orderByDesc: orderByDesc,
-                displayLine: displayLine,
                 statType: statType,
-                avgLine: avgLine,
-                rangeLine: rangeLine,
-                sigmaLine: sigmaLine,
-                sixSigmaLine: sixSigmaLine,
-                cpLine: cpLine,
-                cpkLine: cpkLine,
-                specLine: specLine
             };
         }else{
             this.setState({

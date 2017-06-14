@@ -10,7 +10,8 @@ class ParetoChartControl extends Component {
 
     render(){
         const {component,selected,componentState} = this.props;
-        const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,baseLineSet,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,statType,
+            avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine,zIndex} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
         let zoomClassName = 'v-hide-div';
         if(selected){
@@ -18,16 +19,17 @@ class ParetoChartControl extends Component {
             zoomClassName = '';
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
-        const paretoParams = {partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,baseLineSet};
+        const paretoParams = {partId,timeFrom,timeTo,codes,limit,orderByDesc,statType,};
+        const paretoChartConfig = {displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine};
         if(componentState == 'export'){
             return <div className='v-report-component' style={defaultStyle}>
-                <ParetoChart componentState={componentState} params={paretoParams} onLoaded={this.handleListenParetoChartMounted.bind(this)}/>
+                <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig} onLoaded={this.handleListenParetoChartMounted.bind(this)}/>
             </div>
         }
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                    <ParetoChart componentState={componentState} params={paretoParams}/>
+                    <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomParetoChartComponent(e,'nw',defaultStyle)}></div>

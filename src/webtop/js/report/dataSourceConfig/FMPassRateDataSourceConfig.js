@@ -42,6 +42,9 @@ export function getFMPassRateConfig(lang) {
         name: 'limit',
         editableInViewMode: true,
         controlType: 'number',
+        controlProps: {
+            min: 0
+        },
         valueSource: 'specified',
         value: ''
     },{

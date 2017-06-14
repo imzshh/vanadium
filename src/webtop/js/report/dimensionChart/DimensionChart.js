@@ -26,7 +26,7 @@ class DimensionChart extends Component {
     render(){
         const {params,componentState,lang,metricSet,selected,dimension} = this.props;
         const {metrics,isLoading} = this.state;
-        const {dimensionId,timeFrom,timeTo,limit,DataSourceName} = params || {};
+        const {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
         const data = DataSourceName ? metricSet : metrics;
         const {dimensions} = data || {};
         let dimensionName = '';
@@ -56,7 +56,7 @@ class DimensionChart extends Component {
         }
         const chartClassName = isLoading || !data ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
         }
         if(!dimensionId){
@@ -395,7 +395,7 @@ class DimensionChart extends Component {
     setRequestArgs(){
         const {dimensionId,timeFrom,timeTo,codes,limit} =  this.props.params || {};
         let options = null;
-        if(dimensionId && ((timeFrom && timeTo) || limit)){
+        if(dimensionId && ((timeFrom && timeTo) || limit || codes)){
             options = {
                 timeFrom: timeFrom,
                 timeTo: timeTo,

@@ -12,17 +12,16 @@ class RegionIdSelectFormControl extends Component {
 
     constructor(props){
         super(props);
-        const {value} = props;
         this.state = {
             modalVisible: false,
-            regionId: value || ''
+            regionId: props.value || ''
         }
     }
 
     render(){
         const {lang,value,appState,parts,disabled} = this.props;
         const {modalVisible,regionId} = this.state;
-        let btnTitle = this.parseRegion() || lang.selectRegion;
+        let btnTitle = lang.selectRegion;
         let selectedKey = '';
         if(regionId){
             selectedKey = 'region_' + regionId;
@@ -36,6 +35,9 @@ class RegionIdSelectFormControl extends Component {
                     let partTree = <TreeNode key={partKey} title={part.get('name')}/>;
                     const regionTrees = [];
                     regions.forEach(region => {
+                        if(region.get('id') == regionId){
+                            btnTitle = region.get('code') || region.get('name');
+                        }
                         regionTrees.push(<TreeNode key={'region_'+region.get('id')} title={region.get('code') || region.get('name')}/>);
                     });
                     if(regionTrees.length){
@@ -58,16 +60,24 @@ class RegionIdSelectFormControl extends Component {
                 <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
-                <span className={value ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelRegionId.bind(this)}><Icon type="close-circle-o" /></span>
+                <span className={value ? "v-report-icon-btn" : "v-hide-div"} onClick={this.handleCancelRegionId.bind(this)}><Icon type="close-circle-o" /></span>
             </div>
         )
     }
 
     shouldComponentUpdate(nextProps,nextState){
         const {value,parts,disabled} = this.props;
-        const {modalVisible} = this.state;
+        const {modalVisible,regionId} = this.state;
         return nextProps.value != value || nextProps.disabled != disabled ||
-            nextProps.parts != parts || nextState.modalVisible != modalVisible;
+            nextProps.parts != parts || nextState.modalVisible != modalVisible || nextState.regionId != regionId;
+    }
+
+    componentWillReceiveProps(nextProps){
+        if(nextProps.value != this.props.value){
+            this.setState({
+                regionId: nextProps.value || ''
+            });
+        }
     }
 
     componentDidMount(){
@@ -80,23 +90,6 @@ class RegionIdSelectFormControl extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
-    }
-
-    parseRegion(){
-        const {parts,value} = this.props;
-        if(!value){
-            return null;
-        }
-        let regionName = '';
-        parts && parts.forEach(part => {
-            const regions = part.get('regions');
-            regions && regions.forEach(region => {
-                if(value == region.get('id')){
-                    regionName = region.get('code') || region.get('name');
-                }
-            });
-        });
-        return regionName;
     }
 
     handleHideModal(){

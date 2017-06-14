@@ -540,7 +540,7 @@ export function setMetricChart(chartData,chartSet,activities){
 
 /*--------------------------------------------- Dimension chart setting start ---------------------------------------------*/
 export function setDimensionChart(chartData,chartSet){
-    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false,lang,noTitle} = chartSet || {};
+    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false, isShowXLabel, lang, noTitle} = chartSet || {};
     let xAxis = [], yAxis = [],  usAxis = [], lsAxis = [];
     let maxValue = null,minValue = null;
     let specUpper = '';
@@ -636,11 +636,12 @@ export function setDimensionChart(chartData,chartSet){
             top: !noTitle ? 16 : 5,
             left: 30,
             right: 5,
-            bottom: 30,
+            bottom: isShowXLabel ? 30 : 5,
             containLabel: false
         },
         xAxis: {
             type: 'category',
+            show: isShowXLabel,
             axisLabel:{
                 rotate: 90,
                 interval: 0,
@@ -1470,12 +1471,11 @@ function getBaseLineValue(baseLineSet,statType) {
 }
 
 export function setParetoChart(chartData,chartSet) {
-    const {baseLineSet,displayLine,lang} = chartSet || {};
-    const {statType} = baseLineSet || {};
+    const {displayLine,statType} = chartSet || {};
     let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
     if (chartData) {
         let dataPointList = chartData;
-        let baseLineValue = getBaseLineValue(baseLineSet,statType);
+        let baseLineValue = getBaseLineValue(chartSet,statType);
         let totalCount = dataPointList.length, index = 0;
         let splitIndex = Math.ceil(totalCount * displayLine / 100);
         dataPointList.forEach(data=> {

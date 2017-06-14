@@ -38,7 +38,7 @@ class TimeAndShowFormatterForm extends Component {
                     <FormItem {...formItemLayout} label={lang.endTime}>
                         <DatePicker format={dateFormat} value={timeTo ? moment(timeTo,dateFormat) : null} onChange={this.handleEndTimeChange.bind(this)}/>
                     </FormItem>
-                    <FormItem {...formItemLayout} label={lang.showType}>
+                    <FormItem {...formItemLayout} label={lang.timeType}>
                         <Select value={showType} onChange={this.handleShowTypeChange.bind(this)}>
                             <Option key="hourly" value="1">{lang.hourly}</Option>
                             <Option key="daily" value="2">{lang.daily}</Option>

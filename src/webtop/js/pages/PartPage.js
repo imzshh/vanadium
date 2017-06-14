@@ -163,6 +163,9 @@ class PartPage extends Component {
         if(newPath.indexOf('/') != -1){
             const pathList = path.split('/');
             newPath = pathList[0];
+            if(newPath && newPath.indexOf(':') != -1){
+                newPath = '';
+            }
         }else if(newPath.indexOf(':') != -1){
             newPath = '';
         }

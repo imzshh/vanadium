@@ -24,10 +24,10 @@ class ControlChart extends Component {
     render(){
         const {params,componentState,lang} = this.props;
         const {isLoading,controlCharts} = this.state;
-        const {dimensionId,limit,timeFrom,timeTo} = params || {};
+        const {dimensionId,limit,codes,timeFrom,timeTo} = params || {};
         const chartClassName = isLoading || !controlCharts ? 'v-hide-div' : 'v-report-control-chart';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
         }
         if(!dimensionId){
@@ -126,7 +126,7 @@ class ControlChart extends Component {
     setRequestAgs(){
         const {dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,subGroupCapacity} = this.props.params || {};
         let options = null;
-        if(dimensionId && ((timeFrom && timeTo) || limit)){
+        if(dimensionId && ((timeFrom && timeTo) || limit || codes)){
             options = {
                 limit: limit,
                 measuredAtFrom: timeFrom,
