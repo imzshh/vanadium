@@ -540,7 +540,7 @@ export function setMetricChart(chartData,chartSet,activities){
 
 /*--------------------------------------------- Dimension chart setting start ---------------------------------------------*/
 export function setDimensionChart(chartData,chartSet){
-    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false,lang} = chartSet || {};
+    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false, isShowXLabel, lang, noTitle} = chartSet || {};
     let xAxis = [], yAxis = [],  usAxis = [], lsAxis = [];
     let maxValue = null,minValue = null;
     let specUpper = '';
@@ -620,6 +620,7 @@ export function setDimensionChart(chartData,chartSet){
         animation: false,
         title: {
             text: `Tol: ${specUpper}\\${specLower}`,
+            show: !noTitle,
             right: 0,
             top: 0,
             textStyle: {
@@ -632,14 +633,15 @@ export function setDimensionChart(chartData,chartSet){
             show: yAxis.length ? true : false
         },
         grid: {
-            top: 16,
+            top: !noTitle ? 16 : 5,
             left: 30,
             right: 5,
-            bottom: 30,
+            bottom: isShowXLabel ? 30 : 5,
             containLabel: false
         },
         xAxis: {
             type: 'category',
+            show: isShowXLabel,
             axisLabel:{
                 rotate: 90,
                 interval: 0,
@@ -1009,7 +1011,7 @@ export function setCIIChart(chartData,chartSet) {
 
 /*--------------------------------------------- CP/CPK/PP/PPK/SixSigma chart setting start ---------------------------------------------*/
 export function setRangeStatisticsChart(chartData,subChartData,chartSet){
-    let {showFormatter,periodType,reportDurationType,spec,reject,reportStatType,lang} = chartSet || {};
+    let {showFormatter,periodType,reportDurationType,spec,reject,reportStatType,lang,reportType} = chartSet || {};
     if(periodType){
         periodType = parseInt(periodType,10);
     }
@@ -1069,8 +1071,16 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
             const reportName = reportStatType && reportStatType != '6σ' ? reportStatType.toLocaleUpperCase() : reportStatType;
             if(menu.name == `${reportName}≥${reject}`){
                 colorBar = webtopUtility.getRedColor();
+                if(reportType == 'cp(k)/pp(k)'){
+                    colorBar = webtopUtility.getGreenColor();
+                }
             }else if(menu.name == `${reject}>${reportName}≥${spec}`){
                 colorBar = webtopUtility.getYellowColor();
+            }else if(menu.name == `${spec}>${reportName}`){
+                colorBar = webtopUtility.getGreenColor();
+                if(reportType == 'cp(k)/pp(k)'){
+                    colorBar = webtopUtility.getRedColor();
+                }
             }
             series.push({
                 name: menu.name,
@@ -1275,7 +1285,8 @@ export function setQualificationRateChart(chartData,chartSet) {
         } else if (reportGroupType === "period") {
             chartData.forEach(rate=> {
                 setRate(rate);
-                xAxis.push(rate.formattedBeginTime || rate.beginTime);
+                const beginTime = rate.beginTime ? DateTime.parse(rate.beginTime).toString() : '';
+                xAxis.push(beginTime);
             });
         }
         if(showFormatter == 'percentage'){
@@ -1460,12 +1471,11 @@ function getBaseLineValue(baseLineSet,statType) {
 }
 
 export function setParetoChart(chartData,chartSet) {
-    const {baseLineSet,displayLine,lang} = chartSet || {};
-    const {statType} = baseLineSet || {};
+    const {displayLine,statType} = chartSet || {};
     let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
     if (chartData) {
         let dataPointList = chartData;
-        let baseLineValue = getBaseLineValue(baseLineSet,statType);
+        let baseLineValue = getBaseLineValue(chartSet,statType);
         let totalCount = dataPointList.length, index = 0;
         let splitIndex = Math.ceil(totalCount * displayLine / 100);
         dataPointList.forEach(data=> {

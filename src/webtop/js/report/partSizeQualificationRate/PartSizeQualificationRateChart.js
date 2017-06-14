@@ -26,12 +26,12 @@ class PartSizeQualificationRateChart extends Component {
         const {params,componentState,lang,dataSource} = this.props;
         const {isLoading,qualityStatistics} = this.state;
         const {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
-            isUndeterminedSelected,timeFrom,timeTo,limit,DataSourceName} = params || {};
+            isUndeterminedSelected,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
         const tableParams = {isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected};
         const chartData = DataSourceName ? dataSource : qualityStatistics;
         const contentClassName = isLoading || !chartData ? 'v-hide-div' : '';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
         }
         if(!partId && !regionId){
@@ -169,7 +169,7 @@ class PartSizeQualificationRateChart extends Component {
         const {partId,regionId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit} = this.props.params || {};
         let options = null;
-        if ((partId || regionId) && ((timeFrom && timeTo) || limit)) {
+        if ((partId || regionId) && ((timeFrom && timeTo) || limit || codes)) {
             let periodDate = new Date();
             options = {
                 modelId: partId,

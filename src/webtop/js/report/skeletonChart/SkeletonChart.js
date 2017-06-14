@@ -24,10 +24,10 @@ class SkeletonChart extends Component {
     render(){
         const {params,componentState,lang} = this.props;
         const {isLoading,skeletonChartData} = this.state;
-        const {features,timeFrom,timeTo,limit} = params || {};
+        const {features,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !skeletonChartData ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
         }
         if(!features || !features.length){
@@ -132,7 +132,7 @@ class SkeletonChart extends Component {
                 }
             });
         }
-        if(dimensionIds && ((timeFrom && timeTo) || limit)){
+        if(dimensionIds && ((timeFrom && timeTo) || limit || codes)){
             options = {
                 timeFrom: timeFrom,
                 timeTo: timeTo,

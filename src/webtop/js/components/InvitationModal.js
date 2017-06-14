@@ -91,14 +91,11 @@ class InvitationModal extends Component {
         )
     }
 
-    componentWillMount() {
+    componentDidMount() {
+        const {lang} = this.props;
         this.props.form.setFieldsValue({
             keys: [0],
         });
-    }
-
-    componentDidMount() {
-        const {lang} = this.props;
         this.isMountedFlag = true;
     }
 

@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/5/19.
  */
 import React, {Component} from 'react';
+import {Link} from 'react-router';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
@@ -23,17 +24,19 @@ class DimensionChart extends Component {
     }
 
     render(){
-        const {params,componentState,lang,metricSet,selected} = this.props;
+        const {params,componentState,lang,metricSet,selected,dimension} = this.props;
         const {metrics,isLoading} = this.state;
-        const {dimensionId,timeFrom,timeTo,limit,DataSourceName} = params || {};
+        const {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
         const data = DataSourceName ? metricSet : metrics;
         const {dimensions} = data || {};
         let dimensionName = '';
         let meanValue = '-';
         let specLowerValue = '-';
         let specUpperValue = '-';
+        let partId = '';
         if(dimensions){
-            const {statistic,code,name,tolerances} = dimensions[0] || {};
+            const {statistic,code,name,modelId,tolerances} = dimensions[0] || {};
+            partId = modelId;
             const {average} = statistic || {};
             dimensionName = code || name;
             meanValue = average ? average.toFixed(2) : '-';
@@ -46,9 +49,14 @@ class DimensionChart extends Component {
                 }
             });
         }
+        if(!dimensionName && dimensionId && dimension){
+            const {code,name,modelId} = dimension["dimension_"+dimensionId] || {};
+            partId = modelId;
+            dimensionName = code || name;
+        }
         const chartClassName = isLoading || !data ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
         }
         if(!dimensionId){
@@ -61,6 +69,7 @@ class DimensionChart extends Component {
         const statisticOptions = this.parseStatisticParams();
         return (
             <ul className={controlClassName}>
+                <li>{dimensionName && <Link to={`parts/${partId}/points/${dimensionId}/tendency`}>{dimensionName}</Link>}</li>
                 <li>
                     <ul className="v-dimension-control-header">
                         <li>{specLowerValue}</li>
@@ -79,7 +88,6 @@ class DimensionChart extends Component {
                             <div ref="dimensionChart" className={chartClassName}/>
                         </li>
                 }
-                <li>{dimensionName}</li>
                 <li>
                     <ul className="v-dimension-control-footer">
                         <li style={{backgroundColor: statisticOptions[0].color}}>{statisticOptions[0].name}</li>
@@ -105,6 +113,7 @@ class DimensionChart extends Component {
         this.myChart = echarts.init(this.refs.dimensionChart);
         const {metricSet,componentState,onLoaded} = this.props;
         const {DataSourceName} = this.props.params || {};
+        this.getDimensionData();
         if(DataSourceName){
             if(metricSet){
                 this.setDimensionChart();
@@ -337,12 +346,20 @@ class DimensionChart extends Component {
         const {lang,params,metricSet,chartConfig} = this.props;
         const {DataSourceName} = params || {};
         const {metrics} = this.state;
-        const chartSet = Object.assign({},params,chartConfig,{lang});
+        const chartSet = Object.assign({},params,chartConfig,{lang,noTitle: true});
         const chartData = DataSourceName ? metricSet : metrics;
         const option = chartUtility.setDimensionChart(chartData,chartSet);
         let myChart = this.myChart;
         if(myChart){
             myChart.setOption(option);
+        }
+    }
+
+    getDimensionData(){
+        const {detailsDimensionRequest,dimension,params} = this.props;
+        const {dimensionId} = params || {};
+        if((!dimension || !dimension['dimension_']) && dimensionId){
+            detailsDimensionRequest(dimensionId);
         }
     }
 
@@ -378,7 +395,7 @@ class DimensionChart extends Component {
     setRequestArgs(){
         const {dimensionId,timeFrom,timeTo,codes,limit} =  this.props.params || {};
         let options = null;
-        if(dimensionId && ((timeFrom && timeTo) || limit)){
+        if(dimensionId && ((timeFrom && timeTo) || limit || codes)){
             options = {
                 timeFrom: timeFrom,
                 timeTo: timeTo,
@@ -400,9 +417,11 @@ export default reduxUtility.connectComponent({
     component: DimensionChart,
     stateProps: [
         'lang',
-        'appState'
+        'appState',
+        'dimension'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'detailsDimensionRequest'
     ]
 });

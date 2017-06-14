@@ -85,6 +85,9 @@ export function getControlChartConfig(lang) {
         label: lang.samplesCount,
         name: 'limit',
         controlType: 'number',
+        controlProps: {
+            min: 0
+        },
         valueSource: 'specified',
         value: ''
     },{

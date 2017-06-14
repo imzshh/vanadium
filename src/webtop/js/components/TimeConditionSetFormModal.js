@@ -37,7 +37,7 @@ class TimeConditionSetFormModal extends Component {
             <Modal maskClosable={false} title={lang.timeConditionSet} visible={visible} onOk={this.handleSureFormData.bind(this)} onCancel={this.handleCancelModal.bind(this)}>
                 <div className="v-modal-body-padding">
                     <Form horizontal>
-                        <Form.Item {...formItemLayout} label={lang.timeType}>
+                        <Form.Item {...formItemLayout} label={lang.reportType}>
                             <RadioGroup value={statisticPeriodType ? statisticPeriodType + '' : statisticPeriodType} onChange={this.handleTimeTypeChanged.bind(this)}>
                                 <RadioButton key="daily" value="2">{lang.daily}</RadioButton>
                                 <RadioButton key="weekly" value="4">{lang.weekly}</RadioButton>
@@ -59,7 +59,7 @@ class TimeConditionSetFormModal extends Component {
                         }
                         {
                             statisticPeriodType == "16" ?
-                                <Form.Item {...formItemLayout} label={lang.showType}>
+                                <Form.Item {...formItemLayout} label={lang.timeType}>
                                     <Select value={showType ? showType + '': showType} onChange={this.handleShowTypeChange.bind(this)}>
                                         <Option key="hourly" value="1">{lang.hourly}</Option>
                                         <Option key="daily" value="2">{lang.daily}</Option>

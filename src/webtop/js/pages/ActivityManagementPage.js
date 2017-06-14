@@ -41,17 +41,18 @@ class ActivityManagementPage extends Component {
         const part = partId && parts.getById(partId);
         const hasEventManagementPermission = part && webtopUtility.hasPermissionOfEventManagement(appState,part);
         let formTitle = lang.addActivity;
-        if(activity.key){
+        if(activity && activity.key){
             formTitle = lang.editActivity;
         }
         let activitiesTableData = [];
         activities.forEach(e => {
+            const {content,nextCycleCode} = e.detail || {};
             activitiesTableData.push({
                 "id" : e.id,
                 "key" : e.key,
                 "occurredAt" : e.occurredAt,
-                "content" : e.detail.content,
-                "nextCycleCode" : e.detail.nextCycleCode,
+                "content" : content,
+                "nextCycleCode" : nextCycleCode,
                 "title" : e.title,
                 "targets" : e.targets
             });
@@ -152,7 +153,7 @@ class ActivityManagementPage extends Component {
     settingRowStyle(value){
         const {activity} = this.state;
         let className = '';
-        if(activity.key == value.key){
+        if(activity && activity.key == value.key){
             className = 'v-table-tr';
         }
         return className;
@@ -196,7 +197,7 @@ class ActivityManagementPage extends Component {
 
     handleEditClick(){
         let {activity} = this.state;
-        if(activity.key){
+        if(activity && activity.key){
             this.setState({
                 formType: 'edit',
                 activityFormVisible: true
@@ -207,7 +208,7 @@ class ActivityManagementPage extends Component {
     handleDeleteClick(){
         let {lang,setError} = this.props;
         let {activity} = this.state;
-        if(activity.key){
+        if(activity && activity.key){
             confirm({
                 title: lang.confirmDeleteActivity,
                 onOk: () => {
@@ -233,7 +234,7 @@ class ActivityManagementPage extends Component {
     handleSelected(data){
         const {activity} = this.state;
         let selectedKeys = data;
-        if(activity.key == data.key){
+        if(activity && activity.key == data.key){
             selectedKeys = {};
         }
         this.setState({
@@ -252,7 +253,7 @@ class ActivityManagementPage extends Component {
                         item.key = item.id;
                         let occurredAt = item.occurredAt;
                         if(occurredAt){
-                            item.occurredAt = (new DateTime(occurredAt)).toString();
+                            item.occurredAt = occurredAt ? DateTime.parse(occurredAt).toString() : '';
                         }
                     });
                     if(this.isMountedFlag){

@@ -50,7 +50,7 @@ export function getCpOrPpChartConfig(lang) {
     },{
         groupName: lang.time,
         groupId: 2,
-        label: lang.timeType,
+        label: lang.reportType,
         name: 'periodType',
         controlType: 'select',
         controlProps: {
@@ -97,7 +97,7 @@ export function getCpOrPpChartConfig(lang) {
     },{
         groupName: lang.time,
         groupId: 2,
-        label: lang.showType,
+        label: lang.timeType,
         name: 'reportDurationType',
         controlType: 'select',
         controlProps: {
@@ -130,7 +130,7 @@ export function getCpOrPpChartConfig(lang) {
         groupId: 3,
         label: lang.paramSelect,
         name: 'reportStatType',
-        controlType: 'radio',
+        controlType: 'radioGroup',
         controlProps: {
             children: [{
                 value: 'Cp',

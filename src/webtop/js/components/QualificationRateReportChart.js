@@ -186,7 +186,8 @@ class QualificationRateReportChart extends Component {
             } else if (reportGroupType === "period") {
                 chartData.forEach(rate=> {
                     setRate(rate);
-                    xAxis.push(rate.formattedBeginTime || rate.beginTime);
+                    const beginTime = rate.beginTime ? DateTime.parse(rate.beginTime).toString() : '';
+                    xAxis.push(beginTime);
                 });
             }
             if (isGreen) {

@@ -69,6 +69,9 @@ export function getDimensionChartConfig(lang) {
         label: lang.samplesCount,
         name: 'limit',
         controlType: 'number',
+        controlProps: {
+            min: 0
+        },
         valueSource: 'specified',
         value: ''
     },{
@@ -112,6 +115,14 @@ export function getDimensionChartConfig(lang) {
         },
         valueSource: 'specified',
         value: 'bar',
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.showXAxisLabel,
+        name: 'isShowXLabel',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
     },{
         groupName: lang.basic,
         groupId: 3,

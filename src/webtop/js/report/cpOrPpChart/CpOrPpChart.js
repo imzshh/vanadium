@@ -85,7 +85,7 @@ class CpOrPpChart extends Component {
         if(isLoading){
             return false;
         }
-        const chartSet = Object.assign({},params,chartConfig,{lang});
+        const chartSet = Object.assign({},params,chartConfig,{lang,reportType: 'cp(k)/pp(k)'});
         const option = chartUtility.setRangeStatisticsChart(chartData,subChartData,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.cpOrPpChart);
         if(myChart){

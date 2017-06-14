@@ -50,7 +50,7 @@ export function getSixSigmaChartConfig(lang) {
     },{
         groupName: lang.time,
         groupId: 2,
-        label: lang.timeType,
+        label: lang.reportType,
         name: 'periodType',
         controlType: 'select',
         controlProps: {
@@ -97,7 +97,7 @@ export function getSixSigmaChartConfig(lang) {
     },{
         groupName: lang.time,
         groupId: 2,
-        label: lang.showType,
+        label: lang.timeType,
         name: 'reportDurationType',
         controlType: 'select',
         valueSource: 'specified',
@@ -130,13 +130,15 @@ export function getSixSigmaChartConfig(lang) {
         name: 'showFormatter',
         valueSource: 'specified',
         controlType: 'radioGroup',
-        controlChildren: [{
-            value: 'percentage',
-            name: lang.percentage
-        },{
-            value: 'number',
-            name: lang.amount
-        }],
+        controlProps: {
+            children: [{
+                value: 'percentage',
+                name: lang.percentage
+            },{
+                value: 'number',
+                name: lang.amount
+            }],
+        },
         value: 'percentage'
     },{
         groupName: lang.threshold,

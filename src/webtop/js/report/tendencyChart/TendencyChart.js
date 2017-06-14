@@ -24,10 +24,10 @@ class TendencyChart extends Component {
     render(){
         const {params,componentState,lang} = this.props;
         const {isLoading,tendencyMetrics} = this.state;
-        const {dimensionId,timeFrom,timeTo,limit} = params || {};
+        const {dimensionId,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !tendencyMetrics ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
         }
         if(!dimensionId){
@@ -119,7 +119,7 @@ class TendencyChart extends Component {
     setRequestArgs(){
         const {dimensionId,timeFrom,timeTo,codes,limit} = this.props.params || {};
         let options = null;
-        if(dimensionId && ((timeFrom && timeTo) || limit)){
+        if(dimensionId && ((timeFrom && timeTo) || limit || codes)){
             options = {
                 timeFrom: timeFrom,
                 timeTo: timeTo,

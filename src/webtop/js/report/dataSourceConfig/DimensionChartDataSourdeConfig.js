@@ -58,6 +58,9 @@ export function getDimensionChartConfig(lang) {
         editableInViewMode: true,
         controlType: 'number',
         valueSource: 'specified',
+        controlProps: {
+            min: 0
+        },
         value: ''
     }];
 }

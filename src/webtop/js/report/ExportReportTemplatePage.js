@@ -36,8 +36,7 @@ class ExportReportTemplatePage extends Component {
             });
         }
         const reportItems = [];
-        pages && Object.keys(pages).forEach((pageKey,index) => {
-            const page = pages[pageKey];
+        pages && pages.forEach((page,index) => {
             const pageAttributes = page.attributes && Object.assign({},page.attributes);
             if(paramsLength){
                 pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
@@ -85,7 +84,7 @@ class ExportReportTemplatePage extends Component {
         const {reportTpl} = nextState;
         if(reportTpl != this.state.reportTpl){
             const {pages} = reportTpl || {};
-            let len = pages ? (Object.keys(pages)).length : 0;
+            let len = pages ? pages.length : 0;
             if(len){
                 this.pageDataLoadCount = len;
             }else{

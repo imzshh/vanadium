@@ -80,7 +80,7 @@ class CpPpPage extends Component {
         return (
             <div>
                 <div className='v-left-form'>
-                    <Card title={lang.reportTimeTypeSelect}>
+                    <Card title={lang.reportType}>
                         <div className="v-form-center">
                             <ReportTimeTypeForm lang={lang} data={reportDurationType} onChange={this.handlePeriodChanged.bind(this)}/>
                         </div>

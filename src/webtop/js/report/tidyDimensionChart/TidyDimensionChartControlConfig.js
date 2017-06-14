@@ -69,6 +69,9 @@ export function getTidyDimensionChartConfig(lang) {
         label: lang.samplesCount,
         name: 'limit',
         controlType: 'number',
+        controlProps: {
+            min: 0
+        },
         valueSource: 'specified',
         value: ''
     },{
@@ -104,6 +107,14 @@ export function getTidyDimensionChartConfig(lang) {
         },
         valueSource: 'specified',
         value: 'bar',
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.showXAxisLabel,
+        name: 'isShowXLabel',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: true
     },{
         groupName: lang.basic,
         groupId: 3,

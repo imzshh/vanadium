@@ -27,7 +27,7 @@ class StatisticParamsSelectFormControl extends Component {
                 <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
                 </Button>
-                <span className={value && value.length ? "v-report-delete-btn" : "v-hide-div"} onClick={this.handleCancelPartId.bind(this)}>
+                <span className={value && value.length ? "v-report-icon-btn" : "v-hide-div"} onClick={this.handleCancelPartId.bind(this)}>
                     <Icon type="close-circle-o" />
                 </span>
             </div>

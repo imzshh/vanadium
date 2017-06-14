@@ -2,6 +2,7 @@
  * Created by benyue.liu on 2017/5/19.
  */
 import React, {Component} from 'react';
+import {Link} from 'react-router';
 import * as reduxUtility from '../../utilities/reduxUtility';
 import * as chartUtility from '../../utilities/chartUtility';
 import * as objectUtility from '../../utilities/objectUtility';
@@ -22,24 +23,31 @@ class DimensionChart extends Component {
     }
 
     render(){
-        const {params,componentState,lang,metricSet,selected} = this.props;
+        const {params,componentState,lang,metricSet,selected,dimension} = this.props;
         const {metrics,isLoading} = this.state;
-        const {dimensionId,timeFrom,timeTo,limit,DataSourceName} = params || {};
+        const {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
         const data = DataSourceName ? metricSet : metrics;
         const {dimensions} = data || {};
         let dimensionName = '';
         let rangeValue = '-';
         let meanValue = '-';
+        let partId = '';
         if(dimensions){
-            const {statistic,code,name} = dimensions[0] || {};
+            const {statistic,code,name,modelId} = dimensions[0] || {};
+            partId = modelId;
             const {range,average} = statistic || {};
             dimensionName = code || name;
             rangeValue = range ? range.toFixed(2) : '-';
             meanValue = average ? average.toFixed(2) : '-';
         }
+        if(!dimensionName && dimensionId && dimension){
+            const {code,name,modelId} = dimension["dimension_"+dimensionId] || {};
+            partId = modelId;
+            dimensionName = code || name;
+        }
         const chartClassName = isLoading || !data ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
         }
         if(!dimensionId){
@@ -51,7 +59,7 @@ class DimensionChart extends Component {
         }
         return (
             <ul className={controlTwoClassName}>
-                <li>{dimensionName}</li>
+                <li>{dimensionName && <Link to={`parts/${partId}/points/${dimensionId}/tendency`}>{dimensionName}</Link>}</li>
                 <li>
                     <ul className="v-dimension-control-header">
                         <li>Range:{rangeValue}</li>
@@ -78,6 +86,7 @@ class DimensionChart extends Component {
         this.myChart = echarts.init(this.refs.dimensionChart);
         const {metricSet,componentState,onLoaded} = this.props;
         const {DataSourceName} = this.props.params || {};
+        this.getDimensionData();
         if(DataSourceName){
             if(metricSet){
                 this.setDimensionChart();
@@ -146,6 +155,14 @@ class DimensionChart extends Component {
         }
     }
 
+    getDimensionData(){
+        const {detailsDimensionRequest,dimension,params} = this.props;
+        const {dimensionId} = params || {};
+        if((!dimension || !dimension['dimension_']) && dimensionId){
+            detailsDimensionRequest(dimensionId);
+        }
+    }
+
     listMetricsRequest(){
         const options = this.setRequestArgs();
         if(!options){
@@ -178,7 +195,7 @@ class DimensionChart extends Component {
     setRequestArgs(){
         const {dimensionId,timeFrom,timeTo,codes,limit} =  this.props.params || {};
         let options = null;
-        if(dimensionId && ((timeFrom && timeTo) || limit)){
+        if(dimensionId && ((timeFrom && timeTo) || limit || codes)){
             options = {
                 timeFrom: timeFrom,
                 timeTo: timeTo,
@@ -199,9 +216,11 @@ class DimensionChart extends Component {
 export default reduxUtility.connectComponent({
     component: DimensionChart,
     stateProps: [
-        'lang'
+        'lang',
+        'dimension'
     ],
     actionProps: [
-        'setError'
+        'setError',
+        'detailsDimensionRequest'
     ]
 });

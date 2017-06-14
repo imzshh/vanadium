@@ -20,10 +20,10 @@ class PageComponentsTree extends Component {
             componentNodes.push(<TreeNode key={componentKey} title={componentName} />);
         });
         if(id){
-            pageNodes.push(<TreeNode key="current_page" title={lang.pageAttribute}>{componentNodes}</TreeNode>);
+            pageNodes.push(<TreeNode key="current_page" title={lang.page}>{componentNodes}</TreeNode>);
         }
         if(reportAttributes){
-            reportNodes.push(<TreeNode key="report_one" title={lang.reportAttribute}>{pageNodes}</TreeNode>);
+            reportNodes.push(<TreeNode key="report_one" title={lang.report}>{pageNodes}</TreeNode>);
         }
         return (
             <Tree showLine={true} defaultExpandedKeys={['report_one','current_page']} selectedKeys={[selectedKey]}

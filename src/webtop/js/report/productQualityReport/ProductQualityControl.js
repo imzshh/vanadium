@@ -23,10 +23,10 @@ class ProductQualityControl extends Component {
     render(){
         const {params,componentState,lang} = this.props;
         const {isLoading,metricSet} = this.state;
-        const {timeFrom,timeTo,limit,partId,regionId,dimensionIds} = params || {};
+        const {timeFrom,timeTo,limit,codes,partId,regionId,dimensionIds} = params || {};
         const chartClassName = isLoading || !metricSet ? 'v-hide-div' : '';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
         }
         if(!partId && !regionId && !dimensionIds){
@@ -99,7 +99,7 @@ class ProductQualityControl extends Component {
     setRequestArgs() {
         const {partId,regionId,dimensionIds,timeFrom,timeTo,codes,limit} = this.props.params || {};
         let options = null;
-        if ((partId || regionId || (dimensionIds && dimensionIds.length)) && ((timeFrom && timeTo) || limit)) {
+        if ((partId || regionId || (dimensionIds && dimensionIds.length)) && ((timeFrom && timeTo) || limit || codes)) {
             options = {
                 includeDimensionStatistic: true,
                 modelId: partId,

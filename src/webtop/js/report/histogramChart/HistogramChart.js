@@ -24,10 +24,10 @@ class HistogramChart extends Component {
     render() {
         const {componentState,lang,params} = this.props;
         const {isLoading,histogramData} = this.state;
-        const {dimensionId,timeFrom,timeTo,limit} = params || {};
+        const {dimensionId,timeFrom,timeTo,limit,codes} = params || {};
         const chartClassName = isLoading || !histogramData ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
-        if(!((timeFrom && timeTo) || limit)){
+        if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
         }
         if(!dimensionId){
@@ -119,7 +119,7 @@ class HistogramChart extends Component {
     setRequestArgs() {
         const {dimensionId,timeFrom,timeTo,codes,limit} = this.props.params || {};
         let options = null;
-        if (dimensionId && ((timeFrom && timeTo) || limit)) {
+        if (dimensionId && ((timeFrom && timeTo) || limit || codes)) {
             options = {
                 timeFrom: timeFrom,
                 timeTo: timeTo,
