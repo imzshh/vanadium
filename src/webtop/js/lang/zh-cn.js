@@ -423,6 +423,7 @@ export default {
     measuringStartTime:'测量开始时间',
     measuringTime:'测量时间',
     measuringValue:'测量值',
+    measuringValueInfo:'测量值信息',
     menuItemAlarmManagement: '报警设置',
     menuItemAlarmView: '报警信息',
     menuItemCIIReport: 'CII报表',

@@ -72,6 +72,9 @@ class MakeReportToolBox extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('dimensionAttribute')}} draggable={true}>
                             <FontAwesome type="info"/><span>{lang.sampleInfo}</span>
                         </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('measuredValueInfo')}} draggable={true}>
+                            <FontAwesome type="info"/><span>{lang.measuringValueInfo}</span>
+                        </li>
                     </ul>
                 </GroupControl>
             </div>

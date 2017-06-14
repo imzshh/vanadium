@@ -24,7 +24,7 @@ function isTrendToleranceSet(tolerance) {
     return (TrendUpper || TrendUpper === 0) && (TrendLower || TrendLower === 0)
 }
 
-function isSpecToleranceSet(tolerance) {
+export function isSpecToleranceSet(tolerance) {
     const {SpecUpper,SpecLower} = tolerance || {};
     return (SpecUpper || SpecUpper === 0) && (SpecLower || SpecLower === 0)
 }
