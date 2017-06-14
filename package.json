@@ -11,7 +11,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "antd": "^2.10.4",
+    "antd": "^2.4.3",
     "babel-polyfill": "~6.7.4",
     "base-64": "~0.1.0",
     "bluebird": "~3.3.4",
