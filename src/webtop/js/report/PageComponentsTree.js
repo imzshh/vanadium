@@ -69,6 +69,9 @@ class PageComponentsTree extends Component {
             case 'measuredValueInfo':
                 componentName = lang.measuringValueInfo;
                 break;
+            case 'pagination':
+                componentName = lang.pagination;
+                break;
             case 'paretoChart':
                 componentName = lang.paretoChart;
                 break;

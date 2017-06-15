@@ -5,13 +5,14 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DimensionChartDataSource from './dataSourceControl/DimensionChartDataSource';
 import PartSizeQualificationRateDataSource from './dataSourceControl/PartSizeQualificationRateDataSource';
+import TendencyChartDataSource from './dataSourceControl/TendencyChartDataSource';
 
 class DataSourceCollectionControl extends Component {
 
     render(){
         const {dataSources,urlParams} = this.props;
         let dataSourceComponents = [];
-        dataSources && Object.keys(dataSources).forEach(key => {
+        dataSources && Object.keys(dataSources).forEach((key,index) => {
             const dataSource = dataSources[key];
             const {type,name,attributes,id} = dataSource;
             const options = {name,id};
@@ -32,11 +33,13 @@ class DataSourceCollectionControl extends Component {
                 DataSourceControl = DimensionChartDataSource;
             }else if(type == 'partSizePassRate'){
                 DataSourceControl = PartSizeQualificationRateDataSource;
+            }else if(type == 'tendencyChart'){
+                DataSourceControl = TendencyChartDataSource;
             }
             if(DataSourceControl == null){
                 return null;
             }
-            dataSourceComponents.push(<DataSourceControl key={id} options={options} onUpdate={this.updateDataSourceData.bind(this)}/>);
+            dataSourceComponents.push(<DataSourceControl key={index} options={options} onUpdate={this.updateDataSourceData.bind(this)}/>);
         });
         return (
             <div className="v-report-data-source-container">

@@ -361,6 +361,13 @@
   bottom: 0;
 }
 
+.v-pagination-wrapper {
+  padding: 5px 8px;
+  text-align: center;
+  min-width: 20px;
+  min-height: 20px;
+}
+
 .v-position-relative {
   position: relative;
 }
@@ -371,4 +378,11 @@
 
 .v-display-inline {
   display: inline;
+}
+
+.v-report-component-wrapper-border {
+  border: 1px dashed $border-color;
+  &:hover {
+    border: 1px solid $primary-color;
+  }
 }

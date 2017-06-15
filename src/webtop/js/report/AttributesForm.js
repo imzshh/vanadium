@@ -24,7 +24,7 @@ class AttributesForm extends Component {
     }
 
     render(){
-        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup,dataSource,params} = this.props;
+        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup,dataSource,params,pageSetting} = this.props;
         const {formItemModalVisible,AddFormItemModal,currentFormItem} = this.state;
         const addBtnLayout = {
             wrapperCol: {span: 22,offset: 1}
@@ -99,6 +99,12 @@ class AttributesForm extends Component {
                 groups = [].concat(groups,items);
             }
         });
+        let addBtnTitle = '';
+        if(level == 'page'){
+            addBtnTitle = lang.addPageAttribute;
+        }else if(level == 'report'){
+            addBtnTitle = lang.addReportAttribute
+        }
         return (
             <div className='v-attributes-form-init'>
                 <div className="v-attribute-component-form-content">
@@ -108,7 +114,7 @@ class AttributesForm extends Component {
                             (level == 'report' || level == 'page') && state != 'view' ?
                                 <FormItem {...addBtnLayout}>
                                     <Button type="dashed"  className="v-report-form-button" onClick={this.handleOpenAddFormItemModal.bind(this)}>
-                                        <Icon type="plus"/>
+                                        <Icon type="plus"/> {addBtnTitle}
                                     </Button>
                                 </FormItem> : ''
                         }

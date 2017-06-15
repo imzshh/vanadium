@@ -95,10 +95,10 @@ class MeasuredValueInfo extends Component {
             <div className="v-measured-info-modal">
                 <ul className="v-measured-info-list">
                     <li>{lang.dimension}：{code}</li>
-                    <li>{lang.actual}：{actualValue}</li>
-                    <li>{lang.deviation}：{deviationValue}</li>
-                    <li>us：{usValue}</li>
-                    <li>ls：{lsValue}</li>
+                    <li>{lang.actual}：{actualValue || '-'}</li>
+                    <li>{lang.deviation}：{deviationValue || '-'}</li>
+                    <li>us：{usValue || '-'}</li>
+                    <li>ls：{lsValue || '-'}</li>
                 </ul>
             </div>
         </div>

@@ -45,7 +45,7 @@ export function getDimensionAttributeConfig(lang) {
         label: lang.dataSource,
         name: 'DataSourceName',
         valueSource: 'specified',
-        controlType: 'string',
+        controlType: 'select',
         value: ''
     },{
         groupName: lang.image,

@@ -91,6 +91,17 @@ export function getTendencyChartConfig(lang) {
         valueSource: 'specified',
         value: ''
     },{
+        groupName: lang.binding,
+        groupId: 5,
+        label: lang.dataSource,
+        name: 'DataSourceName',
+        valueSource: 'specified',
+        controlType: 'select',
+        controlProps: {
+            children: []
+        },
+        value: ''
+    },{
         groupName: lang.basic,
         groupId: 3,
         label: lang.dimension,
