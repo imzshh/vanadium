@@ -6,11 +6,13 @@ import PropTypes from 'prop-types';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
+import * as uploadUtility from '../utilities/uploadUtility';
 import DataSourceCollectionControl from './DataSourceCollectionControl';
 import MakeReportToolBox from './MakeReportToolBox';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
+import {getFormConfig} from './reportFormConfigIndex';
 import {Form,Modal,message} from 'antd';
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
@@ -61,7 +63,7 @@ class MakeReportPage extends Component {
             makeReportLayout = 'v-make-report-in-part';
         }
         return (
-            <div className={makeReportLayout}>
+            <div className={makeReportLayout} id="make_report_in_part">
                 <div className="v-main-container">
                     <div className='v-make-report-page'>
                         <div className="v-make-report-tool">
@@ -79,6 +81,7 @@ class MakeReportPage extends Component {
                                     <div id="make_report_canvas" className="v-canvas-component-container" style={{zoom: zoom || 1}}
                                          onMouseDown={this.handleListenMouseDown.bind(this)} onContextMenu={this.handleListenCanvasContextMenu.bind(this)}
                                          onMouseMove={this.handleListenMouseMove.bind(this)} onMouseUp={this.handleListenMouseUp.bind(this)}
+                                         onDragEnter={this.handleListenDragEnter.bind(this)}
                                          onDragOver={this.handleListenDragOver.bind(this)} onDrop={this.handleDragEnd.bind(this)}>
                                         <ul className="v-report-canvas-content-tools" style={rightClickSet}>
                                             <li onMouseDown={this.handleDeleteCurrentComponent.bind(this)}>{lang.delete}</li>
@@ -111,12 +114,23 @@ class MakeReportPage extends Component {
 
     componentDidMount() {
         this.isMountedReportFlag = true;
+        const {repositories,listRepositories,params} = this.props;
+        const {partId} = params || {};
         const $div = document.getElementById('make_report');
         const $canvas = document.getElementById('make_report_canvas');
+        let partWrapperOffsetTop = 0;
+        if(partId){
+            const $partWrapper = document.getElementById('make_report_in_part');
+            $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
+        }
         this.boxCoordinate = {
-            top: $div.offsetTop + $canvas.offsetTop,
+            top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop,
             left: $div.offsetLeft + $canvas.offsetLeft,
         };
+
+        if(!repositories){
+            listRepositories();
+        }
         this.addResizeCanvasListener();
         this.initReportPage();
     }
@@ -148,6 +162,7 @@ class MakeReportPage extends Component {
 
     addResizeCanvasListener(){
         this.shifyKeyBoardState = null;
+        const {partId} = this.props.params;
         webtopUtility.addEventHandler('keydown',(e) => {
             const {currentComponentKey} = this.state;
             const isCancelPreventDefault = e.keyCode == 16 || e.keyCode == 37 || e.keyCode == 38 ||
@@ -194,8 +209,13 @@ class MakeReportPage extends Component {
             if(this.isMountedReportFlag){
                 const $div = document.getElementById('make_report');
                 const $canvas = document.getElementById('make_report_canvas');
+                let partWrapperOffsetTop = 0;
+                if(partId){
+                    const $partWrapper = document.getElementById('make_report_in_part');
+                    $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
+                }
                 this.boxCoordinate = {
-                    top: $div.offsetTop + $canvas.offsetTop,
+                    top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop,
                     left: $div.offsetLeft + $canvas.offsetLeft,
                 };
             }
@@ -654,9 +674,16 @@ class MakeReportPage extends Component {
     /*---------------------------------- select or switch end ---------------------------------*/
 
     /*---------------------------------- drag or drop start ---------------------------------*/
+    handleListenDragEnter(ev){
+        ev = ev || window.event;
+        ev.preventDefault();
+        ev.stopPropagation();
+    }
+
     handleListenDragOver(ev){
         ev = ev || window.event;
         ev.preventDefault();
+        ev.stopPropagation();
         if(this.isEndDragFlag){
             return;
         }
@@ -671,8 +698,52 @@ class MakeReportPage extends Component {
         return true;
     }
 
-    handleDragEnd(){
-        this.isEndDragFlag = true;
+    handleDragEnd(ev){
+        ev = ev || window.event;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const data = ev.dataTransfer;
+        if(!data || !data.files[0]){
+            this.isEndDragFlag = true;
+            return false;
+        }
+        const file = data.files[0];
+        this.uploadImageRequest(file);
+    }
+
+    uploadImageRequest(file){
+        const {setError,repositories,lang} = this.props;
+        uploadUtility.uploadImage(file,repositories,(err,data) => {
+            if(this.isMountedReportFlag){
+                if(err){
+                    setError && setError(err);
+                    return false;
+                }
+                const componentAttributes = getFormConfig(lang,'image');
+                let attributes = [];
+                componentAttributes && componentAttributes.forEach(item => {
+                    let {value,name,valueSource,sourceFieldName} = item;
+                    if(name == 'width'){
+                        value = data.width;
+                    }else if(name == 'height'){
+                        value = data.height;
+                    }else if(name == 'imageData'){
+                        value = data.imgData;
+                    }
+                    if(sourceFieldName){
+                        attributes.push({name,valueSource,sourceFieldName});
+                    }else{
+                        attributes.push({value,name,valueSource});
+                    }
+                });
+                this.handleSetReport({
+                    type: 'image',
+                    id: uuid.v1(),
+                    attributes: attributes
+                });
+                this.isEndDragFlag = true;
+            }
+        });
     }
     /*---------------------------------- drag or drop end ---------------------------------*/
 
@@ -1070,10 +1141,12 @@ MakeReportPage.contextTypes = {
 export default reduxUtility.connectComponent({
     component: MakeReportPage,
     stateProps: [
-        'lang'
+        'lang',
+        'repositories',
     ],
     actionProps: [
         'setError',
-        'listReportTemplatesRequest'
+        'listReportTemplatesRequest',
+        'listRepositories'
     ]
 });
