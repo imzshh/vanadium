@@ -94,7 +94,8 @@ class MakeReportPage extends Component {
                         </div>
                         <div className="v-make-report-set">
                             <ReportParamsSetBox selectedKey={currentComponentKey} dataSource={pageDataSource} reportTpl={reportTpl} pageIndex={currentPageIndex}
-                                                isUpdate={isUpdateFormParams} params={params} onChange={this.handleComponentFormParamsChange.bind(this)}
+                                                isUpdate={isUpdateFormParams} params={params} pageSetting={currentPageInfo}
+                                                onChange={this.handleComponentFormParamsChange.bind(this)}
                                                 onTreeSelect={this.handleComponentTreeNodeSelect.bind(this)}
                                                 onDataChange={this.handleDataSourcesFormChange.bind(this)}/>
                         </div>
@@ -355,8 +356,14 @@ class MakeReportPage extends Component {
     }
 
     setReportTemplate(reportTemplate){
+        const {pages} = reportTemplate || {};
+        let total = 1;
+        if(pages && pages.length){
+            total = pages.length;
+        }
         this.setState({
             reportTpl: reportTemplate,
+            currentPageInfo: {total: total || 1,pageNum:1},
             currentPageIndex: 0,
             isUpdateFormParams: !this.state.isUpdateFormParams
         });
@@ -753,19 +760,19 @@ class MakeReportPage extends Component {
             const componentAttributes = Object.assign({},attributes);
             const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
             if(componentAttributes.top && top !== undefined){
-                componentAttributes.top.value = top;
+                componentAttributes.top.value = top - (top % 10);
             }
             if(componentAttributes.left && left !== undefined){
-                componentAttributes.left.value = left;
+                componentAttributes.left.value = left - (left % 10);
             }
             if(componentAttributes.width){
                 if(width !== undefined && width > 0 && type != 'line'){
-                    componentAttributes.width.value = width;
+                    componentAttributes.width.value = width - (width % 10);
                 }
             }
             if(componentAttributes.height){
                 if(height !== undefined && height > 0 && type != 'line'){
-                    componentAttributes.height.value = height;
+                    componentAttributes.height.value = height - (height % 10);
                 }
             }
             if(componentAttributes.beginX){
@@ -915,40 +922,42 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- move component setting start ---------------------------------*/
     changeCurrentComponent(e){
-        const initXY = this.initComponentMoveXY;
-        let xValue = e.pageX,yValue = e.pageY;
-        if(initXY){
-            xValue = e.pageX - initXY.x;
-            yValue = e.pageY - initXY.y;
+        const initPosition = this.initComponentMoveXY;
+        let deltaX = e.pageX,deltaY = e.pageY;
+        if(initPosition){
+            deltaX = e.pageX - initPosition.x;
+            deltaY = e.pageY - initPosition.y;
         }
-        if((xValue || xValue === 0) && (yValue || yValue === 0)){
+        if((deltaX || deltaX === 0) && (deltaY || deltaY === 0)){
             const {currentComponentKey,currentPageIndex,reportTpl} = this.state;
             const {pages} = reportTpl || {};
             const pageComponents = pages[currentPageIndex].components;
-            const xy = this.curentComponentXY;
-            const {x,y,beginX,beginY,endX,endY} = xy || {};
+            const curentComponentPosition = this.curentComponentXY;
+            const {x, y, beginX, beginY, endX, endY} = curentComponentPosition || {};
             if(pageComponents && currentComponentKey){
                 const {id,attributes,type} = pageComponents[currentComponentKey] || {};
                 let componentAttributes = Object.assign({},attributes);
                 if(type == 'line'){
                     if(componentAttributes.beginY){
-                        componentAttributes.beginY.value = beginY ? beginY + yValue : yValue;
+                        componentAttributes.beginY.value = beginY ? beginY + deltaY : deltaY;
                     }
                     if(componentAttributes.beginX){
-                        componentAttributes.beginX.value = beginX ? beginX + xValue : xValue;
+                        componentAttributes.beginX.value = beginX ? beginX + deltaX : deltaX;
                     }
                     if(componentAttributes.endX){
-                        componentAttributes.endX.value = endX ? endX + xValue : xValue;
+                        componentAttributes.endX.value = endX ? endX + deltaX : deltaX;
                     }
                     if(componentAttributes.endY){
-                        componentAttributes.endY.value = endY ? endY + yValue : yValue;
+                        componentAttributes.endY.value = endY ? endY + deltaY : deltaY;
                     }
                 }else{
                     if(componentAttributes.top){
-                        componentAttributes.top.value = y ? y + yValue : yValue;
+                        const topCoordinateValue = y ? y + deltaY : deltaY;
+                        componentAttributes.top.value = topCoordinateValue - (topCoordinateValue % 10);
                     }
                     if(componentAttributes.left){
-                        componentAttributes.left.value = x ? x + xValue : xValue;
+                        const leftCoordinateValue = x ? x + deltaX : deltaX;
+                        componentAttributes.left.value = leftCoordinateValue - (leftCoordinateValue % 10);
                     }
                 }
                 const componentsJson = Object.assign({},pageComponents);
