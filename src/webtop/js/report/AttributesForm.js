@@ -24,7 +24,7 @@ class AttributesForm extends Component {
     }
 
     render(){
-        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup,dataSource,params} = this.props;
+        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup,dataSource,params,pageSetting} = this.props;
         const {formItemModalVisible,AddFormItemModal,currentFormItem} = this.state;
         const addBtnLayout = {
             wrapperCol: {span: 22,offset: 1}

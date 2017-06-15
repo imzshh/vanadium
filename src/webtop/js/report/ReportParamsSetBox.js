@@ -21,16 +21,16 @@ class ReportParamsSetBox extends Component {
     }
 
     render(){
-        const {lang,component,state,reportTpl,pageIndex,dataSource,selectedKey,params} = this.props;
+        const {lang,state,reportTpl,pageIndex,dataSource,selectedKey,params,pageSetting} = this.props;
         const {selectedTabKey} = this.state;
-        const {id} = component || {};
         let formConfig = [];
         let pageAttributes = [];
-        let currentFormItems = [];
+        let currentFormItems = {};
         let formLevel = "";
         let attributeObj = {};
         let isGroup = false;
         let currentPage = null;
+        let currentComponentType = null;
         const {pages,attributes,dataSources} = reportTpl || {};
         if("report_one" == selectedKey){
             currentFormItems = attributes;
@@ -59,16 +59,32 @@ class ReportParamsSetBox extends Component {
                         isGroup = true;
                         formLevel = "component";
                         attributeObj = currentComponent.attributes;
-                        if(id == selectedKey){
-                            attributeObj = component.attributes;
-                        }
+                        currentComponentType = currentComponent.type;
                         formConfig = getFormConfig(lang,currentComponent.type);
                     }
                 });
             }
         });
         formConfig && formConfig.forEach(item => {
-            const attribute = attributeObj[item.name];
+            const attribute = attributeObj[item.name] || {};
+            if(currentComponentType == 'pagination' && item.name == 'paginationType'){
+                const {pageNum = 1,total = 1} = pageSetting || {};
+                const controlProps = attribute && attribute.controlProps || {};
+                controlProps.children = [{
+                    value: 'normal',
+                    name: pageNum
+                },{
+                    value: 'normalFull',
+                    name: `${pageNum}/${total}`
+                },{
+                    value: 'pageNumShort',
+                    name: lang.pageNumShort(pageNum),
+                },{
+                    value: 'pageNumFull',
+                    name: lang.pageNumFull(pageNum,total)
+                }];
+                attribute.controlProps = controlProps;
+            }
             currentFormItems[item.name] = Object.assign({},item,attribute);
         });
         return(
@@ -87,7 +103,7 @@ class ReportParamsSetBox extends Component {
                 </div>
                 <div className="v-attribute-component-form">
                     <AttributesForm state={state} formItems={currentFormItems} reportFormItems={attributes} dataSource={dataSource}
-                                    level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes} params={params}
+                                    level={formLevel} isGroup={isGroup} pageFormItems={pageAttributes} params={params} pageSetting={pageSetting}
                                     formState={selectedKey} onChange={this.handleListenCurrentFormChange.bind(this)}/>
                 </div>
             </div>

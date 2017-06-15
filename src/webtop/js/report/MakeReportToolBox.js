@@ -26,6 +26,9 @@ class MakeReportToolBox extends Component {
                         <li onDragEnd={() => {this.handleSetReportBox('line')}} draggable={true}>
                             <FontAwesome type="minus"/><span>{lang.straightLine}</span>
                         </li>
+                        <li onDragEnd={() => {this.handleSetReportBox('pagination')}} draggable={true}>
+                            <FontAwesome type="paperclip"/><span>{lang.pagination}</span>
+                        </li>
                     </ul>
                 </GroupControl>
                 <GroupControl title={lang.quality}>

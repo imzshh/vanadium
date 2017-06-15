@@ -13,6 +13,7 @@ import ImageControl from './image/ImageControl';
 import LineControl from './line/LineControl';
 import MeasuredValueInfoControl from './measuredValueInfo/MeasuredValueInfoControl';
 import NodeControl from './node/NodeControl';
+import PaginationControl from './pagination/PaginationControl';
 import ParetoChartControl from './paretoChart/ParetoChartControl';
 import PartSizeQualificationRateControl from './partSizeQualificationRate/PartSizeQualificationRateControl';
 import ProductQualityReportControl from './productQualityReport/ProductQualityReportControl';
@@ -67,6 +68,9 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'node':
                     ComponentType = NodeControl;
+                    break;
+                case 'pagination':
+                    ComponentType = PaginationControl;
                     break;
                 case 'paretoChart':
                     ComponentType = ParetoChartControl;
