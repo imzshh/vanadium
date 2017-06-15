@@ -22,10 +22,11 @@ class TendencyChart extends Component {
     }
 
     render(){
-        const {params,componentState,lang} = this.props;
+        const {params,componentState,dataSource,lang} = this.props;
         const {isLoading,tendencyMetrics} = this.state;
-        const {dimensionId,timeFrom,timeTo,limit,codes} = params || {};
-        const chartClassName = isLoading || !tendencyMetrics ? 'v-hide-div' : 'v-report-chart';
+        const {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
+        const data = DataSourceName ? dataSource : tendencyMetrics;
+        const chartClassName = isLoading || !data ? 'v-hide-div' : 'v-report-chart';
         let subTitle = '';
         if(!((timeFrom && timeTo) || limit || codes)){
             subTitle = lang.noSelectedSamples;
@@ -39,7 +40,7 @@ class TendencyChart extends Component {
         return (
             <div className='v-report-chart'>
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!tendencyMetrics && !isLoading} title={lang.tendencyChart} subTitle={subTitle}/>
+                <DefaultContentPromptControl isShow={!data && !isLoading} title={lang.tendencyChart} subTitle={subTitle}/>
                 <div ref="tendencyChart" className={chartClassName}/>
             </div>
         )
@@ -48,14 +49,46 @@ class TendencyChart extends Component {
     componentDidMount(){
         this.isMountedFlag = true;
         this.myChart = echarts.init(this.refs.tendencyChart);
-        this.listMetricsRequest();
+        const {dataSource,componentState,onLoaded} = this.props;
+        const {DataSourceName} = this.props.params || {};
+        if(DataSourceName){
+            if(dataSource){
+                this.setTendencyChart();
+                if(componentState == "export"){
+                    onLoaded && onLoaded();
+                }
+            }else{
+                this.setState({
+                    isLoading: true
+                });
+            }
+        }else{
+            this.listMetricsRequest();
+        }
+    }
+
+    componentWillReceiveProps(nextProps,nextState){
+        const {params,dataSource} = nextProps;
+        const {DataSourceName} = params || {};
+        if(DataSourceName && dataSource != this.props.dataSource){
+            this.setState({
+                isLoading: false
+            });
+        }
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,chartConfig} = this.props;
+        const {onLoaded,componentState,params,chartConfig,dataSource} = this.props;
+        const {DataSourceName} = params || {};
         const {tendencyMetrics,isDataLoaded} = this.state;
-        const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = tendencyMetrics != nextState.tendencyMetrics || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
+        let isUpdateChart = tendencyMetrics != nextState.tendencyMetrics || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        let isLoaded = isDataLoaded;
+        if(DataSourceName){
+            isUpdateData = false;
+            isLoaded = dataSource != nextProps.dataSource;
+            isUpdateChart = dataSource != nextProps.dataSource || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        }
         if(isUpdateData){
             this.listMetricsRequest();
         }
@@ -64,7 +97,7 @@ class TendencyChart extends Component {
             this.setTendencyChart();
         }
         myChart && myChart.resize();
-        if(isDataLoaded && componentState == "export"){
+        if(isLoaded && componentState == "export"){
             onLoaded && onLoaded();
         }
     }
@@ -74,13 +107,12 @@ class TendencyChart extends Component {
     }
 
     setTendencyChart(){
-        const {lang,params,chartConfig} = this.props;
-        const {tendencyMetrics,isLoading} = this.state;
-        if(isLoading){
-            return false;
-        }
+        const {lang,params,dataSource,chartConfig} = this.props;
+        const {tendencyMetrics} = this.state;
+        const {DataSourceName} = params || {};
         const chartSet = Object.assign({},params,chartConfig,{lang});
-        const option = chartUtility.setMetricChart(tendencyMetrics,chartSet);
+        const chartData = DataSourceName ? dataSource : tendencyMetrics;
+        const option = chartUtility.setMetricChart(chartData,chartSet);
         let myChart = this.myChart;
         if(myChart){
             myChart.setOption(option);

@@ -93,6 +93,7 @@ class ReportTemplateCanvasControl extends Component {
                     break;
                 case 'tendencyChart':
                     ComponentType = TendencyChartControl;
+                    currentDataSource = dataSource;
                     break;
                 case 'text':
                     ComponentType = TextControl;

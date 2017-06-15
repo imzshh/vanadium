@@ -25,6 +25,7 @@ class ReportParamsSetBox extends Component {
         const {selectedTabKey} = this.state;
         let formConfig = [];
         let pageAttributes = [];
+        let dataSourceList = [];
         let currentFormItems = {};
         let formLevel = "";
         let attributeObj = {};
@@ -38,6 +39,7 @@ class ReportParamsSetBox extends Component {
         }
         dataSources && Object.keys(dataSources).forEach(key => {
             const {type,name} = dataSources[key];
+            dataSourceList.push({value: name,name: name});
             if(key == selectedKey){
                 formLevel = "dataSource";
                 attributeObj = dataSources[key].attributes;
@@ -83,6 +85,11 @@ class ReportParamsSetBox extends Component {
                     value: 'pageNumFull',
                     name: lang.pageNumFull(pageNum,total)
                 }];
+                attribute.controlProps = controlProps;
+            }
+            if(item.name == 'DataSourceName' && item.controlType == 'select'){
+                const controlProps = attribute && attribute.controlProps || {};
+                controlProps.children = dataSourceList;
                 attribute.controlProps = controlProps;
             }
             currentFormItems[item.name] = Object.assign({},item,attribute);
