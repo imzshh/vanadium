@@ -37,7 +37,6 @@ class TendencyChartControl extends Component {
                 }
             });
         }
-        console.log(111,DataSourceName,dataSource);
         if(componentState == 'export'){
             return <div className='v-report-component' style={defaultStyle}>
                 <TendencyChart componentState={componentState} params={params} chartConfig={config} dataSource={metricSet}
