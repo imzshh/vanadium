@@ -26,7 +26,7 @@ class AttributesFormItem extends Component {
     render(){
         const {formItem,reportAttributes,pageAttributes,state,level,params,lang} = this.props;
         const {isShowBindValueSourceBox,checkedValueSource} = this.state;
-        const {controlType,value,label,controlProps = {},sourceFieldName,valueSource,disableEditAttribute} = formItem || {};
+        const {controlType,value,label,name,controlProps = {},sourceFieldName,valueSource,disableEditAttribute,bindable} = formItem || {};
         let ComponentItem = controlType && attributesItems[controlType];
         if(!ComponentItem){
             return null;
@@ -82,7 +82,7 @@ class AttributesFormItem extends Component {
             <div className="v-position-relative">
                 <div className={isShowIcon ? "v-attributes-item" : "v-view-attributes-item"}>
                     <div className="v-attribute-icon">
-                        <div onClick={this.handleTriggerBindingState.bind(this)}>
+                        <div onClick={this.handleTriggerBindingState.bind(this)} className={bindable === false || name == 'zoom' ? "v-hide-div" : "v-cursor-pointer"}>
                             <div className={fontClassName}>
                                 <FontAwesome type='link' />
                             </div>

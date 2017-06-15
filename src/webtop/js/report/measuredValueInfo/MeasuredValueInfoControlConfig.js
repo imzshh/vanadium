@@ -19,6 +19,19 @@ export function getMeasuredValueInfoConfig(lang) {
         valueSource: 'specified',
         value: 0
     },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.zIndex,
+        name: 'zIndex',
+        controlType: 'number',
+        controlProps: {
+            min: 1,
+            max: 20,
+            step: 1
+        },
+        valueSource: 'specified',
+        value: 1
+    },{
         groupName: lang.binding,
         groupId: 5,
         label: lang.dataSource,
@@ -34,5 +47,64 @@ export function getMeasuredValueInfoConfig(lang) {
         controlType: 'dimension',
         valueSource: 'specified',
         value: ''
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.showDimensionName,
+        name: 'isShowDimensionName',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.labelType,
+        name: 'labelType',
+        controlType: 'select',
+        controlProps: {
+            children: [{
+                value: 'noDisplay',
+                name: lang.noDisplay
+            },{
+                value: 'actual',
+                name: lang.showActual
+            },{
+                value: 'deviation',
+                name: lang.showDeviation
+            }]
+        },
+        valueSource: 'specified',
+        value: 'noDisplay'
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.showTypeName,
+        name: 'isShowLabelName',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.labelPosition,
+        name: 'position',
+        controlType: 'radioGroup',
+        controlProps: {
+            children: [{
+                value: 'top',
+                name: lang.top
+            },{
+                value: 'bottom',
+                name: lang.bottom
+            },{
+                value: 'left',
+                name: lang.left
+            },{
+                value: 'right',
+                name: lang.right
+            }]
+        },
+        valueSource: 'specified',
+        value: 'top'
     }];
 }

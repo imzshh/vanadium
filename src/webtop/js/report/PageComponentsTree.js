@@ -3,7 +3,7 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Tree,Icon,Button} from 'antd';
+import {Tree} from 'antd';
 const TreeNode = Tree.TreeNode;
 
 class PageComponentsTree extends Component {
@@ -65,6 +65,9 @@ class PageComponentsTree extends Component {
                 break;
             case 'line':
                 componentName = lang.straightLine;
+                break;
+            case 'measuredValueInfo':
+                componentName = lang.measuringValueInfo;
                 break;
             case 'paretoChart':
                 componentName = lang.paretoChart;

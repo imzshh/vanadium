@@ -57,9 +57,13 @@ class DimensionChart extends Component {
         if(selected){
             controlTwoClassName = "v-dimension-control-two v-dimension-chart-control-move";
         }
+        let dimensionNameHtml = dimensionName;
+        if(componentState == 'view' || componentState == 'export'){
+            dimensionNameHtml = dimensionName && <Link to={`parts/${partId}/points/${dimensionId}/tendency`}>{dimensionName}</Link>;
+        }
         return (
             <ul className={controlTwoClassName}>
-                <li>{dimensionName && <Link to={`parts/${partId}/points/${dimensionId}/tendency`}>{dimensionName}</Link>}</li>
+                <li>{dimensionNameHtml}</li>
                 <li>
                     <ul className="v-dimension-control-header">
                         <li>Range:{rangeValue}</li>

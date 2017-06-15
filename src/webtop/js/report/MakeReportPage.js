@@ -235,23 +235,23 @@ class MakeReportPage extends Component {
         const  pageId = uuid.v1();
         const reportTpl = {
             attributes: {
-                paperType: {
-                    label: lang.paperType,
-                    name: 'paperType',
-                    controlType: 'select',
-                    controlProps: {
-                        children: [{
-                            value: 'portrait',
-                            name: lang.verticalDir
-                        },{
-                            value: 'landscape',
-                            name: lang.horizontalDir
-                        }],
-                    },
-                    valueSource: 'specified',
-                    value: 'landscape',
-                    disableEditAttribute: true
-                },
+                // paperType: {
+                //     label: lang.paperType,
+                //     name: 'paperType',
+                //     controlType: 'select',
+                //     controlProps: {
+                //         children: [{
+                //             value: 'portrait',
+                //             name: lang.verticalDir
+                //         },{
+                //             value: 'landscape',
+                //             name: lang.horizontalDir
+                //         }],
+                //     },
+                //     valueSource: 'specified',
+                //     value: 'landscape',
+                //     disableEditAttribute: true
+                // },
                 zoom: {
                     label: lang.zoomRate,
                     name: 'zoom',
@@ -264,6 +264,7 @@ class MakeReportPage extends Component {
                     },
                     editableInViewMode: true,
                     disableEditAttribute: true,
+                    bindable: false,
                     valueSource: 'specified',
                     value: 1
                 }
@@ -271,7 +272,17 @@ class MakeReportPage extends Component {
             dataSources: {},
             pages: [{
                 id: pageId,
-                attributes: {},
+                attributes: {
+                    pageName: {
+                        label: lang.title,
+                        name: 'pageName',
+                        controlType: 'string',
+                        disableEditAttribute: true,
+                        bindable: false,
+                        valueSource: 'specified',
+                        value: ""
+                    }
+                },
                 components: {}
             }]
         };

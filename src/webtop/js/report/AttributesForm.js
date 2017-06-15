@@ -33,7 +33,7 @@ class AttributesForm extends Component {
         let dataSourceValue = null,collectionSelectType = null;
         formItems && Object.keys(formItems).forEach((key,i) => {
             const formItem = formItems[key];
-            let {valueSource,name,value,controlProps} = formItem;
+            let {valueSource,name,value,controlProps,editableInViewMode,relevanceSource,relevanceField} = formItem;
             let items = [],itemCroup = itemGroupObj['group_'+formItem.groupId];
             if(itemCroup){
                 items = itemCroup.items;
@@ -67,7 +67,6 @@ class AttributesForm extends Component {
             if(!valueSource && formItem.groupId == null){
                 return;
             }
-            let {editableInViewMode,relevanceSource,relevanceField} = formItem || {};
             let isHide = false;
             if(relevanceSource){
                 isHide = true;
@@ -75,6 +74,9 @@ class AttributesForm extends Component {
                 if(relevanceField && relevanceField == relevanceValue){
                     isHide = false;
                 }
+            }
+            if(name == 'paperType'){
+                isHide = true;
             }
             if(state != 'view' || editableInViewMode){
                 !isHide && items.push(<AttributesFormItem key={i} formItem={formItem} reportAttributes={reportFormItems}
