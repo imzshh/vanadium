@@ -63,9 +63,17 @@ gulp.task("vendors-babel-polyfill", function () {
         .pipe(gulp.dest(destinationRoot + '/lib/babel-polyfill-' + versions.babelPolyfill));
 });
 
-gulp.task("vendors-font-awesome", function () {
-    return gulp.src(nodeRoot + '/font-awesome/*.*')
-        .pipe(gulp.dest(destinationRoot + '/lib/font-awesome-' + versions.fontAwesome));
+gulp.task("vendors-font-awesome-css", function () {
+    return gulp.src(nodeRoot + '/font-awesome/css/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/font-awesome-' + versions.fontAwesome + '/css'));
+});
+
+gulp.task("vendors-font-awesome-fonts", function () {
+    return gulp.src(nodeRoot + '/font-awesome/fonts/*.*')
+        .pipe(gulp.dest(destinationRoot + '/lib/font-awesome-' + versions.fontAwesome + '/fonts'));
+});
+
+gulp.task("vendors-font-awesome", ["vendors-font-awesome-css", "vendors-font-awesome-fonts"], function () {
 });
 
 gulp.task("vendors", ["vendors-antd", "vendors-babel-polyfill", "vendors-font-awesome"], function () {
