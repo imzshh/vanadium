@@ -264,6 +264,7 @@ class MakeReportPage extends Component {
                     },
                     editableInViewMode: true,
                     disableEditAttribute: true,
+                    bindable: false,
                     valueSource: 'specified',
                     value: 1
                 }
@@ -271,7 +272,17 @@ class MakeReportPage extends Component {
             dataSources: {},
             pages: [{
                 id: pageId,
-                attributes: {},
+                attributes: {
+                    pageName: {
+                        label: lang.name,
+                        name: 'pageName',
+                        controlType: 'string',
+                        disableEditAttribute: true,
+                        bindable: false,
+                        valueSource: 'specified',
+                        value: ""
+                    }
+                },
                 components: {}
             }]
         };

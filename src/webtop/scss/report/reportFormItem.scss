@@ -10,7 +10,6 @@
   width: 20px;
   height: 26px;
   line-height: 26px;
-  cursor: pointer;
 }
 
 .v-attribute-label {
@@ -32,6 +31,10 @@
 
 .v-icon-display {
   display: none;
+}
+
+.v-cursor-pointer {
+  cursor: pointer;
 }
 
 .v-attributes-item {

@@ -67,9 +67,13 @@ class DimensionChart extends Component {
             controlClassName = "v-dimension-control v-dimension-chart-control-move";
         }
         const statisticOptions = this.parseStatisticParams();
+        let dimensionNameHtml = dimensionName;
+        if(componentState == 'view' || componentState == 'export'){
+            dimensionNameHtml = dimensionName && <Link to={`parts/${partId}/points/${dimensionId}/tendency`}>{dimensionName}</Link>;
+        }
         return (
             <ul className={controlClassName}>
-                <li>{dimensionName && <Link to={`parts/${partId}/points/${dimensionId}/tendency`}>{dimensionName}</Link>}</li>
+                <li>{dimensionNameHtml}</li>
                 <li>
                     <ul className="v-dimension-control-header">
                         <li>{specLowerValue}</li>

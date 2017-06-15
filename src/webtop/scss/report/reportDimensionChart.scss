@@ -15,7 +15,6 @@
     &:nth-child(1) {
       line-height: 15px;
       text-align: center;
-      cursor: pointer;
     }
     &:nth-child(3) {
       height: 100px;
@@ -75,7 +74,6 @@
     &:nth-child(1) {
       line-height: 15px;
       text-align: center;
-      cursor: pointer;
     }
     &:last-child {
       height: 78px;
@@ -116,9 +114,10 @@
     }
   }
 }
+
 .v-measured-info-modal {
   display: none;
-  position: relative;
+  position: absolute;
   width: 200px;
   min-height: 50px;
   z-index: 10000;
@@ -144,4 +143,37 @@
   &:hover {
     border: 1px solid $primary-color;
   }
+}
+
+.v-measured-info-top-label {
+  position: absolute;
+  top: -20px;
+  left: -50px;
+  text-align: center;
+}
+
+.v-measured-info-left-label {
+  position: absolute;
+  left: -105px;
+  top: -5px;
+  text-align: right;
+}
+
+.v-measured-info-right-label {
+  position: absolute;
+  top: -5px;
+  right: -105px;
+}
+
+.v-measured-info-bottom-label {
+  position: absolute;
+  bottom: -20px;
+  left: -50px;
+  text-align: center;
+}
+
+.v-measured-info-label {
+  min-width: 100px;
+  min-height: 20px;
+  background-color: #fff;
 }
