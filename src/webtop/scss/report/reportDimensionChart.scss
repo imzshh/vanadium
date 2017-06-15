@@ -148,15 +148,19 @@
 .v-measured-info-top-label {
   position: absolute;
   top: -20px;
-  left: -50px;
-  text-align: center;
+  left: -45px;
+  .v-measured-info-label {
+    text-align: center;
+  }
 }
 
 .v-measured-info-left-label {
   position: absolute;
   left: -105px;
   top: -5px;
-  text-align: right;
+  .v-measured-info-label {
+    text-align: right;
+  }
 }
 
 .v-measured-info-right-label {
@@ -168,12 +172,32 @@
 .v-measured-info-bottom-label {
   position: absolute;
   bottom: -20px;
-  left: -50px;
-  text-align: center;
+  left: -45px;
+  .v-measured-info-label {
+    text-align: center;
+  }
 }
 
 .v-measured-info-label {
   min-width: 100px;
   min-height: 20px;
   background-color: #fff;
+}
+
+.v-measured-info-label-wrapper {
+  .v-measured-info-top-label {
+    top: -40px;
+  }
+
+  .v-measured-info-left-label {
+    top: -15px;
+  }
+
+  .v-measured-info-right-label {
+    top: -15px;
+  }
+
+  .v-measured-info-bottom-label {
+    bottom: -40px;
+  }
 }

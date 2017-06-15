@@ -50,6 +50,14 @@ export function getMeasuredValueInfoConfig(lang) {
     },{
         groupName: lang.basic,
         groupId: 3,
+        label: lang.showDimensionName,
+        name: 'isShowDimensionName',
+        controlType: 'checkbox',
+        valueSource: 'specified',
+        value: false
+    },{
+        groupName: lang.basic,
+        groupId: 3,
         label: lang.labelType,
         name: 'labelType',
         controlType: 'select',
@@ -70,7 +78,7 @@ export function getMeasuredValueInfoConfig(lang) {
     },{
         groupName: lang.basic,
         groupId: 3,
-        label: lang.showLabelName,
+        label: lang.showTypeName,
         name: 'isShowLabelName',
         controlType: 'checkbox',
         valueSource: 'specified',

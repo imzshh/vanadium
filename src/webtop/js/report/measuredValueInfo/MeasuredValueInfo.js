@@ -43,34 +43,51 @@ class MeasuredValueInfo extends Component {
                 }
             }
         });
-        const {labelType,position,isShowLabelName} = config || {};
+        const {labelType,position,isShowLabelName,isShowDimensionName} = config || {};
         let labelName = '';
         let labelValue = '';
         let labelClassName = 'v-hide-div';
+        let labelPositionClassName = 'v-measured-info-top-label';
         if(position == 'top' || !position){
-            labelClassName = 'v-measured-info-top-label v-measured-info-label';
+            labelPositionClassName = 'v-measured-info-top-label';
         }else if(position == 'left'){
-            labelClassName = 'v-measured-info-left-label v-measured-info-label';
+            labelPositionClassName = 'v-measured-info-left-label';
         }else if(position == 'right'){
-            labelClassName = 'v-measured-info-right-label v-measured-info-label';
+            labelPositionClassName = 'v-measured-info-right-label';
         }else if(position == 'bottom'){
-            labelClassName = 'v-measured-info-bottom-label v-measured-info-label';
+            labelPositionClassName = 'v-measured-info-bottom-label';
         }
         if(labelType == 'noDisplay'){
             labelClassName = 'v-hide-div';
         }else if(labelType == 'actual'){
             labelName = lang.actual ? lang.actual + '：' : '';
             labelValue = actualValue;
+            labelClassName = 'v-measured-info-label';
         }else if(labelType == 'deviation'){
             labelName = lang.deviation ? lang.deviation + '：' : '';
             labelValue = deviationValue;
+            labelClassName = 'v-measured-info-label';
         }
         if(!isShowLabelName){
             labelName = '';
         }
+        let labelWrapperClassName = '';
+        if(isShowDimensionName && labelType && labelType != 'noDisplay'){
+            labelWrapperClassName = "v-measured-info-label-wrapper";
+        }
         return <div className="v-measured-info-wrapper">
-            <div className={labelClassName}>
-                {labelName}{labelValue}
+            <div className={labelWrapperClassName}>
+                <div className={labelPositionClassName}>
+                    <div className={isShowDimensionName ? "v-measured-info-label" : 'v-hide-div'}>
+                        {code}
+                    </div>
+                    <div className={labelClassName}>
+                        {labelName}{labelValue}
+                    </div>
+                </div>
+            </div>
+            <div className={"v-measured-info-dimension"}>
+
             </div>
             <div className="v-measured-info" style={{backgroundColor: barColor}}>
 

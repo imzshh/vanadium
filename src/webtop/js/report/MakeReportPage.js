@@ -235,23 +235,23 @@ class MakeReportPage extends Component {
         const  pageId = uuid.v1();
         const reportTpl = {
             attributes: {
-                paperType: {
-                    label: lang.paperType,
-                    name: 'paperType',
-                    controlType: 'select',
-                    controlProps: {
-                        children: [{
-                            value: 'portrait',
-                            name: lang.verticalDir
-                        },{
-                            value: 'landscape',
-                            name: lang.horizontalDir
-                        }],
-                    },
-                    valueSource: 'specified',
-                    value: 'landscape',
-                    disableEditAttribute: true
-                },
+                // paperType: {
+                //     label: lang.paperType,
+                //     name: 'paperType',
+                //     controlType: 'select',
+                //     controlProps: {
+                //         children: [{
+                //             value: 'portrait',
+                //             name: lang.verticalDir
+                //         },{
+                //             value: 'landscape',
+                //             name: lang.horizontalDir
+                //         }],
+                //     },
+                //     valueSource: 'specified',
+                //     value: 'landscape',
+                //     disableEditAttribute: true
+                // },
                 zoom: {
                     label: lang.zoomRate,
                     name: 'zoom',
@@ -274,7 +274,7 @@ class MakeReportPage extends Component {
                 id: pageId,
                 attributes: {
                     pageName: {
-                        label: lang.name,
+                        label: lang.title,
                         name: 'pageName',
                         controlType: 'string',
                         disableEditAttribute: true,

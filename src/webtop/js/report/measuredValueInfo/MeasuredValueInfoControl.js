@@ -10,12 +10,12 @@ class MeasuredValueInfoControl extends Component {
 
     render() {
         const {selected,dataSource,componentState} = this.props;
-        const {top,left,DataSourceName,dimensionId,labelType,position,isShowLabelName,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,DataSourceName,dimensionId,labelType,position,isShowLabelName,isShowDimensionName,zIndex} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,zIndex};
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }
-        const infoConfig = {labelType,position,isShowLabelName};
+        const infoConfig = {labelType,position,isShowLabelName,isShowDimensionName};
         let currentDimension = null;
         if(DataSourceName && dataSource){
             dataSource.forEach(item => {
