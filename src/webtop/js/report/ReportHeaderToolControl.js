@@ -113,10 +113,10 @@ class ReportHeaderToolControl extends Component {
                     </Tooltip>
                 </li>
                 <li onClick={this.handleAscComponent.bind(this)}>
-                    <FontAwesome type="sort-amount-asc"/>
+                    <FontAwesome type="sort-numeric-desc"/>
                 </li>
                 <li onClick={this.handleDescComponent.bind(this)}>
-                    <FontAwesome type="sort-amount-desc"/>
+                    <FontAwesome type="sort-numeric-asc"/>
                 </li>
             </ul>
         )
@@ -141,6 +141,26 @@ class ReportHeaderToolControl extends Component {
     handleDescComponent(){
         const {pageComponents,selectedComponentKey,onSort} = this.props;
         if(pageComponents && pageComponents.length){
+            const newComponents = [].concat(pageComponents);
+            newComponents.forEach((component,index) => {
+                const {id} = component;
+                if(selectedComponentKey == "_"+id){
+                    if(index == 0){
+                        return;
+                    }
+                    const ascIndex = index - 1;
+                    const lastComponent = newComponents[ascIndex];
+                    newComponents[ascIndex] = component;
+                    newComponents[index] = lastComponent;
+                    onSort && onSort(newComponents);
+                }
+            });
+        }
+    }
+
+    handleAscComponent(){
+        const {pageComponents,selectedComponentKey,onSort} = this.props;
+        if(pageComponents && pageComponents.length){
             let componentsLength = pageComponents.length;
             const newComponents = [].concat(pageComponents);
             let desIndex = null;
@@ -161,26 +181,6 @@ class ReportHeaderToolControl extends Component {
                 newComponents[desIndex] = currentComponent;
                 onSort && onSort(newComponents);
             }
-        }
-    }
-
-    handleAscComponent(){
-        const {pageComponents,selectedComponentKey,onSort} = this.props;
-        if(pageComponents && pageComponents.length){
-            const newComponents = [].concat(pageComponents);
-            newComponents.forEach((component,index) => {
-                const {id} = component;
-                if(selectedComponentKey == "_"+id){
-                    if(index == 0){
-                        return;
-                    }
-                    const ascIndex = index - 1;
-                    const lastComponent = newComponents[ascIndex];
-                    newComponents[ascIndex] = component;
-                    newComponents[index] = lastComponent;
-                    onSort && onSort(newComponents);
-                }
-            });
         }
     }
 
