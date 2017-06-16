@@ -23,7 +23,7 @@ class ImageControl extends Component {
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
             zoomClassName = '';
-            componentClassName = 'v-edit-component-border';
+            componentClassName = 'v-primary-border';
         }
         const imageParams = {width,height,imageData};
         return (

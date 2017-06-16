@@ -31,7 +31,7 @@ class MeasuredValueInfoControl extends Component {
             });
         }
         return <div style={defaultStyle} onMouseDown={this.handleSelectMeasuredValueInfoComponent.bind(this)}>
-            <MeasuredValueInfo componentState={componentState} dataSource={currentDimension} config={infoConfig}
+            <MeasuredValueInfo selected={selected} componentState={componentState} dataSource={currentDimension} config={infoConfig}
                                onLoaded={this.handleListenInfoLoaded.bind(this)}/>
         </div>
     }
