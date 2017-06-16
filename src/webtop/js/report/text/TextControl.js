@@ -10,9 +10,9 @@ class TextControl extends Component {
 
     render() {
         const {componentState,dataSource,selected} = this.props;
-        const {top,left,width,height,zIndex,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,
-            deleteLineChecked,underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString} = objectUtility.integratedReportComponentData(this.props);
-        let divStyle = {position: 'absolute',top,left,width,height,zIndex};
+        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,
+            underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString} = objectUtility.integratedReportComponentData(this.props);
+        let divStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if(selected){
             divStyle = Object.assign(divStyle,{zIndex: 110});
@@ -76,14 +76,14 @@ class TextControl extends Component {
     }
 
     handleTextChange(value){
-        const {component,onTextChange} = this.props;
+        const {component,onTextChange,index} = this.props;
         const {attributes} = component || {};
         let attributesJson = attributes && Object.assign({},attributes);
         if(attributesJson.text){
             attributesJson.text.value = value;
         }
         const currentComponent = Object.assign({},component,{attributes: attributesJson});
-        onTextChange && onTextChange(currentComponent);
+        onTextChange && onTextChange(currentComponent,index);
     }
 
     handleSelectCurrentTextComponent(e){

@@ -27,10 +27,9 @@ import TidyDimensionChartControl from './tidyDimensionChart/TidyDimensionChartCo
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {page,isPaging,state,style,reportAttributes,selectedKey,pageAttributes,params,dataSource,pageSetting} = this.props;
+        const {pageComponents,isPaging,state,style,reportAttributes,selectedKey,pageAttributes,params,dataSource,pageSetting} = this.props;
         const pageItems = [];
-        page && Object.keys(page).forEach((key,index) => {
-            const item = page[key];
+        pageComponents && pageComponents.forEach((item,index) => {
             const {type} = item || {};
             let ComponentType = null;
             let currentDataSource = null;
@@ -107,7 +106,7 @@ class ReportTemplateCanvasControl extends Component {
             if(!ComponentType){
                 return null;
             }
-            if((!state || state == "edit") && selectedKey === key){
+            if((!state || state == "edit") && selectedKey === "_"+item.id){
                 selected = true;
             }
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource} params={params}
@@ -133,9 +132,9 @@ class ReportTemplateCanvasControl extends Component {
     }
 
     componentWillMount(){
-        const {page} = this.props;
+        const {pageComponents} = this.props;
         this.loadingComponentDataCount = 0;
-        const componentCount = page ? Object.keys(page) : 0;
+        const componentCount = pageComponents ? pageComponents.length : 0;
         if(componentCount){
             this.loadingComponentDataCount = componentCount;
         }
@@ -154,14 +153,14 @@ class ReportTemplateCanvasControl extends Component {
         onSelect && onSelect(e,item,index);
     }
 
-    handleListenTextChange(component){
+    handleListenTextChange(component,index){
         const {selectedKey,onTextChange} = this.props;
-        onTextChange && onTextChange(component,selectedKey);
+        onTextChange && onTextChange(component,selectedKey,index);
     }
 
-    handleListenUpLoadImage(imageData){
+    handleListenUpLoadImage(imageData,index){
         const {selectedKey,onUpLoadImage} = this.props;
-        onUpLoadImage && onUpLoadImage(imageData,selectedKey);
+        onUpLoadImage && onUpLoadImage(imageData,selectedKey,index);
     }
 
     handleListenZoomComponent(e,type,style){

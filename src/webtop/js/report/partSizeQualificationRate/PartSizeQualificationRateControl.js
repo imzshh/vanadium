@@ -10,9 +10,9 @@ class PartSizeQualificationRateControl extends Component {
 
     render() {
         const {component,selected,componentState,dataSource} = this.props;
-        const {top,left,width,height,zIndex,showFormatter,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
+        const {top,left,width,height,showFormatter,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if (selected) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: 100});

@@ -11,8 +11,8 @@ class DimensionChartControl extends Component {
     render(){
         const {selected,componentState,dataSource} = this.props;
         const {top,left,dimensionId,timeFrom,timeTo,codes,limit,chartType,DataSourceName,isShowNullValue,
-            isShowXLabel,zIndex} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,zIndex};
+            isShowXLabel} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left};
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }

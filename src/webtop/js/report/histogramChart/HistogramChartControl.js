@@ -11,8 +11,8 @@ class HistogramChartControl extends Component {
 
     render() {
         const {component,selected,componentState} = this.props;
-        const {top,left,width,height,dimensionId,timeFrom,timeTo,codes,limit,zIndex} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if (selected) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: 100});

@@ -16,8 +16,8 @@ class ImageControl extends Component {
 
     render() {
         const {selected,componentState} = this.props;
-        const {top,left,width,height,imageData,zIndex} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        const {top,left,width,height,imageData} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         let componentClassName = 'v-dashed-border';
         if(selected){
@@ -52,7 +52,7 @@ class ImageControl extends Component {
     }
 
     handleListenUpLoadImage(data){
-        const {onUpLoadImage,component} = this.props;
+        const {onUpLoadImage,component,index} = this.props;
         const {attributes} = component || {};
         const {imgData,width,height} = data || {};
         let attributesJson = attributes && Object.assign({},attributes);
@@ -66,7 +66,7 @@ class ImageControl extends Component {
             attributesJson.height.value = height;
         }
         const currentComponent = Object.assign({},component,{attributes: attributesJson});
-        onUpLoadImage && onUpLoadImage(currentComponent);
+        onUpLoadImage && onUpLoadImage(currentComponent,index);
     }
 
     handleSelectCurrentImageComponent(e){

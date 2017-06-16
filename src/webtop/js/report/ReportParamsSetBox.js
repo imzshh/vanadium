@@ -55,14 +55,13 @@ class ReportParamsSetBox extends Component {
                 currentPage = page;
                 const components = page.components;
                 pageAttributes = page.attributes;
-                components && Object.keys(components).forEach((componentKey,index) => {
-                    const currentComponent = components[componentKey];
-                    if(componentKey == selectedKey){
+                components && components.forEach((component,index) => {
+                    if("_"+component.id == selectedKey){
                         isGroup = true;
                         formLevel = "component";
-                        attributeObj = currentComponent.attributes;
-                        currentComponentType = currentComponent.type;
-                        formConfig = getFormConfig(lang,currentComponent.type);
+                        attributeObj = component.attributes;
+                        currentComponentType = component.type;
+                        formConfig = getFormConfig(lang,component.type);
                     }
                 });
             }
@@ -139,9 +138,9 @@ class ReportParamsSetBox extends Component {
         onDataChange && onDataChange(dataSource);
     }
 
-    handleSelectTreeNode(key){
+    handleSelectTreeNode(key,index){
         const {onTreeSelect} = this.props;
-        onTreeSelect && onTreeSelect(key);
+        onTreeSelect && onTreeSelect(key,index);
     }
 
     handleListenCurrentFormChange(formItems){

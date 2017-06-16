@@ -14,11 +14,12 @@ class PageComponentsTree extends Component {
         const pageNodes = [];
         const componentNodes = [];
         const {components,id} = options || {};
-        components && Object.keys(components).forEach((componentKey,index) => {
-            const component = components[componentKey];
-            const componentName = this.getComponentNameByType(component.type);
-            componentNodes.push(<TreeNode key={componentKey} title={componentName} />);
-        });
+        if(components){
+            components.forEach(component => {
+                const componentName = this.getComponentNameByType(component.type);
+                componentNodes.push(<TreeNode key={"_"+component.id} title={componentName} />);
+            });
+        }
         if(id){
             pageNodes.push(<TreeNode key="current_page" title={lang.page}>{componentNodes}</TreeNode>);
         }
@@ -34,8 +35,15 @@ class PageComponentsTree extends Component {
     }
 
     handleSelectTreeNode(keys) {
-        const {onSelect} = this.props;
-        onSelect && onSelect(keys[0]);
+        const {onSelect,options} = this.props;
+        const {components} = options || {};
+        let currentComponentIndex = null;
+        components && components.forEach((component,index) => {
+            if(keys[0] == "_"+component.id){
+                currentComponentIndex = index;
+            }
+        });
+        onSelect && onSelect(keys[0],currentComponentIndex);
     }
 
     getComponentNameByType(type){

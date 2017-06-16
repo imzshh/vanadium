@@ -10,8 +10,8 @@ class MeasuredValueInfoControl extends Component {
 
     render() {
         const {selected,dataSource,componentState} = this.props;
-        const {top,left,DataSourceName,dimensionId,labelType,position,isShowLabelName,isShowDimensionName,zIndex} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,zIndex};
+        const {top,left,DataSourceName,dimensionId,labelType,position,isShowLabelName,isShowDimensionName} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left};
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }

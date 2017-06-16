@@ -8,14 +8,13 @@ class LineControl extends Component {
 
     render() {
         const {selected} = this.props;
-        const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0],zIndex} = objectUtility.integratedReportComponentData(this.props);
+        const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0]} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {
             position: 'absolute',
             top: beginY < endY ? beginY - 1 : endY - 1,
             left: beginX < endX ? beginX - 1: endX - 1,
             width: Math.abs(beginX - endX) + lineWidth,
-            height: Math.abs(beginY - endY) + lineWidth,
-            zIndex: zIndex
+            height: Math.abs(beginY - endY) + lineWidth
         };
         const componentStyle = {beginX,beginY,endX,endY};
         let zoomClassName = 'v-hide-div';

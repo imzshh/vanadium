@@ -2,14 +2,14 @@
  * Created by benyue.liu on 2017/4/21.
  */
 import React, {Component} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Icon,Input,InputNumber,Modal,Tooltip,Select,message} from 'antd';
-const Option = Select.Option;
+import {Input,InputNumber,Modal,Tooltip,message} from 'antd';
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
-import * as reportApi from '../apis/reportApi';
-import * as objectUtility from '../utilities/objectUtility';
+import FontAwesome from '../components/FontAwesome';
+
 
 class ReportHeaderToolControl extends Component {
 
@@ -45,12 +45,12 @@ class ReportHeaderToolControl extends Component {
                 </li>
                 <li onClick={this.handleUpReportPage.bind(this)}>
                     <Tooltip placement="top" title={lang.previousPage}>
-                        <Icon type="arrow-up"/>
+                        <FontAwesome type="arrow-up"/>
                     </Tooltip>
                 </li>
                 <li onClick={this.handleDownReportPage.bind(this)}>
                     <Tooltip placement="top" title={lang.nextPage}>
-                        <Icon type="arrow-down"/>
+                        <FontAwesome type="arrow-down"/>
                     </Tooltip>
                 </li>
                 <li>
@@ -60,18 +60,18 @@ class ReportHeaderToolControl extends Component {
                 {
                     hasTemplateManagementPermission ? <li onClick={this.handleEditReport.bind(this)}>
                         <Tooltip placement="top" title={lang.edit}>
-                            <Icon type="edit"/>
+                            <FontAwesome type="edit"/>
                         </Tooltip>
                     </li> : ''
                 }
                 <li onClick={this.handleExportReport.bind(this)}>
                     <Tooltip placement="top" title={lang.export}>
-                        <Icon type="export"/>
+                        <FontAwesome type="share-square-o"/>
                     </Tooltip>
                 </li>
                 <li onClick={this.handleViewReport.bind(this)}>
                     <Tooltip placement="top" title={lang.view}>
-                        <Icon type="eye"/>
+                        <FontAwesome type="eye"/>
                     </Tooltip>
                 </li>
             </ul>;
@@ -85,12 +85,12 @@ class ReportHeaderToolControl extends Component {
                 </li>
                 <li onClick={this.handleUpReportPage.bind(this)}>
                     <Tooltip placement="top" title={lang.previousPage}>
-                        <Icon type="arrow-up"/>
+                        <FontAwesome type="arrow-up"/>
                     </Tooltip>
                 </li>
                 <li onClick={this.handleDownReportPage.bind(this)}>
                     <Tooltip placement="top" title={lang.nextPage}>
-                        <Icon type="arrow-down"/>
+                        <FontAwesome type="arrow-down"/>
                     </Tooltip>
                 </li>
                 <li>
@@ -99,18 +99,24 @@ class ReportHeaderToolControl extends Component {
                 </li>
                 <li onClick={this.handleAddReportPage.bind(this)}>
                     <Tooltip placement="top" title={lang.addReportPage}>
-                        <Icon type="plus"/>
+                        <FontAwesome type="plus"/>
                     </Tooltip>
                 </li>
                 <li onClick={this.handleDeleteReportPage.bind(this)}>
                     <Tooltip placement="top" title={lang.deleteReportPage}>
-                        <Icon type="delete"/>
+                        <FontAwesome type="trash-o"/>
                     </Tooltip>
                 </li>
                 <li onClick={this.handleSaveReport.bind(this)}>
                     <Tooltip placement="top" title={lang.save}>
-                        <Icon type="save"/>
+                        <FontAwesome type="save"/>
                     </Tooltip>
+                </li>
+                <li onClick={this.handleAscComponent.bind(this)}>
+                    <FontAwesome type="sort-amount-asc"/>
+                </li>
+                <li onClick={this.handleDescComponent.bind(this)}>
+                    <FontAwesome type="sort-amount-desc"/>
                 </li>
             </ul>
         )
@@ -130,6 +136,52 @@ class ReportHeaderToolControl extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleDescComponent(){
+        const {pageComponents,selectedComponentKey,onSort} = this.props;
+        if(pageComponents && pageComponents.length){
+            let componentsLength = pageComponents.length;
+            const newComponents = [].concat(pageComponents);
+            let desIndex = null;
+            let currentIndex = null;
+            newComponents.forEach((component,index) => {
+                const {id} = component;
+                if(selectedComponentKey == "_"+id){
+                    if(index == componentsLength - 1){
+                        return;
+                    }
+                    desIndex = index + 1;
+                    currentIndex = index;
+                }
+            });
+            if(desIndex != null && currentIndex != null){
+                const currentComponent = newComponents[currentIndex];
+                newComponents[currentIndex] = newComponents[desIndex];
+                newComponents[desIndex] = currentComponent;
+                onSort && onSort(newComponents);
+            }
+        }
+    }
+
+    handleAscComponent(){
+        const {pageComponents,selectedComponentKey,onSort} = this.props;
+        if(pageComponents && pageComponents.length){
+            const newComponents = [].concat(pageComponents);
+            newComponents.forEach((component,index) => {
+                const {id} = component;
+                if(selectedComponentKey == "_"+id){
+                    if(index == 0){
+                        return;
+                    }
+                    const ascIndex = index - 1;
+                    const lastComponent = newComponents[ascIndex];
+                    newComponents[ascIndex] = component;
+                    newComponents[index] = lastComponent;
+                    onSort && onSort(newComponents);
+                }
+            });
+        }
     }
 
     handleSettingReportName(e){
@@ -188,8 +240,7 @@ class ReportHeaderToolControl extends Component {
                 const pageAttributes = page.attributes;
                 const componentList = [];
                 const pageAttributeList = [];
-                components && Object.keys(components).forEach(componentKey => {
-                    const component = components[componentKey];
+                components && components.forEach(component => {
                     const componentAttributes = component.attributes;
                     const componentAttributeList = [];
                     componentAttributes && Object.keys(componentAttributes).forEach(cPageAttrKey => {

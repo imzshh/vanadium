@@ -10,14 +10,13 @@ class CIIChartControl extends Component {
 
     render(){
         const {component,selected,componentState} = this.props;
-        const {top,left,width,height,partId,timeFrom,timeTo,statisticPeriodType,targetLineValue,zIndex} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,partId,timeFrom,timeTo,statisticPeriodType,targetLineValue} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {
             position: 'absolute',
             top: top,
             left: left,
             width: width,
-            height: height,
-            zIndex: zIndex
+            height: height
         };
         let zoomClassName = 'v-hide-div';
         if(selected){
