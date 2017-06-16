@@ -3,30 +3,34 @@
  */
 import React, {Component} from 'react';
 import * as objectUtility from '../../utilities/objectUtility';
+import ImageBox from './ImageBox';
 
 class ImageControl extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            loadingImage: false
+        };
+    }
+
     render() {
         const {selected,componentState} = this.props;
-        const {top,left,width,height,imageData = '',zIndex} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,imageData,zIndex} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
         let zoomClassName = 'v-hide-div';
+        let componentClassName = 'v-dashed-border';
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
             zoomClassName = '';
+            componentClassName = 'v-edit-component-border';
         }
-        const imgClassName = componentState == 'view' ? 'v-report-image' : 'v-report-image v-cursor-move';
-        const divClassName = componentState == 'view' ? 'v-report-image v-report-image-text' : 'v-report-image v-report-image-text v-cursor-move';
+        const imageParams = {width,height,imageData};
         return (
-            <div style={defaultStyle}>
-                <div className="v-background-color-white v-report-chart v-overflow-hidden" onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
-                    {
-                        imageData ? <img src={imageData} alt="No image selected" width={defaultStyle.width}
-                                         height={defaultStyle.height} className={imgClassName}/> :
-                            <div className={divClassName}>
-                                <div className="v-report-image-center">No image selected</div>
-                            </div>
-                    }
+            <div style={defaultStyle} className={componentClassName}>
+                <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
+                    <ImageBox params={imageParams} componentState={componentState} onLoaded={this.handleListenImageLoaded.bind(this)}
+                              onUpLoadImage={this.handleListenUpLoadImage.bind(this)}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomImageComponent(e,'nw',defaultStyle)}></div>
@@ -42,11 +46,27 @@ class ImageControl extends Component {
         )
     }
 
-    componentDidMount(){
-        const {componentState,onLoaded} = this.props;
-        if(componentState == "export"){
-            onLoaded && onLoaded();
+    handleListenImageLoaded(){
+        const {onLoaded} = this.props;
+        onLoaded && onLoaded();
+    }
+
+    handleListenUpLoadImage(data){
+        const {onUpLoadImage,component} = this.props;
+        const {attributes} = component || {};
+        const {imgData,width,height} = data || {};
+        let attributesJson = attributes && Object.assign({},attributes);
+        if(attributesJson.imageData){
+            attributesJson.imageData.value = imgData;
         }
+        if(attributesJson.width && width){
+            attributesJson.width.value = width;
+        }
+        if(attributesJson.height && height){
+            attributesJson.height.value = height;
+        }
+        const currentComponent = Object.assign({},component,{attributes: attributesJson});
+        onUpLoadImage && onUpLoadImage(currentComponent);
     }
 
     handleSelectCurrentImageComponent(e){

@@ -52,6 +52,7 @@ export function getImageConfig(lang) {
         controlType: 'image',
         controlProps: {
             type: 'image',
+            title: lang.uploadImg,
             originalSize: true
         },
         valueSource: 'specified',

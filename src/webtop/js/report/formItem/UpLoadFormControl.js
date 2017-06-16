@@ -3,16 +3,27 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../../utilities/reduxUtility';
+import * as typeUtility from '../../utilities/typeUtility';
 import * as uploadUtility from '../../utilities/uploadUtility';
-import {Button,Icon} from 'antd';
+import {Button,Icon,message} from 'antd';
 
 class UpLoadFormControl extends Component {
 
+    constructor(props){
+        super(props);
+        this.state = {
+            selfLoading: false
+        };
+    }
+
     render(){
-        const {lang,title,value,disabled} = this.props;
+        const {lang,title,value,disabled,isUpLoadImage} = this.props;
+        const {selfLoading} = this.state;
+        const propsLoading = value && typeUtility.isObject(value) ? true :  false;
+        const loadingState = isUpLoadImage ? selfLoading : propsLoading;
         return (
             <div className="v-display-inline">
-                <Button style={{position: 'relative'}} disabled={disabled || false}>
+                <Button style={{position: 'relative'}} disabled={disabled || false} loading={loadingState}>
                     {title || lang.uploadFile}
                     <input type="file" className="v-report-upload-input" onChange={this.handleUploadImageClick.bind(this)}/>
                 </Button>
@@ -26,7 +37,8 @@ class UpLoadFormControl extends Component {
 
     shouldComponentUpdate(nextProps,nextState){
         const {value,disabled} = this.props;
-        return nextProps.value != value || nextProps.disabled != disabled;
+        const {selfLoading} = this.state;
+        return nextProps.value != value || nextProps.disabled != disabled || nextState.selfLoading != selfLoading;
     }
 
     componentDidMount(){
@@ -56,22 +68,44 @@ class UpLoadFormControl extends Component {
     }
 
     getImageData(e){
+        const {lang,onChange,isUpLoadImage} = this.props;
         let f = e.target.files[0];
         if(!f){
+            message.error(lang.noSelectedImage);
             return;
         }
-        this.uploadImageRequest(f);
+        if(isUpLoadImage){
+            this.setState({
+                selfLoading: true
+            },() => {
+                this.uploadImageRequest(f);
+            });
+        }else{
+            onChange && onChange(f);
+        }
     }
 
     uploadImageRequest(file){
-        const {setError,repositories,onChange} = this.props;
+        const {setError,repositories,onChange,lang} = this.props;
         uploadUtility.uploadImage(file,repositories,(err,data) => {
             if(this.isMountedFlag){
                 if(err){
-                    setError && setError(err);
+                    if(err == 'not a picture'){
+                        this.setState({
+                            selfLoading: false
+                        },() => {
+                            message.error(lang.pleaseSelectImage);
+                        });
+                    }else{
+                        setError && setError(err);
+                    }
                     return false;
                 }
-                onChange && onChange(data.imgData,data.width,data.height);
+                this.setState({
+                    selfLoading: false
+                },() => {
+                    onChange && onChange(data.imgData,data.width,data.height);
+                });
             }
         });
     }

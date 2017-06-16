@@ -89,6 +89,7 @@ class MakeReportPage extends Component {
                                         <ReportTemplateCanvasControl page={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
                                                                      reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
                                                                      onTextChange={this.handleListenTextChange.bind(this)}
+                                                                     onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                                                      onZoom={this.handleListenZoomComponent.bind(this)}
                                                                      onSelect={this.handleSelectComponent.bind(this)}/>
                                     </div>
@@ -610,6 +611,26 @@ class MakeReportPage extends Component {
         }
     }
 
+    handleListenUpLoadImage(imageAttributes,key){
+        const {reportTpl,currentPageIndex,isUpdateFormParams} = this.state;
+        const tpl = reportTpl && Object.assign({},reportTpl);
+        const {pages} = tpl || {};
+        if(pages && currentPageIndex != null) {
+            const components = pages[currentPageIndex] && pages[currentPageIndex].components;
+            if (components && key) {
+                components[key] = imageAttributes;
+                pages[currentPageIndex].components = components;
+                tpl.pages = pages;
+                this.setState({
+                    reportTpl: tpl,
+                    isUpdateFormParams: !isUpdateFormParams
+                },() => {
+                    this.cacheTemplateInNew(tpl);
+                });
+            }
+        }
+    }
+
     /*---------------------------------- select or switch start ---------------------------------*/
     handleSelectComponent(e,item,index){
         e = e || window.event;
@@ -707,28 +728,27 @@ class MakeReportPage extends Component {
             this.isEndDragFlag = true;
             return false;
         }
+        const {lang} = this.props;
         const file = data.files[0];
-        this.uploadImageRequest(file);
+        const imageReg = /image\/.*/i;
+        if(!file.type || !file.type.match(imageReg)){
+            message.error(lang.addOnlyImage);
+            return false;
+        }
+        this.addImageComponent(file);
     }
 
-    uploadImageRequest(file){
-        const {setError,repositories,lang} = this.props;
-        uploadUtility.uploadImage(file,repositories,(err,data) => {
-            if(this.isMountedReportFlag){
-                if(err){
-                    setError && setError(err);
-                    return false;
-                }
+    addImageComponent(file){
+        const {lang} = this.props;
+        confirm({
+            title: lang.sureAddDragImage,
+            onOk: () => {
                 const componentAttributes = getFormConfig(lang,'image');
                 let attributes = [];
                 componentAttributes && componentAttributes.forEach(item => {
                     let {value,name,valueSource,sourceFieldName} = item;
-                    if(name == 'width'){
-                        value = data.width;
-                    }else if(name == 'height'){
-                        value = data.height;
-                    }else if(name == 'imageData'){
-                        value = data.imgData;
+                    if(name == 'imageData'){
+                        value = file;
                     }
                     if(sourceFieldName){
                         attributes.push({name,valueSource,sourceFieldName});
@@ -742,7 +762,8 @@ class MakeReportPage extends Component {
                     attributes: attributes
                 });
                 this.isEndDragFlag = true;
-            }
+            },
+            onCancel() {},
         });
     }
     /*---------------------------------- drag or drop end ---------------------------------*/
