@@ -5,7 +5,8 @@ import React, {Component} from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Input,InputNumber,Modal,Tooltip,message} from 'antd';
+import {Input,InputNumber,Modal,Tooltip,Menu,message} from 'antd';
+const SubMenu = Menu.SubMenu;
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
 import FontAwesome from '../components/FontAwesome';
@@ -112,11 +113,20 @@ class ReportHeaderToolControl extends Component {
                         <FontAwesome type="save"/>
                     </Tooltip>
                 </li>
-                <li onClick={this.handleAscComponent.bind(this)}>
-                    <FontAwesome type="sort-numeric-desc"/>
-                </li>
-                <li onClick={this.handleDescComponent.bind(this)}>
-                    <FontAwesome type="sort-numeric-asc"/>
+                <li>
+                    <div className="v-component-level-menu">
+                        <Menu mode="horizontal" className='v-navMenu-li-border' selectedKeys={[]}
+                              onSelect={this.handleMoveComponentLevel.bind(this)}>
+                            <SubMenu title={<FontAwesome type="files-o"/>}>
+                                <Menu.Item key="asc">
+                                    {lang.moveUpOneLevel}
+                                </Menu.Item>
+                                <Menu.Item key="desc">
+                                    {lang.moveDownOneLevel}
+                                </Menu.Item>
+                            </SubMenu>
+                        </Menu>
+                    </div>
                 </li>
             </ul>
         )
@@ -136,6 +146,15 @@ class ReportHeaderToolControl extends Component {
 
     componentWillUnmount(){
         this.isMountedFlag = false;
+    }
+
+    handleMoveComponentLevel(item){
+        const {key} = item;
+        if(key == 'asc'){
+            this.handleAscComponent();
+        }else if(key == 'desc'){
+            this.handleDescComponent();
+        }
     }
 
     handleDescComponent(){
