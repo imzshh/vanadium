@@ -419,6 +419,7 @@ export default {
     makeReport: '生成报表',
     managements: '管理',
     manualSetting: '手动设置',
+    master: '母版',
     mathType:'公式编辑器',
     maximal: '最大值',
     meanQualificationRate: '平均合格率',

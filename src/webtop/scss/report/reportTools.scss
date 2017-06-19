@@ -9,6 +9,22 @@
   font-size: 15px;
 }
 
+.v-report-tool-wrapper {
+  .ant-tabs-nav-wrap {
+    text-align: center;
+    .ant-tabs-nav {
+      float: none;
+    }
+  }
+  .ant-tabs-bar {
+    margin-bottom: 0;
+  }
+  .ant-tabs-tab {
+    margin-right: 0;
+    height: 41px;
+  }
+}
+
 .v-tool-list {
   li {
     display: block;
@@ -22,6 +38,12 @@
       margin-left: 8px;
       font-size: 12px;
     }
+  }
+}
+
+.v-tool-item-hover-normal {
+  &:hover {
+    background-color: #FFFFFF !important;
   }
 }
 

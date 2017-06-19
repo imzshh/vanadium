@@ -422,6 +422,7 @@ export default {
     makeReport: 'Make Report',
     managements: 'Management',
     manualSetting: 'Manual setting',
+    master: 'Master',
     mathType:'Formula editor',
     maximal: 'Max',
     meanQualificationRate: 'Mean qualification rate',

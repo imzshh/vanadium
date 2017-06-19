@@ -221,7 +221,7 @@ export function isExistRelativeAttribute(component,valueSource) {
 export function parseReportTemplateData(detail){
     const reportTpl = {};
     if(detail){
-        const {pages,attributes,dataSources} = detail;
+        const {pages,attributes,dataSources,mastPages} = detail;
         reportTpl.attributes = parseAttributesToJson(attributes);
         reportTpl.dataSources = parseDataSourcesToJson(dataSources);
         if(pages){
@@ -235,6 +235,18 @@ export function parseReportTemplateData(detail){
                 };
             });
             reportTpl.pages = pageArray;
+        }
+        if(mastPages){
+            const mastPageArray = [];
+            mastPages.forEach((mastPage,index) => {
+                const {id} = mastPage;
+                mastPageArray[index] = {
+                    id: id,
+                    attributes: parseAttributesToJson(mastPage.attributes),
+                    components: parseComponentsToJson(mastPage.components),
+                };
+            });
+            reportTpl.mastPages = mastPageArray;
         }
     }
     return reportTpl;
