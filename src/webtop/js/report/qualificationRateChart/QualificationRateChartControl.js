@@ -10,9 +10,9 @@ class QualificationRateChartControl extends Component {
 
     render() {
         const {component,selected,componentState} = this.props;
-        const {top,left,width,height,zIndex,partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
+        const {top,left,width,height,partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit,showFormatter} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if (selected) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: 100});

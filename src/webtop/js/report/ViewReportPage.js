@@ -72,7 +72,7 @@ class ViewReportPage extends Component {
                             <div className="v-report-canvas">
                                 <div className="v-report-canvas-content">
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
-                                        <ReportTemplateCanvasControl state="view" page={pageComponents} pageSetting={pageInfo} dataSource={pageDataSource}
+                                        <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={pageDataSource}
                                                                      reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}/>
                                     </div>
                                 </div>

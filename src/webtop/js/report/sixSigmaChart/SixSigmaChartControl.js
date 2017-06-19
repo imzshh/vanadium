@@ -10,9 +10,9 @@ class SixSigmaChartControl extends Component {
 
     render(){
         const {component,selected,componentState} = this.props;
-        const {top,left,width,height,zIndex,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,
+        const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,
             reportStatType,spec,reject,showFormatter} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});

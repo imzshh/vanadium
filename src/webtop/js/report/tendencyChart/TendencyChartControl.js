@@ -10,9 +10,9 @@ class TendencyChartControl extends Component {
 
     render(){
         const {component,selected,componentState,dataSource} = this.props;
-        const {top,left,width,height,zIndex,dimensionId,timeFrom,timeTo,limit,codes,
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,
             chartType,valueType,isShowNullValue,DataSourceName} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});

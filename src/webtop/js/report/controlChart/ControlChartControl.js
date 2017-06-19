@@ -11,8 +11,8 @@ class ControlChartControl extends Component {
     render(){
         const {component,selected,componentState} = this.props;
         const {top,left,width,height,dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,
-            subGroupCapacity,zIndex} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+            subGroupCapacity} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});

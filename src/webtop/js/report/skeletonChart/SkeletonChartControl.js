@@ -10,9 +10,9 @@ class SkeletonChartControl extends Component {
 
     render(){
         const {component,selected,componentState} = this.props;
-        const {top,left,width,height,zIndex,features,timeFrom,timeTo,limit,codes,axisYAutoRange,axisYMin,axisYMax,
+        const {top,left,width,height,features,timeFrom,timeTo,limit,codes,axisYAutoRange,axisYMin,axisYMax,
                 deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});

@@ -264,15 +264,15 @@ function parseDataSourcesToJson(dataSources){
 }
 
 function parseComponentsToJson(components){
-    const componentJson = {};
+    const componentList = [];
     components && components.forEach(component => {
         const {id,type,attributes} = component || {};
-        componentJson["_"+id] = {
+        componentList.push({
             id,
             type,
             attributes: parseAttributesToJson(attributes)
-        };
+        });
     });
-    return componentJson;
+    return componentList;
 }
 /*---------------------------------- parse report template end ---------------------------------*/

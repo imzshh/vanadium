@@ -19,19 +19,6 @@ export function getTidyDimensionChartConfig(lang) {
         valueSource: 'specified',
         value: 0
     },{
-        groupName: lang.size,
-        groupId: 1,
-        label: lang.zIndex,
-        name: 'zIndex',
-        controlType: 'number',
-        controlProps: {
-            min: 1,
-            max: 20,
-            step: 1
-        },
-        valueSource: 'specified',
-        value: 1
-    },{
         groupName: lang.sample,
         groupId: 2,
         label: lang.startTime,

@@ -46,7 +46,7 @@ class ReportDataSourcesTree extends Component {
             });
         }else{
             const {onSelect} = this.props;
-            onSelect && onSelect(keys[0]);
+            onSelect && onSelect(keys[0],"dataSource");
         }
     }
 

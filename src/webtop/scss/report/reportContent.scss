@@ -11,12 +11,12 @@
   height: 40px;
   min-width: 800px;
   box-sizing: border-box;
-  border: 1px solid $border-color;
   background-color: #FFFFFF;
   li {
     display: inline-block;
     font-size: 16px;
-    padding: 5px 8px;
+    padding: 0 8px;
+    line-height: 40px;
     cursor: pointer;
     &:hover {
       color: $primary-color;
@@ -35,6 +35,30 @@
     input {
       text-align: center;
     }
+  }
+}
+
+.v-component-level-menu {
+  position: relative;
+  height: 26px;
+  .ant-menu-vertical > .ant-menu-item, .ant-menu-inline > .ant-menu-item,
+  .ant-menu-item-group-list > .ant-menu-item {
+    padding: 0 16px;
+    height: 26px;
+    line-height: 26px;
+  }
+  > .ant-menu {
+    line-height: 40px;
+  }
+  .ant-menu-submenu-title {
+    padding: 0;
+  }
+  .ant-menu-horizontal > .ant-menu-submenu {
+    float: none;
+  }
+  .ant-menu-submenu-horizontal > .ant-menu {
+    margin-top: 0;
+    line-height: 10px;
   }
 }
 

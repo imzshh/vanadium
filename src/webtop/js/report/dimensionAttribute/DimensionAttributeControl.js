@@ -11,8 +11,8 @@ class DimensionAttributeControl extends Component {
     render() {
         const {selected,dataSource,pageSetting,componentState} = this.props;
         const {total,pageNum} = pageSetting || {};
-        const {top,left,width,imageData = '',DataSourceName,modelName,plantName,zIndex} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,zIndex};
+        const {top,left,width,imageData = '',DataSourceName,modelName,plantName} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width};
         let zoomClassName = "v-hide-div";
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});

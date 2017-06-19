@@ -10,7 +10,7 @@ import * as webtopUtility from '../../utilities/webtopUtility';
 class MeasuredValueInfo extends Component {
 
     render() {
-        const {dataSource,config,lang} = this.props;
+        const {dataSource,config,lang,selected} = this.props;
         let actualValue = '';
         let deviationValue = '';
         let usValue = '';
@@ -89,7 +89,7 @@ class MeasuredValueInfo extends Component {
             <div className={"v-measured-info-dimension"}>
 
             </div>
-            <div className="v-measured-info" style={{backgroundColor: barColor}}>
+            <div className={selected ? "v-measured-info v-primary-border" : "v-measured-info"} style={{backgroundColor: barColor}}>
 
             </div>
             <div className="v-measured-info-modal">
@@ -106,8 +106,17 @@ class MeasuredValueInfo extends Component {
 
     componentDidMount(){
         const {componentState,dataSource,onLoaded} = this.props;
-        if(componentState == 'export' && dataSource){
-            onLoaded && onLoaded();
+        const {DataSourceName} = this.props.params || {};
+        if(DataSourceName){
+            if(dataSource){
+                if(componentState == "export"){
+                    onLoaded && onLoaded();
+                }
+            }
+        }else{
+            if(componentState == "export"){
+                onLoaded && onLoaded();
+            }
         }
     }
 

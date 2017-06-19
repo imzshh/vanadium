@@ -48,6 +48,10 @@ export function uploadFile(repositories,file,callback) {
 }
 
 export function uploadImage(file,repositories,callback) {
+    let imageReg = /image\/.*/i;
+    if(!file.type || !file.type.match(imageReg)){
+        callback && callback('not a picture');
+    }
     uploadFile(repositories,file,(err,data) => {
         if(err){
             callback && callback(err);

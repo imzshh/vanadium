@@ -10,8 +10,8 @@ class ProductQualityReportControl extends Component {
 
     render(){
         const {component,selected,componentState} = this.props;
-        const {top,left,width,height,timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds,zIndex} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+        const {top,left,width,height,timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if (selected) {
             defaultStyle = Object.assign(defaultStyle, {zIndex: 100});

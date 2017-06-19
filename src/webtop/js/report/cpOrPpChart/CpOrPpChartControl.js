@@ -11,8 +11,8 @@ class CpOrPpChartControl extends Component {
     render(){
         const {component,selected,componentState} = this.props;
         const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,
-            reportStatType,spec,reject,showFormatter,zIndex} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height,zIndex};
+            reportStatType,spec,reject,showFormatter} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
