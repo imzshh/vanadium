@@ -1043,11 +1043,11 @@ class MakeReportPage extends Component {
                 }else{
                     if(componentAttributes.top){
                         const topCoordinateValue = y ? y + deltaY : deltaY;
-                        componentAttributes.top.value = topCoordinateValue - (topCoordinateValue % 10);
+                        componentAttributes.top.value = type == "measuredValueInfo" ? topCoordinateValue : topCoordinateValue - (topCoordinateValue % 10);
                     }
                     if(componentAttributes.left){
                         const leftCoordinateValue = x ? x + deltaX : deltaX;
-                        componentAttributes.left.value = leftCoordinateValue - (leftCoordinateValue % 10);
+                        componentAttributes.left.value =  type == "measuredValueInfo" ? leftCoordinateValue : leftCoordinateValue - (leftCoordinateValue % 10);
                     }
                 }
                 pageComponents[currentComponentIndex].attributes = componentAttributes;

@@ -106,8 +106,17 @@ class MeasuredValueInfo extends Component {
 
     componentDidMount(){
         const {componentState,dataSource,onLoaded} = this.props;
-        if(componentState == 'export' && dataSource){
-            onLoaded && onLoaded();
+        const {DataSourceName} = this.props.params || {};
+        if(DataSourceName){
+            if(dataSource){
+                if(componentState == "export"){
+                    onLoaded && onLoaded();
+                }
+            }
+        }else{
+            if(componentState == "export"){
+                onLoaded && onLoaded();
+            }
         }
     }
 
