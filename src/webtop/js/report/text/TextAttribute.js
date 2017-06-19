@@ -71,8 +71,7 @@ class TextAttribute extends Component {
 
     componentWillReceiveProps(nextProps,nextState){
         const {params,dataSource} = nextProps;
-        const {DataSourceName} = params || {};
-        if(DataSourceName && dataSource != this.props.dataSource){
+        if(dataSource != this.props.dataSource){
             this.setState({
                 textValue: dataSource
             });

@@ -38,6 +38,12 @@ const report = {
             value: 15 // 手动选取零件id
         }],
     }],
+    mastPages: [{
+        attributes: [{
+            name: 'pageTemplate',
+        }],
+        components: [],
+    }],
     pages: [{
         id: 12, // 页面的唯一标识
         attributes: [{

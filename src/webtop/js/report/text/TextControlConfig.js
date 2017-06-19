@@ -175,7 +175,12 @@ export function getTextConfig(lang) {
         valueSource: 'specified',
         value: false
     },{
+        groupName: lang.text,
+        groupId: 2,
+        label: lang.text,
         name: 'text',
+        controlType: 'string',
+        valueSource: 'specified',
         value: ''
     }];
 }
