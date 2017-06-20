@@ -19,6 +19,14 @@ export function getPaginationConfig(lang) {
         valueSource: 'specified',
         value: 0
     },{
+        groupName: lang.size,
+        groupId: 1,
+        label: lang.width,
+        name: 'width',
+        controlType: 'number',
+        valueSource: 'specified',
+        value: 50
+    },{
         groupName: lang.text,
         groupId: 2,
         label: lang.fontSize,
@@ -53,5 +61,25 @@ export function getPaginationConfig(lang) {
         },
         valueSource: 'specified',
         value: 'normal'
+    },{
+        groupName: lang.basic,
+        groupId: 3,
+        label: lang.horizontalAlignment,
+        name: 'horizontalAlignment',
+        controlType: 'select',
+        controlProps: {
+            children: [{
+                value: 'left',
+                name: lang.leftJustified
+            },{
+                value: 'center',
+                name: lang.horizontalCenter,
+            },{
+                value: 'right',
+                name: lang.rightJustified,
+            }]
+        },
+        valueSource: 'specified',
+        value: 'left'
     }];
 }

@@ -5,7 +5,7 @@ import React, {Component} from 'react';
 import DateTime from '../utilities/DateTime';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtop from '../utilities/webtopUtility';
-import {Modal,Table,Input,Button,Card,message} from 'antd';
+import {Modal,Table,Button,Card,message} from 'antd';
 
 import ControlChart from '../components/ControlChart';
 import ControlChartSetBox from '../components/ControlChartSetBox';

@@ -9,8 +9,8 @@ class PaginationControl extends Component {
 
     render() {
         const {selected,pageSetting,componentState,lang} = this.props;
-        const {top,left,fontSize,paginationType} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left};
+        const {top,left,width=50,fontSize,paginationType,horizontalAlignment} = objectUtility.integratedReportComponentData(this.props);
+        let defaultStyle = {position: 'absolute',top,left,width};
         const {pageNum = 1,total = 1} = pageSetting || {};
         let paginationContent = pageNum;
         switch (paginationType){
@@ -27,10 +27,25 @@ class PaginationControl extends Component {
                 paginationContent = lang.pageNumFull(pageNum,total);
                 break;
         }
-        return <div style={defaultStyle} className={!componentState || componentState == 'edit' ? "v-report-component-wrapper-border" : ''}
+        const textStyle = {
+            textAlign: horizontalAlignment || 'left',
+            fontSize: fontSize || 12
+        };
+        let zoomClassName = 'v-hide-div';
+        let paginationClassName = !componentState || componentState == 'edit' ? 'v-dashed-border v-cursor-move' : '';
+        if(selected){
+            zoomClassName = '';
+            paginationClassName = 'v-primary-border';
+        }
+
+        return <div style={defaultStyle} className={paginationClassName}
                     onMouseDown={this.handleSelectPaginationComponent.bind(this)}>
-            <div className="v-pagination-wrapper" style={{fontSize: fontSize || 12}}>
+            <div className="v-pagination-wrapper" style={textStyle}>
                 {paginationContent}
+            </div>
+            <div className={zoomClassName}>
+                <div className="v-zoom-w-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPaginationComponent(e,'w',defaultStyle)}></div>
+                <div className="v-zoom-e-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomPaginationComponent(e,'e',defaultStyle)}></div>
             </div>
         </div>
     }
@@ -44,6 +59,13 @@ class PaginationControl extends Component {
         e = e || window.event;
         const {onSet,component,index} = this.props;
         onSet && onSet(e,component,index);
+    }
+
+    handleZoomPaginationComponent(e,type,style){
+        e = e || window.event;
+        e.stopPropagation();
+        const {onZoom} = this.props;
+        onZoom && onZoom(e,type,style);
     }
 }
 
