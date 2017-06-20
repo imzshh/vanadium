@@ -24,12 +24,17 @@ class AttributesForm extends Component {
     }
 
     render(){
-        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup,dataSource,params,pageSetting} = this.props;
+        const {lang,state,formItems,reportFormItems,pageFormItems,level,isGroup,dataSource,params} = this.props;
         const {formItemModalVisible,AddFormItemModal,currentFormItem} = this.state;
         const addBtnLayout = {
             wrapperCol: {span: 22,offset: 1}
         };
         const itemGroupObj = {};
+
+        const {partId} = objectUtility.integratedReportComponentData({component:{attributes: formItems},reportAttributes: reportFormItems,
+            pageAttributes:pageFormItems,componentState: state,params: params});
+
+        const propsParams = partId != null ? Object.assign({},params,{partId: partId}) : params;
         let dataSourceValue = null,collectionSelectType = null;
         formItems && Object.keys(formItems).forEach((key,i) => {
             const formItem = formItems[key];
@@ -80,7 +85,7 @@ class AttributesForm extends Component {
             }
             if(state != 'view' || editableInViewMode){
                 !isHide && items.push(<AttributesFormItem key={i} formItem={formItem} reportAttributes={reportFormItems}
-                                               pageAttributes={pageFormItems} level={level} state={state} params={params}
+                                               pageAttributes={pageFormItems} level={level} state={state} params={propsParams}
                                                onEdit={this.handleEditFormItem.bind(this)}
                                                onDelete={this.handleDeleteFormItem.bind(this)}
                                                onChange={this.handleListenFormItemChange.bind(this)}/>);

@@ -35,10 +35,10 @@ class TendencyChart extends Component {
             subTitle = lang.noPointSelect;
         }
         if(componentState == 'export'){
-            return <div ref="tendencyChart" className='v-report-chart'></div>
+            return <div ref="tendencyChart" className='v-report-chart v-background-color-white'></div>
         }
         return (
-            <div className='v-report-chart'>
+            <div className='v-report-chart v-background-color-white'>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!data && !isLoading} title={lang.tendencyChart} subTitle={subTitle}/>
                 <div ref="tendencyChart" className={chartClassName}/>
@@ -78,16 +78,21 @@ class TendencyChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,chartConfig,dataSource} = this.props;
+        const {onLoaded,componentState,params,chartConfig,dataSource,isMoving} = this.props;
         const {DataSourceName} = params || {};
         const {tendencyMetrics,isDataLoaded} = this.state;
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        let isUpdateChart = tendencyMetrics != nextState.tendencyMetrics || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        let isUpdateChart = tendencyMetrics != nextState.tendencyMetrics || isMoving != nextProps.isMoving ||
+            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         let isLoaded = isDataLoaded;
         if(DataSourceName){
             isUpdateData = false;
             isLoaded = dataSource != nextProps.dataSource;
-            isUpdateChart = dataSource != nextProps.dataSource || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        }
+        if(isMoving != nextProps.isMoving){
+            this.myChart = echarts.init(this.refs.tendencyChart);
         }
         if(isUpdateData){
             this.listMetricsRequest();
@@ -107,10 +112,10 @@ class TendencyChart extends Component {
     }
 
     setTendencyChart(){
-        const {lang,params,dataSource,chartConfig} = this.props;
+        const {lang,params,dataSource,chartConfig,isMoving} = this.props;
         const {tendencyMetrics} = this.state;
         const {DataSourceName} = params || {};
-        const chartSet = Object.assign({},params,chartConfig,{lang});
+        const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
         const chartData = DataSourceName ? dataSource : tendencyMetrics;
         const option = chartUtility.setMetricChart(chartData,chartSet);
         let myChart = this.myChart;

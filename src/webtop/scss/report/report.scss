@@ -269,6 +269,10 @@
   border: 1px dashed $border-color;
 }
 
+.v-solid-border {
+  border: 1px solid $border-color;
+}
+
 .v-background-color-white {
   background-color: #FFFFFF;
 }
@@ -350,10 +354,10 @@
 }
 
 .v-pagination-wrapper {
-  padding: 5px 8px;
-  text-align: center;
-  min-width: 20px;
+  padding: 5px 0;
+  width: 100%;
   min-height: 20px;
+  overflow: hidden;
 }
 
 .v-position-relative {
@@ -366,11 +370,4 @@
 
 .v-display-inline {
   display: inline;
-}
-
-.v-report-component-wrapper-border {
-  border: 1px dashed $border-color;
-  &:hover {
-    border: 1px solid $primary-color;
-  }
 }

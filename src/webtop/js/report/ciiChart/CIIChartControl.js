@@ -9,7 +9,7 @@ import CIIChart from './CIIChart';
 class CIIChartControl extends Component {
 
     render(){
-        const {component,selected,componentState} = this.props;
+        const {component,selected,componentState,isMoving} = this.props;
         const {top,left,width,height,partId,timeFrom,timeTo,statisticPeriodType,targetLineValue} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {
             position: 'absolute',
@@ -19,15 +19,15 @@ class CIIChartControl extends Component {
             height: height
         };
         let zoomClassName = 'v-hide-div';
+        let className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
         if(selected){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
             zoomClassName = '';
+            className = 'v-primary-border';
         }
-        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         const params = {partId,timeFrom,timeTo,statisticPeriodType};
         const config = {targetLineValue};
         if(componentState == 'export'){
-            return <div className='v-report-component' style={defaultStyle}>
+            return <div className='v-dashed-border' style={defaultStyle}>
                 <CIIChart componentState={componentState} params={params} chartConfig={config}
                           onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
@@ -35,7 +35,7 @@ class CIIChartControl extends Component {
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                    <CIIChart componentState={componentState} params={params} chartConfig={config}/>
+                    <CIIChart componentState={componentState} params={params} chartConfig={config} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomCIIChartComponent(e,'nw',defaultStyle)}></div>

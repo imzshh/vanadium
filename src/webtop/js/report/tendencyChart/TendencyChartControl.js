@@ -9,16 +9,17 @@ import TendencyChart from './TendencyChart';
 class TendencyChartControl extends Component {
 
     render(){
-        const {component,selected,componentState,dataSource} = this.props;
+        const {selected,componentState,dataSource,isMoving} = this.props;
         const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,
             chartType,valueType,isShowNullValue,DataSourceName} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
+        let className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
         if(selected){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
             zoomClassName = '';
+            className = 'v-primary-border';
         }
-        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
+
         const params = {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName};
         const config = {chartType,valueType,isShowNullValue};
         let metricSet = null;
@@ -38,7 +39,7 @@ class TendencyChartControl extends Component {
             });
         }
         if(componentState == 'export'){
-            return <div className='v-report-component' style={defaultStyle}>
+            return <div className='v-dashed-border' style={defaultStyle}>
                 <TendencyChart componentState={componentState} params={params} chartConfig={config} dataSource={metricSet}
                                onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
@@ -46,7 +47,7 @@ class TendencyChartControl extends Component {
         return (
             <div className={className} style={defaultStyle} >
                 <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                    <TendencyChart componentState={componentState} params={params} chartConfig={config} dataSource={metricSet}/>
+                    <TendencyChart componentState={componentState} params={params} chartConfig={config} dataSource={metricSet} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomTendencyChartComponent(e,'nw',defaultStyle)}></div>

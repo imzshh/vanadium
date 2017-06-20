@@ -36,7 +36,6 @@ class AddDataSourceFormModal extends Component {
                         <Select value={dataSourceType} onChange={this.handleSelectDataSourceChange.bind(this)}>
                             <Option value="partSizePassRate" key="1">{lang.partSizeQualificationRateChart}</Option>
                             <Option value="dimensionChart" key="2">{lang.measuringData}</Option>
-                            <Option value="tendencyChart" key="3">{lang.tendencyChart}</Option>
                         </Select>
                     </FormItem>
                 </Form>

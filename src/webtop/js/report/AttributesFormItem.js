@@ -19,7 +19,7 @@ class AttributesFormItem extends Component {
         const {valueSource} = props.formItem || {};
         this.state = {
             isShowBindValueSourceBox: false,
-            checkedValueSource: !valueSource || valueSource == 'specified' ? false : true
+            checkedValueSource: valueSource && valueSource != 'specified'
         };
     }
 

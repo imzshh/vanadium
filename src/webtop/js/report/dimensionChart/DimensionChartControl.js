@@ -9,13 +9,10 @@ import DimensionChart from './DimensionChart';
 class DimensionChartControl extends Component {
 
     render(){
-        const {selected,componentState,dataSource} = this.props;
+        const {selected,componentState,dataSource,isMoving} = this.props;
         const {top,left,dimensionId,timeFrom,timeTo,codes,limit,chartType,DataSourceName,isShowNullValue,statisticParams,
             isShowXLabel} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left};
-        if(selected){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
-        }
         const chartParams = {dimensionId,timeFrom,timeTo,codes,limit,DataSourceName,statisticParams};
         const chartConfig = {chartType,isShowNullValue,isShowXLabel};
         let metricSet = null;
@@ -37,7 +34,7 @@ class DimensionChartControl extends Component {
         return (
             <div style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <DimensionChart selected={selected} componentState={componentState} chartConfig={chartConfig} params={chartParams} metricSet={metricSet}
-                                onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
+                                isMoving={isMoving} onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
             </div>
         )
     }

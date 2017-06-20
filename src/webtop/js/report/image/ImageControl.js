@@ -21,7 +21,6 @@ class ImageControl extends Component {
         let zoomClassName = 'v-hide-div';
         let componentClassName = 'v-dashed-border';
         if(selected){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
             zoomClassName = '';
             componentClassName = 'v-primary-border';
         }

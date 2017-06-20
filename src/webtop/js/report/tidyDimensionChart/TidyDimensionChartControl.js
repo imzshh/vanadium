@@ -9,13 +9,10 @@ import TidyDimensionChart from './TidyDimensionChart';
 class DimensionChartControl extends Component {
 
     render(){
-        const {selected,componentState,dataSource} = this.props;
+        const {selected,componentState,dataSource,isMoving} = this.props;
         const {top,left,dimensionId,timeFrom,timeTo,codes,limit,chartType,DataSourceName,isShowNullValue,
             isShowXLabel} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left};
-        if(selected){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
-        }
         const chartParams = {dimensionId,timeFrom,timeTo,codes,limit,DataSourceName};
         const chartConfig = {chartType,isShowNullValue,isShowXLabel};
         let metricSet = null;
@@ -37,7 +34,7 @@ class DimensionChartControl extends Component {
         return (
             <div style={defaultStyle} onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
                 <TidyDimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} metricSet={metricSet}
-                                selected={selected} onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
+                                    isMoving={isMoving} selected={selected} onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
             </div>
         )
     }

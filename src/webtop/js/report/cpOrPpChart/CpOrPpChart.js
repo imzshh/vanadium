@@ -35,10 +35,10 @@ class CpOrPpChart extends Component {
             subTitle = lang.noSelectedPart;
         }
         if(componentState == 'export'){
-            return <div ref="cpOrPpChart" className='v-report-chart'></div>
+            return <div ref="cpOrPpChart" className='v-report-chart v-background-color-white'></div>
         }
         return (
-            <div className="v-report-chart">
+            <div className="v-report-chart v-background-color-white">
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.cpCpkReport} subTitle={subTitle}/>
                 <div ref="cpOrPpChart" className={chartClassName}/>
@@ -53,12 +53,17 @@ class CpOrPpChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,chartConfig} = this.props;
+        const {onLoaded,componentState,params,chartConfig,isMoving} = this.props;
         const {periodType} = params || {};
         const {chartData,subChartData,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = chartData != nextState.chartData || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
-        const isUpdateSubChart = subChartData != nextState.subChartData || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        const isUpdateChart = chartData != nextState.chartData || isMoving != nextProps.isMoving ||
+            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        const isUpdateSubChart = subChartData != nextState.subChartData || isMoving != nextProps.isMoving ||
+            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        if(isMoving != nextProps.isMoving){
+            this.myChart = echarts.init(this.refs.cpOrPpChart);
+        }
         if(isUpdateData){
             this.requestCpPpReport();
         }
@@ -80,12 +85,12 @@ class CpOrPpChart extends Component {
     }
 
     setCpOrPpChart(){
-        const {lang,params,chartConfig} = this.props;
+        const {lang,params,chartConfig,isMoving} = this.props;
         const {chartData,subChartData,isLoading} = this.state;
         if(isLoading){
             return false;
         }
-        const chartSet = Object.assign({},params,chartConfig,{lang,reportType: 'cp(k)/pp(k)'});
+        const chartSet = Object.assign({},params,chartConfig,{lang,reportType: 'cp(k)/pp(k)',isShowTooltip: !isMoving});
         const option = chartUtility.setRangeStatisticsChart(chartData,subChartData,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.cpOrPpChart);
         if(myChart){

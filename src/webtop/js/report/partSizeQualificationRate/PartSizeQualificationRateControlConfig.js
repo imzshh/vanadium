@@ -41,6 +41,9 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         name: 'DataSourceName',
         valueSource: 'specified',
         controlType: 'select',
+        controlProps: {
+            type: 'partSizePassRate'
+        },
         value: ''
     },{
         groupName: lang.sample,

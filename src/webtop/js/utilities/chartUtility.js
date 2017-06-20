@@ -236,7 +236,7 @@ function parseCyclesDataToJson(cycles){
 }
 
 export function setMetricChart(chartData,chartSet,activities){
-    const {chartType = 'line',valueType = 'deviation',isShowActivities,isShowNullValue = false,lang} = chartSet || {};
+    const {chartType = 'line',valueType = 'deviation',isShowActivities,isShowNullValue = false,lang, isShowTooltip} = chartSet || {};
     let xAxis = [], yAxis = [], utAxis = [], ltAxis = [], usAxis = [], lsAxis = [], urAxis = [], lrAxis = [];
     let maxValue = null,minValue = null;
     let activitiesYAxis = [];
@@ -436,7 +436,7 @@ export function setMetricChart(chartData,chartSet,activities){
         animation: false,
         tooltip: {
             trigger: 'axis',
-            show: yAxis.length ? true : false
+            show: isShowTooltip !== false
         },
         grid: {
             top: 8,
@@ -540,7 +540,7 @@ export function setMetricChart(chartData,chartSet,activities){
 
 /*--------------------------------------------- Dimension chart setting start ---------------------------------------------*/
 export function setDimensionChart(chartData,chartSet){
-    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false, isShowXLabel, lang, noTitle} = chartSet || {};
+    const {chartType = 'line', valueType = 'deviation', isShowNullValue = false, isShowXLabel, lang, noTitle, isShowTooltip} = chartSet || {};
     let xAxis = [], yAxis = [],  usAxis = [], lsAxis = [];
     let maxValue = null,minValue = null;
     let specUpper = '';
@@ -630,7 +630,7 @@ export function setDimensionChart(chartData,chartSet){
         },
         tooltip: {
             trigger: 'axis',
-            show: yAxis.length ? true : false
+            show: isShowTooltip !== false
         },
         grid: {
             top: !noTitle ? 16 : 5,
@@ -699,7 +699,7 @@ export function setDimensionChart(chartData,chartSet){
 
 /*--------------------------------------------- Histogram chart setting start ---------------------------------------------*/
 export function setHistogramChart(chartData,chartSet) {
-    const {lang} = chartSet || {};
+    const {lang,isShowTooltip} = chartSet || {};
     let xAxis = [], yAxis = [];
     if (chartData) {
         chartData.forEach(value=> {
@@ -712,7 +712,7 @@ export function setHistogramChart(chartData,chartSet) {
         animation: false,
         tooltip: {
             trigger: 'axis',
-            show: yAxis.length ? true : false
+            show: isShowTooltip !== false
         },
         legend: {
             data: [],
@@ -764,7 +764,7 @@ export function setHistogramChart(chartData,chartSet) {
 
 /*--------------------------------------------- Control chart setting start ---------------------------------------------*/
 export function setControlChart(chartData,chartSet) {
-    const {lang} = chartSet || {};
+    const {lang,isShowTooltip} = chartSet || {};
     let yTopAxis = [],topUpperLimit = [],topLowerLimit = [],topCenter = [],topSubGroupCode = [],topTitle = '',
         yBottomAxis = [],bottomCenter = [],bottomLowerLimit = [],bottomUpperLimit = [],bottomSubGroupCode = [],bottomTitle = '';
     let topSubGroups = [],bottomSubGroups = [];
@@ -828,7 +828,7 @@ export function setControlChart(chartData,chartSet) {
         },
         tooltip: {
             trigger: 'axis',
-            show: yTopAxis.length ? true : false
+            show: isShowTooltip !== false
         },
         grid: {
             top: 25,
@@ -946,7 +946,7 @@ export function setControlChart(chartData,chartSet) {
 
 /*--------------------------------------------- Cii chart setting start ---------------------------------------------*/
 export function setCIIChart(chartData,chartSet) {
-    const {targetLineValue,lang} =chartSet || {};
+    const {targetLineValue,lang,isShowTooltip} =chartSet || {};
     let xAxis = [], yAxis = [], targetLineYAxis = [];
     if (chartData) {
         chartData.forEach(ciiStatistic=> {
@@ -968,7 +968,8 @@ export function setCIIChart(chartData,chartSet) {
     const option = {
         animation: false,
         tooltip: {
-            trigger: 'axis'
+            trigger: 'axis',
+            show: isShowTooltip !== false
         },
         grid: {
             top: 5,
@@ -1011,7 +1012,7 @@ export function setCIIChart(chartData,chartSet) {
 
 /*--------------------------------------------- CP/CPK/PP/PPK/SixSigma chart setting start ---------------------------------------------*/
 export function setRangeStatisticsChart(chartData,subChartData,chartSet){
-    let {showFormatter,periodType,reportDurationType,spec,reject,reportStatType,lang,reportType} = chartSet || {};
+    let {showFormatter, periodType, reportDurationType, spec, reject, reportStatType, lang, reportType, isShowTooltip} = chartSet || {};
     if(periodType){
         periodType = parseInt(periodType,10);
     }
@@ -1112,7 +1113,8 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
     let option = {
         animation: false,
         tooltip: {
-            trigger: 'axis'
+            trigger: 'axis',
+            show: isShowTooltip !== false
         },
         legend: {
             orient: 'horizontal',
@@ -1154,7 +1156,7 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
 /*--------------------------------------------- Qualification rate chart setting start ---------------------------------------------*/
 export function setQualificationRateChart(chartData,chartSet) {
     const {showFormatter = 'percentage',reportGroupType = 'cycle',isTrendSelected, isSpecSelected, isRejectSelected,
-        isUndeterminedSelected,lang,isShowLegend,isShow} = chartSet || {};
+        isUndeterminedSelected,lang,isShowLegend,isShow,isShowTooltip} = chartSet || {};
     let series = [],xAxis = [], yAxisGreen = [], yAxisYellow = [], yAxisRed = [], yAxisFuchsia = [], yAxisGray = [],
         yMinValue = 0, yMaxValue = null, legend = [],isGreen = false, isGray = false, isRed = false, isFuchsia = false,isYellow =false,
         greenName = null,yellowName = null,redName = null,fuchsiaName = null;
@@ -1418,7 +1420,8 @@ export function setQualificationRateChart(chartData,chartSet) {
     const option = {
         animation: false,
         tooltip: {
-            trigger: 'axis'
+            trigger: 'axis',
+            show: isShowTooltip !== false
         },
         legend: {
             data: legend,
@@ -1471,7 +1474,7 @@ function getBaseLineValue(baseLineSet,statType) {
 }
 
 export function setParetoChart(chartData,chartSet) {
-    const {displayLine,statType} = chartSet || {};
+    const {displayLine,statType,isShowTooltip} = chartSet || {};
     let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null;
     if (chartData) {
         let dataPointList = chartData;
@@ -1522,7 +1525,8 @@ export function setParetoChart(chartData,chartSet) {
     const option = {
         animation: false,
         tooltip: {
-            trigger: 'axis'
+            trigger: 'axis',
+            show: isShowTooltip !== false
         },
         grid: {
             top: 5,
@@ -1576,7 +1580,7 @@ export function setParetoChart(chartData,chartSet) {
 
 /*--------------------------------------------- Skeleton chart setting end ---------------------------------------------*/
 export function setSkeletonChartOption(chartData,chartSet){
-    const {features,deviationScaleTimes = 100,axisYAutoRange,axisYMin,axisYMax,axisXAutoRange,axisXMin,axisXMax,componentState} = chartSet || {};
+    const {features,deviationScaleTimes = 100,axisYAutoRange,axisYMin,axisYMax,axisXAutoRange,axisXMin,axisXMax,componentState,isShowTooltip} = chartSet || {};
     let yAxis = [],series = [];
     let xMinValue = null;
     let xMaxValue = null;
@@ -1692,6 +1696,7 @@ export function setSkeletonChartOption(chartData,chartSet){
         animation: false,
         tooltip: {
             trigger: 'axis',
+            show: isShowTooltip !== false,
             axisPointer:{
                 show: false,
                 type : 'cross'

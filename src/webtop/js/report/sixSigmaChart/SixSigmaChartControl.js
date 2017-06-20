@@ -9,21 +9,21 @@ import SixSigmaChart from './SixSigmaChart';
 class SixSigmaChartControl extends Component {
 
     render(){
-        const {component,selected,componentState} = this.props;
+        const {component,selected,componentState,isMoving} = this.props;
         const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,
             reportStatType,spec,reject,showFormatter} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
+        let className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
         if(selected){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
             zoomClassName = '';
+            className = 'v-primary-border';
         }
-        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         const sixSigmaParams = {partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,
             reportStatType,spec,reject};
         const chartConfig = {showFormatter};
         if(componentState == 'export'){
-            return <div className='v-report-component' style={defaultStyle}>
+            return <div className='v-dashed-border' style={defaultStyle}>
                 <SixSigmaChart componentState={componentState} params={sixSigmaParams} chartConfig={chartConfig}
                                onLoaded={this.handleListenSixSigmaChartMounted.bind(this)}/>
             </div>
@@ -31,7 +31,7 @@ class SixSigmaChartControl extends Component {
         return (
             <div className={className} style={defaultStyle}>
                 <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                    <SixSigmaChart componentState={componentState} params={sixSigmaParams} chartConfig={chartConfig}/>
+                    <SixSigmaChart componentState={componentState} params={sixSigmaParams} chartConfig={chartConfig} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomSixSigmaChartComponent(e,'nw',defaultStyle)}></div>

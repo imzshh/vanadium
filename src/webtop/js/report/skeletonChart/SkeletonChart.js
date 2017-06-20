@@ -53,10 +53,14 @@ class SkeletonChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,config} = this.props;
+        const {onLoaded,componentState,params,config,isMoving} = this.props;
         const {skeletonChartData,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = skeletonChartData != nextState.skeletonChartData || !objectUtility.isEqualObj(config,nextProps.config);
+        const isUpdateChart = skeletonChartData != nextState.skeletonChartData || isMoving != nextProps.isMoving ||
+            !objectUtility.isEqualObj(config,nextProps.config);
+        if(isMoving != nextProps.isMoving){
+            this.myChart = echarts.init(this.refs.skeletonChart);
+        }
         if(isUpdateData){
             this.getSkeletonChartDataRequest();
         }
@@ -75,12 +79,12 @@ class SkeletonChart extends Component {
     }
 
     setSkeletonChart(){
-        const {lang,params,config,componentState} = this.props;
+        const {lang,params,config,componentState,isMoving} = this.props;
         const {skeletonChartData,isLoading} = this.state;
         if(isLoading){
             return false;
         }
-        const chartSet = Object.assign({},params,config,{lang,componentState});
+        const chartSet = Object.assign({},params,config,{lang,componentState,isShowTooltip: !isMoving});
         const option = chartUtility.setSkeletonChartOption(skeletonChartData,chartSet);
         let myChart = this.myChart;
         if(myChart){

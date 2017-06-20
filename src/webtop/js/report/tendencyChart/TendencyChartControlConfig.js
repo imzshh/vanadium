@@ -85,7 +85,8 @@ export function getTendencyChartConfig(lang) {
         valueSource: 'specified',
         controlType: 'select',
         controlProps: {
-            children: []
+            children: [],
+            type: 'dimensionChart'
         },
         value: ''
     },{

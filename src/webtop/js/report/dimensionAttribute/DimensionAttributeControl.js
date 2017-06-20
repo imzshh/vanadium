@@ -15,7 +15,6 @@ class DimensionAttributeControl extends Component {
         let defaultStyle = {position: 'absolute',top,left,width};
         let zoomClassName = "v-hide-div";
         if(selected){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
             zoomClassName = "";
         }
         const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};

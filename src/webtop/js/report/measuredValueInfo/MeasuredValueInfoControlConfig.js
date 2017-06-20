@@ -25,6 +25,9 @@ export function getMeasuredValueInfoConfig(lang) {
         name: 'DataSourceName',
         valueSource: 'specified',
         controlType: 'select',
+        controlProps: {
+            type: 'dimensionChart'
+        },
         value: ''
     },{
         groupName: lang.basic,

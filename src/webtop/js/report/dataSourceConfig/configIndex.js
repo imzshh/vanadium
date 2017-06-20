@@ -3,7 +3,6 @@
  */
 import {getDimensionChartConfig} from './DimensionChartDataSourdeConfig';
 import {getFMPassRateConfig} from './FMPassRateDataSourceConfig';
-import {getTendencyChartConfig} from './TendencyChartDataSourceConfig';
 
 export function getDataSourceConfig(lang,type) {
     if(!type){
@@ -11,8 +10,7 @@ export function getDataSourceConfig(lang,type) {
     }
     const config = {
         'dimensionChart': getDimensionChartConfig(lang),
-        'partSizePassRate': getFMPassRateConfig(lang),
-        'tendencyChart': getTendencyChartConfig(lang),
+        'partSizePassRate': getFMPassRateConfig(lang)
     };
     return config[type];
 }

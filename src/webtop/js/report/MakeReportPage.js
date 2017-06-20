@@ -33,7 +33,7 @@ class MakeReportPage extends Component {
             ReportParamsSetBox: Form.create()(ReportParamsSetBox),
             pageDataSource: [],
             currentPageInfo: null,
-            isMovingState: false,
+            isMovingComponent: false,
             rightClickSet: null,
             isUpdateFormParams: false
         };
@@ -50,7 +50,7 @@ class MakeReportPage extends Component {
 
     render(){
         const {lang,params} = this.props;
-        const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingState,pageType,
+        const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,
             rightClickSet,currentReportName,pageDataSource,currentPageInfo,currentComponentKey} = this.state;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
@@ -100,7 +100,7 @@ class MakeReportPage extends Component {
                                         </ul>
                                         <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
                                                                      reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
-                                                                     isMovingState={isMovingState}
+                                                                     isMoving={isMovingComponent}
                                                                      onTextChange={this.handleListenTextChange.bind(this)}
                                                                      onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                                                      onZoom={this.handleListenZoomComponent.bind(this)}
@@ -931,7 +931,7 @@ class MakeReportPage extends Component {
         e = e || window.event;
         e.preventDefault();
         this.setState({
-            isMovingState: false,
+            isMovingComponent: false,
             isUpdateFormParams: !this.state.isUpdateFormParams
         });
         this.isComponentMove = false;
@@ -1199,7 +1199,7 @@ class MakeReportPage extends Component {
                 }
                 this.setState({
                     reportTpl: tpl,
-                    isMovingState: true,
+                    isMovingComponent: true,
                 },() => {
                     this.cacheTemplateInNew(tpl);
                 });

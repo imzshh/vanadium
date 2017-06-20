@@ -34,10 +34,10 @@ class ParetoChart extends Component {
             subTitle = lang.noSelectedPart;
         }
         if(componentState == 'export'){
-            return <div ref="paretoChart" className='v-report-chart'/>
+            return <div ref="paretoChart" className='v-report-chart v-background-color-white'/>
         }
         return (
-            <div className="v-report-chart">
+            <div className="v-report-chart v-background-color-white">
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!paretoItems && !isLoading} title={lang.paretoChart} subTitle={subTitle}/>
                 <div ref="paretoChart" className={chartClassName}/>
@@ -52,11 +52,12 @@ class ParetoChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,chartConfig} = this.props;
+        const {onLoaded,componentState,params,chartConfig,isMoving} = this.props;
         const paretoChart = this.paretoChart;
         const {paretoItems,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = paretoItems != nextState.paretoItems || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        const isUpdateChart = paretoItems != nextState.paretoItems || isMoving != nextProps.isMoving ||
+            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isUpdateData){
             this.getParetoChartData();
         }
@@ -75,12 +76,12 @@ class ParetoChart extends Component {
     }
 
     setParetoChart(){
-        const {lang,params,chartConfig} = this.props;
+        const {lang,params,chartConfig,isMoving} = this.props;
         const {paretoItems,isLoading} = this.state;
         if(isLoading){
             return false;
         }
-        const chartSet = Object.assign({},params,chartConfig,{lang});
+        const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
         const option = chartUtility.setParetoChart(paretoItems,chartSet);
         const paretoChart = this.paretoChart;
         paretoChart && paretoChart.setOption(option);
