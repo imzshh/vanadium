@@ -74,7 +74,8 @@ class MakeReportPage extends Component {
                 <div className="v-main-container">
                     <div className='v-make-report-page'>
                         <div className="v-make-report-tool">
-                            <MakeReportToolBox reportTpl={reportTpl} onSet={this.handleSetReport.bind(this)}
+                            <MakeReportToolBox reportTpl={reportTpl} pageIndex={currentPageIndex}
+                                               onSet={this.handleSetReport.bind(this)}
                                                onOpen={this.handleOpenSelectedPage.bind(this)}
                                                onSelectedMastPage={this.handleSelectedMastPage.bind(this)}
                                                onAddMastPage={this.handleAddMastPage.bind(this)}/>
@@ -251,34 +252,48 @@ class MakeReportPage extends Component {
     handleSelectedMastPage(mastPage,mastPageIndex){
         this.setState({
             currentPageIndex: mastPageIndex,
-            pageType: 'mastPage'
+            pageType: 'mastPage',
+            isUpdateFormParams: !this.state.isUpdateFormParams
         });
     }
 
-    handleAddMastPage(){
-        const {reportTpl} = this.state;
+    handleAddMastPage(name){
+        const {lang} = this.props;
+        const {reportTpl,isUpdateFormParams} = this.state;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
         const {mastPages = []} = tpl;
         const mastPageId = uuid.v1();
         mastPages.push({
             id: mastPageId,
-            attributes: {},
+            attributes: {
+                mastPageName: {
+                    label: lang.title,
+                    name: 'mastPageName',
+                    controlType: 'string',
+                    disableEditAttribute: true,
+                    bindable: false,
+                    valueSource: 'specified',
+                    value: name || ""
+                }
+            },
             components: []
         });
         tpl.mastPages = mastPages;
         this.setState({
             reportTpl: tpl,
             currentPageIndex: mastPages.length - 1,
-            pageType: 'mastPage'
+            pageType: 'mastPage',
+            isUpdateFormParams: !isUpdateFormParams
         });
     }
     /*---------------------------------- mastPage setting end ---------------------------------*/
 
     /*---------------------------------- page setting start ---------------------------------*/
-    handleOpenSelectedPage(key,index){
+    handleOpenSelectedPage(index){
         const {reportTpl} = this.state;
         this.setState({
-            currentPageIndex: index
+            currentPageIndex: index,
+            pageType: 'page',
         },() => {
             this.cacheTemplateInNew(reportTpl);
         });
@@ -341,21 +356,7 @@ class MakeReportPage extends Component {
                 }
             },
             dataSources: {},
-            mastPages: [{
-                id: mastPageId,
-                attributes: {
-                    mastPageName: {
-                        label: lang.title,
-                        name: 'mastPageName',
-                        controlType: 'string',
-                        disableEditAttribute: true,
-                        bindable: false,
-                        valueSource: 'specified',
-                        value: ""
-                    }
-                },
-                components: []
-            }],
+            mastPages: [],
             pages: [{
                 id: pageId,
                 attributes: {
@@ -855,7 +856,9 @@ class MakeReportPage extends Component {
         const file = data.files[0];
         const imageReg = /image\/.*/i;
         if(!file.type || !file.type.match(imageReg)){
-            message.error(lang.addOnlyImage);
+            Modal.error({
+                title: lang.addOnlyImage
+            });
             return false;
         }
         this.addImageComponent(file);
@@ -863,31 +866,25 @@ class MakeReportPage extends Component {
 
     addImageComponent(file){
         const {lang} = this.props;
-        confirm({
-            title: lang.sureAddDragImage,
-            onOk: () => {
-                const componentAttributes = getFormConfig(lang,'image');
-                let attributes = [];
-                componentAttributes && componentAttributes.forEach(item => {
-                    let {value,name,valueSource,sourceFieldName} = item;
-                    if(name == 'imageData'){
-                        value = file;
-                    }
-                    if(sourceFieldName){
-                        attributes.push({name,valueSource,sourceFieldName});
-                    }else{
-                        attributes.push({value,name,valueSource});
-                    }
-                });
-                this.handleSetReport({
-                    type: 'image',
-                    id: uuid.v1(),
-                    attributes: attributes
-                });
-                this.isEndDragFlag = true;
-            },
-            onCancel() {},
+        const componentAttributes = getFormConfig(lang,'image');
+        let attributes = [];
+        componentAttributes && componentAttributes.forEach(item => {
+            let {value,name,valueSource,sourceFieldName} = item;
+            if(name == 'imageData'){
+                value = file;
+            }
+            if(sourceFieldName){
+                attributes.push({name,valueSource,sourceFieldName});
+            }else{
+                attributes.push({value,name,valueSource});
+            }
         });
+        this.handleSetReport({
+            type: 'image',
+            id: uuid.v1(),
+            attributes: attributes
+        });
+        this.isEndDragFlag = true;
     }
     /*---------------------------------- drag or drop end ---------------------------------*/
 

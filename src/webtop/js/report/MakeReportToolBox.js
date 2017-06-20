@@ -19,7 +19,7 @@ class MakeReportToolBox extends Component {
     }
 
     render(){
-        const {lang,reportTpl} = this.props;
+        const {lang,reportTpl,pageIndex} = this.props;
         const {mastPages,pages} = reportTpl || {};
         const {selectedTabKey} = this.state;
         return (
@@ -29,7 +29,7 @@ class MakeReportToolBox extends Component {
                         <ReportComponentListControl onSelect={this.handleSelectComponent.bind(this)}/>
                     </TabPane>
                     <TabPane key="pages" tab={lang.page}>
-                        <PagesMenuControl options={pages} onOpen={this.handleOpenPage.bind(this)}/>
+                        <PagesMenuControl options={pages} pageIndex={pageIndex} onOpen={this.handleOpenPage.bind(this)}/>
                     </TabPane>
                     <TabPane key="mastPages" tab={lang.master}>
                         <ReportMastPagesControl mastPages={mastPages} onSelect={this.handleSelectMastPage.bind(this)} onAdd={this.handleAddMastPage.bind(this)}/>
@@ -50,9 +50,9 @@ class MakeReportToolBox extends Component {
         });
     }
 
-    handleOpenPage(key,index){
+    handleOpenPage(index){
         const {onOpen} = this.props;
-        onOpen && onOpen(key,index);
+        onOpen && onOpen(index);
     }
 
     handleSelectMastPage(mastPage,mastPageIndex){
@@ -60,9 +60,9 @@ class MakeReportToolBox extends Component {
         onSelectedMastPage && onSelectedMastPage(mastPage,mastPageIndex);
     }
 
-    handleAddMastPage(){
+    handleAddMastPage(mastPageName){
         const {onAddMastPage} = this.props;
-        onAddMastPage && onAddMastPage();
+        onAddMastPage && onAddMastPage(mastPageName);
     }
 }
 

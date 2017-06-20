@@ -82,7 +82,7 @@ class AttributesFormItem extends Component {
             <div className="v-position-relative">
                 <div className={isShowIcon ? "v-attributes-item" : "v-view-attributes-item"}>
                     <div className="v-attribute-icon">
-                        <div onClick={this.handleTriggerBindingState.bind(this)} className={bindable === false || name == 'zoom' ? "v-hide-div" : "v-cursor-pointer"}>
+                        <div onClick={this.handleTriggerBindingState.bind(this)} className={bindable === false || name == 'zoom' || state == 'view' ? "v-hide-div" : "v-cursor-pointer"}>
                             <div className={fontClassName}>
                                 <FontAwesome type='link' />
                             </div>

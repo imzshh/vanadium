@@ -19,7 +19,7 @@ class LoadingControl extends Component {
         return (
             <div className={loadingClassName}>
                 <div className="v-report-loading-content">
-                    {title || lang.pleaseWaitLoadingData} <Spin />
+                    <Spin /> {title || lang.loading}
                 </div>
             </div>
         )

@@ -8,14 +8,14 @@ import {Menu} from 'antd';
 class PagesMenuControl extends Component {
 
     render(){
-        const {reportId,options} = this.props;
+        const {pageIndex,options} = this.props;
         return (
-            <Menu selectedKeys={[reportId + '']} onClick={this.handleSelectMenuItem.bind(this)}>
+            <Menu selectedKeys={[pageIndex + '']} onClick={this.handleSelectMenuItem.bind(this)}>
                 {
                     options && options.map((item,index) => {
-                        const {id,attributes} = item;
+                        const {attributes} = item;
                         const {pageName} = attributes || {};
-                        return <Menu.Item key={id}>{pageName || `page_${index}`}</Menu.Item>
+                        return <Menu.Item key={index}>{pageName || `page_${index}`}</Menu.Item>
                     })
                 }
             </Menu>
@@ -23,14 +23,12 @@ class PagesMenuControl extends Component {
     }
 
     handleSelectMenuItem(e) {
-        const {onOpen,options} = this.props;
-        let currentIndex = null;
-        options.forEach((item,index) => {
-            if(item.id == e.key){
-                currentIndex = index;
-            }
-        });
-        onOpen && onOpen(e.key,currentIndex);
+        const {onOpen} = this.props;
+        let pageIndex = null;
+        if(e.key){
+            pageIndex = parseInt(e.key,10);
+        }
+        onOpen && onOpen(pageIndex);
     }
 }
 

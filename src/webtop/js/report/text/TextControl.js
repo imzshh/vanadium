@@ -9,8 +9,9 @@ import TextAttribute from './TextAttribute';
 class TextControl extends Component {
 
     render() {
-        const {componentState,dataSource,selected} = this.props;
-        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,
+        const {componentState,dataSource,selected,component} = this.props;
+        const {attributes} = component;
+        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,textBackgroundColor,
             underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString} = objectUtility.integratedReportComponentData(this.props);
         let divStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
@@ -18,9 +19,18 @@ class TextControl extends Component {
             divStyle = Object.assign(divStyle,{zIndex: 110});
             zoomClassName = '';
         }
+        let disabled = false;
+        const textAttribute = attributes && attributes.text;
+        if(textAttribute){
+            const {valueSource} = textAttribute;
+            if(valueSource && valueSource != 'specified'){
+                disabled = true;
+            }
+        }
         let value = text;
         let data = null;
         if(DataSourceName){
+            disabled = true;
             dataSource && dataSource.forEach(item => {
                 if(DataSourceName == item.name){
                     data = item.data;
@@ -47,12 +57,12 @@ class TextControl extends Component {
             }
         }
         const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,
-            deleteLineChecked,underlineChecked,DataSourceName};
+            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor};
         return <div style={divStyle}>
             <div className="v-background-color-white v-report-chart v-overflow-hidden v-position-relative"
                  onMouseDown={this.handleSelectCurrentTextComponent.bind(this)}>
                 <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}
-                               onTextChange={this.handleTextChange.bind(this)}
+                               disabled={disabled} onTextChange={this.handleTextChange.bind(this)}
                                onLoaded={this.handleListenTextComponentLoaded.bind(this)}/>
             </div>
             <div className={zoomClassName}>

@@ -21,7 +21,7 @@ class ReportParamsSetBox extends Component {
     }
 
     render(){
-        const {lang,state,reportTpl,pageIndex,mastPageIndex,dataSource,selectedKey,params,pageSetting,pageType} = this.props;
+        const {lang,state,reportTpl,pageIndex,dataSource,selectedKey,params,pageSetting,pageType} = this.props;
         const {selectedTabKey} = this.state;
         let formConfig = [];
         let pageAttributes = [];
@@ -48,8 +48,8 @@ class ReportParamsSetBox extends Component {
             }
         });
         if(pageType == 'mastPage'){
-            if(mastPages && mastPageIndex != null){
-                currentMastPage = mastPages[mastPageIndex];
+            if(mastPages && pageIndex != null){
+                currentMastPage = mastPages[pageIndex];
                 if(currentMastPage){
                     if("current_page" == selectedKey){
                         formLevel = "page";
