@@ -19,7 +19,7 @@ class ImageBox extends Component {
     }
 
     render() {
-        const {params,componentState} = this.props;
+        const {params,componentState,lang} = this.props;
         const {loadingImage} = this.state;
         const {width,height,imageData} = params || {};
         const imgClassName = componentState == 'view' ? 'v-report-image' : 'v-report-image v-cursor-move';
@@ -29,7 +29,7 @@ class ImageBox extends Component {
                     imageData && typeUtility.isString(imageData) && <img src={imageData} alt="No image selected" width={width}
                                      height={height} className={imgClassName}/>
                 }
-                <LoadingControl isLoading={loadingImage}/>
+                <LoadingControl isLoading={loadingImage} title={lang.uploading}/>
                 <DefaultContentPromptControl isShow={!imageData && !loadingImage} title="No image selected"/>
             </div>
         )

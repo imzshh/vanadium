@@ -14,15 +14,16 @@ class TextAttribute extends Component {
     }
 
     render() {
-        const {componentState,params,selected} = this.props;
+        const {componentState,params,selected,disabled} = this.props;
         const {textValue} = this.state;
         const {fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,fontWeightChecked,
-            deleteLineChecked,underlineChecked,DataSourceName} = params;
+            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor=[255,255,255]} = params;
         let textStyle = {
             color: `rgb(${fontColor[0]},${fontColor[1]},${fontColor[2]})`,
             fontFamily: fontFamily || 'normal',
             fontStyle: 'normal',
-            fontSize: fontSize || 12
+            fontSize: fontSize || 12,
+            backgroundColor: `rgb(${textBackgroundColor[0]},${textBackgroundColor[1]},${textBackgroundColor[2]})`
         };
         if(fontItalicChecked){
             textStyle.fontStyle = 'italic';
@@ -42,7 +43,7 @@ class TextAttribute extends Component {
         }
         if(componentState != 'view' && componentState != 'export'){
             if(selected){
-                if(DataSourceName){
+                if(disabled){
                     return <span className="v-text-span-edit" style={textStyle}>{textValue}</span>;
                 }
                 return <Input type="textarea" value={textValue || ''} style={textStyle} className="v-text-input"

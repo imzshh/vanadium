@@ -14,7 +14,7 @@ class FontFamilySelectFormControl extends Component {
         return (
             <Select value={value} placeholder={placeholder} disabled={disabled || false} onChange={this.handleSelectFamilyChange.bind(this)}>
                 {
-                    fontFamilyList && fontFamilyList.forEach((family,index) => {
+                    fontFamilyList && fontFamilyList.map((family,index) => {
                         return <Option key={index} value={family.value}>
                             <span style={{fontFamily: family.value}}>{family.name}</span>
                         </Option>;

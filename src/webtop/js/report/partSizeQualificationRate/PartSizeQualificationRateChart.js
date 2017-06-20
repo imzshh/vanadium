@@ -38,7 +38,7 @@ class PartSizeQualificationRateChart extends Component {
             subTitle = lang.noPointSelect;
         }
         if(componentState == 'export'){
-            return <div className='v-report-component-wrapper'>
+            return <div className='v-relative-wrapper'>
                 <div className="v-PartSizeQualificationRate-chart">
                     <div ref="partSizeQRChart" className='v-report-chart'/>
                 </div>
@@ -48,7 +48,7 @@ class PartSizeQualificationRateChart extends Component {
             </div>
         }
         return (
-            <div className="v-report-component-wrapper">
+            <div className="v-relative-wrapper">
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
                 <div className={contentClassName}>

@@ -9,13 +9,13 @@ import MeasuredValueInfo from './MeasuredValueInfo';
 class MeasuredValueInfoControl extends Component {
 
     render() {
-        const {selected,dataSource,componentState} = this.props;
+        const {selected,dataSource,componentState,isMovingState} = this.props;
         const {top,left,DataSourceName,dimensionId,labelType,position,isShowLabelName,isShowDimensionName} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left};
         if(selected){
             defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
         }
-        const infoConfig = {labelType,position,isShowLabelName,isShowDimensionName};
+        const infoConfig = {labelType,position,top,left,isShowLabelName,isShowDimensionName};
         let currentDimension = null;
         if(DataSourceName && dataSource){
             dataSource.forEach(item => {
@@ -32,7 +32,7 @@ class MeasuredValueInfoControl extends Component {
         }
         return <div style={defaultStyle} onMouseDown={this.handleSelectMeasuredValueInfoComponent.bind(this)}>
             <MeasuredValueInfo selected={selected} componentState={componentState} dataSource={currentDimension} config={infoConfig}
-                               onLoaded={this.handleListenInfoLoaded.bind(this)}/>
+                               isMovingState={isMovingState} onLoaded={this.handleListenInfoLoaded.bind(this)}/>
         </div>
     }
 

@@ -11,6 +11,7 @@
   height: 40px;
   min-width: 800px;
   box-sizing: border-box;
+  border-bottom: 1px solid $border-color;
   background-color: #FFFFFF;
   li {
     display: inline-block;
@@ -48,12 +49,14 @@
     line-height: 26px;
   }
   > .ant-menu {
-    line-height: 40px;
+    line-height: 39px;
+    height: 39px;
   }
   .ant-menu-submenu-title {
     padding: 0;
   }
   .ant-menu-horizontal > .ant-menu-submenu {
+    top: 0;
     float: none;
   }
   .ant-menu-submenu-horizontal > .ant-menu {

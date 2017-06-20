@@ -3,106 +3,66 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {getFormConfig} from './reportFormConfigIndex';
-import GroupControl from './GroupControl';
-import uuid from 'node-uuid';
-import FontAwesome from './../components/FontAwesome';
+import PagesMenuControl from './PagesMenuControl';
+import ReportComponentListControl from './ReportComponentListControl';
+import ReportMastPagesControl from './ReportMastPagesControl';
+import {Tabs} from 'antd';
+const TabPane = Tabs.TabPane;
 
 class MakeReportToolBox extends Component {
 
-    render(){
-        const {lang} = this.props;
+    constructor(props){
+        super(props);
+        this.state = {
+            selectedTabKey: 'components'
+        }
+    }
 
+    render(){
+        const {lang,reportTpl,pageIndex} = this.props;
+        const {mastPages,pages} = reportTpl || {};
+        const {selectedTabKey} = this.state;
         return (
-            <div className="v-report-tool-content">
-                <GroupControl title={lang.basic}>
-                    <ul className="v-tool-list v-tool-margin v-tools-padding">
-                        <li onDragEnd={() => {this.handleSetReportBox('text')}} draggable={true}>
-                            <FontAwesome type="file-text-o"/><span>{lang.text}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('image')}} draggable={true}>
-                            <FontAwesome type="picture-o"/><span>{lang.image}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('line')}} draggable={true}>
-                            <FontAwesome type="minus"/><span>{lang.straightLine}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('pagination')}} draggable={true}>
-                            <FontAwesome type="paperclip"/><span>{lang.pagination}</span>
-                        </li>
-                    </ul>
-                </GroupControl>
-                <GroupControl title={lang.quality}>
-                    <ul className="v-tool-list v-tool-margin v-tools-padding">
-                        <li onDragEnd={() => {this.handleSetReportBox('tendencyChart')}} draggable={true}>
-                            <FontAwesome type="line-chart"/><span>{lang.tendencyChart}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('histogramChart')}} draggable={true}>
-                            <FontAwesome type="bar-chart"/><span>{lang.histogramChart}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('controlChart')}} draggable={true}>
-                            <FontAwesome type="line-chart"/><span>{lang.controlChart}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('tidyDimensionChart')}} draggable={true}>
-                            <FontAwesome type="square-o"/><span>{`${lang.dimensionInfoBox}(${lang.simplification})`}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('dimensionChart')}} draggable={true}>
-                            <FontAwesome type="square-o"/><span>{lang.dimensionInfoBox}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('cpOrPpChart')}} draggable={true}>
-                            <FontAwesome type="line-chart"/><span>{lang.cpCpkReport}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('sixSigmaChart')}} draggable={true}>
-                            <FontAwesome type="line-chart"/><span>{lang.sixSigmaReport}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('ciiChart')}} draggable={true}>
-                            <FontAwesome type="line-chart"/><span>{lang.ciiReport}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('paretoChart')}} draggable={true}>
-                            <FontAwesome type="line-chart"/><span>{lang.paretoChart}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('skeletonChart')}} draggable={true}>
-                            <FontAwesome type="line-chart"/><span>{lang.skeletonChart}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('qualificationRateChart')}} draggable={true}>
-                            <FontAwesome type="line-chart"/><span>{lang.qualificationRateChart}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('partSizeQualificationRate')}} draggable={true}>
-                            <FontAwesome type="line-chart"/><span>{lang.partSizeQualificationRateChart}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('productQualityReport')}} draggable={true}>
-                            <FontAwesome type="table"/><span>{lang.dimensionQualityDataGrid}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('dimensionAttribute')}} draggable={true}>
-                            <FontAwesome type="info"/><span>{lang.sampleInfo}</span>
-                        </li>
-                        <li onDragEnd={() => {this.handleSetReportBox('measuredValueInfo')}} draggable={true}>
-                            <FontAwesome type="info"/><span>{lang.measuringValueInfo}</span>
-                        </li>
-                    </ul>
-                </GroupControl>
+            <div className="v-report-tool-content v-report-tool-wrapper">
+                <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
+                    <TabPane key="components" tab={lang.component}>
+                        <ReportComponentListControl onSelect={this.handleSelectComponent.bind(this)}/>
+                    </TabPane>
+                    <TabPane key="pages" tab={lang.page}>
+                        <PagesMenuControl options={pages} pageIndex={pageIndex} onOpen={this.handleOpenPage.bind(this)}/>
+                    </TabPane>
+                    <TabPane key="mastPages" tab={lang.master}>
+                        <ReportMastPagesControl mastPages={mastPages} onSelect={this.handleSelectMastPage.bind(this)} onAdd={this.handleAddMastPage.bind(this)}/>
+                    </TabPane>
+                </Tabs>
             </div>
         )
     }
 
-    handleSetReportBox(type){
-        const {onSet,lang} = this.props;
-        if(type){
-            const componentAttributes = getFormConfig(lang,type);
-            let attributes = [];
-            componentAttributes && componentAttributes.forEach(item => {
-                const {value,name,valueSource,sourceFieldName} = item;
-                if(sourceFieldName){
-                    attributes.push({name,valueSource,sourceFieldName});
-                }else{
-                    attributes.push({value,name,valueSource});
-                }
-            });
-            onSet && onSet({
-                type: type,
-                id: uuid.v1(),
-                attributes: attributes
-            });
-        }
+    handleSelectComponent(component){
+        const {onSet} = this.props;
+        onSet && onSet(component);
+    }
+
+    handleSwitchSettingTab(key){
+        this.setState({
+            selectedTabKey: key
+        });
+    }
+
+    handleOpenPage(index){
+        const {onOpen} = this.props;
+        onOpen && onOpen(index);
+    }
+
+    handleSelectMastPage(mastPage,mastPageIndex){
+        const {onSelectedMastPage} = this.props;
+        onSelectedMastPage && onSelectedMastPage(mastPage,mastPageIndex);
+    }
+
+    handleAddMastPage(mastPageName){
+        const {onAddMastPage} = this.props;
+        onAddMastPage && onAddMastPage(mastPageName);
     }
 }
 

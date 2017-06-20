@@ -23,15 +23,23 @@ class ReportHeaderToolControl extends Component {
     }
 
     render(){
-        const {lang,reportTpl,pageIndex,state,parts,appState} = this.props;
+        const {lang,reportTpl,pageIndex,state,parts,appState,pageType} = this.props;
         const {partId} = this.props.params;
         const {reportName} = this.state;
-        const {pages} = reportTpl || {};
+        const {pages,mastPages} = reportTpl || {};
         let pageCount = 1;
         let pageNum = 1;
-        if(pages && pageIndex != null) {
+        if(pageType != 'mastPage' && pages && pageIndex != null) {
             pageCount = pages.length || 1;
             pages.forEach((page,index) => {
+                if(pageIndex == index){
+                    pageNum = index + 1;
+                }
+            });
+        }
+        if(pageType == 'mastPage' && mastPages && pageIndex != null) {
+            pageCount = mastPages.length || 1;
+            mastPages.forEach((page,index) => {
                 if(pageIndex == index){
                     pageNum = index + 1;
                 }
@@ -237,10 +245,11 @@ class ReportHeaderToolControl extends Component {
     parseReportTpl(reportTpl){
         let report = {};
         if(reportTpl){
-            const {pages,attributes,dataSources} = reportTpl;
+            const {pages,attributes,dataSources,mastPages} = reportTpl;
             const attributeList = [];
             const dataSourceList = [];
             const pageList = [];
+            const mastPageList = [];
             attributes && Object.keys(attributes).forEach(attrKey => {
                 attributeList.push(attributes[attrKey]);
             });
@@ -275,7 +284,28 @@ class ReportHeaderToolControl extends Component {
                 page.attributes = pageAttributeList;
                 pageList.push(page);
             });
-            report = {pages:pageList,attributes:attributeList,dataSources:dataSourceList};
+            mastPages && mastPages.forEach(mastPage => {
+                const mastPageComponents = mastPage.components;
+                const mastPageAttributes = mastPage.attributes;
+                const componentList = [];
+                const pageAttributeList = [];
+                mastPageComponents && mastPageComponents.forEach(component => {
+                    const componentAttributes = component.attributes;
+                    const componentAttributeList = [];
+                    componentAttributes && Object.keys(componentAttributes).forEach(cPageAttrKey => {
+                        componentAttributeList.push(componentAttributes[cPageAttrKey]);
+                    });
+                    component.attributes = componentAttributeList;
+                    componentList.push(component);
+                });
+                mastPageAttributes && Object.keys(mastPageAttributes).forEach(pageAttrKey => {
+                    pageAttributeList.push(mastPageAttributes[pageAttrKey]);
+                });
+                mastPage.components = componentList;
+                mastPage.attributes = pageAttributeList;
+                mastPageList.push(mastPage);
+            });
+            report = {pages: pageList,attributes: attributeList,dataSources: dataSourceList,mastPages: mastPageList};
         }
         return report;
     }
@@ -338,7 +368,7 @@ class ReportHeaderToolControl extends Component {
 
     parseExportReportUrlParams(){
         const {reportTpl} = this.props;
-        const {attributes,pages} = reportTpl || {};
+        const {attributes,pages,mastPages} = reportTpl || {};
         const urlParams = {};
         attributes && Object.keys(attributes).forEach(key => {
             const reportAttr = attributes[key];
@@ -357,100 +387,141 @@ class ReportHeaderToolControl extends Component {
                 });
             });
         }
+        if(mastPages){
+            mastPages.forEach(mastPage => {
+                let mastPageAttributes = mastPage.attributes;
+                mastPageAttributes && Object.keys(mastPageAttributes).forEach(pageAttrKey => {
+                    const pageAttr = mastPageAttributes[pageAttrKey];
+                    if(pageAttr.valueSource == 'queryString'){
+                        urlParams[pageAttr.sourceFieldName] = pageAttr.value;
+                    }
+                });
+            });
+        }
 
         return objectUtility.serializeToFormUrlencoded(urlParams);
     }
 
     handleUpReportPage(){
-        const {reportTpl,pageIndex,pageComponents} = this.props;
-        const {pages} = reportTpl || {};
-        if(pages && pageIndex != null){
+        const {reportTpl,pageIndex,pageComponents,pageType} = this.props;
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const {pages,mastPages} = tpl;
+        if(pageIndex != null){
             let upIndex = 0;
             if(pageIndex){
                 upIndex = pageIndex - 1;
             }
-            const total = pages.length;
-            const pageArray = [].concat(pages);
-            pageArray[pageIndex].components = pageComponents;
+            let total = 1;
+            if(pageType == 'mastPage'){
+                total = mastPages && mastPages.length;
+                mastPages[pageIndex].components = pageComponents;
+                tpl.mastPages = mastPages;
+            }else{
+                total = pages && pages.length;
+                pages[pageIndex].components = pageComponents;
+                tpl.pages = pages;
+            }
             if(upIndex >= 0){
-                const report = Object.assign({},reportTpl,{pages: pageArray});
-                this.handleChangeReport(report,upIndex,{total:total || 1,pageNum:upIndex+1});
+                this.handleChangeReport(tpl,upIndex,{total:total || 1,pageNum:upIndex+1});
             }
         }
     }
 
     handleDownReportPage(){
-        const {reportTpl,pageIndex,pageComponents} = this.props;
-        const {pages} = reportTpl || {};
-        if(pages && pageIndex != null){
-            const pageArray = [].concat(pages);
+        const {reportTpl,pageIndex,pageComponents,pageType} = this.props;
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const {pages,mastPages} = tpl;
+        if(pageIndex != null){
             let nextIndex = pageIndex + 1;
-            let total = pages.length;
-            pageArray[pageIndex].components = pageComponents;
+            let total = 1;
+            if(pageType == 'mastPage'){
+                total = mastPages && mastPages.length;
+                mastPages[pageIndex].components = pageComponents;
+                tpl.mastPages = mastPages;
+            }else{
+                total = pages && pages.length;
+                pages[pageIndex].components = pageComponents;
+                tpl.pages = pages;
+            }
             if(total >= nextIndex + 1){
-                const report = Object.assign({},reportTpl,{pages: pageArray});
-                this.handleChangeReport(report,nextIndex,{total:total || 1,pageNum:nextIndex+1});
+                this.handleChangeReport(tpl,nextIndex,{total:total || 1,pageNum:nextIndex+1});
             }
         }
     }
 
     handleJumpToPage(value){
-        const {reportTpl,pageComponents,pageIndex} = this.props;
-        const {pages} = reportTpl || {};
+        const {reportTpl,pageComponents,pageIndex,pageType} = this.props;
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const {pages,mastPages} = tpl;
         if(pages && value){
-            const pagesArray = [].concat(pages);
-            let total = pages.length;
-            pagesArray[pageIndex].components = pageComponents;
-            const report = Object.assign({},reportTpl,{pages: pagesArray});
-            this.handleChangeReport(report,value - 1 ,{total:total || 1,pageNum:value});
+            let total = 1;
+            if(pageType == 'mastPage'){
+                total = mastPages && mastPages.length;
+                mastPages[pageIndex].components = pageComponents;
+                tpl.mastPages = mastPages;
+            }else{
+                total = pages && pages.length;
+                pages[pageIndex].components = pageComponents;
+                tpl.pages = pages;
+            }
+            this.handleChangeReport(tpl,value - 1 ,{total:total || 1,pageNum:value});
         }
     }
 
     handleAddReportPage(){
-        const {reportTpl,pageComponents,pageIndex} = this.props;
-        const {pages} = reportTpl || {};
-        let pagesArray = [];
-        let total = 1;
-        if(pages){
-            total = pages.length || 1;
-            pagesArray = [].concat(pages);
-            if(pagesArray[pageIndex]){
-                pagesArray[pageIndex].components = pageComponents;
-            }
-        }
+        const {reportTpl,pageComponents,pageIndex,pageType} = this.props;
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const {pages,mastPages} = tpl;
         let id = uuid.v1();
-        const newPage = {
-            id: id,
-            attributes: {},
-            components: {}
-        };
-        pagesArray[total] = newPage;
-        total = pagesArray.length || 1;
-        const report = Object.assign({},reportTpl,{pages: pagesArray});
-        this.handleChangeReport(report,total-1,{total:total,pageNum:total});
+        let total = 1;
+        if(pageType == 'mastPage'){
+            const mastPagesTotal = mastPages && mastPages.length;
+            mastPages[pageIndex].components = pageComponents;
+            mastPages[mastPagesTotal] = {
+                id: id,
+                attributes: {},
+                components: []
+            };
+            total = mastPages && mastPages.length;
+            tpl.mastPages = mastPages;
+        }else{
+            const pagesTotal = pages && pages.length;
+            pages[pageIndex].components = pageComponents;
+            pages[pagesTotal] = {
+                id: id,
+                attributes: {},
+                components: []
+            };
+            total = pages && pages.length;
+            tpl.pages = pages;
+        }
+        this.handleChangeReport(tpl,total-1,{total:total,pageNum:total});
     }
 
     handleDeleteReportPage(){
-        const {lang,reportTpl,pageIndex} = this.props;
-        const {pages} = reportTpl || {};
+        const {lang,reportTpl,pageIndex,pageType} = this.props;
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const {pages,mastPages} = tpl;
         confirm({
             title: lang.sureDeleteReportPage,
             onOk: () => {
-                if(pages && pageIndex != null){
-                    const pageArray = [];
-                    let currentIndex = pageIndex;
-                    pages.forEach((page,index) => {
-                        if(index != pageIndex){
-                            pageArray.push(page);
-                        }
-                    });
-                    const total = pageArray.length;
+                let total = 1;
+                let nextIndex = pageIndex;
+                if(pageIndex != null){
+                    if(pageType == 'mastPage'){
+                        mastPages.splice(pageIndex,1);
+                        total = mastPages.length;
+                        tpl.mastPages = mastPages;
+                    }else{
+                        pages.splice(pageIndex,1);
+                        total = pages.length;
+                        tpl.pages = pages;
+                    }
                     if(total){
                         if(pageIndex >= total){
-                            currentIndex = total - 1;
+                            nextIndex = total - 1;
                         }
-                        const report = Object.assign({},reportTpl,{pages: pageArray});
-                        this.handleChangeReport(report,pageIndex,{total:total || 1,pageNum:currentIndex + 1});
+                        this.handleChangeReport(tpl,pageIndex,{total:total || 1,pageNum:nextIndex + 1});
                     }
                 }
             },

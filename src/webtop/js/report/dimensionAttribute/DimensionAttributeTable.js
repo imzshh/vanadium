@@ -101,7 +101,7 @@ class DimensionAttributeTable extends Component {
         }
         const tableClassName = isLoading ? 'v-hide-div' : '';
         return (
-            <div className="v-report-component-wrapper">
+            <div className="v-relative-wrapper">
                 {
                     componentState == 'export' ? '' : <LoadingControl title=" " isLoading={isLoading}/>
                 }
@@ -115,7 +115,7 @@ class DimensionAttributeTable extends Component {
                             }
                         </li>
                         <li className="v-column-second v-table-ul-column">
-                            <ul className="v-report-component-wrapper">
+                            <ul className="v-relative-wrapper">
                                 <li className="v-table-ul-row">
                                     <span>Model: {modelName}</span>
                                 </li>
@@ -128,7 +128,7 @@ class DimensionAttributeTable extends Component {
                             </ul>
                         </li>
                         <li className="v-column-third v-table-ul-column">
-                            <ul className="v-report-component-wrapper">
+                            <ul className="v-relative-wrapper">
                                 <li className="v-table-ul-row">
                                     <span>Part No: {partNo}</span>
                                 </li>
@@ -141,7 +141,7 @@ class DimensionAttributeTable extends Component {
                             </ul>
                         </li>
                         <li className="v-column-fourth v-table-ul-column">
-                            <ul className="v-report-component-wrapper">
+                            <ul className="v-relative-wrapper">
                                 <li className="v-table-ul-row">
                                     <span>From: {timeFrom}</span>
                                 </li>

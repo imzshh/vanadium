@@ -21,7 +21,7 @@ class ReportParamsSetBox extends Component {
     }
 
     render(){
-        const {lang,state,reportTpl,pageIndex,dataSource,selectedKey,params,pageSetting} = this.props;
+        const {lang,state,reportTpl,pageIndex,dataSource,selectedKey,params,pageSetting,pageType} = this.props;
         const {selectedTabKey} = this.state;
         let formConfig = [];
         let pageAttributes = [];
@@ -31,8 +31,9 @@ class ReportParamsSetBox extends Component {
         let attributeObj = {};
         let isGroup = false;
         let currentPage = null;
+        let currentMastPage = null;
         let currentComponentType = null;
-        const {pages,attributes,dataSources} = reportTpl || {};
+        const {pages,attributes,dataSources,mastPages} = reportTpl || {};
         if("report_one" == selectedKey){
             currentFormItems = attributes;
             formLevel = "report";
@@ -46,26 +47,49 @@ class ReportParamsSetBox extends Component {
                 formConfig = getDataSourceConfig(lang,type);
             }
         });
-        pages && pages.forEach((page,index) => {
-            if(pageIndex == index){
-                if("current_page" == selectedKey){
-                    formLevel = "page";
-                    currentFormItems = page.attributes;
-                }
-                currentPage = page;
-                const components = page.components;
-                pageAttributes = page.attributes;
-                components && components.forEach((component,index) => {
-                    if("_"+component.id == selectedKey){
-                        isGroup = true;
-                        formLevel = "component";
-                        attributeObj = component.attributes;
-                        currentComponentType = component.type;
-                        formConfig = getFormConfig(lang,component.type);
+        if(pageType == 'mastPage'){
+            if(mastPages && pageIndex != null){
+                currentMastPage = mastPages[pageIndex];
+                if(currentMastPage){
+                    if("current_page" == selectedKey){
+                        formLevel = "page";
+                        currentFormItems = currentMastPage.attributes;
                     }
-                });
+                    const components = currentMastPage.components;
+                    pageAttributes = currentMastPage.attributes;
+                    components && components.forEach((component,index) => {
+                        if("_"+component.id == selectedKey){
+                            isGroup = true;
+                            formLevel = "component";
+                            attributeObj = component.attributes;
+                            currentComponentType = component.type;
+                            formConfig = getFormConfig(lang,component.type);
+                        }
+                    });
+                }
             }
-        });
+        }else{
+            if(pages && pageIndex != null){
+                currentPage = pages[pageIndex];
+                if(currentPage){
+                    if("current_page" == selectedKey){
+                        formLevel = "page";
+                        currentFormItems = currentPage.attributes;
+                    }
+                    const components = currentPage.components;
+                    pageAttributes = currentPage.attributes;
+                    components && components.forEach((component,index) => {
+                        if("_"+component.id == selectedKey){
+                            isGroup = true;
+                            formLevel = "component";
+                            attributeObj = component.attributes;
+                            currentComponentType = component.type;
+                            formConfig = getFormConfig(lang,component.type);
+                        }
+                    });
+                }
+            }
+        }
         formConfig && formConfig.forEach(item => {
             const attribute = attributeObj[item.name] || {};
             if(currentComponentType == 'pagination' && item.name == 'paginationType'){
@@ -94,12 +118,12 @@ class ReportParamsSetBox extends Component {
             currentFormItems[item.name] = Object.assign({},item,attribute);
         });
         return(
-            <div className="v-report-set-content">
+            <div className="v-report-set-content v-report-tool-wrapper">
                 <div className="v-attribute-component-tree">
                     <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
                         <TabPane key="components" tab={lang.component}>
-                            <PageComponentsTree options={currentPage} reportAttributes={attributes} selectedKey={selectedKey}
-                                                onSelect={this.handleSelectTreeNode.bind(this)}/>
+                            <PageComponentsTree options={pageType == 'mastPage' ? currentMastPage : currentPage} reportAttributes={attributes} selectedKey={selectedKey}
+                                                        onSelect={this.handleSelectTreeNode.bind(this)}/>
                         </TabPane>
                         <TabPane key="dataSources" tab={lang.dataSource}>
                             <ReportDataSourcesTree options={dataSources} selectedKey={selectedKey} onSelect={this.handleSelectTreeNode.bind(this)}

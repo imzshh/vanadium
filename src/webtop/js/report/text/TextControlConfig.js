@@ -129,6 +129,14 @@ export function getTextConfig(lang) {
     },{
         groupName: lang.text,
         groupId: 2,
+        label: lang.backgroundColor,
+        name: 'textBackgroundColor',
+        controlType: 'color',
+        valueSource: 'specified',
+        value: [255,255,255]
+    },{
+        groupName: lang.text,
+        groupId: 2,
         label: lang.fontFamily,
         name: 'fontFamily',
         controlType: 'fontFamilySelect',
