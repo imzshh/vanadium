@@ -16,7 +16,6 @@ class TextControl extends Component {
         let divStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if(selected){
-            divStyle = Object.assign(divStyle,{zIndex: 110});
             zoomClassName = '';
         }
         let disabled = false;

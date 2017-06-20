@@ -9,16 +9,16 @@ import SkeletonChart from './SkeletonChart';
 class SkeletonChartControl extends Component {
 
     render(){
-        const {component,selected,componentState} = this.props;
+        const {selected,componentState,isMoving} = this.props;
         const {top,left,width,height,features,timeFrom,timeTo,limit,codes,axisYAutoRange,axisYMin,axisYMax,
                 deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
+        let className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
         if(selected){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
             zoomClassName = '';
+            className = 'v-primary-border';
         }
-        const className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
         const params = {features,timeFrom,timeTo,limit,codes};
         const chartConfig = {axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax};
         if(componentState == 'export'){
@@ -30,7 +30,7 @@ class SkeletonChartControl extends Component {
         return (
             <div className={className} style={defaultStyle} >
                 <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
-                    <SkeletonChart componentState={componentState} params={params} config={chartConfig}/>
+                    <SkeletonChart componentState={componentState} params={params} config={chartConfig} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
                     <div className="v-zoom-nw-resize v-report-zoom-pointer" onMouseDown={(e) => this.handleZoomSkeletonChartComponent(e,'nw',defaultStyle)}></div>

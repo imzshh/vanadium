@@ -27,7 +27,7 @@ import TidyDimensionChartControl from './tidyDimensionChart/TidyDimensionChartCo
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {pageComponents,isPaging,state,style,reportAttributes,selectedKey,pageAttributes,params,dataSource,pageSetting,isMovingState} = this.props;
+        const {pageComponents,isPaging,state,style,reportAttributes,selectedKey,pageAttributes,params,dataSource,pageSetting,isMoving} = this.props;
         const pageItems = [];
         pageComponents && pageComponents.forEach((item,index) => {
             const {type} = item || {};
@@ -111,11 +111,11 @@ class ReportTemplateCanvasControl extends Component {
                 selected = true;
             }
             if(selected){
-                isMovingComponent = isMovingState;
+                isMovingComponent = isMoving;
             }
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource} params={params}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
-                                          isMovingState={isMovingComponent}
+                                          isMoving={isMovingComponent}
                                           onTextChange={this.handleListenTextChange.bind(this)}
                                           onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                           onSet={this.handleSureSelectComponent.bind(this)}

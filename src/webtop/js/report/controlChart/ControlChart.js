@@ -34,13 +34,13 @@ class ControlChart extends Component {
             subTitle = lang.noPointSelect;
         }
         if(componentState == 'export'){
-            return <div className='v-report-chart'>
+            return <div className='v-report-chart v-background-color-white'>
                 <div ref="controlChartTop" className='v-report-control-chart'></div>
                 <div ref="controlChartBottom" className='v-report-control-chart'></div>
             </div>;
         }
         return (
-            <div className='v-report-chart'>
+            <div className='v-report-chart v-background-color-white'>
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!controlCharts && !isLoading} title={lang.controlChart} subTitle={subTitle}/>
                 <div ref="controlChartTop" className={chartClassName}></div>
@@ -57,16 +57,20 @@ class ControlChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params} = this.props;
+        const {onLoaded,componentState,params,isMoving} = this.props;
         const topChart = this.topChart;
         const bottomChart = this.bottomChart;
         const {controlCharts,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = controlCharts != nextState.controlCharts;
+        const isUpdateChart = controlCharts != nextState.controlCharts || isMoving != nextProps.isMoving;
         if(isUpdateData){
             this.getControlChartsData();
         }
         if(isUpdateChart){
+            if(isMoving != nextProps.isMoving){
+                this.topChart = echarts.init(this.refs.controlChartTop);
+                this.bottomChart = echarts.init(this.refs.controlChartBottom);
+            }
             this.setControlChart();
         }
         topChart && topChart.resize();
@@ -81,12 +85,12 @@ class ControlChart extends Component {
     }
 
     setControlChart(){
-        const {lang,params} = this.props;
+        const {lang,params,isMoving} = this.props;
         const {isLoading,controlCharts} = this.state;
         if(isLoading){
             return false;
         }
-        const chartSet = Object.assign({},params,{lang});
+        const chartSet = Object.assign({},params,{lang,isShowTooltip: !isMoving});
         const {topOption,bottomOption} = chartUtility.setControlChart(controlCharts,chartSet);
         const topChart = this.topChart;
         const bottomChart = this.bottomChart;

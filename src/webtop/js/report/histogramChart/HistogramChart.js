@@ -34,10 +34,10 @@ class HistogramChart extends Component {
             subTitle = lang.noPointSelect;
         }
         if(componentState == 'export'){
-            return <div ref="histogramChart" className='v-report-chart'/>;
+            return <div ref="histogramChart" className='v-report-chart v-background-color-white'/>;
         }
         return (
-            <div className="v-report-chart">
+            <div className="v-report-chart v-background-color-white">
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!histogramData && !isLoading} title={lang.histogramChart} subTitle={subTitle}/>
                 <div ref="histogramChart" className={chartClassName}/>
@@ -52,10 +52,13 @@ class HistogramChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState) {
-        const {onLoaded,componentState,params} = this.props;
+        const {onLoaded,componentState,params,isMoving} = this.props;
         const {histogramData,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = histogramData != nextState.histogramData;
+        const isUpdateChart = histogramData != nextState.histogramData || isMoving != nextProps.isMoving;
+        if(isMoving != nextProps.isMoving){
+            this.myChart = echarts.init(this.refs.histogramChart);
+        }
         if(isUpdateData){
             this.getHistogramData();
         }
@@ -74,12 +77,12 @@ class HistogramChart extends Component {
     }
 
     setHistogramChart() {
-        const {lang,params} = this.props;
+        const {lang,params,isMoving} = this.props;
         const {histogramData,isLoading} = this.state;
         if(isLoading){
             return null;
         }
-        const chartSet = params ? Object.assign({},params,{lang}) : {lang};
+        const chartSet = Object.assign({},params,{lang,isShowTooltip: !isMoving});
         const option = chartUtility.setHistogramChart(histogramData,chartSet);
         let myChart = this.myChart;
         if (myChart) {

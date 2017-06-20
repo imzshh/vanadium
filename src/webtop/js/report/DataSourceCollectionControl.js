@@ -5,7 +5,6 @@ import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
 import DimensionChartDataSource from './dataSourceControl/DimensionChartDataSource';
 import PartSizeQualificationRateDataSource from './dataSourceControl/PartSizeQualificationRateDataSource';
-import TendencyChartDataSource from './dataSourceControl/TendencyChartDataSource';
 
 class DataSourceCollectionControl extends Component {
 
@@ -33,8 +32,6 @@ class DataSourceCollectionControl extends Component {
                 DataSourceControl = DimensionChartDataSource;
             }else if(type == 'partSizePassRate'){
                 DataSourceControl = PartSizeQualificationRateDataSource;
-            }else if(type == 'tendencyChart'){
-                DataSourceControl = TendencyChartDataSource;
             }
             if(DataSourceControl == null){
                 return null;

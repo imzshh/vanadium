@@ -25,7 +25,7 @@ class ReportParamsSetBox extends Component {
         const {selectedTabKey} = this.state;
         let formConfig = [];
         let pageAttributes = [];
-        let dataSourceList = [];
+        let dataSourcesJson = {};
         let currentFormItems = {};
         let formLevel = "";
         let attributeObj = {};
@@ -40,7 +40,9 @@ class ReportParamsSetBox extends Component {
         }
         dataSources && Object.keys(dataSources).forEach(key => {
             const {type,name} = dataSources[key];
+            const dataSourceList = dataSourcesJson[type] || [];
             dataSourceList.push({value: name,name: name});
+            dataSourcesJson[type] = dataSourceList;
             if(key == selectedKey){
                 formLevel = "dataSource";
                 attributeObj = dataSources[key].attributes;
@@ -91,6 +93,7 @@ class ReportParamsSetBox extends Component {
             }
         }
         formConfig && formConfig.forEach(item => {
+            const {type} = item.controlProps || {};
             const attribute = attributeObj[item.name] || {};
             if(currentComponentType == 'pagination' && item.name == 'paginationType'){
                 const {pageNum = 1,total = 1} = pageSetting || {};
@@ -112,7 +115,7 @@ class ReportParamsSetBox extends Component {
             }
             if(item.name == 'DataSourceName' && item.controlType == 'select'){
                 const controlProps = attribute && attribute.controlProps || {};
-                controlProps.children = dataSourceList;
+                controlProps.children = dataSourcesJson[type] || [];
                 attribute.controlProps = controlProps;
             }
             currentFormItems[item.name] = Object.assign({},item,attribute);

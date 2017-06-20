@@ -15,7 +15,6 @@ class QualificationRateChartControl extends Component {
         let defaultStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if (selected) {
-            defaultStyle = Object.assign(defaultStyle, {zIndex: 100});
             zoomClassName = '';
         }
         const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';

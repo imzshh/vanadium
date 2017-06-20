@@ -104,8 +104,9 @@ class FeaturesSettingFormControl extends Component {
 
     shouldComponentUpdate(nextProps,nextState){
         const {value,disabled} = this.props;
-        const {modalVisible} = this.state;
-        return nextProps.value != value || nextProps.disabled != disabled || nextState.modalVisible != modalVisible;
+        const {modalVisible,dimensionsModalVisible} = this.state;
+        return nextProps.value != value || nextProps.disabled != disabled ||
+            nextState.modalVisible != modalVisible || nextState.dimensionsModalVisible != dimensionsModalVisible;
     }
 
     componentDidMount(){
@@ -150,7 +151,8 @@ class FeaturesSettingFormControl extends Component {
             newList.push(data);
         }
         this.setState({
-            features: newList
+            features: newList,
+            dimensionsModalVisible: false
         });
     }
 

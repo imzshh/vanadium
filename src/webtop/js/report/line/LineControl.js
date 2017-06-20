@@ -19,7 +19,6 @@ class LineControl extends Component {
         const componentStyle = {beginX,beginY,endX,endY};
         let zoomClassName = 'v-hide-div';
         if(selected){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
             zoomClassName = '';
         }
         const leftStyle = {

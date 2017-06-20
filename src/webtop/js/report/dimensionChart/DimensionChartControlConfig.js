@@ -68,6 +68,9 @@ export function getDimensionChartConfig(lang) {
         name: 'DataSourceName',
         valueSource: 'specified',
         controlType: 'select',
+        controlProps: {
+            type: 'dimensionChart'
+        },
         value: ''
     },{
         groupName: lang.basic,

@@ -11,9 +11,6 @@ class PaginationControl extends Component {
         const {selected,pageSetting,componentState,lang} = this.props;
         const {top,left,fontSize,paginationType} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left};
-        if(selected){
-            defaultStyle = Object.assign(defaultStyle,{zIndex: 100});
-        }
         const {pageNum = 1,total = 1} = pageSetting || {};
         let paginationContent = pageNum;
         switch (paginationType){

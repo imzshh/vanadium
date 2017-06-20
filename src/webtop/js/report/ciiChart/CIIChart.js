@@ -34,10 +34,10 @@ class CIIChart extends Component {
             subTitle = lang.noSelectedPart;
         }
         if(componentState == 'export'){
-            return <div ref="ciiChart" className='v-report-chart'/>;
+            return <div ref="ciiChart" className='v-report-chart v-background-color-white'/>;
         }
         return (
-            <div className="v-report-chart">
+            <div className="v-report-chart v-background-color-white">
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!ciiStatistics && !isLoading} title={lang.ciiReport} subTitle={subTitle}/>
                 <div ref="ciiChart" className={chartClassName}/>
@@ -52,15 +52,19 @@ class CIIChart extends Component {
     }
 
     componentDidUpdate(nextProps,nextState){
-        const {onLoaded,componentState,params,chartConfig} = this.props;
+        const {onLoaded,componentState,params,chartConfig,isMoving} = this.props;
         const ciiChart = this.ciiChart;
         const {ciiStatistics,isDataLoaded} = this.state;
         const isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        const isUpdateChart = ciiStatistics != nextState.ciiStatistics || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        const isUpdateChart = ciiStatistics != nextState.ciiStatistics || isMoving != nextProps.isMoving ||
+            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         if(isUpdateData){
             this.getCIIChartData();
         }
         if(isUpdateChart){
+            if(isMoving != nextProps.isMoving){
+                this.ciiChart = echarts.init(this.refs.ciiChart);
+            }
             this.setCIIChart();
         }
         ciiChart && ciiChart.resize();
@@ -74,12 +78,12 @@ class CIIChart extends Component {
     }
 
     setCIIChart(){
-        const {lang,params,chartConfig} = this.props;
+        const {lang,params,chartConfig,isMoving} = this.props;
         const {ciiStatistics,isLoading} = this.state;
         if(isLoading){
             return false;
         }
-        const chartSet = Object.assign({},params,chartConfig,{lang});
+        const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
         const option = chartUtility.setCIIChart(ciiStatistics,chartSet);
         const ciiChart = this.ciiChart;
         ciiChart && ciiChart.setOption(option);

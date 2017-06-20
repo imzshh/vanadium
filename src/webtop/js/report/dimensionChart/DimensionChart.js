@@ -146,21 +146,26 @@ class DimensionChart extends Component {
 
     componentDidUpdate(nextProps,nextState){
         let myChart = this.myChart;
-        const {onLoaded,componentState,params,metricSet,chartConfig} = this.props;
+        const {onLoaded,componentState,params,metricSet,chartConfig,isMoving} = this.props;
         const {DataSourceName} = params || {};
         const {metrics,isDataLoaded} = this.state;
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        let isUpdateChart = metrics != nextState.metrics || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        let isUpdateChart = metrics != nextState.metrics ||  isMoving != nextState.isMoving ||
+            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         let isLoaded = isDataLoaded;
         if(DataSourceName){
             isUpdateData = false;
             isLoaded = metricSet != nextProps.metricSet;
-            isUpdateChart = metricSet != nextProps.metricSet || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            isUpdateChart = metricSet != nextProps.metricSet || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         }
         if(isUpdateData){
             this.listMetricsRequest();
         }
         if(isUpdateChart){
+            if(isMoving != nextProps.isMoving){
+                this.myChart = echarts.init(this.refs.dimensionChart);
+            }
             this.setDimensionChart();
         }
         myChart && myChart.resize();
@@ -347,10 +352,10 @@ class DimensionChart extends Component {
     }
 
     setDimensionChart(){
-        const {lang,params,metricSet,chartConfig} = this.props;
+        const {lang,params,metricSet,chartConfig,isMoving} = this.props;
         const {DataSourceName} = params || {};
         const {metrics} = this.state;
-        const chartSet = Object.assign({},params,chartConfig,{lang,noTitle: true});
+        const chartSet = Object.assign({},params,chartConfig,{lang,noTitle: true,isShowTooltip: !isMoving});
         const chartData = DataSourceName ? metricSet : metrics;
         const option = chartUtility.setDimensionChart(chartData,chartSet);
         let myChart = this.myChart;

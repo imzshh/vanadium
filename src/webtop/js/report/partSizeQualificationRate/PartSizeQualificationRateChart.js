@@ -38,7 +38,7 @@ class PartSizeQualificationRateChart extends Component {
             subTitle = lang.noPointSelect;
         }
         if(componentState == 'export'){
-            return <div className='v-relative-wrapper'>
+            return <div className='v-relative-wrapper v-background-color-white'>
                 <div className="v-PartSizeQualificationRate-chart">
                     <div ref="partSizeQRChart" className='v-report-chart'/>
                 </div>
@@ -48,7 +48,7 @@ class PartSizeQualificationRateChart extends Component {
             </div>
         }
         return (
-            <div className="v-relative-wrapper">
+            <div className="v-relative-wrapper v-background-color-white">
                 <LoadingControl isLoading={isLoading}/>
                 <DefaultContentPromptControl isShow={!chartData && !isLoading} title={lang.partSizeQualificationRateChart} subTitle={subTitle}/>
                 <div className={contentClassName}>
@@ -96,16 +96,21 @@ class PartSizeQualificationRateChart extends Component {
 
     componentDidUpdate(nextProps,nextState) {
         let myChart = this.myChart;
-        const {onDataLoaded,componentState,params,chartConfig,dataSource} = this.props;
+        const {onDataLoaded,componentState,params,chartConfig,dataSource,isMoving} = this.props;
         const {qualityStatistics,isDataLoaded} = this.state;
         const {DataSourceName} = params || {};
         let isUpdateData = !objectUtility.isEqualObj(params,nextProps.params);
-        let isUpdateChart = qualityStatistics != nextState.qualityStatistics || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        let isUpdateChart = qualityStatistics != nextState.qualityStatistics || isMoving != nextProps.isMoving ||
+            !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
         let isPageLoaded = isDataLoaded;
         if(DataSourceName){
             isUpdateData = false;
             isPageLoaded = dataSource != nextProps.dataSource;
-            isUpdateChart = dataSource != nextProps.dataSource || !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+            isUpdateChart = dataSource != nextProps.dataSource || isMoving != nextProps.isMoving ||
+                !objectUtility.isEqualObj(chartConfig,nextProps.chartConfig);
+        }
+        if(isMoving != nextProps.isMoving){
+            this.myChart = echarts.init(this.refs.partSizeQRChart);
         }
         if(isUpdateData){
             this.getQualificationRateChartData();
@@ -124,10 +129,10 @@ class PartSizeQualificationRateChart extends Component {
     }
 
     setQualificationRateChart() {
-        const {lang,params,chartConfig,dataSource} = this.props;
+        const {lang,params,chartConfig,dataSource,isMoving} = this.props;
         const {DataSourceName} = params || {};
         const {qualityStatistics} = this.state;
-        const chartSet = Object.assign({},params,chartConfig,{lang});
+        const chartSet = Object.assign({},params,chartConfig,{lang,isShowTooltip: !isMoving});
         const chartData = DataSourceName ? dataSource : qualityStatistics;
         const option = chartUtility.setQualificationRateChart(chartData,chartSet);
         let myChart = this.myChart = echarts.init(this.refs.partSizeQRChart);

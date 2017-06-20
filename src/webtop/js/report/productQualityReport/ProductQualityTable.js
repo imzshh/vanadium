@@ -78,7 +78,7 @@ class ProductQualityTable extends Component {
             }
         });
         return(
-            <div className="v-table-wrapper">
+            <div className="v-table-wrapper v-background-color-white">
                 <table className='v-product-quality-table'>
                     {
                         tableHeadTitleTd.length ?

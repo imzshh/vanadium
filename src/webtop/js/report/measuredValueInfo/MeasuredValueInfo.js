@@ -10,7 +10,7 @@ import * as webtopUtility from '../../utilities/webtopUtility';
 class MeasuredValueInfo extends Component {
 
     render() {
-        const {dataSource,config,lang,selected,isMovingState} = this.props;
+        const {dataSource,config,lang,selected,isMoving} = this.props;
         let actualValue = '';
         let deviationValue = '';
         let usValue = '';
@@ -92,7 +92,7 @@ class MeasuredValueInfo extends Component {
             <div className={selected ? "v-measured-info v-primary-border" : "v-measured-info"} style={{backgroundColor: barColor}}>
 
             </div>
-            <div className={isMovingState ? "v-hide-div" : "v-measured-info-modal"}>
+            <div className={isMoving ? "v-hide-div" : "v-measured-info-modal"}>
                 <ul className="v-measured-info-list">
                     <li>{lang.dimension}：{code}</li>
                     <li>{lang.actual}：{actualValue || '-'}</li>
