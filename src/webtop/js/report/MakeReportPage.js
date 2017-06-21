@@ -6,13 +6,15 @@ import PropTypes from 'prop-types';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import * as uploadUtility from '../utilities/uploadUtility';
 import DataSourceCollectionControl from './DataSourceCollectionControl';
 import MakeReportToolBox from './MakeReportToolBox';
 import ReportHeaderToolControl from './ReportHeaderToolControl';
 import ReportParamsSetBox from './ReportParamsSetBox';
 import ReportTemplateCanvasControl from './ReportTemplateCanvasControl';
 import {getFormConfig} from './reportFormConfigIndex';
+import {getMastPageInitConfig} from './mastPageFormInitConfig';
+import {getPageInitConfig} from './pageFormInitConfig';
+import {getReportInitConfig} from './reportFormInitConfig';
 import {Form,Modal,message} from 'antd';
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
@@ -101,7 +103,7 @@ class MakeReportPage extends Component {
                                         </ul>
                                         <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
                                                                      reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
-                                                                     isMoving={isMovingComponent}
+                                                                     isMoving={isMovingComponent} mastPages={mastPages}
                                                                      onTextChange={this.handleListenTextChange.bind(this)}
                                                                      onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                                                      onZoom={this.handleListenZoomComponent.bind(this)}
@@ -272,6 +274,7 @@ class MakeReportPage extends Component {
         this.setState({
             currentPageIndex: 0,
             pageType: 'page',
+            isUpdateFormParams: !this.state.isUpdateFormParams
         });
     }
 
@@ -280,6 +283,7 @@ class MakeReportPage extends Component {
         this.setState({
             currentPageIndex: index,
             pageType: 'page',
+            isUpdateFormParams: !this.state.isUpdateFormParams
         },() => {
             this.cacheTemplateInNew(reportTpl);
         });
@@ -305,85 +309,35 @@ class MakeReportPage extends Component {
         const {partId} = params || {};
         const  pageId = uuid.v1();
         const  mastPageId = uuid.v1();
-        const reportTpl = {
-            attributes: {
-                // paperType: {
-                //     label: lang.paperType,
-                //     name: 'paperType',
-                //     controlType: 'select',
-                //     controlProps: {
-                //         children: [{
-                //             value: 'portrait',
-                //             name: lang.verticalDir
-                //         },{
-                //             value: 'landscape',
-                //             name: lang.horizontalDir
-                //         }],
-                //     },
-                //     valueSource: 'specified',
-                //     value: 'landscape',
-                //     disableEditAttribute: true
-                // },
-                zoom: {
-                    label: lang.zoomRate,
-                    name: 'zoom',
-                    controlType: 'slider',
-                    controlProps: {
-                        min: 0.5,
-                        max: 2,
-                        step: 0.1,
-                        included: false
-                    },
-                    editableInViewMode: true,
-                    disableEditAttribute: true,
-                    bindable: false,
-                    valueSource: 'specified',
-                    value: 1
-                }
-            },
+        const reportConfig = getReportInitConfig(lang,partId);
+        const reportAttributes = {};
+        reportConfig.forEach(attr => {
+            reportAttributes[attr.name] = attr;
+        });
+        const mastPageConfig = getMastPageInitConfig(lang);
+        const mastPageAttributes = {};
+        mastPageConfig.forEach(config => {
+            mastPageAttributes[config.name] = config;
+        });
+        const pageConfig = getPageInitConfig(lang);
+        const pageAttributes = {};
+        pageConfig.forEach(pageConfig => {
+            pageAttributes[pageConfig.name] = pageConfig;
+        });
+        return {
+            attributes: reportAttributes,
             dataSources: {},
             mastPages: [{
                 id: mastPageId,
-                attributes: {
-                    mastPageName: {
-                        label: lang.masterName,
-                        name: 'mastPageName',
-                        controlType: 'string',
-                        disableEditAttribute: true,
-                        bindable: false,
-                        valueSource: 'specified',
-                        value: ""
-                    }
-                },
+                attributes: mastPageAttributes,
                 components: []
             }],
             pages: [{
                 id: pageId,
-                attributes: {
-                    pageName: {
-                        label: lang.title,
-                        name: 'pageName',
-                        controlType: 'string',
-                        disableEditAttribute: true,
-                        bindable: false,
-                        valueSource: 'specified',
-                        value: ""
-                    }
-                },
+                attributes: pageAttributes,
                 components: []
             }]
         };
-        if(partId){
-            reportTpl.attributes.partId = {
-                label: lang.part,
-                name: 'partId',
-                controlType: 'part',
-                disableEditAttribute: true,
-                valueSource: 'specified',
-                value: partId
-            };
-        }
-        return reportTpl;
     }
     /*---------------------------------- init report setting end ---------------------------------*/
 
@@ -400,8 +354,8 @@ class MakeReportPage extends Component {
             }
         }
         if(currentPageIndex != null && mastPages && pageType == 'mastPage'){
-            const {components} = mastPages[currentPageIndex] || [];
-            if(components && components.length){
+            const {components,attributes} = mastPages[currentPageIndex] || [];
+            if((components && components.length) || (attributes && attributes.borderWidth && attributes.borderWidth.value)){
                 isCacheReportTemplate = true;
             }
         }

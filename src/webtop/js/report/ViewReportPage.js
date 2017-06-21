@@ -29,7 +29,7 @@ class ViewReportPage extends Component {
         const {params} = this.props;
         let urlParams = apiUtility.getParams() || {};
         const {reportTpl,pageIndex,reportName,pageDataSource,pageInfo} = this.state;
-        const {dataSources,attributes,pages} = reportTpl || {};
+        const {dataSources,attributes,pages,mastPages} = reportTpl || {};
         const {zoom} = objectUtility.integratedReportComponentData({component: {attributes: attributes}});
         const reportAttributes = attributes ? Object.assign({},attributes) : null;
         let pageAttributes = null;
@@ -73,7 +73,7 @@ class ViewReportPage extends Component {
                                 <div className="v-report-canvas-content">
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
                                         <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={pageDataSource}
-                                                                     reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}/>
+                                                                     mastPages={mastPages} reportAttributes={reportAttributes} pageAttributes={pageAttributes} params={urlParams}/>
                                     </div>
                                 </div>
                             </div>

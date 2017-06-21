@@ -10,6 +10,8 @@ const SubMenu = Menu.SubMenu;
 const confirm = Modal.confirm;
 import uuid from 'node-uuid';
 import FontAwesome from '../components/FontAwesome';
+import {getMastPageInitConfig} from './mastPageFormInitConfig';
+import {getPageInitConfig} from './pageFormInitConfig';
 
 
 class ReportHeaderToolControl extends Component {
@@ -462,21 +464,21 @@ class ReportHeaderToolControl extends Component {
         const {pages,mastPages} = tpl;
         let id = uuid.v1();
         let total = 1;
+        const mastPageConfig = getMastPageInitConfig(lang);
+        const mastPageAttributes = {};
+        mastPageConfig.forEach(config => {
+            mastPageAttributes[config.name] = config;
+        });
+        const pageConfig = getPageInitConfig(lang);
+        const pageAttributes = {};
+        pageConfig.forEach(pageConfig => {
+            pageAttributes[pageConfig.name] = pageConfig;
+        });
         if(pageType == 'mastPage'){
             const mastPagesTotal = mastPages && mastPages.length;
             mastPages[mastPagesTotal] = {
                 id: id,
-                attributes: {
-                    mastPageName: {
-                        label: lang.masterName,
-                        name: 'mastPageName',
-                        controlType: 'string',
-                        disableEditAttribute: true,
-                        bindable: false,
-                        valueSource: 'specified',
-                        value: ""
-                    }
-                },
+                attributes: mastPageAttributes,
                 components: []
             };
             total = mastPages && mastPages.length;
@@ -485,17 +487,7 @@ class ReportHeaderToolControl extends Component {
             const pagesTotal = pages && pages.length;
             pages[pagesTotal] = {
                 id: id,
-                attributes: {
-                    pageName: {
-                        label: lang.title,
-                        name: 'pageName',
-                        controlType: 'string',
-                        disableEditAttribute: true,
-                        bindable: false,
-                        valueSource: 'specified',
-                        value: ""
-                    }
-                },
+                attributes: pageAttributes,
                 components: []
             };
             total = pages && pages.length;

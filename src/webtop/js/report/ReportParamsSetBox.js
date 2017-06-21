@@ -10,6 +10,9 @@ const TabPane = Tabs.TabPane;
 import AttributesForm from './AttributesForm';
 import PageComponentsTree from './PageComponentsTree';
 import ReportDataSourcesTree from './ReportDataSourcesTree';
+import {getMastPageInitConfig} from './mastPageFormInitConfig';
+import {getPageInitConfig} from './pageFormInitConfig';
+import {getReportInitConfig} from './reportFormInitConfig';
 
 class ReportParamsSetBox extends Component {
 
@@ -36,6 +39,16 @@ class ReportParamsSetBox extends Component {
         const {pages,attributes,dataSources,mastPages} = reportTpl || {};
         if("report_one" == selectedKey){
             currentFormItems = attributes;
+            const {partId} = params || {};
+            const reportConfig = getReportInitConfig(lang,partId);
+            reportConfig && reportConfig.forEach(config => {
+                const currentReportAttribute = currentFormItems[config.name];
+                if(!currentReportAttribute){
+                    currentFormItems[config.name] = config;
+                }else{
+                    currentFormItems[config.name] = Object.assign({},config,currentReportAttribute,{controlProps: config.controlProps});
+                }
+            });
             formLevel = "report";
         }
         dataSources && Object.keys(dataSources).forEach(key => {
@@ -56,6 +69,15 @@ class ReportParamsSetBox extends Component {
                     if("current_page" == selectedKey){
                         formLevel = "page";
                         currentFormItems = currentMastPage.attributes;
+                        const mastPageConfig = getMastPageInitConfig(lang);
+                        mastPageConfig && mastPageConfig.forEach(mastPageConfig => {
+                            const currentMastPageAttribute = currentFormItems[mastPageConfig.name];
+                            if(!currentMastPageAttribute){
+                                currentFormItems[mastPageConfig.name] = mastPageConfig;
+                            }else{
+                                currentFormItems[mastPageConfig.name] = Object.assign({},mastPageConfig,currentMastPageAttribute,{controlProps: mastPageConfig.controlProps});
+                            }
+                        });
                     }
                     const components = currentMastPage.components;
                     pageAttributes = currentMastPage.attributes;
@@ -73,10 +95,33 @@ class ReportParamsSetBox extends Component {
         }else{
             if(pages && pageIndex != null){
                 currentPage = pages[pageIndex];
+                let mastPageOptions = [];
+                mastPages && mastPages.forEach(mast => {
+                    const mastAttributes = mast.attributes || {};
+                    const {value} = mastAttributes.mastPageName || {};
+                    mastPageOptions.push({
+                        value: mast.id,
+                        name: value
+                    });
+                });
                 if(currentPage){
                     if("current_page" == selectedKey){
                         formLevel = "page";
                         currentFormItems = currentPage.attributes;
+                        const pageConfig = getPageInitConfig(lang);
+                        pageConfig && pageConfig.forEach(pageConfig => {
+                            const currentPageAttribute = currentFormItems[pageConfig.name];
+                            if(!currentPageAttribute){
+                                currentFormItems[pageConfig.name] = pageConfig;
+                            }else{
+                                currentFormItems[pageConfig.name] = Object.assign({},pageConfig,currentPageAttribute,{controlProps: pageConfig.controlProps});
+                            }
+                        });
+                        if(currentFormItems.master){
+                            const masterControlProps = currentFormItems.master.controlProps || {};
+                            masterControlProps.children = mastPageOptions;
+                            currentFormItems.master.controlProps = masterControlProps;
+                        }
                     }
                     const components = currentPage.components;
                     pageAttributes = currentPage.attributes;
