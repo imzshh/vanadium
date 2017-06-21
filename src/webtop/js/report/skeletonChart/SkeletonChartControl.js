@@ -29,7 +29,7 @@ class SkeletonChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle} >
-                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleMoveSkeletonChart.bind(this)} onClick={this.handleSelectSkeletonChart.bind(this)}>
                     <SkeletonChart componentState={componentState} params={params} config={chartConfig} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
@@ -51,9 +51,14 @@ class SkeletonChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(e){
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveSkeletonChart(e){
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectSkeletonChart(e){
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomSkeletonChartComponent(e,type,style){

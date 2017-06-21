@@ -34,7 +34,8 @@ class CIIChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleMoveCIIChart.bind(this)}
+                     onClick={this.handleSelectCIIChart.bind(this)}>
                     <CIIChart componentState={componentState} params={params} chartConfig={config} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
@@ -56,9 +57,14 @@ class CIIChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(e){
-        const {onSet,index,component} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveCIIChart(e){
+        const {onMove,index,component} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectCIIChart(e){
+        const {onSelect,index,component} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomCIIChartComponent(e,type,style){

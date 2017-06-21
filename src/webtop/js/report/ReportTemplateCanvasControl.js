@@ -67,7 +67,8 @@ class ReportTemplateCanvasControl extends Component {
                                           isMoving={isMovingComponent}
                                           onTextChange={this.handleListenTextChange.bind(this)}
                                           onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
-                                          onSet={this.handleSureSelectComponent.bind(this)}
+                                          onMove={this.handleSureMoveComponent.bind(this)}
+                                          onSelect={this.handleSureSelectComponent.bind(this)}
                                           onZoom={this.handleListenZoomComponent.bind(this)}
                                           onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
@@ -114,6 +115,11 @@ class ReportTemplateCanvasControl extends Component {
             const {onLoaded} = this.props;
             onLoaded && onLoaded();
         }
+    }
+
+    handleSureMoveComponent(e,item,index){
+        const {onMove} = this.props;
+        onMove && onMove(e,item,index);
     }
 
     handleSureSelectComponent(e,item,index){

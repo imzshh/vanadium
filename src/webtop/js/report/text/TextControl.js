@@ -12,7 +12,7 @@ class TextControl extends Component {
         const {componentState,dataSource,selected,component} = this.props;
         const {attributes} = component;
         const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,textBackgroundColor,
-            underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString} = objectUtility.integratedReportComponentData(this.props);
+            underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString,horizontalAlignment} = objectUtility.integratedReportComponentData(this.props);
         let divStyle = {position: 'absolute',top,left,width,height};
         let zoomClassName = 'v-hide-div';
         if(selected){
@@ -55,11 +55,11 @@ class TextControl extends Component {
                 }
             }
         }
-        const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,
+        const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
             deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor};
         return <div style={divStyle}>
             <div className="v-background-color-white v-report-chart v-overflow-hidden v-position-relative"
-                 onMouseDown={this.handleSelectCurrentTextComponent.bind(this)}>
+                 onMouseDown={this.handleMoveTextComponent.bind(this)} onClick={this.handleSelectTextComponent.bind(this)}>
                 <TextAttribute componentState={componentState} dataSource={value} params={params} selected={selected}
                                disabled={disabled} onTextChange={this.handleTextChange.bind(this)}
                                onLoaded={this.handleListenTextComponentLoaded.bind(this)}/>
@@ -95,9 +95,14 @@ class TextControl extends Component {
         onTextChange && onTextChange(currentComponent,index);
     }
 
-    handleSelectCurrentTextComponent(e){
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveTextComponent(e){
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectTextComponent(e){
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomTextComponent(e,type,style){

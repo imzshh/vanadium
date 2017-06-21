@@ -19,7 +19,7 @@ class ReportMastPagesControl extends Component {
                         mastPages && mastPages.map((item,index) => {
                             const {attributes} = item;
                             const {value} = attributes && attributes.mastPageName || {};
-                            return <Menu.Item key={index}>{value}</Menu.Item>
+                            return <Menu.Item key={index}>{value || `master_${index}`}</Menu.Item>
                         })
                     }
                 </Menu>

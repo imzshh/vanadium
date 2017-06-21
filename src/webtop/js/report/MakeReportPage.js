@@ -107,6 +107,7 @@ class MakeReportPage extends Component {
                                                                      onTextChange={this.handleListenTextChange.bind(this)}
                                                                      onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                                                      onZoom={this.handleListenZoomComponent.bind(this)}
+                                                                     onMove={this.handleListenMoveComponent.bind(this)}
                                                                      onSelect={this.handleSelectComponent.bind(this)}/>
                                     </div>
                                 </div>
@@ -292,7 +293,8 @@ class MakeReportPage extends Component {
     handleChangeCurrentReport(reportTpl,pageIndex,info){
         const updateState = {
             reportTpl: reportTpl,
-            currentPageIndex: pageIndex
+            currentPageIndex: pageIndex,
+            isUpdateFormParams: !this.state.isUpdateFormParams
         };
         if(info){
             updateState.currentPageInfo = info;
@@ -707,7 +709,7 @@ class MakeReportPage extends Component {
     }
 
     /*---------------------------------- select or switch start ---------------------------------*/
-    handleSelectComponent(e,item,index){
+    handleListenMoveComponent(e,item,index){
         e = e || window.event;
         const {currentComponentKey} = this.state;
         this.isComponentMove = true;
@@ -768,6 +770,10 @@ class MakeReportPage extends Component {
             currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
         }
         this.setState(currentState);
+    }
+
+    handleSelectComponent(e,item,index){
+
     }
     /*---------------------------------- select or switch end ---------------------------------*/
 
@@ -1170,12 +1176,24 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- report data start ---------------------------------*/
     getReportTemplateData(reportId){
-        const {setError} = this.props;
+        const {setError,lang} = this.props;
         reportApi.getReportById(reportId).then(({response,body}) => {
             if(this.isMountedReportFlag){
                 const {detail,name} = body.report || {};
                 const reportTpl = objectUtility.parseReportTemplateData(detail);
                 let reports = detail && detail.pages;
+                if(!reportTpl.mastPages || !reportTpl.mastPages.length){
+                    const mastPageConfig = getMastPageInitConfig(lang);
+                    const mastPageAttributes = {};
+                    mastPageConfig.forEach(config => {
+                        mastPageAttributes[config.name] = config;
+                    });
+                    reportTpl.mastPages = [{
+                        id: uuid.v1(),
+                        attributes: mastPageAttributes,
+                        components: []
+                    }];
+                }
                 this.setState({
                     reportTpl: reportTpl,
                     isUpdateFormParams: !this.state.isUpdateFormParams,

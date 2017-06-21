@@ -40,7 +40,8 @@ class PartSizeQualificationRateControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleMovePartSizeQualificationRateChart.bind(this)}
+                     onClick={this.handleSelectPartSizeQualificationRateChart.bind(this)}>
                     <PartSizeQualificationRateChart componentState={componentState} params={params} chartConfig={config}
                                                     isMoving={isMoving} dataSource={qualificationRateData}/>
                 </div>
@@ -68,9 +69,14 @@ class PartSizeQualificationRateControl extends Component {
         onDataChange && onDataChange(dataSource);
     }
 
-    handleSelectCurrentComponent(e) {
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+    handleMovePartSizeQualificationRateChart(e) {
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectPartSizeQualificationRateChart(e) {
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomPartSizePassRateComponent(e,type,style){

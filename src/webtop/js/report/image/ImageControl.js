@@ -27,7 +27,7 @@ class ImageControl extends Component {
         const imageParams = {width,height,imageData};
         return (
             <div style={defaultStyle} className={componentClassName}>
-                <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleSelectCurrentImageComponent.bind(this)}>
+                <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveImage.bind(this)} onClick={this.handleSelectImage.bind(this)}>
                     <ImageBox params={imageParams} componentState={componentState} onLoaded={this.handleListenImageLoaded.bind(this)}
                               onUpLoadImage={this.handleListenUpLoadImage.bind(this)}/>
                 </div>
@@ -68,10 +68,16 @@ class ImageControl extends Component {
         onUpLoadImage && onUpLoadImage(currentComponent,index);
     }
 
-    handleSelectCurrentImageComponent(e){
+    handleMoveImage(e){
         e = e || window.event;
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectImage(e){
+        e = e || window.event;
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomImageComponent(e,type,style){

@@ -41,7 +41,7 @@ class MastPageCanvasControl extends Component {
             if(!ComponentType){
                 return null;
             }
-            pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource} params={params}
+            pageItems.push(<ComponentType component={item} key={item.id} componentState="export" index={index} dataSource={currentDataSource} params={params}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting}
                                           onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });

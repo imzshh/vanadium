@@ -185,6 +185,26 @@ export function getTextConfig(lang) {
     },{
         groupName: lang.text,
         groupId: 2,
+        label: lang.horizontalAlignment,
+        name: 'horizontalAlignment',
+        controlType: 'select',
+        controlProps: {
+            children: [{
+                value: 'left',
+                name: lang.leftJustified
+            },{
+                value: 'center',
+                name: lang.horizontalCenter,
+            },{
+                value: 'right',
+                name: lang.rightJustified,
+            }]
+        },
+        valueSource: 'specified',
+        value: 'left'
+    },{
+        groupName: lang.text,
+        groupId: 2,
         label: lang.text,
         name: 'text',
         controlType: 'string',

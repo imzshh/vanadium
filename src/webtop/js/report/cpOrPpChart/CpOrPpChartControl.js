@@ -30,7 +30,8 @@ class CpOrPpChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleMoveCpOrPpChart.bind(this)}
+                     onClick={this.handleSelectCpOrPpChart.bind(this)}>
                     <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
@@ -52,9 +53,14 @@ class CpOrPpChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(e){
-        const {component,index,onSet} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveCpOrPpChart(e){
+        const {component,index,onMove} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectCpOrPpChart(e){
+        const {component,index,onSelect} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomCpOrPpComponent(e,type,style){

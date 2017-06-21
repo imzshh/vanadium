@@ -28,7 +28,7 @@ class ParetoChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleMoveParetoChart.bind(this)} onClick={this.handleSelectParetoChart.bind(this)}>
                     <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
@@ -50,9 +50,14 @@ class ParetoChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(e){
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveParetoChart(e){
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectParetoChart(e){
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomParetoChartComponent(e,type,style){

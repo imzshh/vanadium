@@ -106,7 +106,7 @@ class DimensionAttributeTable extends Component {
                     componentState == 'export' ? '' : <LoadingControl title=" " isLoading={isLoading}/>
                 }
                 <div className={tableClassName}>
-                    <ul className='v-dimension-attribute-table'>
+                    <ul className={componentState == 'export' ? 'v-dimension-attribute-table' : 'v-dimension-attribute-table v-cursor-move'}>
                         <li className="v-column-first v-table-ul-column">
                             {
                                 imageData ? <img src={imageData} alt="No image selected" width={"100%"}
