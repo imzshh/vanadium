@@ -85,7 +85,7 @@ class ReportTemplateCanvasControl extends Component {
             padding: `${marginVertical}px ${marginHorizontal}px`
         };
         return (
-            <div className={className} style={canvasStyle}>
+            <div className={className} style={isBindMastPage ? null : canvasStyle}>
                 {
                     isBindMastPage ?
                         <MastPageCanvasControl pageComponents={mastPageComponents} pageAttributes={mastPageAttributes} reportAttributes={reportAttributes}

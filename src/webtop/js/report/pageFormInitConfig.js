@@ -15,6 +15,7 @@ export function getPageInitConfig(lang) {
         name: 'master',
         controlType: 'select',
         controlProps: {
+            allowClear: true,
             children: []
         },
         disableEditAttribute: true,
@@ -50,7 +51,6 @@ export function getPageInitConfig(lang) {
         relevanceField: "",
         controlType: 'select',
         controlProps: {
-            allowClear: true,
             children: [{
                 value: 'solid',
                 name: lang.solidLine

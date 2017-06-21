@@ -11,7 +11,7 @@ class SelectFormControl extends Component {
     render(){
         const {children,value,placeholder,disabled,allowClear} = this.props;
         return (
-            <Select value={value} placeholder={placeholder} disabled={disabled || false} allowClear={true}
+            <Select value={value} placeholder={placeholder} disabled={disabled || false} allowClear={allowClear || false}
                     onChange={this.handleSelectedValueChange.bind(this)}>
                 {
                     children && children.map((item,index) => {
