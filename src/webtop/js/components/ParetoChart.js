@@ -75,7 +75,7 @@ class ParetoChart extends Component {
 
     setChartData(){
         const {chartData,animation,lang,chartSet} =this.props;
-        const {statisticType,tooltip,orderByDesc,isShowCii} = chartSet || {};
+        const {statisticType,tooltip,orderByDesc,targetLineValue,isShowCii} = chartSet || {};
         const myChart = this.myChart = echarts.init(this.refs.container);
         let xAxis = [], yAxis = [], yLowBaseLineValue = [], yUpBaseLineValue = [], yMinValue = null,notNullValues = [];
         if (chartData) {
@@ -90,6 +90,7 @@ class ParetoChart extends Component {
             });
             if(isShowCii){
                 totalCount = notNullValues.length;
+                baseLineValue = targetLineValue;
             }
             let splitIndex = Math.round(totalCount * chartSet.displayLine / 100);
             dataPointList.forEach(data=> {
@@ -171,26 +172,36 @@ class ParetoChart extends Component {
                     type: 'bar',
                     stack: 'report',
                     data: yAxis,
-                },
-                {
-                    name: "upBaseline",
-                    type: 'line',
-                    symbol: 'none',
-                    itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}},
-                    stack: 'upBaseline',
-                    data: yUpBaseLineValue,
-                },
-                {
-                    name: "lowBaseline",
-                    type: 'line',
-                    symbol: 'none',
-                    itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}},
-                    stack: 'lowBaseline',
-                    data: yLowBaseLineValue,
                 }
             ]
         };
-
+        if(statisticType == "Average"){
+            option.series.push({
+                name: "upBaseline",
+                type: 'line',
+                symbol: 'none',
+                itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}},
+                stack: 'upBaseline',
+                data: yUpBaseLineValue,
+            });
+            option.series.push({
+                name: "lowBaseline",
+                type: 'line',
+                symbol: 'none',
+                itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}},
+                stack: 'lowBaseline',
+                data: yLowBaseLineValue,
+            });
+        }else{
+            option.series.push({
+                name: "baseline",
+                type: 'line',
+                symbol: 'none',
+                itemStyle: {normal: {color: webtop.getRedColor(),lineStyle:{width:1}}},
+                stack: 'baseline',
+                data: yUpBaseLineValue,
+            });
+        }
         myChart.setOption(option);
     }
 }
