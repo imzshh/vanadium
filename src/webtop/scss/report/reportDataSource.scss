@@ -10,54 +10,10 @@
   overflow: auto;
 }
 
-.v-report-data-source {
-  position: fixed;
-  bottom: 0;
-  left: 200px;
-  right: 300px;
-  height: 100px;
-  padding: 5px;
-  border-top: 1px solid $border-color;
-  background-color: #FFFFFF;
-  overflow: auto;
-}
-
-.v-view-report-data-source {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 300px;
-  height: 100px;
-  padding: 5px;
-  border-top: 1px solid $border-color;
-  background-color: #FFFFFF;
-  overflow: auto;
-}
-
-.v-data-source-menu {
-  margin-top: 5px;
-  li {
-    padding: 5px 8px;
-    label {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 5px;
-      margin-right: 8px;
-      background-color: $primary-color;
-    }
-    span {
-      font-size: 16px;
-    }
-  }
-}
-
-.v-data-source-btn-menu {
-  button {
-    margin-bottom: 5px;
-    &:nth-child(1){
-      margin-left: 5px;
-    }
-  }
+.v-data-source-add-btn {
+  display: block;
+  width: 250px;
+  height: 30px;
+  margin: 0 auto;
 }
 

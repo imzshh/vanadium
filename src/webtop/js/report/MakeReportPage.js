@@ -74,11 +74,12 @@ class MakeReportPage extends Component {
                 <div className="v-main-container">
                     <div className='v-make-report-page'>
                         <div className="v-make-report-tool">
-                            <MakeReportToolBox reportTpl={reportTpl} pageIndex={currentPageIndex}
-                                               onSet={this.handleSetReport.bind(this)}
-                                               onOpen={this.handleOpenSelectedPage.bind(this)}
-                                               onSelectedMastPage={this.handleSelectedMastPage.bind(this)}
-                                               onAddMastPage={this.handleAddMastPage.bind(this)}/>
+                            <MakeReportToolBox reportTpl={reportTpl} pageIndex={currentPageIndex} pageType={pageType}
+                                               onSelectComponent={this.handleSetReport.bind(this)}
+                                               onOpenPage={this.handleOpenSelectedPage.bind(this)}
+                                               onViewPages={this.handleViewPages.bind(this)}
+                                               onOpenMastPage={this.handleSelectedMastPage.bind(this)}
+                                               onViewMastPages={this.handleViewMastPages.bind(this)}/>
                         </div>
                         <div className="v-report-header">
                             <ReportHeaderToolControl reportTpl={reportTpl} pageComponents={pageComponents} pageIndex={currentPageIndex} pageType={pageType}
@@ -249,46 +250,31 @@ class MakeReportPage extends Component {
     }
 
     /*---------------------------------- mastPage setting start ---------------------------------*/
-    handleSelectedMastPage(mastPage,mastPageIndex){
+    handleViewMastPages(){
+        this.setState({
+            currentPageIndex: 0,
+            pageType: 'mastPage',
+            isUpdateFormParams: !this.state.isUpdateFormParams
+        });
+    }
+
+    handleSelectedMastPage(mastPageIndex){
         this.setState({
             currentPageIndex: mastPageIndex,
             pageType: 'mastPage',
             isUpdateFormParams: !this.state.isUpdateFormParams
         });
     }
-
-    handleAddMastPage(name){
-        const {lang} = this.props;
-        const {reportTpl,isUpdateFormParams} = this.state;
-        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
-        const {mastPages = []} = tpl;
-        const mastPageId = uuid.v1();
-        mastPages.push({
-            id: mastPageId,
-            attributes: {
-                mastPageName: {
-                    label: lang.title,
-                    name: 'mastPageName',
-                    controlType: 'string',
-                    disableEditAttribute: true,
-                    bindable: false,
-                    valueSource: 'specified',
-                    value: name || ""
-                }
-            },
-            components: []
-        });
-        tpl.mastPages = mastPages;
-        this.setState({
-            reportTpl: tpl,
-            currentPageIndex: mastPages.length - 1,
-            pageType: 'mastPage',
-            isUpdateFormParams: !isUpdateFormParams
-        });
-    }
     /*---------------------------------- mastPage setting end ---------------------------------*/
 
     /*---------------------------------- page setting start ---------------------------------*/
+    handleViewPages(){
+        this.setState({
+            currentPageIndex: 0,
+            pageType: 'page',
+        });
+    }
+
     handleOpenSelectedPage(index){
         const {reportTpl} = this.state;
         this.setState({
@@ -356,7 +342,21 @@ class MakeReportPage extends Component {
                 }
             },
             dataSources: {},
-            mastPages: [],
+            mastPages: [{
+                id: mastPageId,
+                attributes: {
+                    mastPageName: {
+                        label: lang.masterName,
+                        name: 'mastPageName',
+                        controlType: 'string',
+                        disableEditAttribute: true,
+                        bindable: false,
+                        valueSource: 'specified',
+                        value: ""
+                    }
+                },
+                components: []
+            }],
             pages: [{
                 id: pageId,
                 attributes: {
@@ -390,11 +390,17 @@ class MakeReportPage extends Component {
     /*---------------------------------- init report start ---------------------------------*/
     cacheTemplateInNew(reportTpl){
         const {reportId,partId} = this.props.params;
-        const {currentPageIndex} = this.state;
-        const {pages} = reportTpl || {};
+        const {currentPageIndex,pageType} = this.state;
+        const {pages,mastPages} = reportTpl || {};
         let isCacheReportTemplate = false;
-        if(currentPageIndex != null && pages){
+        if(currentPageIndex != null && pages && pageType != 'mastPage'){
             const {components} = pages[currentPageIndex] || [];
+            if(components && components.length){
+                isCacheReportTemplate = true;
+            }
+        }
+        if(currentPageIndex != null && mastPages && pageType == 'mastPage'){
+            const {components} = mastPages[currentPageIndex] || [];
             if(components && components.length){
                 isCacheReportTemplate = true;
             }

@@ -27,7 +27,7 @@ class PageComponentsTree extends Component {
             reportNodes.push(<TreeNode key="report_one" title={lang.report}>{pageNodes}</TreeNode>);
         }
         return (
-            <Tree showLine={true} defaultExpandedKeys={['report_one','current_page']} selectedKeys={[selectedKey]}
+            <Tree defaultExpandedKeys={['report_one','current_page']} selectedKeys={[selectedKey]}
                   onSelect={this.handleSelectTreeNode.bind(this)}>
                 {reportNodes}
             </Tree>

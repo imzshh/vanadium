@@ -40,9 +40,7 @@ class DataSourceCollectionControl extends Component {
         });
         return (
             <div className="v-report-data-source-container">
-                <div className="v-toolbar v-data-source-btn-menu">
-                    {dataSourceComponents}
-                </div>
+                {dataSourceComponents}
             </div>
         )
     }

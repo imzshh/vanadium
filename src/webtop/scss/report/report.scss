@@ -371,3 +371,17 @@
 .v-display-inline {
   display: inline;
 }
+
+.v-report-pages-menu {
+  .ant-btn {
+    height: 36px;
+    width: 100%;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid $border-color;
+  }
+  .ant-menu-item {
+    height: 36px;
+    line-height: 36px;
+  }
+}

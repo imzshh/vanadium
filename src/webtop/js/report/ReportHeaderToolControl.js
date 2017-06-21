@@ -403,7 +403,7 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleUpReportPage(){
-        const {reportTpl,pageIndex,pageComponents,pageType} = this.props;
+        const {reportTpl,pageIndex,pageType} = this.props;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
         const {pages,mastPages} = tpl;
         if(pageIndex != null){
@@ -414,12 +414,8 @@ class ReportHeaderToolControl extends Component {
             let total = 1;
             if(pageType == 'mastPage'){
                 total = mastPages && mastPages.length;
-                mastPages[pageIndex].components = pageComponents;
-                tpl.mastPages = mastPages;
             }else{
                 total = pages && pages.length;
-                pages[pageIndex].components = pageComponents;
-                tpl.pages = pages;
             }
             if(upIndex >= 0){
                 this.handleChangeReport(tpl,upIndex,{total:total || 1,pageNum:upIndex+1});
@@ -428,7 +424,7 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleDownReportPage(){
-        const {reportTpl,pageIndex,pageComponents,pageType} = this.props;
+        const {reportTpl,pageIndex,pageType} = this.props;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
         const {pages,mastPages} = tpl;
         if(pageIndex != null){
@@ -436,12 +432,8 @@ class ReportHeaderToolControl extends Component {
             let total = 1;
             if(pageType == 'mastPage'){
                 total = mastPages && mastPages.length;
-                mastPages[pageIndex].components = pageComponents;
-                tpl.mastPages = mastPages;
             }else{
                 total = pages && pages.length;
-                pages[pageIndex].components = pageComponents;
-                tpl.pages = pages;
             }
             if(total >= nextIndex + 1){
                 this.handleChangeReport(tpl,nextIndex,{total:total || 1,pageNum:nextIndex+1});
@@ -450,46 +442,60 @@ class ReportHeaderToolControl extends Component {
     }
 
     handleJumpToPage(value){
-        const {reportTpl,pageComponents,pageIndex,pageType} = this.props;
+        const {reportTpl,pageType} = this.props;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
         const {pages,mastPages} = tpl;
         if(pages && value){
             let total = 1;
             if(pageType == 'mastPage'){
                 total = mastPages && mastPages.length;
-                mastPages[pageIndex].components = pageComponents;
-                tpl.mastPages = mastPages;
             }else{
                 total = pages && pages.length;
-                pages[pageIndex].components = pageComponents;
-                tpl.pages = pages;
             }
             this.handleChangeReport(tpl,value - 1 ,{total:total || 1,pageNum:value});
         }
     }
 
     handleAddReportPage(){
-        const {reportTpl,pageComponents,pageIndex,pageType} = this.props;
+        const {reportTpl,pageType,lang} = this.props;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
         const {pages,mastPages} = tpl;
         let id = uuid.v1();
         let total = 1;
         if(pageType == 'mastPage'){
             const mastPagesTotal = mastPages && mastPages.length;
-            mastPages[pageIndex].components = pageComponents;
             mastPages[mastPagesTotal] = {
                 id: id,
-                attributes: {},
+                attributes: {
+                    mastPageName: {
+                        label: lang.masterName,
+                        name: 'mastPageName',
+                        controlType: 'string',
+                        disableEditAttribute: true,
+                        bindable: false,
+                        valueSource: 'specified',
+                        value: ""
+                    }
+                },
                 components: []
             };
             total = mastPages && mastPages.length;
             tpl.mastPages = mastPages;
         }else{
             const pagesTotal = pages && pages.length;
-            pages[pageIndex].components = pageComponents;
             pages[pagesTotal] = {
                 id: id,
-                attributes: {},
+                attributes: {
+                    pageName: {
+                        label: lang.title,
+                        name: 'pageName',
+                        controlType: 'string',
+                        disableEditAttribute: true,
+                        bindable: false,
+                        valueSource: 'specified',
+                        value: ""
+                    }
+                },
                 components: []
             };
             total = pages && pages.length;
