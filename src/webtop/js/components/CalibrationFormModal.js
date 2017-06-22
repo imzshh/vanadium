@@ -12,7 +12,7 @@ class CalibrationFormModal extends Component {
         const {lang,visible,formType,data} = this.props;
         let calibratedX = null,calibratedY = null,calibratedZ = null,operatedAt = undefined,operatorName = '',modalTitle = lang.addCalibrationRecordOfFixture;
         if(formType == 'edit'){
-            modalTitle = lang.exitCalibrationRecordOfFixture;
+            modalTitle = lang.editCalibrationRecordOfFixture;
             if(data){
                 calibratedX = data.calibratedX;
                 calibratedY = data.calibratedY;

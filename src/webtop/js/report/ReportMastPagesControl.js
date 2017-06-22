@@ -8,18 +8,19 @@ import {Button,Menu} from 'antd';
 class ReportMastPagesControl extends Component {
 
     render(){
-        const {mastPages,pageIndex} = this.props;
+        const {mastPages,pageIndex,lang} = this.props;
         return (
             <div className="v-relative-wrapper v-report-pages-menu">
                 <Button onClick={this.handleViewReportPages.bind(this)}>
-                    报告设置
+                    {lang.exitMasterEditor}
                 </Button>
                 <Menu selectedKeys={[pageIndex + '']} onClick={this.handleSelectMastPagesMenuItem.bind(this)}>
                     {
                         mastPages && mastPages.map((item,index) => {
+                            const key = index + 1;
                             const {attributes} = item;
                             const {value} = attributes && attributes.mastPageName || {};
-                            return <Menu.Item key={index}>{value || `master_${index}`}</Menu.Item>
+                            return <Menu.Item key={index}>{value || `master_${key}`}</Menu.Item>
                         })
                     }
                 </Menu>

@@ -96,12 +96,12 @@ class ReportParamsSetBox extends Component {
             if(pages && pageIndex != null){
                 currentPage = pages[pageIndex];
                 let mastPageOptions = [];
-                mastPages && mastPages.forEach(mast => {
+                mastPages && mastPages.forEach((mast,index) => {
                     const mastAttributes = mast.attributes || {};
                     const {value} = mastAttributes.mastPageName || {};
                     mastPageOptions.push({
                         value: mast.id,
-                        name: value
+                        name: value || `master_${index + 1}`
                     });
                 });
                 if(currentPage){

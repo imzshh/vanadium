@@ -822,6 +822,7 @@ class MakeReportPage extends Component {
         const file = data.files[0];
         const imageReg = /image\/.*/i;
         if(!file.type || !file.type.match(imageReg)){
+            this.isEndDragFlag = true;
             Modal.error({
                 title: lang.addOnlyImage
             });
@@ -850,7 +851,6 @@ class MakeReportPage extends Component {
             id: uuid.v1(),
             attributes: attributes
         });
-        this.isEndDragFlag = true;
     }
     /*---------------------------------- drag or drop end ---------------------------------*/
 
@@ -922,6 +922,17 @@ class MakeReportPage extends Component {
     /*---------------------------------- move end ---------------------------------*/
 
     /*---------------------------------- zoom component setting start ---------------------------------*/
+    getAdjustedValue(oldValue,newValue,componentType){
+        let adjustedValue = oldValue;
+        if(componentType == 'image'){
+            return newValue;
+        }
+        if(oldValue != newValue){
+            adjustedValue = newValue % 10 > 0 ? oldValue : newValue;
+        }
+        return adjustedValue;
+    }
+
     listenComponentZoom(e){
         const {reportTpl,currentComponentKey,currentPageIndex,currentComponentIndex,pageType} = this.state;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
@@ -946,19 +957,19 @@ class MakeReportPage extends Component {
             const componentAttributes = Object.assign({},attributes);
             const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
             if(componentAttributes.top && top !== undefined){
-                componentAttributes.top.value = top - (top % 10);
+                componentAttributes.top.value = this.getAdjustedValue(componentAttributes.top.value,top,type);
             }
             if(componentAttributes.left && left !== undefined){
-                componentAttributes.left.value = left - (left % 10);
+                componentAttributes.left.value = this.getAdjustedValue(componentAttributes.left.value,left,type);
             }
             if(componentAttributes.width){
                 if(width !== undefined && width > 0 && type != 'line'){
-                    componentAttributes.width.value = width - (width % 10);
+                    componentAttributes.width.value = this.getAdjustedValue(componentAttributes.width.value,width,type);
                 }
             }
             if(componentAttributes.height){
                 if(height !== undefined && height > 0 && type != 'line'){
-                    componentAttributes.height.value = height - (height % 10);
+                    componentAttributes.height.value = this.getAdjustedValue(componentAttributes.height.value,height,type);
                 }
             }
             if(componentAttributes.beginX){
@@ -1219,7 +1230,7 @@ class MakeReportPage extends Component {
         }
     }
 
-    handleSortCurrentPageComponents(components){
+    handleSortCurrentPageComponents(components,index){
         const {currentPageIndex,reportTpl,isUpdateFormParams,pageType} = this.state;
         const tpl = Object.assign({},reportTpl);
         const {pages,mastPages} = tpl;
@@ -1232,6 +1243,7 @@ class MakeReportPage extends Component {
         }
         this.setState({
             reportTpl: tpl,
+            currentComponentIndex: index,
             isUpdateFormParams: !isUpdateFormParams,
         });
     }

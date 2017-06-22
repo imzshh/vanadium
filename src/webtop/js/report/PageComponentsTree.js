@@ -21,7 +21,7 @@ class PageComponentsTree extends Component {
             });
         }
         if(id){
-            pageNodes.push(<TreeNode key="current_page" title={lang.page}>{componentNodes.reverse()}</TreeNode>);
+            pageNodes.push(<TreeNode key="current_page" title={lang.page}>{componentNodes}</TreeNode>);
         }
         if(reportAttributes){
             reportNodes.push(<TreeNode key="report_one" title={lang.report}>{pageNodes}</TreeNode>);

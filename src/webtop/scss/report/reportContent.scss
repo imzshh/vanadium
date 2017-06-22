@@ -9,15 +9,17 @@
 
 .v-report-header-content {
   height: 40px;
+  line-height: 40px;
   min-width: 800px;
   box-sizing: border-box;
   border-bottom: 1px solid $border-color;
   background-color: #FFFFFF;
   li {
-    display: inline-block;
-    font-size: 16px;
+    float: left;
+  }
+  .v-header-tool-li {
+    font-size: 14px;
     padding: 0 8px;
-    line-height: 40px;
     cursor: pointer;
     &:hover {
       color: $primary-color;
