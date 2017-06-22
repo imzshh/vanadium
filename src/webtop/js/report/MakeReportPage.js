@@ -48,6 +48,7 @@ class MakeReportPage extends Component {
         this.boxCoordinate = null;
         this.isSaveReportFinishedFlag = true;
         this.shifyKeyBoardState = null;
+        this.initMakeReportDom = null;
     }
 
     render(){
@@ -134,7 +135,7 @@ class MakeReportPage extends Component {
         this.isMountedReportFlag = true;
         const {repositories,listRepositories,params} = this.props;
         const {partId} = params || {};
-        const $div = document.getElementById('make_report');
+        const $div = this.initMakeReportDom = document.getElementById('make_report');
         const $canvas = document.getElementById('make_report_canvas');
         let partWrapperOffsetTop = 0;
         if(partId){
@@ -179,6 +180,7 @@ class MakeReportPage extends Component {
     }
 
     addResizeCanvasListener(){
+        const $dom = this.initMakeReportDom;
         this.shifyKeyBoardState = null;
         const {partId} = this.props.params;
         webtopUtility.addEventHandler('keydown',(e) => {
@@ -238,9 +240,25 @@ class MakeReportPage extends Component {
                 };
             }
         });
+        webtopUtility.addEventHandler('scroll',() => {
+            if(this.isMountedReportFlag){
+                const $div = document.getElementById('make_report');
+                const $canvas = document.getElementById('make_report_canvas');
+                let partWrapperOffsetTop = 0;
+                if(partId){
+                    const $partWrapper = document.getElementById('make_report_in_part');
+                    $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
+                }
+                this.boxCoordinate = {
+                    top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop - $div.scrollTop,
+                    left: $div.offsetLeft + $canvas.offsetLeft - $div.scrollLeft,
+                };
+            }
+        },$dom);
     }
 
     removeResizeCanvasListener(){
+        const $dom = this.initMakeReportDom;
         webtopUtility.removeEventHandler('keydown',() => {
 
         });
@@ -250,6 +268,9 @@ class MakeReportPage extends Component {
         webtopUtility.removeEventHandler('resize',()=>{
 
         });
+        webtopUtility.removeEventHandler('scroll',()=>{
+
+        },$dom);
     }
 
     /*---------------------------------- mastPage setting start ---------------------------------*/
