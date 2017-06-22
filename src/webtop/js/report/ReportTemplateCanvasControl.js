@@ -79,11 +79,11 @@ class ReportTemplateCanvasControl extends Component {
         if(state == 'export' && isPaging){
             className = "v-canvas-component-container v-paging-tag";
         }
-        const {borderWidth = 0,borderColor = [0,0,0],borderType = 'solid',marginHorizontal = 0,marginVertical = 0} =
+        const {borderWidth = 0,borderColor = [0,0,0],borderType = 'solid',marginVertical = 0,marginHorizontal = 0,marginTop = 0,marginRight = 0,marginBottom = 0,marginLeft = 0} =
             objectUtility.integratedReportComponentData({reportAttributes,pageAttributes,componentState:state,params,component:{attributes:pageAttributes}});
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
         const canvasStyle = {
-            padding: `${marginVertical}px ${marginHorizontal}px`
+            padding: `${marginTop || marginVertical}px ${marginRight || marginHorizontal}px ${marginBottom || marginVertical}px ${marginLeft || marginHorizontal}px`
         };
         return (
             <div className={className} style={isBindMastPage ? null : canvasStyle}>

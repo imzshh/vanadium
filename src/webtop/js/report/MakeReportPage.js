@@ -254,37 +254,54 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- mastPage setting start ---------------------------------*/
     handleViewMastPages(){
+        const {reportTpl,isUpdateFormParams} = this.state;
+        const {mastPages} = reportTpl || {};
+        const total = mastPages && mastPages.length;
         this.setState({
             currentPageIndex: 0,
+            currentPageInfo: {pageNum: 1,total: total || 1},
             pageType: 'mastPage',
-            isUpdateFormParams: !this.state.isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams
         });
     }
 
     handleSelectedMastPage(mastPageIndex){
+        const {reportTpl,isUpdateFormParams} = this.state;
+        const {mastPages} = reportTpl || {};
+        const total = mastPages && mastPages.length;
         this.setState({
             currentPageIndex: mastPageIndex,
+            currentPageInfo: {pageNum: mastPageIndex+1,total: total || 1},
             pageType: 'mastPage',
-            isUpdateFormParams: !this.state.isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams
+        },() => {
+            this.cacheTemplateInNew(reportTpl);
         });
     }
     /*---------------------------------- mastPage setting end ---------------------------------*/
 
     /*---------------------------------- page setting start ---------------------------------*/
     handleViewPages(){
+        const {reportTpl,isUpdateFormParams} = this.state;
+        const {pages} = reportTpl || {};
+        const total = pages && pages.length;
         this.setState({
             currentPageIndex: 0,
+            currentPageInfo: {pageNum: 1,total: total || 1},
             pageType: 'page',
-            isUpdateFormParams: !this.state.isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams
         });
     }
 
     handleOpenSelectedPage(index){
-        const {reportTpl} = this.state;
+        const {reportTpl,isUpdateFormParams} = this.state;
+        const {pages} = reportTpl || {};
+        const total = pages && pages.length;
         this.setState({
             currentPageIndex: index,
+            currentPageInfo: {pageNum: index+1,total: total || 1},
             pageType: 'page',
-            isUpdateFormParams: !this.state.isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams
         },() => {
             this.cacheTemplateInNew(reportTpl);
         });
@@ -314,17 +331,26 @@ class MakeReportPage extends Component {
         const reportConfig = getReportInitConfig(lang,partId);
         const reportAttributes = {};
         reportConfig.forEach(attr => {
+            if(attr.isDeleted){
+                return;
+            }
             reportAttributes[attr.name] = attr;
         });
         const mastPageConfig = getMastPageInitConfig(lang);
         const mastPageAttributes = {};
         mastPageConfig.forEach(config => {
+            if(config.isDeleted){
+                return;
+            }
             mastPageAttributes[config.name] = config;
         });
         const pageConfig = getPageInitConfig(lang);
         const pageAttributes = {};
-        pageConfig.forEach(pageConfig => {
-            pageAttributes[pageConfig.name] = pageConfig;
+        pageConfig.forEach(config => {
+            if(config.isDeleted){
+                return;
+            }
+            pageAttributes[config.name] = config;
         });
         return {
             attributes: reportAttributes,
@@ -446,6 +472,7 @@ class MakeReportPage extends Component {
                     reportTpl: tpl,
                     currentComponentKey: null,
                     currentComponentIndex: null,
+                    currentPageInfo: null,
                     rightClickSet: null
                 },() => {
                     this.cacheTemplateInNew(tpl);
@@ -650,7 +677,7 @@ class MakeReportPage extends Component {
     /*---------------------------------- select component zoom type end ---------------------------------*/
 
     handleListenTextChange(item,key,currentIndex){
-        const {reportTpl,currentPageIndex,pageType} = this.state;
+        const {reportTpl,currentPageIndex,pageType,isUpdateFormParams} = this.state;
         const tpl = reportTpl && Object.assign({},reportTpl);
         const {pages,mastPages} = tpl || {};
         let currentPageComponents = null;
@@ -670,7 +697,8 @@ class MakeReportPage extends Component {
                     tpl.pages = pages;
                 }
                 this.setState({
-                    reportTpl: tpl
+                    reportTpl: tpl,
+                    isUpdateFormParams: !isUpdateFormParams
                 },() => {
                     this.cacheTemplateInNew(tpl);
                 });
@@ -1113,7 +1141,8 @@ class MakeReportPage extends Component {
         this.setState({
             reportTpl: tpl,
             currentComponentKey: "_"+component.id,
-            currentComponentIndex: componentsLength
+            currentComponentIndex: componentsLength,
+            currentPageInfo: {pageNum: componentsLength + 1,total: componentsLength + 1}
         },() => {
             this.cacheTemplateInNew(tpl);
         });
@@ -1221,6 +1250,10 @@ class MakeReportPage extends Component {
     }
 
     handleSaveReportTemplate(options){
+        if(!this.isSaveReportFinishedFlag){
+            return;
+        }
+        this.isSaveReportFinishedFlag = false;
         const {reportId} = this.props.params;
         if(reportId && reportId != 'new'){
             options.id = reportId;
@@ -1234,16 +1267,20 @@ class MakeReportPage extends Component {
         const {currentPageIndex,reportTpl,isUpdateFormParams,pageType} = this.state;
         const tpl = Object.assign({},reportTpl);
         const {pages,mastPages} = tpl;
+        let total = 1;
         if(pageType == 'mastPage'){
             mastPages[currentPageIndex].components = components;
             tpl.mastPages = mastPages;
+            total = mastPages && mastPages.length;
         }else {
             pages[currentPageIndex].components = components;
             tpl.pages = pages;
+            total = pages && pages.length;
         }
         this.setState({
             reportTpl: tpl,
             currentComponentIndex: index,
+            currentPageInfo: {pageNum: index+1,total: total || 1},
             isUpdateFormParams: !isUpdateFormParams,
         });
     }

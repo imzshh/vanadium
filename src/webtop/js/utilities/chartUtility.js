@@ -463,14 +463,6 @@ export function setMetricChart(chartData,chartSet,activities){
                 symbol: 'circle',
                 showAllSymbol: true,
                 symbolSize: 6,
-                label: {
-                    normal: {
-                        show: chartType == 'bar' ? true : false,
-                        textStyle: {
-                            fontSize: 6
-                        }
-                    }
-                },
                 lineStyle: {normal: {color: webtopUtility.getGrayColor(),width: 1}}
             },
             {
@@ -1088,14 +1080,14 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
                 type: 'bar',
                 stack: 'abc',
                 data: yAxis,
-                label: {
-                    normal: {
-                        show: true,
-                        textStyle: {
-                            fontSize: 6
-                        }
-                    }
-                },
+                // label: {
+                //     normal: {
+                //         show: true,
+                //         textStyle: {
+                //             fontSize: 6
+                //         }
+                //     }
+                // },
                 itemStyle: {
                     normal: {
                         color: colorBar
@@ -1550,11 +1542,6 @@ export function setParetoChart(chartData,chartSet) {
                 type: 'bar',
                 stack: 'report',
                 data: yAxis,
-                label: {
-                    normal: {
-                        show: yAxis.length < 16,
-                    }
-                },
             },
             {
                 name: "upBaseline",

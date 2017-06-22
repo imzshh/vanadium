@@ -47,7 +47,6 @@ export function getMastPageInitConfig(lang) {
     },{
         label: lang.marginHorizontal,
         name: 'marginHorizontal',
-        disableEditAttribute: true,
         controlType: 'number',
         controlProps: {
             step: 1,
@@ -57,6 +56,45 @@ export function getMastPageInitConfig(lang) {
     },{
         label: lang.marginVertical,
         name: 'marginVertical',
+        controlType: 'number',
+        controlProps: {
+            step: 1,
+        },
+        valueSource: 'specified',
+        value: 0,
+    },{
+        label: lang.marginTop,
+        name: 'marginTop',
+        disableEditAttribute: true,
+        controlType: 'number',
+        controlProps: {
+            step: 1,
+        },
+        valueSource: 'specified',
+        value: 0,
+    },{
+        label: lang.marginBottom,
+        name: 'marginBottom',
+        disableEditAttribute: true,
+        controlType: 'number',
+        controlProps: {
+            step: 1,
+        },
+        valueSource: 'specified',
+        value: 0,
+    },{
+        label: lang.marginLeft,
+        name: 'marginLeft',
+        disableEditAttribute: true,
+        controlType: 'number',
+        controlProps: {
+            step: 1,
+        },
+        valueSource: 'specified',
+        value: 0,
+    },{
+        label: lang.marginRight,
+        name: 'marginRight',
         disableEditAttribute: true,
         controlType: 'number',
         controlProps: {
