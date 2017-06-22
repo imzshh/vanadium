@@ -80,6 +80,6 @@ export function getPaginationConfig(lang) {
             }]
         },
         valueSource: 'specified',
-        value: 'left'
+        value: 'center'
     }];
 }

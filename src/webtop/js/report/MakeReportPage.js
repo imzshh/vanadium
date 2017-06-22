@@ -48,6 +48,7 @@ class MakeReportPage extends Component {
         this.boxCoordinate = null;
         this.isSaveReportFinishedFlag = true;
         this.shifyKeyBoardState = null;
+        this.initMakeReportDom = null;
     }
 
     render(){
@@ -134,7 +135,7 @@ class MakeReportPage extends Component {
         this.isMountedReportFlag = true;
         const {repositories,listRepositories,params} = this.props;
         const {partId} = params || {};
-        const $div = document.getElementById('make_report');
+        const $div = this.initMakeReportDom = document.getElementById('make_report');
         const $canvas = document.getElementById('make_report_canvas');
         let partWrapperOffsetTop = 0;
         if(partId){
@@ -179,6 +180,7 @@ class MakeReportPage extends Component {
     }
 
     addResizeCanvasListener(){
+        const $dom = this.initMakeReportDom;
         this.shifyKeyBoardState = null;
         const {partId} = this.props.params;
         webtopUtility.addEventHandler('keydown',(e) => {
@@ -238,9 +240,25 @@ class MakeReportPage extends Component {
                 };
             }
         });
+        webtopUtility.addEventHandler('scroll',() => {
+            if(this.isMountedReportFlag){
+                const $div = document.getElementById('make_report');
+                const $canvas = document.getElementById('make_report_canvas');
+                let partWrapperOffsetTop = 0;
+                if(partId){
+                    const $partWrapper = document.getElementById('make_report_in_part');
+                    $partWrapper && (partWrapperOffsetTop = $partWrapper.offsetTop);
+                }
+                this.boxCoordinate = {
+                    top: $div.offsetTop + $canvas.offsetTop + partWrapperOffsetTop - $div.scrollTop,
+                    left: $div.offsetLeft + $canvas.offsetLeft - $div.scrollLeft,
+                };
+            }
+        },$dom);
     }
 
     removeResizeCanvasListener(){
+        const $dom = this.initMakeReportDom;
         webtopUtility.removeEventHandler('keydown',() => {
 
         });
@@ -250,41 +268,61 @@ class MakeReportPage extends Component {
         webtopUtility.removeEventHandler('resize',()=>{
 
         });
+        webtopUtility.removeEventHandler('scroll',()=>{
+
+        },$dom);
     }
 
     /*---------------------------------- mastPage setting start ---------------------------------*/
     handleViewMastPages(){
+        const {reportTpl,isUpdateFormParams} = this.state;
+        const {mastPages} = reportTpl || {};
+        const total = mastPages && mastPages.length;
         this.setState({
             currentPageIndex: 0,
+            currentPageInfo: {pageNum: 1,total: total || 1},
             pageType: 'mastPage',
-            isUpdateFormParams: !this.state.isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams
         });
     }
 
     handleSelectedMastPage(mastPageIndex){
+        const {reportTpl,isUpdateFormParams} = this.state;
+        const {mastPages} = reportTpl || {};
+        const total = mastPages && mastPages.length;
         this.setState({
             currentPageIndex: mastPageIndex,
+            currentPageInfo: {pageNum: mastPageIndex+1,total: total || 1},
             pageType: 'mastPage',
-            isUpdateFormParams: !this.state.isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams
+        },() => {
+            this.cacheTemplateInNew(reportTpl);
         });
     }
     /*---------------------------------- mastPage setting end ---------------------------------*/
 
     /*---------------------------------- page setting start ---------------------------------*/
     handleViewPages(){
+        const {reportTpl,isUpdateFormParams} = this.state;
+        const {pages} = reportTpl || {};
+        const total = pages && pages.length;
         this.setState({
             currentPageIndex: 0,
+            currentPageInfo: {pageNum: 1,total: total || 1},
             pageType: 'page',
-            isUpdateFormParams: !this.state.isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams
         });
     }
 
     handleOpenSelectedPage(index){
-        const {reportTpl} = this.state;
+        const {reportTpl,isUpdateFormParams} = this.state;
+        const {pages} = reportTpl || {};
+        const total = pages && pages.length;
         this.setState({
             currentPageIndex: index,
+            currentPageInfo: {pageNum: index+1,total: total || 1},
             pageType: 'page',
-            isUpdateFormParams: !this.state.isUpdateFormParams
+            isUpdateFormParams: !isUpdateFormParams
         },() => {
             this.cacheTemplateInNew(reportTpl);
         });
@@ -314,17 +352,26 @@ class MakeReportPage extends Component {
         const reportConfig = getReportInitConfig(lang,partId);
         const reportAttributes = {};
         reportConfig.forEach(attr => {
+            if(attr.isDeleted){
+                return;
+            }
             reportAttributes[attr.name] = attr;
         });
         const mastPageConfig = getMastPageInitConfig(lang);
         const mastPageAttributes = {};
         mastPageConfig.forEach(config => {
+            if(config.isDeleted){
+                return;
+            }
             mastPageAttributes[config.name] = config;
         });
         const pageConfig = getPageInitConfig(lang);
         const pageAttributes = {};
-        pageConfig.forEach(pageConfig => {
-            pageAttributes[pageConfig.name] = pageConfig;
+        pageConfig.forEach(config => {
+            if(config.isDeleted){
+                return;
+            }
+            pageAttributes[config.name] = config;
         });
         return {
             attributes: reportAttributes,
@@ -446,6 +493,7 @@ class MakeReportPage extends Component {
                     reportTpl: tpl,
                     currentComponentKey: null,
                     currentComponentIndex: null,
+                    currentPageInfo: null,
                     rightClickSet: null
                 },() => {
                     this.cacheTemplateInNew(tpl);
@@ -650,7 +698,7 @@ class MakeReportPage extends Component {
     /*---------------------------------- select component zoom type end ---------------------------------*/
 
     handleListenTextChange(item,key,currentIndex){
-        const {reportTpl,currentPageIndex,pageType} = this.state;
+        const {reportTpl,currentPageIndex,pageType,isUpdateFormParams} = this.state;
         const tpl = reportTpl && Object.assign({},reportTpl);
         const {pages,mastPages} = tpl || {};
         let currentPageComponents = null;
@@ -670,7 +718,8 @@ class MakeReportPage extends Component {
                     tpl.pages = pages;
                 }
                 this.setState({
-                    reportTpl: tpl
+                    reportTpl: tpl,
+                    isUpdateFormParams: !isUpdateFormParams
                 },() => {
                     this.cacheTemplateInNew(tpl);
                 });
@@ -822,6 +871,7 @@ class MakeReportPage extends Component {
         const file = data.files[0];
         const imageReg = /image\/.*/i;
         if(!file.type || !file.type.match(imageReg)){
+            this.isEndDragFlag = true;
             Modal.error({
                 title: lang.addOnlyImage
             });
@@ -850,7 +900,6 @@ class MakeReportPage extends Component {
             id: uuid.v1(),
             attributes: attributes
         });
-        this.isEndDragFlag = true;
     }
     /*---------------------------------- drag or drop end ---------------------------------*/
 
@@ -922,6 +971,17 @@ class MakeReportPage extends Component {
     /*---------------------------------- move end ---------------------------------*/
 
     /*---------------------------------- zoom component setting start ---------------------------------*/
+    getAdjustedValue(oldValue,newValue,componentType){
+        let adjustedValue = oldValue;
+        if(componentType == 'image'){
+            return newValue;
+        }
+        if(oldValue != newValue){
+            adjustedValue = newValue % 10 > 0 ? oldValue : newValue;
+        }
+        return adjustedValue;
+    }
+
     listenComponentZoom(e){
         const {reportTpl,currentComponentKey,currentPageIndex,currentComponentIndex,pageType} = this.state;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
@@ -946,19 +1006,19 @@ class MakeReportPage extends Component {
             const componentAttributes = Object.assign({},attributes);
             const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
             if(componentAttributes.top && top !== undefined){
-                componentAttributes.top.value = top - (top % 10);
+                componentAttributes.top.value = this.getAdjustedValue(componentAttributes.top.value,top,type);
             }
             if(componentAttributes.left && left !== undefined){
-                componentAttributes.left.value = left - (left % 10);
+                componentAttributes.left.value = this.getAdjustedValue(componentAttributes.left.value,left,type);
             }
             if(componentAttributes.width){
                 if(width !== undefined && width > 0 && type != 'line'){
-                    componentAttributes.width.value = width - (width % 10);
+                    componentAttributes.width.value = this.getAdjustedValue(componentAttributes.width.value,width,type);
                 }
             }
             if(componentAttributes.height){
                 if(height !== undefined && height > 0 && type != 'line'){
-                    componentAttributes.height.value = height - (height % 10);
+                    componentAttributes.height.value = this.getAdjustedValue(componentAttributes.height.value,height,type);
                 }
             }
             if(componentAttributes.beginX){
@@ -1102,7 +1162,8 @@ class MakeReportPage extends Component {
         this.setState({
             reportTpl: tpl,
             currentComponentKey: "_"+component.id,
-            currentComponentIndex: componentsLength
+            currentComponentIndex: componentsLength,
+            currentPageInfo: {pageNum: componentsLength + 1,total: componentsLength + 1}
         },() => {
             this.cacheTemplateInNew(tpl);
         });
@@ -1210,6 +1271,10 @@ class MakeReportPage extends Component {
     }
 
     handleSaveReportTemplate(options){
+        if(!this.isSaveReportFinishedFlag){
+            return;
+        }
+        this.isSaveReportFinishedFlag = false;
         const {reportId} = this.props.params;
         if(reportId && reportId != 'new'){
             options.id = reportId;
@@ -1219,19 +1284,24 @@ class MakeReportPage extends Component {
         }
     }
 
-    handleSortCurrentPageComponents(components){
+    handleSortCurrentPageComponents(components,index){
         const {currentPageIndex,reportTpl,isUpdateFormParams,pageType} = this.state;
         const tpl = Object.assign({},reportTpl);
         const {pages,mastPages} = tpl;
+        let total = 1;
         if(pageType == 'mastPage'){
             mastPages[currentPageIndex].components = components;
             tpl.mastPages = mastPages;
+            total = mastPages && mastPages.length;
         }else {
             pages[currentPageIndex].components = components;
             tpl.pages = pages;
+            total = pages && pages.length;
         }
         this.setState({
             reportTpl: tpl,
+            currentComponentIndex: index,
+            currentPageInfo: {pageNum: index+1,total: total || 1},
             isUpdateFormParams: !isUpdateFormParams,
         });
     }

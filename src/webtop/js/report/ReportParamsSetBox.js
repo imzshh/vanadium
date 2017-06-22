@@ -42,6 +42,9 @@ class ReportParamsSetBox extends Component {
             const {partId} = params || {};
             const reportConfig = getReportInitConfig(lang,partId);
             reportConfig && reportConfig.forEach(config => {
+                if(config.isDeleted){
+                    return;
+                }
                 const currentReportAttribute = currentFormItems[config.name];
                 if(!currentReportAttribute){
                     currentFormItems[config.name] = config;
@@ -71,6 +74,9 @@ class ReportParamsSetBox extends Component {
                         currentFormItems = currentMastPage.attributes;
                         const mastPageConfig = getMastPageInitConfig(lang);
                         mastPageConfig && mastPageConfig.forEach(mastPageConfig => {
+                            if(mastPageConfig.isDeleted){
+                                return;
+                            }
                             const currentMastPageAttribute = currentFormItems[mastPageConfig.name];
                             if(!currentMastPageAttribute){
                                 currentFormItems[mastPageConfig.name] = mastPageConfig;
@@ -96,12 +102,12 @@ class ReportParamsSetBox extends Component {
             if(pages && pageIndex != null){
                 currentPage = pages[pageIndex];
                 let mastPageOptions = [];
-                mastPages && mastPages.forEach(mast => {
+                mastPages && mastPages.forEach((mast,index) => {
                     const mastAttributes = mast.attributes || {};
                     const {value} = mastAttributes.mastPageName || {};
                     mastPageOptions.push({
                         value: mast.id,
-                        name: value
+                        name: value || `master_${index + 1}`
                     });
                 });
                 if(currentPage){
@@ -110,6 +116,9 @@ class ReportParamsSetBox extends Component {
                         currentFormItems = currentPage.attributes;
                         const pageConfig = getPageInitConfig(lang);
                         pageConfig && pageConfig.forEach(pageConfig => {
+                            if(pageConfig.isDeleted){
+                                return;
+                            }
                             const currentPageAttribute = currentFormItems[pageConfig.name];
                             if(!currentPageAttribute){
                                 currentFormItems[pageConfig.name] = pageConfig;

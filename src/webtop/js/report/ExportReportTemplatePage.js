@@ -15,13 +15,12 @@ class ExportReportTemplatePage extends Component {
         super(props);
         this.state = {
             reportTpl: null,
-            pageInfo: {},
             pageDataSource: []
         };
     }
 
     render(){
-        const {reportTpl,pageDataSource,pageInfo} = this.state;
+        const {reportTpl,pageDataSource} = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
         const {attributes,pages,dataSources,mastPages} = reportTpl || {};
@@ -37,6 +36,7 @@ class ExportReportTemplatePage extends Component {
         }
         const reportItems = [];
         pages && pages.forEach((page,index) => {
+            const pageInfo = {pageNum: index+1,total: pages.length};
             const pageAttributes = page.attributes && Object.assign({},page.attributes);
             if(paramsLength){
                 pageAttributes && Object.keys(pageAttributes).forEach(pageItemKey => {
@@ -118,10 +118,8 @@ class ExportReportTemplatePage extends Component {
                 if(this.isMountedReportTplFlag){
                     const {detail} = body.report || {};
                     const reportTpl = objectUtility.parseReportTemplateData(detail);
-                    let reports = detail && detail.pages;
                     this.setState({
                         reportTpl: reportTpl,
-                        pageInfo: {total: reports.length || 1,pageNum:1}
                     });
                 }
             }).catch(err => {

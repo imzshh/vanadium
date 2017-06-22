@@ -59,3 +59,13 @@
 .v-title-font-sub {
   font-size: 18px;
 }
+
+.v-tool-hr {
+  height: 40px;
+  .v-tool-hr-content {
+    margin-top: 6px;
+    height: 28px;
+    width: 2px;
+    background-color: $border-color;
+  }
+}

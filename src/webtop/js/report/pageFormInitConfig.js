@@ -85,5 +85,53 @@ export function getPageInitConfig(lang) {
         },
         valueSource: 'specified',
         value: 0,
+    },{
+        label: lang.marginTop,
+        name: 'marginTop',
+        disableEditAttribute: true,
+        relevanceSource: 'master',
+        relevanceField: "",
+        controlType: 'number',
+        controlProps: {
+            step: 1,
+        },
+        valueSource: 'specified',
+        value: 0,
+    },{
+        label: lang.marginBottom,
+        name: 'marginBottom',
+        disableEditAttribute: true,
+        relevanceSource: 'master',
+        relevanceField: "",
+        controlType: 'number',
+        controlProps: {
+            step: 1,
+        },
+        valueSource: 'specified',
+        value: 0,
+    },{
+        label: lang.marginLeft,
+        name: 'marginLeft',
+        disableEditAttribute: true,
+        relevanceSource: 'master',
+        relevanceField: "",
+        controlType: 'number',
+        controlProps: {
+            step: 1,
+        },
+        valueSource: 'specified',
+        value: 0,
+    },{
+        label: lang.marginRight,
+        name: 'marginRight',
+        disableEditAttribute: true,
+        relevanceSource: 'master',
+        relevanceField: "",
+        controlType: 'number',
+        controlProps: {
+            step: 1,
+        },
+        valueSource: 'specified',
+        value: 0,
     }];
 }

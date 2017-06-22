@@ -687,29 +687,31 @@ export function parseJSV(value) {
     return unsafeEvalJSON(value);
 }
 
-export function addEventHandler(type,func){
+export function addEventHandler(type,func,$dom){
     if(!type || !func || typeof func !== 'function'){
         throw new Error;
     }
-    if(window.addEventListener){
-        window.addEventListener(type, func, false);
-    }else if(window.attachEvent){
-        window.attachEvent("on" + type, func);
+    $dom = $dom || window;
+    if($dom.addEventListener){
+        $dom.addEventListener(type, func, false);
+    }else if($dom.attachEvent){
+        $dom.attachEvent("on" + type, func);
     }else{
-        window["on" + type] = func;
+        $dom["on" + type] = func;
     }
 }
 
-export function removeEventHandler(type, func) {
+export function removeEventHandler(type, func, $dom) {
     if(!type || !func || typeof func !== 'function'){
         throw new Error;
     }
-    if (window.removeEventListener){
-        window.removeEventListener(type, func, false);
-    } else if (window.detachEvent){
-        window.detachEvent("on" + type, func);
+    $dom = $dom || window;
+    if ($dom.removeEventListener){
+        $dom.removeEventListener(type, func, false);
+    } else if ($dom.detachEvent){
+        $dom.detachEvent("on" + type, func);
     }else {
-        delete window["on" + type];
+        delete $dom["on" + type];
     }
 }
 

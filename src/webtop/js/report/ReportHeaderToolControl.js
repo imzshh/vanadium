@@ -21,7 +21,6 @@ class ReportHeaderToolControl extends Component {
         this.state = {
             reportName: props.name || ''
         };
-        this.isSaveReportFinishedFlag = true;
     }
 
     render(){
@@ -51,79 +50,104 @@ class ReportHeaderToolControl extends Component {
         const hasTemplateManagementPermission = part && webtopUtility.hasPermissionOfTemplateManagement(appState,part);
         if(state == 'view'){
             return <ul className="v-report-header-content">
-                <li>
+                <li className="v-header-tool-li">
                     <label>{reportName}</label>
                 </li>
-                <li onClick={this.handleUpReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.previousPage}>
-                        <FontAwesome type="arrow-up"/>
-                    </Tooltip>
-                </li>
-                <li onClick={this.handleDownReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.nextPage}>
-                        <FontAwesome type="arrow-down"/>
-                    </Tooltip>
-                </li>
                 <li>
+                    <div className="v-tool-hr">
+                        <div className="v-tool-hr-content"></div>
+                    </div>
+                </li>
+                <li className="v-header-tool-li" onClick={this.handleUpReportPage.bind(this)}>
+                    <Tooltip placement="top" title={lang.previousPage}>
+                        <span><FontAwesome type="arrow-up"/></span>
+                    </Tooltip>
+                </li>
+                <li className="v-header-tool-li" onClick={this.handleDownReportPage.bind(this)}>
+                    <Tooltip placement="top" title={lang.nextPage}>
+                        <span><FontAwesome type="arrow-down"/></span>
+                    </Tooltip>
+                </li>
+                <li className="v-header-tool-li">
                     <InputNumber min={1} max={pageCount} value={pageNum}
                                  onChange={this.handleJumpToPage.bind(this)}/>{`/${pageCount}`}
                 </li>
+                <li>
+                    <div className="v-tool-hr">
+                        <div className="v-tool-hr-content"></div>
+                    </div>
+                </li>
                 {
-                    hasTemplateManagementPermission ? <li onClick={this.handleEditReport.bind(this)}>
+                    hasTemplateManagementPermission ? <li className="v-header-tool-li" onClick={this.handleEditReport.bind(this)}>
                         <Tooltip placement="top" title={lang.edit}>
-                            <FontAwesome type="edit"/>
+                            <span><FontAwesome type="edit"/></span>
                         </Tooltip>
                     </li> : ''
                 }
-                <li onClick={this.handleExportReport.bind(this)}>
+                <li className="v-header-tool-li" onClick={this.handleExportReport.bind(this)}>
                     <Tooltip placement="top" title={lang.export}>
-                        <FontAwesome type="share-square-o"/>
+                        <span><FontAwesome type="share-square-o"/></span>
                     </Tooltip>
                 </li>
-                <li onClick={this.handleViewReport.bind(this)}>
+                <li className="v-header-tool-li" onClick={this.handleViewReport.bind(this)}>
                     <Tooltip placement="top" title={lang.view}>
-                        <FontAwesome type="eye"/>
+                        <span><FontAwesome type="eye"/></span>
                     </Tooltip>
                 </li>
             </ul>;
         }
         return (
             <ul className="v-report-header-content">
-                <li>
+                <li className="v-header-tool-li">
                     <label>{lang.name}：</label>
                     <Input value={reportName} style={{textAlign: 'left',width:200}}
-                                 onChange={this.handleSettingReportName.bind(this)}/>
+                           onChange={this.handleSettingReportName.bind(this)}/>
                 </li>
-                <li onClick={this.handleUpReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.previousPage}>
-                        <FontAwesome type="arrow-up"/>
-                    </Tooltip>
-                </li>
-                <li onClick={this.handleDownReportPage.bind(this)}>
-                    <Tooltip placement="top" title={lang.nextPage}>
-                        <FontAwesome type="arrow-down"/>
+                <li className="v-header-tool-li" onClick={this.handleSaveReport.bind(this)}>
+                    <Tooltip placement="top" title={lang.save}>
+                        <span><FontAwesome type="save"/></span>
                     </Tooltip>
                 </li>
                 <li>
+                    <div className="v-tool-hr">
+                        <div className="v-tool-hr-content"></div>
+                    </div>
+                </li>
+                <li className="v-header-tool-li" onClick={this.handleUpReportPage.bind(this)}>
+                    <Tooltip placement="top" title={lang.previousPage}>
+                        <span><FontAwesome type="arrow-up"/></span>
+                    </Tooltip>
+                </li>
+                <li className="v-header-tool-li" onClick={this.handleDownReportPage.bind(this)}>
+                    <Tooltip placement="top" title={lang.nextPage}>
+                        <span><FontAwesome type="arrow-down"/></span>
+                    </Tooltip>
+                </li>
+                <li className="v-header-tool-li">
                     <InputNumber min={1} max={pageCount} value={pageNum}
                                  onChange={this.handleJumpToPage.bind(this)}/>{`/${pageCount}`}
                 </li>
-                <li onClick={this.handleAddReportPage.bind(this)}>
+                <li>
+                    <div className="v-tool-hr">
+                        <div className="v-tool-hr-content"></div>
+                    </div>
+                </li>
+                <li className="v-header-tool-li" onClick={this.handleAddReportPage.bind(this)}>
                     <Tooltip placement="top" title={lang.addReportPage}>
-                        <FontAwesome type="plus"/>
+                        <span><FontAwesome type="plus"/></span>
                     </Tooltip>
                 </li>
-                <li onClick={this.handleDeleteReportPage.bind(this)}>
+                <li className="v-header-tool-li" onClick={this.handleDeleteReportPage.bind(this)}>
                     <Tooltip placement="top" title={lang.deleteReportPage}>
-                        <FontAwesome type="trash-o"/>
-                    </Tooltip>
-                </li>
-                <li onClick={this.handleSaveReport.bind(this)}>
-                    <Tooltip placement="top" title={lang.save}>
-                        <FontAwesome type="save"/>
+                        <span><FontAwesome type="trash-o"/></span>
                     </Tooltip>
                 </li>
                 <li>
+                    <div className="v-tool-hr">
+                        <div className="v-tool-hr-content"></div>
+                    </div>
+                </li>
+                <li className="v-header-tool-li">
                     <div className="v-component-level-menu">
                         <Menu mode="horizontal" className='v-navMenu-li-border' selectedKeys={[]}
                               onSelect={this.handleMoveComponentLevel.bind(this)}>
@@ -133,6 +157,12 @@ class ReportHeaderToolControl extends Component {
                                 </Menu.Item>
                                 <Menu.Item key="desc">
                                     {lang.moveDownOneLevel}
+                                </Menu.Item>
+                                <Menu.Item key="top">
+                                    {lang.toTop}
+                                </Menu.Item>
+                                <Menu.Item key="bottom">
+                                    {lang.toBottom}
                                 </Menu.Item>
                             </SubMenu>
                         </Menu>
@@ -164,6 +194,53 @@ class ReportHeaderToolControl extends Component {
             this.handleAscComponent();
         }else if(key == 'desc'){
             this.handleDescComponent();
+        }else if(key == 'top'){
+            this.handleComponentToTop();
+        }else if(key == 'bottom'){
+            this.handleComponentToBottom();
+        }
+    }
+
+    handleComponentToTop(){
+        const {pageComponents,selectedComponentKey,onSort} = this.props;
+        if(pageComponents && pageComponents.length){
+            let componentsLength = pageComponents.length;
+            const newComponents = [].concat(pageComponents);
+            let topIndex = componentsLength - 1;
+            let currentIndex = null;
+            newComponents.forEach((component,index) => {
+                const {id} = component;
+                if(selectedComponentKey == "_"+id){
+                    currentIndex = index;
+                }
+            });
+            if(topIndex != null && currentIndex != null && currentIndex != topIndex){
+                const currentComponent = newComponents[currentIndex];
+                newComponents[currentIndex] = newComponents[topIndex];
+                newComponents[topIndex] = currentComponent;
+                onSort && onSort(newComponents,topIndex);
+            }
+        }
+    }
+
+    handleComponentToBottom(){
+        const {pageComponents,selectedComponentKey,onSort} = this.props;
+        if(pageComponents && pageComponents.length){
+            const newComponents = [].concat(pageComponents);
+            let bottomIndex = 0;
+            let currentIndex = null;
+            newComponents.forEach((component,index) => {
+                const {id} = component;
+                if(selectedComponentKey == "_"+id){
+                    currentIndex = index;
+                }
+            });
+            if(bottomIndex != null && currentIndex != null && currentIndex != bottomIndex){
+                const currentComponent = newComponents[currentIndex];
+                newComponents[currentIndex] = newComponents[bottomIndex];
+                newComponents[bottomIndex] = currentComponent;
+                onSort && onSort(newComponents,bottomIndex);
+            }
         }
     }
 
@@ -181,7 +258,7 @@ class ReportHeaderToolControl extends Component {
                     const lastComponent = newComponents[ascIndex];
                     newComponents[ascIndex] = component;
                     newComponents[index] = lastComponent;
-                    onSort && onSort(newComponents);
+                    onSort && onSort(newComponents,ascIndex);
                 }
             });
         }
@@ -208,7 +285,7 @@ class ReportHeaderToolControl extends Component {
                 const currentComponent = newComponents[currentIndex];
                 newComponents[currentIndex] = newComponents[desIndex];
                 newComponents[desIndex] = currentComponent;
-                onSort && onSort(newComponents);
+                onSort && onSort(newComponents,desIndex);
             }
         }
     }
@@ -222,15 +299,10 @@ class ReportHeaderToolControl extends Component {
     handleSaveReport(){
         const {reportTpl,onSave} = this.props;
         const {partId} = this.props.params;
-        if(!this.isSaveReportFinishedFlag){
-            return null;
-        }
-        this.isSaveReportFinishedFlag = false;
         const {lang} = this.props;
         const {reportName} = this.state;
         if(!reportName){
             message.error(lang.nameNotNull);
-            this.isSaveReportFinishedFlag = true;
             return false;
         }
         const detail = this.parseReportTpl(reportTpl);
@@ -245,9 +317,10 @@ class ReportHeaderToolControl extends Component {
     }
 
     parseReportTpl(reportTpl){
+        const tpl = Object.assign({},reportTpl);
         let report = {};
-        if(reportTpl){
-            const {pages,attributes,dataSources,mastPages} = reportTpl;
+        if(tpl){
+            const {pages,attributes,dataSources,mastPages} = tpl;
             const attributeList = [];
             const dataSourceList = [];
             const pageList = [];
@@ -256,7 +329,7 @@ class ReportHeaderToolControl extends Component {
                 attributeList.push(attributes[attrKey]);
             });
             dataSources && Object.keys(dataSources).forEach(dataKey => {
-                const dataSource = dataSources[dataKey];
+                const dataSource = Object.assign({},dataSources[dataKey]);
                 const dataAttributes = dataSource.attributes;
                 const dataAttributeList = [];
                 dataAttributes && Object.keys(dataAttributes).forEach(dataAttrKey => {
@@ -266,11 +339,13 @@ class ReportHeaderToolControl extends Component {
                 dataSourceList.push(dataSource);
             });
             pages && pages.forEach(page => {
+                page = Object.assign({},page);
                 const components = page.components;
                 const pageAttributes = page.attributes;
                 const componentList = [];
                 const pageAttributeList = [];
                 components && components.forEach(component => {
+                    component = Object.assign({},component);
                     const componentAttributes = component.attributes;
                     const componentAttributeList = [];
                     componentAttributes && Object.keys(componentAttributes).forEach(cPageAttrKey => {
@@ -287,11 +362,13 @@ class ReportHeaderToolControl extends Component {
                 pageList.push(page);
             });
             mastPages && mastPages.forEach(mastPage => {
+                mastPage = Object.assign({},mastPage);
                 const mastPageComponents = mastPage.components;
                 const mastPageAttributes = mastPage.attributes;
                 const componentList = [];
                 const pageAttributeList = [];
                 mastPageComponents && mastPageComponents.forEach(component => {
+                    component = Object.assign({},component);
                     const componentAttributes = component.attributes;
                     const componentAttributeList = [];
                     componentAttributes && Object.keys(componentAttributes).forEach(cPageAttrKey => {

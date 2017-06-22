@@ -8,16 +8,17 @@ import {Menu,Button} from 'antd';
 class PagesMenuControl extends Component {
 
     render(){
-        const {pageIndex,options} = this.props;
+        const {pageIndex,options,lang} = this.props;
         return (
             <div className="v-report-pages-menu">
-                <Button onClick={this.handleViewMastPages.bind(this)}>编辑母版</Button>
+                <Button onClick={this.handleViewMastPages.bind(this)}>{lang.editMaster}</Button>
                 <Menu selectedKeys={[pageIndex + '']} onClick={this.handleSelectMenuItem.bind(this)}>
                     {
                         options && options.map((item,index) => {
+                            const key = index + 1;
                             const {attributes} = item;
                             const {value} = attributes && attributes.pageName || {};
-                            return <Menu.Item key={index}>{value || `page_${index}`}</Menu.Item>
+                            return <Menu.Item key={index}>{value || `page_${key}`}</Menu.Item>
                         })
                     }
                 </Menu>
