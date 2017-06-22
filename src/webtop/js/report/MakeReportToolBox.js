@@ -19,9 +19,24 @@ class MakeReportToolBox extends Component {
     }
 
     render(){
-        const {lang,reportTpl,pageIndex} = this.props;
+        const {lang,reportTpl,pageIndex,pageType} = this.props;
         const {mastPages,pages} = reportTpl || {};
         const {selectedTabKey} = this.state;
+        if(pageType == "mastPage"){
+            return (
+                <div className="v-report-tool-content v-report-tool-wrapper">
+                    <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
+                        <TabPane key="components" tab={lang.component}>
+                            <ReportComponentListControl onSelect={this.handleSelectComponent.bind(this)}/>
+                        </TabPane>
+                        <TabPane key="mastPages" tab={lang.master}>
+                            <ReportMastPagesControl pageIndex={pageIndex} mastPages={mastPages} onOpen={this.handleOpenMastPage.bind(this)}
+                                                    onViewPages={this.handleViewPages.bind(this)}/>
+                        </TabPane>
+                    </Tabs>
+                </div>
+            )
+        }
         return (
             <div className="v-report-tool-content v-report-tool-wrapper">
                 <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
@@ -29,19 +44,35 @@ class MakeReportToolBox extends Component {
                         <ReportComponentListControl onSelect={this.handleSelectComponent.bind(this)}/>
                     </TabPane>
                     <TabPane key="pages" tab={lang.page}>
-                        <PagesMenuControl options={pages} pageIndex={pageIndex} onOpen={this.handleOpenPage.bind(this)}/>
-                    </TabPane>
-                    <TabPane key="mastPages" tab={lang.master}>
-                        <ReportMastPagesControl mastPages={mastPages} onSelect={this.handleSelectMastPage.bind(this)} onAdd={this.handleAddMastPage.bind(this)}/>
+                        <PagesMenuControl options={pages} pageIndex={pageIndex} onOpen={this.handleOpenPage.bind(this)}
+                                          onViewMastPage={this.handleViewMastPages.bind(this)}/>
                     </TabPane>
                 </Tabs>
             </div>
         )
     }
 
+    handleViewPages(){
+        this.setState({
+            selectedTabKey: 'pages'
+        },() => {
+            const {onViewPages} = this.props;
+            onViewPages && onViewPages();
+        });
+    }
+
+    handleViewMastPages(){
+        this.setState({
+            selectedTabKey: 'mastPages'
+        },() => {
+            const {onViewMastPages} = this.props;
+            onViewMastPages && onViewMastPages();
+        });
+    }
+
     handleSelectComponent(component){
-        const {onSet} = this.props;
-        onSet && onSet(component);
+        const {onSelectComponent} = this.props;
+        onSelectComponent && onSelectComponent(component);
     }
 
     handleSwitchSettingTab(key){
@@ -51,18 +82,13 @@ class MakeReportToolBox extends Component {
     }
 
     handleOpenPage(index){
-        const {onOpen} = this.props;
-        onOpen && onOpen(index);
+        const {onOpenPage} = this.props;
+        onOpenPage && onOpenPage(index);
     }
 
-    handleSelectMastPage(mastPage,mastPageIndex){
-        const {onSelectedMastPage} = this.props;
-        onSelectedMastPage && onSelectedMastPage(mastPage,mastPageIndex);
-    }
-
-    handleAddMastPage(mastPageName){
-        const {onAddMastPage} = this.props;
-        onAddMastPage && onAddMastPage(mastPageName);
+    handleOpenMastPage(mastPageIndex){
+        const {onOpenMastPage} = this.props;
+        onOpenMastPage && onOpenMastPage(mastPageIndex);
     }
 }
 

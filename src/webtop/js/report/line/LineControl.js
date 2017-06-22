@@ -48,7 +48,7 @@ class LineControl extends Component {
             <div style={defaultStyle}>
                 <svg width={`${itemWidth}px`} height={`${itemHeight}px`} className="v-svg-line">
                     <line x1={x1} y1={y1} x2={x2} y2={y2} style={lineStyle}
-                          onMouseDown={this.handleSelectLineComponent.bind(this)}/>
+                          onMouseDown={this.handleMoveLine.bind(this)} onClick={this.handleSelectLine.bind(this)}/>
                 </svg>
                 <div className={zoomClassName}>
                     <div className="v-zoom-line-resize v-report-zoom-pointer" style={leftStyle}
@@ -67,9 +67,14 @@ class LineControl extends Component {
         }
     }
 
-    handleSelectLineComponent(e){
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveLine(e){
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectLine(e){
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomLineComponent(e,type,style){

@@ -5,7 +5,7 @@ import React, {Component} from 'react';
 import PropTypes from 'prop-types';
 import * as reduxUtility from '../utilities/reduxUtility';
 import * as webtopUtility from '../utilities/webtopUtility';
-import {Menu,Modal,Button,Form,Input,Switch,InputNumber,Card,Table,Checkbox,message} from 'antd';
+import {Menu,Modal,Button,Form,Spin,Input,Switch,InputNumber,Card,Table,Checkbox,message} from 'antd';
 
 const confirm = Modal.confirm;
 
@@ -37,8 +37,10 @@ class AlarmSettingPage extends Component {
             alarmRules: [],
             minAbnormalTargetsCount: 1,
             followers: [],
-            searchValue: ''
+            searchValue: '',
+            isLoadingAlarmRule: false
         };
+        this.isSaveAlarmSettingInfo = true;
     }
 
     render(){
@@ -46,7 +48,7 @@ class AlarmSettingPage extends Component {
         const {partId,alarmId} = this.props.params;
         const isLite = webtopUtility.isLiteApp(appState);
         let menuNodes = [];
-        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,name,enabled,
+        const {visible,followers,conditions,minAbnormalTargetsCount,alarmRules,name,enabled,isLoadingAlarmRule,
             pointsModalVisible,usersModalVisible,pointData,searchValue,AlarmConditionModal} = this.state;
         if(alarmRules){
             alarmRules.map((item) => {
@@ -153,68 +155,76 @@ class AlarmSettingPage extends Component {
                     </div>
                 </div>
                 <div className='v-alarm-right-content'>
-                    <ul className='v-show-ul'>
-                        <li className='v-alarm-form-item-title'>{lang.alarmName}</li>
-                        <li>
-                            <Input style={{width:300}} value={name} onChange={this.handleNameChange.bind(this)}/>
-                        </li><br/>
-                        <li className='v-font-ver-top v-alarm-form-item-title'>{lang.informUser}</li>
-                        {
-                            userData && userData.length ?
+                    {
+                        isLoadingAlarmRule ?
+                            <div className='v-alarm-loading'>
+                                <div className="v-alarm-loading-content">
+                                    <Spin /> {lang.loading}
+                                </div>
+                            </div> :
+                            <ul className='v-show-ul'>
+                                <li className='v-alarm-form-item-title'>{lang.alarmName}</li>
                                 <li>
-                                    <Card className='v-table-no-border-bottom'>
-                                        <Table pagination={false} size="middle" style={{height:"auto",margin: '-24px'}} {...usersTableParams}/>
-                                    </Card>
-                                </li> : ''
-                        }
+                                    <Input style={{width:300}} value={name} onChange={this.handleNameChange.bind(this)}/>
+                                </li><br/>
+                                <li className='v-font-ver-top v-alarm-form-item-title'>{lang.informUser}</li>
+                                {
+                                    userData && userData.length ?
+                                        <li>
+                                            <Card className='v-table-no-border-bottom'>
+                                                <Table pagination={false} size="middle" style={{height:"auto",margin: '-24px'}} {...usersTableParams}/>
+                                            </Card>
+                                        </li> : ''
+                                }
 
-                        {
-                            userData && userData.length ? <br/> : ''
-                        }
-                        <li className={addUsersBtnStyle}>
-                            <Button onClick={this.handleAddUsers.bind(this)}>{lang.addUsers}</Button>
-                            <SelectUsersModal onChange={this.getUserList.bind(this)} visible={usersModalVisible}
-                                              onShowModal={this.handleShowOrHideUserModal.bind(this)}/>
-                        </li>
-                        <br/>
-                        <li className='v-font-ver-top v-alarm-form-item-title'>{lang.monitoringPoints}</li>
-                        {
-                            conditions && conditions.length ?
-                                <li style={{width:'auto'}}>
-                                    <Card className='v-table-no-border-bottom'>
-                                        <DimensionAlarmTable tableData={conditions} params={{partId,alarmId}} onSet={this.handleSettingPoint.bind(this)}
-                                                             onDelete={this.handleDeletePoint.bind(this)}/>
-                                    </Card>
-                                </li> : ''
-                        }
+                                {
+                                    userData && userData.length ? <br/> : ''
+                                }
+                                <li className={addUsersBtnStyle}>
+                                    <Button onClick={this.handleAddUsers.bind(this)}>{lang.addUsers}</Button>
+                                    <SelectUsersModal onChange={this.getUserList.bind(this)} visible={usersModalVisible}
+                                                      onShowModal={this.handleShowOrHideUserModal.bind(this)}/>
+                                </li>
+                                <br/>
+                                <li className='v-font-ver-top v-alarm-form-item-title'>{lang.monitoringPoints}</li>
+                                {
+                                    conditions && conditions.length ?
+                                        <li style={{width:'auto'}}>
+                                            <Card className='v-table-no-border-bottom'>
+                                                <DimensionAlarmTable tableData={conditions} params={{partId,alarmId}} onSet={this.handleSettingPoint.bind(this)}
+                                                                     onDelete={this.handleDeletePoint.bind(this)}/>
+                                            </Card>
+                                        </li> : ''
+                                }
 
-                        {
-                            conditions && conditions.length ? <br/> : ''
-                        }
-                        <li className={addPointsBtnStyle}>
-                            <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
-                            <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleDisplayPointsSelectedModal.bind(this)}
-                                              partId={partId} onSelect={this.handleSelectedPointsSure.bind(this)}/>
-                            <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
-                                                 onChange={this.getAlarmSettingFormValues.bind(this)}/>
-                        </li>
-                        <br/>
-                        <li className='v-alarm-form-item-title'/>
-                        <li>
-                            {lang.inThePointsOfAbove} {lang.trigger}<InputNumber style={{margin:'5px 5px'}}
-                                                                                 value={minAbnormalTargetsCount}
-                                                                                 onChange={this.minAbnormalTargetsCountChange.bind(this)}/>{lang.pcs} {lang.immediate} {lang.alarm}
-                        </li><br/>
-                        <li className='v-alarm-form-item-title'/>
-                        <li>
-                            <Switch checked={enabled || false} checkedChildren={lang.enabled} unCheckedChildren={lang.disabled} style={{width: 60}}
-                                        onChange={this.handleSwitchEnableOrDisabled.bind(this)}/>
-                        </li><br/>
-                        <li className='v-alarm-form-item-title'/>
-                        <li>
-                            <Button type="primary" onClick={this.handleSaveAlarmSetting.bind(this)}>{lang.save}</Button>
-                        </li>
-                    </ul>
+                                {
+                                    conditions && conditions.length ? <br/> : ''
+                                }
+                                <li className={addPointsBtnStyle}>
+                                    <Button onClick={this.handleAddPoints.bind(this)}>{lang.addPoints}</Button>
+                                    <SelectPointsForm visible={pointsModalVisible} onShowModal={this.handleDisplayPointsSelectedModal.bind(this)}
+                                                      partId={partId} onSelect={this.handleSelectedPointsSure.bind(this)}/>
+                                    <AlarmConditionModal visible={visible} onShowModal={this.handleShowAlarmSettingModal.bind(this)} data={pointData}
+                                                         onChange={this.getAlarmSettingFormValues.bind(this)}/>
+                                </li>
+                                <br/>
+                                <li className='v-alarm-form-item-title'/>
+                                <li>
+                                    {lang.inThePointsOfAbove} {lang.trigger}<InputNumber style={{margin:'5px 5px'}}
+                                                                                         value={minAbnormalTargetsCount}
+                                                                                         onChange={this.minAbnormalTargetsCountChange.bind(this)}/>{lang.pcs} {lang.immediate} {lang.alarm}
+                                </li><br/>
+                                <li className='v-alarm-form-item-title'/>
+                                <li>
+                                    <Switch checked={enabled || false} checkedChildren={lang.enabled} unCheckedChildren={lang.disabled} style={{width: 60}}
+                                            onChange={this.handleSwitchEnableOrDisabled.bind(this)}/>
+                                </li><br/>
+                                <li className='v-alarm-form-item-title'/>
+                                <li>
+                                    <Button type="primary" onClick={this.handleSaveAlarmSetting.bind(this)}>{lang.save}</Button>
+                                </li>
+                            </ul>
+                    }
                 </div>
             </div>
         )
@@ -348,20 +358,30 @@ class AlarmSettingPage extends Component {
     }
 
     getAlarmRuleDetails(alarmRuleId){
-        alarmApi.detailsAlarmRule(alarmRuleId).then(({request,body}) => {
-            const data = body.alarmRule;
-            if(this.isMountedFlag){
-                const minCount = data.detail.minAbnormalTargetsCount;
-                this.setState({
-                    name: data.name,
-                    enabled: !data.disabled,
-                    followers: data.followers || [],
-                    conditions: data.conditions || [],
-                    minAbnormalTargetsCount: minCount || minCount === 0 ? minCount : 1
-                });
-            }
-        }).catch(err => {
-            this.props.setError(err);
+        this.setState({
+            isLoadingAlarmRule: true
+        },() => {
+            alarmApi.detailsAlarmRule(alarmRuleId).then(({request,body}) => {
+                const data = body.alarmRule;
+                if(this.isMountedFlag){
+                    const minCount = data.detail.minAbnormalTargetsCount;
+                    this.setState({
+                        name: data.name,
+                        isLoadingAlarmRule: false,
+                        enabled: !data.disabled,
+                        followers: data.followers || [],
+                        conditions: data.conditions || [],
+                        minAbnormalTargetsCount: minCount || minCount === 0 ? minCount : 1
+                    });
+                }
+            }).catch(err => {
+                if(this.isMountedFlag){
+                    this.setState({
+                        isLoadingAlarmRule: false,
+                    });
+                    this.props.setError(err);
+                }
+            });
         });
     }
 
@@ -560,12 +580,16 @@ class AlarmSettingPage extends Component {
     }
 
     handleSaveAlarmSetting(){
-        const {lang} = this.props;
+        const {lang,setError} = this.props;
         const {partId,alarmId} = this.props.params;
         if(!partId){
             message.error(lang.noSelectedPart);
             return;
         }
+        if(!this.isSaveAlarmSettingInfo){
+            return;
+        }
+        this.isSaveAlarmSettingInfo = false;
         const {conditions,followers,minAbnormalTargetsCount,name,enabled} = this.state;
         let options = {
             alarmRule: {
@@ -583,8 +607,9 @@ class AlarmSettingPage extends Component {
         };
         if(alarmId){
             alarmApi.updateAlarmSetting(options,alarmId).then(({request,body}) => {
-                message.success(lang.editSuccessfully);
                 if(this.isMountedFlag){
+                    message.success(lang.editSuccessfully);
+                    this.isSaveAlarmSettingInfo = true;
                     this.setState({
                         pointData: null
                     });
@@ -592,12 +617,19 @@ class AlarmSettingPage extends Component {
             }).then(() => {
                 this.getAlarmRules();
             }).catch(err => {
-                this.props.setError(err);
+                if(this.isMountedFlag){
+                    this.isSaveAlarmSettingInfo = true;
+                    setError(err);
+                }
             });
         } else{
             alarmApi.saveAlarmSetting(options).then(({request,body}) => {
-                message.success(lang.saveSuccess);
+                console.log(1111,body.alarmRule);
                 if(this.isMountedFlag){
+                    message.success(lang.saveSuccess);
+                    this.isSaveAlarmSettingInfo = true;
+                    const alarmRule = body.alarmRule;
+                    alarmRule && alarmRule.id && this.context.router.push(`/parts/${partId}/partSetting/alarmSetting/${alarmRule.id}`);
                     this.setState({
                         pointData: null
                     });
@@ -605,7 +637,10 @@ class AlarmSettingPage extends Component {
             }).then(() => {
                 this.getAlarmRules();
             }).catch(err => {
-                this.props.setError(err);
+                if(this.isMountedFlag){
+                    this.isSaveAlarmSettingInfo = true;
+                    setError(err);
+                }
             });
         }
     }

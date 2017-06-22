@@ -18,7 +18,7 @@ class ReportDataSourcesTree extends Component {
     }
 
     render(){
-        const {selectedKey,options} = this.props;
+        const {selectedKey,options,lang} = this.props;
         const {addDataSourceModalVisible,AddDataSourceFormModal} = this.state;
         const dataSourceNodes = [];
         options && Object.keys(options).forEach(key => {
@@ -27,11 +27,13 @@ class ReportDataSourcesTree extends Component {
         });
         return (
             <div>
-                <Tree showLine={true} defaultExpandAll={true} selectedKeys={[selectedKey]}
+                <Tree defaultExpandAll={true} selectedKeys={[selectedKey]}
                       onSelect={this.handleSelectTreeNode.bind(this)}>
                     {dataSourceNodes}
-                    <TreeNode key="add_dataSource" title={<Button type="dashed" style={{width: 250,height: 25}}><Icon type="plus"/></Button>} />
                 </Tree>
+                <Button type="dashed" className="v-data-source-add-btn" onClick={this.handleAddDataSource.bind(this)}>
+                    <Icon type="plus"/>{lang.addDataSource}
+                </Button>
                 <AddDataSourceFormModal visible={addDataSourceModalVisible} dataSources={options} onSure={this.handleSureAddDataSource.bind(this)}
                                         onCancel={this.handleCancelModal.bind(this)}/>
             </div>
@@ -39,15 +41,15 @@ class ReportDataSourcesTree extends Component {
     }
 
     handleSelectTreeNode(keys) {
-        if(keys[0] == "add_dataSource"){
-            this.setState({
-                addDataSourceModalVisible: true,
-                AddDataSourceFormModal: Form.create()(AddDataSourceFormModal)
-            });
-        }else{
-            const {onSelect} = this.props;
-            onSelect && onSelect(keys[0],"dataSource");
-        }
+        const {onSelect} = this.props;
+        onSelect && onSelect(keys[0],"dataSource");
+    }
+
+    handleAddDataSource(){
+        this.setState({
+            addDataSourceModalVisible: true,
+            AddDataSourceFormModal: Form.create()(AddDataSourceFormModal)
+        });
     }
 
     handleSureAddDataSource(dataSource){

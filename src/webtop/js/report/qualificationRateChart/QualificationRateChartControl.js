@@ -29,7 +29,7 @@ class QualificationRateChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleMoveQualificationRateChart.bind(this)} onClick={this.handleSelectQualificationRateChart.bind(this)}>
                     <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}/>
                 </div>
                 <div className={zoomClassName}>
@@ -51,9 +51,14 @@ class QualificationRateChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(e) {
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveQualificationRateChart(e) {
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectQualificationRateChart(e) {
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomPassRateComponent(e,type,style){

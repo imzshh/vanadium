@@ -11,6 +11,19 @@
   }
 }
 
+.v-alarm-loading {
+    display: table;
+    width: 100%;
+    height: 100%;
+    background-color: #FFFFFF;
+    overflow: hidden;
+    .v-alarm-loading-content {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: center;
+    }
+}
+
 .v-process-ul {
   height: 600px;
   width: 100%;

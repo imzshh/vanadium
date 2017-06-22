@@ -105,6 +105,28 @@ export function getCpOrPpChartConfig(lang) {
         valueSource: 'specified',
         value: '1'
     },{
+        groupName: lang.threshold,
+        groupId: 4,
+        label: lang.spec,
+        name: 'spec',
+        valueSource: 'specified',
+        controlType: 'number',
+        controlProps: {
+            step: 0.01
+        },
+        value: 1,
+    },{
+        groupName: lang.threshold,
+        groupId: 4,
+        label: lang.rejectSpec,
+        name: 'reject',
+        valueSource: 'specified',
+        controlType: 'number',
+        controlProps: {
+            step: 0.01
+        },
+        value: 1.33,
+    },{
         groupName: lang.basic,
         groupId: 3,
         label: lang.part,
@@ -163,27 +185,5 @@ export function getCpOrPpChartConfig(lang) {
             }],
         },
         value: 'percentage'
-    },{
-        groupName: lang.threshold,
-        groupId: 4,
-        label: lang.spec,
-        name: 'spec',
-        valueSource: 'specified',
-        controlType: 'number',
-        controlProps: {
-            step: 0.01
-        },
-        value: 1,
-    },{
-        groupName: lang.threshold,
-        groupId: 4,
-        label: lang.rejectSpec,
-        name: 'reject',
-        valueSource: 'specified',
-        controlType: 'number',
-        controlProps: {
-            step: 0.01
-        },
-        value: 1.33,
     }];
 }

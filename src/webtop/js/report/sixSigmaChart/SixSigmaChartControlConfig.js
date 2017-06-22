@@ -105,6 +105,28 @@ export function getSixSigmaChartConfig(lang) {
         valueSource: 'specified',
         value: '1'
     },{
+        groupName: lang.threshold,
+        groupId: 4,
+        label: lang.spec,
+        name: 'spec',
+        valueSource: 'specified',
+        controlType: 'number',
+        controlProps: {
+            step: 0.01
+        },
+        value: 3,
+    },{
+        groupName: lang.threshold,
+        groupId: 4,
+        label: lang.rejectSpec,
+        name: 'reject',
+        valueSource: 'specified',
+        controlType: 'number',
+        controlProps: {
+            step: 0.01
+        },
+        value: 4,
+    },{
         groupName: lang.basic,
         groupId: 3,
         label: lang.part,
@@ -129,27 +151,5 @@ export function getSixSigmaChartConfig(lang) {
             }],
         },
         value: 'percentage'
-    },{
-        groupName: lang.threshold,
-        groupId: 4,
-        label: lang.spec,
-        name: 'spec',
-        valueSource: 'specified',
-        controlType: 'number',
-        controlProps: {
-            step: 0.01
-        },
-        value: 3,
-    },{
-        groupName: lang.threshold,
-        groupId: 4,
-        label: lang.rejectSpec,
-        name: 'reject',
-        valueSource: 'specified',
-        controlType: 'number',
-        controlProps: {
-            step: 0.01
-        },
-        value: 4,
     }];
 }

@@ -76,7 +76,7 @@ class AttributesForm extends Component {
             if(relevanceSource){
                 isHide = true;
                 const relevanceValue = formItems[relevanceSource] && formItems[relevanceSource].value;
-                if(relevanceField && relevanceField == relevanceValue){
+                if(relevanceField == relevanceValue || (!relevanceField && !relevanceValue)){
                     isHide = false;
                 }
             }

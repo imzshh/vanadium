@@ -3,23 +3,31 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import {Menu} from 'antd';
+import {Menu,Button} from 'antd';
 
 class PagesMenuControl extends Component {
 
     render(){
         const {pageIndex,options} = this.props;
         return (
-            <Menu selectedKeys={[pageIndex + '']} onClick={this.handleSelectMenuItem.bind(this)}>
-                {
-                    options && options.map((item,index) => {
-                        const {attributes} = item;
-                        const {pageName} = attributes || {};
-                        return <Menu.Item key={index}>{pageName || `page_${index}`}</Menu.Item>
-                    })
-                }
-            </Menu>
+            <div className="v-report-pages-menu">
+                <Button onClick={this.handleViewMastPages.bind(this)}>编辑母版</Button>
+                <Menu selectedKeys={[pageIndex + '']} onClick={this.handleSelectMenuItem.bind(this)}>
+                    {
+                        options && options.map((item,index) => {
+                            const {attributes} = item;
+                            const {value} = attributes && attributes.pageName || {};
+                            return <Menu.Item key={index}>{value || `page_${index}`}</Menu.Item>
+                        })
+                    }
+                </Menu>
+            </div>
         )
+    }
+
+    handleViewMastPages(){
+        const {onViewMastPage} = this.props;
+        onViewMastPage && onViewMastPage();
     }
 
     handleSelectMenuItem(e) {

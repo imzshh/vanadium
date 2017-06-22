@@ -179,6 +179,13 @@
   overflow: hidden;
 }
 
+.v-master-canvas-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
 .v-canvas-normal {
   position: relative;
   width: 1188px;
@@ -232,7 +239,7 @@
 
 .v-report-form-button {
   width: 100%;
-  height: 100%;
+  height: 30px;
   margin-top: 5px;
   cursor: pointer;
   border: 1px dashed $border-color;
@@ -266,11 +273,11 @@
 }
 
 .v-dashed-border {
-  border: 1px dashed $border-color;
+  border: 1px dashed $border-color !important;
 }
 
 .v-solid-border {
-  border: 1px solid $border-color;
+  border: 1px solid $border-color !important;
 }
 
 .v-background-color-white {
@@ -278,7 +285,7 @@
 }
 
 .v-primary-border {
-  border: 1px solid $primary-color;
+  border: 1px solid $primary-color !important;
 }
 
 .v-report-canvas-content-tools {
@@ -370,4 +377,18 @@
 
 .v-display-inline {
   display: inline;
+}
+
+.v-report-pages-menu {
+  .ant-btn {
+    height: 36px;
+    width: 100%;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid $border-color;
+  }
+  .ant-menu-item {
+    height: 36px;
+    line-height: 36px;
+  }
 }

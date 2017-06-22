@@ -46,7 +46,7 @@ class TendencyChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle} >
-                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleMoveTendencyChart.bind(this)} onClick={this.handleSelectTendencyChart.bind(this)}>
                     <TendencyChart componentState={componentState} params={params} chartConfig={config} dataSource={metricSet} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
@@ -68,9 +68,14 @@ class TendencyChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(e){
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveTendencyChart(e){
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectTendencyChart(e){
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomTendencyChartComponent(e,type,style){

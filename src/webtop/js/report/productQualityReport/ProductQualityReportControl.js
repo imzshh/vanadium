@@ -26,7 +26,8 @@ class ProductQualityReportControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveProductQuality.bind(this)}
+                     onClick={this.handleSelectProductQuality.bind(this)}>
                     <ProductQualityControl componentState={componentState} params={params}/>
                 </div>
                 <div className={zoomClassName}>
@@ -48,9 +49,14 @@ class ProductQualityReportControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(e) {
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveProductQuality(e) {
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectProductQuality(e) {
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomProductQualityComponent(e,type,style){

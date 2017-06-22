@@ -39,7 +39,7 @@ class PaginationControl extends Component {
         }
 
         return <div style={defaultStyle} className={paginationClassName}
-                    onMouseDown={this.handleSelectPaginationComponent.bind(this)}>
+                    onMouseDown={this.handleMovePagination.bind(this)} onClick={this.handleSelectPagination.bind(this)}>
             <div className="v-pagination-wrapper" style={textStyle}>
                 {paginationContent}
             </div>
@@ -55,10 +55,16 @@ class PaginationControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectPaginationComponent(e){
+    handleMovePagination(e){
         e = e || window.event;
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectPagination(e){
+        e = e || window.event;
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomPaginationComponent(e,type,style){

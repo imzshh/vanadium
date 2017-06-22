@@ -3,87 +3,42 @@
  */
 import React, {Component} from 'react';
 import * as reduxUtility from '../utilities/reduxUtility';
-import FontAwesome from '../components/FontAwesome';
-import {Button,Modal,Form,Input} from 'antd';
+import {Button,Menu} from 'antd';
 
 class ReportMastPagesControl extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            modalVisible: false,
-            mastPageName: ''
-        }
-    }
-
     render(){
-        const {mastPages,lang} = this.props;
-        const {modalVisible,mastPageName} = this.state;
-        const formItemLayout = {
-            labelCol: {span:6},
-            wrapperCol: {span:16},
-        };
-        const mastPageItems = [];
-        mastPages && mastPages.forEach((item,index) => {
-            const {attributes} = item;
-            const {value} = attributes && attributes.mastPageName || {};
-            mastPageItems.push(<li key={index} onClick={() => {this.handleViewMastPageContent(item,index)}}>
-                <span>{value}</span>
-            </li>);
-        });
+        const {mastPages,pageIndex} = this.props;
         return (
-            <div className="v-relative-wrapper">
-                <ul className="v-tool-list v-tool-margin v-tools-padding">
-                    {mastPageItems}
-                    <li className="v-tool-item-hover-normal">
-                        <Button type="dashed" style={{width: '100%'}} onClick={this.handleAddMastPage.bind(this)}>
-                            <FontAwesome type="plus"/> {lang.add}
-                        </Button>
-                    </li>
-                </ul>
-                <Modal title="添加母版" visible={modalVisible} onOk={this.handleSureAddMastPage.bind(this)}
-                       onCancel={this.handleCancelAddMastPage.bind(this)}>
-                    <Form>
-                        <Form.Item label="母版名" {...formItemLayout}>
-                            <Input value={mastPageName} onChange={this.handleListenMastPageNameChange.bind(this)}/>
-                        </Form.Item>
-                    </Form>
-                </Modal>
+            <div className="v-relative-wrapper v-report-pages-menu">
+                <Button onClick={this.handleViewReportPages.bind(this)}>
+                    报告设置
+                </Button>
+                <Menu selectedKeys={[pageIndex + '']} onClick={this.handleSelectMastPagesMenuItem.bind(this)}>
+                    {
+                        mastPages && mastPages.map((item,index) => {
+                            const {attributes} = item;
+                            const {value} = attributes && attributes.mastPageName || {};
+                            return <Menu.Item key={index}>{value || `master_${index}`}</Menu.Item>
+                        })
+                    }
+                </Menu>
             </div>
         )
     }
 
-    handleViewMastPageContent(mastPage,mastPageIndex){
-        const {onSelect} = this.props;
-        onSelect && onSelect(mastPage,mastPageIndex);
+    handleViewReportPages(){
+        const {onViewPages} = this.props;
+        onViewPages && onViewPages();
     }
 
-    handleListenMastPageNameChange(e){
-        this.setState({
-            mastPageName: e.target.value
-        });
-    }
-
-    handleSureAddMastPage(){
-        this.setState({
-            modalVisible: false
-        },() => {
-            const {onAdd} = this.props;
-            const {mastPageName} = this.state;
-            onAdd && onAdd(mastPageName);
-        });
-    }
-
-    handleCancelAddMastPage(){
-        this.setState({
-            modalVisible: false
-        });
-    }
-
-    handleAddMastPage(){
-        this.setState({
-            modalVisible: true
-        });
+    handleSelectMastPagesMenuItem(e){
+        const {onOpen} = this.props;
+        let mastPageIndex = null;
+        if(e.key){
+            mastPageIndex = parseInt(e.key,10);
+        }
+        onOpen && onOpen(mastPageIndex);
     }
 }
 

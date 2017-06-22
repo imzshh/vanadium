@@ -2,105 +2,54 @@
  * Created by benyue.liu on 2017/5/2.
  */
 import React, {Component} from 'react';
+import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
-import ControlChartControl from './controlChart/ControlChartControl';
-import CIIChartControl from './ciiChart/CIIChartControl';
-import CpOrPpChartControl from './cpOrPpChart/CpOrPpChartControl';
-import DimensionAttributeControl from './dimensionAttribute/DimensionAttributeControl';
-import DimensionChartControl from './dimensionChart/DimensionChartControl';
-import HistogramChartControl from './histogramChart/HistogramChartControl';
-import ImageControl from './image/ImageControl';
-import LineControl from './line/LineControl';
-import MeasuredValueInfoControl from './measuredValueInfo/MeasuredValueInfoControl';
-import NodeControl from './node/NodeControl';
-import PaginationControl from './pagination/PaginationControl';
-import ParetoChartControl from './paretoChart/ParetoChartControl';
-import PartSizeQualificationRateControl from './partSizeQualificationRate/PartSizeQualificationRateControl';
-import ProductQualityReportControl from './productQualityReport/ProductQualityReportControl';
-import QualificationRateChartControl from './qualificationRateChart/QualificationRateChartControl';
-import SixSigmaChartControl from './sixSigmaChart/SixSigmaChartControl';
-import SkeletonChartControl from './skeletonChart/SkeletonChartControl';
-import TendencyChartControl from './tendencyChart/TendencyChartControl';
-import TextControl from './text/TextControl';
-import TidyDimensionChartControl from './tidyDimensionChart/TidyDimensionChartControl';
+import MastPageCanvasControl from './MastPageCanvasControl';
+import componentIndex from './reportComponentsIndex';
 
 class ReportTemplateCanvasControl extends Component {
 
     render(){
-        const {pageComponents,isPaging,state,style,reportAttributes,selectedKey,pageAttributes,params,dataSource,pageSetting,isMoving} = this.props;
+        const {pageComponents,isPaging,state,reportAttributes,selectedKey,pageAttributes,params,
+            dataSource,pageSetting,isMoving,mastPages} = this.props;
         const pageItems = [];
+        const {value} = pageAttributes && pageAttributes.master || {};
+        let mastPageAttributes = {};
+        let mastPageComponents = [];
+        let isBindMastPage = false;
+        mastPages && mastPages.forEach(mastPage => {
+            if(value == mastPage.id){
+                isBindMastPage = true;
+                mastPageAttributes = mastPage.attributes;
+                mastPageComponents = mastPage.components;
+            }
+        });
         pageComponents && pageComponents.forEach((item,index) => {
             const {type} = item || {};
-            let ComponentType = null;
+            let ComponentType = componentIndex[type];
             let currentDataSource = null;
             let isMovingComponent = false;
             let selected = false;
             switch (type){
-                case 'controlChart':
-                    ComponentType = ControlChartControl;
-                    break;
-                case 'ciiChart':
-                    ComponentType = CIIChartControl;
-                    break;
-                case 'cpOrPpChart':
-                    ComponentType = CpOrPpChartControl;
-                    break;
                 case 'dimensionAttribute':
-                    ComponentType = DimensionAttributeControl;
                     currentDataSource = dataSource;
                     break;
                 case 'dimensionChart':
-                    ComponentType = DimensionChartControl;
                     currentDataSource = dataSource;
-                    break;
-                case 'histogramChart':
-                    ComponentType = HistogramChartControl;
-                    break;
-                case 'image':
-                    ComponentType = ImageControl;
-                    break;
-                case 'line':
-                    ComponentType = LineControl;
                     break;
                 case 'measuredValueInfo':
-                    ComponentType = MeasuredValueInfoControl;
                     currentDataSource = dataSource;
-                    break;
-                case 'node':
-                    ComponentType = NodeControl;
-                    break;
-                case 'pagination':
-                    ComponentType = PaginationControl;
-                    break;
-                case 'paretoChart':
-                    ComponentType = ParetoChartControl;
                     break;
                 case 'partSizeQualificationRate':
-                    ComponentType = PartSizeQualificationRateControl;
                     currentDataSource = dataSource;
                     break;
-                case 'productQualityReport':
-                    ComponentType = ProductQualityReportControl;
-                    break;
-                case 'qualificationRateChart':
-                    ComponentType = QualificationRateChartControl;
-                    break;
-                case 'sixSigmaChart':
-                    ComponentType = SixSigmaChartControl;
-                    break;
-                case 'skeletonChart':
-                    ComponentType = SkeletonChartControl;
-                    break;
                 case 'tendencyChart':
-                    ComponentType = TendencyChartControl;
                     currentDataSource = dataSource;
                     break;
                 case 'text':
-                    ComponentType = TextControl;
                     currentDataSource = dataSource;
                     break;
                 case 'tidyDimensionChart':
-                    ComponentType = TidyDimensionChartControl;
                     currentDataSource = dataSource;
                     break;
             }
@@ -118,7 +67,8 @@ class ReportTemplateCanvasControl extends Component {
                                           isMoving={isMovingComponent}
                                           onTextChange={this.handleListenTextChange.bind(this)}
                                           onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
-                                          onSet={this.handleSureSelectComponent.bind(this)}
+                                          onMove={this.handleSureMoveComponent.bind(this)}
+                                          onSelect={this.handleSureSelectComponent.bind(this)}
                                           onZoom={this.handleListenZoomComponent.bind(this)}
                                           onLoaded={this.handleListenComponentLoadingCount.bind(this)}/>);
         });
@@ -129,8 +79,22 @@ class ReportTemplateCanvasControl extends Component {
         if(state == 'export' && isPaging){
             className = "v-canvas-component-container v-paging-tag";
         }
+        const {borderWidth = 0,borderColor = [0,0,0],borderType = 'solid',marginHorizontal = 0,marginVertical = 0} =
+            objectUtility.integratedReportComponentData({reportAttributes,pageAttributes,componentState:state,params,component:{attributes:pageAttributes}});
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const canvasStyle = {
+            padding: `${marginVertical}px ${marginHorizontal}px`
+        };
         return (
-            <div className={className} style={style}>
+            <div className={className} style={isBindMastPage ? null : canvasStyle}>
+                {
+                    isBindMastPage ?
+                        <MastPageCanvasControl pageComponents={mastPageComponents} pageAttributes={mastPageAttributes} reportAttributes={reportAttributes}
+                                                            state={state} params={params} dataSource={dataSource} pageSetting={pageSetting}/> :
+                        <div className="v-report-chart" style={{border: `${borderWidth}px ${borderType} ${borderColorRGB}`}}>
+
+                        </div>
+                }
                 {pageItems}
             </div>
         )
@@ -151,6 +115,11 @@ class ReportTemplateCanvasControl extends Component {
             const {onLoaded} = this.props;
             onLoaded && onLoaded();
         }
+    }
+
+    handleSureMoveComponent(e,item,index){
+        const {onMove} = this.props;
+        onMove && onMove(e,item,index);
     }
 
     handleSureSelectComponent(e,item,index){

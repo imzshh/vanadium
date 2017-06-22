@@ -27,7 +27,8 @@ class DimensionAttributeControl extends Component {
             });
         }
         return <div style={defaultStyle}>
-            <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleSelectCurrentDimensionAttributeComponent.bind(this)}>
+            <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveDimensionAttribute.bind(this)}
+                 onClick={this.handleSelectDimensionAttribute.bind(this)}>
                 <DimensionAttributeTable componentState={componentState} params={params} dataSource={data}
                                          onLoaded={this.handleListenAttributeTableLoaded.bind(this)}/>
             </div>
@@ -43,10 +44,16 @@ class DimensionAttributeControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentDimensionAttributeComponent(e){
+    handleMoveDimensionAttribute(e){
         e = e || window.event;
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectDimensionAttribute(e){
+        e = e || window.event;
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomDimensionAttributeComponent(e,type,style){

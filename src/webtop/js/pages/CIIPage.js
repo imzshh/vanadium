@@ -57,9 +57,9 @@ class CIIPage extends Component {
     }
 
     render() {
-        const {lang, appState,displayLine} = this.props;
+        const {lang, appState,displayLine,params} = this.props;
         const userSettings = appState.userSettings;
-        const {measuredAtFrom,measuredAtTo} = this.state;
+        const {measuredAtFrom,measuredAtTo,targetLineValue,ciiStatistics,period,isLoading,paretoItems} = this.state;
         let paretoSetting = {
             sigmaLine: getUserSettingValue(userSettings, "sigmaLine", 0.2),
             sixSigmaLine: getUserSettingValue(userSettings, "sixSigmaLine", 1.33),
@@ -69,11 +69,13 @@ class CIIPage extends Component {
             specLine: getUserSettingValue(userSettings, "specLine", 0),
             statisticType: "SixSigma",
             orderByDesc: "true",
+            targetLineValue: targetLineValue,
             isShowCii: true
         };
         if(displayLine){
             paretoSetting = {
                 displayLine: displayLine,
+                targetLineValue: targetLineValue,
                 isShowCii: true
             };
         }
@@ -83,11 +85,11 @@ class CIIPage extends Component {
         };
         const ciiCardTitleHtml = <div>
             {lang.targetLine}:
-            <InputNumber min={0} max={100} value={this.state.targetLineValue}
+            <InputNumber min={0} max={100} value={targetLineValue}
                          onChange={this.onTargetLineValueChanged.bind(this)} step={0.01}/>
         </div>;
-        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
-        const exportUrl =`/export/CiiExport?PartId=${partId}&Period=${this.state.period}&TargetLine=${this.state.targetLineValue}&MeasuredAtFrom=${this.state.measuredAtFrom}&MeasuredAtTo=${this.state.measuredAtTo}`;
+        let partId = params["partId"] ? params["partId"] : 0;
+        const exportUrl =`/export/CiiExport?PartId=${partId}&Period=${period}&TargetLine=${targetLineValue}&MeasuredAtFrom=${measuredAtFrom}&MeasuredAtTo=${measuredAtTo}`;
         const ciiCardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         const chartStyle = {
             height: 'calc((100vh - 310px)/2)',
@@ -98,7 +100,7 @@ class CIIPage extends Component {
             <div className='v-left-form'>
                 <Card title={lang.reportType}>
                     <div className='v-form-center'>
-                        <RadioGroup value={this.state.period} onChange={this.handleRadioChanged.bind(this)}>
+                        <RadioGroup value={period} onChange={this.handleRadioChanged.bind(this)}>
                             <RadioButton key="a" value={1}>{lang.hourly}</RadioButton>
                             <RadioButton key="b" value={2}>{lang.daily}</RadioButton>
                             <RadioButton key="c" value={4}>{lang.weekly}</RadioButton>
@@ -122,18 +124,18 @@ class CIIPage extends Component {
                 </Card>
                 <div className='v-btn'>
                     <div className="v-query-btn">
-                        <Button type="primary" loading={this.state.isLoading} onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
+                        <Button type="primary" loading={isLoading} onClick={this.handleQueryCii.bind(this)}>{lang.query}</Button>
                     </div>
                 </div>
             </div>
             <div className='v-right-chart'>
                 <Card title={ciiCardTitleHtml} extra={ciiCardButtonHtml}>
-                    <CiiChart chartData={this.state.ciiStatistics} animation={false} style={chartStyle}
-                              chartSet={{targetLineValue:this.state.targetLineValue}}
+                    <CiiChart chartData={ciiStatistics} animation={false} style={chartStyle}
+                              chartSet={{targetLineValue: targetLineValue}}
                               getClickedStatisticBeginTime={this.getClickedStatisticBeginTime.bind(this)}/>
                 </Card>
                 <Card title={lang.paretoChart} style={{marginTop: '8px'}}>
-                    <ParetoChart chartData={this.state.paretoItems} style={chartStyle} chartSet={paretoSetting}/>
+                    <ParetoChart chartData={paretoItems} style={chartStyle} chartSet={paretoSetting}/>
                 </Card>
             </div>
         </div>

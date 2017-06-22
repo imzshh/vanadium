@@ -27,7 +27,8 @@ class ControlChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleMoveControlChart.bind(this)}
+                     onClick={this.handleSelectControlChart.bind(this)}>
                     <ControlChart componentState={componentState} params={controlParams} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
@@ -49,9 +50,14 @@ class ControlChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(e){
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveControlChart(e){
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectControlChart(e){
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomControlComponent(e,type,style){

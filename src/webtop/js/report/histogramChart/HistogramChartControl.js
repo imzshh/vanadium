@@ -27,7 +27,7 @@ class HistogramChartControl extends Component {
         }
         return (
             <div className={className} style={defaultStyle}>
-                <div className="v-report-chart" onMouseDown={this.handleSelectCurrentComponent.bind(this)}>
+                <div className="v-report-chart" onMouseDown={this.handleMoveHistogramChart.bind(this)} onClick={this.handleSelectHistogramChart.bind(this)}>
                     <HistogramChart componentState={componentState} params={params} isMoving={isMoving}/>
                 </div>
                 <div className={zoomClassName}>
@@ -49,9 +49,14 @@ class HistogramChartControl extends Component {
         onLoaded && onLoaded();
     }
 
-    handleSelectCurrentComponent(e) {
-        const {onSet,component,index} = this.props;
-        onSet && onSet(e,component,index);
+    handleMoveHistogramChart(e) {
+        const {onMove,component,index} = this.props;
+        onMove && onMove(e,component,index);
+    }
+
+    handleSelectHistogramChart(e) {
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 
     handleZoomHistogramComponent(e,type,style){

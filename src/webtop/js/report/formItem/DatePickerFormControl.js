@@ -12,7 +12,7 @@ class DatePickerFormControl extends Component {
         const dateFormat = format || "YYYY-MM-DD HH:mm:ss";
         const dateValue = value ? moment(value,dateFormat) : null;
         return (
-            <DatePicker value={dateValue} placeholder={placeholder} showTime={showTime} format={dateFormat}
+            <DatePicker value={dateValue} placeholder={placeholder} showTime={showTime} format={dateFormat} style={{width: '100%'}}
                         disabled={disabled || false} onChange={this.handleDatePickerValueChange.bind(this)}/>
         )
     }

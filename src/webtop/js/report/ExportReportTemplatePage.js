@@ -24,7 +24,7 @@ class ExportReportTemplatePage extends Component {
         const {reportTpl,pageDataSource,pageInfo} = this.state;
         let urlParams = apiUtility.getParams() || {};
         let paramsLength = (Object.keys(urlParams)).length;
-        const {attributes,pages,dataSources} = reportTpl || {};
+        const {attributes,pages,dataSources,mastPages} = reportTpl || {};
         const reportAttributes = attributes && Object.assign({},attributes);
         if(paramsLength){
             reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
@@ -49,7 +49,7 @@ class ExportReportTemplatePage extends Component {
             }
             reportItems.push(<ReportTemplateCanvasControl pageComponents={page.components} key={page.id} pageAttributes={pageAttributes}
                                                           reportAttributes={reportAttributes} params={urlParams} dataSource={pageDataSource}
-                                                          index={index} isPaging={true} state="export" pageSetting={pageInfo}
+                                                          index={index} isPaging={true} state="export" pageSetting={pageInfo} mastPages={mastPages}
                                                           onLoaded={this.handleComponentDataLoaded.bind(this)}/>);
             if(!paramsLength && pageInfo.total && index < pageInfo.total - 1){
                 reportItems.push(<div className="v-report-canvas-placeholder" key={index}></div>);
