@@ -5,7 +5,6 @@ export function getMastPageInitConfig(lang) {
     return [{
         label: lang.masterName,
         name: 'mastPageName',
-        disableEditAttribute: true,
         controlType: 'string',
         bindable: false,
         valueSource: 'specified',
@@ -13,7 +12,6 @@ export function getMastPageInitConfig(lang) {
     },{
         label: lang.borderWidth,
         name: 'borderWidth',
-        disableEditAttribute: true,
         controlType: 'number',
         controlProps: {
             min: 0,
@@ -24,14 +22,12 @@ export function getMastPageInitConfig(lang) {
     },{
         label: lang.borderColor,
         name: 'borderColor',
-        disableEditAttribute: true,
         controlType: 'color',
         valueSource: 'specified',
         value: [0,0,0],
     },{
         label: lang.borderType,
         name: 'borderType',
-        disableEditAttribute: true,
         controlType: 'select',
         controlProps: {
             children: [{
@@ -47,7 +43,6 @@ export function getMastPageInitConfig(lang) {
     },{
         label: lang.marginTop,
         name: 'marginTop',
-        disableEditAttribute: true,
         controlType: 'number',
         controlProps: {
             step: 1,
@@ -57,7 +52,6 @@ export function getMastPageInitConfig(lang) {
     },{
         label: lang.marginBottom,
         name: 'marginBottom',
-        disableEditAttribute: true,
         controlType: 'number',
         controlProps: {
             step: 1,
@@ -67,7 +61,6 @@ export function getMastPageInitConfig(lang) {
     },{
         label: lang.marginLeft,
         name: 'marginLeft',
-        disableEditAttribute: true,
         controlType: 'number',
         controlProps: {
             step: 1,
@@ -77,7 +70,6 @@ export function getMastPageInitConfig(lang) {
     },{
         label: lang.marginRight,
         name: 'marginRight',
-        disableEditAttribute: true,
         controlType: 'number',
         controlProps: {
             step: 1,

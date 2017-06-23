@@ -16,10 +16,18 @@ class ImageControl extends Component {
 
     render() {
         const {selected,componentState} = this.props;
-        const {top,left,width,height,imageData} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
+        const {top,left,width,height,imageData,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         let zoomClassName = 'v-hide-div';
-        let componentClassName = 'v-dashed-border';
+        let componentClassName = '';
         if(selected){
             zoomClassName = '';
             componentClassName = 'v-primary-border';

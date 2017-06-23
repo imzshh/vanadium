@@ -5,7 +5,6 @@ export function getPageInitConfig(lang) {
     return [{
         label: lang.title,
         name: 'pageName',
-        disableEditAttribute: true,
         bindable: false,
         controlType: 'string',
         valueSource: 'specified',
@@ -18,13 +17,11 @@ export function getPageInitConfig(lang) {
             allowClear: true,
             children: []
         },
-        disableEditAttribute: true,
         valueSource: 'specified',
         value: ""
     },{
         label: lang.borderWidth,
         name: 'borderWidth',
-        disableEditAttribute: true,
         relevanceSource: 'master',
         relevanceField: "",
         controlType: 'number',
@@ -37,7 +34,6 @@ export function getPageInitConfig(lang) {
     },{
         label: lang.borderColor,
         name: 'borderColor',
-        disableEditAttribute: true,
         relevanceSource: 'master',
         relevanceField: "",
         controlType: 'color',
@@ -46,7 +42,6 @@ export function getPageInitConfig(lang) {
     },{
         label: lang.borderType,
         name: 'borderType',
-        disableEditAttribute: true,
         relevanceSource: 'master',
         relevanceField: "",
         controlType: 'select',
@@ -64,7 +59,6 @@ export function getPageInitConfig(lang) {
     },{
         label: lang.marginTop,
         name: 'marginTop',
-        disableEditAttribute: true,
         relevanceSource: 'master',
         relevanceField: "",
         controlType: 'number',
@@ -76,7 +70,6 @@ export function getPageInitConfig(lang) {
     },{
         label: lang.marginBottom,
         name: 'marginBottom',
-        disableEditAttribute: true,
         relevanceSource: 'master',
         relevanceField: "",
         controlType: 'number',
@@ -88,7 +81,6 @@ export function getPageInitConfig(lang) {
     },{
         label: lang.marginLeft,
         name: 'marginLeft',
-        disableEditAttribute: true,
         relevanceSource: 'master',
         relevanceField: "",
         controlType: 'number',
@@ -100,7 +92,6 @@ export function getPageInitConfig(lang) {
     },{
         label: lang.marginRight,
         name: 'marginRight',
-        disableEditAttribute: true,
         relevanceSource: 'master',
         relevanceField: "",
         controlType: 'number',

@@ -11,17 +11,26 @@ class HistogramChartControl extends Component {
 
     render() {
         const {selected,componentState,isMoving} = this.props;
-        const {top,left,width,height,dimensionId,timeFrom,timeTo,codes,limit} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,codes,limit,
+            borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         let zoomClassName = 'v-hide-div';
-        let className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
+        let className = componentState != 'view' && 'v-cursor-move';
         if (selected) {
             zoomClassName = '';
             className = 'v-primary-border';
         }
         const params = {dimensionId,timeFrom,timeTo,codes,limit};
         if(componentState == 'export'){
-            return <div className='v-dashed-border' style={defaultStyle}>
+            return <div style={defaultStyle}>
                 <HistogramChart componentState={componentState} params={params} onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }

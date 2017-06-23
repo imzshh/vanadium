@@ -118,6 +118,7 @@ export default {
     benchmarkCode: '基准号',
     betweenRejectAndSpec: 'reject与spec之间',
     binding: '绑定',
+    border: '边框',
     borderColor: '边框颜色',
     borderType: '边框类型',
     borderWidth: '边框宽度',

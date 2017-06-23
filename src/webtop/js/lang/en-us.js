@@ -121,6 +121,7 @@ export default {
     benchmarkCode: 'Fixture code',
     betweenRejectAndSpec: 'between reject and spec',
     binding: 'Binding',
+    border: 'Border',
     borderColor: 'Border color',
     borderType: 'Border type',
     borderWidth: 'border width',
