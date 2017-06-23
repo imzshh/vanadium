@@ -16,7 +16,7 @@ class ImageControl extends Component {
 
     render() {
         const {selected,componentState} = this.props;
-        const {top,left,width,height,imageData,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const {top,left,width,height,imageData,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
         const defaultStyle = {
             position: 'absolute',

@@ -11,10 +11,10 @@ class DimensionChartControl extends Component {
     render(){
         const {selected,componentState,dataSource,isMoving} = this.props;
         const {top,left,dimensionId,timeFrom,timeTo,codes,limit,chartType,DataSourceName,isShowNullValue,statisticParams,
-            isShowXLabel} = objectUtility.integratedReportComponentData(this.props);
+            isShowXLabel,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {position: 'absolute',top,left};
         const chartParams = {dimensionId,timeFrom,timeTo,codes,limit,DataSourceName,statisticParams};
-        const chartConfig = {chartType,isShowNullValue,isShowXLabel};
+        const chartConfig = {chartType,isShowNullValue,isShowXLabel,borderColor,borderWidth,borderType};
         let metricSet = null;
         if(DataSourceName && dataSource){
             dataSource.forEach(item => {

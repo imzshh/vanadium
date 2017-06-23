@@ -17,7 +17,7 @@ class TextAttribute extends Component {
         const {componentState,params,selected,disabled} = this.props;
         const {textValue} = this.state;
         const {fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
-            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor=[255,255,255],borderColor,borderWidth,borderType} = params;
+            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor=[255,255,255],borderColor=[0,0,0],borderWidth,borderType} = params;
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
         let textStyle = {
             color: `rgb(${fontColor[0]},${fontColor[1]},${fontColor[2]})`,

@@ -10,7 +10,7 @@ class TendencyChartControl extends Component {
 
     render(){
         const {selected,componentState,dataSource,isMoving} = this.props;
-        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,borderColor,borderWidth,borderType,
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,borderColor=[0,0,0],borderWidth,borderType,
             chartType,valueType,isShowNullValue,DataSourceName} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
         const defaultStyle = {

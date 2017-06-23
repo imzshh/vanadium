@@ -9,12 +9,20 @@ import ParetoChart from './ParetoChart';
 class ParetoChartControl extends Component {
 
     render(){
-        const {component,selected,componentState,isMoving} = this.props;
-        const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,statType,
+        const {selected,componentState,isMoving} = this.props;
+        const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,statType,borderColor=[0,0,0],borderWidth,borderType,
             avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         let zoomClassName = 'v-hide-div';
-        let className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
+        let className = componentState != 'view' && 'v-cursor-move';
         if(selected){
             zoomClassName = '';
             className = 'v-primary-border';
@@ -22,7 +30,7 @@ class ParetoChartControl extends Component {
         const paretoParams = {partId,timeFrom,timeTo,codes,limit,orderByDesc,statType,};
         const paretoChartConfig = {displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine};
         if(componentState == 'export'){
-            return <div className='v-dashed-border' style={defaultStyle}>
+            return <div style={defaultStyle}>
                 <ParetoChart componentState={componentState} params={paretoParams} chartConfig={paretoChartConfig} onLoaded={this.handleListenParetoChartMounted.bind(this)}/>
             </div>
         }

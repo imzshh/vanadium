@@ -184,7 +184,11 @@ export function getTextConfig(lang) {
         groupId: 2,
         label: lang.fontSize,
         name: 'fontSize',
-        controlType: 'fontSizeSelect',
+        controlType: 'number',
+        controlProps: {
+            min: 8,
+            step: 1,
+        },
         valueSource: 'specified',
         value: 12
     },{

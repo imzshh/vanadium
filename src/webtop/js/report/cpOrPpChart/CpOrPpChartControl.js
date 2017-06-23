@@ -9,12 +9,20 @@ import CpOrPpChart from './CpOrPpChart';
 class CpOrPpChartControl extends Component {
 
     render(){
-        const {component,selected,componentState,isMoving} = this.props;
+        const {selected,componentState,isMoving} = this.props;
         const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,
-            reportStatType,spec,reject,showFormatter} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
+            reportStatType,spec,reject,showFormatter,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         let zoomClassName = 'v-hide-div';
-        let className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
+        let className = componentState != 'view' && 'v-cursor-move';
         if(selected){
             zoomClassName = '';
             className = 'v-primary-border';
@@ -23,7 +31,7 @@ class CpOrPpChartControl extends Component {
             reportStatType,spec,reject};
         const chartConfig = {showFormatter};
         if(componentState == 'export'){
-            return <div className='v-dashed-border' style={defaultStyle}>
+            return <div style={defaultStyle}>
                 <CpOrPpChart componentState={componentState} params={cpOrPpParams} chartConfig={chartConfig}
                              onLoaded={this.handleListenCpOrPpChartMounted.bind(this)}/>
             </div>

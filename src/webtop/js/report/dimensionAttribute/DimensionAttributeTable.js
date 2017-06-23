@@ -16,9 +16,14 @@ class DimensionAttributeTable extends Component {
     }
 
     render() {
-        const {dataSource,params,componentState} = this.props;
+        const {dataSource,params,config,selected,componentState} = this.props;
         const {isLoading} = this.state;
-        const {imageData = '',height,modelName,plantName,total,pageNum} = params || {};
+        const {imageData = '',modelName,plantName,total,pageNum} = params || {};
+        const {borderColor=[0,0,0],borderWidth,borderType} = config || {};
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const borderStyle = {
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         let partName = '',partNo = '',timeFrom = '',timeTo = '';
         let sampleOne = '';
         let sampleTwo = '';
@@ -100,13 +105,17 @@ class DimensionAttributeTable extends Component {
             }
         }
         const tableClassName = isLoading ? 'v-hide-div' : '';
+        let tableContentClassName = 'v-dimension-attribute-table';
+        if(selected && (!componentState || componentState == 'edit')){
+            tableContentClassName = 'v-dimension-attribute-table v-cursor-move v-primary-border';
+        }
         return (
             <div className="v-relative-wrapper">
                 {
                     componentState == 'export' ? '' : <LoadingControl title=" " isLoading={isLoading}/>
                 }
                 <div className={tableClassName}>
-                    <ul className={componentState == 'export' ? 'v-dimension-attribute-table' : 'v-dimension-attribute-table v-cursor-move'}>
+                    <ul className={tableContentClassName} style={borderStyle}>
                         <li className="v-column-first v-table-ul-column">
                             {
                                 imageData ? <img src={imageData} alt="No image selected" width={"100%"}

@@ -11,7 +11,7 @@ class ControlChartControl extends Component {
     render(){
         const {selected,componentState,isMoving} = this.props;
         const {top,left,width,height,dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,
-            subGroupCapacity,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+            subGroupCapacity,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
         const defaultStyle = {
             position: 'absolute',

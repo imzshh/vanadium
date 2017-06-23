@@ -35,6 +35,43 @@ export function getPartSizeQualificationRateChartConfig(lang) {
         valueSource: 'specified',
         value: 600
     },{
+        groupName: lang.border,
+        groupId: 9,
+        label: lang.borderWidth,
+        name: 'borderWidth',
+        controlType: 'number',
+        controlProps: {
+            min: 0,
+            step: 1,
+        },
+        valueSource: 'specified',
+        value: 1,
+    },{
+        groupName: lang.border,
+        groupId: 9,
+        label: lang.borderColor,
+        name: 'borderColor',
+        controlType: 'color',
+        valueSource: 'specified',
+        value: [0,0,0],
+    },{
+        groupName: lang.border,
+        groupId: 9,
+        label: lang.borderType,
+        name: 'borderType',
+        controlType: 'select',
+        controlProps: {
+            children: [{
+                value: 'solid',
+                name: lang.solidLine
+            },{
+                value: 'dashed',
+                name: lang.dashedLine
+            }]
+        },
+        valueSource: 'specified',
+        value: 'solid'
+    },{
         groupName: lang.binding,
         groupId: 8,
         label: lang.dataSource,

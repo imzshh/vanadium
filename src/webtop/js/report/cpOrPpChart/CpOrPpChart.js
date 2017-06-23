@@ -202,6 +202,7 @@ class CpOrPpChart extends Component {
                 timeFrom : timeFrom,
                 timeTo : timeTo,
                 modelId: partId,
+                includeTimeTo: true
             };
             if(level == 'sub'){
                 options.periodType = periodType == 2 ? 1 : 2;

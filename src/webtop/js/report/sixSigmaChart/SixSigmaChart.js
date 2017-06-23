@@ -203,6 +203,7 @@ class SixSigmaChartControl extends Component {
                 periodType: period,
                 functionName: 'SixSigma',
                 dimensionCategories: [],
+                includeTimeTo: true,
                 ranges: ranges
             };
             if(level == 'sub'){

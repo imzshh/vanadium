@@ -9,17 +9,20 @@ import CIIChart from './CIIChart';
 class CIIChartControl extends Component {
 
     render(){
-        const {component,selected,componentState,isMoving} = this.props;
-        const {top,left,width,height,partId,timeFrom,timeTo,statisticPeriodType,targetLineValue} = objectUtility.integratedReportComponentData(this.props);
+        const {selected,componentState,isMoving} = this.props;
+        const {top,left,width,height,partId,timeFrom,timeTo,statisticPeriodType,targetLineValue,
+            borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
         let defaultStyle = {
             position: 'absolute',
             top: top,
             left: left,
             width: width,
-            height: height
+            height: height,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
         };
         let zoomClassName = 'v-hide-div';
-        let className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
+        let className = componentState != 'view' && 'v-cursor-move';
         if(selected){
             zoomClassName = '';
             className = 'v-primary-border';
@@ -27,7 +30,7 @@ class CIIChartControl extends Component {
         const params = {partId,timeFrom,timeTo,statisticPeriodType};
         const config = {targetLineValue};
         if(componentState == 'export'){
-            return <div className='v-dashed-border' style={defaultStyle}>
+            return <div style={defaultStyle}>
                 <CIIChart componentState={componentState} params={params} chartConfig={config}
                           onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>

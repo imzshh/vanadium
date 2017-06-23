@@ -23,9 +23,14 @@ class DimensionChart extends Component {
     }
 
     render(){
-        const {params,componentState,lang,metricSet,selected,dimension} = this.props;
+        const {params,chartConfig,componentState,lang,metricSet,selected,dimension} = this.props;
         const {metrics,isLoading} = this.state;
         const {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName} = params || {};
+        const {borderColor=[0,0,0],borderWidth,borderType} = chartConfig || {};
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const borderStyle = {
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         const data = DataSourceName ? metricSet : metrics;
         const {dimensions} = data || {};
         let dimensionName = '';
@@ -54,15 +59,15 @@ class DimensionChart extends Component {
             subTitle = lang.noPointSelect;
         }
         let controlTwoClassName = 'v-dimension-control-two';
-        if(selected){
-            controlTwoClassName = "v-dimension-control-two v-dimension-chart-control-move";
+        if(selected && (!componentState || componentState == 'edit')){
+            controlTwoClassName = "v-dimension-control-two v-cursor-move v-primary-border";
         }
         let dimensionNameHtml = dimensionName;
         if(componentState == 'view' || componentState == 'export'){
             dimensionNameHtml = dimensionName && <Link to={`parts/${partId}/points/${dimensionId}/tendency`}>{dimensionName}</Link>;
         }
         return (
-            <ul className={controlTwoClassName}>
+            <ul className={controlTwoClassName} style={borderStyle}>
                 <li>{dimensionNameHtml}</li>
                 <li>
                     <ul className="v-dimension-control-header">
