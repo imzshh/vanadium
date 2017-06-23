@@ -1080,14 +1080,6 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
                 type: 'bar',
                 stack: 'abc',
                 data: yAxis,
-                // label: {
-                //     normal: {
-                //         show: true,
-                //         textStyle: {
-                //             fontSize: 6
-                //         }
-                //     }
-                // },
                 itemStyle: {
                     normal: {
                         color: colorBar
@@ -1126,7 +1118,7 @@ export function setRangeStatisticsChart(chartData,subChartData,chartSet){
             type: 'category',
             axisLabel:{
                 rotate: 65,
-                interval: 0,
+                interval: xAxis.length > 35 ? 'auto' : 0,
                 textStyle: {
                     fontSize: 6
                 }

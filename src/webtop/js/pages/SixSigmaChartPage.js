@@ -11,6 +11,7 @@ import TimeAndShowFormatterForm from '../components/TimeAndShowFormatterForm';
 import ShowFormatterCard from '../components/ShowFormatterCard';
 import SixSigmaLimitSettingCard from '../components/SixSigmaLimitSettingCard';
 import * as dimensionRangeStatisticsApi from '../apis/dimensionRangeStatisticsApi';
+import LoadingControl from 'LoadingControl';
 
 class SixSigmaChartPage extends Component {
 
@@ -33,8 +34,9 @@ class SixSigmaChartPage extends Component {
     }
 
     render(){
-        let {lang} = this.props;
-        let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter,sixSigmaSpec,sixSigmaReject,subTimeFrom,subTimeTo} = this.state;
+        let {lang,params} = this.props;
+        let {chartsData,subChartsData,statisticPeriodType,timeFrom,timeTo,showType,showFormatter,sixSigmaSpec,sixSigmaReject,
+            isLoading,subTimeFrom,subTimeTo} = this.state;
         let type = statisticPeriodType;
         if(statisticPeriodType == 16 || statisticPeriodType == 'any'){
             type = showType;
@@ -51,16 +53,14 @@ class SixSigmaChartPage extends Component {
             sixSigmaSpec: sixSigmaSpec,
             sixSigmaReject: sixSigmaReject
         };
-        let partId = this.props.params["partId"] ? this.props.params["partId"] : 0;
+        const {partId} = params || {};
         const exportUrl =`/export/SixSigmaChartExport?PartId=${partId}&statisticPeriodType=${statisticPeriodType}&showType=${showType}&SubTimeTo=${subTimeTo}&SubTimeFrom=${subTimeFrom}&timeTo=${timeTo}&Timefrom=${timeFrom}&SixSigmaSpec=${sixSigmaSpec}&SixSigmaReject=${sixSigmaReject}`;
-        const cardButtonHtml = <a href={exportUrl}>{lang.export}</a>;
         const cardSwitchHtml = <div className="sixSigmaButton">
             <ShowFormatterCard data={showFormatter} onChange={this.getShowFormatterValue.bind(this)}/>
             <SixSigmaLimitSettingCard onChange={this.getChangeValue.bind(this)} sixSigmaSpec={sixSigmaSpec} sixSigmaReject={sixSigmaReject}/>
         </div>;
         return (
             <div>
-            
                 <div className='v-left-form'>
                     <Card title={lang.reportType}>
                         <div className="v-form-center">
@@ -72,14 +72,17 @@ class SixSigmaChartPage extends Component {
                     </Card>
                     <div className='v-btn'>
                         <div className="v-query-btn">
-                            <Button type="primary" loading={this.state.isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
+                            <Button type="primary" loading={isLoading} onClick={this.handleQuery.bind(this)}>{lang.query}</Button>
                         </div>
                     </div>
                 </div>
                 <div className='v-right-chart'>
-                    <Card title={cardSwitchHtml} extra={cardButtonHtml}> 
-                        <SixSigmaChart chartData={chartsData} subChartData={subChartsData} chartSet={chartSet} animation={false}/>
-                    </Card>
+                    <LoadingControl isLoading={isLoading}/>
+                    {
+                        !isLoading && <Card title={cardSwitchHtml} extra={<a href={exportUrl}>{lang.export}</a>}>
+                            <SixSigmaChart chartData={chartsData} subChartData={subChartsData} chartSet={chartSet} animation={false}/>
+                        </Card>
+                    }
                 </div>
             </div>
         )
@@ -99,7 +102,6 @@ class SixSigmaChartPage extends Component {
                 sixSigmaSpec: data.sixSigmaSpec || 3,
                 sixSigmaReject: data.sixSigmaReject || 4,
                 showFormatter: data.showFormatter,
-
             });
         }
     }
@@ -143,10 +145,11 @@ class SixSigmaChartPage extends Component {
     }
 
     getTimeAndShowFormatterFormData(values){
+        const {statisticPeriodType,showType} = this.state;
         this.setState({
             timeFrom: values.timeFrom,
             timeTo: values.timeTo,
-            showType: values.showType,
+            showType: statisticPeriodType != 16 ? showType : values.showType,
             subTimeFrom: values.subTimeFrom,
             subTimeTo: values.subTimeTo
         });
@@ -203,6 +206,7 @@ class SixSigmaChartPage extends Component {
             periodType: type,
             functionName: 'SixSigma',
             dimensionCategories: [],
+            includeTimeTo: true,
             ranges: ranges
         };
         if(level == 'sub'){
@@ -222,39 +226,37 @@ class SixSigmaChartPage extends Component {
         }
         this.setState({
             isLoading : true
-        });
-
-        options.includeTimeTo = true;
-        dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({response,body}) => {
-            if(this.isMountedFlag){
-                this.setState({
-                    chartsData: body.rangeStatistics,
-                    isLoading : false
-                });
-                if(statisticPeriodType == 16){
-                    this.setState({
-                        subChartsData:null
-                    });
-                }
-            }
-        }).then(() => {
-            if(statisticPeriodType != 16){
-                this.getSubSixSigmasData();
-            }
-            this.setState({isLoading : false});
-        }).catch(err => {
-            this.setState({isLoading : false});
-            this.props.setError(err);
+        },() => {
+            this.requestSixSigmaData(options,statisticPeriodType);
         });
     }
 
-    getSubSixSigmasData(modelId,nowState){
-        if (this.state.isLoading) {return false;}
-        this.setState({
-            isLoading : true
+    requestSixSigmaData(options,periodType){
+        dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({response,body}) => {
+            if(this.isMountedFlag){
+                const updateStateChartData = {
+                    chartsData: body.rangeStatistics
+                };
+                if(periodType == 16){
+                    updateStateChartData.isLoading = false;
+                    updateStateChartData.subChartsData = null;
+                }
+                this.setState(updateStateChartData);
+            }
+        }).then(() => {
+            if(periodType != 16){
+                this.getSubSixSigmasData();
+            }
+        }).catch(err => {
+            if(this.isMountedFlag){
+                this.setState({isLoading : false});
+                this.props.setError(err);
+            }
         });
+    }
+
+    getSubSixSigmasData(){
         const subOptions = this.setRequestParams('sub');
-        subOptions.includeTimeTo = false;
         dimensionRangeStatisticsApi.listDimensionRangeStatistics(subOptions).then(({response,body}) => {
             if(this.isMountedFlag){
                 this.setState({
@@ -265,8 +267,8 @@ class SixSigmaChartPage extends Component {
         }).catch(err => {
             if(this.isMountedFlag){
                 this.setState({isLoading : false});
+                this.props.setError(err);
             }
-            this.props.setError(err);
         });
     }
 }
