@@ -45,24 +45,6 @@ export function getMastPageInitConfig(lang) {
         valueSource: 'specified',
         value: 'solid'
     },{
-        label: lang.marginHorizontal,
-        name: 'marginHorizontal',
-        controlType: 'number',
-        controlProps: {
-            step: 1,
-        },
-        valueSource: 'specified',
-        value: 0,
-    },{
-        label: lang.marginVertical,
-        name: 'marginVertical',
-        controlType: 'number',
-        controlProps: {
-            step: 1,
-        },
-        valueSource: 'specified',
-        value: 0,
-    },{
         label: lang.marginTop,
         name: 'marginTop',
         disableEditAttribute: true,

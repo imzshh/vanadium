@@ -62,30 +62,6 @@ export function getPageInitConfig(lang) {
         valueSource: 'specified',
         value: 'solid'
     },{
-        label: lang.marginHorizontal,
-        name: 'marginHorizontal',
-        disableEditAttribute: true,
-        relevanceSource: 'master',
-        relevanceField: "",
-        controlType: 'number',
-        controlProps: {
-            step: 1,
-        },
-        valueSource: 'specified',
-        value: 0,
-    },{
-        label: lang.marginVertical,
-        name: 'marginVertical',
-        disableEditAttribute: true,
-        relevanceSource: 'master',
-        relevanceField: "",
-        controlType: 'number',
-        controlProps: {
-            step: 1,
-        },
-        valueSource: 'specified',
-        value: 0,
-    },{
         label: lang.marginTop,
         name: 'marginTop',
         disableEditAttribute: true,

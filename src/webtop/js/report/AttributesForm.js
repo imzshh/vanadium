@@ -38,10 +38,7 @@ class AttributesForm extends Component {
         let dataSourceValue = null,collectionSelectType = null;
         formItems && Object.keys(formItems).forEach((key,i) => {
             const formItem = formItems[key];
-            let {valueSource,name,value,controlProps,editableInViewMode,isDeleted,relevanceSource,relevanceField} = formItem;
-            if(isDeleted){
-                return;
-            }
+            let {valueSource,name,value,controlProps,editableInViewMode,relevanceSource,relevanceField} = formItem;
             let items = [],itemCroup = itemGroupObj['group_'+formItem.groupId];
             if(itemCroup){
                 items = itemCroup.items;
