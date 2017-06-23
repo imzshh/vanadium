@@ -23,7 +23,7 @@ export function getPageInitConfig(lang) {
         label: lang.borderWidth,
         name: 'borderWidth',
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'number',
         controlProps: {
             min: 0,
@@ -35,7 +35,7 @@ export function getPageInitConfig(lang) {
         label: lang.borderColor,
         name: 'borderColor',
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'color',
         valueSource: 'specified',
         value: [0,0,0],
@@ -43,7 +43,7 @@ export function getPageInitConfig(lang) {
         label: lang.borderType,
         name: 'borderType',
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'select',
         controlProps: {
             children: [{
@@ -60,7 +60,7 @@ export function getPageInitConfig(lang) {
         label: lang.marginTop,
         name: 'marginTop',
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'number',
         controlProps: {
             step: 1,
@@ -71,7 +71,7 @@ export function getPageInitConfig(lang) {
         label: lang.marginBottom,
         name: 'marginBottom',
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'number',
         controlProps: {
             step: 1,
@@ -82,7 +82,7 @@ export function getPageInitConfig(lang) {
         label: lang.marginLeft,
         name: 'marginLeft',
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'number',
         controlProps: {
             step: 1,
@@ -93,7 +93,7 @@ export function getPageInitConfig(lang) {
         label: lang.marginRight,
         name: 'marginRight',
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'number',
         controlProps: {
             step: 1,

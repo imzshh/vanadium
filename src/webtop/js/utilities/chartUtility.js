@@ -1843,7 +1843,13 @@ function settingMonthSub(date){
     return {subTimeFrom:firstDay,subTimeTo:lastDay};
 }
 
-function settingDate(startTime,date,periodType){
+function settingDate(startTime,date,periodType,isShowTime){
+    if(!date){
+        date = new Date();
+    }
+    if(date.constructor === String){
+        date = new Date(date);
+    }
     let endTime = (new DateTime(date)).addDays(0).getValue();
     let subTimeFrom = undefined;
     let subTimeTo = undefined;
@@ -1863,13 +1869,12 @@ function settingDate(startTime,date,periodType){
         subTimeTo = subMonth.subTimeTo;
         endTime.setMonth(endTime.getMonth() - 2);
     }
-    let month = endTime.getMonth() + 1;
-    let timeFrom = endTime.getFullYear() + '-' + (month >= 10 ? month : '0' + month) + '-'
-        + (endTime.getDate() >= 10 ? endTime.getDate() : '0' + endTime.getDate());
+    let timeFrom = setReportDateString(endTime,isShowTime);
     if(periodType == 16){
-        timeFrom = startTime;
-        subTimeFrom = startTime;
-        subTimeTo = startTime;
+        const startTimeFormat = setReportDateString(startTime,isShowTime);
+        timeFrom = startTimeFormat;
+        subTimeFrom = startTimeFormat;
+        subTimeTo = startTimeFormat;
     }
     return {
         timeFrom: timeFrom,
@@ -1879,28 +1884,15 @@ function settingDate(startTime,date,periodType){
 }
 
 export function getDateValues(data){
-    let {timeFrom,timeTo,periodType} = data;
-    if(periodType){
-        periodType = parseInt(periodType,10);
-    }
-    if(!timeTo){
-        timeTo = new Date();
-    }
-    let startTime = undefined;
-    let endTime = undefined;
-    let subTimeTo = undefined;
-    let subTimeFrom = undefined;
-    if(timeTo){
-        if(timeTo.constructor === String){
-            timeTo = new Date(timeTo);
-        }
-        let month = timeTo.getMonth() + 1;
-        endTime = timeTo.getFullYear() + '-' + (month >= 10 ? month : '0'+ month)  + '-' + (timeTo.getDate() >= 10 ? timeTo.getDate() : '0' + timeTo.getDate());
-        let dateTime = settingDate(timeFrom,timeTo,periodType);
-        startTime = dateTime.timeFrom;
-        subTimeTo = dateTime.subTimeTo;
-        subTimeFrom = dateTime.subTimeFrom;
-    }
+    let {timeFrom,timeTo,periodType,reportDurationType} = data;
+    periodType && (periodType = parseInt(periodType,10));
+    reportDurationType && (reportDurationType = parseInt(reportDurationType,10));
+    const isShowTime = periodType == 16 && reportDurationType == 1;
+    const endTime = setReportDateString(timeTo,isShowTime);
+    const dateTime = settingDate(timeFrom,timeTo,periodType,isShowTime);
+    const startTime = dateTime.timeFrom;
+    const subTimeTo = dateTime.subTimeTo;
+    const subTimeFrom = dateTime.subTimeFrom;
     let formData = {
         timeFrom: startTime,
         timeTo: endTime,
@@ -1911,5 +1903,41 @@ export function getDateValues(data){
         formData = Object.assign({},data,formData);
     }
     return formData;
+}
+
+function setReportDateString(adjustTime,isShowTime){
+    const currentDate = new Date();
+    if(!adjustTime){
+        adjustTime = currentDate;
+    }
+    let currentHHmmss = null;
+    if(adjustTime.constructor === String){
+        if(adjustTime.length <= 10 && isShowTime){
+            const currentHours = currentDate.getHours();
+            const currentMinutes = currentDate.getMinutes();
+            const currentSeconds = currentDate.getSeconds();
+            currentHHmmss = `${currentHours < 10 ? '0' + currentHours : currentHours}:${currentMinutes < 10 ? '0' + currentMinutes : currentMinutes}:
+                            ${currentSeconds < 10 ? '0' + currentSeconds : currentSeconds}`;
+        }
+        adjustTime = new Date(adjustTime);
+    }
+    const years = adjustTime.getFullYear();
+    const months = adjustTime.getMonth() + 1;
+    const days = adjustTime.getDate();
+    const hours = adjustTime.getHours();
+    const minutes = adjustTime.getMinutes();
+    const seconds = adjustTime.getSeconds();
+    const monthsFormat =  months < 10 ? '0' + months : months;
+    const daysFormat =  days < 10 ? '0' + days : days;
+    const hoursFormat = hours < 10 ? '0' + hours : hours;
+    const minutesFormat = minutes < 10 ? '0' + minutes : minutes;
+    const secondsFormat = seconds < 10 ? '0' + seconds : seconds;
+    if(isShowTime){
+        if(currentHHmmss){
+            return `${years}-${monthsFormat}-${daysFormat} ${currentHHmmss}`;
+        }
+        return `${years}-${monthsFormat}-${daysFormat} ${hoursFormat}:${minutesFormat}:${secondsFormat}`;
+    }
+    return `${years}-${monthsFormat}-${daysFormat}`;
 }
 /*--------------------------------------------- subTime setting end ---------------------------------------------*/

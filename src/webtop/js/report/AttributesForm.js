@@ -4,6 +4,7 @@
 import React, {Component} from 'react';
 import * as objectUtility from '../utilities/objectUtility';
 import * as reduxUtility from '../utilities/reduxUtility';
+import * as typeUtility from '../utilities/typeUtility';
 import {Icon,Modal,Button,Form} from 'antd';
 const FormItem = Form.Item;
 const confirm = Modal.confirm;
@@ -38,7 +39,7 @@ class AttributesForm extends Component {
         let dataSourceValue = null,collectionSelectType = null;
         formItems && Object.keys(formItems).forEach((key,i) => {
             const formItem = formItems[key];
-            let {valueSource,name,value,controlProps,editableInViewMode,relevanceSource,relevanceField} = formItem;
+            let {valueSource,name,value,controlProps,editableInViewMode,relevanceSource,relevanceFields} = formItem;
             let items = [],itemCroup = itemGroupObj['group_'+formItem.groupId];
             if(itemCroup){
                 items = itemCroup.items;
@@ -76,8 +77,15 @@ class AttributesForm extends Component {
             if(relevanceSource){
                 isHide = true;
                 const relevanceValue = formItems[relevanceSource] && formItems[relevanceSource].value;
-                if(relevanceField == relevanceValue || (!relevanceField && !relevanceValue)){
-                    isHide = false;
+                const isRelevanceFieldArray = typeUtility.isArray(relevanceFields);
+                if(isRelevanceFieldArray){
+                    if(relevanceFields.indexOf(relevanceValue) > -1){
+                        isHide = false;
+                    }
+                }else{
+                    if(relevanceFields == relevanceValue || (!relevanceFields && !relevanceValue)){
+                        isHide = false;
+                    }
                 }
             }
             if(name == 'paperType'){

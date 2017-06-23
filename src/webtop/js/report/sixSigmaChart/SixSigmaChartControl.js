@@ -10,7 +10,7 @@ class SixSigmaChartControl extends Component {
 
     render(){
         const {selected,componentState,isMoving} = this.props;
-        const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,
+        const {top,left,width,height,partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,reportTime,
             reportStatType,spec,reject,showFormatter,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
         const defaultStyle = {
@@ -27,7 +27,8 @@ class SixSigmaChartControl extends Component {
             zoomClassName = '';
             className = 'v-primary-border';
         }
-        const sixSigmaParams = {partId,timeFrom,timeTo,periodType,reportDurationType,directionSelected,
+        const reportTimePoint = periodType == '16' || periodType == 16 ? timeTo : reportTime;
+        const sixSigmaParams = {partId,timeFrom,timeTo: reportTimePoint,periodType,reportDurationType,directionSelected,
             reportStatType,spec,reject};
         const chartConfig = {showFormatter};
         if(componentState == 'export'){

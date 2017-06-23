@@ -742,6 +742,7 @@ export default {
     reportLevelSetting: '报告级设置',
     reportNav: '报告',
     reportType: '报告类型',
+    reportTime: '报告时间',
     reportTimeTypeSelect: '报告时间类型',
     repositoryStoragePath: "文档库保存位置",
     relevantDevice:'相关设备',

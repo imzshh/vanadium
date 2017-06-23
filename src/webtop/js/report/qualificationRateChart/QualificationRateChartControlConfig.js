@@ -83,7 +83,7 @@ export function getQualificationRateChartConfig(lang) {
         },
         valueSource: 'specified',
         relevanceSource: 'reportGroupType',
-        relevanceField: 'cycle',
+        relevanceFields: 'cycle',
         value: ''
     },{
         groupName: lang.sample,
@@ -97,7 +97,7 @@ export function getQualificationRateChartConfig(lang) {
         },
         valueSource: 'specified',
         relevanceSource: 'reportGroupType',
-        relevanceField: 'cycle',
+        relevanceFields: 'cycle',
         value: ''
     },{
         groupName: lang.sample,
@@ -107,7 +107,7 @@ export function getQualificationRateChartConfig(lang) {
         controlType: 'string',
         valueSource: 'specified',
         relevanceSource: 'reportGroupType',
-        relevanceField: 'cycle',
+        relevanceFields: 'cycle',
         value: ''
     },{
         groupName: lang.sample,
@@ -120,7 +120,7 @@ export function getQualificationRateChartConfig(lang) {
         },
         valueSource: 'specified',
         relevanceSource: 'reportGroupType',
-        relevanceField: 'cycle',
+        relevanceFields: 'cycle',
         value: ''
     },{
         groupName: lang.date,
@@ -133,7 +133,7 @@ export function getQualificationRateChartConfig(lang) {
         },
         valueSource: 'specified',
         relevanceSource: 'reportGroupType',
-        relevanceField: 'period',
+        relevanceFields: 'period',
         value: ''
     },{
         groupName: lang.date,
@@ -155,7 +155,7 @@ export function getQualificationRateChartConfig(lang) {
         },
         valueSource: 'specified',
         relevanceSource: 'reportGroupType',
-        relevanceField: 'period',
+        relevanceFields: 'period',
         value: '2'
     },{
         groupName: lang.productionTrend,

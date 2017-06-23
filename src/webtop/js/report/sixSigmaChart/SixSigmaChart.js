@@ -115,16 +115,15 @@ class SixSigmaChartControl extends Component {
         },() => {
             dimensionRangeStatisticsApi.listDimensionRangeStatistics(options).then(({request,body}) => {
                 if(this.isMountedFlag){
-                    this.setState({
+                    const updateState = {
                         chartData: body.rangeStatistics
-                    });
+                    };
                     if(periodType == 16){
-                        this.setState({
-                            subChartData:null,
-                            isLoading: false,
-                            isDataLoaded: true
-                        });
+                        updateState.subChartData = null;
+                        updateState.isLoading = false;
+                        updateState.isDataLoaded = true;
                     }
+                    this.setState(updateState);
                 }
             }).then(() => {
                 if(periodType != 16){
@@ -175,7 +174,7 @@ class SixSigmaChartControl extends Component {
         if(reportDurationType){
             reportDurationType = parseInt(reportDurationType,10);
         }
-        if(partId && ((timeFrom && timeTo) || limit)){
+        if(partId && timeFrom && timeTo){
             const ranges = [{
                 name: spec + `>6σ`,
                 lower: null,

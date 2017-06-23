@@ -98,6 +98,8 @@ export function getCpOrPpChartConfig(lang) {
         groupName: lang.time,
         groupId: 2,
         label: lang.startTime,
+        relevanceSource: 'periodType',
+        relevanceFields: "16",
         name: 'timeFrom',
         controlType: 'dateTime',
         controlProps: {
@@ -110,6 +112,8 @@ export function getCpOrPpChartConfig(lang) {
         groupName: lang.time,
         groupId: 2,
         label: lang.endTime,
+        relevanceSource: 'periodType',
+        relevanceFields: "16",
         name: 'timeTo',
         controlType: 'dateTime',
         controlProps: {
@@ -122,6 +126,8 @@ export function getCpOrPpChartConfig(lang) {
         groupName: lang.time,
         groupId: 2,
         label: lang.timeType,
+        relevanceSource: 'periodType',
+        relevanceFields: "16",
         name: 'reportDurationType',
         controlType: 'select',
         controlProps: {
@@ -141,6 +147,19 @@ export function getCpOrPpChartConfig(lang) {
         },
         valueSource: 'specified',
         value: '1'
+    },{
+        groupName: lang.time,
+        groupId: 2,
+        label: lang.reportTime,
+        relevanceSource: 'periodType',
+        relevanceFields: ["2","4","8"],
+        name: 'reportTime',
+        controlType: 'dateTime',
+        controlProps: {
+            format: 'YYYY-MM-DD'
+        },
+        valueSource: 'specified',
+        value: ''
     },{
         groupName: lang.threshold,
         groupId: 4,

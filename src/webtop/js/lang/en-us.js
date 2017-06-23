@@ -744,6 +744,7 @@ export default {
     reportLevelSetting: 'Report level setting',
     reportNav: 'Report',
     reportType: 'Report type',
+    reportTime: 'Report time',
     reportTimeTypeSelect: 'Report typed',
     repositoryStoragePath: "Storage path of repository",
     relevantDevice:'Related devices',

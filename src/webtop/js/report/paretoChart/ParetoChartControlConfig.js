@@ -167,7 +167,7 @@ export function getParetoChartConfig(lang) {
         name: 'avgLine',
         valueSource: 'specified',
         relevanceSource: 'statType',
-        relevanceField: "Average",
+        relevanceFields: "Average",
         controlType: 'number',
         controlProps: {
             step: 0.01
@@ -180,7 +180,7 @@ export function getParetoChartConfig(lang) {
         name: 'rangeLine',
         valueSource: 'specified',
         relevanceSource: 'statType',
-        relevanceField: "Range",
+        relevanceFields: "Range",
         controlType: 'number',
         controlProps: {
             step: 0.01
@@ -193,7 +193,7 @@ export function getParetoChartConfig(lang) {
         name: 'sigmaLine',
         valueSource: 'specified',
         relevanceSource: 'statType',
-        relevanceField: "Sigma",
+        relevanceFields: "Sigma",
         controlType: 'number',
         controlProps: {
             step: 0.01,
@@ -206,7 +206,7 @@ export function getParetoChartConfig(lang) {
         name: 'sixSigmaLine',
         valueSource: 'specified',
         relevanceSource: 'statType',
-        relevanceField: "SixSigma",
+        relevanceFields: "SixSigma",
         controlType: 'number',
         controlProps: {
             step: 0.01,
@@ -219,7 +219,7 @@ export function getParetoChartConfig(lang) {
         name: 'cpLine',
         valueSource: 'specified',
         relevanceSource: 'statType',
-        relevanceField: "CP",
+        relevanceFields: "CP",
         controlType: 'number',
         controlProps: {
             step: 0.01,
@@ -232,7 +232,7 @@ export function getParetoChartConfig(lang) {
         name: 'cpkLine',
         valueSource: 'specified',
         relevanceSource: 'statType',
-        relevanceField: "CPK",
+        relevanceFields: "CPK",
         controlType: 'number',
         controlProps: {
             step: 0.01,
@@ -245,7 +245,7 @@ export function getParetoChartConfig(lang) {
         name: 'ppLine',
         valueSource: 'specified',
         relevanceSource: 'statType',
-        relevanceField: 'PP',
+        relevanceFields: 'PP',
         controlType: 'number',
         controlProps: {
             step: 0.01,
@@ -258,7 +258,7 @@ export function getParetoChartConfig(lang) {
         name: 'ppkLine',
         valueSource: 'specified',
         relevanceSource: 'statType',
-        relevanceField: 'PPK',
+        relevanceFields: 'PPK',
         controlType: 'number',
         controlProps: {
             step: 0.01,
@@ -271,7 +271,7 @@ export function getParetoChartConfig(lang) {
         name: 'specLine',
         valueSource: 'specified',
         relevanceSource: 'statType',
-        relevanceField: "SPEC",
+        relevanceFields: "SPEC",
         controlType: 'number',
         controlProps: {
             step: 0.01,
