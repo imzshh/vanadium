@@ -225,19 +225,19 @@ DateTime.parse = function (str) {
     }
     result = _regParseUTC.exec(str);
     if (result) {
-        return DateTime.UTC(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), parseInt(result[7].substr(0, 3), 10));
+        return DateTime.UTC(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), result[7] && parseInt(result[7].substr(0, 3), 10));
     }
     result = _regParseUTC2.exec(str);
     if (result) {
-        return DateTime.UTC(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), parseInt(result[7].substr(0, 3), 10));
+        return DateTime.UTC(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), result[7] && parseInt(result[7].substr(0, 3), 10));
     }
     result = _regParse1.exec(str);
     if (result) {
-        return new DateTime(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), parseInt(result[7].substr(0, 3), 10));
+        return new DateTime(parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[3], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), result[7] && parseInt(result[7].substr(0, 3), 10));
     }
     result = _regParse2.exec(str);
     if (result) {
-        return new DateTime(parseInt(result[3], 10), parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), parseInt(result[7].substr(0, 3), 10));
+        return new DateTime(parseInt(result[3], 10), parseInt(result[1], 10), parseInt(result[2], 10), parseInt(result[4], 10), parseInt(result[5], 10), parseInt(result[6], 10), result[7] && parseInt(result[7].substr(0, 3), 10));
     }
     var dateValue = Date.parse(str);
     if (dateValue) {
