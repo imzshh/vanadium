@@ -19,7 +19,7 @@ class SelectPointsModal extends Component {
             selectedKeys: [],
             Visible:false,
             regionId:undefined,
-            partId: null,
+            partId: props.partId,
             featureValue: '',
             dimensionId: '',
             dimensionName: ''
@@ -91,7 +91,7 @@ class SelectPointsModal extends Component {
                                 onChange={this.handlerSelectRegion.bind(this)}>{regionOptions}</Select>
                     </li>
                     <li>
-                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handeChangeValue.bind(this)}/>
+                        <Input type='text' style={{width:'100%'}} placeholder={lang.query} value={featureValue} onChange={this.handleChangeValue.bind(this)}/>
                     </li>
                 </ul>
 
@@ -109,6 +109,18 @@ class SelectPointsModal extends Component {
                 </div>
             </Modal>
         )
+    }
+
+    componentDidMount(){
+        const {partId} = this.state;
+        if(partId){
+            const {parts,getModelDetailRequest} = this.props;
+            const model = parts.getById(partId);
+            const dimensions = model ? model.get('dimensions') : null;
+            if (!dimensions || !dimensions.count()) {
+                getModelDetailRequest({modelId:partId});
+            }
+        }
     }
 
     componentWillReceiveProps(nextProps){
@@ -185,7 +197,7 @@ class SelectPointsModal extends Component {
         });
     }
 
-    handeChangeValue(e){
+    handleChangeValue(e){
         this.setState({
             featureValue:e.target.value
         });
@@ -237,7 +249,7 @@ class SelectPointsModal extends Component {
     }
 
     handlerSelectPointsOk(){
-        const {onSelectPoints,onIsShowModal,onSelect,multiple} = this.props;
+        const {onSelectPoints,onSelect,multiple} = this.props;
         const {dimensionId,dimensionName,selectedKeys} = this.state;
         if(multiple){
             onSelect && onSelect(selectedKeys);
@@ -248,12 +260,11 @@ class SelectPointsModal extends Component {
             dimensionId,
             dimensionName
         });
-        onIsShowModal && onIsShowModal(false);
     }
 
     handlerSelectPointsCancel(){
-        const {onIsShowModal} = this.props;
-        onIsShowModal && onIsShowModal(false);
+        const {onCancel} = this.props;
+        onCancel && onCancel();
     }
 }
 export default reduxUtility.connectComponent({

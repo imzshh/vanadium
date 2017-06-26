@@ -29,7 +29,7 @@ class DimensionIdSelectFormControl extends Component {
         let btnTitle = dimensionName || lang.pointSelect;
         return (
             <div className="v-display-inline">
-                <SelectPointsModal visible={modalVisible} multiple={multiple} onIsShowModal={this.handleHideModal.bind(this)}
+                <SelectPointsModal visible={modalVisible} multiple={multiple} onCancel={this.handleHideModal.bind(this)}
                                    onSelect={this.handleSelectDimensionId.bind(this)}/>
                 <Button style={{position: 'relative'}} disabled={disabled || false} onClick={this.handleShowModalClick.bind(this)}>
                     {btnTitle}
