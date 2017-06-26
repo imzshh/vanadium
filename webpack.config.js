@@ -94,7 +94,10 @@ module.exports = {
     externals: externals,
     resolve: {
         root: [libRoot, nodeRoot],
-        extensions: ['', '.js', '.jsx']
+        extensions: ['', '.js', '.jsx'],
+        alias: {
+            "LoadingControl": libRoot + '/report/LoadingControl',
+        }
     },
     resolveLoader: {
         root: nodeRoot

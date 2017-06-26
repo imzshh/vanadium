@@ -19,6 +19,54 @@ export function getTidyDimensionChartConfig(lang) {
         valueSource: 'specified',
         value: 0
     },{
+        groupName: lang.border,
+        groupId: 5,
+        label: lang.borderWidth,
+        name: 'borderWidth',
+        controlType: 'number',
+        controlProps: {
+            min: 0,
+            step: 1,
+        },
+        valueSource: 'specified',
+        value: 1,
+    },{
+        groupName: lang.border,
+        groupId: 5,
+        label: lang.borderColor,
+        name: 'borderColor',
+        controlType: 'color',
+        valueSource: 'specified',
+        value: [0,0,0],
+    },{
+        groupName: lang.border,
+        groupId: 5,
+        label: lang.borderType,
+        name: 'borderType',
+        controlType: 'select',
+        controlProps: {
+            children: [{
+                value: 'solid',
+                name: lang.solidLine
+            },{
+                value: 'dashed',
+                name: lang.dashedLine
+            }]
+        },
+        valueSource: 'specified',
+        value: 'solid'
+    },{
+        groupName: lang.binding,
+        groupId: 6,
+        label: lang.dataSource,
+        name: 'DataSourceName',
+        valueSource: 'specified',
+        controlType: 'select',
+        controlProps: {
+            type: 'dimensionChart'
+        },
+        value: ''
+    },{
         groupName: lang.sample,
         groupId: 2,
         label: lang.startTime,
@@ -60,17 +108,6 @@ export function getTidyDimensionChartConfig(lang) {
             min: 0
         },
         valueSource: 'specified',
-        value: ''
-    },{
-        groupName: lang.binding,
-        groupId: 5,
-        label: lang.dataSource,
-        name: 'DataSourceName',
-        valueSource: 'specified',
-        controlType: 'select',
-        controlProps: {
-            type: 'dimensionChart'
-        },
         value: ''
     },{
         groupName: lang.basic,

@@ -2,41 +2,38 @@
  * Created by Administrator on 2016/6/6 0006.
  */
 import React, {Component} from 'react';
-import DateTime from '../utilities/DateTime'
-import {Select,Form,DatePicker,message} from 'antd';
+import DateTime from '../utilities/DateTime';
+import {Select,Form,DatePicker} from 'antd';
 import moment from "moment";
-
-const create = Form.create;
 const FormItem = Form.Item;
 const Option = Select.Option;
 
 class TimeAndShowFormatterForm extends Component {
 
-    constructor(props){
-        super(props);
-        this.state = {
-            timeFrom: undefined,
-            timeTo: undefined,
-            showType: "1"
-        }
-    }
-
     render(){
-        let {lang,type} = this.props;
-        let {timeFrom,timeTo,showType} = this.state;
+        let {lang,type,data} = this.props;
+        let {timeFrom,timeTo,showType} = data || {};
+        showType = showType ? showType + '' : showType;
         const formItemLayout = {
             labelCol: { span: 8 },
-            wrapperCol: { span: 12}
+            wrapperCol: { span: 16}
         };
-        const dateFormat = "YYYY-MM-DD";
+        let dateFormat = "YYYY-MM-DD";
+        let isShowTime = false;
+        if((type == 16 || type == 'any') && showType == '1'){
+            dateFormat = "YYYY-MM-DD HH:mm:ss";
+            isShowTime = true;
+        }
         let optionHtml = type => {
             if(type == 16 || type == 'any'){
                 return <div>
                     <FormItem {...formItemLayout} label={lang.beginTime}>
-                        <DatePicker format={dateFormat} value={timeFrom ? moment(timeFrom,dateFormat) : null} onChange={this.handleStartTimeChange.bind(this)}/>
+                        <DatePicker format={dateFormat} value={timeFrom ? moment(timeFrom,dateFormat) : null} showTime={isShowTime}
+                                    onChange={this.handleStartTimeChange.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.endTime}>
-                        <DatePicker format={dateFormat} value={timeTo ? moment(timeTo,dateFormat) : null} onChange={this.handleEndTimeChange.bind(this)}/>
+                        <DatePicker format={dateFormat} value={timeTo ? moment(timeTo,dateFormat) : null}  showTime={isShowTime}
+                                    onChange={this.handleEndTimeChange.bind(this)}/>
                     </FormItem>
                     <FormItem {...formItemLayout} label={lang.timeType}>
                         <Select value={showType} onChange={this.handleShowTypeChange.bind(this)}>
@@ -64,86 +61,57 @@ class TimeAndShowFormatterForm extends Component {
     componentWillMount(){
         let data = this.props.data;
         if(data){
-            this.setState({
-                timeFrom: data.timeFrom,
-                timeTo: data.timeTo,
-                showType: data.showType ? data.showType + '': "1"
-            },() => {
-                this.getFormValue(data,this.props);
-            });
+            this.getFormValue(data);
         }
     }
 
-    componentWillUpdate(nextProps){
-        const isUpdate = nextProps.type != this.props.type;
+    componentDidUpdate(nextProps){
+        const {type,data} = this.props;
+        const isUpdate = nextProps.type != type;
         if(isUpdate){
-            this.getFormValue(nextProps.data,nextProps);
+            this.getFormValue(data);
         }
     }
 
     handleStartTimeChange(date,dateString){
-        this.setState({
-            timeFrom: dateString
-        },() => {
-            const data = this.props.data;
-            let newData = {timeFrom: dateString};
-            if(data){
-                newData = Object.assign({},data,{timeFrom: dateString});
-            }
-            this.getFormValue(newData,this.props);
-        });
+        const data = this.props.data;
+        let newData = {timeFrom: dateString};
+        if(data){
+            newData = Object.assign({},data,{timeFrom: dateString});
+        }
+        this.getFormValue(newData);
     }
 
     handleEndTimeChange(date,dateString){
-        this.setState({
-            timeTo: dateString
-        },() => {
-            const data = this.props.data;
-            let newData = {timeTo: dateString};
-            if(data){
-                newData = Object.assign({},data,{timeTo: dateString});
-            }
-            this.getFormValue(newData,this.props);
-        });
+        const data = this.props.data;
+        let newData = {timeTo: dateString};
+        if(data){
+            newData = Object.assign({},data,{timeTo: dateString});
+        }
+        this.getFormValue(newData);
     }
 
     handleShowTypeChange(value){
-        this.setState({
-            showType: value
-        },() => {
-            const data = this.props.data;
-            let newData = {showType: value};
-            if(data){
-                newData = Object.assign({},data,{showType: value});
-            }
-            this.getFormValue(newData,this.props);
-        });
+        const data = this.props.data;
+        let newData = {showType: value};
+        if(data){
+            newData = Object.assign({},data,{showType: value});
+        }
+        this.getFormValue(newData);
     }
 
-    getFormValue(data,nowProps){
-        let {type} = nowProps;
+    getFormValue(data){
+        const {type,onChange} = this.props;
         let {timeTo,showFormatter,showType} = data;
         if(showType){
             showType = parseInt(showType,10);
         }
-        if(!timeTo){
-            timeTo = new Date();
-        }
-        let startTime = undefined;
-        let endTime = undefined;
-        let subTimeTo = undefined;
-        let subTimeFrom = undefined;
-        if(timeTo){
-            if(timeTo.constructor === String){
-                timeTo = new Date(timeTo);
-            }
-            let month = timeTo.getMonth() + 1;
-            endTime = timeTo.getFullYear() + '-' + (month >= 10 ? month : '0'+ month)  + '-' + (timeTo.getDate() >= 10 ? timeTo.getDate() : '0' + timeTo.getDate());
-            let dateTime = this.settingDate(timeTo,nowProps);
-            startTime = dateTime.timeFrom;
-            subTimeTo = dateTime.subTimeTo;
-            subTimeFrom = dateTime.subTimeFrom;
-        }
+        const isShowTime = (type == 16 || type == 'any') && showType == 1;
+        let endTime = this.setYYYYMMDDHHmmssString(timeTo,isShowTime);
+        let dateTime = this.settingDate(endTime,data,isShowTime);
+        let startTime = dateTime.timeFrom;
+        let subTimeTo = dateTime.subTimeTo;
+        let subTimeFrom = dateTime.subTimeFrom;
         let formData = {
             timeFrom: startTime,
             timeTo: endTime,
@@ -156,15 +124,54 @@ class TimeAndShowFormatterForm extends Component {
         }else{
             formData.showType = 1;
         }
-        if(nowProps.onChange){
-            nowProps.onChange(formData);
-        }
+        onChange && onChange(formData);
     }
 
-    settingDate(date,nowProps){
-        const startTime = this.state.timeFrom;
+    setYYYYMMDDHHmmssString(adjustTime,isShowTime){
+        const currentDate = new Date();
+        if(!adjustTime){
+            adjustTime = currentDate;
+        }
+        let currentHHmmss = null;
+        if(adjustTime.constructor === String){
+            if(adjustTime.length <= 10 && isShowTime){
+                const currentHours = currentDate.getHours();
+                const currentMinutes = currentDate.getMinutes();
+                const currentSeconds = currentDate.getSeconds();
+                currentHHmmss = `${currentHours < 10 ? '0' + currentHours : currentHours}:${currentMinutes < 10 ? '0' + currentMinutes : currentMinutes}:${currentSeconds < 10 ? '0' + currentSeconds : currentSeconds}`;
+            }
+            adjustTime = new Date(adjustTime);
+        }
+        const years = adjustTime.getFullYear();
+        const months = adjustTime.getMonth() + 1;
+        const days = adjustTime.getDate();
+        const hours = adjustTime.getHours();
+        const minutes = adjustTime.getMinutes();
+        const seconds = adjustTime.getSeconds();
+        const monthsFormat =  months < 10 ? '0' + months : months;
+        const daysFormat =  days < 10 ? '0' + days : days;
+        const hoursFormat = hours < 10 ? '0' + hours : hours;
+        const minutesFormat = minutes < 10 ? '0' + minutes : minutes;
+        const secondsFormat = seconds < 10 ? '0' + seconds : seconds;
+        if(isShowTime){
+            if(currentHHmmss){
+                return `${years}-${monthsFormat}-${daysFormat} ${currentHHmmss}`;
+            }
+            return `${years}-${monthsFormat}-${daysFormat} ${hoursFormat}:${minutesFormat}:${secondsFormat}`;
+        }
+        return `${years}-${monthsFormat}-${daysFormat}`;
+    }
+
+    settingDate(date,data,isShowTime){
+        if(!date){
+            date = new Date();
+        }
+        if(date.constructor === String){
+            date = new Date(date);
+        }
+        const {type} = this.props;
+        const startTime = data && data.timeFrom;
         let endTime = (new DateTime(date)).addDays(0).getValue();
-        let {type} = nowProps;
         let subTimeFrom = undefined;
         let subTimeTo = undefined;
         if(type == 2 || type == 'daily'){
@@ -183,13 +190,12 @@ class TimeAndShowFormatterForm extends Component {
             subTimeTo = subMonth.subTimeTo;
             endTime.setMonth(endTime.getMonth() - 2);
         }
-        let month = endTime.getMonth() + 1;
-        let timeFrom = endTime.getFullYear() + '-' + (month >= 10 ? month : '0' + month) + '-'
-            + (endTime.getDate() >= 10 ? endTime.getDate() : '0' + endTime.getDate());
+        let timeFrom = this.setYYYYMMDDHHmmssString(endTime,isShowTime);
         if(type == 16 || type == 'any'){
-            timeFrom = startTime;
-            subTimeFrom = startTime;
-            subTimeTo = startTime;
+            const startTimeFormat = this.setYYYYMMDDHHmmssString(startTime,isShowTime);
+            timeFrom = startTimeFormat;
+            subTimeFrom = startTimeFormat;
+            subTimeTo = startTimeFormat;
         }
         return {
             timeFrom: timeFrom,

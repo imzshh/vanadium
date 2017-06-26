@@ -26,7 +26,7 @@ class AttributesFormItem extends Component {
     render(){
         const {formItem,reportAttributes,pageAttributes,state,level,params,lang} = this.props;
         const {isShowBindValueSourceBox,checkedValueSource} = this.state;
-        const {controlType,value,label,name,controlProps = {},sourceFieldName,valueSource,disableEditAttribute,bindable} = formItem || {};
+        const {controlType,value,label,name,controlProps = {},sourceFieldName,valueSource,isUserDefined,bindable} = formItem || {};
         let ComponentItem = controlType && attributesItems[controlType];
         if(!ComponentItem){
             return null;
@@ -59,7 +59,7 @@ class AttributesFormItem extends Component {
             </div>
         }
         let editBtn = '';
-        if((level == 'report' || level == 'page') && (!state || state == 'edit') && !disableEditAttribute){
+        if((!state || state == 'edit') && isUserDefined){
             editBtn = <div className="v-attribute-icon-wrapper">
                 <span className="v-report-icon-btn" onClick={() => this.handleEditFormItem(formItem)}><Icon type="edit" /></span>
                 <span className="v-report-icon-btn" onClick={() => this.handleDeleteFormItem(formItem)}><Icon type="close-circle-o" /></span>

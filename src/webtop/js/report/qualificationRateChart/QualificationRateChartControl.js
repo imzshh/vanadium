@@ -9,20 +9,29 @@ import QualificationRateChart from './QualificationRateChart';
 class QualificationRateChartControl extends Component {
 
     render() {
-        const {component,selected,componentState} = this.props;
+        const {selected,componentState} = this.props;
         const {top,left,width,height,partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
-            timeFrom,timeTo,codes,limit,showFormatter} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
+            timeFrom,timeTo,codes,limit,showFormatter,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         let zoomClassName = 'v-hide-div';
+        let className = componentState != 'view' && 'v-cursor-move';
         if (selected) {
             zoomClassName = '';
+            className = 'v-primary-border';
         }
-        const className = componentState == 'view' ? 'v-report-component' : 'v-report-component v-cursor-move';
         const passRateParams = {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit};
         const chartConfig = {showFormatter};
         if(componentState == 'export'){
-            return <div className='v-report-component' style={defaultStyle}>
+            return <div style={defaultStyle}>
                 <QualificationRateChart componentState={componentState} params={passRateParams} chartConfig={chartConfig}
                                         onLoaded={this.handleListenPassRateChartMounted.bind(this)}/>
             </div>

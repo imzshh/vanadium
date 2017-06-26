@@ -9,8 +9,15 @@ class PaginationControl extends Component {
 
     render() {
         const {selected,pageSetting,componentState,lang} = this.props;
-        const {top,left,width=50,fontSize,paginationType,horizontalAlignment} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width};
+        const {top,left,width=50,fontSize,paginationType,horizontalAlignment,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         const {pageNum = 1,total = 1} = pageSetting || {};
         let paginationContent = pageNum;
         switch (paginationType){
@@ -32,10 +39,10 @@ class PaginationControl extends Component {
             fontSize: fontSize || 12
         };
         let zoomClassName = 'v-hide-div';
-        let paginationClassName = !componentState || componentState == 'edit' ? 'v-dashed-border v-cursor-move' : '';
-        if(selected){
+        let paginationClassName = '';
+        if(selected && (!componentState || componentState == 'edit')){
             zoomClassName = '';
-            paginationClassName = 'v-primary-border';
+            paginationClassName = 'v-primary-border v-cursor-move';
         }
 
         return <div style={defaultStyle} className={paginationClassName}

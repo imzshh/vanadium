@@ -38,20 +38,9 @@ class ReportParamsSetBox extends Component {
         let currentComponentType = null;
         const {pages,attributes,dataSources,mastPages} = reportTpl || {};
         if("report_one" == selectedKey){
-            currentFormItems = attributes;
             const {partId} = params || {};
             const reportConfig = getReportInitConfig(lang,partId);
-            reportConfig && reportConfig.forEach(config => {
-                if(config.isDeleted){
-                    return;
-                }
-                const currentReportAttribute = currentFormItems[config.name];
-                if(!currentReportAttribute){
-                    currentFormItems[config.name] = config;
-                }else{
-                    currentFormItems[config.name] = Object.assign({},config,currentReportAttribute,{controlProps: config.controlProps});
-                }
-            });
+            currentFormItems = this.getFormAttributesNewVersion(attributes,reportConfig);
             formLevel = "report";
         }
         dataSources && Object.keys(dataSources).forEach(key => {
@@ -71,19 +60,8 @@ class ReportParamsSetBox extends Component {
                 if(currentMastPage){
                     if("current_page" == selectedKey){
                         formLevel = "page";
-                        currentFormItems = currentMastPage.attributes;
                         const mastPageConfig = getMastPageInitConfig(lang);
-                        mastPageConfig && mastPageConfig.forEach(mastPageConfig => {
-                            if(mastPageConfig.isDeleted){
-                                return;
-                            }
-                            const currentMastPageAttribute = currentFormItems[mastPageConfig.name];
-                            if(!currentMastPageAttribute){
-                                currentFormItems[mastPageConfig.name] = mastPageConfig;
-                            }else{
-                                currentFormItems[mastPageConfig.name] = Object.assign({},mastPageConfig,currentMastPageAttribute,{controlProps: mastPageConfig.controlProps});
-                            }
-                        });
+                        currentFormItems = this.getFormAttributesNewVersion(currentMastPage.attributes,mastPageConfig);
                     }
                     const components = currentMastPage.components;
                     pageAttributes = currentMastPage.attributes;
@@ -113,19 +91,8 @@ class ReportParamsSetBox extends Component {
                 if(currentPage){
                     if("current_page" == selectedKey){
                         formLevel = "page";
-                        currentFormItems = currentPage.attributes;
                         const pageConfig = getPageInitConfig(lang);
-                        pageConfig && pageConfig.forEach(pageConfig => {
-                            if(pageConfig.isDeleted){
-                                return;
-                            }
-                            const currentPageAttribute = currentFormItems[pageConfig.name];
-                            if(!currentPageAttribute){
-                                currentFormItems[pageConfig.name] = pageConfig;
-                            }else{
-                                currentFormItems[pageConfig.name] = Object.assign({},pageConfig,currentPageAttribute,{controlProps: pageConfig.controlProps});
-                            }
-                        });
+                        currentFormItems = this.getFormAttributesNewVersion(currentPage.attributes,pageConfig);
                         if(currentFormItems.master){
                             const masterControlProps = currentFormItems.master.controlProps || {};
                             masterControlProps.children = mastPageOptions;
@@ -212,6 +179,27 @@ class ReportParamsSetBox extends Component {
                 selectedTabKey: dataSources && dataSources[selectedKey] ? "dataSources" : "components"
             });
         }
+    }
+
+    getFormAttributesNewVersion(oldAttributeJson = {},newAttributeArray){
+        const newAttributeJson = {};
+        const attributeKeys = [];
+        newAttributeArray && newAttributeArray.forEach(attribute => {
+            attribute.name && attributeKeys.push(attribute.name);
+            const currentAttribute = oldAttributeJson[attribute.name];
+            if(!currentAttribute){
+                oldAttributeJson[attribute.name] = attribute;
+            }else{
+                oldAttributeJson[attribute.name] = Object.assign({},attribute,currentAttribute,{controlProps: attribute.controlProps});
+            }
+        });
+        Object.keys(oldAttributeJson).forEach(key => {
+            const item = oldAttributeJson[key];
+            if(attributeKeys.indexOf(key) > -1 || item.isUserDefined){
+                newAttributeJson[key] = item;
+            }
+        });
+        return newAttributeJson;
     }
 
     handleAddDataSourceOk(dataSource){

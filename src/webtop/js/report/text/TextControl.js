@@ -11,9 +11,15 @@ class TextControl extends Component {
     render() {
         const {componentState,dataSource,selected,component} = this.props;
         const {attributes} = component;
-        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,textBackgroundColor,
+        const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,textBackgroundColor,borderColor,borderWidth,borderType,
             underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString,horizontalAlignment} = objectUtility.integratedReportComponentData(this.props);
-        let divStyle = {position: 'absolute',top,left,width,height};
+        const divStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height,
+        };
         let zoomClassName = 'v-hide-div';
         if(selected){
             zoomClassName = '';
@@ -56,7 +62,7 @@ class TextControl extends Component {
             }
         }
         const params = {fontColor,fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
-            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor};
+            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor,borderColor,borderWidth,borderType};
         return <div style={divStyle}>
             <div className="v-background-color-white v-report-chart v-overflow-hidden v-position-relative"
                  onMouseDown={this.handleMoveTextComponent.bind(this)} onClick={this.handleSelectTextComponent.bind(this)}>

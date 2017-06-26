@@ -5,7 +5,6 @@ export function getPageInitConfig(lang) {
     return [{
         label: lang.title,
         name: 'pageName',
-        disableEditAttribute: true,
         bindable: false,
         controlType: 'string',
         valueSource: 'specified',
@@ -18,15 +17,13 @@ export function getPageInitConfig(lang) {
             allowClear: true,
             children: []
         },
-        disableEditAttribute: true,
         valueSource: 'specified',
         value: ""
     },{
         label: lang.borderWidth,
         name: 'borderWidth',
-        disableEditAttribute: true,
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'number',
         controlProps: {
             min: 0,
@@ -37,18 +34,16 @@ export function getPageInitConfig(lang) {
     },{
         label: lang.borderColor,
         name: 'borderColor',
-        disableEditAttribute: true,
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'color',
         valueSource: 'specified',
         value: [0,0,0],
     },{
         label: lang.borderType,
         name: 'borderType',
-        disableEditAttribute: true,
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'select',
         controlProps: {
             children: [{
@@ -62,35 +57,10 @@ export function getPageInitConfig(lang) {
         valueSource: 'specified',
         value: 'solid'
     },{
-        label: lang.marginHorizontal,
-        name: 'marginHorizontal',
-        disableEditAttribute: true,
-        relevanceSource: 'master',
-        relevanceField: "",
-        controlType: 'number',
-        controlProps: {
-            step: 1,
-        },
-        valueSource: 'specified',
-        value: 0,
-    },{
-        label: lang.marginVertical,
-        name: 'marginVertical',
-        disableEditAttribute: true,
-        relevanceSource: 'master',
-        relevanceField: "",
-        controlType: 'number',
-        controlProps: {
-            step: 1,
-        },
-        valueSource: 'specified',
-        value: 0,
-    },{
         label: lang.marginTop,
         name: 'marginTop',
-        disableEditAttribute: true,
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'number',
         controlProps: {
             step: 1,
@@ -100,9 +70,8 @@ export function getPageInitConfig(lang) {
     },{
         label: lang.marginBottom,
         name: 'marginBottom',
-        disableEditAttribute: true,
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'number',
         controlProps: {
             step: 1,
@@ -112,9 +81,8 @@ export function getPageInitConfig(lang) {
     },{
         label: lang.marginLeft,
         name: 'marginLeft',
-        disableEditAttribute: true,
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'number',
         controlProps: {
             step: 1,
@@ -124,9 +92,8 @@ export function getPageInitConfig(lang) {
     },{
         label: lang.marginRight,
         name: 'marginRight',
-        disableEditAttribute: true,
         relevanceSource: 'master',
-        relevanceField: "",
+        relevanceFields: "",
         controlType: 'number',
         controlProps: {
             step: 1,

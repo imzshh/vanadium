@@ -9,18 +9,27 @@ import ProductQualityControl from './ProductQualityControl';
 class ProductQualityReportControl extends Component {
 
     render(){
-        const {component,selected,componentState} = this.props;
-        const {top,left,width,height,timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
+        const {selected,componentState} = this.props;
+        const {top,left,width,height,timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds,
+            borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         let zoomClassName = 'v-hide-div';
-        let className = componentState == 'view' ? 'v-solid-border' : 'v-dashed-border v-cursor-move';
+        let className = componentState != 'view' && 'v-cursor-move';
         if (selected) {
             zoomClassName = '';
             className = 'v-primary-border';
         }
         const params = {timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds};
         if(componentState == 'export'){
-            return <div className='v-solid-border' style={defaultStyle}>
+            return <div style={defaultStyle}>
                 <ProductQualityControl componentState={componentState} params={params} onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>
         }

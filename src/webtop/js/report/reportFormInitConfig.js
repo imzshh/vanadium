@@ -6,7 +6,6 @@ export function getReportInitConfig(lang,partId) {
     //     {
     //     label: lang.paperType,
     //     name: 'paperType',
-    //     disableEditAttribute: true,
     //     controlType: 'select',
     //     controlProps: {
     //         children: [{
@@ -23,7 +22,6 @@ export function getReportInitConfig(lang,partId) {
         {
         label: lang.zoomRate,
         name: 'zoom',
-        disableEditAttribute: true,
         editableInViewMode: true,
         bindable: false,
         controlType: 'slider',
@@ -39,7 +37,6 @@ export function getReportInitConfig(lang,partId) {
         label: lang.part,
         name: 'partId',
         controlType: 'part',
-        disableEditAttribute: true,
         valueSource: 'specified',
         value: partId
     }];

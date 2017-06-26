@@ -11,13 +11,19 @@ class DimensionAttributeControl extends Component {
     render() {
         const {selected,dataSource,pageSetting,componentState} = this.props;
         const {total,pageNum} = pageSetting || {};
-        const {top,left,width,imageData = '',DataSourceName,modelName,plantName} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width};
+        const {top,left,width,imageData = '',DataSourceName,modelName,plantName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width
+        };
         let zoomClassName = "v-hide-div";
         if(selected){
             zoomClassName = "";
         }
         const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};
+        const config = {borderColor,borderWidth,borderType};
         let data = null;
         if(DataSourceName){
             dataSource && dataSource.forEach(item => {
@@ -29,7 +35,7 @@ class DimensionAttributeControl extends Component {
         return <div style={defaultStyle}>
             <div className="v-report-chart v-overflow-hidden" onMouseDown={this.handleMoveDimensionAttribute.bind(this)}
                  onClick={this.handleSelectDimensionAttribute.bind(this)}>
-                <DimensionAttributeTable componentState={componentState} params={params} dataSource={data}
+                <DimensionAttributeTable componentState={componentState} params={params} dataSource={data} config={config} selected={selected}
                                          onLoaded={this.handleListenAttributeTableLoaded.bind(this)}/>
             </div>
             <div className={zoomClassName}>

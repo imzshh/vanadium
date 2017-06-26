@@ -9,19 +9,27 @@ import ControlChart from './ControlChart';
 class ControlChartControl extends Component {
 
     render(){
-        const {component,selected,componentState,isMoving} = this.props;
+        const {selected,componentState,isMoving} = this.props;
         const {top,left,width,height,dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,
-            subGroupCapacity} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
+            subGroupCapacity,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         let zoomClassName = 'v-hide-div';
-        let className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
+        let className = componentState != 'view' && 'v-cursor-move';
         if(selected){
             zoomClassName = '';
             className = 'v-primary-border';
         }
         const controlParams = {dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,subGroupCapacity};
         if(componentState == 'export'){
-            return <div className='v-dashed-border' style={defaultStyle}>
+            return <div style={defaultStyle}>
                 <ControlChart componentState={componentState} params={controlParams} onLoaded={this.handleListenControlChartMounted.bind(this)}/>
             </div>
         }

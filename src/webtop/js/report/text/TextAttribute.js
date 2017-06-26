@@ -17,14 +17,16 @@ class TextAttribute extends Component {
         const {componentState,params,selected,disabled} = this.props;
         const {textValue} = this.state;
         const {fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,fontWeightChecked,horizontalAlignment,
-            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor=[255,255,255]} = params;
+            deleteLineChecked,underlineChecked,DataSourceName,textBackgroundColor=[255,255,255],borderColor=[0,0,0],borderWidth,borderType} = params;
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
         let textStyle = {
             color: `rgb(${fontColor[0]},${fontColor[1]},${fontColor[2]})`,
             fontFamily: fontFamily || 'normal',
             fontStyle: 'normal',
             fontSize: fontSize || 12,
             textAlign: horizontalAlignment || 'left',
-            backgroundColor: `rgb(${textBackgroundColor[0]},${textBackgroundColor[1]},${textBackgroundColor[2]})`
+            backgroundColor: `rgb(${textBackgroundColor[0]},${textBackgroundColor[1]},${textBackgroundColor[2]})`,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
         };
         if(fontItalicChecked){
             textStyle.fontStyle = 'italic';
@@ -47,7 +49,7 @@ class TextAttribute extends Component {
                 if(disabled){
                     return <span className="v-text-span-edit v-primary-border" style={textStyle}>{textValue}</span>;
                 }
-                return <Input type="textarea" value={textValue || ''} style={textStyle} className="v-text-input"
+                return <Input type="textarea" value={textValue || ''} style={textStyle} className="v-text-input v-primary-border"
                               onChange={this.handleTextChange.bind(this)}/>;
             }
             return <span className="v-text-span-edit" style={textStyle}>{textValue}</span>;

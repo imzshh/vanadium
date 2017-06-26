@@ -352,25 +352,16 @@ class MakeReportPage extends Component {
         const reportConfig = getReportInitConfig(lang,partId);
         const reportAttributes = {};
         reportConfig.forEach(attr => {
-            if(attr.isDeleted){
-                return;
-            }
             reportAttributes[attr.name] = attr;
         });
         const mastPageConfig = getMastPageInitConfig(lang);
         const mastPageAttributes = {};
         mastPageConfig.forEach(config => {
-            if(config.isDeleted){
-                return;
-            }
             mastPageAttributes[config.name] = config;
         });
         const pageConfig = getPageInitConfig(lang);
         const pageAttributes = {};
         pageConfig.forEach(config => {
-            if(config.isDeleted){
-                return;
-            }
             pageAttributes[config.name] = config;
         });
         return {

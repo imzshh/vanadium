@@ -114,15 +114,10 @@
   border-left: 1px solid $border-color;
 }
 
-.v-dimension-attribute-table-border {
-  border: 1px solid $border-color;
-}
-
 .v-dimension-attribute-table {
   width: 100%;
   height: 60px;
   box-sizing: border-box;
-  border: 1px solid $border-color;
   background-color: #FFFFFF;
   .v-table-ul-column {
     float: left;

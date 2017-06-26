@@ -10,11 +10,19 @@ class TendencyChartControl extends Component {
 
     render(){
         const {selected,componentState,dataSource,isMoving} = this.props;
-        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,
+        const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,borderColor=[0,0,0],borderWidth,borderType,
             chartType,valueType,isShowNullValue,DataSourceName} = objectUtility.integratedReportComponentData(this.props);
-        let defaultStyle = {position: 'absolute',top,left,width,height};
+        const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
+        const defaultStyle = {
+            position: 'absolute',
+            top,
+            left,
+            width,
+            height,
+            border: `${borderWidth}px ${borderType} ${borderColorRGB}`
+        };
         let zoomClassName = 'v-hide-div';
-        let className = componentState == 'view' ? 'v-dashed-border' : 'v-dashed-border v-cursor-move';
+        let className = componentState != 'view' && 'v-cursor-move';
         if(selected){
             zoomClassName = '';
             className = 'v-primary-border';
@@ -39,7 +47,7 @@ class TendencyChartControl extends Component {
             });
         }
         if(componentState == 'export'){
-            return <div className='v-dashed-border' style={defaultStyle}>
+            return <div style={defaultStyle}>
                 <TendencyChart componentState={componentState} params={params} chartConfig={config} dataSource={metricSet}
                                onLoaded={this.handleListenChartMounted.bind(this)}/>
             </div>

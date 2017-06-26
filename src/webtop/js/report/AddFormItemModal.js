@@ -154,7 +154,7 @@ class AddFormItemModal extends Component {
     handleSureFormItemSet(){
         const {onSure,lang,formItems,item} = this.props;
         const {label,name,valueSource,controlType,editableInViewMode,sourceFieldName,sourceFieldValue} = this.state;
-        const values = {label,name,valueSource,controlType,editableInViewMode,sourceFieldName,value:sourceFieldValue,attributeState: 'add'};
+        const values = {label,name,valueSource,controlType,editableInViewMode,sourceFieldName,value:sourceFieldValue,isUserDefined: true};
         if(controlType == 'dateTime'){
             values.controlProps = {
                 format: 'YYYY-MM-DD HH:mm:ss'
