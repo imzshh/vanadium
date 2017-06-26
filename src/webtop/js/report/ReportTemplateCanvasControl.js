@@ -11,7 +11,7 @@ class ReportTemplateCanvasControl extends Component {
 
     render(){
         const {pageComponents,isPaging,state,reportAttributes,selectedKey,pageAttributes,params,
-            dataSource,pageSetting,isMoving,mastPages} = this.props;
+            dataSource,pageSetting,isMoving,mastPages,selectedComponents} = this.props;
         const pageItems = [];
         const {value} = pageAttributes && pageAttributes.master || {};
         let mastPageAttributes = {};
@@ -29,6 +29,7 @@ class ReportTemplateCanvasControl extends Component {
             let ComponentType = componentIndex[type];
             let currentDataSource = null;
             let isMovingComponent = false;
+            let isZoomComponent = false;
             let selected = false;
             switch (type){
                 case 'dimensionAttribute':
@@ -58,13 +59,17 @@ class ReportTemplateCanvasControl extends Component {
             }
             if((!state || state == "edit") && selectedKey === "_"+item.id){
                 selected = true;
+                isZoomComponent = true;
+            }
+            if((!state || state == "edit") && selectedComponents){
+                selected = selectedComponents.find(component => component.id == item.id && component.index == index);
             }
             if(selected){
                 isMovingComponent = isMoving;
             }
             pageItems.push(<ComponentType component={item} key={item.id} componentState={state} index={index} dataSource={currentDataSource} params={params}
                                           reportAttributes={reportAttributes} pageAttributes={pageAttributes} pageSetting={pageSetting} selected={selected}
-                                          isMoving={isMovingComponent}
+                                          isMoving={isMovingComponent} isZoom={isZoomComponent}
                                           onTextChange={this.handleListenTextChange.bind(this)}
                                           onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                           onMove={this.handleSureMoveComponent.bind(this)}

@@ -10,7 +10,7 @@ import HistogramChart from './HistogramChart';
 class HistogramChartControl extends Component {
 
     render() {
-        const {selected,componentState,isMoving} = this.props;
+        const {selected,componentState,isMoving,isZoom} = this.props;
         const {top,left,width,height,dimensionId,timeFrom,timeTo,codes,limit,
             borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
@@ -25,8 +25,10 @@ class HistogramChartControl extends Component {
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';
         if (selected) {
-            zoomClassName = '';
             className = 'v-primary-border';
+        }
+        if(isZoom){
+            zoomClassName = '';
         }
         const params = {dimensionId,timeFrom,timeTo,codes,limit};
         if(componentState == 'export'){

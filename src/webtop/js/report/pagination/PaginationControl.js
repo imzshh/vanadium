@@ -8,7 +8,7 @@ import * as reduxUtility from '../../utilities/reduxUtility';
 class PaginationControl extends Component {
 
     render() {
-        const {selected,pageSetting,componentState,lang} = this.props;
+        const {selected,pageSetting,componentState,lang,isZoom} = this.props;
         const {top,left,width=50,fontSize,paginationType,horizontalAlignment,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
         const defaultStyle = {
@@ -41,10 +41,11 @@ class PaginationControl extends Component {
         let zoomClassName = 'v-hide-div';
         let paginationClassName = '';
         if(selected && (!componentState || componentState == 'edit')){
-            zoomClassName = '';
             paginationClassName = 'v-primary-border v-cursor-move';
         }
-
+        if(isZoom){
+            zoomClassName = '';
+        }
         return <div style={defaultStyle} className={paginationClassName}
                     onMouseDown={this.handleMovePagination.bind(this)} onClick={this.handleSelectPagination.bind(this)}>
             <div className="v-pagination-wrapper" style={textStyle}>

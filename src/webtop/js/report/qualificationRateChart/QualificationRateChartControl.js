@@ -9,7 +9,7 @@ import QualificationRateChart from './QualificationRateChart';
 class QualificationRateChartControl extends Component {
 
     render() {
-        const {selected,componentState} = this.props;
+        const {selected,componentState,isZoom} = this.props;
         const {top,left,width,height,partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit,showFormatter,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
@@ -24,8 +24,10 @@ class QualificationRateChartControl extends Component {
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';
         if (selected) {
-            zoomClassName = '';
             className = 'v-primary-border';
+        }
+        if(isZoom){
+            zoomClassName = '';
         }
         const passRateParams = {partId,isTrendSelected,isSpecSelected,isRejectSelected,isUndeterminedSelected,
             timeFrom,timeTo,codes,limit};

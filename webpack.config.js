@@ -97,6 +97,7 @@ module.exports = {
         extensions: ['', '.js', '.jsx'],
         alias: {
             "LoadingControl": libRoot + '/report/LoadingControl',
+            "FontAwesome": libRoot + '/components/FontAwesome',
         }
     },
     resolveLoader: {

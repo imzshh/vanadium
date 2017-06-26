@@ -9,7 +9,7 @@ import DimensionAttributeTable from './DimensionAttributeTable';
 class DimensionAttributeControl extends Component {
 
     render() {
-        const {selected,dataSource,pageSetting,componentState} = this.props;
+        const {selected,dataSource,pageSetting,componentState,isZoom} = this.props;
         const {total,pageNum} = pageSetting || {};
         const {top,left,width,imageData = '',DataSourceName,modelName,plantName,borderColor,borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const defaultStyle = {
@@ -19,7 +19,7 @@ class DimensionAttributeControl extends Component {
             width
         };
         let zoomClassName = "v-hide-div";
-        if(selected){
+        if(isZoom){
             zoomClassName = "";
         }
         const params = {imageData,DataSourceName,modelName,plantName,total,pageNum};

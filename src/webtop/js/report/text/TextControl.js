@@ -9,7 +9,7 @@ import TextAttribute from './TextAttribute';
 class TextControl extends Component {
 
     render() {
-        const {componentState,dataSource,selected,component} = this.props;
+        const {componentState,dataSource,selected,component,isZoom} = this.props;
         const {attributes} = component;
         const {top,left,width,height,fontColor=[0,0,0],fontFamily,fontSize,fontItalicChecked,text,fontWeightChecked,deleteLineChecked,textBackgroundColor,borderColor,borderWidth,borderType,
             underlineChecked,DataSourceName,DataSourceType,CollectionSelectType,FieldName,ValueType,FormatString,horizontalAlignment} = objectUtility.integratedReportComponentData(this.props);
@@ -21,7 +21,7 @@ class TextControl extends Component {
             height,
         };
         let zoomClassName = 'v-hide-div';
-        if(selected){
+        if(isZoom){
             zoomClassName = '';
         }
         let disabled = false;

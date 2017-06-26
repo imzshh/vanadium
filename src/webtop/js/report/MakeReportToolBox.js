@@ -19,7 +19,7 @@ class MakeReportToolBox extends Component {
     }
 
     render(){
-        const {lang,reportTpl,pageIndex,pageType} = this.props;
+        const {lang,reportTpl,pageIndex,pageType,partId} = this.props;
         const {mastPages,pages} = reportTpl || {};
         const {selectedTabKey} = this.state;
         if(pageType == "mastPage"){
@@ -27,7 +27,7 @@ class MakeReportToolBox extends Component {
                 <div className="v-report-tool-content v-report-tool-wrapper">
                     <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
                         <TabPane key="components" tab={lang.component}>
-                            <ReportComponentListControl onSelect={this.handleSelectComponent.bind(this)}/>
+                            <ReportComponentListControl partId={partId} onSelect={this.handleSelectComponent.bind(this)}/>
                         </TabPane>
                         <TabPane key="mastPages" tab={lang.master}>
                             <ReportMastPagesControl pageIndex={pageIndex} mastPages={mastPages} onOpen={this.handleOpenMastPage.bind(this)}
@@ -41,7 +41,7 @@ class MakeReportToolBox extends Component {
             <div className="v-report-tool-content v-report-tool-wrapper">
                 <Tabs activeKey={selectedTabKey} onChange={this.handleSwitchSettingTab.bind(this)}>
                     <TabPane key="components" tab={lang.component}>
-                        <ReportComponentListControl onSelect={this.handleSelectComponent.bind(this)}/>
+                        <ReportComponentListControl partId={partId} onSelect={this.handleSelectComponent.bind(this)} onCreateMultiple={this.handleCreateMultipleComponents.bind(this)}/>
                     </TabPane>
                     <TabPane key="pages" tab={lang.page}>
                         <PagesMenuControl options={pages} pageIndex={pageIndex} onOpen={this.handleOpenPage.bind(this)}
@@ -89,6 +89,11 @@ class MakeReportToolBox extends Component {
     handleOpenMastPage(mastPageIndex){
         const {onOpenMastPage} = this.props;
         onOpenMastPage && onOpenMastPage(mastPageIndex);
+    }
+
+    handleCreateMultipleComponents(components){
+        const {onCreateMultiple} = this.props;
+        onCreateMultiple && onCreateMultiple(components);
     }
 }
 

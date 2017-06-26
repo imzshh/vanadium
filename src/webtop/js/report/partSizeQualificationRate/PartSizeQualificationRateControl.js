@@ -9,7 +9,7 @@ import PartSizeQualificationRateChart from './PartSizeQualificationRateChart';
 class PartSizeQualificationRateControl extends Component {
 
     render() {
-        const {component,selected,componentState,dataSource,isMoving} = this.props;
+        const {component,selected,componentState,dataSource,isMoving,isZoom} = this.props;
         const {top,left,width,height,showFormatter,isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
@@ -24,8 +24,10 @@ class PartSizeQualificationRateControl extends Component {
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';
         if (selected) {
-            zoomClassName = '';
             className = 'v-primary-border';
+        }
+        if(isZoom){
+            zoomClassName = '';
         }
         const params = {isTrendSelected,isSpecSelected,isRejectSelected,partId,regionId,
             isUndeterminedSelected,timeFrom,timeTo,codes,limit,DataSourceName};

@@ -37,11 +37,12 @@ class MakeReportPage extends Component {
             currentPageInfo: null,
             isMovingComponent: false,
             rightClickSet: null,
-            isUpdateFormParams: false
+            isUpdateFormParams: false,
+            selectedComponents: null
         };
         this.initComponentMoveXY = null;
         this.isComponentMove = false;
-        this.curentComponentXY = null;
+        this.currentComponentXY = null;
         this.dragOrDropInitXY = null;
         this.zoomComponentType = null;
         this.zoomComponentXY = null;
@@ -49,11 +50,12 @@ class MakeReportPage extends Component {
         this.isSaveReportFinishedFlag = true;
         this.shifyKeyBoardState = null;
         this.initMakeReportDom = null;
+        this.keyBoardType = null;
     }
 
     render(){
         const {lang,params} = this.props;
-        const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,
+        const {ReportParamsSetBox,currentPageIndex,reportTpl,isUpdateFormParams,isMovingComponent,pageType,selectedComponents,
             rightClickSet,currentReportName,pageDataSource,currentPageInfo,currentComponentKey} = this.state;
         const {attributes,dataSources,pages,mastPages} = reportTpl || {};
         let pageAttributes = [];
@@ -77,8 +79,9 @@ class MakeReportPage extends Component {
                 <div className="v-main-container">
                     <div className='v-make-report-page'>
                         <div className="v-make-report-tool">
-                            <MakeReportToolBox reportTpl={reportTpl} pageIndex={currentPageIndex} pageType={pageType}
-                                               onSelectComponent={this.handleSetReport.bind(this)}
+                            <MakeReportToolBox reportTpl={reportTpl} pageIndex={currentPageIndex} pageType={pageType} partId={partId}
+                                               onSelectComponent={this.handleDragAndCreateReportComponent.bind(this)}
+                                               onCreateMultiple={this.handleCreateMultipleReportComponents.bind(this)}
                                                onOpenPage={this.handleOpenSelectedPage.bind(this)}
                                                onViewPages={this.handleViewPages.bind(this)}
                                                onOpenMastPage={this.handleSelectedMastPage.bind(this)}
@@ -104,7 +107,7 @@ class MakeReportPage extends Component {
                                         </ul>
                                         <ReportTemplateCanvasControl pageComponents={pageComponents} pageSetting={currentPageInfo} dataSource={pageDataSource}
                                                                      reportAttributes={attributes} pageAttributes={pageAttributes} selectedKey={currentComponentKey}
-                                                                     isMoving={isMovingComponent} mastPages={mastPages}
+                                                                     isMoving={isMovingComponent} mastPages={mastPages} selectedComponents={selectedComponents}
                                                                      onTextChange={this.handleListenTextChange.bind(this)}
                                                                      onUpLoadImage={this.handleListenUpLoadImage.bind(this)}
                                                                      onZoom={this.handleListenZoomComponent.bind(this)}
@@ -184,10 +187,16 @@ class MakeReportPage extends Component {
         this.shifyKeyBoardState = null;
         const {partId} = this.props.params;
         webtopUtility.addEventHandler('keydown',(e) => {
-            const {currentComponentKey} = this.state;
+            const {currentComponentKey,selectedComponents} = this.state;
             const isCancelPreventDefault = e.keyCode == 16 || e.keyCode == 37 || e.keyCode == 38 ||
                 e.keyCode == 39 || e.keyCode == 40;
-            if(currentComponentKey && isCancelPreventDefault){
+            if(e.keyCode == 16){
+                this.keyBoardType = 16;
+            }
+            if(e.keyCode == 16 && this.keyBoardType == 16 && this.shifyKeyBoardState == 16){
+                return;
+            }
+            if((currentComponentKey || selectedComponents) && isCancelPreventDefault){
                 e = e || window.event;
                 e.stopPropagation();
                 e.preventDefault();
@@ -215,8 +224,11 @@ class MakeReportPage extends Component {
             }
         });
         webtopUtility.addEventHandler('keyup',(e) => {
-            const {currentComponentKey} = this.state;
-            if(currentComponentKey){
+            const {currentComponentKey,selectedComponents} = this.state;
+            if(e.keyCode == 16){
+                this.keyBoardType = null;
+            }
+            if(currentComponentKey || selectedComponents){
                 e = e || window.event;
                 e.stopPropagation();
                 e.preventDefault();
@@ -484,6 +496,7 @@ class MakeReportPage extends Component {
                     reportTpl: tpl,
                     currentComponentKey: null,
                     currentComponentIndex: null,
+                    selectedComponents: null,
                     currentPageInfo: null,
                     rightClickSet: null
                 },() => {
@@ -529,6 +542,7 @@ class MakeReportPage extends Component {
         };
         if(index != 'dataSource'){
             updateState.currentComponentIndex = index;
+            updateState.selectedComponents = null;
         }
         this.setState(updateState);
     }
@@ -536,7 +550,7 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- Keyboard start ---------------------------------*/
     listenKeyboardEvent(value,direction){
-        const {currentComponentIndex,currentPageIndex,reportTpl,isUpdateFormParams,pageType} = this.state;
+        const {currentComponentIndex,currentPageIndex,reportTpl,isUpdateFormParams,pageType,selectedComponents} = this.state;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
         const {pages,mastPages} = tpl;
         let pageComponents = null;
@@ -545,37 +559,16 @@ class MakeReportPage extends Component {
         }else{
             pageComponents = pages[currentPageIndex].components;
         }
-        if(pageComponents && currentComponentIndex != null){
-            const {attributes,type} = pageComponents[currentComponentIndex] || {};
-            let componentAttributes = Object.assign({},attributes);
-            if(type == 'line'){
-                if(direction == 'hor'){
-                    if(componentAttributes.beginX){
-                        componentAttributes.beginX.value += value;
-                    }
-                    if(componentAttributes.endX){
-                        componentAttributes.endX.value += value;
-                    }
-                }else if(direction == 'ver'){
-                    if(componentAttributes.beginY){
-                        componentAttributes.beginY.value += value;
-                    }
-                    if(componentAttributes.endY){
-                        componentAttributes.endY.value += value;
-                    }
-                }
-            }else{
-                if(direction == 'hor'){
-                    if(componentAttributes.left){
-                        componentAttributes.left.value += value;
-                    }
-                }else if(direction == 'ver'){
-                    if(componentAttributes.top){
-                        componentAttributes.top.value += value;
-                    }
-                }
+        if(pageComponents && (currentComponentIndex != null || selectedComponents)){
+            if(currentComponentIndex != null){
+                pageComponents = this.adjustPageComponentFieldValues(value,direction,pageComponents,currentComponentIndex);
             }
-            pageComponents[currentComponentIndex].attributes = componentAttributes;
+            if(selectedComponents){
+                selectedComponents.forEach(component => {
+                    const {index} = component;
+                    pageComponents = this.adjustPageComponentFieldValues(value,direction,pageComponents,index);
+                });
+            }
             if(pageType == "mastPage"){
                 mastPages[currentPageIndex].components = pageComponents;
                 tpl.mastPages = mastPages;
@@ -590,6 +583,41 @@ class MakeReportPage extends Component {
                 this.cacheTemplateInNew(tpl);
             });
         }
+    }
+
+    adjustPageComponentFieldValues(value,direction,pageComponents,currentComponentIndex){
+        const currentComponent = pageComponents[currentComponentIndex];
+        const {attributes,type} = currentComponent || {};
+        let componentAttributes = Object.assign({},attributes);
+        if(type == 'line'){
+            if(direction == 'hor'){
+                if(componentAttributes.beginX){
+                    componentAttributes.beginX.value += value;
+                }
+                if(componentAttributes.endX){
+                    componentAttributes.endX.value += value;
+                }
+            }else if(direction == 'ver'){
+                if(componentAttributes.beginY){
+                    componentAttributes.beginY.value += value;
+                }
+                if(componentAttributes.endY){
+                    componentAttributes.endY.value += value;
+                }
+            }
+        }else{
+            if(direction == 'hor'){
+                if(componentAttributes.left){
+                    componentAttributes.left.value += value;
+                }
+            }else if(direction == 'ver'){
+                if(componentAttributes.top){
+                    componentAttributes.top.value += value;
+                }
+            }
+        }
+        pageComponents[currentComponentIndex].attributes = componentAttributes;
+        return pageComponents;
     }
     /*---------------------------------- Keyboard end ---------------------------------*/
 
@@ -750,70 +778,173 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- select or switch start ---------------------------------*/
     handleListenMoveComponent(e,item,index){
+        const {currentComponentIndex,selectedComponents} = this.state;
         e = e || window.event;
-        const {currentComponentKey} = this.state;
+        e.stopPropagation();
         this.isComponentMove = true;
+        if(currentComponentIndex != null && currentComponentIndex != index){
+            this.isComponentMove = false;
+            return;
+        }
+        if(selectedComponents != null && !selectedComponents.find(component => component.id == item.id && component.index == index)){
+            this.isComponentMove = false;
+            return;
+        }
         if(e.button === 2){
-            const {top,left} = this.boxCoordinate;
-            this.setState({
-                currentComponentKey: "_"+item.id,
-                currentComponentIndex: index,
-                rightClickSet: {
-                    top: e.pageY - top,
-                    left: e.pageX - left,
-                    display: 'block'
-                }
-            });
+            this.setRightClickEvent(e,item,index);
             return false;
         }
         this.initComponentMoveXY = {
             x: e.pageX,
             y: e.pageY
         };
-        if(index || index === 0){
-            const {attributes} = item || [];
-            if(attributes){
-                let left = 0,top = 0,beginX = 0,beginY = 0,endX = 0,endY = 0;
-                if(attributes.top){
-                    top = attributes.top.value;
-                }
-                if(attributes.left){
-                    left = attributes.left.value;
-                }
-                if(attributes.beginX){
-                    beginX = attributes.beginX.value;
-                }
-                if(attributes.beginY){
-                    beginY = attributes.beginY.value;
-                }
-                if(attributes.endX){
-                    endX = attributes.endX.value;
-                }
-                if(attributes.endY){
-                    endY = attributes.endY.value;
-                }
-                this.curentComponentXY = {
-                    x: left || 0,
-                    y: top || 0,
+        if(index != null){
+            this.currentComponentXY = this.getCurrentComponentCoordinate(item);
+        }
+        if(selectedComponents){
+            this.resetMultipleComponentsInfo();
+        }
+    }
+
+    getCurrentComponentCoordinate(item){
+        const {attributes,type} = item || {};
+        let currentComponentCoordinate = null;
+        if(attributes){
+            let left = 0,top = 0,beginX = 0,beginY = 0,endX = 0,endY = 0;
+            if(attributes.top){
+                top = attributes.top.value;
+            }
+            if(attributes.left){
+                left = attributes.left.value;
+            }
+            if(attributes.beginX){
+                beginX = attributes.beginX.value;
+            }
+            if(attributes.beginY){
+                beginY = attributes.beginY.value;
+            }
+            if(attributes.endX){
+                endX = attributes.endX.value;
+            }
+            if(attributes.endY){
+                endY = attributes.endY.value;
+            }
+            if(type == 'line'){
+                currentComponentCoordinate = {
                     beginX: beginX || 0,
                     beginY: beginY || 0,
                     endX: endX || 0,
                     endY: endY || 0,
                 };
+            }else {
+                currentComponentCoordinate = {
+                    x: left || 0,
+                    y: top || 0,
+                };
             }
         }
+        return currentComponentCoordinate;
+    }
+
+    setRightClickEvent(e,item,index){
+        const {top,left} = this.boxCoordinate;
+        this.setState({
+            currentComponentKey: "_"+item.id,
+            currentComponentIndex: index,
+            selectedComponents: null,
+            rightClickSet: {
+                top: e.pageY - top,
+                left: e.pageX - left,
+                display: 'block'
+            }
+        });
+    }
+
+    resetMultipleComponentsInfo(){
+        const {selectedComponents,reportTpl,currentPageIndex,pageType} = this.state;
+        const tpl = Object.assign({},reportTpl);
+        const {pages,mastPages} = tpl;
+        let pageComponents = [];
+        if(pageType == 'mastPage'){
+            pageComponents = mastPages[currentPageIndex].components || [];
+        }else{
+            pageComponents = pages[currentPageIndex].components || [];
+        }
+        let selectedComponentList = [];
+        if(selectedComponents){
+            selectedComponentList = [].concat(selectedComponents);
+        }
+        selectedComponentList.forEach(component => {
+            const {index} = component;
+            const componentCoordinate = this.getCurrentComponentCoordinate(pageComponents[index]);
+            if(componentCoordinate){
+                component.componentCoordinate = componentCoordinate;
+            }
+        });
+        this.setState({
+            currentComponentKey: null,
+            currentComponentIndex: null,
+            selectedComponents: selectedComponentList
+        });
+    }
+
+    setMultipleComponentsInfo(componentId,componentIndex,componentCoordinate){
+        const {selectedComponents,currentComponentIndex} = this.state;
+        let selectedComponentList = [];
+        if(selectedComponents){
+            selectedComponentList = [].concat(selectedComponents);
+        }
+        if(currentComponentIndex != null) {
+            const {reportTpl, currentPageIndex, pageType} = this.state;
+            const {pages, mastPages} = reportTpl;
+            let pageComponents = [];
+            if (pageType == 'mastPage') {
+                pageComponents = mastPages[currentPageIndex].components || [];
+            } else {
+                pageComponents = pages[currentPageIndex].components || [];
+            }
+            const selectedComponent = pageComponents[currentComponentIndex] || {};
+            if(selectedComponent){
+                const componentCoordinate = this.getCurrentComponentCoordinate(selectedComponent);
+                componentCoordinate && selectedComponentList.push({
+                    id: selectedComponent.id,
+                    index: currentComponentIndex,
+                    componentCoordinate: componentCoordinate
+                });
+            }
+        }
+        const currentSelectedComponentIndex = selectedComponentList.findIndex(component => component.index == componentIndex && component.id == componentId);
+        if(currentSelectedComponentIndex == -1){
+            selectedComponentList.push({
+                id: componentId,
+                index: componentIndex,
+                componentCoordinate: componentCoordinate
+            });
+        }else{
+            selectedComponentList.splice(currentSelectedComponentIndex,1);
+        }
+        this.setState({
+            currentComponentKey: null,
+            currentComponentIndex: null,
+            selectedComponents: selectedComponentList
+        });
+    }
+
+    handleSelectComponent(e,item,index){
+        if(this.keyBoardType == 16){
+            this.setMultipleComponentsInfo(item.id,index,this.currentComponentXY);
+            return;
+        }
+        const {currentComponentKey} = this.state;
         const currentState = {
             currentComponentKey: "_"+item.id,
-            currentComponentIndex: index
+            currentComponentIndex: index,
+            selectedComponents: null
         };
         if(currentComponentKey != "_"+item.id){
             currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
         }
         this.setState(currentState);
-    }
-
-    handleSelectComponent(e,item,index){
-
     }
     /*---------------------------------- select or switch end ---------------------------------*/
 
@@ -886,7 +1017,7 @@ class MakeReportPage extends Component {
                 attributes.push({value,name,valueSource});
             }
         });
-        this.handleSetReport({
+        this.handleDragAndCreateReportComponent({
             type: 'image',
             id: uuid.v1(),
             attributes: attributes
@@ -894,7 +1025,7 @@ class MakeReportPage extends Component {
     }
     /*---------------------------------- drag or drop end ---------------------------------*/
 
-    /*---------------------------------- move start ---------------------------------*/
+    /*---------------------------------- listen move event start ---------------------------------*/
     handleListenMouseDown(e){
         e = e || window.event;
         if(e.button === 2){
@@ -902,6 +1033,7 @@ class MakeReportPage extends Component {
                 this.setState({
                     currentComponentKey: null,
                     currentComponentIndex: null,
+                    selectedComponents: null,
                     rightClickSet: null
                 });
             }
@@ -912,6 +1044,7 @@ class MakeReportPage extends Component {
             if(!this.isComponentMove && !this.zoomComponentType){
                 updateState.currentComponentKey = null;
                 updateState.currentComponentIndex = null;
+                updateState.selectedComponents = null;
             }
             this.setState(updateState);
         }
@@ -942,7 +1075,7 @@ class MakeReportPage extends Component {
         });
         this.isComponentMove = false;
         this.initComponentMoveXY = null;
-        this.curentComponentXY = null;
+        this.currentComponentXY = null;
         this.dragOrDropInitXY = null;
         this.zoomComponentType = null;
         this.zoomComponentXY = null;
@@ -959,7 +1092,7 @@ class MakeReportPage extends Component {
             }
         }
     }
-    /*---------------------------------- move end ---------------------------------*/
+    /*---------------------------------- listen move event end ---------------------------------*/
 
     /*---------------------------------- zoom component setting start ---------------------------------*/
     getAdjustedValue(oldValue,newValue,componentType){
@@ -996,40 +1129,31 @@ class MakeReportPage extends Component {
             const {attributes,type} = pageComponents[currentComponentIndex] || {};
             const componentAttributes = Object.assign({},attributes);
             const {top,left,width,height,beginX,beginY,endX,endY} = changeStyle || {};
-            if(componentAttributes.top && top !== undefined){
-                componentAttributes.top.value = this.getAdjustedValue(componentAttributes.top.value,top,type);
-            }
-            if(componentAttributes.left && left !== undefined){
-                componentAttributes.left.value = this.getAdjustedValue(componentAttributes.left.value,left,type);
-            }
-            if(componentAttributes.width){
-                if(width !== undefined && width > 0 && type != 'line'){
-                    componentAttributes.width.value = this.getAdjustedValue(componentAttributes.width.value,width,type);
-                }
-            }
-            if(componentAttributes.height){
-                if(height !== undefined && height > 0 && type != 'line'){
-                    componentAttributes.height.value = this.getAdjustedValue(componentAttributes.height.value,height,type);
-                }
-            }
-            if(componentAttributes.beginX){
-                if(beginX !== undefined && type == 'line'){
+            if(type == 'line'){
+                if(componentAttributes.beginX && beginX !== undefined){
                     componentAttributes.beginX.value = beginX;
                 }
-            }
-            if(componentAttributes.beginY){
-                if(beginY !== undefined && type == 'line'){
+                if(componentAttributes.beginY && beginY !== undefined){
                     componentAttributes.beginY.value = beginY;
                 }
-            }
-            if(componentAttributes.endX){
-                if(endX !== undefined && type == 'line'){
+                if(componentAttributes.endX && endX !== undefined){
                     componentAttributes.endX.value = endX;
                 }
-            }
-            if(componentAttributes.endY){
-                if(endY !== undefined && type == 'line'){
+                if(componentAttributes.endY && endY !== undefined){
                     componentAttributes.endY.value = endY;
+                }
+            }else{
+                if(componentAttributes.top && top !== undefined){
+                    componentAttributes.top.value = this.getAdjustedValue(componentAttributes.top.value,top,type);
+                }
+                if(componentAttributes.left && left !== undefined){
+                    componentAttributes.left.value = this.getAdjustedValue(componentAttributes.left.value,left,type);
+                }
+                if(componentAttributes.width && width !== undefined && width > 0){
+                    componentAttributes.width.value = this.getAdjustedValue(componentAttributes.width.value,width,type);
+                }
+                if(componentAttributes.height && height !== undefined && height > 0){
+                    componentAttributes.height.value = this.getAdjustedValue(componentAttributes.height.value,height,type);
                 }
             }
             pageComponents[currentComponentIndex].attributes = componentAttributes;
@@ -1103,7 +1227,37 @@ class MakeReportPage extends Component {
     /*---------------------------------- zoom component setting end ---------------------------------*/
 
     /*---------------------------------- init component start ---------------------------------*/
-    handleSetReport(component){
+    handleCreateMultipleReportComponents(components){
+        const {reportTpl,currentPageIndex,pageType} = this.state;
+        const tpl = reportTpl ? Object.assign({},reportTpl) : {};
+        const {pages,mastPages} = tpl;
+        let pageComponents = null;
+        if(pageType == 'mastPage'){
+            pageComponents = mastPages[currentPageIndex].components;
+        }else {
+            pageComponents = pages[currentPageIndex].components;
+        }
+        if(pageComponents){
+            pageComponents = [].concat(pageComponents,components);
+            if(pageType == 'mastPage'){
+                mastPages[currentPageIndex].components = pageComponents;
+                tpl.mastPages = mastPages;
+            }else {
+                pages[currentPageIndex].components = pageComponents;
+                tpl.pages = pages;
+            }
+            this.setState({
+                reportTpl: tpl,
+                currentComponentKey: null,
+                currentComponentIndex: null,
+                selectedComponents: null,
+            },() => {
+                this.cacheTemplateInNew(tpl);
+            });
+        }
+    }
+
+    handleDragAndCreateReportComponent(component){
         if(!component || !this.dragOrDropInitXY){
             return null;
         }
@@ -1154,7 +1308,7 @@ class MakeReportPage extends Component {
             reportTpl: tpl,
             currentComponentKey: "_"+component.id,
             currentComponentIndex: componentsLength,
-            currentPageInfo: {pageNum: componentsLength + 1,total: componentsLength + 1}
+            selectedComponents: null,
         },() => {
             this.cacheTemplateInNew(tpl);
         });
@@ -1163,66 +1317,86 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- move component setting start ---------------------------------*/
     changeCurrentComponent(e){
+        const {currentComponentIndex,selectedComponents,reportTpl} = this.state;
+        const currentComponentPosition = this.currentComponentXY;
         const initPosition = this.initComponentMoveXY;
         let deltaX = e.pageX,deltaY = e.pageY;
         if(initPosition){
             deltaX = e.pageX - initPosition.x;
             deltaY = e.pageY - initPosition.y;
         }
-        if((deltaX || deltaX === 0) && (deltaY || deltaY === 0)){
-            const {currentComponentIndex,currentPageIndex,reportTpl,pageType} = this.state;
-            const tpl = reportTpl ? Object.assign({},reportTpl) : {};
-            const {pages,mastPages} = tpl;
-            let pageComponents = null;
-            if(pageType == 'mastPage'){
-                pageComponents = mastPages[currentPageIndex].components;
-            }else {
-                pageComponents = pages[currentPageIndex].components;
+        if(deltaX != null && deltaY != null){
+            let tpl = Object.assign({},reportTpl);
+            if(currentComponentIndex != null){
+                tpl = this.adjustReportTemplateData(deltaX,deltaY,currentComponentIndex,currentComponentPosition,tpl);
             }
-            const currentComponentPosition = this.curentComponentXY;
-            const {x, y, beginX, beginY, endX, endY} = currentComponentPosition || {};
-            if(pageComponents && currentComponentIndex != null){
-                const {attributes,type} = pageComponents[currentComponentIndex] || {};
-                let componentAttributes = Object.assign({},attributes);
-                if(type == 'line'){
-                    if(componentAttributes.beginY){
-                        componentAttributes.beginY.value = beginY ? beginY + deltaY : deltaY;
-                    }
-                    if(componentAttributes.beginX){
-                        componentAttributes.beginX.value = beginX ? beginX + deltaX : deltaX;
-                    }
-                    if(componentAttributes.endX){
-                        componentAttributes.endX.value = endX ? endX + deltaX : deltaX;
-                    }
-                    if(componentAttributes.endY){
-                        componentAttributes.endY.value = endY ? endY + deltaY : deltaY;
-                    }
-                }else{
-                    if(componentAttributes.top){
-                        const topCoordinateValue = y ? y + deltaY : deltaY;
-                        componentAttributes.top.value = type == "measuredValueInfo" ? topCoordinateValue : topCoordinateValue - (topCoordinateValue % 10);
-                    }
-                    if(componentAttributes.left){
-                        const leftCoordinateValue = x ? x + deltaX : deltaX;
-                        componentAttributes.left.value =  type == "measuredValueInfo" ? leftCoordinateValue : leftCoordinateValue - (leftCoordinateValue % 10);
-                    }
-                }
-                pageComponents[currentComponentIndex].attributes = componentAttributes;
-                if(pageType == 'mastPage'){
-                    mastPages[currentPageIndex].components = pageComponents;
-                    tpl.mastPages = mastPages;
-                }else {
-                    pages[currentPageIndex].components = pageComponents;
-                    tpl.pages = pages;
-                }
-                this.setState({
-                    reportTpl: tpl,
-                    isMovingComponent: true,
-                },() => {
-                    this.cacheTemplateInNew(tpl);
+            if(selectedComponents){
+                selectedComponents.forEach(item => {
+                    const {index,componentCoordinate} = item;
+                    tpl = this.adjustReportTemplateData(deltaX,deltaY,index,componentCoordinate,tpl);
                 });
             }
+            this.setState({
+                reportTpl: tpl,
+                isMovingComponent: true,
+            },() => {
+                this.cacheTemplateInNew(tpl);
+            });
         }
+    }
+
+    adjustReportTemplateData(deltaX,deltaY,currentComponentIndex,currentComponentPosition,tpl){
+        const {currentPageIndex,pageType,selectedComponents} = this.state;
+        const {pages,mastPages} = tpl;
+        let pageComponents = null;
+        if(pageType == 'mastPage'){
+            pageComponents = mastPages[currentPageIndex].components;
+        }else {
+            pageComponents = pages[currentPageIndex].components;
+        }
+        const {x, y, beginX, beginY, endX, endY} = currentComponentPosition || {};
+        if(pageComponents && currentComponentIndex != null){
+            const {attributes,type} = pageComponents[currentComponentIndex] || {};
+            let componentAttributes = Object.assign({},attributes);
+            if(type == 'line'){
+                if(componentAttributes.beginY){
+                    componentAttributes.beginY.value = beginY ? beginY + deltaY : deltaY;
+                }
+                if(componentAttributes.beginX){
+                    componentAttributes.beginX.value = beginX ? beginX + deltaX : deltaX;
+                }
+                if(componentAttributes.endX){
+                    componentAttributes.endX.value = endX ? endX + deltaX : deltaX;
+                }
+                if(componentAttributes.endY){
+                    componentAttributes.endY.value = endY ? endY + deltaY : deltaY;
+                }
+            }else{
+                if(componentAttributes.top){
+                    let topCoordinateValue = y ? y + deltaY : deltaY;
+                    if(type != "measuredValueInfo" && !selectedComponents){
+                        topCoordinateValue = topCoordinateValue - (topCoordinateValue % 10);
+                    }
+                    componentAttributes.top.value = topCoordinateValue;
+                }
+                if(componentAttributes.left){
+                    let leftCoordinateValue = x ? x + deltaX : deltaX;
+                    if(type != "measuredValueInfo" && !selectedComponents){
+                        leftCoordinateValue = leftCoordinateValue - (leftCoordinateValue % 10);
+                    }
+                    componentAttributes.left.value = leftCoordinateValue;
+                }
+            }
+            pageComponents[currentComponentIndex].attributes = componentAttributes;
+            if(pageType == 'mastPage'){
+                mastPages[currentPageIndex].components = pageComponents;
+                tpl.mastPages = mastPages;
+            }else {
+                pages[currentPageIndex].components = pageComponents;
+                tpl.pages = pages;
+            }
+        }
+        return tpl;
     }
     /*---------------------------------- move component setting end ---------------------------------*/
 
@@ -1283,16 +1457,14 @@ class MakeReportPage extends Component {
         if(pageType == 'mastPage'){
             mastPages[currentPageIndex].components = components;
             tpl.mastPages = mastPages;
-            total = mastPages && mastPages.length;
         }else {
             pages[currentPageIndex].components = components;
             tpl.pages = pages;
-            total = pages && pages.length;
         }
         this.setState({
             reportTpl: tpl,
             currentComponentIndex: index,
-            currentPageInfo: {pageNum: index+1,total: total || 1},
+            selectedComponents: null,
             isUpdateFormParams: !isUpdateFormParams,
         });
     }
