@@ -9,7 +9,7 @@ import SkeletonChart from './SkeletonChart';
 class SkeletonChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving} = this.props;
+        const {selected,componentState,isMoving,isZoom} = this.props;
         const {top,left,width,height,features,timeFrom,timeTo,limit,codes,axisYAutoRange,axisYMin,axisYMax,
                 deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
@@ -24,8 +24,10 @@ class SkeletonChartControl extends Component {
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';
         if(selected){
-            zoomClassName = '';
             className = 'v-primary-border';
+        }
+        if(isZoom){
+            zoomClassName = '';
         }
         const params = {features,timeFrom,timeTo,limit,codes};
         const chartConfig = {axisYAutoRange,axisYMin,axisYMax,deviationScaleTimes,axisXAutoRange,axisXMin,axisXMax};

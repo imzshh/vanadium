@@ -69,3 +69,14 @@
     background-color: $border-color;
   }
 }
+
+.v-add-multiple-btn {
+  float: right;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  text-align: center;
+  &:hover {
+    color: $primary-color;
+  }
+}

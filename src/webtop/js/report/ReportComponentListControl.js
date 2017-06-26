@@ -6,13 +6,22 @@ import * as reduxUtility from '../utilities/reduxUtility';
 import {getFormConfig} from './reportFormConfigIndex';
 import GroupControl from './GroupControl';
 import uuid from 'node-uuid';
-import FontAwesome from './../components/FontAwesome';
+import FontAwesome from 'FontAwesome';
+import SelectPointsModal from '../components/SelectPointsModal';
 
 class ReportComponentListControl extends Component {
 
-    render(){
-        const {lang} = this.props;
+    constructor(props){
+        super(props);
+        this.state = {
+            dimensionSelectModalVisible: false,
+            componentType: null,
+        }
+    }
 
+    render(){
+        const {lang,partId} = this.props;
+        const {dimensionSelectModalVisible} = this.state;
         return (
             <div>
                 <GroupControl title={lang.basic}>
@@ -44,9 +53,15 @@ class ReportComponentListControl extends Component {
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('tidyDimensionChart')}} draggable={true}>
                             <FontAwesome type="square-o"/><span>{`${lang.dimensionInfoBox}(${lang.simplification})`}</span>
+                            <div className="v-add-multiple-btn" onClick={this.handleAddMultipleTidyDimensions.bind(this)}>
+                                <FontAwesome type="plus"/>
+                            </div>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('dimensionChart')}} draggable={true}>
                             <FontAwesome type="square-o"/><span>{lang.dimensionInfoBox}</span>
+                            <div className="v-add-multiple-btn" onClick={this.handleAddMultipleDimensions.bind(this)}>
+                                <FontAwesome type="plus"/>
+                            </div>
                         </li>
                         <li onDragEnd={() => {this.handleSetReportBox('cpOrPpChart')}} draggable={true}>
                             <FontAwesome type="line-chart"/><span>{lang.cpCpkReport}</span>
@@ -80,6 +95,9 @@ class ReportComponentListControl extends Component {
                         </li>
                     </ul>
                 </GroupControl>
+                <SelectPointsModal visible={dimensionSelectModalVisible} multiple={true} partId={partId}
+                                   onCancel={this.handleHideSelectDimensionModal.bind(this)}
+                                   onSelect={this.handleSureSelectedDimensionId.bind(this)}/>
             </div>
         )
     }
@@ -103,6 +121,78 @@ class ReportComponentListControl extends Component {
                 attributes: attributes
             });
         }
+    }
+
+    handleHideSelectDimensionModal(){
+        this.setState({
+            dimensionSelectModalVisible: false
+        });
+    }
+
+    handleAddMultipleTidyDimensions(){
+        this.setState({
+            dimensionSelectModalVisible: true,
+            componentType: 'tidyDimensionChart'
+        });
+    }
+
+    handleAddMultipleDimensions(){
+        this.setState({
+            dimensionSelectModalVisible: true,
+            componentType: 'dimensionChart'
+        });
+    }
+
+    handleSureSelectedDimensionId(keys){
+        this.setState({
+            dimensionSelectModalVisible: false
+        },() => {
+            const {onCreateMultiple} = this.props;
+            if(keys && keys.length){
+                let top = 0,
+                    left = 0;
+                const components = [];
+                keys.forEach(key => {
+                    const component = this.createDimensionChart(key,top,left);
+                    components.push(component);
+                    top += 10;
+                    left += 10;
+                });
+                onCreateMultiple && onCreateMultiple(components);
+            }
+        });
+    }
+
+    createDimensionChart(dimensionId,top,left){
+        const {lang} = this.props;
+        const {componentType} = this.state;
+        const component = {
+            type: componentType,
+            id: uuid.v1(),
+            attributes: []
+        };
+        if(componentType){
+            let attributes = {};
+            const componentAttributes = getFormConfig(lang,componentType);
+            componentAttributes && componentAttributes.forEach(item => {
+                const {value,name,valueSource,sourceFieldName} = item;
+                if(sourceFieldName){
+                    attributes[name] = {name,valueSource,sourceFieldName};
+                }else{
+                    if(name == 'top'){
+                        attributes[name] = {value: top || value,name,valueSource};
+                    }else if(name == 'left'){
+                        attributes[name] = {value: left || value,name,valueSource};
+                    }else if(name == 'dimensionId'){
+                        attributes[name] = {value: dimensionId,name,valueSource};
+                    }else {
+                        attributes[name] = {value,name,valueSource};
+                    }
+                }
+            });
+            component.attributes = attributes;
+        }
+        return component;
     }
 }
 

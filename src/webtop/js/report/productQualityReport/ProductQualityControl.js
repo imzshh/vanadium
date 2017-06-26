@@ -38,7 +38,7 @@ class ProductQualityControl extends Component {
         return (
             <div className="v-report-chart">
                 <LoadingControl isLoading={isLoading}/>
-                <DefaultContentPromptControl isShow={!metricSet && !isLoading} title={lang.productQualityReport} subTitle={subTitle}/>
+                <DefaultContentPromptControl isShow={!metricSet && !isLoading} title={lang.dimensionQualityDataGrid} subTitle={subTitle}/>
                 <div className={chartClassName}>
                     <ProductQualityTable data={metricSet}/>
                 </div>

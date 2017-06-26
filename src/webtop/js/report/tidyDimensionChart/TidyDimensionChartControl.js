@@ -32,7 +32,7 @@ class DimensionChartControl extends Component {
             });
         }
         return (
-            <div style={defaultStyle} onMouseDown={this.handleMoveTidyDimensionChart.bind(this)}>
+            <div style={defaultStyle} onMouseDown={this.handleMoveTidyDimensionChart.bind(this)} onClick={this.handleSelectTidyDimensionChart.bind(this)}>
                 <TidyDimensionChart componentState={componentState} params={chartParams} chartConfig={chartConfig} metricSet={metricSet}
                                     isMoving={isMoving} selected={selected} onLoaded={this.handleListenDimensionChartMounted.bind(this)}/>
             </div>
@@ -48,6 +48,12 @@ class DimensionChartControl extends Component {
         e = e || window.event;
         const {onMove,component,index} = this.props;
         onMove && onMove(e,component,index);
+    }
+
+    handleSelectTidyDimensionChart(e){
+        e = e || window.event;
+        const {onSelect,component,index} = this.props;
+        onSelect && onSelect(e,component,index);
     }
 }
 

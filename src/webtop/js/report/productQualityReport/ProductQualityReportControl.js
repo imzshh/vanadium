@@ -9,7 +9,7 @@ import ProductQualityControl from './ProductQualityControl';
 class ProductQualityReportControl extends Component {
 
     render(){
-        const {selected,componentState} = this.props;
+        const {selected,componentState,isZoom} = this.props;
         const {top,left,width,height,timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds,
             borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
@@ -24,8 +24,10 @@ class ProductQualityReportControl extends Component {
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';
         if (selected) {
-            zoomClassName = '';
             className = 'v-primary-border';
+        }
+        if(isZoom){
+            zoomClassName = '';
         }
         const params = {timeFrom,timeTo,codes,limit,partId,regionId,dimensionIds};
         if(componentState == 'export'){

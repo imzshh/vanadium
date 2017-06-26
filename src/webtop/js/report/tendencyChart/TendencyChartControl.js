@@ -9,7 +9,7 @@ import TendencyChart from './TendencyChart';
 class TendencyChartControl extends Component {
 
     render(){
-        const {selected,componentState,dataSource,isMoving} = this.props;
+        const {selected,componentState,dataSource,isMoving,isZoom} = this.props;
         const {top,left,width,height,dimensionId,timeFrom,timeTo,limit,codes,borderColor=[0,0,0],borderWidth,borderType,
             chartType,valueType,isShowNullValue,DataSourceName} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
@@ -24,10 +24,11 @@ class TendencyChartControl extends Component {
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';
         if(selected){
-            zoomClassName = '';
             className = 'v-primary-border';
         }
-
+        if(isZoom){
+            zoomClassName = '';
+        }
         const params = {dimensionId,timeFrom,timeTo,limit,codes,DataSourceName};
         const config = {chartType,valueType,isShowNullValue};
         let metricSet = null;

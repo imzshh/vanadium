@@ -9,7 +9,7 @@ import ControlChart from './ControlChart';
 class ControlChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving} = this.props;
+        const {selected,componentState,isMoving,isZoom} = this.props;
         const {top,left,width,height,dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,
             subGroupCapacity,borderColor=[0,0,0],borderWidth,borderType} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
@@ -24,8 +24,10 @@ class ControlChartControl extends Component {
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';
         if(selected){
-            zoomClassName = '';
             className = 'v-primary-border';
+        }
+        if(isZoom){
+            zoomClassName = '';
         }
         const controlParams = {dimensionId,limit,timeFrom,timeTo,codes,controlChartModes,subGroupCapacity};
         if(componentState == 'export'){

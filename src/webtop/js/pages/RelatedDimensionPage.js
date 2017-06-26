@@ -46,12 +46,12 @@ class RelatedDimensionPage extends Component {
                         <Button onClick={this.handleDeleteSelectedRelatedDimension.bind(this)} disabled={!hasRelatedPermission}>{lang.cancelRelated}</Button>
                         <Button onClick={this.handleViewPoints.bind(this)} disabled={!hasPartPermission}>{lang.view}</Button>
                     </div>
-                    <SelectPointsModal visible={selectPointsModalVisible} onIsShowModal={this.handleShowOrHideSelectPointsModal.bind(this)}
-                                       onSelectPoints={this.handleGetSelectedPoint.bind(this)}></SelectPointsModal>
+                    <SelectPointsModal visible={selectPointsModalVisible} onCancel={this.handleHideSelectPointsModal.bind(this)}
+                                       onSelectPoints={this.handleGetSelectedPoint.bind(this)}/>
                 </div>
                 <div className='v-fixture-content-right'>
                     <RelatedPartAndDimensionTree data={relatedData} showDimension={true} dimensionId={relatedDimensionId} partId={partId}
-                                                 onSelect={this.handleGetSelectedRelatedDimension.bind(this)}></RelatedPartAndDimensionTree>
+                                                 onSelect={this.handleGetSelectedRelatedDimension.bind(this)}/>
                 </div>
             </div>
         )
@@ -140,16 +140,20 @@ class RelatedDimensionPage extends Component {
         });
     }
 
-    handleShowOrHideSelectPointsModal(visible){
+    handleHideSelectPointsModal(){
         this.setState({
-            selectPointsModalVisible: visible
+            selectPointsModalVisible: false
         });
     }
 
     handleGetSelectedPoint(dimensionId){
-        if(dimensionId){
-            this.putRelatedDimension(dimensionId);
-        }
+        this.setState({
+            selectPointsModalVisible: false
+        },() => {
+            if(dimensionId){
+                this.putRelatedDimension(dimensionId);
+            }
+        });
     }
 
     putRelatedDimension(dimensionId){

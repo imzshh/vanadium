@@ -7,7 +7,7 @@ import * as objectUtility from '../../utilities/objectUtility';
 class LineControl extends Component {
 
     render() {
-        const {selected} = this.props;
+        const {selected,isZoom} = this.props;
         const {beginX,beginY,endX,endY,lineWidth=2,lineType,lineColor=[0,0,0]} = objectUtility.integratedReportComponentData(this.props);
         let defaultStyle = {
             position: 'absolute',
@@ -18,7 +18,7 @@ class LineControl extends Component {
         };
         const componentStyle = {beginX,beginY,endX,endY};
         let zoomClassName = 'v-hide-div';
-        if(selected){
+        if(isZoom){
             zoomClassName = '';
         }
         const leftStyle = {

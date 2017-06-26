@@ -9,7 +9,7 @@ import ParetoChart from './ParetoChart';
 class ParetoChartControl extends Component {
 
     render(){
-        const {selected,componentState,isMoving} = this.props;
+        const {selected,componentState,isMoving,isZoom} = this.props;
         const {top,left,width,height,partId,timeFrom,timeTo,codes,limit,orderByDesc,displayLine,statType,borderColor=[0,0,0],borderWidth,borderType,
             avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine} = objectUtility.integratedReportComponentData(this.props);
         const borderColorRGB = `rgb(${borderColor[0]},${borderColor[1]},${borderColor[2]})`;
@@ -24,8 +24,10 @@ class ParetoChartControl extends Component {
         let zoomClassName = 'v-hide-div';
         let className = componentState != 'view' && 'v-cursor-move';
         if(selected){
-            zoomClassName = '';
             className = 'v-primary-border';
+        }
+        if(isZoom){
+            zoomClassName = '';
         }
         const paretoParams = {partId,timeFrom,timeTo,codes,limit,orderByDesc,statType,};
         const paretoChartConfig = {displayLine,avgLine,rangeLine,sigmaLine,sixSigmaLine,cpLine,cpkLine,ppLine,ppkLine,specLine};
