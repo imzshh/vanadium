@@ -13,6 +13,9 @@ console.log('NODE_ENV', process.env.NODE_ENV);
 console.log('__DEV__: ', __DEV__);
 
 var definePlugin = new webpack.DefinePlugin({
+    'process.env': {
+        NODE_ENV: JSON.stringify(process.env.NODE_ENV)
+    },
     __DEV__: __DEV__,
     __MOCK_API__: __MOCK_API__
 });
