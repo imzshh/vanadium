@@ -34,9 +34,11 @@ class ViewReportPage extends Component {
         const reportAttributes = attributes ? Object.assign({},attributes) : null;
         let pageAttributes = null;
         let pageComponents = null;
+        let pageName = '';
         if(pages && pageIndex != null){
             pageAttributes = pages[pageIndex] && pages[pageIndex].attributes;
             pageComponents = pages[pageIndex] && pages[pageIndex].components;
+            pageName = pageAttributes && pageAttributes.pageName && pageAttributes.pageName.value;
         }
         if((Object.keys(urlParams)).length){
             reportAttributes && Object.keys(reportAttributes).forEach(reportItemKey => {
@@ -70,6 +72,10 @@ class ViewReportPage extends Component {
                         </div>
                         <div className="v-make-report-content">
                             <div className="v-report-canvas">
+                                <div className="v-canvas-info-container" style={{zoom: zoom || 1}}>
+                                    <div className="v-canvas-page-title">{pageName}</div>
+                                    <div className="v-canvas-size">1188 * 840 {zoom * 100}%</div>
+                                </div>
                                 <div className="v-report-canvas-content">
                                     <div className="v-canvas-component-container" style={{zoom: zoom || 1}}>
                                         <ReportTemplateCanvasControl state="view" pageComponents={pageComponents} pageSetting={pageInfo} dataSource={pageDataSource}
