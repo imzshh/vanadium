@@ -226,7 +226,7 @@ class MakeReportPage extends Component {
             }
         };
         webtopUtility.addEventHandler('keydown',this.listenKeyDownEvent);
-        
+
         this.listenKeyUpEvent = (e) => {
             const {currentComponentKey,selectedComponents} = this.state;
             if(e.keyCode == 16){
@@ -558,7 +558,7 @@ class MakeReportPage extends Component {
     }
     /*---------------------------------- component tree select end ---------------------------------*/
 
-    /*---------------------------------- Keyboard start ---------------------------------*/
+    /*---------------------------------- listen keyboard start ---------------------------------*/
     listenKeyboardEvent(value,direction){
         const {currentComponentIndex,currentPageIndex,reportTpl,isUpdateFormParams,pageType,selectedComponents} = this.state;
         const tpl = reportTpl ? Object.assign({},reportTpl) : {};
@@ -629,7 +629,7 @@ class MakeReportPage extends Component {
         pageComponents[currentComponentIndex].attributes = componentAttributes;
         return pageComponents;
     }
-    /*---------------------------------- Keyboard end ---------------------------------*/
+    /*---------------------------------- listen keyboard end ---------------------------------*/
 
     /*---------------------------------- form change start ---------------------------------*/
     handleComponentFormParamsChange(attrs,tabKey){
@@ -788,18 +788,10 @@ class MakeReportPage extends Component {
 
     /*---------------------------------- select or switch start ---------------------------------*/
     handleListenMoveComponent(e,item,index){
-        const {currentComponentIndex,selectedComponents} = this.state;
+        const {selectedComponents} = this.state;
         e = e || window.event;
         e.stopPropagation();
         this.isComponentMove = true;
-        if(currentComponentIndex != null && currentComponentIndex != index){
-            this.isComponentMove = false;
-            return;
-        }
-        if(selectedComponents != null && !selectedComponents.find(component => component.id == item.id && component.index == index)){
-            this.isComponentMove = false;
-            return;
-        }
         if(e.button === 2){
             this.setRightClickEvent(e,item,index);
             return false;
@@ -812,7 +804,19 @@ class MakeReportPage extends Component {
             this.currentComponentXY = this.getCurrentComponentCoordinate(item);
         }
         if(selectedComponents){
-            this.resetMultipleComponentsInfo();
+            const isMultipleComponentMove =  !!selectedComponents.find(component => component.id == item.id && component.index == index);
+            isMultipleComponentMove ? this.resetMultipleComponentsInfo() : this.isComponentMove = false;
+        }else if(this.keyBoardType != 16){
+            const {currentComponentKey} = this.state;
+            const currentState = {
+                currentComponentKey: "_"+item.id,
+                currentComponentIndex: index,
+                selectedComponents: null
+            };
+            if(currentComponentKey != "_"+item.id){
+                currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
+            }
+            this.setState(currentState);
         }
     }
 
@@ -941,20 +945,21 @@ class MakeReportPage extends Component {
     }
 
     handleSelectComponent(e,item,index){
+        const {selectedComponents} = this.state;
         if(this.keyBoardType == 16){
             this.setMultipleComponentsInfo(item.id,index,this.currentComponentXY);
-            return;
+        }else if(selectedComponents){
+            const {currentComponentKey} = this.state;
+            const currentState = {
+                currentComponentKey: "_"+item.id,
+                currentComponentIndex: index,
+                selectedComponents: null
+            };
+            if(currentComponentKey != "_"+item.id){
+                currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
+            }
+            this.setState(currentState);
         }
-        const {currentComponentKey} = this.state;
-        const currentState = {
-            currentComponentKey: "_"+item.id,
-            currentComponentIndex: index,
-            selectedComponents: null
-        };
-        if(currentComponentKey != "_"+item.id){
-            currentState.ReportParamsSetBox = Form.create()(ReportParamsSetBox);
-        }
-        this.setState(currentState);
     }
     /*---------------------------------- select or switch end ---------------------------------*/
 
